@@ -143,7 +143,9 @@ export function DepartmentResults({
                 record={row.ref}
                 name={row.name}
                 category={row.kind}
-                location={row.countyBasis && !local ? where + ' · ' + row.countyBasis : where}
+                location={row.countyConflict
+                  ? where + ' · County records disagree'
+                  : row.countyBasis && !local ? where + ' · ' + row.countyBasis : where}
                 directoryRow={row}
               />
               <button

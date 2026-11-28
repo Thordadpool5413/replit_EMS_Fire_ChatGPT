@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@workspace/replit-auth-web';
-import { ClipboardList, PackageCheck, Receipt } from 'lucide-react';
+import { ClipboardList, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
 import {
-  billingDenialDefinitions, equipmentCategories, inventoryScopes, MAX_PROVIDER_SOURCE_CSV, payerCategories,
+  billingDenialDefinitions, clinicalMeasures, equipmentCategories, inventoryScopes, MAX_PROVIDER_SOURCE_CSV, payerCategories,
   parseProviderSourceRows, providerSourceHeadings, purchaseEvents, type ProviderSourceKind, type ProviderSourceRow,
 } from '@workspace/api-zod/provider-sources';
 import { ScrollableTableRegion } from '../ScrollableTableRegion';
 
 const headings = {
+  clinical: { title: 'Reported clinical outcomes', icon: HeartPulse, help: 'Import aggregate agency-reported measures with a reporting period, cohort and eligible case count.' },
   inventory: { title: 'Provider-owned inventory', icon: PackageCheck, help: 'Enter owned equipment counts as of a stated date. Use an agency asset register or a documented subset such as a station or apparatus.' },
   purchases: { title: 'Provider purchase history', icon: ClipboardList, help: 'Enter the event documented by the source. Keep approvals, orders, documented purchases, deliveries, payments and cancellations on separate rows.' },
   billing: { title: 'Aggregate payer and denial records', icon: Receipt, help: 'Enter one row per payer or named plan and reporting period. Initial and final denials use the same positive adjudicated denominator. Blank means unpublished or unavailable.' },
@@ -103,7 +104,9 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
   }
 
   const template = 'data:text/csv;charset=utf-8,' + encodeURIComponent(providerSourceHeadings[kind].join(',') + '\n');
-  const categories = kind === 'billing' ? payerCategories : equipmentCategories;
+  const categoryList = kind === 'billing' ? ['Payers', payerCategories] as const
+    : kind === 'clinical' ? ['Clinical measures', clinicalMeasures] as const
+      : ['Equipment categories', equipmentCategories] as const;
   const providesDenials = kind === 'billing' && draft?.rows.some(row => row.initial !== null || row.final !== null);
   const Panel = readOnly ? 'section' : 'details';
   const Heading = readOnly ? 'h2' : 'summary';
@@ -135,7 +138,7 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
       {!readOnly && workspace.canWrite && <details>
         <summary>Import an authorized {kind === 'billing' ? 'billing' : 'agency'} CSV</summary>
         <a href={template} download={kind + '-provider-template.csv'} className="pr-source-link">Download exact CSV template</a>
-        <p>{kind === 'billing' ? 'Payers' : 'Equipment categories'} · {categories.join(', ')}</p>
+        <p>{categoryList[0]} · {categoryList[1].join(', ')}</p>
         {kind === 'purchases' && <p>Event types · {purchaseEvents.join(', ')}</p>}
         {kind === 'inventory' && <p>Coverage scope · {inventoryScopes.join(', ')}. Give a scope reference for any subset.</p>}
         <p>Use the registry key shown above for each row. Each save replaces the displayed snapshot and retains the prior revision in the workspace database.</p>
@@ -173,6 +176,9 @@ function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: Pr
   const columns = kind === 'billing' ? [
     ['start', 'Period start'], ['end', 'Period end'], ['payer', 'Payer category'], ['payerName', 'Payer or plan name'], ['claims', 'Claims'], ['adjudicated', 'Adjudicated'],
     ['initial', 'Initial denials'], ['final', 'Final denials'], ['billed', 'Billed'], ['paid', 'Paid'],
+  ] : kind === 'clinical' ? [
+    ['start', 'Period start'], ['end', 'Period end'], ['measure', 'Measure'], ['cohort', 'Reported cohort'],
+    ['numerator', 'Achieved'], ['denominator', 'Eligible cases'], ['rate', 'Reported rate'],
   ] : kind === 'inventory' ? [
     ['asOf', 'As of'], ['category', 'Category'], ['manufacturer', 'Make'], ['model', 'Model'], ['owned', 'Owned units'], ['scope', 'Scope'], ['scopeReference', 'Scope reference'],
   ] : [
@@ -181,6 +187,8 @@ function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: Pr
   ];
 
   function value(key: string, row: ProviderSourceRow) {
+    if (key === 'rate' && typeof row.numerator === 'number' && typeof row.denominator === 'number' && row.denominator > 0)
+      return percent.format(row.numerator / row.denominator);
     const cell = row[key];
     if (cell === null || cell === '') return '—';
     if (typeof cell !== 'number') return cell;

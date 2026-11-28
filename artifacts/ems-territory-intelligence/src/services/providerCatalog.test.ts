@@ -117,3 +117,17 @@ test('private records resolve to one saved account on both fire and EMS routes',
   assert.equal(matchedWorkspaceAgency(source, [{ ...cocoa, stateCode: 'TX' }]), undefined);
   assert.equal(matchedWorkspaceAgency(source, [{ ...cocoa, dataProvenanceTier: 'generated_prospect' }]), undefined);
 });
+
+
+test('conflicting counties can find the same profile while headquarters stays unassigned', () => {
+  const row: DirectoryProvider = {
+    ref: { state: 'IL', source: 'registry', id: 'usfa:IL:KB163' },
+    name: 'Cabery Area Fire Protection District', city: 'Cabery', zip: '60919', county: '',
+    kind: 'fire', countyConflict: { registry: '17091', streetMatch: '17053' },
+  };
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17091' }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17053' }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', unassignedOnly: true }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17095' }), []);
+  assert.equal(row.point, undefined);
+});

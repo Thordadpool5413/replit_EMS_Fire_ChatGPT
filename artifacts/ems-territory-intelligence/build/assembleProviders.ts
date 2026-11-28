@@ -93,14 +93,31 @@ const ohioLocalityCounties = JSON.parse(await readFile(
 )).places as Record<string, string>;
 const providerLocalities = JSON.parse(await readArchive('provider-locality-counties')) as { zipLocalities: Record<string, string>; ohioLocalities: Record<string, string> };
 const normalizedLocality = (city?: string) => city?.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '') ?? '';
+const countyNameKey = (name: string) => normalizedLocality(name.replace(/ County$/i, ''));
+const ohioRosterName = (name: string) => normalizedLocality(name.toLowerCase()
+  .replace(/&/g, ' and ')
+  .replace(/\b(?:twp|tp)\b/g, 'township')
+  .replace(/\bdept\b/g, 'department')
+  .replace(/\bdiv\b/g, 'division')
+  .replace(/\bvol\b/g, 'volunteer')
+  .replace(/\bmt\b/g, 'mount')
+  .replace(/\b(?:inc|of|the|city|village)\b/g, ' '));
+const ohioRosterCity = (city: string) => normalizedLocality(city.toLowerCase()
+  .replace(/\bmt\b/g, 'mount').replace(/\bst\b/g, 'saint').replace(/\btwp\b/g, 'township'));
+const ohioRosterKey = (name: string, city: string) => ohioRosterName(name) + ':' + ohioRosterCity(city);
+const westchesterMailingCounties = new Map([
+  // The regional council and the municipalities identify these Pelham headquarters in Westchester.
+  ['NY-WREMSCO:row:59:37dbdee86094829c', '36119'],
+  ['NY-WREMSCO:row:75:c6717bb55281bc15', '36119'],
+]);
 const texasCountyByName = new Map([...censusCountyState].flatMap(([fips, state]) =>
   state === 'TX' && manifest.countyNames[fips]
-    ? [[manifest.countyNames[fips].replace(/ County$/i, '').toLowerCase(), fips] as const]
+    ? [[countyNameKey(manifest.countyNames[fips]), fips] as const]
     : [],
 ));
 const texasMailingCounties = new Map((await loadTexasReviewRoster()).records.flatMap((row) => {
   const fips = row.state.trim().toUpperCase() === 'TX' &&
-    texasCountyByName.get(row.mailingCounty?.trim().replace(/ County$/i, '').toLowerCase() ?? '');
+    texasCountyByName.get(countyNameKey(row.mailingCounty?.trim() ?? ''));
   return fips ? [[row.sourceKey, fips] as const] : [];
 }));
 const [secondaryRows, allPracticeGeocodes] = await Promise.all([
@@ -141,6 +158,9 @@ const counts = {
   countyFromMailingRoster: 0,
   countyFromLocality: 0,
   countyFromFederalLocality: 0,
+  countyFromCorroboratedRoster: 0,
+  countyFromRegionalDirectory: 0,
+  countyConflicts: 0,
   noCountyDirectory: 0,
   secondaryPracticeRows: 0,
   secondaryPracticeCountyRows: 0,
@@ -208,6 +228,25 @@ for (const state of Object.keys(manifest.byState).sort()) {
     siblings.push({ ref, profile });
     byAccount.set(url, siblings);
   }
+  const ohioCorroboration = new Map<string, Set<string>>();
+  if (state === 'OH') {
+    for (const members of byAccount.values()) {
+      for (const { ref, profile } of members) {
+        if (ref.source !== 'registry' && ref.source !== 'neris') continue;
+        if (!profile.countyFips || !profile.city || profile.withholdGeography) continue;
+        const aliases = [profile.name, ...(profile.registryFields ?? [])
+          .filter(field => ['Registered name', 'Other organization name', 'Operating name'].includes(field.label))
+          .map(field => field.value)];
+        for (const name of aliases) {
+          const key = ohioRosterKey(name, profile.city);
+          const observed = ohioCorroboration.get(key) ?? new Set<string>();
+          observed.add(profile.countyFips);
+          ohioCorroboration.set(key, observed);
+        }
+      }
+    }
+  }
+  const registryById = new Map(registry.map(row => [row[0], row]));
   const byParent = new Map<string, Map<string, { county: string; city: string; basis: string }>>();
   const stationMap = await loadNerisMapState(state);
   for (const station of stationMap.rows) {
@@ -303,16 +342,36 @@ for (const state of Object.keys(manifest.byState).sort()) {
       : undefined;
     const federalLocality = federalCounty && censusCountyState.get(federalCounty) === state && manifest.countyNames[federalCounty]
       ? federalCounty : undefined;
-    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || '';
+    const ohioMatches = canUseFallback && ref.source === 'state-ems' && state === 'OH' && p.city
+      ? ohioCorroboration.get(ohioRosterKey(p.name, p.city)) : undefined;
+    const confirmedRoster = ohioMatches?.size === 1 ? [...ohioMatches][0] : undefined;
+    const regionalCounty = canUseFallback && ref.source === 'regional-ems' && state === 'NY'
+      ? westchesterMailingCounties.get(ref.id) : undefined;
+    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || confirmedRoster || regionalCounty || '';
+    const native = ref.source === 'registry' ? registryById.get(ref.id) : undefined;
+    const location = native?.[1] === 'USFA' ? locations.entries.get(key) : undefined;
+    const registeredFips = native?.[6];
+    const locatedFips = location?.countyFips;
+    const countyConflict = !county && p.withholdGeography && registeredFips && locatedFips &&
+      location?.status === 'mapped' && location.match && location.sourceCounty === registeredFips &&
+      registeredFips !== locatedFips && censusCountyState.get(registeredFips) === state &&
+      censusCountyState.get(locatedFips) === state && manifest.countyNames[registeredFips] && manifest.countyNames[locatedFips]
+      ? { registry: registeredFips, streetMatch: locatedFips }
+      : undefined;
     const countyBasis: DirectoryProvider['countyBasis'] = mailingCounty
       ? 'Texas DSHS mailing county'
       : localityCounty ? 'Census 2024 Ohio roster locality'
         : statisticalCounty ? 'Census 2020 ZIP area'
-          : federalLocality ? 'USGS and Census locality match' : undefined;
+          : federalLocality ? 'USGS and Census locality match'
+            : confirmedRoster ? 'Ohio roster corroborated by federal directory'
+              : regionalCounty ? 'Westchester regional EMS directory' : undefined;
     if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
     if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
     if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;
     if (countyBasis === 'USGS and Census locality match') counts.countyFromFederalLocality++;
+    if (countyBasis === 'Ohio roster corroborated by federal directory') counts.countyFromCorroboratedRoster++;
+    if (countyBasis === 'Westchester regional EMS directory') counts.countyFromRegionalDirectory++;
+    if (countyConflict) counts.countyConflicts++;
     const site =
       !p.withholdGeography &&
       (p.coordinates
@@ -381,6 +440,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       zip: p.zip ?? '',
       county,
       ...(countyBasis ? { countyBasis } : {}),
+      ...(countyConflict ? { countyConflict } : {}),
       kind,
       ...(p.address ? { address: p.address } : {}),
       ...(site?.coordinates

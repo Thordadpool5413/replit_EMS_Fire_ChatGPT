@@ -1856,6 +1856,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
           </ProfileDetail>)}
 
+                {showSection('clinical') && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="clinical" />}
                 {showSection('clinical') && publicEvidence?.quality?.length ? (
                   <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
                     <ProviderMetrics metrics={publicEvidence.quality} /></section>

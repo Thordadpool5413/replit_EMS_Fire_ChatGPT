@@ -13,11 +13,16 @@ const agency = { id: key, name: 'Fixture provider', stateCode: 'FL', registryIde
 } };
 const csv = (kind: keyof typeof providerSourceHeadings, row: string) => providerSourceHeadings[kind].join(',') + '\n' + row;
 const billing = csv('billing', registry + ',2025-01-01,2025-12-31,Commercial,BlueCross,100,80,15,0,200000,100000');
+const clinical = csv('clinical', registry + ',2025-01-01,2025-12-31,ROSC,Resuscitation attempted,12,30');
 const inventory = csv('inventory', registry + ',2025-11-04,aed,ZOLL,AED 3,1,station,Station 1');
 const purchases = csv('purchases', registry + ',2025-11-04,paid,Invoice 1,aed,ZOLL,AED 3,Supplier,1,185000');
 
 test('source templates enforce registry identity, evidence scope, stage and denial denominator', () => {
   assert.equal(parseProviderSourceRows(billing, 'billing', registry)[0].final, 0);
+  assert.equal(parseProviderSourceRows(clinical, 'clinical', registry)[0].denominator, 30);
+  assert.equal(parseProviderSourceRows(clinical.replace(',12,30', ',0,30'), 'clinical', registry)[0].numerator, 0);
+  assert.throws(() => parseProviderSourceRows(clinical.replace(',12,30', ',31,30'), 'clinical', registry), /denominator/);
+  assert.throws(() => parseProviderSourceRows(clinical.replace('registry_key', 'patient_name'), 'clinical', registry), /template/);
   assert.equal(parseProviderSourceRows(inventory, 'inventory', registry)[0].owned, 1);
   assert.equal(parseProviderSourceRows(purchases, 'purchases', registry)[0].event, 'paid');
   assert.throws(() => parseProviderSourceRows(billing, 'billing', 'FDID:FL:61191'), /exact registry key/);
@@ -73,12 +78,16 @@ test('private provider evidence survives reloads and revisions with access and i
     assert.equal((await request('billing', editor, { ...body, source: 'Stale edit' })).status, 409);
     assert.equal((await request('billing', editor, { ...body, expectedRevision: 1, source: 'New revision' })).status, 201);
     assert.equal((await request('billing?revision=1', viewer)).body.snapshot.source, 'Agency fixture');
-    for (const [kind, sheet] of [['inventory', inventory], ['purchases', purchases]] as const) {
+    for (const [kind, sheet] of [['inventory', inventory], ['purchases', purchases], ['clinical', clinical]] as const) {
       assert.equal((await request(kind, editor, { ...body, csv: sheet })).status, 201);
       assert.equal((await request(kind, viewer)).body.snapshot.rows.length, 1);
     }
+    assert.equal((await request('clinical', viewer)).body.snapshot.rows[0].numerator, 12);
+    assert.equal((await request('clinical', viewer, { ...body, csv: clinical })).status, 403);
+    assert.equal((await request('clinical', outsider)).status, 403);
     await db.update(agencyRecordsTable).set({ payload: { ...agency, registryIdentity: { ...agency.registryIdentity, identifier: '61191' } } }).where(eq(agencyRecordsTable.id, key));
     assert.equal((await request('billing', viewer)).body.snapshot, null);
+    assert.equal((await request('clinical', viewer)).body.snapshot, null);
     assert.equal((await request('billing?revision=1', viewer)).status, 404);
     assert.equal((await request('billing', editor, body)).status, 409);
   } finally {

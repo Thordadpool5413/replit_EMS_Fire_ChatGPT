@@ -1,8 +1,13 @@
-export const providerSourceKinds = ['inventory', 'purchases', 'billing'] as const;
+export const providerSourceKinds = ['inventory', 'purchases', 'billing', 'clinical'] as const;
 export type ProviderSourceKind = typeof providerSourceKinds[number];
 export const payerCategories = ['Medicare FFS', 'Medicare Advantage', 'Medicaid FFS', 'Medicaid Managed Care',
   'Commercial', 'Self-pay', 'VA', 'Other', 'Unknown'] as const;
+export const clinicalMeasures = [
+  'ROSC', 'Survival to hospital discharge', 'Favorable neurological survival',
+  'Bystander CPR', 'Bystander AED use', 'STEMI 12-lead ECG', 'Stroke assessment', 'Other reported measure',
+] as const;
 export const providerSourceHeadings = {
+  clinical: ['registry_key', 'period_start', 'period_end', 'measure', 'cohort', 'numerator', 'denominator'],
   inventory: ['registry_key', 'as_of', 'equipment_category', 'manufacturer', 'model', 'owned_units', 'coverage_scope', 'scope_reference'],
   purchases: ['registry_key', 'event_date', 'event_type', 'reference', 'equipment_category', 'manufacturer', 'model', 'supplier', 'units', 'amount_cents'],
   billing: ['registry_key', 'period_start', 'period_end', 'payer', 'payer_name', 'claim_count',
@@ -44,6 +49,17 @@ export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, r
         }
         row = { start, end, payer, payerName, claims, adjudicated, initial, final, billed, paid };
         identity = [start, end, payer, payerName];
+        break;
+      }
+      case 'clinical': {
+        const [start, end, measure, cohort, achieved, eligible] = values;
+        const numerator = number(achieved), denominator = number(eligible);
+        if (!date(start) || !date(end) || end < start || !listed(clinicalMeasures, measure) || !text(cohort) ||
+          numerator === null || !denominator || numerator > denominator) {
+          throw Error('Clinical outcomes need a valid reporting period, listed measure, cohort, and numerator within a positive denominator.');
+        }
+        row = { start, end, measure, cohort, numerator, denominator };
+        identity = [start, end, measure, cohort];
         break;
       }
       case 'inventory': {

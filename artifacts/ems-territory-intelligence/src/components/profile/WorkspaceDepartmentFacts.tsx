@@ -38,7 +38,7 @@ export function WorkspaceDepartmentFacts({
         );
   const directory = query.data ?? [];
   const agency = user ? matchedWorkspaceAgency(record, directory) : undefined;
-  const hasWorkspaceTab = ['equipment', 'grants', 'claims', 'people', 'discovery', 'stations'].includes(section);
+  const hasWorkspaceTab = ['equipment', 'grants', 'claims', 'quality', 'people', 'discovery', 'stations'].includes(section);
   const access = useQuery({
     queryKey: ['provider-workspace-access', user?.id],
     queryFn: () => loadAgencyWorkspaceAccess(),
@@ -69,6 +69,7 @@ export function WorkspaceDepartmentFacts({
     {user && agency && hasWorkspaceTab && canReadWorkspace && <div className="space-y-3" key={user.id + ':' + agency.id}>
       {section === 'equipment' && <ProviderSourceWorkspace agencyId={agency.id} kind="inventory" readOnly />}
       {(section === 'equipment' || section === 'grants') && <ProviderSourceWorkspace agencyId={agency.id} kind="purchases" readOnly />}
+      {section === 'quality' && <ProviderSourceWorkspace agencyId={agency.id} kind="clinical" readOnly />}
       {section === 'claims' && <ProviderSourceWorkspace agencyId={agency.id} kind="billing" readOnly />}
       {denialMetric && <section className="pr-panel">
         <h2>Documented Medicare denial rate</h2>

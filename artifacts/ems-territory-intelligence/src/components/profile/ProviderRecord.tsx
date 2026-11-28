@@ -238,7 +238,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   });
   const catalog = useQuery({queryKey:['profile-directory-state',ref?.state],enabled:!!ref,queryFn:()=>loadProviderCatalog(ref!.state),staleTime:Infinity});
   const row = ref && catalog.data?.find(p=>p.ref.id===ref.id && p.ref.source===ref.source);
-  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.county && !query.data?.county,staleTime:Infinity});
+  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || (!!row?.county && !query.data?.county),staleTime:Infinity});
   const profile=useMemo(()=>{
     const p=query.data;
     if(!p || !row || p.withholdGeography) return p;
@@ -311,6 +311,12 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
+      {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
+        <h2>County records disagree</h2>
+        <p>USFA registry county · {geography.data?.countyNames[row.countyConflict.registry] ?? row.countyConflict.registry}</p>
+        <p>Census street-address match · {geography.data?.countyNames[row.countyConflict.streetMatch] ?? row.countyConflict.streetMatch}</p>
+        <p>This profile appears in both county directories while the headquarters county is unresolved.</p>
+      </section>}
       {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
       {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
       {ref && <WorkspaceDepartmentFacts record={ref} section={section}/>}

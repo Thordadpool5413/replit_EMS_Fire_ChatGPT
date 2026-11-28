@@ -4,7 +4,7 @@ import { loadNpiDetails, loadHeadquartersCounties } from './providerRegistryDeta
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { getEmsJurisdictionSourceCoverage } from '../data/stateEmsSourceCoverage';
 import { addressText, addressMatchLabel } from './providerLocationContract';
-import { floridaServiceName, floridaRegistryIdentity, loadFloridaRoster } from './floridaEmsRoster';
+import { floridaRegistryIdentity, loadFloridaRoster } from './floridaEmsRoster';
 import { enrichRegistryRow, listingLocation, LISTING_LOCATION_LABELS, loadNationalLocationState, primaryAssociationLabel, providerProfileCountyFips } from './nationalLocationSnapshot';
 import { loadSourceDirectoryManifest, loadSourceDirectoryState } from './nationalSourceDirectory';
 import { loadNerisStateCatalog, nerisAddressText, nerisObjectUrl } from './nerisStationCatalog';
@@ -136,10 +136,11 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     }
     const [roster, manifest, locations] = await Promise.all([loadFloridaRoster(), loadSourceDirectoryManifest(), loadNationalLocationState('FL')]);
     const row = roster.records.find((entry) => entry.identifier === ref.id);
-    if (!row || !floridaServiceName(row)) return;
+    if (!row) return;
     const identity = floridaRegistryIdentity(roster, row, new Map(Object.entries(manifest.countyNames)));
     if (!identity) return;
     const profile = fromIdentity(identity);
+    profile.registryFields = fields([['License name as reported', row.name]]);
     const entry = locations?.entries.get('STATE-EMS:FL:license:' + row.identifier);
     if (entry?.status === 'mapped' && entry.match && profile.countyFips && entry.countyFips === profile.countyFips && entry.address?.street.trim().toLowerCase() === row.address.trim().toLowerCase()) {
       profile.coordinates = {latitude:entry.match.latitude,longitude:entry.match.longitude};

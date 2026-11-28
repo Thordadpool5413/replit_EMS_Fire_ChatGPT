@@ -26,14 +26,16 @@ import {
 import {
   loadSourceDirectoryManifest,
   loadSourceDirectoryState,
+  type SourceDirectoryRecord,
 } from '../src/services/nationalSourceDirectory';
 import { loadNationalLocationState } from '../src/services/nationalLocationSnapshot';
 import { loadNerisStateCatalog } from '../src/services/nerisStationCatalog';
-import { loadFloridaRoster, floridaServiceName } from '../src/services/floridaEmsRoster';
+import { loadFloridaRoster } from '../src/services/floridaEmsRoster';
 import { loadOhioRoster } from '../src/services/stateEmsRoster';
 import { loadMassachusettsRoster } from '../src/services/massachusettsEmsRoster';
 import { loadTexasReviewRoster } from '../src/services/texasEmsReviewRoster';
 import { loadWestchesterCatalog } from '../src/services/westchesterEmsReview';
+import { buildExactBillingIdentityLinks, type BillingIdentityCandidate } from '../src/services/providerBillingIdentity';
 import {
   loadPublicProviderProfile,
   type PublicProviderProfile,
@@ -170,6 +172,7 @@ const counts = {
   mappedLocations: 0,
   staffing: 0,
   agencyEvidence: 0,
+  nppesIdentityLinks: 0,
 };
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
@@ -197,7 +200,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     add(
       'state-ems',
       (await loadFloridaRoster()).records
-        .filter((r) => r.headquartersState === state && floridaServiceName(r))
+        .filter((r) => r.headquartersState === state)
         .map((r) => r.identifier),
     );
   if (state === 'OH')
@@ -254,6 +257,32 @@ for (const state of Object.keys(manifest.byState).sort()) {
     }
   }
   const registryById = new Map(registry.map(row => [row[0], row]));
+  const rawRegistry = JSON.parse(await readFile(
+    new URL('../public/registry/national/' + state + '.json', import.meta.url), 'utf8',
+  )) as SourceDirectoryRecord[];
+  const billingCandidates: BillingIdentityCandidate[] = [...byAccount.values()].flatMap((members) => {
+    const ref = departmentProfile(members[0].ref);
+    if (members.some((member) => member.ref.source === 'registry' && member.ref.id.startsWith('nppes:'))) return [];
+    const profileKey = profileSourceKey(ref);
+    const identities = members.flatMap(({ profile }) => {
+      const names = new Set([
+        profile.identity?.name,
+        profile.name,
+        ...(profile.registryFields ?? [])
+          .filter((field) => ['Legal name', 'Registered name', 'License name as reported'].includes(field.label))
+          .map((field) => field.value),
+      ].filter((value): value is string => !!value?.trim()));
+      if (!profile.city || !profile.zip) return [];
+      return [...names].map((name) => ({ name, city: profile.city!, postalCode: profile.zip! }));
+    });
+    return identities.length ? [{ profileKey, stateCode: state, identities }] : [];
+  });
+  const billingIdentityLinks = buildExactBillingIdentityLinks(
+    billingCandidates,
+    rawRegistry.filter((row) => row[1] === 'NPPES'),
+  );
+  await publishSnapshot('billing-links-' + state + '.json', JSON.stringify(billingIdentityLinks));
+  counts.nppesIdentityLinks += Object.keys(billingIdentityLinks).length;
   const byParent = new Map<string, Map<string, { county: string; city: string; basis: string }>>();
   const stationMap = await loadNerisMapState(state);
   for (const station of stationMap.rows) {

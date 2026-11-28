@@ -12,6 +12,7 @@ import { loadUsfaProfileOperations } from './usfaProfileOperations';
 import { loadPublicProviderProfile, type PublicProviderProfile } from './publicProviderProfile';
 import { isCmsTransportService, loadMedicareSnapshot } from './cmsAmbulanceEvidence';
 import { loadFloridaRoster } from './floridaEmsRoster';
+import type { BillingIdentityLink } from './providerBillingIdentity';
 
 export type FactKind =
   | 'equipment'
@@ -132,25 +133,30 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   }
   const refs = [ref, ...keys.slice(1).flatMap((k) => sourceRef(ref.state, k) ?? [])];
   const npis = new Set(keys.filter((k) => k.startsWith('NPI:')).map((k) => k.slice(4)));
-  const billingId = linkedBillingOrganization(key, localEvidence);
-  if (billingId) npis.add(billingId);
-  const [profiles, ops, contactEdition, payments, awardEdition, contactsByKey, medicare, incidentEdition] = await Promise.all([
+  const explicitBillingId = linkedBillingOrganization(key, localEvidence);
+  if (explicitBillingId) npis.add(explicitBillingId);
+  const [profiles, ops, contactEdition, awardEdition, contactsByKey, incidentEdition, billingLinkIndex] = await Promise.all([
     Promise.all(refs.map((r) => read(r.source, loadPublicProviderProfile(r)))),
     key.startsWith('FDID:') ? read('USFA staffing', loadUsfaProfileOperations(ref.state, key)) : undefined,
     keys.some((k) => k.startsWith('STATE-EMS:FL:license:'))
       ? read('Florida license contacts', loadLicenseContacts())
       : undefined,
-    Promise.all(
-      [...npis].map(async (npi) => ({ npi, years: await read('Medicaid payments', billingYears(npi)) })),
-    ),
     read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string}}>('data/providers/awards-'+ref.state+'.json')),
     read(
       'Directory contacts',
       snapshot<Record<string, DepartmentContact>>('data/providers/contacts-' + ref.state + '.json'),
     ),
-    Promise.all([...npis].map((npi) => read('Original Medicare billing', loadMedicareSnapshot(npi)))),
     key.startsWith('FDID:') ? read('NFIRS incident reports',
       snapshot<Record<string, [number, number]>>('data/providers/nfirs-' + ref.state + '.json')) : undefined,
+    read('NPPES identity links', snapshot<Record<string, BillingIdentityLink>>('data/providers/billing-links-' + ref.state + '.json')),
+  ]);
+  const billingLink = explicitBillingId ? undefined : billingLinkIndex?.[key];
+  if (billingLink) npis.add(billingLink.npi);
+  const [payments, medicare] = await Promise.all([
+    Promise.all(
+      [...npis].map(async (npi) => ({ npi, years: await read('Medicaid payments', billingYears(npi)) })),
+    ),
+    Promise.all([...npis].map((npi) => read('Original Medicare billing', loadMedicareSnapshot(npi)))),
   ]);
   const contacts = keys.flatMap((k) => (contactsByKey?.[k] ? [{ key: k, ...contactsByKey[k] }] : []));
   const records = profiles.filter((p): p is PublicProviderProfile => !!p);
@@ -177,6 +183,14 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         operations: [...(localEvidence?.operations ?? []), ...publicActivity] }
     : localEvidence;
   const facts: BriefFact[] = [];
+  if (billingLink)
+    facts.push({
+      kind: 'service',
+      label: 'Matched NPPES billing identity',
+      value: 'NPI ' + billingLink.npi,
+      note: billingLink.matchBasis + '. CMS billing figures remain scoped to this NPI.',
+      source: 'CMS NPPES organization registry',
+    });
   const metric = (kind: FactKind, m: DepartmentMetric) =>
     facts.push({
       kind,

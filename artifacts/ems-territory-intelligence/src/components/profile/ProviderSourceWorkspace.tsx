@@ -60,7 +60,7 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     catch (error) { setMessage(error instanceof Error ? error.message : 'Provider source records could not be loaded.'); }
     finally { setBusy(false); }
   }, [path]);
-  useEffect(() => { if (readOnly) void load(); }, [load, readOnly]);
+  useEffect(() => { void load(); }, [load]);
   async function readHistory(revision: number) {
     if (!workspace || revision < 1) return;
     setBusy(true);
@@ -108,16 +108,10 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     : kind === 'clinical' ? ['Clinical measures', clinicalMeasures] as const
       : ['Equipment categories', equipmentCategories] as const;
   const providesDenials = kind === 'billing' && draft?.rows.some(row => row.initial !== null || row.final !== null);
-  const Panel = readOnly ? 'section' : 'details';
-  const Heading = readOnly ? 'h2' : 'summary';
-  return <Panel className="pr-panel" onToggle={event => {
-    if (!readOnly && event.target === event.currentTarget && event.currentTarget instanceof HTMLDetailsElement && event.currentTarget.open && !busy) void load();
-  }}>
-    <Heading className="pr-icon-heading font-semibold"><Icon size={17} aria-hidden="true" /> {title}</Heading>
-    {!readOnly && <p>{help}</p>}
+  return <section className="pr-panel pr-private-records">
+    <h2 className="pr-icon-heading"><Icon size={21} aria-hidden="true" /> {title}</h2>
     {busy && <p role="status">Working with private provider records…</p>}
     {message && <p role="status">{message}</p>}
-    {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>Refresh saved records</button>}
     {workspace && <>
       <p>Registry key <code>{workspace.registryKey}</code></p>
       {workspace.snapshot ? <>
@@ -137,6 +131,7 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
       </> : <p>No records have been saved to this profile for this category.</p>}
       {!readOnly && workspace.canWrite && <details>
         <summary>Import an authorized {kind === 'billing' ? 'billing' : 'agency'} CSV</summary>
+        <p>{help}</p>
         <a href={template} download={kind + '-provider-template.csv'} className="pr-source-link">Download exact CSV template</a>
         <p>{categoryList[0]} · {categoryList[1].join(', ')}</p>
         {kind === 'purchases' && <p>Event types · {purchaseEvents.join(', ')}</p>}
@@ -169,7 +164,8 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
         </>}
       </details>}
     </>}
-  </Panel>;
+    {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>{workspace ? 'Refresh saved records' : 'Retry saved records'}</button>}
+  </section>;
 }
 
 function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: ProviderSourceRow[]; label: string }) {

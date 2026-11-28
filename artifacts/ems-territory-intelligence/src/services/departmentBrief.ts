@@ -4,6 +4,7 @@ import {
   findProviderEvidenceByConfirmedKeys,
   linkedBillingOrganization,
   type DepartmentMetric,
+  type ProviderEquipmentEvidence,
   type ProviderFundingEvidence,
 } from '../data/providerProfileEvidence';
 import { formatProviderMetric, providerEquipmentLabels } from './providerCardIntelligence';
@@ -184,13 +185,20 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       note: m.context,
       source: [m.source.label, m.reportingPeriod || m.source.date].filter(Boolean).join(' · '),
     });
-  const equipment = (evidence?.equipment ?? [])
-    .slice()
-    .sort((a, b) =>
-      (b.lastPurchasedOn ?? b.paidOn ?? b.approvedOn ?? b.source.date).localeCompare(
-        a.lastPurchasedOn ?? a.paidOn ?? a.approvedOn ?? a.source.date,
-      ),
-    );
+  const equipmentStatusOrder = {
+    'In service reported': 0,
+    'Purchase documented': 1,
+    'Documented historically': 1,
+    'Service agreement': 2,
+    'Purchase approved': 3,
+    'Proposed purchase': 4,
+  };
+  const equipmentDate = (unit: ProviderEquipmentEvidence) =>
+    (unit.lastPurchasedOn ?? unit.acquiredOn ?? unit.paidOn ?? unit.approvedOn ?? unit.source.date)
+      .match(/\d{4}(?:-\d{2}){0,2}/)?.[0] ?? '';
+  const equipment = [...(evidence?.equipment ?? [])].sort((a, b) =>
+    equipmentStatusOrder[a.status] - equipmentStatusOrder[b.status] || equipmentDate(b).localeCompare(equipmentDate(a)),
+  );
   for (const unit of equipment)
     facts.push({
       kind: 'equipment',

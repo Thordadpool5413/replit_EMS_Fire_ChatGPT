@@ -26,7 +26,7 @@ function Timeline({ events, empty }: { events: Event[]; empty: string }) {
 }
 
 const views = [['Equipment', CalendarClock], ['Stations', Warehouse], ['Funding', Landmark]] as const;
-export function ProviderStory({ evidence, nerisId, stationDevices }: { evidence?: ProviderEvidence; nerisId?: string; stationDevices?: React.ReactNode }) {
+export function ProviderStory({ evidence, nerisId, stationDevices, topic }: { evidence?: ProviderEvidence; nerisId?: string; stationDevices?: React.ReactNode; topic?: 'Equipment' | 'Funding' }) {
   const [view,setView] = useState<string>(evidence?.equipment?.length ? 'Equipment' : evidence?.funding?.length ? 'Funding' : (nerisId || evidence?.stationDirectory) ? 'Stations' : 'Equipment');
   const equipment: Event[] = [];
   const funding: Event[] = [];
@@ -40,7 +40,7 @@ export function ProviderStory({ evidence, nerisId, stationDevices }: { evidence?
       if (['approvedOn','paidOn','lastPurchasedOn'].includes(field)) funding.push(event);
     }
     if (!dates.length || unit.status === 'Proposed purchase') {
-      const event = { date: unit.source.date, stage: unit.status + ' reported', title, detail };
+      const event = { date: unit.source.date, stage: unit.status, title, detail };
       equipment.push(event);
       if (unit.status === 'Proposed purchase' || unit.status === 'Purchase approved' || unit.status === 'Purchase documented') funding.push(event);
     }
@@ -49,6 +49,14 @@ export function ProviderStory({ evidence, nerisId, stationDevices }: { evidence?
     const detail = [grant.amount != null && providerCurrency.format(grant.amount), grant.basis].filter(Boolean).join(' · ');
     funding.push({date: grant.source.date, stage: grant.status + ' reported', title: grant.title, detail});
     if (grant.spendBy) funding.push({date: grant.spendBy, stage: 'Spending deadline', title: grant.title, detail});
+  }
+  if (topic) {
+    const events = topic === 'Equipment' ? equipment : funding;
+    const Icon = topic === 'Equipment' ? CalendarClock : Landmark;
+    return events.length > 0 && <section className="pr-panel provider-story">
+      <h2 className="pr-icon-heading"><Icon size={21} aria-hidden="true" />{topic === 'Equipment' ? 'Equipment timeline' : 'Funding & purchasing timeline'}</h2>
+      <Timeline events={events} empty="" />
+    </section>;
   }
   const directory = evidence?.stationDirectory;
   return <section className="pr-panel provider-story"><h2>Equipment, stations &amp; funding</h2>

@@ -274,22 +274,21 @@ export function ServiceBrief({
         </div>
       )}
       {overview && (data?.facts.length || workspaceFacts.length) ? (
-        <section className="pr-panel db-source-fields db-topic-panel">
-          <h2 className="pr-icon-heading"><ClipboardList size={20} /> Department records by topic</h2>
+        <section className="db-topic-panel">
+          <h2 className="pr-icon-heading"><ClipboardList size={20} aria-hidden="true" /> Department records by topic</h2>
+          <div className="db-topic-grid">
           {priority.map((kind) => {
             const rows = [...(data?.facts ?? []), ...workspaceFacts].filter((f) => f.kind === kind);
             if (!rows.length) return null;
             const Icon = symbols[kind];
-            return <details key={kind}>
-              <summary>
-                <span className="db-topic-title"><Icon size={17} aria-hidden="true" /> {topicNames[kind]} <small>({rows.length})</small></span>
-                <strong>{rows[0].value}</strong>
-              </summary>
+            return <article className="db-topic-card" data-topic={kind} key={kind}>
+              <h3 className="db-topic-title"><span><Icon size={19} aria-hidden="true" /></span>{topicNames[kind]}</h3>
               <dl>{rows.map((f, i) => <div key={i}>
                 <dt>{f.label}</dt><dd><strong>{f.value}</strong>{f.note && <p>{f.note}</p>}<small>{f.source}</small></dd>
               </div>)}</dl>
-            </details>;
+            </article>;
           })}
+          </div>
         </section>
       ) : null}
       {!overview && (

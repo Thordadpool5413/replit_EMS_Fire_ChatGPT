@@ -1,6 +1,7 @@
 import { MedicaidAmbulanceTotals } from '../MedicaidAmbulanceTotals';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import { Banknote, CalendarDays, ClipboardList, Receipt, Truck, Users, type LucideIcon } from 'lucide-react';
+import { validateNpiCheckDigit } from '../../services/npiVerificationService';
 import type {Agency} from '../../types';
 import {profileCmsLookupNpi,loadCmsServiceEvidence,loadMedicareSnapshot,isCmsTransportService,type CmsServiceEvidence,type CmsReportingYear} from '../../services/cmsAmbulanceEvidence';
 const count=(v:number|null)=>v===null?'Not reported':v.toLocaleString(undefined,{maximumFractionDigits:2});
@@ -11,12 +12,19 @@ function CmsEvidenceMetric({ icon: Icon, label, value }: { icon: LucideIcon; lab
     <dd className="font-semibold tabular-nums">{value}</dd>
   </div>;
 }
-export function CmsAmbulanceEvidencePanel({agency, autoLoad = false}:{agency:Agency; autoLoad?:boolean}){
- const lookup=profileCmsLookupNpi(agency),npi=lookup.npi;
+type CmsEvidenceProps = { autoLoad?: boolean } & ({ agency: Agency; sourceNpi?: never } | { agency?: never; sourceNpi: string });
+
+export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false}: CmsEvidenceProps){
+ const lookup = agency ? profileCmsLookupNpi(agency) : {
+   npi: validateNpiCheckDigit(sourceNpi).isValid ? sourceNpi : null,
+   reason: 'Linked organization billing identifier.',
+ };
+ const npi = lookup.npi;
+ const lookupKey = agency?.id ?? sourceNpi;
  const [year,setYear]=useState<CmsReportingYear>(2024);
  const [result,setResult]=useState<CmsServiceEvidence|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const active=useRef<AbortController|null>(null);
- useEffect(()=>{setResult(null);setBusy(false);setError('');return()=>{active.current?.abort();active.current=null}},[agency.id,npi,year]);
+ useEffect(()=>{setResult(null);setBusy(false);setError('');return()=>{active.current?.abort();active.current=null}},[lookupKey,npi,year]);
  const refresh = useCallback(async () => {
   if(!npi)return;active.current?.abort();
   const c=new AbortController();active.current=c;setBusy(true);setResult(null);setError('');
@@ -30,7 +38,7 @@ export function CmsAmbulanceEvidencePanel({agency, autoLoad = false}:{agency:Age
   catch{if(active.current===c&&!c.signal.aborted)setError('Federal CMS lookup did not complete. Retry; no values were inferred.');}
   finally{if(active.current===c){setBusy(false);active.current=null;}}
  }, [npi,year]);
- useEffect(()=>{if(autoLoad)void refresh()},[agency.id,autoLoad,refresh]);
+ useEffect(()=>{if(autoLoad)void refresh()},[lookupKey,autoLoad,refresh]);
  const current=result?.npi===npi&&result?.reportingYear===year?result:null;
  return <><MedicaidAmbulanceTotals npi={npi || undefined} /><section className="pi-surface p-3 space-y-3 min-w-0" data-testid="cms-federal-ambulance-evidence">
  <h3 className="font-semibold text-sm">Federal Medicare ambulance service evidence</h3>

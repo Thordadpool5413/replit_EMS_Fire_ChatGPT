@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Receipt } from 'lucide-react';
 import { commercialResearchStatus, COMMERCIAL_RESEARCH_LABELS, researchMentions } from '../../services/nationalCompetitiveResearch';
@@ -6,7 +5,6 @@ import { loadProviderPurchases, providerProcurementSource } from '../../services
 import { providerCurrency } from '../../services/providerCardIntelligence';
 
 export function ProviderPurchasing({ registryKey }: { registryKey?: string }) {
-  const [showAll, setShowAll] = useState(false);
   const source = providerProcurementSource(registryKey);
   const query = useQuery({
     queryKey: ['provider-purchases', registryKey],
@@ -25,7 +23,7 @@ export function ProviderPurchasing({ registryKey }: { registryKey?: string }) {
     {Boolean(query.data?.incomplete) && <p>Some purchasing searches returned partial results.</p>}
     {query.isSuccess && rows.length === 0 && <p>No department buyer or issuer matches in the records checked.</p>}
     <ul className="pr-source-grid">
-      {(showAll ? rows : rows.slice(0, 6)).map(row => <li key={row.key} className="pr-source-tile">
+      {rows.map(row => <li key={row.key} className="pr-source-tile">
         <span className="pr-evidence-status"><CalendarDays size={14} aria-hidden="true" />{row.publishedDay} · {COMMERCIAL_RESEARCH_LABELS[commercialResearchStatus(row)]}</span>
         <h3>{row.title}</h3>
         <p>{row.organization}{row.number && ' · ' + row.number}{row.contractRevision && ' · Revision ' + row.contractRevision}</p>
@@ -37,6 +35,5 @@ export function ProviderPurchasing({ registryKey }: { registryKey?: string }) {
         <a className="pr-source-link" href={row.sourceUrl} target="_blank" rel="noreferrer">Original purchasing record</a>
       </li>)}
     </ul>
-    {rows.length > 6 && <button className="pr-source-link" onClick={() => setShowAll(value => !value)}>{showAll ? 'Show latest six' : 'Show all ' + rows.length + ' records'}</button>}
   </section>;
 }

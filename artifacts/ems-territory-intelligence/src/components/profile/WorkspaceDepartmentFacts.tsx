@@ -74,7 +74,7 @@ export function WorkspaceDepartmentFacts({
       {denialMetric && <section className="pr-panel">
         <h2>Documented Medicare denial rate</h2>
         <strong>{denialMetric.ratePct}%</strong>
-        <ProviderDenialDetails metric={denialMetric} />
+        <ProviderDenialDetails metric={denialMetric} inline />
       </section>}
       {(section === 'people' || section === 'discovery') && <AgencyAuthorityEvidence agencyId={agency.id} autoLoad readOnly />}
       {(section === 'equipment' || section === 'stations') && <StationEquipmentSummary agency={agency} directory={directory} />}

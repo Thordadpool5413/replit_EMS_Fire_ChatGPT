@@ -66,6 +66,26 @@ try {
   await ev('location.hash="operations"');
   await waitFor(cdp,'document.querySelector(".pr-detail")?.textContent.includes("3,966")','Cocoa medical incidents',60000);
   console.log('PASS: county map, combined department identity, operations and contacts');
+  // The tab itself must expose the evidence, including rows beyond the old preview limit.
+  await ev('location.hash="overview"');
+  await waitFor(cdp, 'document.querySelector(".db-topic-card[data-topic=operations]")?.innerText.includes("5,920")', 'visible operational overview', 60000);
+  assert.equal(await ev('document.querySelectorAll(".db-topic-panel details").length'), 0, 'Department facts are visible without expanding topics');
+
+  const brevard = new URL('?profile=FL/registry/usfa:FL:19182#stations', base);
+  await cdp.send('Page.navigate', { url: brevard.href });
+  const stations = 'document.querySelector(".pr-detail [data-testid=neris-station-catalog]")';
+  await waitFor(cdp, stations + '?.querySelectorAll(".pr-source-grid > li").length > 8', 'all retained Brevard NERIS station rows', 60000);
+  assert.equal(await ev(stations + '.tagName'), 'SECTION', 'Federal roster is directly visible on the Stations tab');
+  await ev('location.hash="overview"');
+  await waitFor(cdp, 'document.querySelector(".db-overview .db-lead")?.innerText.includes("Stryker LIFEPAK 15")', 'recorded equipment leads older proposals', 60000);
+
+  const plainfield = new URL('?profile=MI/registry/usfa:MI:04117#equipment', base);
+  await cdp.send('Page.navigate', { url: plainfield.href });
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column .pr-equipment-evidence")?.innerText.length > 30', 'Plainfield in-profile equipment facts', 60000);
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column .provider-events li")?.innerText.length > 15', 'visible equipment timeline', 60000);
+  assert.equal(await ev('document.querySelectorAll(".pr-equipment details.pr-evidence-excerpt").length'), 0, 'Supporting passages stay visible');
+  console.log('PASS: department facts, complete station roster and equipment history appear inline');
+
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));
   const entries=fixtures.map(record=>[record.id,{record}]);

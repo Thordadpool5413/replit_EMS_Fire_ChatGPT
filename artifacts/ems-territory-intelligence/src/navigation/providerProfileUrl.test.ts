@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { findProviderEvidence, providerProfileEvidence } from '../data/providerProfileEvidence';
+import { texasServiceName, type TexasReviewCatalog } from '../services/texasEmsReviewRoster';
 import type { SourceDirectoryRecord } from '../services/nationalSourceDirectory';
 import { parseProviderProfileRef, providerProfileHref } from './providerProfileUrl';
 
@@ -37,6 +38,11 @@ test('enrichment belongs to exact registry identities and preserves purchase sta
     for (const [id, , name] of rows) names.set(id, name);
     const departments = JSON.parse(readFileSync(new URL('../neris-stations/' + state + '.json', shards), 'utf8')) as { id: string; name: string }[];
     for (const department of departments) names.set('NERIS:' + department.id, department.name);
+  }
+  const texas: TexasReviewCatalog = JSON.parse(readFileSync(new URL('../state-ems-review/TX-review.json', shards), 'utf8'));
+  for (const row of texas.records) {
+    const name = texasServiceName(row);
+    if (name) names.set(row.sourceKey, name);
   }
   for (const record of providerProfileEvidence) {
     const sourceId = record.registryKey.replace(/^FDID:/, 'usfa:').replace(/^NPI:/, 'nppes:');

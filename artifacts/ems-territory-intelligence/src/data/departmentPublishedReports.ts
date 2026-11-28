@@ -49,6 +49,40 @@ export const chicagoDefibrillatorPayments: ProviderFundingEvidence[] = [{
   source: chicago,
 }];
 
+const maynard = {
+  label: 'Maynard Fire Department AED installation announcement', date: '2025-10-09',
+  url: 'https://maynardfd.com/2025/10/09/maynard-fire-announces-five-new-aeds-officially-installed-in-town-thanks-to-local-girl-scout/',
+} satisfies ProviderEvidenceSource;
+const sharon = {
+  label: 'Town of Sharon AED installation announcement', date: '2026-08-04',
+  url: 'https://sharonma.gov/m/newsflash/Home/Detail/144',
+} satisfies ProviderEvidenceSource;
+const district = {
+  label: 'DC Fire and EMS FY25–26 oversight response, pp. 24–25', date: 'FY2025',
+  url: 'https://dccouncil.gov/wp-content/uploads/2026/03/FEMS-FY25-26-Oversight-Pre-Hearing-RESPONSES.pdf',
+} satisfies ProviderEvidenceSource;
+const stateGrant = {
+  label: 'Florida Health 2026 State EMS Matching Grant Awards, published in Baker County packet', date: '2026-02-17',
+  url: 'https://www.bakercountyfl.org/board/agenda/CountyCommission_2172026_1.pdf',
+} satisfies ProviderEvidenceSource;
+const devine = {
+  label: 'HHS Departmental Appeals Board decision 3159, claims review findings', date: '2024-10-31',
+  url: 'https://www.hhs.gov/about/agencies/dab/decisions/board-decisions/2024/board-dab-3159/index.html',
+} satisfies ProviderEvidenceSource;
+
+const nowthen = {
+  label: 'Nowthen City Council payment register, reference 2103432', date: '2021-10-05',
+  url: 'https://www.cityofnowthen.gov/media/1906',
+} satisfies ProviderEvidenceSource;
+const delano = {
+  label: 'Delano Fire Department invoice distribution report, fund 704', date: '2025-06-03',
+  url: 'https://www.delanomn.gov/DocumentCenter/View/5463/10A1---CLAIMS-LISTING-FOR-JUNE-3-2025-PDF?bidId=',
+} satisfies ProviderEvidenceSource;
+const quincy = {
+  label: 'Quincy City Council minutes, AED replacement resolution', date: '2022-09-12',
+  url: 'https://www.quincyil.gov/files/assets/city/v/1/city-council-archive/2022/minutes/2022-09-12council-minutes.pdf',
+} satisfies ProviderEvidenceSource;
+
 export const departmentPublishedReports: ProviderEvidence[] = [
   {
     registryKey: 'FDID:GA:05702', registryName: 'Rome Fire Department',
@@ -124,6 +158,125 @@ export const departmentPublishedReports: ProviderEvidence[] = [
       reportingPeriod: 'July–November 2021 services, 2022 post-payment review',
       context: 'All 16 claims in the post-payment review sample were denied. The decision reports no appeal of this sample.',
       source: medicTransit,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:17174', registryName: 'Maynard Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'ZOLL', supplier: 'ZOLL', quantity: 5, owner: 'Town of Maynard',
+      status: 'In service reported', deployment: 'Five public-access locations',
+      details: 'The fire department reports five donated devices installed and introduced in October 2025. The count is specific to that deployment.',
+      source: maynard,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:21266', registryName: 'Town of Sharon Fire Department',
+    equipment: [{
+      category: 'aed', quantity: 4, status: 'In service reported', deployment: 'Sharon public-access expansion',
+      details: 'The town reported four newly installed units from a fire, public works, schools and recreation partnership. The count covers the 2026 additions.',
+      source: sharon,
+    }],
+  },
+  {
+    registryKey: 'FDID:DC:11001', registryName: 'Washington, DC Fire & EMS Department', combinedServices: true,
+    quality: [{
+      label: 'Utstein 1 survival to hospital discharge', value: 38.25, format: 'percent', reportingPeriod: 'FY2025',
+      context: 'The department measure covers sudden cardiac arrest with an initial rhythm of ventricular fibrillation.',
+      source: district,
+    }, {
+      label: 'Utstein 2 survival to hospital discharge', value: 48.25, format: 'percent', reportingPeriod: 'FY2025',
+      context: 'The department tracks suspected cardiac etiology with initial ventricular fibrillation, witnessed by a bystander other than 911 personnel, and layperson CPR.',
+      source: district,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:52021', registryName: 'Baker County Fire Rescue Department', combinedServices: true,
+    equipment: [{
+      category: 'monitor', manufacturer: 'Stryker / Physio-Control', model: 'LIFEPAK 15',
+      status: 'Documented historically', deployment: 'Primary rescue units',
+      details: 'The February 2026 grant attachment describes then-current LIFEPAK 15 units as 14 years old. The county sought two LIFEPAK 35 replacements, one for each of two primary rescue units.',
+      source: { ...stateGrant, label: 'Baker County Fire Rescue local grant request and equipment description' },
+    }],
+    funding: [{
+      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000,
+      localMatch: 13000, fiscalYear: 2026, basis: 'State award schedule lists a $130,000 project total for these monitors.',
+      source: stateGrant,
+    }, {
+      title: 'State matching grant for AEDs, cabinets and signs', status: 'Awarded', amount: 28509.52,
+      localMatch: 3167.72, fiscalYear: 2026, basis: 'State award schedule gives $31,677.24 as the project total.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:43041', registryName: 'Laurel Hill Volunteer Fire Department',
+    funding: [{
+      title: 'State matching grant for ZOLL AEDs', status: 'Awarded', amount: 3250, fiscalYear: 2026,
+      basis: 'The award gives the brand and purpose. The schedule does not specify model or number of units.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:35081', registryName: 'Madison County Fire Rescue',
+    funding: [{
+      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000, fiscalYear: 2026,
+      localMatch: 13000, basis: 'The award schedule lists a $130,000 project total and partial state funding.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:02072', registryName: 'Jacksonville Fire and Rescue',
+    funding: [{
+      title: 'State matching grant for ventilator and video laryngoscopes', status: 'Awarded', amount: 25872.19,
+      localMatch: 8620.06, fiscalYear: 2026, basis: 'The state schedule lists a $34,492.25 project total for both equipment classes.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'TX-DSHS:license:1000830', registryName: 'QUICK RESPONSE EMS',
+    billingDenials: [{
+      label: 'Medicare claim denials upheld on reconsideration', value: 13, denialPayer: 'Medicare',
+      reportingPeriod: 'January 2014–February 2015 services, 2016 reconsideration',
+      context: '13 of 32 reviewed ambulance claims remained denied following reconsideration, according to the final Board decision.',
+      source: devine,
+    }, {
+      label: 'Medicare claims denied in sampled review', value: 35, denialPayer: 'Medicare',
+      reportingPeriod: 'September–October 2018 services, 2018 review',
+      context: 'The final Board decision reports 35 of 39 sampled claims for A0425 and A0428. This is a historical review cohort.',
+      source: devine,
+    }],
+  },
+  {
+    registryKey: 'NERIS:FD27003711', registryName: 'Nowthen Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'Physio-Control / Stryker', model: 'LIFEPAK 1000',
+      supplier: 'Advanced First Aid Inc.', status: 'Purchase documented', paidOn: '2021-10-05',
+      details: 'The city register identifies a $2,180 cash payment on October 5 for Fire Department invoice 0921-599, dated September 28, 2021.',
+      source: nowthen,
+    }],
+  },
+  {
+    registryKey: 'FDID:MN:86106', registryName: 'Delano Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'ZOLL', model: 'AED Plus Semi-Automatic', supplier: 'Lifeline Incorporated',
+      status: 'Documented historically',
+      details: 'The city lists a $1,924.81 invoice line for this model in the Fire Department capital equipment fund. The report includes open and paid items and shows no check number for this line.',
+      source: delano,
+    }],
+  },
+  {
+    registryKey: 'FDID:IL:AA211', registryName: 'Quincy Fire Department',
+    equipment: [{
+      category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      details: 'The council minutes state that Quincy Fire and Adams County Ambulance were using this model in September 2022.',
+      source: quincy,
+    }],
+  },
+  {
+    registryKey: 'NPI:1730186271', registryName: 'ADAMS COUNTY AMBULANCE & E M S',
+    equipment: [{
+      category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      details: 'The council minutes identify Adams County Ambulance as a user of this model in September 2022.',
+      source: quincy,
     }],
   },
 ];

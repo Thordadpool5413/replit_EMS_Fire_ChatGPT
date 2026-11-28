@@ -6,7 +6,7 @@ export type DirectoryProvider = {
   city: string;
   zip: string;
   county: string;
-  countyBasis?: 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality';
+  countyBasis?: 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match';
   kind: 'ems' | 'fire' | 'combined';
   address?: string;
   point?: [number, number];

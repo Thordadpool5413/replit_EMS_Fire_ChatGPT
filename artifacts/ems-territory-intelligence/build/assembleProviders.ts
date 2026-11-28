@@ -91,6 +91,8 @@ const manifest = await loadSourceDirectoryManifest();
 const ohioLocalityCounties = JSON.parse(await readFile(
   new URL('./data/ohio-place-counties.json', import.meta.url), 'utf8',
 )).places as Record<string, string>;
+const providerLocalities = JSON.parse(await readArchive('provider-locality-counties')) as { zipLocalities: Record<string, string>; ohioLocalities: Record<string, string> };
+const normalizedLocality = (city?: string) => city?.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '') ?? '';
 const texasCountyByName = new Map([...censusCountyState].flatMap(([fips, state]) =>
   state === 'TX' && manifest.countyNames[fips]
     ? [[manifest.countyNames[fips].replace(/ County$/i, '').toLowerCase(), fips] as const]
@@ -138,6 +140,7 @@ const counts = {
   countyFromZcta: 0,
   countyFromMailingRoster: 0,
   countyFromLocality: 0,
+  countyFromFederalLocality: 0,
   noCountyDirectory: 0,
   secondaryPracticeRows: 0,
   secondaryPracticeCountyRows: 0,
@@ -228,6 +231,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const p = main.profile,
       key = profileSourceKey(ref);
     let linkedPractices = 0;
+    const sameStatePracticeCounties = new Map<string, { county: string; city: string; basis: string }>();
     for (const member of members) {
       if (!member.ref.id.startsWith('nppes:')) continue;
       const npi = member.ref.id.slice(6);
@@ -252,6 +256,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
         });
         if (!addressCounty) counts.secondaryPracticeCountyFromZcta++;
         countyPracticeLocations.set(county, locations);
+        if (row.address.state === state) {
+          const city = row.address.city;
+          sameStatePracticeCounties.set(county + '/' + city.toLowerCase(), {
+            county, city, basis: 'Reported NPPES practice address · ' + countyBasis,
+          });
+        }
         counts.secondaryPracticeCountyRows++;
       }
     }
@@ -285,14 +295,24 @@ for (const state of Object.keys(manifest.byState).sort()) {
       ? zipCounty : undefined;
     const localityCounty = ohioCounty && censusCountyState.get(ohioCounty) === 'OH' && manifest.countyNames[ohioCounty]
       ? ohioCounty : undefined;
-    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || '';
+    const cityKey = normalizedLocality(p.city);
+    const federalCounty = canUseFallback && !statisticalCounty && !localityCounty && !mailingCounty
+      ? ref.source === 'registry' && zip
+        ? providerLocalities.zipLocalities[state + ':' + cityKey + ':' + zip]
+        : ref.source === 'state-ems' && state === 'OH' ? providerLocalities.ohioLocalities[cityKey] : undefined
+      : undefined;
+    const federalLocality = federalCounty && censusCountyState.get(federalCounty) === state && manifest.countyNames[federalCounty]
+      ? federalCounty : undefined;
+    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || '';
     const countyBasis: DirectoryProvider['countyBasis'] = mailingCounty
       ? 'Texas DSHS mailing county'
       : localityCounty ? 'Census 2024 Ohio roster locality'
-        : statisticalCounty ? 'Census 2020 ZIP area' : undefined;
+        : statisticalCounty ? 'Census 2020 ZIP area'
+          : federalLocality ? 'USGS and Census locality match' : undefined;
     if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
     if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
     if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;
+    if (countyBasis === 'USGS and Census locality match') counts.countyFromFederalLocality++;
     const site =
       !p.withholdGeography &&
       (p.coordinates
@@ -346,6 +366,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
       places.set(area.countyFips + '/' + area.city.toLowerCase(), {
         county: area.countyFips, city: area.city, basis: 'Documented fire and EMS service agreement',
       });
+    }
+    if (!county && !places.size && !p.withholdGeography) {
+      for (const [locationKey, location] of sameStatePracticeCounties) places.set(locationKey, location);
     }
     if (!county && !places.size) counts.noCountyDirectory++;
     places.delete(county + '/' + (p.city ?? '').toLowerCase());

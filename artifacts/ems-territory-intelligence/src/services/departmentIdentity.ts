@@ -13,7 +13,7 @@ for (const [state, sources] of Object.entries(byState)) {
     const entries = aliasesByDepartment.get(department) ?? [];
     entries.push(key);
     aliasesByDepartment.set(department, entries);
-    if (/^(NPI:|STATE-EMS:FL:license:|TX-DSHS:license:)/.test(key)) combined.add(state + ':' + fdid);
+    if (/^(NPI:|STATE-EMS:(?:FL|MA):license:|TX-DSHS:license:)/.test(key)) combined.add(state + ':' + fdid);
   }
 }
 
@@ -22,7 +22,7 @@ for (const [state,sources] of Object.entries(siteByState)) {
   for (const [key,target] of Object.entries(sources)) {
     const entries=aliasesByDepartment.get(target) ?? [];
     entries.push(key); aliasesByDepartment.set(target,entries);
-    if (target.startsWith('FDID:') && /^(NPI:|STATE-EMS:FL:license:|TX-DSHS:license:)/.test(key)) combined.add(target.slice(5));
+    if (target.startsWith('FDID:') && /^(NPI:|STATE-EMS:(?:FL|MA):license:|TX-DSHS:license:)/.test(key)) combined.add(target.slice(5));
   }
 }
 
@@ -39,7 +39,7 @@ export function isCombinedDepartment(key?: string) {
 
 export function profileSourceKey(ref: ProviderProfileRef) {
   if (ref.source === 'neris') return 'NERIS:' + ref.id;
-  if (ref.source === 'state-ems') return ['STATE-EMS', ref.state, ref.state === 'FL' ? 'license' : 'agency-code', ref.id].join(':');
+  if (ref.source === 'state-ems') return ['STATE-EMS', ref.state, ref.state === 'FL' || ref.state === 'MA' ? 'license' : 'agency-code', ref.id].join(':');
   return ref.id.replace(/^usfa:/, 'FDID:').replace(/^nppes:/, 'NPI:');
 }
 

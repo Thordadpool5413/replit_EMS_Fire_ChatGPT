@@ -62,7 +62,7 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
     {!snapshot && !failed ? <p role="status">Loading public evidence coverage…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
     {national && snapshot && <>
       <p className="text-sm">{Object.keys(snapshot.byState).length} states and districts · {Object.keys(snapshot.byCounty).length.toLocaleString()} county areas</p>
-      <p className="text-sm">Across 51 states and D.C., Florida and Ohio have connected official rosters; Texas has a searchable state-source directory and New York has a Westchester regional directory. The remaining 47 state and district pages link to discovery sources rather than ingested provider rosters.</p>
+      <p className="text-sm">Across the 50 states and D.C., Florida, Massachusetts and Ohio have connected official rosters; Texas has a searchable state-source directory and New York has a Westchester regional directory. The remaining 46 state and district pages link to discovery sources rather than ingested provider rosters.</p>
       <label className="block text-sm my-2">State or district
         <select className="block border rounded px-2 py-1" value={selectedState} onChange={event => setSelectedState(event.target.value)}>
           <option value="">Select a state or D.C.</option>

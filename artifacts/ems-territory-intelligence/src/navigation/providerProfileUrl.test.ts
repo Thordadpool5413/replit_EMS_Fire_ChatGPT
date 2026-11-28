@@ -24,9 +24,10 @@ test('every national state registry row can be addressed by its original ID', ()
 });
 
 test('profile links reject cross-state fire IDs and unsupported input', () => {
-  for (const value of ['TX/registry/usfa:FL:61091', 'FL/registry/../x', 'FL/state-ems/abc', 'FL/neris/<test>', 'FL/unrecognized/123']) {
+  for (const value of ['TX/registry/usfa:FL:61091', 'FL/registry/../x', 'FL/state-ems/abc', 'FL/neris/<test>', 'MA/state-ems/AMB-123', 'RI/state-ems/AMB-1234', 'FL/unrecognized/123']) {
     assert.equal(parseProviderProfileRef(value), undefined);
   }
+  assert.deepEqual(parseProviderProfileRef('MA/state-ems/AMB-1234'), { source: 'state-ems', id: 'AMB-1234', state: 'MA' });
 });
 
 test('enrichment belongs to exact registry identities and preserves purchase status', () => {

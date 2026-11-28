@@ -1,4 +1,4 @@
-"""Build directory-only county context for public registry ZIP/city pairs and Ohio roster localities.
+"""Build directory-only county context for registry and EMS roster ZIP/city pairs.
 
 Pass the original USGS PopulatedPlaces_National_Text.zip, Census 2020 land-area
 ZCTA/county relationship file, and matching Census 2024 500k national place and
@@ -73,6 +73,12 @@ def build(gnis, zcta, places, counties, zip_shapes):
                     requests[(numeric, key)].add(row[5][:5])
     ohio = load_json(registry / "state-ems/OH.json")["records"]
     ohio_requests = {locality(row["city"]) for row in ohio}
+    massachusetts = load_json(registry / "state-ems/MA.json")["records"]
+    for row in massachusetts:
+        if row["stateCode"] != "MA" or not re.fullmatch(r"\d{5}", row["postalCode"]):
+            continue
+        if key := locality(row["city"]):
+            requests[("25", key)].add(row["postalCode"])
 
     zip_counties = defaultdict(set)
     with zcta.open(encoding="utf-8-sig") as handle:

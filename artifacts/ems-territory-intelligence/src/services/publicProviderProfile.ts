@@ -12,6 +12,7 @@ import { registryIdentityLabel, registryIdentityKey, snapshotRegistryIdentity, t
 import { loadTexasReviewRoster, texasServiceName } from './texasEmsReviewRoster';
 import { loadWestchesterCatalog } from './westchesterEmsReview';
 import { loadOhioRoster, ohioRegistryIdentity } from './stateEmsRoster';
+import { loadMassachusettsRoster, massachusettsRegistryIdentity } from './massachusettsEmsRoster';
 
 export type PublicProviderProfile = {
   name: string;
@@ -43,7 +44,9 @@ export type PublicProviderProfile = {
 function fromIdentity(identity: RegistryIdentity): PublicProviderProfile {
   return {
     name: identity.name,
-    kind: identity.sourceName === 'USFA NFDR' || identity.sourceName === 'NERIS' ? 'Fire department' : 'EMS organization',
+    kind: identity.sourceName === 'USFA NFDR' || identity.sourceName === 'NERIS' ||
+      /\bfire\s+(?:department|district|rescue)\b/i.test(identity.name)
+      ? 'Fire department' : 'EMS organization',
     state: getEmsJurisdictionSourceCoverage(identity.stateCode)?.name ?? identity.stateCode,
     stateCode: identity.stateCode,
     city: identity.city, zip: identity.postalCode,
@@ -117,6 +120,19 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
       const roster = await loadOhioRoster();
       const row = roster.records.find((entry) => entry.identifier === ref.id);
       return row ? fromIdentity(ohioRegistryIdentity(roster, row)) : undefined;
+    }
+    if (ref.state === 'MA') {
+      const roster = await loadMassachusettsRoster();
+      const row = roster.records.find((entry) => entry.identifier === ref.id);
+      if (!row) return;
+      const profile = fromIdentity(massachusettsRegistryIdentity(roster, row));
+      profile.registryFields = fields([
+        ['Roster status', row.licenseStatus],
+        ['License type', 'Ambulance Service License'],
+        ['Service ownership type', row.serviceOwnershipType],
+        ['Service contact phone', row.servicePhone],
+      ]);
+      return profile;
     }
     const [roster, manifest, locations] = await Promise.all([loadFloridaRoster(), loadSourceDirectoryManifest(), loadNationalLocationState('FL')]);
     const row = roster.records.find((entry) => entry.identifier === ref.id);

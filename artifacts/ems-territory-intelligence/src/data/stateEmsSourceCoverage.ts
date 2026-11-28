@@ -1,8 +1,8 @@
 /**
  * State and territorial EMS source routes.
  *
- * A directory route is not a state license dataset. Ohio and Florida have staged state rosters;
- * Texas and Westchester have separate review-only catalogs; other routes are manual references.
+ * A directory route is not a state license dataset. Florida, Massachusetts and Ohio have staged
+ * state rosters; Texas and Westchester have separate regional/state source catalogs.
  */
 export type EmsJurisdictionCoverageStatus =
   | "official-agency-roster"
@@ -193,11 +193,21 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
             appConnection:"39 named regional listings are searchable. Potential NPPES/USFA links remain source references; saved agency profiles are created only through user action.",
             limitations:"Regional listings do not establish statewide coverage, current licensure, service areas, locations, equipment or operations.",
           }],
-        } : code === "PA" || code === "MA" ? {
+        } : code === "MA" ? {
+          code,name,level:"state" as const,coverageStatus:"official-agency-roster" as const,
+          sourceName:"Massachusetts DPH Office of Emergency Medical Services ambulance service licenses",
+          sourceUrl:"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
+          directoryUrl:"https://checkahealthlicense.mass.gov/",
+          sourceScope:"Current Ambulance Service License records with a Massachusetts-reported organization address.",
+          matchKeys:["Massachusetts ambulance license number","Organization name and reported city","License status and service level"],
+          periodAndFreshness:"Bundled public export generated 2026-11-28. The state page defines Current status as operational regardless of the displayed expiration date.",
+          appConnection:"305 current Massachusetts-address license listings are included in the statewide directory; 295 have Census ZIP-area or unique locality county placement, while 10 stay statewide because the address does not resolve to one county. The roster is source-linked; saved Replit agency profiles are created only through user action.",
+          limitations:"The license address is not a station coordinate or county service boundary. Equipment, clinical outcomes, grants and supplier contracts require separate provider-level sources."
+        } : code === "PA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
-          sourceName:code==="PA"?"Pennsylvania EMS agency public search":"Massachusetts licensed ambulance service directory",
-          sourceUrl:code==="PA"?"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx":"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
-          directoryUrl:code==="PA"?"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx":"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
+          sourceName:"Pennsylvania EMS agency public search",
+          sourceUrl:"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx",
+          directoryUrl:"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx",
           sourceScope:"Official state provider lookup or ambulance service listing.",
           matchKeys:["Agency name","State-issued identifier where published"],
           periodAndFreshness:"Check the source directly for the current record and reporting date.",

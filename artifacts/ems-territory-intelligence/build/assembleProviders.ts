@@ -31,6 +31,7 @@ import { loadNationalLocationState } from '../src/services/nationalLocationSnaps
 import { loadNerisStateCatalog } from '../src/services/nerisStationCatalog';
 import { loadFloridaRoster, floridaServiceName } from '../src/services/floridaEmsRoster';
 import { loadOhioRoster } from '../src/services/stateEmsRoster';
+import { loadMassachusettsRoster } from '../src/services/massachusettsEmsRoster';
 import { loadTexasReviewRoster } from '../src/services/texasEmsReviewRoster';
 import { loadWestchesterCatalog } from '../src/services/westchesterEmsReview';
 import {
@@ -204,6 +205,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'state-ems',
       (await loadOhioRoster()).records.map((r) => r.identifier),
     );
+  if (state === 'MA')
+    add(
+      'state-ems',
+      (await loadMassachusettsRoster()).records.map((r) => r.identifier),
+    );
   if (state === 'TX')
     add(
       'regional-ems',
@@ -339,7 +345,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const federalCounty = canUseFallback && !statisticalCounty && !localityCounty && !mailingCounty
       ? ref.source === 'registry' && zip
         ? providerLocalities.zipLocalities[state + ':' + cityKey + ':' + zip]
-        : ref.source === 'state-ems' && state === 'OH' ? providerLocalities.ohioLocalities[cityKey] : undefined
+        : ref.source === 'state-ems' && state === 'MA' && zip
+          ? providerLocalities.zipLocalities[state + ':' + cityKey + ':' + zip]
+          : ref.source === 'state-ems' && state === 'OH' ? providerLocalities.ohioLocalities[cityKey] : undefined
       : undefined;
     const federalLocality = federalCounty && censusCountyState.get(federalCounty) === state && manifest.countyNames[federalCounty]
       ? federalCounty : undefined;
@@ -427,7 +435,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         county: area.countyFips, city: area.city, basis: 'Documented fire and EMS service agreement',
       });
     }
-    if (!county && !places.size && !p.withholdGeography) {
+    if (!county && !places.size && !p.withholdGeography && !(ref.source === 'state-ems' && state === 'MA')) {
       for (const [locationKey, location] of sameStatePracticeCounties) places.set(locationKey, location);
     }
     if (!county && !places.size) counts.noCountyDirectory++;
@@ -465,6 +473,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     counts.historicStationPhones += sites.filter((s) => s.phone).length;
   }
   rows.sort((a, b) => a.name.localeCompare(b.name, 'en-US') || a.ref.id.localeCompare(b.ref.id));
+  if (state === 'MA') {
+    const maLicenses = rows.filter((row) => row.ref.source === 'state-ems');
+    assert.equal(maLicenses.length, 305, 'Massachusetts license listings must match the current in-state source roster');
+    assert.ok(maLicenses.every((row) => !row.point), 'A reported license address must not create a station pin');
+    assert.ok(
+      maLicenses.every((row) => !row.county || ['Census 2020 ZIP area', 'USGS and Census locality match'].includes(row.countyBasis ?? '')),
+      'Massachusetts county placement must retain its ZIP-area or exact locality basis',
+    );
+  }
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], state + '.json'), JSON.stringify(rows));
     await writeFile(

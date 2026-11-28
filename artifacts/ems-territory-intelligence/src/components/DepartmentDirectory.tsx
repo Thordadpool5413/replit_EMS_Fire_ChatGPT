@@ -50,7 +50,6 @@ function RecordDetails({ row, ...actions }: { row: DirectoryProvider } & Actions
             {profile.identifier} · {profile.source.date}
           </p>
           <p>{profile.address}</p>
-          <small>End-user validation required</small>
           {id && <RegistryAccountReview showPublicProfile={false} identity={id} {...actions} />}
         </>
       )}

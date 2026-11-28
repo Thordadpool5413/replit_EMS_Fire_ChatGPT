@@ -1348,7 +1348,7 @@ export default function App() {
         {/* Predictive Lead Queue (Accounts Workspace) */}
         {activeTab === 'queue' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public registry listings and saved accounts together. Source listings are separate from saved work and require end-user validation.</p></section>
+            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public registry listings and saved Replit agency profiles together. Public source records are separate from saved profiles.</p></section>
             <ReviewedAccountPriorityQueue agencies={agencies} onOpenAgency={handleOpenAgencyProfile} onCreateTask={createFollowUp}/>
             <PredictiveLeadQueue
               agencies={agencies}

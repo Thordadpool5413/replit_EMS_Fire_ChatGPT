@@ -37,6 +37,7 @@ import { ProviderCallBrief } from './ProviderCallBrief';
 import { ProviderPurchasing } from './ProviderPurchasing';
 import { ProviderPublishedBilling } from './ProviderPublishedBilling';
 import { ProviderMetrics } from './ProviderMetrics';
+import { ProfileReplitSourceData } from './ProfileReplitSourceData';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './ProviderPublicSources';
 import { formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
 
@@ -313,6 +314,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
       {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
       {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
       {ref && <WorkspaceDepartmentFacts record={ref} section={section}/>}
+      <ProfileReplitSourceData identity={profile?.identity} section={section} />
       {section === 'equipment' ? <div className="pr-detail-wrap">
         {(timelineEvidence?.equipment?.length || timelineEvidence?.funding?.length) ? <ProviderStory key={reference} evidence={timelineEvidence} nerisId={stationId}/> : null}
         <ProviderEquipmentFunding evidence={evidence}>

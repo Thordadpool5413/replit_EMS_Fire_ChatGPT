@@ -22,6 +22,16 @@ function snapshotScope(agencyId: string, binding: string, kind: ProviderSourceKi
 function cleanLabel(value: unknown) {
   return typeof value === 'string' && value.length <= 160 && !/[\u0000-\u001f\u007f]/.test(value) ? value.trim() : '';
 }
+function cleanSourceUrl(value: unknown): string | undefined | null {
+  if (value === undefined || value === '') return undefined;
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 function present(row?: typeof snapshots.$inferSelect) {
   return row ? { ...row.report, revision: row.revision, savedAt: row.createdAt.toISOString() } : null;
 }
@@ -58,10 +68,11 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
   const params = scope(req.params.agencyId, req.params.kind);
   const body = object(req.body);
   const source = cleanLabel(body.source);
+  const sourceUrl = cleanSourceUrl(body.sourceUrl);
   const cohort = params?.kind === 'billing' ? cleanLabel(body.cohort) : '';
   const definition = params?.kind === 'billing' ? cleanLabel(body.denialDefinition) : '';
   const { binding, expectedRevision, csv } = body;
-  if (!params || !source || typeof binding !== 'string' || !/^[a-f0-9]{64}$/.test(binding) ||
+  if (!params || !source || sourceUrl === null || typeof binding !== 'string' || !/^[a-f0-9]{64}$/.test(binding) ||
     typeof expectedRevision !== 'number' || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647 ||
     typeof csv !== 'string' || body.attested !== true ||
     (params.kind === 'billing' && (!cohort || !billingDenialDefinitions.some(item => item === definition)))) {
@@ -80,7 +91,7 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
       if (params.kind === 'billing' && definition === 'not provided' && rows.some(row => row.initial !== null || row.final !== null)) {
         return { status: 400, error: 'Select the reported denial definition when providing denied counts.' };
       }
-      const report = { source, cohort, definition, rows };
+      const report = { source, sourceUrl, cohort, definition, rows };
       const digest = createHash('sha256').update(JSON.stringify(report)).digest('hex');
       const [latest] = await tx.select().from(snapshots).where(snapshotScope(params.agencyId, binding, params.kind))
         .orderBy(desc(snapshots.revision)).limit(1);

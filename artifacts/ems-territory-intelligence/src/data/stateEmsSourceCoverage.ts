@@ -2,7 +2,7 @@
  * State and territorial EMS source routes.
  *
  * A directory route is not a state license dataset. Ohio and Florida have staged state rosters;
- * the other direct state routes are manual references, not ingested license datasets.
+ * Texas and Westchester have separate review-only catalogs; other routes are manual references.
  */
 export type EmsJurisdictionCoverageStatus =
   | "official-agency-roster"
@@ -22,6 +22,14 @@ export interface EmsJurisdictionSourceCoverage {
   periodAndFreshness: string;
   appConnection: string;
   limitations: string;
+  supplementalSources?: {
+    name: string;
+    url: string;
+    scope: string;
+    freshness: string;
+    appConnection: string;
+    limitations: string;
+  }[];
 }
 
 const EMS_GOV_STATE_SYSTEMS =
@@ -153,7 +161,7 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
           sourceScope:"Monthly organization-level EMS provider agency roster.",
           matchKeys:["Texas-issued provider license identifier","Organization name and reported address"],
           periodAndFreshness:"Verify the downloaded edition and individual status with DSHS.",
-          appConnection:"Official source link and review-only acquisition pipeline; no Texas records published in app yet.",
+            appConnection:"A searchable directory currently exposes 765 named entries from the 1,386-row provider and first-responder source package. The source-reported address and geography remain separate; the roster does not generate saved agency accounts.",
           limitations:"Reported address is not necessarily a physical station; no inferred service level, FDID, NPI or equipment."
         } : code === "VA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
@@ -175,6 +183,16 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
           periodAndFreshness:"Bundled source update 2026-05-05; retrieved 2026-11-24.",
           appConnection:"1,520 state source listings staged in the searchable Ohio roster; explicit account creation for reported EMS service levels.",
           limitations:"Agency codes are not license numbers, FDIDs or NPIs. Listings are not current licensure or service-area proof."
+        } : code === "NY" ? {
+          ...directoryRoute(code,name,"state"),
+          supplementalSources:[{
+            name:"Westchester Regional EMS Council agency directory",
+            url:"https://wremsco.org/WREMSCOAgencies/",
+            scope:"Regional source catalog with 88 reported rows; it is not a statewide EMS roster.",
+            freshness:"The source does not publish a record date; the review catalog was retrieved 2026-11-26.",
+            appConnection:"39 named regional listings are searchable. Potential NPPES/USFA links remain source references; saved agency profiles are created only through user action.",
+            limitations:"Regional listings do not establish statewide coverage, current licensure, service areas, locations, equipment or operations.",
+          }],
         } : code === "PA" || code === "MA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
           sourceName:code==="PA"?"Pennsylvania EMS agency public search":"Massachusetts licensed ambulance service directory",

@@ -6,7 +6,7 @@ import {loadSourceDirectoryManifest} from '../../services/nationalSourceDirector
 import { DepartmentContacts } from './DepartmentContacts';
 import { WorkspaceDepartmentFacts } from './WorkspaceDepartmentFacts';
 import { loadProviderCatalog } from '../../services/providerCatalog';
-import { departmentKey, profileSourceKey } from '../../services/departmentIdentity';
+import { departmentKey, profileSourceKey, isNppesIdentityCandidate } from '../../services/departmentIdentity';
 import { ServiceBrief, DepartmentSourceFields, DepartmentPayments } from './ServiceBrief';
 import { departmentAliases, isCombinedDepartment } from '../../services/departmentIdentity';
 import { ProviderChanges } from './ProviderChanges';
@@ -255,7 +255,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const combined = row?.kind === 'combined' || evidence?.combinedServices || isCombinedDepartment(profile?.registryKey);
   const artKind = combined ? 'combined' : row?.kind === 'fire' || profile?.kind === 'Fire department' ? 'fire' : 'ems';
   const art = { combined: combinedArt, fire: fireArt, ems: emsArt }[artKind];
-  const agencyLabel = combined ? 'Fire & EMS department' : artKind==='fire' ? 'Fire department' : profile?.kind;
+  const identityCandidate = ref ? isNppesIdentityCandidate(ref) : false;
+  const agencyLabel = identityCandidate ? 'NPPES organization listing'
+    : combined ? 'Fire & EMS department' : artKind==='fire' ? 'Fire department' : profile?.kind;
 
   useEffect(() => {
     if (profile && ref) {

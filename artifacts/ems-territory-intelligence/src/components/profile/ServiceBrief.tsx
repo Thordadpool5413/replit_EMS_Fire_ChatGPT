@@ -20,6 +20,7 @@ import {
 import { providerProfileHref, type ProviderProfileRef } from '../../navigation/providerProfileUrl';
 import {
   departmentProfile,
+  isNppesIdentityCandidate,
   isCombinedDepartment,
   profileSourceKey,
 } from '../../services/departmentIdentity';
@@ -185,6 +186,7 @@ export function ServiceBrief({
   const ref = departmentProfile(record),
     key = profileSourceKey(ref),
     href = providerProfileHref(ref);
+  const identityCandidate = isNppesIdentityCandidate(ref);
   const query = useDepartmentBrief(ref),
     data = query.data;
   if (linkToPublicProfile && !data?.records.length) return null;
@@ -196,7 +198,8 @@ export function ServiceBrief({
         ? 'fire'
         : 'ems');
   const Mark = kind === 'ems' ? Ambulance : kind === 'fire' ? Flame : Building2;
-  const label = kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
+  const label = identityCandidate ? 'NPPES organization listing'
+    : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
   const facts = selectFacts([...(data?.facts ?? []), ...workspaceFacts]),
     lead = facts[0],
     Lead = lead ? symbols[lead.kind] : ClipboardList;

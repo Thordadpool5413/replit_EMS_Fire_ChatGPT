@@ -49,6 +49,11 @@ export function departmentProfile(ref: ProviderProfileRef): ProviderProfileRef {
   return key ? { state: ref.state, source:'registry', id:'usfa:' + key.slice(5) } : ref;
 }
 
+export function isNppesIdentityCandidate(ref: ProviderProfileRef) {
+  const canonical = departmentProfile(ref);
+  return canonical.source === 'registry' && canonical.id.startsWith('nppes:');
+}
+
 export function departmentAliases(state: string, key?: string) {
   if (!key || (!key.startsWith('NPI:') && !key.startsWith('FDID:' + state + ':'))) return [];
   return aliasesByDepartment.get(key) ?? [];

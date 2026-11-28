@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { departmentAliases, departmentProfile, isCombinedDepartment } from './departmentIdentity';
+import { departmentAliases, departmentProfile, isCombinedDepartment, isNppesIdentityCandidate } from './departmentIdentity';
 import { directoryProviders, directorySourceMatches, type SourceDirectoryRecord } from './nationalSourceDirectory';
 import { activeProviderRecords, matchesAgencyScope } from '../utils/providerRecordTrust';
 import type { Agency } from '../types';
@@ -12,6 +12,12 @@ test('Flagler county license, station registry and fire registry open one depart
  assert.ok(departmentAliases('FL','FDID:FL:61091').includes('STATE-EMS:FL:license:1801'));
  assert.ok(isCombinedDepartment('FDID:FL:61091'));
  assert.equal(departmentProfile({state:'OH',source:'state-ems',id:'1801'}).state,'OH');
+});
+
+test('NPPES-only organizations remain identity candidates unless an exact department crosswalk exists',()=>{
+ assert.equal(isNppesIdentityCandidate({state:'FL',source:'registry',id:'nppes:1234567890'}),true);
+ assert.equal(isNppesIdentityCandidate({state:'FL',source:'registry',id:'nppes:1033215348'}),false);
+ assert.equal(isNppesIdentityCandidate({state:'FL',source:'registry',id:'usfa:FL:07252'}),false);
 });
 
 test('Orange County billing and fire identities produce one selectable provider under both scopes',()=>{

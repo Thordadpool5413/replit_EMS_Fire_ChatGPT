@@ -55,4 +55,6 @@ assert.equal(EMS_JURISDICTION_SOURCE_URLS.floridaMqaLicenseSearch, florida?.sour
 assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="VA")?.coverageStatus,"official-license-reference");
 assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-license-reference").map(entry=>entry.code).sort(),["MA","PA","TX","VA"]);
 assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-agency-roster").map(entry=>entry.code),["FL","OH"]);
-console.log("EMS source coverage checks passed: 56 jurisdictions, four official lookup routes and Florida/Ohio agency rosters.");
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="TX")?.appConnection ?? "", /765 named entries/);
+assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="NY")?.supplementalSources?.[0]?.appConnection.includes("39 named regional listings"), true);
+console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Ohio official rosters, and accurately labeled Texas/New York review catalogs.");

@@ -17,7 +17,8 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
   const comparable = metrics.filter(metric => metric.comparison === 'apparatus');
   const source = comparable[0]?.source;
   const grouped = source && comparable.length > 1 && comparable.every(metric =>
-    metric.source.url === source.url && metric.source.date === source.date && Number.isInteger(metric.value) && metric.value >= 0);
+    metric.source.url === source.url && metric.source.date === source.date &&
+    metric.reportingPeriod === comparable[0].reportingPeriod && Number.isInteger(metric.value) && metric.value >= 0);
   const periods = new Map<string, DepartmentMetric[]>();
   for (const metric of metrics) {
     if (!metric.reportingPeriod) continue;
@@ -33,7 +34,7 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
   const max = grouped ? Math.max(...comparable.map(metric => metric.value), 1) : 1;
 
   return <>
-    <dl className="pr-metrics pr-metric-cards">
+    {featured.length > 0 && <dl className="pr-metrics pr-metric-cards">
       {featured.map(metric => {
         const Icon = iconFor(metric.label);
         return <div key={metric.label + ':' + (metric.reportingPeriod ?? metric.source.date)} className="pr-metric-card">
@@ -42,7 +43,7 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
             <span className="pr-metric-bar" aria-hidden="true"><span style={{ width: metric.value + '%' }} /></span>}{metric.context && <small>{metric.context}</small>}<ProviderSourceLink source={metric.source} /></dd>
         </div>;
       })}
-    </dl>
+    </dl>}
     {trends.length > 0 && <section className="pr-apparatus-comparison">
       <h3><HeartPulse size={19} aria-hidden="true" /> Published year-over-year figures</h3>
       {trends.map(([label, rows]) => {
@@ -65,6 +66,8 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
         {comparable.map(metric => <div key={metric.label}>
           <dt>{metric.label}</dt><dd>{metric.value.toLocaleString('en-US')}
             <span className="pr-metric-bar" aria-hidden="true"><span style={{ width: (metric.value / max * 100) + '%' }} /></span>
+            {metric.reportingPeriod && metric.reportingPeriod !== source.date && <small>{metric.reportingPeriod}</small>}
+            {metric.context && <small>{metric.context}</small>}
           </dd>
         </div>)}
       </dl>

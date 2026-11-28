@@ -1,4 +1,4 @@
-import { savedDepartmentRef } from './matchedWorkspaceFacts';
+import { matchedWorkspaceAgency, savedDepartmentRef } from './matchedWorkspaceFacts';
 import type { Agency } from '../types';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,4 +86,48 @@ test('saved accounts match the same department as the public license and keep ge
   assert.deepEqual(savedDepartmentRef(cocoa), { source: 'registry', state: 'FL', id: 'usfa:FL:19052' });
   assert.equal(savedDepartmentRef({ ...cocoa, stateCode: 'GA' }), undefined);
   assert.equal(savedDepartmentRef({ ...cocoa, dataProvenanceTier: 'generated_prospect' }), undefined);
+});
+
+test('statewide county review includes only profiles without either a recorded county or a documented service area', () => {
+  const row: DirectoryProvider = {
+    ref: { source: 'registry', state: 'VA', id: 'usfa:VA:01300' },
+    name: 'Arlington County Fire Department', city: 'Arlington', county: '', zip: '22201', kind: 'combined',
+  };
+  const withServiceArea = {
+    ...row,
+    otherPlaces: [{ county: '51610', city: 'Falls Church', basis: 'Documented fire and EMS service agreement' }],
+  };
+  assert.deepEqual(filterProviders([row, withServiceArea], { category: 'all', unassignedOnly: true }), [row]);
+  assert.deepEqual(filterProviders([row, withServiceArea], { category: 'ems', countyFips: '51610' }), [withServiceArea]);
+});
+
+test('private records resolve to one saved account on both fire and EMS routes', () => {
+  const source = { state: 'FL', source: 'state-ems', id: '518' } as const;
+  const cocoa = {
+    id: 'cocoa',
+    stateCode: 'FL',
+    registryIdentity: {
+      sourceName: 'State EMS', identifierKind: 'license', identifier: '518', stateCode: 'FL',
+    },
+    sourceRecordAssociations: [],
+  } as unknown as Agency;
+  assert.equal(matchedWorkspaceAgency(source, [cocoa]), cocoa);
+  assert.equal(matchedWorkspaceAgency(departmentProfile(source), [cocoa]), cocoa);
+  assert.equal(matchedWorkspaceAgency(source, [cocoa, { ...cocoa, id: 'second-cocoa' }]), undefined);
+  assert.equal(matchedWorkspaceAgency(source, [{ ...cocoa, stateCode: 'TX' }]), undefined);
+  assert.equal(matchedWorkspaceAgency(source, [{ ...cocoa, dataProvenanceTier: 'generated_prospect' }]), undefined);
+});
+
+
+test('conflicting counties can find the same profile while headquarters stays unassigned', () => {
+  const row: DirectoryProvider = {
+    ref: { state: 'IL', source: 'registry', id: 'usfa:IL:KB163' },
+    name: 'Cabery Area Fire Protection District', city: 'Cabery', zip: '60919', county: '',
+    kind: 'fire', countyConflict: { registry: '17091', streetMatch: '17053' },
+  };
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17091' }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17053' }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', unassignedOnly: true }), [row]);
+  assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17095' }), []);
+  assert.equal(row.point, undefined);
 });

@@ -38,3 +38,4 @@ for(const state of Object.keys(manifest.byState))assert.ok(states.has(state),'Mi
 console.log(JSON.stringify({total,usfa,nppes,missingFdid,unassigned,counties:counties.size,statesAndDc,sourceChunks:states.size},null,2));
 
 execFileSync('python3',['scripts/build-provider-aliases.py','--check'],{stdio:'inherit'});
+execFileSync('python3',['scripts/build-provider-site-aliases.py','--check'],{stdio:'inherit'});

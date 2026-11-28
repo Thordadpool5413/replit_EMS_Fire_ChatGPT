@@ -39,7 +39,7 @@ export function providerCatalog(root: string): Plugin {
         void cleanup();
       });
       server.middlewares.use(async (req, res, next) => {
-        const match = /\/data\/providers\/((?:(?:contacts|stations|awards|coverage)-)?[A-Z]{2}\.json)(?:\?.*)?$/.exec(
+        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json)(?:\?.*)?$/.exec(
           req.url ?? '',
         );
         if (!match) return next();
@@ -48,6 +48,7 @@ export function providerCatalog(root: string): Plugin {
           res.setHeader('Content-Type', 'application/json');
           res.end(bytes);
         } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') return next();
           next(error);
         }
       });

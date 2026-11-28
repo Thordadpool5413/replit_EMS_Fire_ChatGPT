@@ -10,6 +10,7 @@ registry = app / 'public/registry'
 data = app / 'src/data'
 read = lambda path: json.loads(path.read_text())
 existing = read(data/'providerDepartmentAliases.json')
+reviewed_municipal = read(data/'reviewedMunicipalAmbulance.json')
 token = lambda value: ' '.join(re.findall(r'[a-z0-9]+', (value or '').lower()))
 street_words = {'north':'n','south':'s','east':'e','west':'w','road':'rd','avenue':'ave','street':'st','boulevard':'blvd','drive':'dr','lane':'ln','highway':'hwy','fourth':'4th'}
 
@@ -93,6 +94,32 @@ for state, aliases in sorted(existing.items()):
         fire_row=next(r for r in rows if r[0]=='FDID:FL:19011')
         if name(license_row[1])=='cape canaveral volunteer fire department' and name(fire_row[1])=='canaveral fire rescue' and street(license_row[4])==street(fire_row[4])=='8970columbiard':
             add[license_row[0]]=fire_row[0]
+    by_key = {row[0]: row for row in rows}
+    if state == 'TX':
+        # Bethel Cayuga shares one named headquarters on US 287. The records use
+        # different postal cities and ZIP codes for the same address.
+        native_key, legacy_key = 'NERIS:FD48001286', 'FDID:TX:AA302'
+        native, legacy = by_key.get(native_key), by_key.get(legacy_key)
+        if not (native and legacy and name(native[1]) == name(legacy[1]) == 'bethel cayuga volunteer fire department'
+                and street(native[4]) == '20490nushwy287' and street(legacy[4]) == '20490nhwy287'
+                and native_key not in aliases and add.get(native_key, legacy_key) == legacy_key):
+            sys.exit('Reviewed Bethel Cayuga identity requires a source check')
+        add[native_key] = legacy_key
+    for npi, evidence in reviewed_municipal.get(state, {}).items():
+        target = evidence.get('canonical')
+        if not target:
+            continue
+        key = 'NPI:' + npi
+        source_row = by_key.get(key)
+        target_row = by_key.get(target)
+        if not (evidence.get('sourceUrl') and source_row and target_row
+                and source_row[1].upper() == evidence['legalName']
+                and token(source_row[2]) == token(target_row[2])
+                and source_row[3][:5] == target_row[3][:5]
+                and key not in aliases and target not in add
+                and add.get(key, target) == target):
+            sys.exit(f'Reviewed municipal alias requires a new identity check: {state} {key} -> {target}')
+        add[key] = target
     result[state]=add
 out=data/'providerSiteAliases.json'
 content=json.dumps(result,sort_keys=True,separators=(',',':'))+'\n'

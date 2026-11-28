@@ -1,19 +1,19 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@workspace/replit-auth-web';
 import { Activity, ClipboardList, CircleDollarSign, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
 import {
-  billingDenialDefinitions, equipmentCategories, fundingRecipientRelationships, fundingStatuses, inventoryScopes,
-  MAX_PROVIDER_SOURCE_CSV, metricGeographyLevels, payerCategories, parseProviderSourceRows, providerSourceHeadings,
-  purchaseEvents, type ProviderSourceKind, type ProviderSourceRow,
+  billingDenialDefinitions, clinicalMeasures, equipmentCategories, fundingRecipientRelationships, fundingStatuses,
+  inventoryScopes, MAX_PROVIDER_SOURCE_CSV, metricGeographyLevels, payerCategories, parseProviderSourceRows,
+  providerSourceHeadings, purchaseEvents, type ProviderSourceKind, type ProviderSourceRow,
 } from '@workspace/api-zod/provider-sources';
 import { ScrollableTableRegion } from '../ScrollableTableRegion';
 import { safeSourceUrl } from '../../services/factReviewStore';
 
 const headings = {
+  clinical: { title: 'Clinical and outcome measures', icon: HeartPulse, help: 'Import aggregate, source-reported outcome measures only. Preserve the reporting period, eligible cohort, numerator, denominator and geography. Never include patient-level records.' },
   inventory: { title: 'Provider-owned inventory', icon: PackageCheck, help: 'Enter owned equipment counts as of a stated date. Use an agency asset register or a documented subset such as a station or apparatus.' },
   purchases: { title: 'Provider purchase history', icon: ClipboardList, help: 'Enter the event documented by the source. Keep approvals, orders, documented purchases, deliveries, payments and cancellations on separate rows.' },
   billing: { title: 'Aggregate payer and denial records', icon: Receipt, help: 'Enter one row per payer or named plan and reporting period. Initial and final denials use the same positive adjudicated denominator. Blank means unpublished or unavailable.' },
-  clinical: { title: 'Clinical and outcome measures', icon: HeartPulse, help: 'Import aggregate, source-reported measures only. No patient-level data. Keep numerator, denominator, reporting period, measure definition and geography exactly as reported.' },
   operations: { title: 'Operational measures', icon: Activity, help: 'Import aggregate staffing, response, call-volume or fleet measures. Keep reporting period and station, county or service-area scope explicit.' },
   funding: { title: 'Provider funding records', icon: CircleDollarSign, help: 'Record dated grant or funding events with the named recipient relationship and source reference. A parent-government or county award is not an agency award.' },
 };
@@ -35,11 +35,13 @@ async function request<T>(path: string, body?: object): Promise<T> {
   return result as T;
 }
 
-export function ProviderSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: ProviderSourceKind }) {
+export function ProviderSourceWorkspace({
+  agencyId, kind, readOnly = false,
+}: { agencyId: string; kind: ProviderSourceKind; readOnly?: boolean }) {
   const { user } = useAuth();
-  return user ? <PrivateSourceWorkspace key={[user.id, agencyId, kind].join(':')} agencyId={agencyId} kind={kind} /> : null;
+  return user ? <PrivateSourceWorkspace key={[user.id, agencyId, kind].join(':')} agencyId={agencyId} kind={kind} readOnly={readOnly} /> : null;
 }
-function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: ProviderSourceKind }) {
+function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string; kind: ProviderSourceKind; readOnly: boolean }) {
   const path = '/api/agencies/' + encodeURIComponent(agencyId) + '/source-snapshots/' + kind;
   const [workspace, setWorkspace] = useState<Workspace>();
   const [history, setHistory] = useState<Report>();
@@ -53,7 +55,7 @@ function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: Pr
   const [busy, setBusy] = useState(false);
   const { title, icon: Icon, help } = headings[kind];
 
-  async function load() {
+  const load = useCallback(async () => {
     setBusy(true);
     setMessage('');
     setDraft(undefined);
@@ -62,7 +64,8 @@ function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: Pr
     try { setWorkspace(await request<Workspace>(path)); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Provider source records could not be loaded.'); }
     finally { setBusy(false); }
-  }
+  }, [path]);
+  useEffect(() => { void load(); }, [load]);
   async function readHistory(revision: number) {
     if (!workspace || revision < 1) return;
     setBusy(true);
@@ -108,16 +111,14 @@ function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: Pr
   }
 
   const template = 'data:text/csv;charset=utf-8,' + encodeURIComponent(providerSourceHeadings[kind].join(',') + '\n');
-  const categories = kind === 'billing' ? payerCategories : equipmentCategories;
+  const categoryList = kind === 'billing' ? ['Payers', payerCategories] as const
+    : kind === 'clinical' ? ['Clinical measures', clinicalMeasures] as const
+      : kind === 'inventory' || kind === 'purchases' ? ['Equipment categories', equipmentCategories] as const : undefined;
   const providesDenials = kind === 'billing' && draft?.rows.some(row => row.initial !== null || row.final !== null);
-  return <details className="pr-panel" onToggle={event => {
-    if (event.target === event.currentTarget && event.currentTarget.open && !busy) void load();
-  }}>
-    <summary className="font-semibold"><Icon size={17} aria-hidden="true" /> {title}</summary>
-    <p>{help}</p>
+  return <section className="pr-panel pr-private-records">
+    <h2 className="pr-icon-heading"><Icon size={21} aria-hidden="true" /> {title}</h2>
     {busy && <p role="status">Working with private provider records…</p>}
     {message && <p role="status">{message}</p>}
-    {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>Refresh saved records</button>}
     {workspace && <>
       <p>Registry key <code>{workspace.registryKey}</code></p>
       {workspace.snapshot ? <>
@@ -139,11 +140,11 @@ function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: Pr
           <button className="pr-source-link" type="button" disabled={busy} onClick={() => setHistory(undefined)}>Close revision history</button>
         </section>}
       </> : <p>No records have been saved to this profile for this category.</p>}
-      {workspace.canWrite && <details>
+      {!readOnly && workspace.canWrite && <details>
         <summary>Import an authorized {kind} CSV</summary>
+        <p>{help}</p>
         <a href={template} download={kind + '-provider-template.csv'} className="pr-source-link">Download exact CSV template</a>
-        {kind === 'billing' && <p>Payers · {categories.join(', ')}</p>}
-        {(kind === 'inventory' || kind === 'purchases') && <p>Equipment categories · {categories.join(', ')}</p>}
+        {categoryList && <p>{categoryList[0]} · {categoryList[1].join(', ')}</p>}
         {kind === 'purchases' && <p>Event types · {purchaseEvents.join(', ')}</p>}
         {kind === 'inventory' && <p>Coverage scope · {inventoryScopes.join(', ')}. Give a scope reference for any subset.</p>}
         {(kind === 'clinical' || kind === 'operations') && <p>Geography · {metricGeographyLevels.join(', ')}. County, station and service-area measurements remain labeled with their source scope.</p>}
@@ -178,13 +179,18 @@ function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: Pr
         </>}
       </details>}
     </>}
-  </details>;
+    {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>{workspace ? 'Refresh saved records' : 'Retry saved records'}</button>}
+  </section>;
 }
 
 function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: ProviderSourceRow[]; label: string }) {
   const columns = kind === 'billing' ? [
     ['start', 'Period start'], ['end', 'Period end'], ['payer', 'Payer category'], ['payerName', 'Payer or plan name'], ['claims', 'Claims'], ['adjudicated', 'Adjudicated'],
     ['initial', 'Initial denials'], ['final', 'Final denials'], ['billed', 'Billed'], ['paid', 'Paid'],
+  ] : kind === 'clinical' ? [
+    ['start', 'Period start'], ['end', 'Period end'], ['measure', 'Measure'], ['cohort', 'Reported cohort'],
+    ['value', 'Value'], ['unit', 'Unit'], ['numerator', 'Achieved'], ['denominator', 'Eligible cases'], ['rate', 'Reported rate'],
+    ['geography', 'Geography level'], ['geographyId', 'Geography ID'], ['scopeReference', 'Scope reference'], ['sourceRecordId', 'Source record'],
   ] : kind === 'inventory' ? [
     ['asOf', 'As of'], ['category', 'Category'], ['manufacturer', 'Make'], ['model', 'Model'], ['owned', 'Owned units'], ['scope', 'Scope'], ['scopeReference', 'Scope reference'],
   ] : kind === 'purchases' ? [
@@ -201,6 +207,8 @@ function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: Pr
   ];
 
   function value(key: string, row: ProviderSourceRow) {
+    if (key === 'rate' && typeof row.numerator === 'number' && typeof row.denominator === 'number' && row.denominator > 0)
+      return percent.format(row.numerator / row.denominator);
     const cell = row[key];
     if (cell === null || cell === '') return '—';
     if (typeof cell !== 'number') return cell;

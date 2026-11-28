@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Warehouse } from 'lucide-react';
 import { loadStationHistory, stationHistorySource } from '../../services/stationHistory';
@@ -11,7 +10,6 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
     queryFn: () => loadStationHistory(record.state),
     staleTime: Infinity,
   });
-  const [showAll, setShowAll] = useState(false);
   const rows = query.data?.[profileSourceKey(departmentProfile(record))];
   if (query.isError)
     return (
@@ -31,7 +29,7 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
         Contact dates identify the age of each entry.
       </p>
       <div className="pr-source-grid">
-        {(showAll ? rows : rows.slice(0, 4)).map((site) => (
+        {rows.map((site) => (
           <article className="pr-source-tile" key={site.sourceId}>
             <h3>{site.name}</h3>
             <p>{site.address}</p>
@@ -57,11 +55,6 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
           </article>
         ))}
       </div>
-      {rows.length > 4 && (
-        <button className="pr-source-link" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Show fewer sites' : 'Show all ' + rows.length + ' sites'}
-        </button>
-      )}
     </section>
   );
 }

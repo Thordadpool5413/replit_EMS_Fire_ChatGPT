@@ -1,3 +1,4 @@
+import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { DepartmentAwardLedger } from './DepartmentAwardLedger';
 import { StationContactHistory } from './StationContactHistory';
@@ -21,8 +22,6 @@ import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardLi
 import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, linkedBillingOrganization, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
 import { parseProviderProfileRef } from '../../navigation/providerProfileUrl';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
-import { canCreateRegistryAccount } from '../../services/registryAccountLink';
-import { createSourceNativeAgency } from '../../services/sourceNativeAgency';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
@@ -93,7 +92,7 @@ function Operations({ profile, evidence }: { profile: PublicProviderProfile; evi
     retry: false,
   });
   return <section className="pr-panel pr-operations">
-    <h2>Operations</h2>
+    <h2 className="pr-icon-heading"><Activity size={21} aria-hidden="true" /> Operations</h2>
     {metrics.length ? (
       <ProviderMetrics metrics={metrics} />
     ) : <p className="pr-muted">No local department report on file.</p>}
@@ -109,14 +108,11 @@ function Operations({ profile, evidence }: { profile: PublicProviderProfile; evi
       <ProviderSourceLink source={{ label: 'USFA Fire Department Registry', date: usfa.data.retrievedAt, url: 'https://apps.usfa.fema.gov/registry/download' }} />
     </section>}
     {profile.reportedStationCount != null && <p>{profile.reportedStationCount.toLocaleString('en-US')} stations reported by {profile.stationCountSource}.</p>}
-    <div className="pr-contact-links">
-      <a href="#stations"><Truck size={16} aria-hidden="true" /> Stations &amp; apparatus</a>
-      <a href="#claims"><Receipt size={16} aria-hidden="true" /> Medicare claims and reimbursement</a>
-    </div>
+
   </section>;
 }
 
-function Overview({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
+function Overview({ profile }: { profile: PublicProviderProfile }) {
   return <section className="pr-panel pr-overview">
     <h2>Department overview</h2>
     <div className="pr-overview-grid">
@@ -140,18 +136,13 @@ function Overview({ profile, evidence }: { profile: PublicProviderProfile; evide
         {profile.identity?.licenseExpiresAt && <p>Reported license expiration · {profile.identity.licenseExpiresAt}</p>}
       </div>
     </div>
-    <div className="pr-overview-links">
-      <a href="#equipment"><ClipboardList size={19} aria-hidden="true" /><span><strong>Equipment &amp; funding</strong><small>{evidence?.equipment?.length || evidence?.funding?.length ? 'Inventory, purchasing and funding records' : 'Equipment categories and source availability'}</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-      <a href="#quality"><HeartPulse size={19} aria-hidden="true" /><span><strong>Quality &amp; outcomes</strong><small>Reported clinical measures and response performance</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-      <a href="#operations"><Truck size={19} aria-hidden="true" /><span><strong>Operations</strong><small>Fleet, stations, service activity and reported metrics</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-    </div>
   </section>;
 }
 
 function Quality({ evidence }: { evidence?: ProviderEvidence }) {
   const metrics = evidence?.quality ?? [];
   return <section className="pr-panel pr-operations">
-    <h2>Quality &amp; outcomes</h2>
+    <h2 className="pr-icon-heading"><HeartPulse size={21} aria-hidden="true" /> Quality &amp; outcomes</h2>
     <p className="pr-muted">Department-level figures with the original reporting dates. When the report includes a measure definition, it appears next to the value.</p>
     {metrics.length > 0
       ? <ProviderMetrics metrics={metrics} />
@@ -207,19 +198,15 @@ function ProfileGlance({ evidence }: { evidence?: ProviderEvidence }) {
 }
 
 function Claims({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const identity = profile.identity;
   const linkedNpis = new Set(departmentAliases(profile.stateCode,profile.registryKey).filter(k=>k.startsWith('NPI:')).map(k=>k.slice(4)));
   const preferred = linkedBillingOrganization(profile.registryKey,evidence);
   if (preferred) linkedNpis.add(preferred);
-  const linkedNpi = preferred ?? [...linkedNpis][0];
-  const agency = identity?.sourceName === 'NPPES' && canCreateRegistryAccount(identity)
-    ? createSourceNativeAgency(identity, []) : linkedNpi && identity
-      ? { ...createSourceNativeAgency(identity, []), npiNumber: linkedNpi } : undefined;
+  if (profile.identity?.sourceName === 'NPPES') linkedNpis.add(profile.identity.identifier);
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
     <ProviderPublishedBilling evidence={evidence} />
-    {agency && [...linkedNpis].filter(npi=>npi!==agency.npiNumber).map(npi=><CmsAmbulanceEvidencePanel key={npi} agency={{...agency,npiNumber:npi}} autoLoad/>)}
-    {agency ? <CmsAmbulanceEvidencePanel agency={agency} autoLoad /> : <p className="pr-muted">No organization NPI linked to this public profile. Use the NPPES organization listing or the linked workspace account to look up reported Medicare service units and payments.</p>}
+    {[...linkedNpis].map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad />)}
+    {!linkedNpis.size && <p className="pr-muted">No organization NPI linked for Medicare service and payment records.</p>}
   </section>;
 }
 
@@ -227,7 +214,10 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const ref = parseProviderProfileRef(reference);
   const [section, setSection] = useState(selectedSection);
   useEffect(() => {
-    const change = () => setSection(selectedSection());
+    const change = () => {
+      setSection(selectedSection());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
@@ -238,7 +228,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   });
   const catalog = useQuery({queryKey:['profile-directory-state',ref?.state],enabled:!!ref,queryFn:()=>loadProviderCatalog(ref!.state),staleTime:Infinity});
   const row = ref && catalog.data?.find(p=>p.ref.id===ref.id && p.ref.source===ref.source);
-  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.county && !query.data?.county,staleTime:Infinity});
+  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || (!!row?.county && !query.data?.county),staleTime:Infinity});
   const profile=useMemo(()=>{
     const p=query.data;
     if(!p || !row || p.withholdGeography) return p;
@@ -290,7 +280,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           <nav className="pr-breadcrumb" aria-label="Provider location">
             <MapPin size={17} aria-hidden="true" />
             <a href={directoryHref(profile)}>{profile.state}</a>
-            {profile.county && <><span aria-hidden="true">/</span><a href={directoryHref(profile, profile.county)}>{profile.county}</a></>}
+            {profile.county && <><span aria-hidden="true">/</span><a href={directoryHref(profile, profile.county)}>{profile.county}</a>{row?.countyBasis && <small>{row.countyBasis}</small>}</>}
           </nav>
           <h1>{profile.name}</h1>
           <p className="pr-profile-label">{agencyLabel} <span aria-hidden="true">·</span> {profile.identifier}</p>
@@ -311,32 +301,46 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
+      {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
+        <h2>County records disagree</h2>
+        <p>USFA registry county · {geography.data?.countyNames[row.countyConflict.registry] ?? row.countyConflict.registry}</p>
+        <p>Census street-address match · {geography.data?.countyNames[row.countyConflict.streetMatch] ?? row.countyConflict.streetMatch}</p>
+        <p>This profile appears in both county directories while the headquarters county is unresolved.</p>
+      </section>}
       {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
       {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
-      {ref && <WorkspaceDepartmentFacts record={ref} section={section}/>}
       <ProfileReplitSourceData identity={profile?.identity} section={section} />
       {section === 'equipment' ? <div className="pr-detail-wrap">
-        {(timelineEvidence?.equipment?.length || timelineEvidence?.funding?.length) ? <ProviderStory key={reference} evidence={timelineEvidence} nerisId={stationId}/> : null}
-        <ProviderEquipmentFunding evidence={evidence}>
+        <ProviderEquipmentFunding evidence={evidence} equipmentContext={<>
+          <ProviderStory evidence={evidence} topic="Equipment" />
           <ProviderPurchasing registryKey={evidence?.registryKey ?? profile.registryKey} />
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
+        </>}>
+          {ref && <DepartmentAwardLedger record={ref} />}
           <RegionalAedSources state={profile.stateCode} county={profile.countyFips} nerisId={stationId} profile />
-          <a className="pr-panel pr-icon-heading pr-source-link" href="#grants"><Landmark size={19} aria-hidden="true" /> Look up OpenFEMA grant records</a>
-          <ProviderFootprint key={reference} profile={profile} linkedNerisId={stationId} />
         </ProviderEquipmentFunding>
       </div> : <div className="pr-layout">
         <div className="pr-detail">
           {section === 'discovery' && <><ProfileGlance evidence={evidence}/><DiscoveryCoach identity={profile.identity} evidence={evidence} key={reference} agency={profile.name} /></>}
-          {section === 'overview' && <>{evidence?.equipment?.length || evidence?.funding?.length ? <ProviderCallBrief evidence={evidence} /> : null}<Overview profile={profile} evidence={evidence} /></>}
+          {section === 'overview' && <>{evidence?.equipment?.length || evidence?.funding?.length ? <ProviderCallBrief evidence={evidence} /> : null}<Overview profile={profile} />
+            {evidence?.serviceAreas?.map((area) => <section className="pr-panel" key={area.countyFips}>
+              <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> Documented service area</h2>
+              <p>{area.city} fire and EMS service agreement</p>
+              <ProviderSourceLink source={area.source} />
+            </section>)}</>}
           {ref && (section==='grants' || section==='sources') && <DepartmentAwardLedger record={ref} coverage={section==='sources'}/>}
-          {section === 'grants' && <ProviderGrants state={profile.stateCode} name={evidence?.registryName ?? profile.name} evidence={evidence} />}
+          {section === 'grants' && <><ProviderStory evidence={evidence} topic="Funding" /><ProviderGrants state={profile.stateCode} name={evidence?.registryName ?? profile.name} evidence={evidence} /></>}
           {section === 'people' && <>{ref && <DepartmentContacts record={ref}/>}<ProviderPeople evidence={evidence} />{[...floridaLicenses].map(license=><FloridaProviderContacts key={license} license={license} />)}{ref && <StationContactHistory record={ref}/>}</>}
-          {section === 'stations' && <>{ref && <StationContactHistory record={ref}/>}<ProviderStations profile={profile} evidence={evidence} />
-            {profile.identity?.sourceName === 'NPPES' && canCreateRegistryAccount(profile.identity) &&
-              <NppesPracticeLocationsPanel agency={createSourceNativeAgency(profile.identity, [])} />}</>}
+          {section === 'stations' && <><ProviderStations profile={profile} evidence={evidence} />{ref && <StationContactHistory record={ref}/>}
+            {ref?.state === 'TX' && <TexasLinkedLocations parentKeys={
+              [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
+            } />}
+            {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
           {section === 'claims' && <>{brief.data && <DepartmentPayments data={brief.data} />}<Claims profile={profile} evidence={evidence} /></>}
           {section === 'quality' && <><Quality evidence={evidence} />{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
           {section === 'sources' && <>{ref && <DepartmentSourceFields record={ref}/>}<Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
         </div>
         <div className="pr-section-rail">
           {section !== 'sources' && <ProviderFootprint key={reference} profile={profile} linkedNerisId={stationId} />}

@@ -6,6 +6,8 @@ export type DirectoryProvider = {
   city: string;
   zip: string;
   county: string;
+  countyBasis?: 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match' | 'Ohio roster corroborated by federal directory' | 'Westchester regional EMS directory';
+  countyConflict?: { registry: string; streetMatch: string };
   kind: 'ems' | 'fire' | 'combined';
   address?: string;
   point?: [number, number];
@@ -48,12 +50,17 @@ export function filterProviders(
     city?: string;
     zip?: string;
     query?: string;
+    unassignedOnly?: boolean;
   },
 ) {
   const words = (scope.query ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   const city = scope.city?.trim().toLowerCase();
   return rows.filter((row) => {
-    const places = [{ county: row.county, city: row.city }, ...(row.otherPlaces ?? [])];
+    if (scope.unassignedOnly && (row.county || row.otherPlaces?.length)) return false;
+    const disputed = row.countyConflict
+      ? [row.countyConflict.registry, row.countyConflict.streetMatch].map(county => ({ county, city: row.city }))
+      : [];
+    const places = [{ county: row.county, city: row.city }, ...(row.otherPlaces ?? []), ...disputed];
     if (
       (scope.countyFips || city) &&
       !places.some(

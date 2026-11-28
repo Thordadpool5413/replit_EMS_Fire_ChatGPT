@@ -30,7 +30,7 @@ export function ProviderSourceLink({ source }: { source: ProviderEvidenceSource 
     {source.label} <span>· {source.date}</span>
   </a>;
   if (!source.excerpt) return link;
-  return <details className="pr-evidence-excerpt"><summary>Supporting passage</summary><q>{source.excerpt}</q> {link}</details>;
+  return <div className="pr-evidence-excerpt"><blockquote>{source.excerpt}</blockquote>{link}</div>;
 }
 
 
@@ -74,7 +74,7 @@ function FundingEntry({ entry }: { entry: ProviderFundingEvidence }) {
   </li>;
 }
 
-export function ProviderEquipmentFunding({ evidence, children, showProfileSources = true }: { evidence?: ProviderEvidence; children?: ReactNode; showProfileSources?: boolean }) {
+export function ProviderEquipmentFunding({ evidence, children, equipmentContext, showProfileSources = true }: { evidence?: ProviderEvidence; children?: ReactNode; equipmentContext?: ReactNode; showProfileSources?: boolean }) {
   const funding = useRef<HTMLElement>(null);
   const fundedRecords = [...(evidence?.funding ?? [])].sort((a, b) =>
     b.source.date.replace(/^FY/, '').localeCompare(a.source.date.replace(/^FY/, '')));
@@ -104,6 +104,7 @@ export function ProviderEquipmentFunding({ evidence, children, showProfileSource
         <h3><BriefcaseMedical size={16} aria-hidden="true" /> Equipment categories without a published record</h3>
         <ul>{missing.map(({ key, label, icon: Icon }) => <li key={key}><Icon size={16} aria-hidden="true" />{label}</li>)}</ul>
       </section>}
+      {equipmentContext}
     </section>
     <div className="pr-equipment-rail">
       <section className="pr-panel pr-funding" ref={funding} tabIndex={-1}>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import express from 'express';
-import { parseProviderSourceRows, providerSourceHeadings } from '@workspace/api-zod/provider-sources';
+import { legacyClinicalOutcomeHeadings, parseProviderSourceRows, providerSourceHeadings } from '@workspace/api-zod/provider-sources';
 import { pipelineIdentity } from '../lib/workingPipeline';
 
 const registry = 'FDID:FL:61091';
@@ -13,6 +13,8 @@ const agency = { id: key, name: 'Fixture provider', stateCode: 'FL', registryIde
 } };
 const csv = (kind: keyof typeof providerSourceHeadings, row: string) => providerSourceHeadings[kind].join(',') + '\n' + row;
 const billing = csv('billing', registry + ',2025-01-01,2025-12-31,Commercial,BlueCross,100,80,15,0,200000,100000');
+const clinicalOutcomes = legacyClinicalOutcomeHeadings.join(',') + '\n' +
+  registry + ',2025-01-01,2025-12-31,ROSC,Resuscitation attempted,12,30';
 const inventory = csv('inventory', registry + ',2025-11-04,aed,ZOLL,AED 3,1,station,Station 1');
 const purchases = csv('purchases', registry + ',2025-11-04,paid,Invoice 1,aed,ZOLL,AED 3,Supplier,1,185000');
 const clinical = csv('clinical', registry + ',2025-01-01,2025-12-31,ROSC rate,24.5,percent,49,200,agency,,,NEMSIS report row 4');
@@ -21,6 +23,10 @@ const funding = csv('funding', registry + ',2025-01-20,AFG,EMW-2025-FG-00001,awa
 
 test('source templates enforce registry identity, evidence scope, stage, denominator and fixed aggregate columns', () => {
   assert.equal(parseProviderSourceRows(billing, 'billing', registry)[0].final, 0);
+  assert.equal(parseProviderSourceRows(clinicalOutcomes, 'clinical', registry)[0].denominator, 30);
+  assert.equal(parseProviderSourceRows(clinicalOutcomes.replace(',12,30', ',0,30'), 'clinical', registry)[0].numerator, 0);
+  assert.throws(() => parseProviderSourceRows(clinicalOutcomes.replace(',12,30', ',31,30'), 'clinical', registry), /denominator/);
+  assert.throws(() => parseProviderSourceRows(clinicalOutcomes.replace('registry_key', 'patient_name'), 'clinical', registry), /template/);
   assert.equal(parseProviderSourceRows(inventory, 'inventory', registry)[0].owned, 1);
   assert.equal(parseProviderSourceRows(purchases, 'purchases', registry)[0].event, 'paid');
   assert.equal(parseProviderSourceRows(clinical, 'clinical', registry)[0].value, 24.5);
@@ -89,17 +95,31 @@ test('private provider evidence survives reloads and revisions with access and i
       assert.equal((await request(kind, editor, { ...body, csv: sheet })).status, 201);
       assert.equal((await request(kind, viewer)).body.snapshot.rows.length, 1);
     }
-    for (const [kind, sheet] of [['clinical', clinical], ['operations', operations], ['funding', funding]] as const) {
+    for (const [kind, sheet] of [['clinical', clinicalOutcomes], ['operations', operations], ['funding', funding]] as const) {
       assert.equal((await request(kind, viewer, { ...body, csv: sheet })).status, 403);
+      assert.equal((await request(kind, outsider)).status, 403);
       assert.equal((await request(kind, editor, { ...body, source: 'Authorized source report', sourceUrl: 'https://example.org/report', csv: sheet })).status, 201);
       const savedSnapshot = await request(kind, viewer);
       assert.equal(savedSnapshot.body.snapshot.rows.length, 1);
       assert.equal(savedSnapshot.body.snapshot.sourceUrl, 'https://example.org/report');
+      if (kind === 'clinical') {
+        assert.equal(savedSnapshot.body.snapshot.rows[0].numerator, 12);
+        assert.equal(savedSnapshot.body.snapshot.rows[0].cohort, 'Resuscitation attempted');
+      }
       if (kind === 'operations') assert.equal(savedSnapshot.body.snapshot.rows[0].geography, 'county');
       if (kind === 'funding') assert.equal(savedSnapshot.body.snapshot.rows[0].relationship, 'provider');
     }
+    assert.equal((await request('clinical', editor, {
+      ...body, expectedRevision: 1, source: 'Detailed aggregate report',
+      sourceUrl: 'https://example.org/detailed-report', csv: clinical,
+    })).status, 201);
+    const detailedClinical = await request('clinical', viewer);
+    assert.equal(detailedClinical.body.snapshot.rows[0].value, 24.5);
+    assert.equal(detailedClinical.body.snapshot.rows[0].geography, 'agency');
+    assert.equal(detailedClinical.body.snapshot.rows[0].sourceRecordId, 'NEMSIS report row 4');
     await db.update(agencyRecordsTable).set({ payload: { ...agency, registryIdentity: { ...agency.registryIdentity, identifier: '61191' } } }).where(eq(agencyRecordsTable.id, key));
     assert.equal((await request('billing', viewer)).body.snapshot, null);
+    assert.equal((await request('clinical', viewer)).body.snapshot, null);
     assert.equal((await request('billing?revision=1', viewer)).status, 404);
     assert.equal((await request('billing', editor, body)).status, 409);
   } finally {

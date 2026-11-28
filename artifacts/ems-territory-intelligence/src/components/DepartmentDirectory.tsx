@@ -1,3 +1,5 @@
+import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
+import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {coverageLabels,loadDepartmentCoverage,type Coverage} from '../services/departmentCoverage';
 import { workspaceFactsFor } from '../services/matchedWorkspaceFacts';
 import { useMemo, useState } from 'react';
@@ -60,7 +62,7 @@ export function DepartmentResults({
   scope,
   states,
   ...actions
-}: { scope: PublicSearchScope; states: string[] } & Actions) {
+}: { scope: PublicSearchScope & { unassignedOnly?: boolean }; states: string[] } & Actions) {
   const stateKey = states.join(',');
   const query = useQuery({
     queryKey: ['department-results', stateKey],
@@ -94,7 +96,7 @@ export function DepartmentResults({
     [query.data, scope],
   );
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
-  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip].join(
+  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly].join(
     '|',
   );
   const pages = Math.ceil(matches.length / 8),
@@ -141,7 +143,9 @@ export function DepartmentResults({
                 record={row.ref}
                 name={row.name}
                 category={row.kind}
-                location={where}
+                location={row.countyConflict
+                  ? where + ' · County records disagree'
+                  : row.countyBasis && !local ? where + ' · ' + row.countyBasis : where}
                 directoryRow={row}
               />
               <button
@@ -185,7 +189,42 @@ function CoverageDetails({state,county}:{state:string;county:string}){
   const counts=edition.data?.[county||state];
   return <details className="dd-archive" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Department evidence coverage</summary>
     {open && (edition.isPending?<p>Loading coverage…</p>:edition.isError?<button onClick={()=>void edition.refetch()}>Retry coverage</button>:
-    <><p>All departments with a recorded location in this {county?'county':'state'}. Figures count profiles with a published record.</p><dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{(counts?.[key as keyof Coverage]??0).toLocaleString()}</dd></div>)}</dl></>)}</details>;
+    <><p>All departments with a recorded location or documented service agreement in this {county?'county':'state'}. Figures count profiles with a published record.</p><dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{(counts?.[key as keyof Coverage]??0).toLocaleString()}</dd></div>)}</dl></>)}</details>;
+}
+
+function CountyPracticeAddresses({ state, county, city, search }: { state: string; county: string; city: string; search: string }) {
+  const [open, setOpen] = useState(false);
+  const query = useQuery({
+    queryKey: ['county-nppes-practice', state],
+    queryFn: () => loadCountyPracticeLocations(state),
+    staleTime: Infinity,
+    retry: false,
+  });
+  const rows = query.data?.[county] ?? [];
+  if (query.isSuccess && !rows.length) return null;
+  const terms = search.trim().toLowerCase().split(/\s+/);
+  const matches = rows.filter((row) => {
+    const text = [row.name, row.npi, row.address].join(' ').toLowerCase();
+    return (!city || row.city.toLowerCase() === city.toLowerCase()) && terms.every((term) => text.includes(term));
+  });
+  return (
+    <details className="dd-archive" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Additional NPPES practice addresses{rows.length ? ' (' + rows.length + ')' : ''}</summary>
+      {open && <>
+        <p>CMS-reported addresses with an approximate Census county match. A practice address can belong to an organization based in another state.</p>
+        {query.isPending && <p role="status">Loading practice addresses…</p>}
+        {query.isError && <button type="button" onClick={() => void query.refetch()}>Retry practice addresses</button>}
+        {query.isSuccess && !matches.length && <p>No practice addresses match the search.</p>}
+        <ul>
+          {matches.map((row) => <li key={row.key} className="pr-source-tile">
+            <a className="pr-source-link" href={providerProfileHref(row.record) + '#stations'}>{row.name}</a>
+            <p>{row.address}</p>
+            <small>CMS NPPES · NPI {row.npi} · {row.reportingPeriod}{row.countyBasis ? ' · ' + row.countyBasis : ''}{row.record.state !== state ? ' · Parent profile in ' + row.record.state : ''}</small>
+          </li>)}
+        </ul>
+      </>}
+    </details>
+  );
 }
 
 export function AreaDepartmentDirectory({
@@ -197,6 +236,7 @@ export function AreaDepartmentDirectory({
 }: { state: string; county: string; city?: string; category: PublicSearchScope['category'] } & Actions) {
   const { manifest } = useNationalSourceDirectory();
   const [query, setQuery] = useState('');
+  const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [selected, setSelected] = useState<PublicSearchScope['category'] | 'stations'>(category);
   const tabs = [
     { id: 'all', label: 'All departments', Icon: Layers3 },
@@ -230,6 +270,10 @@ export function AreaDepartmentDirectory({
         </label>
       </header>
       <CoverageDetails state={state} county={county}/>
+      {!county && <label className="dd-unassigned">
+        <input type="checkbox" checked={unassignedOnly} onChange={(e) => setUnassignedOnly(e.target.checked)} />
+        Show only departments awaiting a county
+      </label>}
       <div className="dd-tabs" role="group" aria-label="Directory views">
         {tabs
           .filter((t) => (t.id === 'stations' ? !!county : category === 'all' || t.id === category))
@@ -240,6 +284,8 @@ export function AreaDepartmentDirectory({
             </button>
           ))}
       </div>
+      {county && (selected === 'all' || selected === 'ems') &&
+        <CountyPracticeAddresses state={state} county={county} city={city} search={query} />}
       {selected === 'stations' ? (
         <CountyNerisStationDirectory
           stateCode={state}
@@ -255,7 +301,7 @@ export function AreaDepartmentDirectory({
       ) : (
         <DepartmentResults
           states={[state]}
-          scope={{ state, countyFips: county, city, zip: '', category: selected, query }}
+          scope={{ state, countyFips: county, city, zip: '', category: selected, query, unassignedOnly }}
           {...actions}
         />
       )}

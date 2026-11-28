@@ -1,3 +1,5 @@
+import { chicagoDefibrillatorPayments, departmentPublishedReports } from './departmentPublishedReports';
+import { nycFireProcurement } from './nycFireProcurement';
 import {departmentCouncilRecords} from './departmentCouncilRecords';
 import fireBillingIdentities from './fireBillingIdentityMatches.json';
 import { interstateProviderEvidence } from './interstateProviderEvidence';
@@ -103,6 +105,7 @@ export type ProviderEvidence = {
   accountContext?: ProviderAccountContext[];
   contacts?: ProviderContact[];
   stationDirectory?: { source: ProviderEvidenceSource; visitContact?: ProviderContact; stations: ProviderStation[] };
+  serviceAreas?: { countyFips: string; city: string; source: ProviderEvidenceSource }[];
   publicAwardRecipients?: string[];
   identitySources?: ProviderEvidenceSource[];
 };
@@ -505,11 +508,12 @@ export const providerProfileEvidence = [
       purchasingVehicle: '243444',
       source: { label: 'Chicago vendor and contract register, contract 243444', date: '2023-12-21',
         url: 'https://webapps1.chicago.gov/vcsearch/city/contracts/243444' },
-    }],
+    }, ...chicagoDefibrillatorPayments],
     publicAwardRecipients: ['City of Chicago', 'Chicago, City of'],
   },
   {
     registryKey: 'FDID:NY:31000', registryName: 'Fire Department City of New York (FDNY)', combinedServices: true,
+    ...nycFireProcurement,
     publicAwardRecipients: ['City of New York', 'New York City'],
   },
   ...publicDepartmentLeadership,
@@ -533,6 +537,7 @@ export const providerProfileEvidence = [
   ...centralFloridaEvidence,
   ...interstateProviderEvidence,
   ...municipalAedPurchases,
+  ...departmentPublishedReports,
 ] satisfies ProviderEvidence[];
 
 // Identity bridges grounded in the state roster and matching published headquarters.

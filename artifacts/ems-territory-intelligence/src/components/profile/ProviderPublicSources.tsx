@@ -59,7 +59,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
       <p className="pr-muted">{directory.stations.length} locations in the department directory. Shared stations retain their published relationship.</p>
       <ProviderSourceLink source={directory.source} />
       {directory.visitContact && <div className="pr-station-call">
-        <h3>{directory.visitContact.role}</h3><ContactLinks contact={directory.visitContact} />
+        <h3>{[directory.visitContact.name, directory.visitContact.role].filter(Boolean).join(' · ')}</h3><ContactLinks contact={directory.visitContact} />
         <ProviderSourceLink source={directory.visitContact.source} />
         <p className="pr-muted">Call ahead for a station visit. This number reaches the published office.</p>
       </div>}
@@ -74,14 +74,14 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
             <div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Responses with valid enroute time</dt><dd>{station.activity.responses.toLocaleString('en-US')}</dd></div>
           </dl>}
-          {station.contact && <><p className="pr-muted">{station.contact.role}</p><ContactLinks contact={station.contact} /></>}
+          {station.contact && <><p className="pr-muted">{[station.contact.name, station.contact.role].filter(Boolean).join(' · ')}</p><ContactLinks contact={station.contact} /><ProviderSourceLink source={station.contact.source} /></>}
         </li>)}
       </ul>
     </>}
     {fdid && legacy.isPending && <p role="status">Loading archived USFA stations…</p>}
     {legacy.isError && <p role="status">Archived station source unavailable. <button type="button" className="pr-source-link" onClick={() => void legacy.refetch()}>Retry</button></p>}
-    {legacy.data && <details className="pr-source-disclosure">
-      <summary>Archived USFA station addresses ({legacy.data.stations.length})</summary>
+    {legacy.data && <section className="pr-station-directory">
+      <h3 className="pr-icon-heading"><Building2 size={18} aria-hidden="true" /> Archived USFA station addresses ({legacy.data.stations.length})</h3>
       <ul className="pr-source-grid">
         {legacy.data.stations.map(station => <li className="pr-source-tile" key={station.sourceKey}>
           <h3>{station.name || 'Station name not reported'}</h3>
@@ -90,8 +90,8 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
         </li>)}
       </ul>
       <a className="pr-source-link" href="https://apps.usfa.fema.gov/registry/download" target="_blank" rel="noreferrer">USFA legacy download</a>
-    </details>}
-    {nerisId && <NerisDepartmentStations id={nerisId} autoLoad={!directory} />}
+    </section>}
+    {nerisId && <NerisDepartmentStations id={nerisId} autoLoad />}
     {!nerisId && comparison.length > 0 && <details className="pr-source-disclosure">
       <summary>Possible NERIS department matches</summary>
       <p className="pr-muted">The archive supplies these comparison candidates. Confirm which one belongs to this agency.</p>

@@ -64,6 +64,15 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
   {
     registryKey: 'FDID:FL:10062',
     registryName: 'Lauderhill Fire-Rescue',
+    quality: [{
+      label: 'Return of spontaneous circulation (ROSC)', value: 23, format: 'percent',
+      reportingPeriod: '2021–2022 annual report',
+      context: 'The city reports 107 cardiac arrests and a 23% ROSC measure in its Fire Department section.',
+      source: {
+        label: 'City of Lauderhill Accomplishments & Goals Annual Report, Fire Department', date: '2021–2022',
+        url: 'https://www.lauderhill-fl.gov/home/showpublisheddocument/30929/638217268528200000',
+      },
+    }],
     equipment: [
       {
         category: 'monitor',

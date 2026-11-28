@@ -2,6 +2,13 @@ export const providerSourceKinds = ['inventory', 'purchases', 'billing', 'clinic
 export type ProviderSourceKind = typeof providerSourceKinds[number];
 export const payerCategories = ['Medicare FFS', 'Medicare Advantage', 'Medicaid FFS', 'Medicaid Managed Care',
   'Commercial', 'Self-pay', 'VA', 'Other', 'Unknown'] as const;
+export const clinicalMeasures = [
+  'ROSC', 'Survival to hospital discharge', 'Favorable neurological survival',
+  'Bystander CPR', 'Bystander AED use', 'STEMI 12-lead ECG', 'Stroke assessment', 'Other reported measure',
+] as const;
+export const legacyClinicalOutcomeHeadings = [
+  'registry_key', 'period_start', 'period_end', 'measure', 'cohort', 'numerator', 'denominator',
+] as const;
 export const providerSourceHeadings = {
   inventory: ['registry_key', 'as_of', 'equipment_category', 'manufacturer', 'model', 'owned_units', 'coverage_scope', 'scope_reference'],
   purchases: ['registry_key', 'event_date', 'event_type', 'reference', 'equipment_category', 'manufacturer', 'model', 'supplier', 'units', 'amount_cents'],
@@ -30,7 +37,8 @@ export function isProviderSourceKind(value: unknown): value is ProviderSourceKin
 export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, registryKey: string): ProviderSourceRow[] {
   if (typeof csv !== 'string' || csv.length > MAX_PROVIDER_SOURCE_CSV) throw Error('Choose a CSV under 65 KB.');
   const [header, ...records] = readCsv(csv.replace(/^\uFEFF/, ''));
-  const columns = providerSourceHeadings[kind];
+  const legacyClinical = kind === 'clinical' && header?.join(',') === legacyClinicalOutcomeHeadings.join(',');
+  const columns = legacyClinical ? legacyClinicalOutcomeHeadings : providerSourceHeadings[kind];
   if (header?.join(',') !== columns.join(',') || !records.length || records.length > 300) {
     throw Error('Use the downloadable template with 1–300 rows and no extra columns.');
   }
@@ -55,6 +63,25 @@ export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, r
         identity = [start, end, payer, payerName];
         break;
       }
+      case 'clinical': {
+        if (legacyClinical) {
+          const [start, end, measure, cohort, achieved, eligible] = values;
+          const numerator = number(achieved), denominator = number(eligible);
+          if (!date(start) || !date(end) || end < start || !listed(clinicalMeasures, measure) || !text(cohort) ||
+            numerator === null || !denominator || numerator > denominator) {
+            throw Error('Clinical outcomes need a valid reporting period, listed measure, cohort, and numerator within a positive denominator.');
+          }
+          row = { start, end, measure, cohort, numerator, denominator, geography: 'agency' };
+          identity = [start, end, measure, cohort];
+          break;
+        }
+        ({ row, identity } = parseScopedMetric(values));
+        break;
+      }
+      case 'operations': {
+        ({ row, identity } = parseScopedMetric(values));
+        break;
+      }
       case 'inventory': {
         const [asOf, category, manufacturer, model, units, scope, scopeReference] = values;
         const owned = number(units);
@@ -74,25 +101,6 @@ export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, r
           (quantity !== null && (!quantity || quantity > 100_000))) throw Error('Purchase records need a dated event, reference, valid equipment category and valid quantities.');
         row = { eventDate, event, reference, category, manufacturer, model, supplier, quantity, amount };
         identity = [eventDate, event, reference, category, manufacturer, model];
-        break;
-      }
-      case 'clinical':
-      case 'operations': {
-        const [start, end, measure, rawValue, unit, rawNumerator, rawDenominator, geography, geographyId, scopeReference, sourceRecordId] = values;
-        const value = decimal(rawValue);
-        const numerator = number(rawNumerator), denominator = number(rawDenominator);
-        const roundingTolerance = 0.5 * 10 ** -(rawValue.split('.')[1]?.length ?? 0) + 0.000001;
-        if (!date(start) || !date(end) || end < start || !text(measure) || value === null ||
-          !text(unit) || !listed(metricGeographyLevels, geography) ||
-          ((numerator === null) !== (denominator === null)) ||
-          (numerator !== null && (denominator === null || denominator <= 0 || numerator > denominator ||
-            unit !== 'percent' || value > 100 || Math.abs(value - (numerator / denominator * 100)) > roundingTolerance)) ||
-          (geography === 'agency' ? Boolean(geographyId || scopeReference) : !text(geographyId) || !text(scopeReference)) ||
-          !text(sourceRecordId)) {
-          throw Error('Metrics need a valid reporting period, measure, value, unit, evidence scope and source record. Numerators require a positive denominator.');
-        }
-        row = { start, end, measure, value, unit, numerator, denominator, geography, geographyId, scopeReference, sourceRecordId };
-        identity = [start, end, measure, geography, geographyId, scopeReference, sourceRecordId];
         break;
       }
       case 'funding': {
@@ -117,6 +125,26 @@ export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, r
     return row;
   }).sort((a, b) => String(b.asOf ?? b.eventDate ?? b.end).localeCompare(String(a.asOf ?? a.eventDate ?? a.end))
     || JSON.stringify(a).localeCompare(JSON.stringify(b)));
+}
+
+function parseScopedMetric(values: string[]): { row: ProviderSourceRow; identity: string[] } {
+  const [start, end, measure, rawValue, unit, rawNumerator, rawDenominator, geography, geographyId, scopeReference, sourceRecordId] = values;
+  const value = decimal(rawValue);
+  const numerator = number(rawNumerator), denominator = number(rawDenominator);
+  const roundingTolerance = 0.5 * 10 ** -(rawValue.split('.')[1]?.length ?? 0) + 0.000001;
+  if (!date(start) || !date(end) || end < start || !text(measure) || value === null ||
+    !text(unit) || !listed(metricGeographyLevels, geography) ||
+    ((numerator === null) !== (denominator === null)) ||
+    (numerator !== null && (denominator === null || denominator <= 0 || numerator > denominator ||
+      unit !== 'percent' || value > 100 || Math.abs(value - (numerator / denominator * 100)) > roundingTolerance)) ||
+    (geography === 'agency' ? Boolean(geographyId || scopeReference) : !text(geographyId) || !text(scopeReference)) ||
+    !text(sourceRecordId)) {
+    throw Error('Metrics need a valid reporting period, measure, value, unit, evidence scope and source record. Numerators require a positive denominator.');
+  }
+  return {
+    row: { start, end, measure, value, unit, numerator, denominator, geography, geographyId, scopeReference, sourceRecordId },
+    identity: [start, end, measure, geography, geographyId, scopeReference, sourceRecordId],
+  };
 }
 
 function listed(values: readonly string[], item: string) { return values.includes(item); }

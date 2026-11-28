@@ -594,36 +594,54 @@
   margin-top: 0;
 }
 
-.db-topic-panel details {
-  border-top: 1px solid var(--pi-border);
+.db-topic-panel { margin-top: 1.35rem; }
+.db-topic-panel > h2 { margin: 0 0 .8rem; }
+.db-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+  gap: .8rem;
 }
-.db-topic-panel summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  padding: 0.65rem 0;
-}
-.db-topic-panel summary::after {
-  content: '+';
-  color: var(--db-ink);
-}
-.db-topic-panel details[open] summary::after {
-  content: '−';
-}
-.db-topic-panel summary > strong {
-  flex: 1;
-  text-align: end;
+.db-topic-card {
+  --topic-accent: var(--pi-action-ink, #2556b5);
+  min-width: 0;
+  padding: .85rem 1rem;
+  border: 1px solid var(--pi-border);
+  border-top: 2px solid var(--topic-accent);
+  border-radius: .7rem;
+  background: var(--pi-surface-subtle, var(--pi-surface-bg));
   overflow-wrap: anywhere;
 }
-.db-topic-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 650;
+.db-topic-card:is([data-topic='equipment'], [data-topic='quality']) {
+  --topic-accent: var(--pi-data-quality-ink, #ad3552);
 }
-.db-topic-panel details > dl {
-  margin: 0 0 0.75rem;
+.db-topic-card:is([data-topic='funding'], [data-topic='claims']) {
+  --topic-accent: var(--pi-data-funding-ink, #96601e);
+}
+.db-topic-card:is([data-topic='operations'], [data-topic='stations']) {
+  --topic-accent: var(--pi-data-operations-ink, #17716e);
+}
+.db-topic-title { display: flex; align-items: center; gap: .55rem; margin: 0; font-weight: 770; }
+.db-topic-title > span {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--topic-accent);
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--topic-accent) 10%, var(--pi-surface-bg));
+}
+.db-topic-card dl { margin: .6rem 0 0; }
+.db-topic-card dl > div { padding-block: .55rem; border-top: 1px solid var(--pi-border); }
+.db-topic-card dt { color: var(--pi-text-secondary); font-size: .78rem; font-weight: 650; }
+.db-topic-card dd { margin: .12rem 0 0; }
+.db-topic-card dd strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.db-topic-card dd p { margin: .2rem 0; font-size: .82rem; }
+.db-topic-card small { display: block; margin-top: .2rem; color: var(--pi-text-secondary); font-size: .74rem; }
+
+.dd-unassigned {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
 }

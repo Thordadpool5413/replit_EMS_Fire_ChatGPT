@@ -1,3 +1,4 @@
+import { chicagoDefibrillatorPayments, departmentPublishedReports } from './departmentPublishedReports';
 import { nycFireProcurement } from './nycFireProcurement';
 import {departmentCouncilRecords} from './departmentCouncilRecords';
 import fireBillingIdentities from './fireBillingIdentityMatches.json';
@@ -507,7 +508,7 @@ export const providerProfileEvidence = [
       purchasingVehicle: '243444',
       source: { label: 'Chicago vendor and contract register, contract 243444', date: '2023-12-21',
         url: 'https://webapps1.chicago.gov/vcsearch/city/contracts/243444' },
-    }],
+    }, ...chicagoDefibrillatorPayments],
     publicAwardRecipients: ['City of Chicago', 'Chicago, City of'],
   },
   {
@@ -536,6 +537,7 @@ export const providerProfileEvidence = [
   ...centralFloridaEvidence,
   ...interstateProviderEvidence,
   ...municipalAedPurchases,
+  ...departmentPublishedReports,
 ] satisfies ProviderEvidence[];
 
 // Identity bridges grounded in the state roster and matching published headquarters.

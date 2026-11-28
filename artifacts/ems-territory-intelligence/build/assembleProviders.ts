@@ -88,6 +88,19 @@ const censusCounties = JSON.parse(await readFile(new URL('../../../scripts/fixtu
 };
 const censusCountyState = new Map(censusCounties.counties.map(({ GEOID, USPS }) => [GEOID, USPS]));
 const manifest = await loadSourceDirectoryManifest();
+const ohioLocalityCounties = JSON.parse(await readFile(
+  new URL('./data/ohio-place-counties.json', import.meta.url), 'utf8',
+)).places as Record<string, string>;
+const texasCountyByName = new Map([...censusCountyState].flatMap(([fips, state]) =>
+  state === 'TX' && manifest.countyNames[fips]
+    ? [[manifest.countyNames[fips].replace(/ County$/i, '').toLowerCase(), fips] as const]
+    : [],
+));
+const texasMailingCounties = new Map((await loadTexasReviewRoster()).records.flatMap((row) => {
+  const fips = row.state.trim().toUpperCase() === 'TX' &&
+    texasCountyByName.get(row.mailingCounty?.trim().replace(/ County$/i, '').toLowerCase() ?? '');
+  return fips ? [[row.sourceKey, fips] as const] : [];
+}));
 const [secondaryRows, allPracticeGeocodes] = await Promise.all([
   loadAllMonthlySecondaryRows(),
   loadAllMonthlyGeocodeRows(),
@@ -123,6 +136,8 @@ const counts = {
   profiles: 0,
   countyAssigned: 0,
   countyFromZcta: 0,
+  countyFromMailingRoster: 0,
+  countyFromLocality: 0,
   noCountyDirectory: 0,
   secondaryPracticeRows: 0,
   secondaryPracticeCountyRows: 0,
@@ -259,13 +274,25 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const recordedCounty =
       p.countyFips ||
       (!p.withholdGeography && associatedCounties.size === 1 ? [...associatedCounties][0] : '');
+    const canUseFallback = !recordedCounty && !p.withholdGeography && !associatedCounties.size;
+    const mailingCounty = canUseFallback && ref.source === 'regional-ems' && state === 'TX'
+      ? texasMailingCounties.get(ref.id) : undefined;
+    const ohioCounty = canUseFallback && ref.source === 'state-ems' && state === 'OH'
+      ? ohioLocalityCounties[p.city?.trim().replace(/^\*\s*/, '').toLowerCase() ?? ''] : undefined;
     const zip = p.zip?.trim().match(/^(\d{5})(?:[- ]?\d{4})?$/)?.[1];
-    const zipCounty = zip && !recordedCounty && !p.withholdGeography && !associatedCounties.size
-      ? zctaCounty[zip] : undefined;
+    const zipCounty = canUseFallback && zip ? zctaCounty[zip] : undefined;
     const statisticalCounty = zipCounty && censusCountyState.get(zipCounty) === state && manifest.countyNames[zipCounty]
-      ? zipCounty : '';
-    const county = recordedCounty || statisticalCounty;
-    if (statisticalCounty) counts.countyFromZcta++;
+      ? zipCounty : undefined;
+    const localityCounty = ohioCounty && censusCountyState.get(ohioCounty) === 'OH' && manifest.countyNames[ohioCounty]
+      ? ohioCounty : undefined;
+    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || '';
+    const countyBasis: DirectoryProvider['countyBasis'] = mailingCounty
+      ? 'Texas DSHS mailing county'
+      : localityCounty ? 'Census 2024 Ohio roster locality'
+        : statisticalCounty ? 'Census 2020 ZIP area' : undefined;
+    if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
+    if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
+    if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;
     const site =
       !p.withholdGeography &&
       (p.coordinates
@@ -330,7 +357,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       city: p.city ?? '',
       zip: p.zip ?? '',
       county,
-      ...(statisticalCounty ? { countyBasis: 'Census 2020 ZIP area' } : {}),
+      ...(countyBasis ? { countyBasis } : {}),
       kind,
       ...(p.address ? { address: p.address } : {}),
       ...(site?.coordinates

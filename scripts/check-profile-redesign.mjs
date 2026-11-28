@@ -85,6 +85,26 @@ try {
   await waitFor(cdp, 'document.querySelector(".pr-equipment-column .provider-events li")?.innerText.length > 15', 'visible equipment timeline', 60000);
   assert.equal(await ev('document.querySelectorAll(".pr-equipment details.pr-evidence-excerpt").length'), 0, 'Supporting passages stay visible');
   console.log('PASS: department facts, complete station roster and equipment history appear inline');
+  const ouray = new URL('?profile=CO/registry/nppes:1457336489#equipment', base);
+  await cdp.send('Page.navigate', { url: ouray.href });
+  await waitFor(cdp, 'document.querySelector(".pr-hero h1")?.innerText === "Ouray County Emergency Medical Services"', 'reviewed municipal operating name', 60000);
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column")?.innerText.includes("LIFEPAK 35")', 'Ouray equipment from county records', 60000);
+
+  const jackson = new URL('?profile=MN/registry/nppes:1750133013#grants', base);
+  await cdp.send('Page.navigate', { url: jackson.href });
+  await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$98,887.01")', 'Jackson award on shared EMS profile', 60000);
+  assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/nppes:1811915648');
+
+  const falls = new URL('?profile=MN/registry/nppes:1386704674#grants', base);
+  await cdp.send('Page.navigate', { url: falls.href });
+  await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$235,512.6")', 'International Falls award on combined department profile', 60000);
+  assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/usfa:MN:36302');
+  console.log('PASS: reviewed municipal data is visible on canonical EMS and combined profiles');
+  const cayuga = new URL('?profile=TX/neris/FD48001286#stations', base);
+  await cdp.send('Page.navigate', { url: cayuga.href });
+  await waitFor(cdp, 'new URL(location.href).searchParams.get("profile") === "TX/registry/usfa:TX:AA302"', 'Bethel Cayuga has one profile across source IDs', 60000);
+
+
 
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));

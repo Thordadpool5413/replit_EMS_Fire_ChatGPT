@@ -1,3 +1,4 @@
+import { reviewedMunicipalAmbulance } from './reviewedMunicipalAmbulance';
 import { loadNpiDetails } from './providerRegistryDetails';
 import { departmentKey, isCombinedDepartment } from './departmentIdentity';
 import { hasProviderServiceName, unrelatedProviderName } from './providerServiceName';
@@ -73,7 +74,9 @@ export function loadSourceDirectoryState(state:string):Promise<SourceDirectoryRe
    if (!billing) return false;
    const active = !billing.deactivationDate || (!!billing.reactivationDate &&
      Date.parse(billing.reactivationDate) > Date.parse(billing.deactivationDate));
-   return isTransportBillingOperator(row[2], npi, active, billing.taxonomies.some(code => code.startsWith('3416')), ambulanceOperators);
+   const ambulanceTaxonomy = billing.taxonomies.some(code => code.startsWith('3416'));
+   if (active && ambulanceTaxonomy && reviewedMunicipalAmbulance(state, npi, row[2])) return true;
+   return isTransportBillingOperator(row[2], npi, active, ambulanceTaxonomy, ambulanceOperators);
   });
  })().catch(error=>{statePromises.delete(state);throw error;});
  statePromises.set(state,pending);return pending;
@@ -83,7 +86,8 @@ export function directoryProviders(records: SourceDirectoryRecord[]) {
  return records.filter(row => {
   if (row[1] === 'USFA') return true;
   const key = departmentKey(row[3], 'NPI:' + row[0].slice(6));
-  return !key || !ids.has('usfa:' + key.slice(5));
+  const canonical = key?.startsWith('NPI:') ? 'nppes:' + key.slice(4) : key && 'usfa:' + key.slice(5);
+  return !canonical || !ids.has(canonical);
  });
 }
 export function directorySourceMatches(row: SourceDirectoryRecord, source?: 'all'|'USFA'|'NPPES') {

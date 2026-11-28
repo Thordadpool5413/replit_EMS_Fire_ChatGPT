@@ -1,3 +1,4 @@
+import { reviewedMunicipalAmbulance } from './reviewedMunicipalAmbulance';
 import { hasProviderServiceName } from './providerServiceName';
 import { loadNpiDetails, loadHeadquartersCounties } from './providerRegistryDetails';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
@@ -138,7 +139,8 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
   if (!row) return;
   const [ , source, name, stateCode, city, , , , , deactivation, street, sourceUrl ] = row;
   const billing = source === 'NPPES' ? (await loadNpiDetails(ref.state)).get(ref.id.slice(6)) : undefined;
-  const operatingName = billing?.alternateName && hasProviderServiceName(billing.alternateName) ? billing.alternateName : name;
+  const municipal = billing && reviewedMunicipalAmbulance(stateCode, billing.npi, name);
+  const operatingName = municipal?.serviceName ?? (billing?.alternateName && hasProviderServiceName(billing.alternateName) ? billing.alternateName : name);
   const sourceDate = source === 'USFA' ? manifest.sources.USFA.retrievedAt : manifest.sources.NPPES.reportingPeriod;
   const identity = snapshotRegistryIdentity(row, sourceDate);
   const location = listingLocation(row, locations);
@@ -150,7 +152,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
   const proof = location.primaryAddressEvidence;
   return {
     name: operatingName, zip: acceptedSite?.zip ?? row[5], state: jurisdiction.name, stateCode,
-    registryFields: billing ? fields([['Registered name',billing.legalName],['Other organization name',billing.alternateName],['Registered taxonomies',billing.taxonomies.join(', ')],['NPPES updated',billing.sourceUpdatedAt],['NPI deactivated',billing.deactivationDate],['NPI reactivated',billing.reactivationDate]]) : undefined,
+    registryFields: billing ? fields([['Registered name',billing.legalName],['Operating name',municipal?.serviceName],['Other organization name',billing.alternateName],['Registered taxonomies',billing.taxonomies.join(', ')],['NPPES updated',billing.sourceUpdatedAt],['NPI deactivated',billing.deactivationDate],['NPI reactivated',billing.reactivationDate]]) : undefined,
     city: acceptedSite?.city ?? (enriched[4] || city),
     kind: source === 'USFA' ? 'Fire department' : 'EMS organization',
     county: countyFips ? manifest.countyNames[countyFips] : undefined,

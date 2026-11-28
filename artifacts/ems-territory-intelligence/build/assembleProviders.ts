@@ -38,7 +38,7 @@ import {
   type PublicProviderProfile,
 } from '../src/services/publicProviderProfile';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
-import { findProviderEvidenceByConfirmedKeys } from '../src/data/providerProfileEvidence';
+import { findProviderEvidenceByConfirmedKeys, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
@@ -171,6 +171,7 @@ const counts = {
   agencyEvidence: 0,
 };
 const counties = new Set<string>();
+const attachedEvidence = new Set<string>();
 type Member = { ref: ProviderProfileRef; profile: PublicProviderProfile };
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
@@ -487,6 +488,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
+    if (brief.evidenceRegistryKey) attachedEvidence.add(brief.evidenceRegistryKey);
     assert.ok(
       brief.records.length && brief.facts.some((r) => r.kind === 'identity'),
       'Empty profile ' + row.ref.id,
@@ -525,4 +527,6 @@ for (const state of Object.keys(manifest.byState)) {
   );
   await publishSnapshot('practices-' + state + '.json', JSON.stringify(locations));
 }
-console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size }));
+const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
+assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');
+console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size, attachedEvidence: attachedEvidence.size }));

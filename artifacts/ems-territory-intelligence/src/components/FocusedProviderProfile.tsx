@@ -1,7 +1,7 @@
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
 import { savedDepartmentRef } from '../services/matchedWorkspaceFacts';
 import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
-import { ServiceBrief, DepartmentSourceFields } from './profile/ServiceBrief';
+import { ServiceBrief, DepartmentSourceFields, DepartmentPayments, useDepartmentBrief } from './profile/ServiceBrief';
 import { DepartmentContacts } from './profile/DepartmentContacts';
 import { StationContactHistory } from './profile/StationContactHistory';
 import { ProviderChanges } from './profile/ProviderChanges';
@@ -478,7 +478,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   const linkedKeys = departmentId ? [departmentId,...departmentAliases(rawAgency.stateCode,departmentId)] : [];
   const publicIdentity = rawAgency.registryIdentity;
   const identityClaims = registryClaims(rawAgency);
-  const publicEvidence = findProviderEvidenceByConfirmedKeys(linkedKeys) ?? (publicIdentity && findProviderEvidence(registryIdentityKey(publicIdentity), publicIdentity.name))
+  const departmentBrief = useDepartmentBrief(department);
+  const publicEvidence = departmentBrief.data?.evidence ?? findProviderEvidenceByConfirmedKeys(linkedKeys) ?? (publicIdentity && findProviderEvidence(registryIdentityKey(publicIdentity), publicIdentity.name))
     ?? findProviderEvidenceByConfirmedKeys(identityClaims.keys.filter(key => key !== (publicIdentity && registryIdentityKey(publicIdentity))));
   const floridaLicense = publicIdentity?.sourceName === 'State EMS' && publicIdentity.stateCode === 'FL'
     ? publicIdentity.identifier : providerEvidenceFloridaLicense(publicEvidence) ?? linkedKeys.find(key => key.startsWith('STATE-EMS:FL:license:'))?.split(':').pop();
@@ -1743,6 +1744,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <TexasProfileLocationEvidence key={rawAgency.id+':texas-location-review'} agency={rawAgency} directory={directoryAgencies}/>
             <NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice'} agency={rawAgency}/>
           </>}
+          {activeSection === 'operations' && !!publicEvidence?.operations?.length && <section className="pr-panel">
+            <h2 className="pr-icon-heading"><Activity size={20} aria-hidden="true" /> Published department operations</h2>
+            <ProviderMetrics metrics={publicEvidence.operations} />
+          </section>}
           {activeSection === 'operations' && publicIdentity && <ProviderStations
             profile={{ identity: publicIdentity, registryKey: registryIdentityKey(publicIdentity) }} evidence={publicEvidence}
           />}
@@ -2069,6 +2074,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi }} autoLoad/>}
                 {activeSection === 'medicare' && <>
                   <ProviderPublishedBilling evidence={publicEvidence} />
+                  {departmentBrief.data && <DepartmentPayments data={departmentBrief.data} />}
                   <ProviderBillingImport agency={rawAgency} />
                 </>}
                 {activeSection === 'medicare' && (

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import {
   Activity,
   Ambulance,
@@ -82,11 +82,11 @@ const topicNames: Record<FactKind, string> = {
 function selectFacts(facts: BriefFact[]) {
   return priority.flatMap((kind) => facts.find((f) => f.kind === kind) ?? []);
 }
-export function useDepartmentBrief(record: ProviderProfileRef) {
-  const ref = departmentProfile(record);
+export function useDepartmentBrief(record?: ProviderProfileRef) {
+  const ref = record && departmentProfile(record);
   return useQuery({
-    queryKey: ['department-brief', ref.state, ref.source, ref.id],
-    queryFn: () => loadDepartmentBrief(ref),
+    queryKey: ['department-brief', ref?.state, ref?.source, ref?.id],
+    queryFn: ref ? () => loadDepartmentBrief(ref) : skipToken,
     staleTime: 15 * 60000,
   });
 }

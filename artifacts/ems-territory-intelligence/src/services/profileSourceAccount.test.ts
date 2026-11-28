@@ -19,7 +19,7 @@ test('private profile data resolves only through the unique exact registry ident
   assert.deepEqual(resolveProfileSourceAccount(identity, [account]), { status: 'linked', agency: account });
   const sameName = { ...account, id: 'other', registryIdentity: { ...identity, identifier: '61092' } };
   assert.equal(resolveProfileSourceAccount(identity, [sameName]).status, 'review');
-  assert.equal(resolveProfileSourceAccount(identity, [{ ...account, id: 'other' }]).status, 'ambiguous');
+  assert.equal(resolveProfileSourceAccount(identity, [account, { ...account, id: 'other' }]).status, 'ambiguous');
 });
 
 test('name candidates and conflicting registry claims are held for review', () => {

@@ -1,9 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@workspace/replit-auth-web';
 import { ArrowUpRight, Database } from 'lucide-react';
-import { fetchPublicAgenciesFromReplit } from '../../utils/replitAgencyApi';
-import type { RegistryIdentity } from '../../services/registryAccountLink';
+import { batchSyncAgenciesToReplit, fetchPublicAgenciesFromReplit } from '../../utils/replitAgencyApi';
+import { canCreateRegistryAccount, type RegistryIdentity } from '../../services/registryAccountLink';
 import { resolveProfileSourceAccount } from '../../services/profileSourceAccount';
+import { createSourceNativeAgency } from '../../services/sourceNativeAgency';
 import { ProviderSourceWorkspace } from './ProviderSourceWorkspace';
 
 const sourceKindsBySection = {
@@ -29,6 +31,10 @@ async function loadWorkspaceRole(): Promise<WorkspaceRole> {
 
 export function ProfileReplitSourceData({ identity, section }: { identity?: RegistryIdentity; section: string }) {
   const { user, login } = useAuth();
+  const queryClient = useQueryClient();
+  const [createConfirmed, setCreateConfirmed] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createMessage, setCreateMessage] = useState('');
   const agencies = useQuery({
     queryKey: ['public-profile-native-workspace', identity?.stateCode],
     queryFn: () => fetchPublicAgenciesFromReplit(identity!.stateCode),
@@ -73,9 +79,41 @@ export function ProfileReplitSourceData({ identity, section }: { identity?: Regi
         <p>This registry identity has possible saved-account matches. No private records are attached until the identity is reviewed and uniquely linked.</p>
         <ul>{match.agencies.slice(0, 5).map(agency => <li key={agency.id}>{agency.name} · {agency.stateCode}</li>)}</ul>
       </> : <p>No saved Replit account is linked to this exact registry identity yet. Public registry details and linked public evidence remain shown in this profile.</p>}
-      <a className="pr-source-link" href={directoryUrl.toString()}>
-        Review the registry listing in the provider directory <ArrowUpRight size={14} aria-hidden="true" />
-      </a>
+      <div className="mt-2 flex flex-col items-start gap-2">
+        {!review && canCreateRegistryAccount(identity) && section === 'overview' && (
+          !user ? <button className="pr-source-link" type="button" onClick={login}>Sign in to create a Replit provider profile</button> :
+          access.data === 'editor' ? <details className="pr-source-review-create">
+            <summary>Create a Replit profile from this source</summary>
+            <p>This saves the public registry identity only. It does not add equipment, supplier, grant, clinical or operating metrics; those must come from separate source records.</p>
+            <label className="block"><input type="checkbox" checked={createConfirmed} disabled={creating}
+              onChange={event => setCreateConfirmed(event.target.checked)} />
+              I reviewed this registry entry and want to create its Replit profile.
+            </label>
+            <button className="workspace-button" type="button" disabled={!createConfirmed || creating} onClick={async () => {
+              setCreating(true);
+              setCreateMessage('');
+              try {
+                const account = createSourceNativeAgency(identity, agencies.data ?? []);
+                const createdIds = await batchSyncAgenciesToReplit([account], 1);
+                if (!createdIds.includes(account.id)) throw new Error('Replit did not confirm a new account. Refresh and review existing matches before retrying.');
+                setCreateConfirmed(false);
+                await agencies.refetch();
+                await queryClient.invalidateQueries({ queryKey: ['public-profile-native-workspace', identity.stateCode] });
+              } catch (error) {
+                setCreateMessage(error instanceof Error ? error.message : 'The Replit profile could not be saved.');
+              } finally {
+                setCreating(false);
+              }
+            }}>{creating ? 'Saving to Replit…' : 'Create source-only profile'}</button>
+            {createMessage && <p role="status">{createMessage}</p>}
+          </details> : access.data === 'viewer' ? <p>Replit access is read-only for this account.</p> :
+            access.isPending ? <p role="status">Checking Replit editing access…</p> :
+              access.isError || access.data === 'denied' ? <p>Creating a saved profile requires an authorized Replit editor account.</p> : null
+        )}
+        <a className="pr-source-link" href={directoryUrl.toString()}>
+          Review the registry listing in the provider directory <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
     </section>;
   }
 

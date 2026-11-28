@@ -81,11 +81,12 @@ export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, r
         const [start, end, measure, rawValue, unit, rawNumerator, rawDenominator, geography, geographyId, scopeReference, sourceRecordId] = values;
         const value = decimal(rawValue);
         const numerator = number(rawNumerator), denominator = number(rawDenominator);
+        const roundingTolerance = 0.5 * 10 ** -(rawValue.split('.')[1]?.length ?? 0) + 0.000001;
         if (!date(start) || !date(end) || end < start || !text(measure) || value === null ||
           !text(unit) || !listed(metricGeographyLevels, geography) ||
           ((numerator === null) !== (denominator === null)) ||
           (numerator !== null && (denominator === null || denominator <= 0 || numerator > denominator ||
-            unit !== 'percent' || value > 100 || Math.abs(value - (numerator / denominator * 100)) > 0.11)) ||
+            unit !== 'percent' || value > 100 || Math.abs(value - (numerator / denominator * 100)) > roundingTolerance)) ||
           (geography === 'agency' ? Boolean(geographyId || scopeReference) : !text(geographyId) || !text(scopeReference)) ||
           !text(sourceRecordId)) {
           throw Error('Metrics need a valid reporting period, measure, value, unit, evidence scope and source record. Numerators require a positive denominator.');

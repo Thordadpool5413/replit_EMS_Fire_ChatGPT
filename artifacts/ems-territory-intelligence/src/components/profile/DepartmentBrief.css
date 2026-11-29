@@ -644,3 +644,128 @@
   gap: 0.45rem;
   font-size: 0.85rem;
 }
+
+/* County results: reduce the vertical footprint through reflow, not scaling or
+   fixed heights. Long names, source text and enlarged text remain visible. */
+.county-provider-cards {
+  gap: .6rem;
+  align-items: stretch;
+}
+.county-provider-cards > li {
+  display: flex;
+  flex-direction: column;
+}
+.county-provider-cards .db-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.county-provider-cards .db-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.county-provider-cards .db-art-band {
+  min-height: 30px;
+  padding: .2rem .65rem;
+  gap: .35rem;
+}
+.county-provider-cards .db-art-band .db-emblem {
+  width: 22px;
+  height: 23px;
+  border-radius: 5px;
+}
+.county-provider-cards .db-emblem svg { width: 15px; height: 15px; }
+.county-provider-cards .db-kind { font-size: .7rem; }
+.county-provider-cards .db-nameplate { padding: .4rem .65rem; min-width: 0; }
+.county-provider-cards .db-nameplate h3 {
+  font-size: 1rem;
+  line-height: 1.16;
+  margin: 0 0 .18rem;
+}
+.county-provider-cards .db-nameplate small {
+  align-items: flex-start;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.county-provider-cards .db-nameplate svg { flex: none; margin-top: 1px; }
+.county-provider-cards .db-band { padding: 0 .65rem; gap: .35rem; }
+.county-provider-cards .db-lead { padding: .4rem .45rem; gap: .35rem; }
+.county-provider-cards .db-lead strong { font-size: 1.02rem; line-height: 1.15; }
+.county-provider-cards .db-lead p { font-size: .75rem; line-height: 1.25; margin: .12rem 0; }
+.county-provider-cards .db-lead small { margin-top: .1rem; line-height: 1.2; }
+.county-provider-cards .db-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.county-provider-cards .db-fact {
+  display: grid;
+  align-content: start;
+  align-items: baseline;
+}
+.county-provider-cards .db-fact > span { align-items: flex-start; line-height: 1.2; }
+.county-provider-cards .db-fact strong { font-size: .9rem; margin: .12rem 0; }
+.county-provider-cards .db-fact small { grid-column: 1 / -1; line-height: 1.2; overflow-wrap: anywhere; }
+.county-provider-cards .db-open {
+  margin: .4rem .65rem 0;
+  padding: .25rem 0;
+  min-height: 32px;
+  font-size: .75rem;
+}
+.county-provider-cards .db-open > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.county-provider-cards .db-open-icon { width: 24px; height: 24px; }
+.county-provider-cards .dd-source-toggle {
+  min-height: 28px;
+  padding: .15rem .65rem .3rem;
+  text-align: left;
+  align-self: flex-start;
+}
+.county-provider-cards .dd-source { overflow-wrap: anywhere; }
+.county-provider-cards .db-loading { padding: .35rem .65rem; font-size: .75rem; }
+.db-card-sources { display: none; }
+.county-provider-cards .db-card-source-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .35rem;
+  margin: .25rem .65rem 0;
+}
+.county-provider-cards .db-card-source-actions .dd-source-toggle {
+  padding: .15rem 0;
+  min-height: 24px;
+  flex: none;
+  font-size: .72rem;
+}
+.county-provider-cards .db-card-sources {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  font-size: .72rem;
+  overflow-wrap: anywhere;
+}
+.county-provider-cards .db-card-sources summary {
+  cursor: pointer;
+  min-height: 24px;
+  padding-block: .15rem;
+  color: var(--pi-text-secondary);
+}
+.county-provider-cards .db-card-sources > div { padding-block: .3rem; }
+.county-provider-cards .db-card-sources p { margin-block: .15rem; }
+.county-provider-cards .db-card-sources small { display: block; color: var(--pi-text-secondary); }
+.county-provider-cards .db-lead p,
+.county-provider-cards .db-lead small,
+.county-provider-cards .db-fact small { display: none; }
+.county-saved-provider-cards > li { padding: .45rem; gap: .35rem; }
+.county-saved-provider-cards [aria-label="Agency intelligence"] {
+  padding: .4rem;
+  border: 0;
+  background: transparent;
+}
+.county-saved-provider-cards [aria-label="Agency intelligence"] > dl { gap: .35rem; }
+.county-saved-provider-cards [aria-label="Agency intelligence"] > dl > div { padding: .35rem; }
+.county-saved-provider-cards .workspace-button { padding-inline: .65rem; }
+.agency-directory-card[data-county-card] { padding: .65rem; gap: .4rem; }
+.agency-directory-card[data-county-card] .agency-identity-strip { padding-block: .15rem .4rem; }
+.agency-directory-card[data-county-card] .agency-context-panel { padding: .45rem; }
+.agency-directory-card[data-county-card] .agency-card-footer { padding-top: .4rem; }
+.agency-directory-card[data-county-card] .agency-card-footer > div:first-child { margin-bottom: .4rem; }
+@media (max-width: 700px) {
+  .county-provider-cards .db-open { min-height: 44px; }
+  .county-provider-cards .dd-source-toggle { min-height: 32px; }
+}

@@ -1,4 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import {
   Activity,
   Ambulance,
@@ -46,6 +47,7 @@ type Props = {
   reportDate?: string | null;
   category?: DirectoryProvider['kind'];
   directoryRow?: DirectoryProvider;
+  sourceControl?: ReactNode;
 };
 const symbols = {
   equipment: HeartPulse,
@@ -179,6 +181,7 @@ export function ServiceBrief({
   location,
   category,
   directoryRow,
+  sourceControl,
   overview,
   workspaceFacts = [],
   linkToPublicProfile = false,
@@ -276,6 +279,22 @@ export function ServiceBrief({
           {data.payments.map((p) => p.years && <PaymentChart key={p.npi} npi={p.npi} years={p.years} />)}
         </div>
       )}
+      {!overview && lead && (
+        <div className="db-card-source-actions">
+        <details className="db-card-sources">
+          <summary>Sources &amp; context</summary>
+          {[lead, ...other].map((fact) => (
+            <div key={fact.kind}>
+              <strong>{fact.label}</strong>
+              {fact.note && <p>{fact.note}</p>}
+              <small>{fact.source}</small>
+            </div>
+          ))}
+        </details>
+        {sourceControl}
+        </div>
+      )}
+      {!overview && !lead && sourceControl && <div className="db-card-source-actions">{sourceControl}</div>}
       {overview && (data?.facts.length || workspaceFacts.length) ? (
         <section className="db-topic-panel">
           <h2 className="pr-icon-heading"><ClipboardList size={20} aria-hidden="true" /> Department records by topic</h2>

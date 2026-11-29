@@ -119,7 +119,7 @@ export function DepartmentResults({
         {query.data?.failed.length ? ' in loaded states' : ''}
       </div>
       {matches.length === 0 && !query.data?.failed.length && <p>No departments match this search.</p>}
-      <ul className="dd-cards">
+      <ul className={'dd-cards' + (scope.countyFips ? ' county-provider-cards' : '')}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
           const key = [row.ref.state, row.ref.source, row.ref.id].join('/');
           const local =
@@ -135,6 +135,12 @@ export function DepartmentResults({
               (!!scope.city && row.city.toLowerCase() !== scope.city.toLowerCase()))
               ? local.basis + ' · ' + [local.city, row.ref.state].filter(Boolean).join(', ')
               : [row.city, row.ref.state].filter(Boolean).join(', ');
+          const sourceControl = (
+            <button className="dd-source-toggle" type="button" aria-expanded={detail === key}
+              onClick={() => setDetail(detail === key ? '' : key)}>
+              Registry details
+            </button>
+          );
           return (
             <li key={key} data-testid="public-provider-result">
               <ServiceBrief
@@ -146,15 +152,9 @@ export function DepartmentResults({
                   ? where + ' · County records disagree'
                   : row.countyBasis && !local ? where + ' · ' + row.countyBasis : where}
                 directoryRow={row}
+                sourceControl={scope.countyFips ? sourceControl : undefined}
               />
-              <button
-                className="dd-source-toggle"
-                type="button"
-                aria-expanded={detail === key}
-                onClick={() => setDetail(detail === key ? '' : key)}
-              >
-                Registry details
-              </button>
+              {!scope.countyFips && sourceControl}
               {detail === key && <RecordDetails row={row} {...actions} />}
             </li>
           );

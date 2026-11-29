@@ -139,6 +139,7 @@ export type ProviderEvidence = {
   equipment?: ProviderEquipmentEvidence[];
   funding?: ProviderFundingEvidence[];
   operations?: DepartmentMetric[];
+  serviceCapabilities?: { label: string; value: string; url?: string; source: ProviderEvidenceSource }[];
   quality?: DepartmentMetric[];
   billing?: DepartmentMetric[];
   billingDenials?: DepartmentMetric[];

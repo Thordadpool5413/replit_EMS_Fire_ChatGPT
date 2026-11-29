@@ -189,6 +189,9 @@
 .pr-metrics div { padding: .65rem 0; border-top: 1px solid var(--pr-line); }
 .pr-metrics dt { color: var(--pr-muted); font-size: .84rem; font-weight: 720; }
 .pr-metrics dd { margin: .13rem 0; font-size: 1.73rem; font-weight: 850; line-height: 1.23; font-variant-numeric: tabular-nums; }
+.pr-capabilities .pr-metrics { grid-template-columns: minmax(0, 1fr); }
+.pr-capabilities .pr-metrics > div { min-width: 0; }
+.pr-capabilities .pr-metrics dd { font-size: .94rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .pr-metric-cards { gap: .6rem; }
 .pr-metrics .pr-metric-card { border: 1px solid var(--pr-line); padding: .75rem; border-radius: .55rem; background: var(--pi-surface-subtle); }
 .pr-metric-card dt, .pr-apparatus-comparison h3 { display: flex; align-items: center; gap: .42rem; }

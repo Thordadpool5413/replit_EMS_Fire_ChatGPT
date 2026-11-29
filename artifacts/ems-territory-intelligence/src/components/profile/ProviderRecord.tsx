@@ -1,6 +1,7 @@
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
 import { reconcileProviderEvidence } from '../../services/reconcileProviderEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
+import { ProviderCapabilities } from './ProviderCapabilities';
 import { DepartmentAwardLedger } from './DepartmentAwardLedger';
 import { StationContactHistory } from './StationContactHistory';
 import {loadSourceDirectoryManifest} from '../../services/nationalSourceDirectory';
@@ -94,6 +95,7 @@ function Operations({ profile, evidence }: { profile: PublicProviderProfile; evi
   });
   return <section className="pr-panel pr-operations">
     <h2 className="pr-icon-heading"><Activity size={21} aria-hidden="true" /> Operations</h2>
+    <ProviderCapabilities evidence={evidence} />
     {metrics.length ? (
       <ProviderMetrics metrics={metrics} />
     ) : <p className="pr-muted">No local department report on file.</p>}
@@ -156,12 +158,13 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 }
 
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
+  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? []), ...(evidence?.serviceCapabilities ?? [])];
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
   const sources = [...new Map(rows.map(({ source }) => [source.url, source])).values()];
   return <section className="pr-panel pr-sources">
     <h2>Sources</h2>
+    <ProviderCapabilities evidence={evidence} />
     <ul>
       {safeSourceUrl(profile.source.url) && <li><ProviderSourceLink source={{ label: profile.source.name, url: profile.source.url, date: profile.source.date || 'date not reported' }} /></li>}
       {sources.map((source) => <li key={source.url}><ProviderSourceLink source={source} /></li>)}

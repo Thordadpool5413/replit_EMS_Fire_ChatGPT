@@ -113,6 +113,7 @@ import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './profile/ProviderPublicSources';
 import { ProviderEquipmentFunding, ProviderProcurementEvidence } from './profile/ProviderEquipmentFunding';
 import { ProviderMetrics } from './profile/ProviderMetrics';
+import { ProviderCapabilities } from './profile/ProviderCapabilities';
 import { ProviderCompetitiveProfile } from './profile/ProviderCompetitiveProfile';
 import { ProfileCommandOverview } from './profile/ProfileCommandOverview';
 import { ProfileAttentionSummary } from './profile/ProfileAttentionSummary';
@@ -1688,6 +1689,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && <ProviderChanges evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderStory key={rawAgency.id} evidence={publicEvidence} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : providerEvidenceNerisId(publicEvidence)} stationDevices={<StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />} />}
           {activeSection === 'evidence' && <InlineAgencyRecords state={agency.stateCode} registryKey={departmentId ?? (publicIdentity && registryIdentityKey(publicIdentity))} evidence={publicEvidence} />}
+          {activeSection === 'evidence' && <ProviderCapabilities evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderEvidenceStatus evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderCardIntelligence agency={agency} />}
           {activeSection === 'overview' && <DepartmentFacilities key={rawAgency.id} agency={rawAgency} onReview={openProfileSources}/>}
@@ -1749,6 +1751,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <h2 className="pr-icon-heading"><Activity size={20} aria-hidden="true" /> Published department operations</h2>
             <ProviderMetrics metrics={publicEvidence.operations} />
           </section>}
+          {activeSection === 'operations' && <ProviderCapabilities evidence={publicEvidence} />}
           {activeSection === 'operations' && publicIdentity && <ProviderStations
             profile={{ identity: publicIdentity, registryKey: registryIdentityKey(publicIdentity) }} evidence={publicEvidence}
           />}

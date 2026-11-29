@@ -181,6 +181,8 @@ const counts = {
   staffing: 0,
   agencyEvidence: 0,
   nerisIncidentProfiles: 0,
+  nerisDepartmentFactProfiles: 0,
+  nerisCapabilityProfiles: 0,
   nppesIdentityLinks: 0,
 };
 const counties = new Set<string>();
@@ -600,6 +602,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
       !brief.unavailable.includes('NERIS incident summaries'),
       'NERIS incident summaries failed for ' + profileSourceKey(row.ref),
     );
+    assert.ok(
+      !brief.unavailable.includes('NERIS department facts'),
+      'NERIS department facts failed for ' + profileSourceKey(row.ref),
+    );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
     if (brief.evidenceRegistryKey) attachedEvidence.add(brief.evidenceRegistryKey);
     assert.ok(
@@ -622,6 +628,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const medicare = brief.medicare.some(Boolean);
     const incidents = brief.publicActivity.length > 0;
     if (brief.nerisActivity?.length) counts.nerisIncidentProfiles++;
+    const nerisDepartmentFacts = Boolean(brief.evidence?.operations?.some(
+      (metric) => metric.source.label.startsWith('NERIS department directory · '),
+    ));
+    const serviceCapabilities = Boolean(brief.evidence?.serviceCapabilities?.length);
+    if (nerisDepartmentFacts) counts.nerisDepartmentFactProfiles++;
+    if (serviceCapabilities) counts.nerisCapabilityProfiles++;
     const equipment = brief.evidence?.equipment ?? [];
     const presence = new Set<string>();
     for (const fact of brief.facts) {
@@ -641,6 +653,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       payerMix: Boolean(brief.evidence?.payerMix?.length),
       payerDenialFigure: Boolean(brief.evidence?.billingDenials?.some(metric => metric.denialPayer)),
       medicare, medicaid, nfirs: incidents, neris: Boolean(brief.nerisActivity?.length),
+      nerisDepartmentFacts, serviceCapabilities,
     };
     for (const [category, present] of Object.entries(details)) if (present) presence.add(category);
     presenceByProfile[row.ref.source + '/' + row.ref.id] = [...presence].sort();

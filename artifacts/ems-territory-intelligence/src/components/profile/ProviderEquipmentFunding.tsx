@@ -4,6 +4,8 @@ import type { EquipmentCategory, EquipmentStatus, ProviderEquipmentEvidence, Pro
 import { providerCurrency } from '../../services/providerCardIntelligence';
 import { procurementMetadata } from '../../services/procurementDisplay';
 import './ProviderRecord.css';
+import { ProviderSourceLink } from './ProviderSourceLink';
+export { ProviderSourceLink } from './ProviderSourceLink';
 
 const equipmentCategories = [
   { key: 'aed', label: 'AEDs', icon: HeartPulse },
@@ -25,15 +27,6 @@ const statusStyle = {
   Awarded: { tone: 'service', icon: CircleDollarSign },
   'Reported expenditure': { tone: 'contract', icon: Receipt },
 } satisfies Record<EquipmentStatus | ProviderFundingEvidence['status'], { tone: string; icon: typeof HeartPulse }>;
-
-export function ProviderSourceLink({ source }: { source: ProviderEvidenceSource }) {
-  const link = <a className="pr-source-link" href={source.url} target="_blank" rel="noreferrer">
-    {source.label} <span>· {source.date}</span>
-  </a>;
-  if (!source.excerpt) return link;
-  return <div className="pr-evidence-excerpt"><blockquote>{source.excerpt}</blockquote>{link}</div>;
-}
-
 
 function EvidenceStatus({ status }: { status: keyof typeof statusStyle }) {
   const { tone, icon: Icon } = statusStyle[status];

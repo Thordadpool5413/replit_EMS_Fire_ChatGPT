@@ -34,3 +34,9 @@ For NERIS public incident reporting, capability flags alone do not establish tha
 **Why:** During integration, a distinct-count statistics request was rejected even though the layer advertised distinct-count capability; the validated acquisition counted source report rows instead.
 
 **How to apply:** Validate the actual query and count semantics against returned data before changing labels or formulas. Keep rolling-release coverage and agency participation limits explicit; never infer clinical outcomes from incident-report counts.
+
+Do not classify a provider field as unavailable from the public source just because it is absent from the imported directory projection.
+
+**Why:** A reduced NERIS catalog omitted workforce, registered-unit and service fields that the original public layer already provided. Looking only at the local catalog incorrectly made an import omission look like a source-availability gap.
+
+**How to apply:** Inspect the upstream schema and trace the specific assertion through acquisition, identity resolution, reconciliation and its actual profile topic before declaring that new research or private access is required.

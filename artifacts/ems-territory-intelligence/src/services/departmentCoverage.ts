@@ -14,6 +14,8 @@ export const coverageLabels = {
   medicaid: 'Medicaid billing',
   medicare: 'Original Medicare ambulance billing',
   incidents: 'NFIRS incident reporting',
+  departmentFacts: 'NERIS staffing and registered-unit facts',
+  capabilities: 'Reported department capabilities',
 };
 export type Coverage = Record<keyof typeof coverageLabels, number> & { unassigned: number };
 export function emptyCoverage(): Coverage {
@@ -32,6 +34,8 @@ export function emptyCoverage(): Coverage {
     medicaid: 0,
     medicare: 0,
     incidents: 0,
+    departmentFacts: 0,
+    capabilities: 0,
   };
 }
 
@@ -61,6 +65,10 @@ export function countDepartment(
   if (medicaid) count.medicaid++;
   if (medicare) count.medicare++;
   if (incidents) count.incidents++;
+  if (evidence?.operations?.some((row) => row.source.label.startsWith('NERIS department directory · ')))
+    count.departmentFacts++;
+  if (evidence?.serviceCapabilities?.some((row) => / capabilities$/.test(row.label)))
+    count.capabilities++;
   return count;
 }
 

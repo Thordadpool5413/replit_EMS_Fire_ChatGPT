@@ -1,5 +1,19 @@
 # Validation report
 
+## November 29 omitted department-field restoration
+
+- Root cause: the prior reduced NERIS directory projection omitted available workforce, registered-unit, service-capability and website fields. The new field-specific acquisition preserves these observations without changing identity, station/service-area relationships or saved user data.
+- Actual source acquisition: 30,672 department IDs across 51 state/DC scopes, all same-state catalog matched; 28,389 source IDs with counts, 17,163 with capabilities and 10,636 with accepted website URLs.
+- Combined build: **passed**, assembling 45,441 canonical profile routes with explicit assertions against unavailable department-fact loads. 28,376 canonical routes have department counts and 19,742 have capabilities or website observations.
+- `pnpm run test:ems:unit`: **667 passed, zero failed**. Six new tests cover missing versus zero, source-scope/native-ID isolation, rejection of station identities and malformed counts, URL safety, evidence reconciliation, shared capabilities rendering, checksum retry/gzip handling and all 51 shipped source shards.
+- Workspace TypeScript checks: **passed**. Application TypeScript checks passed again after the final Sources/Evidence rendering changes.
+- EMS source-coverage and 71-requirement continuity checks: **passed**.
+- Coverage report regenerated and freshness check: **passed**. Operations coverage grew from 24,837 to 30,404; equipment/funding/clinical-quality coverage did not increase.
+- Preview restarted cleanly. The screenshot still captured the opening video; post-intro responsive layout is not claimed as browser-verified. The shared capabilities renderer was exercised by server-rendering regression tests.
+- No private/production database access or writes, credential access, new scheduler, automatic outreach, push or publication performed by this work.
+
+The nationwide directive remains incomplete. Detailed acquisition, display paths, measured coverage and remaining gaps are in `research/neris-department-facts-integration.md`.
+
 ## November 29 nationwide NERIS operations increment
 
 - Acquired all 51 state/DC aggregate scopes from the public source; 19,008 department groups, 18,992 same-state catalog matches, 16 unattached IDs.

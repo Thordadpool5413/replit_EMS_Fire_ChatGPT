@@ -159,11 +159,13 @@
         "operations.format",
         "operations.reportingPeriod",
         "operations.context",
-        "publicActivity"
+        "publicActivity",
+        "nerisDepartmentFacts.counts"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
-        "artifacts/ems-territory-intelligence/build/data/nfirs-2024.json.gz"
+        "artifacts/ems-territory-intelligence/build/data/nfirs-2024.json.gz",
+        "artifacts/ems-territory-intelligence/public/registry/neris-department-facts"
       ],
       "section": "operations",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderMetrics.tsx",
@@ -171,7 +173,7 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Source units and reporting period. NFIRS counts represent reported incident activity."
+      "transformation": "Source units and reporting period. NFIRS/NERIS incident rows are not complete annual calls. NERIS directory counts retain individual staffing roles and explicit zeros; all-type registered units are not AED inventories."
     },
     "stations": {
       "fields": [
@@ -214,18 +216,23 @@
       "fields": [
         "identity.serviceLevel",
         "registryFields.Registered taxonomies",
-        "billingLink.npi"
+        "billingLink.npi",
+        "serviceCapabilities.label",
+        "serviceCapabilities.value",
+        "serviceCapabilities.url",
+        "serviceCapabilities.source"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/public/registry"
       ],
       "section": "sources",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
+      "additionalDetailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderCapabilities.tsx",
       "secondarySections": [
         "overview"
       ],
       "workspaceTopic": "overview",
-      "transformation": "Decode the reported capability or taxonomy. A billing match carries its identity basis."
+      "transformation": "Decode the reported capability or taxonomy. NERIS capabilities and institutional websites render in both public and saved Operations and Sources/Evidence views. A billing match carries its identity basis."
     },
     "people": {
       "fields": [

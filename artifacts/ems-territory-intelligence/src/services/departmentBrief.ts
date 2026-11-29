@@ -11,6 +11,7 @@ import {
 } from '../data/providerProfileEvidence';
 import { formatProviderMetric, providerEquipmentLabels } from './providerCardIntelligence';
 import { loadUsfaProfileOperations } from './usfaProfileOperations';
+import { loadNerisIncidentMetrics } from './nerisIncidentSummaries';
 import { loadPublicProviderProfile, type PublicProviderProfile } from './publicProviderProfile';
 import { isCmsTransportService, loadMedicareSnapshot } from './cmsAmbulanceEvidence';
 import { loadFloridaRoster } from './floridaEmsRoster';
@@ -126,7 +127,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   const npis = new Set(keys.filter((k) => k.startsWith('NPI:')).map((k) => k.slice(4)));
   const explicitBillingId = linkedBillingOrganization(key, localEvidence);
   if (explicitBillingId) npis.add(explicitBillingId);
-  const [profiles, ops, contactEdition, awardEdition, contactsByKey, incidentEdition, billingLinkIndex] = await Promise.all([
+  const [profiles, ops, contactEdition, awardEdition, contactsByKey, incidentEdition, billingLinkIndex, nerisActivity] = await Promise.all([
     Promise.all(refs.map((r) => read(r.source, loadPublicProviderProfile(r)))),
     key.startsWith('FDID:') ? read('USFA staffing', loadUsfaProfileOperations(ref.state, key)) : undefined,
     keys.some((k) => k.startsWith('STATE-EMS:FL:license:'))
@@ -140,6 +141,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     key.startsWith('FDID:') ? read('NFIRS incident reports',
       snapshot<Record<string, [number, number]>>('data/providers/nfirs-' + ref.state + '.json')) : undefined,
     read('NPPES identity links', snapshot<Record<string, BillingIdentityLink>>('data/providers/billing-links-' + ref.state + '.json')),
+    keys.some((k) => k.startsWith('NERIS:')) ? read('NERIS incident summaries', loadNerisIncidentMetrics(ref.state, keys)) : undefined,
   ]);
   const billingLink = explicitBillingId ? undefined : billingLinkIndex?.[key];
   if (billingLink) npis.add(billingLink.npi);
@@ -170,9 +172,9 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   ] : [];
   const evidence = reconcileProviderEvidence([
     ...(localEvidence ? [localEvidence] : []),
-    ...(awards.length || publicActivity.length ? [{
+    ...(awards.length || publicActivity.length || nerisActivity?.length ? [{
       registryKey: localEvidence?.registryKey ?? key, registryName: records[0]?.name ?? key,
-      funding: awards, operations: publicActivity,
+      funding: awards, operations: [...publicActivity, ...(nerisActivity ?? [])],
     }] : []),
   ]);
   const facts: BriefFact[] = [];
@@ -363,5 +365,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, ops, staffing, payments, medicare, publicActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { facts, records, contacts, ops, staffing, payments, medicare, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

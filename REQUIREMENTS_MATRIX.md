@@ -1,5 +1,9 @@
 # Requirements matrix
 
+## November 29 nationwide operations increment
+
+Actual NERIS department-level incident-summary acquisition and its exact-ID profile integration are documented in `research/neris-incident-integration.md`. The 19,008 source groups include 18,992 catalog-matched department IDs; these are not counts of verified unique operators. This increment does not close the 71 requirements or substitute report-row counts for clinical outcomes, inventory, purchasing, complete annual call volume or service-area coverage. The permanent dispositions below remain subject to their full acceptance criteria.
+
 Each stable ID ends with the original numbered requirement (001–071). IDs do not depend on line numbers.
 Existing evidence is an implementation pointer, not a declaration that every subclause is verified.
 Source-code paths abbreviated below are relative to artifacts/ems-territory-intelligence.

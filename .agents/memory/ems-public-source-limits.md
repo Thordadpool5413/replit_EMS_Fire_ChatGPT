@@ -28,3 +28,9 @@ CMS Medicare Fee-for-Service Public Provider Enrollment data is a quarterly snap
 **Why:** a public record can be authoritative for one field while being insufficient evidence for an agency's current operations, licensure, or equipment.
 
 **How to apply:** keep candidate rows separate from app agency facts, show the exact source field and date, link users to the record, and label each dataset by its actual coverage and purpose.
+
+For NERIS public incident reporting, capability flags alone do not establish that a requested distinct-count aggregate works. Do not describe a successful feature-row count as unique incidents or complete agency call volume.
+
+**Why:** During integration, a distinct-count statistics request was rejected even though the layer advertised distinct-count capability; the validated acquisition counted source report rows instead.
+
+**How to apply:** Validate the actual query and count semantics against returned data before changing labels or formulas. Keep rolling-release coverage and agency participation limits explicit; never infer clinical outcomes from incident-report counts.

@@ -180,6 +180,7 @@ const counts = {
   mappedLocations: 0,
   staffing: 0,
   agencyEvidence: 0,
+  nerisIncidentProfiles: 0,
   nppesIdentityLinks: 0,
 };
 const counties = new Set<string>();
@@ -595,6 +596,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const presenceByProfile: Record<string, string[]> = {};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
+    assert.ok(
+      !brief.unavailable.includes('NERIS incident summaries'),
+      'NERIS incident summaries failed for ' + profileSourceKey(row.ref),
+    );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
     if (brief.evidenceRegistryKey) attachedEvidence.add(brief.evidenceRegistryKey);
     assert.ok(
@@ -616,6 +621,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (medicaid) counts.medicaid++;
     const medicare = brief.medicare.some(Boolean);
     const incidents = brief.publicActivity.length > 0;
+    if (brief.nerisActivity?.length) counts.nerisIncidentProfiles++;
     const equipment = brief.evidence?.equipment ?? [];
     const presence = new Set<string>();
     for (const fact of brief.facts) {
@@ -634,7 +640,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       lifecycleDate: equipment.some(unit => unit.serviceEnds || unit.warrantyEnds || unit.padsExpireOn || unit.batteriesExpireOn),
       payerMix: Boolean(brief.evidence?.payerMix?.length),
       payerDenialFigure: Boolean(brief.evidence?.billingDenials?.some(metric => metric.denialPayer)),
-      medicare, medicaid, nfirs: incidents,
+      medicare, medicaid, nfirs: incidents, neris: Boolean(brief.nerisActivity?.length),
     };
     for (const [category, present] of Object.entries(details)) if (present) presence.add(category);
     presenceByProfile[row.ref.source + '/' + row.ref.id] = [...presence].sort();

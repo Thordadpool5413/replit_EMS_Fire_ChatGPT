@@ -41,7 +41,7 @@ def measure():
                 "explicitNerisHqPoint", "stationRecords", "stationCoordinates", "stationCounty",
                 *("brief." + key for key in mapping["factSections"]),
                 "model", "manufacturer", "aed", "supplier", "reportedInServiceQuantity", "historicalEquipment",
-                "datedPurchase", "paidEquipment", "lifecycleDate", "payerMix", "payerDenialFigure", "medicare", "medicaid", "nfirs"]
+                "datedPurchase", "paidEquipment", "lifecycleDate", "payerMix", "payerDenialFigure", "medicare", "medicaid", "nfirs", "neris"]
     for state in states:
         total = Counter()
         rows = read(directory / (state + ".json"))
@@ -102,6 +102,7 @@ def measure():
                       "countiesWithDirectoryProfiles": sum(v["profiles"] > 0 for v in areas.values())},
         "population": "Distinct public directory profile routes from the current build. Nationwide discovery completeness is unknown. Private workspace evidence and territories are outside this report.",
         "semantics": {
+            "neris": "Profiles with exact department-ID matched NERIS public incident report rows; not unique incidents, annual call totals, service areas or clinical outcomes.",
             "providerMeasures": "Numerator is distinct profiles with at least one qualifying record. Denominator is all directory profiles at the stated level. Missing = profiles minus numerator. Missing evidence has no implication for actual activity.",
             "brief.*": "Presence of a rendered brief category assembled through loadDepartmentBrief. Category names and destinations are in DATA_DISPLAY_MAPPING.json.",
             "directoryCounty": "At least one documented directory association, including mailing, locality, practice or service area. County rows are nonadditive. Disputed candidates alone are excluded from those rows.",

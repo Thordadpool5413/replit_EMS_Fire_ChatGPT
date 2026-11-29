@@ -1,5 +1,21 @@
 # Validation report
 
+## November 29 nationwide NERIS operations increment
+
+- Acquired all 51 state/DC aggregate scopes from the public source; 19,008 department groups, 18,992 same-state catalog matches, 16 unattached IDs.
+- Offline source integrity passed: catalog/shard hashes, valid rows, exact native IDs and aggregate sums. Source modification version stayed unchanged throughout acquisition.
+- `pnpm run test:ems:unit`: **661 passed, 0 failed**, including six new incident-summary tests. These cover bounded aggregate-only requests, invalid/error responses, state/identity isolation, unknown versus zero, checksum failure/retry, transparent decompression, and preserving separate department observations.
+- `pnpm run typecheck`: **passed** across workspace packages.
+- `pnpm run test:ems-source-coverage`: **passed**.
+- Frontend production build: **passed**, including assembly of all 45,441 canonical public routes and an assertion that no NERIS incident-summary load failed.
+- Coverage regeneration: 18,988 profile routes with NERIS summaries; rendered Operations coverage increased from 18,715 to 24,837. This is not an equipment/clinical completeness claim.
+- `python scripts/check-project-continuity.py`: **passed**, preserving all 71 permanent requirement IDs.
+- County identity and routing checks: **passed** across 51 jurisdictions and 3,144 county equivalents. Coverage freshness check and Git whitespace check also passed.
+- Preview workflow restarted successfully. The phone-sized screenshot showed the opening splash rather than the profile, so it does not establish a post-intro visual/layout check.
+- No production database read/write, private-record import, publication, Git push, scheduler or automatic outreach was performed.
+
+This increment does not complete the full directive. See `research/neris-incident-integration.md` for actual acquired/displayed scope and remaining source limitations.
+
 ## Coverage reconciliation repair — 2026-11-29
 
 Profile presentation [#448](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46311134581) on `3ad5cdc` passed the security job, unit tests, typecheck and builds, but the strict nationwide coverage check rejected the stale committed report. Isolated read-only reconstruction [46313813259](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313813259) regenerated and checked the exact report from the pinned source build. SHA-256: `5010cc99509199843313646369475a6d2dec84c402d3bbdcee6447c701bd8dae`.

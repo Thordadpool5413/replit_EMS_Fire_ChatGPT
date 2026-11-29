@@ -1,3 +1,4 @@
+import { departmentProfile } from './departmentIdentity';
 import type {Agency} from '../types';
 import {registryClaims} from './registryAccountLink';
 import type {RegistryIdentity} from './registryAccountLink';
@@ -75,6 +76,9 @@ export function filterNerisMap(data:NerisMapData,scope:{state:string;county:stri
 export function filterNerisCountyStations(data:NerisMapData,countyFips:string,city='',query=''){
  if(!/^\d{5}$/.test(countyFips))return [];
  return filterNerisMap(data,{state:data.state,county:countyFips,city:city||'all',query,category:'fire'});
+}
+export function stationParentProfile(station: Pick<NerisMapRow, 'parentId' | 'parentState'>) {
+ return departmentProfile({source:'neris',state:station.parentState,id:station.parentId});
 }
 export function nerisParentDepartmentIdentity(station:Pick<NerisMapRow,'parentId'|'parentName'|'parentState'>,retrievedAt:string):RegistryIdentity{
  return {sourceName:'NERIS',identifier:station.parentId,stateCode:station.parentState,name:station.parentName,sourceUrl:'https://www.usfa.fema.gov/neris/public/',retrievedAt};

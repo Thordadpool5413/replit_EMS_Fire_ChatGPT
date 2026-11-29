@@ -1,5 +1,29 @@
 # Validation report
 
+## Backend to display audit · November 29, 2026
+
+The audit started at main revision 1fb3fe8 and inspected the production directory, source snapshots, Express routes and rendered profile paths.
+
+| Level | Backend path and join | Observed result |
+|---|---|---|
+| State | Census boundary state codes, built state directory and state coverage shard. FEMA risk records roll up only when the state county set and source edition are complete. | All 51 state and DC shards reconcile with their built profile records. |
+| County | Five digit Census county FIPS joins geography, county coverage and FEMA context. Directory affiliation, station location and headquarters have different source roles. | All 3,144 display rollups reconcile with profile presence for twelve shared categories. The live Florida FEMA API returned 67 distinct county FIPS, including Brevard 12009. |
+| Provider | Reviewed state and federal identifiers lead to the canonical brief. USFA, NERIS, state rosters, grants, the HHS Medicaid files and CMS snapshots remain separately attributed. | 45,388 resolvable public profile routes. Every route passed the build's source and destination checks. Browser confirmation is representative. |
+| Saved workspace | The Express agency and source snapshot routes use state and exact agency identity. Snapshot reads require workspace access and the original source binding. | Public health and state directory endpoints answered on Replit. Workspace permission behavior was tested in GitHub's isolated database. This audit did not read production private records. |
+
+### Defects corrected
+
+- The public Claims tab previously computed its own billing NPI list and omitted 279 billing crosswalk entries across 31 states. Of those profiles, 178 have retained Medicare service rows and 129 have Medicaid history. Public Claims and saved Financial Intelligence now use the department brief's resolved billing identifiers. The matching rule also checks ambiguity on both sides, including second agencies that match more than one NPI. The production dataset kept the same 280 links and all evidence counts. The live CMS API returned three 2024 rows for Northshore Fire Protection District’s NPI 1730249640 and explicitly reported no denial rate.
+- The county station map used the station county's state to construct the parent profile route. The build includes 77 entries whose reported address state and parent state differ. Of those, 62 have a county FIPS and a resolvable parent across 29 county views in 20 states. The map now opens the correct parent state, and the map and station directory use that state's catalog when filtering by provider type. Station county membership remains tied to the reported point. The other 15 cross-state entries lack a county FIPS.
+- The Sources tab now lists reconciled station directories, office and service-area sources. County coverage copy explains its documented associations and state coverage includes profiles awaiting county placement. Missing coverage exports report unavailable.
+- The coverage checker now compares the per-area exports used by the browser with independently tallied built profile facts. These tables count profiles with evidence. They are not sums of spending or clinical performance.
+
+### Limits and verification
+
+Equipment evidence is present on 44 profiles across 18 states, clinical measures on 15 profiles across seven states, funding on 2,161 profiles across 48 states, Medicare service evidence on 5,102 profiles and Medicaid on 4,236. The payer denial coverage figure is three profiles with a named payer observation. These measures reflect the shipped snapshot. Production workspace coverage, complete physical headquarters verification and current nationwide source coverage remain open.
+
+Workspace type checking, 656 unit tests, the production frontend build, all-area coverage reconciliation and the responsive suite were run locally. The rendered regression checks Northshore’s billing data, the Connecticut map pin for station FD36047462S005, its New York parent and the existing phone and desktop profile pathways. No database migration was required. GitHub and live deployment verification are tracked separately.
+
 ## County and identity reconciliation · November 29, 2026
 
 Baseline revision: edb7ea5. Nationwide production build covered all 50 states, Washington, DC and all 3,144 Census county equivalents.

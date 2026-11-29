@@ -1,5 +1,11 @@
 # Research backlog
 
+## Backend to display audit · November 29, 2026
+
+- **Source acquisition.** The current profile build has equipment evidence in 18 states and clinical measures in seven. Known missing evidence requires provider-level sources with a date, subject and operating scope. Published Medicare utilization has no denial rate. Existing aggregate state and county context stays at its published scope.
+- **Location attribution.** Review the 15 cross-state NERIS station entries without a county FIPS and the existing 242 provider profiles with no county candidate. Validate station coordinates and headquarters independently.
+- **Workspace parity.** Exercise real authorized workspace bindings before claiming production private coverage. Independently verify the source fields and rendering for each of the six snapshot types. Validate the public Claims and county station link changes again after Replit deploys the GitHub revision.
+
 ## County and identity reconciliation · November 29, 2026
 
 The latest build reduces the nationwide population without a documented county candidate from 297 to 242. The original state and federal IDs remain supported. Published agency pages supply the two new county service associations and the retained station and contact details. The remaining no-candidate queue starts with Ohio (58), Texas (46), Pennsylvania (15), Illinois (12) and Georgia (11).

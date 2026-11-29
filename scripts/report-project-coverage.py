@@ -16,6 +16,30 @@ REPORT = ROOT / "DATA_COVERAGE_REPORT.json"
 def read(path):
     return json.loads(path.read_text())
 
+DISPLAY_TOTALS = {
+    "profiles": "profiles",
+    "device": "model",
+    "aed": "aed",
+    "supplier": "supplier",
+    "purchase": "datedPurchase",
+    "funding": "brief.funding",
+    "quality": "brief.quality",
+    "payerMix": "payerMix",
+    "denials": "payerDenialFigure",
+    "medicaid": "medicaid",
+    "medicare": "medicare",
+    "incidents": "nfirs",
+}
+
+
+def check_display_coverage(shard, expected):
+    if set(shard) != set(expected):
+        raise ValueError("Incomplete state or county coverage shard")
+    for area, totals in expected.items():
+        for display, column in DISPLAY_TOTALS.items():
+            if shard[area][display] != totals[column]:
+                raise ValueError(f"Coverage displayed for {area}: {display} differs from built profile facts")
+
 def measure():
     mapping = read(ROOT / "DATA_DISPLAY_MAPPING.json")
     for kind, category in mapping["categories"].items():
@@ -90,6 +114,10 @@ def measure():
                 station["stationCounty"] = 1
                 areas[fips].update(station)
             total.update(station)
+        expected_coverage = {county: areas[county] for county, jurisdiction in census.items()
+                             if jurisdiction == state}
+        expected_coverage[state] = total
+        check_display_coverage(read(directory / ("coverage-" + state + ".json")), expected_coverage)
         jurisdictions[state] = {k: total[k] for k in measures}
         national.update(total)
     return {

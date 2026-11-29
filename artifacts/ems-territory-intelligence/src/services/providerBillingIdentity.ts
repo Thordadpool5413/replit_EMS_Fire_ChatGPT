@@ -53,17 +53,18 @@ export function buildExactBillingIdentityLinks(
       if (!key) continue;
       for (const npi of nppesByAddress.get(key) ?? []) matches.add(npi);
     }
-    if (matches.size !== 1) continue;
-    const npi = [...matches][0];
-    const profileKeys = ownersByNpi.get(npi) ?? new Set<string>();
-    profileKeys.add(candidate.profileKey);
-    ownersByNpi.set(npi, profileKeys);
+    for (const npi of matches) {
+      const profileKeys = ownersByNpi.get(npi) ?? new Set<string>();
+      profileKeys.add(candidate.profileKey);
+      ownersByNpi.set(npi, profileKeys);
+    }
     candidateMatches.set(candidate.profileKey, matches);
   }
 
   const links: Record<string, BillingIdentityLink> = {};
   for (const [profileKey, matches] of candidateMatches) {
-    const [npi] = [...matches];
+    if (matches.size !== 1) continue;
+    const [npi] = matches;
     if (ownersByNpi.get(npi)?.size !== 1) continue;
     links[profileKey] = {
       npi,

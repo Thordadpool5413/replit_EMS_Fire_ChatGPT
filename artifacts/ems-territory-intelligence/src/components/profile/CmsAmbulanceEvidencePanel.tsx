@@ -12,12 +12,12 @@ function CmsEvidenceMetric({ icon: Icon, label, value }: { icon: LucideIcon; lab
     <dd className="font-semibold tabular-nums">{value}</dd>
   </div>;
 }
-type CmsEvidenceProps = { autoLoad?: boolean } & ({ agency: Agency; sourceNpi?: never } | { agency?: never; sourceNpi: string });
+type CmsEvidenceProps = { autoLoad?: boolean; matchBasis?: string } & ({ agency: Agency; sourceNpi?: never } | { agency?: never; sourceNpi: string });
 
-export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false}: CmsEvidenceProps){
+export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false, matchBasis}: CmsEvidenceProps){
  const lookup = agency ? profileCmsLookupNpi(agency) : {
    npi: validateNpiCheckDigit(sourceNpi).isValid ? sourceNpi : null,
-   reason: 'Linked organization billing identifier.',
+   reason: matchBasis ? 'Billing match: ' + matchBasis + '.' : 'Linked organization billing identifier.',
  };
  const npi = lookup.npi;
  const lookupKey = agency?.id ?? sourceNpi;

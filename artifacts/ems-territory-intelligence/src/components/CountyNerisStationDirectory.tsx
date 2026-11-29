@@ -1,9 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { loadProviderCatalog } from '../services/providerCatalog';
-import { departmentProfile } from '../services/departmentIdentity';
+import { useStationParentKinds, stationProfileKey } from '../hooks/useStationParentKinds';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Agency } from '../types';
-import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState } from '../services/nerisStationMap';
+import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
 import { nerisObjectUrl } from '../services/nerisStationCatalog';
 import { nerisParentDepartmentIdentity } from '../services/nerisStationMap';
 import { RegistryAccountReview } from './RegistryAccountReview';
@@ -65,16 +63,15 @@ export function CountyNerisStationDirectory({
     setPage(1);
   }, [countyFips, city, query,scope]);
 
-  const catalog=useQuery({queryKey:['county-map-catalog',stateCode],enabled:scope==='ems',queryFn:()=>loadProviderCatalog(stateCode),staleTime:Infinity});
-  const ems=useMemo(()=>new Set(catalog.data?.filter(r=>r.kind!=='fire').map(r=>r.ref.source+'/'+r.ref.id)),[catalog.data]);
-  const stations = useMemo(
-    () => data ? filterNerisCountyStations(data, countyFips, city, query).filter(s=>{
-      if(scope!=='ems')return true;
-      const ref=departmentProfile({source:'neris',state:stateCode,id:s.parentId});
-      return !s.parentNameConflict && ems.has(ref.source+'/'+ref.id);
-    }) : [],
-    [data, countyFips, city, query,scope,stateCode,ems],
-  );
+  const countyStations = useMemo(() =>
+    data ? filterNerisCountyStations(data, countyFips, city, query) : [], [data, countyFips, city, query]);
+  const stationKinds = useStationParentKinds(countyStations, scope !== 'all');
+  const stations = useMemo(() => countyStations.filter(station => {
+    if (scope === 'all') return true;
+    const kind = stationKinds[stationProfileKey(stationParentProfile(station))];
+    if (scope === 'fire') return kind !== 'ems';
+    return !station.parentNameConflict && (kind === 'ems' || kind === 'combined');
+  }), [countyStations, scope, stationKinds]);
   const parentCount = useMemo(() => new Set(stations.map((station) => station.parentId)).size, [stations]);
   const parents = useMemo(() => {
     const grouped = new Map<string, { parentId: string; names: Set<string>; states: Set<string>; stationCount: number; conflict: boolean }>();

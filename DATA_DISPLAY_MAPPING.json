@@ -193,7 +193,7 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Distinguish reported count, individual station IDs and historical sites."
+      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point."
     },
     "staff": {
       "fields": [
@@ -254,7 +254,9 @@
         "payerMix",
         "billingDenials",
         "payments",
-        "medicare"
+        "medicare",
+        "billingLink.npi",
+        "billingLink.matchBasis"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
@@ -267,7 +269,7 @@
         "overview"
       ],
       "workspaceTopic": "medicare",
-      "transformation": "Format payment dollars, units or rates with the payer, period and cohort. Preserve suppression and distinguish charges from collections."
+      "transformation": "Format payment dollars, units or rates with the payer, period and cohort. Public Claims and saved Financial Intelligence use the billing NPIs returned by the department brief. Exact billing links are separate from operating identity. Preserve suppression and distinguish charges from collections."
     },
     "license": {
       "fields": [

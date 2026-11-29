@@ -8,7 +8,7 @@ import { DepartmentContacts } from './DepartmentContacts';
 import { WorkspaceDepartmentFacts } from './WorkspaceDepartmentFacts';
 import { loadProviderCatalog } from '../../services/providerCatalog';
 import { departmentKey, profileSourceKey, isNppesIdentityCandidate } from '../../services/departmentIdentity';
-import { ServiceBrief, DepartmentSourceFields, DepartmentPayments } from './ServiceBrief';
+import { ServiceBrief, DepartmentSourceFields } from './ServiceBrief';
 import { departmentAliases, isCombinedDepartment } from '../../services/departmentIdentity';
 import { ProviderChanges } from './ProviderChanges';
 import { DiscoveryCoach } from './DiscoveryCoach';
@@ -20,7 +20,7 @@ import { RegionalAedSources } from '../RegionalAedSources';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardList, FileText, HeartPulse, MapPin, Shield, Truck, Landmark, Users, Receipt } from 'lucide-react';
-import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, linkedBillingOrganization, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
+import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
 import { parseProviderProfileRef } from '../../navigation/providerProfileUrl';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
@@ -158,7 +158,8 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
   const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
-  if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
+  rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
+  rows.push(...(evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : [])));
   const sources = [...new Map(rows.map(({ source }) => [source.url, source])).values()];
   return <section className="pr-panel pr-sources">
     <h2>Sources</h2>
@@ -198,16 +199,22 @@ function ProfileGlance({ evidence }: { evidence?: ProviderEvidence }) {
   </section>;
 }
 
-function Claims({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const linkedNpis = new Set(departmentAliases(profile.stateCode,profile.registryKey).filter(k=>k.startsWith('NPI:')).map(k=>k.slice(4)));
-  const preferred = linkedBillingOrganization(profile.registryKey,evidence);
-  if (preferred) linkedNpis.add(preferred);
-  if (profile.identity?.sourceName === 'NPPES') linkedNpis.add(profile.identity.identifier);
+function Claims({ brief, evidence, loading, unavailable }: {
+  brief?: Awaited<ReturnType<typeof loadDepartmentBrief>>;
+  evidence?: ProviderEvidence;
+  loading: boolean;
+  unavailable: boolean;
+}) {
+  const billingNpis = brief?.payments.map(({ npi }) => npi) ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
     <ProviderPublishedBilling evidence={evidence} />
-    {[...linkedNpis].map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad />)}
-    {!linkedNpis.size && <p className="pr-muted">No organization NPI linked for Medicare service and payment records.</p>}
+    {billingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+      matchBasis={brief?.billingLink?.npi === npi ? brief.billingLink.matchBasis : undefined} />)}
+    {loading && <p role="status">Checking billing identifiers…</p>}
+    {unavailable && <p role="status">Some billing identifiers could not be checked.</p>}
+    {!loading && !unavailable && !billingNpis.length &&
+      <p className="pr-muted">No organization NPI linked for Medicare service and payment records.</p>}
   </section>;
 }
 
@@ -342,7 +349,8 @@ export default function ProviderRecord({ reference }: { reference: string }) {
               [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
             } />}
             {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
-          {section === 'claims' && <>{brief.data && <DepartmentPayments data={brief.data} />}<Claims profile={profile} evidence={evidence} /></>}
+          {section === 'claims' && <Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
+            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} />}
           {section === 'quality' && <><Quality evidence={evidence} />{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
           {section === 'sources' && <>{ref && <DepartmentSourceFields record={ref}/>}<Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}

@@ -62,3 +62,15 @@ test('missing ZIP and ambiguous or reused NPI matches remain unlinked', () => {
     { ...provider, profileKey: 'STATE-EMS:FL:license:999' },
   ], [row]), {});
 });
+
+test('a second department with multiple possible NPIs still prevents reuse of one of those NPIs', () => {
+  const row = nppes('COASTAL HEALTH SYSTEMS OF BREVARD, INC.', 'ROCKLEDGE', '329554800');
+  const other = nppes('Separate billing identity', 'ROCKLEDGE', '32955');
+  other[0] = 'nppes:1235103028';
+  const ambiguous: BillingIdentityCandidate = {
+    ...provider,
+    profileKey: 'STATE-EMS:FL:license:999',
+    identities: [...provider.identities, { name: 'Separate billing identity', city: 'Rockledge', postalCode: '32955' }],
+  };
+  assert.deepEqual(buildExactBillingIdentityLinks([provider, ambiguous], [row, other]), {});
+});

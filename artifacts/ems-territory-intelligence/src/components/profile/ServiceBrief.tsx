@@ -156,14 +156,6 @@ function PaymentChart({ npi, years }: { npi: string; years: Record<string, [numb
     </figure>
   );
 }
-export function DepartmentPayments({ data }: { data: Awaited<ReturnType<typeof loadDepartmentBrief>> }) {
-  const payments = data.payments.filter((p) => p.years && Object.keys(p.years).length);
-  if (!payments.length) return null;
-  return <div className="db-visuals">{payments.map((p) =>
-    <PaymentChart key={p.npi} npi={p.npi} years={p.years!} />
-  )}</div>;
-}
-
 function FactTile({ fact, href }: { fact: BriefFact; href: string }) {
   const Icon = symbols[fact.kind];
   return (

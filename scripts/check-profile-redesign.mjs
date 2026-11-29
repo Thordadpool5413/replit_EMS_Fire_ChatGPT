@@ -160,6 +160,36 @@ try {
   }
   console.log('PASS: four reviewed district routes render canonical agency, location and contact records');
 
+  const billingProfile = new URL('?profile=CA/registry/usfa:CA:17055#claims', base);
+  await cdp.send('Page.navigate', { url: billingProfile.href });
+  await waitFor(cdp, `document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('NPI 1730249640')
+    && document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('published ambulance HCPCS / place-of-service rows')`,
+    'exact billing crosswalk supplies the provider Claims tab', 60000);
+  assert.ok(await ev(`document.body.innerText.includes('Exact organization name, city, and ZIP')`));
+  assert.ok(!(await ev(`document.body.innerText.includes('No organization NPI linked')`)));
+
+  const stationArea = new URL(base);
+  stationArea.search = new URLSearchParams({ state: 'CT', county: 'Western Connecticut Planning Region' });
+  await cdp.send('Page.navigate', { url: stationArea.href });
+  const stationToggle = `Array.from(document.querySelectorAll('.cm-layers button')).find(button => button.textContent.startsWith('Stations'))`;
+  await waitFor(cdp, 'Boolean(' + stationToggle + ')', 'Connecticut county station layer', 60000);
+  await ev('(' + stationToggle + ').click()');
+  await waitFor(cdp, `Boolean(document.querySelector('.cm-inspect option[value="FD36047462S005"]'))`,
+    'Connecticut station reported under a New York parent', 60000);
+  await ev(`(() => {
+    const select = document.querySelector('.cm-inspect select');
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'FD36047462S005');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(cdp, `document.querySelector('.cm-detail')?.textContent.includes('Parent department registered in NY')`,
+    'county pin describes the parent registration state', 60000);
+  const stationLink = await ev(`document.querySelector('.cm-detail a').href`);
+  assert.equal(new URL(stationLink).searchParams.get('profile'), 'NY/neris/FD36047462');
+  await cdp.send('Page.navigate', { url: stationLink });
+  await waitFor(cdp, `document.querySelector('.pr-hero h1')?.textContent.includes('Metro-North Railroad Fire Brigade')`,
+    'station opens the owning department profile', 60000);
+  console.log('PASS: exact billing data renders and cross-state county stations open their registered parent');
+
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));
   const entries=fixtures.map(record=>[record.id,{record}]);

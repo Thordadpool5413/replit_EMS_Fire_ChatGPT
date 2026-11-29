@@ -6,7 +6,6 @@ import pins from './nerisGridPointPins.json';
 export const NERIS_GRID_PROFILE='wi-mi-directional-grid-house-number' as const;
 export type NerisGridAddressMatch={latitude:number;longitude:number;matchedAddress:string;method:'neris-reported-address';
  matchBasis:'normalized-street-city-state-zip';sourceAddressProfile:typeof NERIS_GRID_PROFILE;
- sourceAddress:StreetAddress;point:Record<string,unknown>};
  sourceAddress:StreetAddress;point:{objectId:number;nativeId:string;parentId:string;sourceKind:'department'|'station';
   sourceDate:'2026-11-26';sourceSha256:string;countyFips:string;coordinatesAsReported:[number,number];addressAsReported:NerisNativeAddress;
   addressComponent:{sourceField:'line1'|'line2';rule:'native-grid-line1'|'native-grid-line2';otherLineKind:NerisAddressComponent['otherLineKind']}}};

@@ -13,7 +13,8 @@
     "test:ems:unit": "node scripts/test-ems-unit.mjs",
     "test:ems:persistence": "node scripts/check-workspace-persistence.mjs",
     "test:county-identities": "node scripts/check-county-identities.mjs",
-    "test:county-routing": "node scripts/check-county-routing.mjs"
+    "test:county-routing": "node scripts/check-county-routing.mjs",
+    "test:opening-splash": "node scripts/check-opening-splash.mjs"
   },
   "private": true,
   "dependencies": {

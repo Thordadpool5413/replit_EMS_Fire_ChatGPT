@@ -35,3 +35,4 @@
 - [Git safety guard](git-safety-guard.md) — back up local history and changes first; Git metadata updates in this Replit shell may require explicit authorization.
 - [Google Maps marker compatibility](google-maps-marker-metadata.md) — Replit metadata can break Maps `PinElement`; use plain DOM children inside `AdvancedMarker`.
 - [App Storage branding assets](app-storage-branding-assets.md) — serve public branding through a fixed backend route; the bucket prevents anonymous GCS ACLs.
+- [Provider source coverage rows](provider-source-coverage-rows.md) — keep source listing identity distinct from the canonical profile route when counting evidence coverage.

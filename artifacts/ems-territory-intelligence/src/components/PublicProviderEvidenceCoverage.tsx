@@ -14,14 +14,26 @@ const metrics = [
   ['payerMix', 'Published payer breakdown', FileSearch],
   ['namedDenials', 'Denial figures naming a payer', HeartPulse],
 ] as const;
+const fieldMetrics = [
+  ['withEquipment', 'Equipment'],
+  ['withFunding', 'Funding'],
+  ['withOperations', 'Operations'],
+  ['withQuality', 'Quality and outcomes'],
+  ['withBilling', 'Billing'],
+  ['withContacts', 'Contacts'],
+  ['withStations', 'Station directories'],
+  ['withServiceAreas', 'Explicit service areas'],
+  ['withProcurement', 'Procurement'],
+] as const;
 const stateOptions = EMS_JURISDICTION_SOURCE_COVERAGE.filter(item => item.level !== 'territory');
 
 async function loadPublicEvidenceCoverage(signal: AbortSignal): Promise<EvidenceCoverageSnapshot> {
   const response = await fetch(coveragePath, { signal });
   if (!response.ok) throw Error('Public evidence coverage unavailable.');
   const snapshot = await response.json();
-  if (snapshot?.schemaVersion !== 1 || snapshot.source !== 'Bundled source audit' || !snapshot.national ||
-    !snapshot.byState || !snapshot.byCounty) throw Error('Unexpected public evidence coverage format.');
+  if (snapshot?.schemaVersion !== 2 || snapshot.source !== 'Bundled source audit' || !snapshot.national ||
+    !snapshot.byState || !snapshot.byCounty || !snapshot.geography || !snapshot.directory || !snapshot.stations ||
+    !Array.isArray(snapshot.feeds)) throw Error('Unexpected public evidence coverage format.');
   return snapshot;
 }
 
@@ -35,7 +47,50 @@ function EvidenceCounts({ counts, within }: { counts?: EvidenceCoverageCounts; w
         <dd><strong>{counts[key].toLocaleString()}</strong> listings</dd>
       </div>)}
     </dl>
+    <details className="text-sm">
+      <summary>Evidence categories in matched profiles</summary>
+      <dl className="grid grid-cols-2 gap-2 mt-2 sm:grid-cols-3">
+        {fieldMetrics.map(([key, label]) => <div key={key}>
+          <dt>{label}</dt>
+          <dd><strong>{counts[key].toLocaleString()}</strong> matched listings</dd>
+        </div>)}
+      </dl>
+      <p className="text-xs mt-2">These counts mean at least one bundled record is attached to a matching source listing. They do not measure completeness, current status, or the number of real-world operating organizations.</p>
+    </details>
   </>;
+}
+
+function CoverageScopeDetails({ snapshot, state, county }: { snapshot: EvidenceCoverageSnapshot; state?: string; county?: string }) {
+  const scopeLabel = county ? 'selected county area' : state ? 'selected state or district' : 'the United States and D.C.';
+  const sourceCounts = county
+    ? snapshot.directory.listingsBySourceByCounty[county]
+    : state
+      ? snapshot.directory.listingsBySourceByState[state]
+      : snapshot.directory.listingsBySource;
+  const matchCounts = county
+    ? snapshot.directory.evidenceMatchStatusByCounty[county]
+    : state
+      ? snapshot.directory.evidenceMatchStatusByState[state]
+      : snapshot.directory.evidenceMatchStatusCounts;
+  return <details className="text-sm">
+    <summary>How to interpret the nationwide counts and source gaps</summary>
+    <div className="space-y-2 mt-2">
+      <p>Coverage snapshot dated {snapshot.snapshotDate}. It covers {snapshot.geography.statesAndDistricts} states and D.C., {snapshot.geography.countyEquivalents.toLocaleString()} Census county-equivalents, and {snapshot.geography.countyEquivalentsWithListings.toLocaleString()} county-equivalents with at least one located listing. {snapshot.geography.listingRowsWithCountyAssignment.toLocaleString()} listing rows have a county assignment; {snapshot.geography.listingRowsWithoutCountyAssignment.toLocaleString()} remain outside county counts rather than being guessed into an area.</p>
+      <p>Nationwide, {snapshot.directory.listingRows.toLocaleString()} directory rows span {snapshot.directory.distinctNativeRecordIds.toLocaleString()} distinct source-native IDs. These are source listings, not unique organizations. A complete active-operator denominator is not available: {snapshot.directory.operatingOrganizationLimit}</p>
+      <p>Evidence matching in {scopeLabel}: {Object.entries(matchCounts ?? {}).map(([status, count]) => `${Number(count).toLocaleString()} ${status}`).join(' · ') || 'No source rows are assigned to this geography'}.</p>
+      <p>Source listing rows in {scopeLabel}: {Object.entries(sourceCounts ?? {}).map(([source, count]) => `${Number(count).toLocaleString()} ${source}`).join(' · ') || 'No source rows are assigned to this geography'}.</p>
+      <p>NERIS lists {snapshot.stations.departmentIdentities.toLocaleString()} department identities and {snapshot.stations.stationIdentities.toLocaleString()} station identities ({snapshot.stations.sourceCoordinates.toLocaleString()} with source coordinates). No station was independently verified as currently operating. {snapshot.stations.verificationNote}</p>
+      <p>{snapshot.serviceAreas.documentedRelationships.toLocaleString()} explicit service-area relationships are recorded in attached profile evidence; this is not a complete service-area census. {snapshot.serviceAreas.note}</p>
+      <p>Research inventory: {snapshot.sourceInventory.entries} source references, reviewed {snapshot.sourceInventory.researchDate}; it describes source candidates and limitations, not imported provider facts. The bundled profiles contain {snapshot.sourceInventory.profileEvidenceIdentityKeys.toLocaleString()} evidence identity keys and {snapshot.sourceInventory.attachedFactObservations.toLocaleString()} attached fact observations. {snapshot.sourceInventory.separationNote}</p>
+      <p>Feed availability and provider attribution are separate:</p>
+      <ul className="list-disc pl-5 space-y-1">
+        {snapshot.feeds.map(feed => <li key={feed.name}>
+          <strong>{feed.name}</strong> · {feed.status} · {feed.observedDate}. {feed.connection} {feed.attribution}
+        </li>)}
+      </ul>
+      <p>Zero means no qualifying fact was found in the dated bundled evidence for that matched source listing. It does not mean the provider has none. Public sources that are aggregate, restricted, or not provider-attributable remain at their actual scope; authorized agency evidence may be needed for local records.</p>
+    </div>
+  </details>;
 }
 
 export function PublicProviderEvidenceCoverage({ state, county }: { state?: string; county?: string }) {
@@ -61,15 +116,18 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
     {requested && <MedicaidAmbulanceTotals area={county || state || selectedState || "US"} />}
     {!snapshot && !failed ? <p role="status">Loading public evidence coverage…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
     {national && snapshot && <>
-      <p className="text-sm">{Object.keys(snapshot.byState).length} states and districts · {Object.keys(snapshot.byCounty).length.toLocaleString()} county areas</p>
-      <p className="text-sm">Across the 50 states and D.C., Florida, Massachusetts and Ohio have connected official rosters; Texas has a searchable state-source directory and New York has a Westchester regional directory. The remaining 46 state and district pages link to discovery sources rather than ingested provider rosters.</p>
+      <p className="text-sm">{Object.keys(snapshot.byState).length} states and districts · {Object.keys(snapshot.byCounty).length.toLocaleString()} county areas · snapshot {snapshot.snapshotDate}</p>
+      <CoverageScopeDetails snapshot={snapshot} />
       <label className="block text-sm my-2">State or district
         <select className="block border rounded px-2 py-1" value={selectedState} onChange={event => setSelectedState(event.target.value)}>
           <option value="">Select a state or D.C.</option>
           {stateOptions.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
       </label>
-      {selectedState && <EvidenceCounts counts={snapshot.byState[selectedState]} within={jurisdiction?.name ?? selectedState} />}
+      {selectedState && <>
+        <EvidenceCounts counts={snapshot.byState[selectedState]} within={jurisdiction?.name ?? selectedState} />
+        <CoverageScopeDetails snapshot={snapshot} state={selectedState} />
+      </>}
     </>}
     {county === '53033' && <KingCountyOutcome />}
     {(state || selectedState) === 'MN' && !county && <details><summary>Minnesota ambulance grant awards ({minnesotaGrants.length})</summary>
@@ -84,7 +142,8 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
       <a className="underline" href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
       {" · "}{source.scope} {source.freshness} {source.appConnection} {source.limitations}
     </p>)}
-    <p className="text-xs">Counts reflect public evidence bundled in the app. An organization can appear in more than one registry. Zero means the audit found no qualifying record. Private imports are separate from the public-source directory.</p>
+    {!national && snapshot && <CoverageScopeDetails snapshot={snapshot} state={state} county={county} />}
+    <p className="text-xs">Counts reflect public evidence bundled in the app. One organization may have multiple registry listings. Missing evidence is not zero activity or proof that a fact does not exist. Private agency records are separate from public-source coverage.</p>
   </>;
   return national ? <section className="workspace-export-panel" aria-labelledby="public-evidence-coverage-title">
     <div className="min-w-0 w-full">
@@ -117,6 +176,24 @@ export function ProviderEvidenceStatus({ evidence }: { evidence?: ProviderEviden
         <p>{statuses[index]}</p>
       </li>)}
     </ul>
+    <details className="text-sm mt-3">
+      <summary>Other profile evidence categories</summary>
+      <ul className="grid grid-cols-1 gap-1 mt-2 sm:grid-cols-2">
+        {[
+          ['Funding', evidence?.funding?.length],
+          ['Operations', evidence?.operations?.length],
+          ['Quality and outcomes', evidence?.quality?.length],
+          ['Billing', (evidence?.billing?.length ?? 0) + (evidence?.billingDenials?.length ?? 0)],
+          ['Contacts', evidence?.contacts?.length],
+          ['Station directory', (evidence?.stationDirectory?.stations.length ?? 0) + (evidence?.stationDirectories?.reduce((n, row) => n + row.stations.length, 0) ?? 0)],
+          ['Explicit service areas', evidence?.serviceAreas?.length],
+          ['Procurement events', evidence?.procurement?.length],
+        ].map(([label, count]) => <li key={label as string}>
+          <strong>{label}</strong>: {typeof count === 'number' && count > 0 ? `${count} source record${count === 1 ? '' : 's'} attached` : 'No matching record in the audited bundle'}
+        </li>)}
+      </ul>
+    </details>
+    <p className="text-xs mt-2">No matching public record does not mean the fact is absent. National clinical feeds may be aggregate or de-identified; complete owned inventories and service areas are not available nationwide. Authorized agency input may be required. Each attached fact keeps its own source and source date; reporting period, units and lifecycle details are shown when the source supports them, and are not inferred when missing.</p>
   </section>;
 }
 

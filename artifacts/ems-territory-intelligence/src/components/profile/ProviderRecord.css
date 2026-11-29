@@ -195,7 +195,8 @@
 .pr-metric-card dd a { display: block; margin-top: .28rem; font-size: .75rem; }
 .pr-apparatus-comparison { padding: .85rem; border: 1px solid var(--pr-line); border-radius: .55rem; }
 .pr-apparatus-comparison dl > div { display: grid; grid-template-columns: minmax(9rem, 1fr) 1fr; align-items: center; gap: .55rem; margin: .4rem 0; font-size: .85rem; }
-.pr-apparatus-comparison dd { display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; gap: .35rem; margin: 0; font-weight: 800; }
+.pr-apparatus-comparison dd { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: center; gap: .35rem; min-width: 0; margin: 0; font-weight: 800; }
+.pr-apparatus-comparison dd > :is(small, .pr-source-link) { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
 .pr-metric-bar { display: block; height: .5rem; border-radius: 1rem; overflow: hidden; background: #e5ebf1; }
 .pr-metric-bar > span { display: block; height: 100%; background: var(--pr-link); }
 .pr-operations > :is(section, details) { margin-top: 1rem; }
@@ -219,6 +220,7 @@
   .pr-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .25rem; }
   .pr-tabs a { min-height: 2.75rem; padding-inline: .25rem; font-size: .85rem; }
   .pr-overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .pr-apparatus-comparison dl > div { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .pr-empty { margin-inline: 1rem; }
 }
 

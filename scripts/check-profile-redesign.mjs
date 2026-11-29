@@ -41,10 +41,17 @@ try {
   // The actual bundled government directory must still work with cloud domains blocked.
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-search] select option[value=FL]"))','public registry index',60000);
   await ev('(()=>{const s=document.querySelector("[aria-label=\\"Public provider state\\"]");const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
-  await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-result]"))','real Florida public records without cloud access',60000);
-  await ev('document.querySelector("[data-testid=public-provider-result] .dd-source-toggle").click()');
+  const floridaSearch = 'document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\')';
+  await waitFor(cdp, 'Boolean(' + floridaSearch + ')', 'public provider name search');
+  await ev('(()=>{const input=' + floridaSearch + ';const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;set.call(input,"Cocoa Fire Department");input.dispatchEvent(new Event("input",{bubbles:true}))})()');
+  const cocoaCard = '[...document.querySelectorAll("[data-testid=public-provider-result]")].find(card => card.querySelector("h3")?.textContent.trim() === "Cocoa Fire Department")';
+  await waitFor(cdp, 'Boolean(' + cocoaCard + ')', 'Cocoa Fire Department in the Florida directory without cloud access', 60000);
+  await ev('(' + cocoaCard + ').querySelector(".dd-source-toggle").click()');
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-profile]"))','source provider profile',60000);
-  assert.ok((await ev('document.querySelector("[data-testid=public-provider-profile]").textContent')).includes('End-user validation required'));
+  const sourceDetails = await ev('document.querySelector("[data-testid=public-provider-profile]").innerText');
+  assert.match(sourceDetails, /USFA Fire Department Registry/, 'Registry authority is visible');
+  assert.match(sourceDetails, /FDID\s+19052/, 'Cocoa’s source identifier is visible');
+  assert.match(sourceDetails, /1740 Dixon Blvd/i, 'The recorded street address is visible');
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'Browsing source listings never creates saved accounts');
   console.log('PASS: public provider directory and source profile work with legacy cloud requests blocked');
   // Exercise the same county cards, pins, and canonical profile that reps open.

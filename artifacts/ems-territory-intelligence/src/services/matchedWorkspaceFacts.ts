@@ -1,7 +1,7 @@
 import type { Agency } from '../types';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
-import { registryClaims } from './registryAccountLink';
+import { confirmedRegistryKey, registryClaims } from './registryAccountLink';
 import { buildProviderCardFacts } from './providerCardIntelligence';
 import { sourceRef, type BriefFact, type FactKind } from './departmentBrief';
 
@@ -19,7 +19,15 @@ export function matchedWorkspaceAgency(ref: ProviderProfileRef, agencies: Agency
   const matched = agencies.filter((agency) =>
     agency.stateCode === ref.state &&
     agency.dataProvenanceTier !== 'generated_prospect' &&
-    registryClaims(agency).keys.some((claim) => keys.has(claim)),
+    registryClaims(agency).keys.some((claim) => {
+      if (!keys.has(claim)) return false;
+      if (claim.startsWith('STATE-EMS:MA:license:') && claim !== key) {
+        return (agency.sourceRecordAssociations ?? []).some(
+          (association) => confirmedRegistryKey(association, agency.stateCode) === claim,
+        );
+      }
+      return true;
+    }),
   );
   if (matched.length !== 1) return;
   const target = savedDepartmentRef(matched[0]);

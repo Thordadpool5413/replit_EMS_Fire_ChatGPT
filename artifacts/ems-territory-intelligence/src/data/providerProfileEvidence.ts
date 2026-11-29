@@ -3,6 +3,7 @@ import { chicagoDefibrillatorPayments, departmentPublishedReports } from './depa
 import { nycFireProcurement } from './nycFireProcurement';
 import {departmentCouncilRecords} from './departmentCouncilRecords';
 import fireBillingIdentities from './fireBillingIdentityMatches.json';
+import massachusettsLicenseCrosswalk from './massachusettsLicenseCrosswalk.json';
 import { interstateProviderEvidence } from './interstateProviderEvidence';
 import { centralFloridaEvidence } from './centralFloridaEvidence';
 import { providerDocumentRecords } from './providerDocumentRecords';
@@ -578,6 +579,10 @@ export const providerProfileEvidence: ProviderEvidence[] = [...observationsByIde
 // Identity bridges grounded in the state roster and matching published headquarters.
 const registryEvidenceMatches = new Map([
   ['STATE-EMS:FL:license:518', { name: 'City Of Cocoa/Cocoa Fire Department', fdid: 'FDID:FL:19052' }],
+  ...Object.entries(massachusettsLicenseCrosswalk).map(([identifier, match]) => [
+    'STATE-EMS:MA:license:' + identifier,
+    { name: match.sourceName, fdid: match.target },
+  ] as const),
   ['NERIS:FD12009983', { name: 'Cocoa Fire Department', fdid: 'FDID:FL:19052' }],
   ['NERIS:FD25015329', { name: 'Easthampton Fire Department', fdid: 'FDID:MA:15087' }],
   ['NERIS:FD27017449', { name: 'Cloquet Area Fire District', fdid: 'FDID:MN:09305' }],
@@ -657,6 +662,8 @@ function linkedSourceId(evidence: ProviderEvidence | undefined, prefix: string) 
 export const providerEvidenceNerisId = (evidence?: ProviderEvidence) => linkedSourceId(evidence, 'NERIS:');
 export const providerEvidenceNpi = (evidence?: ProviderEvidence) => linkedSourceId(evidence, 'NPI:');
 export const providerEvidenceFloridaLicense = (evidence?: ProviderEvidence) => linkedSourceId(evidence, 'STATE-EMS:FL:license:');
+export const providerEvidenceMassachusettsLicense = (evidence?: ProviderEvidence) =>
+  linkedSourceId(evidence, 'STATE-EMS:MA:license:');
 
 const billingByFire: Readonly<Record<string, string>> = fireBillingIdentities;
 const fireByBilling = new Map(Object.entries(billingByFire).map(([fire, npi]) => [npi, fire]));

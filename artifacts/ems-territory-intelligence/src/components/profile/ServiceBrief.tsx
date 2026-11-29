@@ -33,6 +33,7 @@ import {
 } from '../../services/departmentBrief';
 import type { DirectoryProvider } from '../../services/providerCatalog';
 import type { FloridaEmsLicense } from '../../services/floridaEmsRoster';
+import { safeSourceUrl } from '../../services/factReviewStore';
 
 type Props = {
   workspaceFacts?: BriefFact[];
@@ -342,6 +343,11 @@ export function DepartmentSourceFields({ record }: { record: ProviderProfileRef 
           <small>
             {p.source.name} · {p.identifier} · {p.source.date}
           </small>
+          {safeSourceUrl(p.source.url) && (
+            <a className="pr-source-link" href={safeSourceUrl(p.source.url)} target="_blank" rel="noreferrer">
+              Open source record
+            </a>
+          )}
           <dl>
             {[
               ...(p.registryFields ?? []),

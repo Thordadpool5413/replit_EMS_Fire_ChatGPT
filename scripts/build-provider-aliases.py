@@ -24,6 +24,7 @@ def name_key(name):
 
 
 billing = read(data / 'fireBillingIdentityMatches.json')
+massachusetts_crosswalk = read(data / 'massachusettsLicenseCrosswalk.json')
 states = read(registry / 'national/index.json')['byState']
 reviewed = {
     (source, name.lower()): target for source, name, target in re.findall(
@@ -64,6 +65,27 @@ for state in sorted(states):
             link(key, r['name'], r['city'])
             if state == 'OH' and key in aliases and r['serviceLevel'] in ('Paramedic', 'AEMT', 'EMT', 'EMR'):
                 ems_departments.add(state + ':' + aliases[key])
+    if state == 'MA':
+        license_rows = {
+            r['identifier']: r
+            for r in read(registry / 'state-ems/MA.json')['records']
+        }
+        for identifier, crosswalk in massachusetts_crosswalk.items():
+            row = license_rows.get(identifier)
+            target = crosswalk['target'].removeprefix('FDID:')
+            target_row = fire.get(target)
+            if (
+                not row or not target_row
+                or row['name'] != crosswalk['sourceName']
+                or row['city'] != crosswalk['city']
+                or row['postalCode'] != crosswalk['postalCode']
+                or name_key(row['name']) != name_key(target_row[2])
+                or words(row['city']) != words(target_row[4])
+                or row['postalCode'] != target_row[5][:5]
+                or not crosswalk.get('basis', '').strip()
+            ):
+                sys.exit(f'Invalid Massachusetts license crosswalk for {identifier}')
+            aliases[f'STATE-EMS:MA:license:{identifier}'] = target.split(':', 1)[1]
     if state == 'TX':
         for r in read(registry / 'state-ems-review/TX-review.json')['records']:
             if r['state'] == state:

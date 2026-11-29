@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { departmentProfile, departmentAliases } from './departmentIdentity';
 import { filterProviders, type DirectoryProvider } from './providerCatalog';
 import { countyViewport, worldPoint } from './countyMapProjection';
+import { createReviewedRegistryAssociation, type RegistryIdentity } from './registryAccountLink';
 
 test('a municipal fire and EMS service opens one profile from a license or billing record', () => {
   for (const [source, id, target] of [
@@ -19,6 +20,20 @@ test('a municipal fire and EMS service opens one profile from a license or billi
       id: 'usfa:FL:' + target,
     });
   assert.ok(departmentAliases('FL', 'FDID:FL:19172').includes('NPI:1265816391'));
+});
+
+test('a linked Massachusetts license is folded into its existing profile only when both listings are visible', () => {
+  const license: DirectoryProvider = {
+    ref: { state: 'MA', source: 'state-ems', id: 'AMB-3219' },
+    name: 'Cambridge Fire Department', city: 'Cambridge', zip: '02138', county: '25017', kind: 'fire',
+  };
+  const fire: DirectoryProvider = {
+    ref: { state: 'MA', source: 'registry', id: 'usfa:MA:17049' },
+    name: 'Cambridge Fire Department', city: 'Cambridge', zip: '02138', county: '25017', kind: 'fire',
+  };
+  const scope = { category: 'all' as const };
+  assert.deepEqual(filterProviders([license, fire], scope), [fire]);
+  assert.deepEqual(filterProviders([license], scope), [license]);
 });
 
 test('a station municipality is paired with its own county when searching a combined department', () => {
@@ -86,6 +101,56 @@ test('saved accounts match the same department as the public license and keep ge
   assert.deepEqual(savedDepartmentRef(cocoa), { source: 'registry', state: 'FL', id: 'usfa:FL:19052' });
   assert.equal(savedDepartmentRef({ ...cocoa, stateCode: 'GA' }), undefined);
   assert.equal(savedDepartmentRef({ ...cocoa, dataProvenanceTier: 'generated_prospect' }), undefined);
+});
+
+test('a Massachusetts license reaches private profile data only after an explicit source association', () => {
+  const license: RegistryIdentity = {
+    sourceName: 'State EMS',
+    identifierKind: 'license',
+    identifier: 'AMB-3219',
+    stateCode: 'MA',
+    name: 'Cambridge Fire Department',
+    city: 'Cambridge',
+    headquartersState: 'MA',
+    postalCode: '02138',
+    licenseStatus: 'Current',
+    serviceLevel: 'ALS - Paramedic',
+    licenseIssuedAt: '2020-01-01',
+    licenseExpiresAt: '2027-01-01',
+    sourceUrl: 'https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts',
+    sourceDate: '2026-11-28',
+    retrievedAt: '2026-11-28',
+  };
+  const fire = {
+    id: 'cambridge-fire',
+    name: 'Cambridge Fire Department',
+    stateCode: 'MA',
+    registryIdentity: {
+      sourceName: 'USFA NFDR',
+      identifier: '17049',
+      stateCode: 'MA',
+      name: 'Cambridge Fire Department',
+      sourceUrl: 'https://apps.usfa.fema.gov/registry/search',
+      retrievedAt: '2026-11-28',
+    },
+    sourceRecordAssociations: [],
+  } as unknown as Agency;
+  const licenseOnly = {
+    ...fire,
+    registryIdentity: license,
+  } as unknown as Agency;
+
+  assert.equal(matchedWorkspaceAgency(
+    { state: 'MA', source: 'state-ems', id: 'AMB-3219' },
+    [licenseOnly],
+  ), undefined);
+
+  const association = createReviewedRegistryAssociation(license, fire, 'Reviewed exact license and FDID records', [fire]);
+  const linked = { ...fire, sourceRecordAssociations: [association] };
+  assert.equal(matchedWorkspaceAgency(
+    { state: 'MA', source: 'state-ems', id: 'AMB-3219' },
+    [linked],
+  ), linked);
 });
 
 test('statewide county review includes only profiles without either a recorded county or a documented service area', () => {

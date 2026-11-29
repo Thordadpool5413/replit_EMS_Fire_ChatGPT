@@ -58,7 +58,12 @@ export function registryClaims(a:Agency){
 export function findRegistryIdentityAccounts(identity:RegistryIdentity,agencies:Agency[]):Agency[]{
  const key=registryIdentityKey(identity);if(!key)return [];
  const canonical = departmentKey(identity.stateCode,key) ?? key;
- return agencies.filter(a=>a.stateCode===identity.stateCode && registryClaims(a).keys.some(k=>(departmentKey(a.stateCode,k) ?? k)===canonical));
+ return agencies.filter(a=>a.stateCode===identity.stateCode && registryClaims(a).keys.some(k=>{
+  // Public crosswalks can join profile evidence, but a Massachusetts license must
+  // not silently attach private Replit data to a different registry identity.
+  if(key.startsWith('STATE-EMS:MA:license:')||k.startsWith('STATE-EMS:MA:license:'))return k===key;
+  return (departmentKey(a.stateCode,k) ?? k)===canonical;
+ }));
 }
 /** Conservative collision check: malformed links are review candidates, never confirmed matches. */
 export function possibleRegistryClaim(identity:RegistryIdentity,a:Agency):boolean{
@@ -106,6 +111,7 @@ export function registryIdentityKey(identity:RegistryIdentity):string|undefined{
 }
 export function registryAccountId(identity:RegistryIdentity):string{
  const key=registryIdentityKey(identity);if(!key)throw Error('Invalid native registry identifier.');
+ if(key.startsWith('STATE-EMS:MA:license:'))return 'registry-'+key.replaceAll(':','-');
  return 'registry-'+(departmentKey(identity.stateCode,key) ?? key).replaceAll(':','-');
 }
 export function registryIdentityLabel(identity:RegistryIdentity):string{

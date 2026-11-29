@@ -503,8 +503,24 @@ for (const state of Object.keys(manifest.byState).sort()) {
   }
   rows.sort((a, b) => a.name.localeCompare(b.name, 'en-US') || a.ref.id.localeCompare(b.ref.id));
   if (state === 'MA') {
+    const maLicenseMembers = [...byAccount.values()].flatMap((members) =>
+      members.filter((member) => member.ref.source === 'state-ems' && member.ref.state === 'MA'),
+    );
+    assert.equal(
+      maLicenseMembers.length,
+      305,
+      'Massachusetts license source records must match the current in-state source roster',
+    );
+    assert.equal(
+      new Set(maLicenseMembers.map((member) => member.ref.id)).size,
+      305,
+      'Every Massachusetts license record must appear exactly once',
+    );
+    assert.ok(
+      maLicenseMembers.every((member) => !member.profile.coordinates),
+      'A reported license address must not create a station pin',
+    );
     const maLicenses = rows.filter((row) => row.ref.source === 'state-ems');
-    assert.equal(maLicenses.length, 305, 'Massachusetts license listings must match the current in-state source roster');
     assert.ok(maLicenses.every((row) => !row.point), 'A reported license address must not create a station pin');
     assert.ok(
       maLicenses.every((row) => !row.county || ['Census 2020 ZIP area', 'USGS and Census locality match'].includes(row.countyBasis ?? '')),

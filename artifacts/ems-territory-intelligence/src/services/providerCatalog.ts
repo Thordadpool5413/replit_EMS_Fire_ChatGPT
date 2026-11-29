@@ -1,4 +1,5 @@
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
+import { departmentProfile, profileSourceKey } from './departmentIdentity';
 
 export type DirectoryProvider = {
   ref: ProviderProfileRef;
@@ -55,7 +56,7 @@ export function filterProviders(
 ) {
   const words = (scope.query ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   const city = scope.city?.trim().toLowerCase();
-  return rows.filter((row) => {
+  const matches = rows.filter((row) => {
     if (scope.unassignedOnly && (row.county || row.otherPlaces?.length)) return false;
     const disputed = row.countyConflict
       ? [row.countyConflict.registry, row.countyConflict.streetMatch].map(county => ({ county, city: row.city }))
@@ -83,5 +84,13 @@ export function filterProviders(
       .join(' ')
       .toLowerCase();
     return words.every((word) => searchable.includes(word));
+  });
+  return matches.filter((row) => {
+    if (row.ref.state !== 'MA' || row.ref.source !== 'state-ems') return true;
+    const canonicalKey = profileSourceKey(departmentProfile(row.ref));
+    const sourceKey = profileSourceKey(row.ref);
+    return canonicalKey === sourceKey || !matches.some(
+      (other) => other !== row && profileSourceKey(departmentProfile(other.ref)) === canonicalKey,
+    );
   });
 }

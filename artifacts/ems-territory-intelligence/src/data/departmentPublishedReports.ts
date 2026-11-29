@@ -50,7 +50,7 @@ export const chicagoDefibrillatorPayments: ProviderFundingEvidence[] = [{
 }, {
   title: 'ZOLL defibrillator and AED contract payments through October 15, 2026', amount: 416809.49,
   status: 'Reported expenditure', transactionId: 'chicago-243444', purchasingVehicle: '243444 · 13 payment entries',
-  basis: 'Sum of 13 dated City payment entries through 2026-10-15. This includes voucher PVCI26CI702389 for $3,570, previously shown separately; it is not an additional amount. Combined with the 2024 and 2025 observations, the retrieved records total $9,399,198.40. These are contract-level payments; the City dataset does not identify delivered products or quantities, and this is not a certified remaining contract balance.',
+  basis: 'Sum of 13 dated City payment entries through 2026-10-15. This includes voucher PVCI26CI702389 for $3,570, previously shown separately; that voucher is not an additional amount. Combined with the 2024 and 2025 observations, the retrieved records total $9,399,198.40. These are contract-level payments; the City dataset does not identify delivered products or quantities, and this is not a certified remaining contract balance.',
   source: { ...chicago, date: 'through 2026-10-15' },
 }];
 

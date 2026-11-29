@@ -22,7 +22,9 @@ The audit started at main revision 1fb3fe8 and inspected the production director
 
 Equipment evidence is present on 44 profiles across 18 states, clinical measures on 15 profiles across seven states, funding on 2,161 profiles across 48 states, Medicare service evidence on 5,102 profiles and Medicaid on 4,236. The payer denial coverage figure is three profiles with a named payer observation. These measures reflect the shipped snapshot. Production workspace coverage, complete physical headquarters verification and current nationwide source coverage remain open.
 
-Workspace type checking, 656 unit tests, the production frontend build, all-area coverage reconciliation and the responsive suite were run locally. The rendered regression checks Northshore’s billing data, the Connecticut map pin for station FD36047462S005, its New York parent and the existing phone and desktop profile pathways. No database migration was required. GitHub and live deployment verification are tracked separately.
+Workspace type checking, 656 unit tests, the production frontend build, all-area coverage reconciliation and the responsive suite were run locally. The rendered regression checks Northshore’s billing data, the Connecticut map pin for station FD36047462S005, its New York parent and the existing phone and desktop profile pathways. No database migration was required.
+
+The Northshore Medicare panel also rendered the exact NPI once in a saved profile loaded from an isolated local fixture with server writes blocked. [Profile presentation](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46318399186) passed both verify and evidence security on code revision f4c1038. [Project continuity](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46318399219) passed. The live Ohio directory still returned both Clearcreek source rows during the audit, confirming it serves an older release.
 
 ## County and identity reconciliation · November 29, 2026
 

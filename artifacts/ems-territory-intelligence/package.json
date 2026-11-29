@@ -20,6 +20,7 @@
     "test:acs-county-rollups": "tsx --test src/data/acsCountyRollups.test.ts",
     "test:acs-county-data": "tsx ../../scripts/check-acs-county-data.mjs",
     "test:map-markers": "tsx --test src/utils/mapMarkerClusters.test.ts",
+    "test:state-ems-awards": "tsx --test src/services/stateEmsAwards.test.ts build/importStateEmsAwards.test.ts",
     "test:live-agency-map": "node ../../scripts/check-live-agency-map.mjs",
     "test:county-polish": "node ../../scripts/check-county-polish.mjs",
     "test:style-ownership": "node ../../scripts/check-style-ownership.mjs",

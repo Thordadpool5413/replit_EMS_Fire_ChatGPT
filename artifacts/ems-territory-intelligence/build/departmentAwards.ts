@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { profileSourceKey } from '../src/services/departmentIdentity';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
+import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 
 type Grant = {
   id: string;
@@ -166,5 +167,10 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
       }
     }
   }
-  return { byProvider, counters };
+  const stateEms = resolveStateEmsAwards(state, rows.map(row => ({
+    key: profileSourceKey(row.ref), name: row.name, aliases: row.aliases,
+  })));
+  for (const [key, events] of Object.entries(stateEms.byProvider)) (byProvider[key] ??= []).push(...events);
+  // Public source rows and candidate suggestions stay separate from attached profile evidence.
+  return { byProvider, counters, stateEms };
 }

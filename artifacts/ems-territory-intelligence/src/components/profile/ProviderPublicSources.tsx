@@ -10,7 +10,7 @@ import { matchingProviderGrants, loadProviderGrantState, loadProviderFederalGran
 import { loadLegacyStationParent } from '../../services/usfaStationCatalog';
 import { DISCOVERY_STATES } from '../../services/publicIntelligenceDiscovery';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
-import { ProviderSourceLink } from './ProviderEquipmentFunding';
+import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
 
 function ContactLinks({ contact }: { contact: ProviderContact }) {
   return <div className="pr-contact-links">
@@ -148,9 +148,14 @@ export function ProviderGrants({ state, name, evidence }: { state: string; name:
   const overlap = new Map([...federalByIdentity].flatMap(([key, group]) =>
     group.length === 1 && femaByIdentity.get(key) === 1 ? [[key, group[0]] as const] : []));
   const federalRows = federalMatches.filter(row => !overlap.has(grantIdentity(row) ?? ''));
-  const localAwards = evidence?.funding?.filter(row => row.status === 'Awarded') ?? [];
+  const stateEmsAwards = evidence?.funding?.filter(row => row.evidenceId && row.status === 'Awarded') ?? [];
+  const localAwards = evidence?.funding?.filter(row => !row.evidenceId && row.status === 'Awarded') ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><CircleDollarSign size={22} aria-hidden="true" /> Grant award history</h2>
+    {stateEmsAwards.length > 0 && <><h3>Reviewed public state EMS awards</h3>
+      <p className="pr-muted">Separate award observations, not additive balances or delivered equipment. Independently verify each fact.</p>
+      <ol className="pr-timeline">{stateEmsAwards.map(award =>
+        <ProviderFundingEntry key={award.evidenceId} entry={award} />)}</ol></>}
     {localAwards.length > 0 && <><h3>Department awards reported locally</h3>
       <ul className="pr-source-grid">{localAwards.map(award => <li className="pr-source-tile" key={award.title}>
         <h3>{award.title}</h3>{award.amount !== undefined && <p>{providerCurrency.format(award.amount)}</p>}

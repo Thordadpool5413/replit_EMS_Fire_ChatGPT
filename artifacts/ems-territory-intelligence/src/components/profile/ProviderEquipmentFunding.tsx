@@ -59,18 +59,42 @@ function EquipmentEvidence({ entry }: { entry: ProviderEquipmentEvidence }) {
   </article>;
 }
 
-function FundingEntry({ entry }: { entry: ProviderFundingEvidence }) {
+export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence }) {
+  const currency = entry.evidenceId
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
+    : providerCurrency;
   return <li className="pr-timeline-event" data-tone={statusStyle[entry.status].tone}>
     <span className="pr-timeline-marker" aria-hidden="true" />
     <div className="pr-timeline-date">{entry.source.date}</div>
     <EvidenceStatus status={entry.status} />
     <h3>{entry.title}</h3>
-    {entry.amount !== undefined && <p className="pr-funding-amount">{providerCurrency.format(entry.amount)}</p>}
+    {entry.amount !== undefined && <p className="pr-funding-amount">{currency.format(entry.amount)}</p>}
+    {entry.evidenceId && <p className="pr-muted">Reported award · not expenditure</p>}
     <p>{entry.basis}</p>
     <EvidenceFields values={[
-      ['Fiscal year', entry.fiscalYear], ['Local match', entry.localMatch === undefined ? undefined : providerCurrency.format(entry.localMatch)],
+      ['Fiscal year', entry.fiscalYear], ['Local match', entry.evidenceId || entry.localMatch === undefined ? undefined : currency.format(entry.localMatch)],
+      ...(entry.evidenceId ? [
+        ['Award cycle', entry.awardCycle], ['Recipient', entry.recipient], ['Document row', entry.rowId],
+        ['State award', entry.stateAward == null ? 'Not separately reported' : currency.format(entry.stateAward)],
+        ['Grantee match', entry.localMatch == null ? 'Not separately reported (source: ' + entry.matchText + ')' : currency.format(entry.localMatch)],
+        ['Project total', entry.projectTotal == null ? 'Not separately reported' : currency.format(entry.projectTotal)],
+        ['Source funding status', entry.fundingStatus], ['Published match', entry.matchText],
+        ['Award date', entry.awardedOn ?? 'Not reported'], ['Publication date', entry.publishedOn ?? 'Not reported'],
+        ['Source checked', entry.observedOn], ['Amount basis', entry.amountBasis],
+        ['Replaces', entry.supersedes], ['Superseded by', entry.supersededBy?.join(', ')],
+      ] as [string, string | number | undefined][] : []),
       ['Spend by', entry.spendBy], ['Transaction reference', entry.transactionId], ['Purchasing vehicle', entry.purchasingVehicle],
     ]} />
+    {entry.previousReports?.map((report, index) => <div key={index}>
+      <p>{report.note}</p>
+      <ProviderSourceLink source={report.source} />
+    </div>)}
+    {entry.identityReview && <details>
+      <summary>Recipient identity review · {entry.identityReview.reviewedOn}</summary>
+      <p>{entry.identityReview.method}</p>
+      <p>Document identity: {entry.documentId}</p>
+      <ul>{entry.identityReview.evidenceUrls.map(url => <li key={url}><a className="pr-source-link" href={url} target="_blank" rel="noreferrer">Identity review source</a></li>)}</ul>
+    </details>}
     <ProviderSourceLink source={entry.source} />
   </li>;
 }
@@ -112,7 +136,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
       <section className="pr-panel pr-funding" ref={funding} tabIndex={-1}>
         <h2><CircleDollarSign size={21} aria-hidden="true" /> Funding &amp; purchasing</h2>
         {fundedRecords.length > 0 ? <ol className="pr-timeline">
-          {fundedRecords.map(entry => <FundingEntry key={entry.title + entry.source.url + entry.source.label} entry={entry} />)}
+          {fundedRecords.map(entry => <ProviderFundingEntry key={entry.evidenceId ?? entry.title + entry.source.url + entry.source.label} entry={entry} />)}
         </ol> : <p className="pr-muted">No published funding record linked to this department</p>}
         {showProfileSources && fundedRecords.length > 0 && <a className="pr-source-link pr-funding-sources" href="#sources">View profile sources <ArrowUpRight size={14} aria-hidden="true" /></a>}
       </section>

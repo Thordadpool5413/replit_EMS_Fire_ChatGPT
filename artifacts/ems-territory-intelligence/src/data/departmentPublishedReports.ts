@@ -202,39 +202,8 @@ export const departmentPublishedReports: ProviderEvidence[] = [
       details: 'The February 2026 grant attachment describes then-current LIFEPAK 15 units as 14 years old. The county sought two LIFEPAK 35 replacements, one for each of two primary rescue units.',
       source: { ...stateGrant, label: 'Baker County Fire Rescue local grant request and equipment description' },
     }],
-    funding: [{
-      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000,
-      localMatch: 13000, fiscalYear: 2026, basis: 'State award schedule lists a $130,000 project total for these monitors.',
-      source: stateGrant,
-    }, {
-      title: 'State matching grant for AEDs, cabinets and signs', status: 'Awarded', amount: 28509.52,
-      localMatch: 3167.72, fiscalYear: 2026, basis: 'State award schedule gives $31,677.24 as the project total.',
-      source: stateGrant,
-    }],
-  },
-  {
-    registryKey: 'FDID:FL:43041', registryName: 'Laurel Hill Volunteer Fire Department',
-    funding: [{
-      title: 'State matching grant for ZOLL AEDs', status: 'Awarded', amount: 3250, fiscalYear: 2026,
-      basis: 'The award gives the brand and purpose. The schedule does not specify model or number of units.',
-      source: stateGrant,
-    }],
-  },
-  {
-    registryKey: 'FDID:FL:35081', registryName: 'Madison County Fire Rescue',
-    funding: [{
-      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000, fiscalYear: 2026,
-      localMatch: 13000, basis: 'The award schedule lists a $130,000 project total and partial state funding.',
-      source: stateGrant,
-    }],
-  },
-  {
-    registryKey: 'FDID:FL:02072', registryName: 'Jacksonville Fire and Rescue',
-    funding: [{
-      title: 'State matching grant for ventilator and video laryngoscopes', status: 'Awarded', amount: 25872.19,
-      localMatch: 8620.06, fiscalYear: 2026, basis: 'The state schedule lists a $34,492.25 project total for both equipment classes.',
-      source: stateGrant,
-    }],
+    // Award observations are reconciled by exact document/row in stateEmsAwards.
+    // This independently sourced historical equipment observation remains separate.
   },
   {
     registryKey: 'TX-DSHS:license:1000830', registryName: 'QUICK RESPONSE EMS',

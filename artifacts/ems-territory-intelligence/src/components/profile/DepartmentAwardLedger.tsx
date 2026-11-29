@@ -11,7 +11,9 @@ export function DepartmentAwardLedger({
   coverage?: boolean;
 }) {
   const { data } = useDepartmentBrief(record);
-  if (!data?.awardCoverage || (!coverage && !data.awards.length)) return null;
+  // Reviewed state EMS events are rendered once by the shared funding timeline.
+  const awards = data?.awards.filter(award => !award.identityReview) ?? [];
+  if (!data?.awardCoverage || (!coverage && !awards.length)) return null;
   const edition = data.awardCoverage;
   return (
     <section className="pr-panel">
@@ -20,7 +22,7 @@ export function DepartmentAwardLedger({
         Public awards naming this department
       </h2>
       <p>
-        {data.awards.length.toLocaleString()} matched records · Federal sources checked {edition.checked}
+        {awards.length.toLocaleString()} federal / Texas matched records · Federal sources checked {edition.checked}
       </p>
       {coverage && (
         <p className="pr-muted">
@@ -31,9 +33,15 @@ export function DepartmentAwardLedger({
           {edition.stateGrantRows ? ` Texas HB 2604 also contributed ${edition.stateGrantRows.toLocaleString()} approval rows, matched by department and county.` : null}
         </p>
       )}
-      {!!data.awards.length && (
+      {coverage && data.stateEmsCoverage && data.stateEmsCoverage.rows > 0 && <p className="pr-muted">
+        Public state EMS awards · {data.stateEmsCoverage.rows} source rows in this state ·{' '}
+        {data.stateEmsCoverage.attached} explicitly reviewed row links ·{' '}
+        {data.stateEmsCoverage.reviewCandidates} unlinked review candidates. Recipient names alone do not attach awards.
+        Reviewed awards appear in Equipment &amp; funding and Grants; source rows do not establish expenditures or delivered equipment.
+      </p>}
+      {!!awards.length && (
         <ol className="pr-source-grid">
-          {data.awards.map((a) => (
+          {awards.map((a) => (
             <li className="pr-source-tile" key={a.source.url + a.source.label}>
               <strong>
                 {a.amount == null

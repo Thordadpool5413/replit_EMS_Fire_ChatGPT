@@ -132,7 +132,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     keys.some((k) => k.startsWith('STATE-EMS:FL:license:'))
       ? read('Florida license contacts', loadLicenseContacts())
       : undefined,
-    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string}}>('data/providers/awards-'+ref.state+'.json')),
+    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string};stateEms?:{counters:{rows:number;attached:number;reviewCandidates:number;duplicates:number}}}>('data/providers/awards-'+ref.state+'.json')),
     read(
       'Directory contacts',
       snapshot<Record<string, DepartmentContact>>('data/providers/contacts-' + ref.state + '.json'),
@@ -363,5 +363,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, ops, staffing, payments, medicare, publicActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, unavailable: [...unavailable] };
+  return { facts, records, contacts, ops, staffing, payments, medicare, publicActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

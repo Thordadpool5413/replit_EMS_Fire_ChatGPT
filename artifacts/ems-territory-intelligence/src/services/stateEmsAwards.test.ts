@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { reviewedStateAwardLinks } from '../data/stateEmsAwardLinks';
+import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
+import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
+import { reconcileProviderEvidence } from './reconcileProviderEvidence';
+import { resolveStateEmsAwards, stateEmsAwardRecords, stateAwardFunding } from './stateEmsAwards';
+
+const base = stateEmsAwardRecords[0];
+const identity = { key: 'FDID:FL:52021', name: 'Baker County Fire Rescue Department', aliases: ['Baker County Fire Rescue'] };
+const link = reviewedStateAwardLinks[0];
+const resolve = (records: StateEmsAward[], links: ReviewedStateAwardLink[] = []) =>
+  resolveStateEmsAwards('FL', [identity], records, links);
+
+test('bounded public snapshots preserve all document rows and reconcile published totals in cents', () => {
+  for (const [state, count, total] of [['FL', 43, 194199197], ['VA', 130, 460321462]] as const) {
+    const rows = stateEmsAwardRecords.filter(row => row.state === state);
+    assert.equal(rows.length, count);
+    assert.equal(new Set(rows.map(row => row.recordId)).size, count);
+    assert.equal(rows.reduce((n, row) => n + Math.round(row.reportedAward * 100), 0), total);
+    assert.ok(rows.every(row => row.page > 0 && row.recordId === row.documentId + ':' + row.rowId &&
+      /sha256:[a-f0-9]{64}$/.test(row.documentId)));
+  }
+  assert.equal(new Set(stateEmsAwardRecords.filter(row => row.state === 'VA').map(row => row.awardCode)).size, 63);
+});
+
+test('names, including an exact unique name and a parent municipality, only generate candidates', () => {
+  const exact = resolve([base]);
+  assert.deepEqual(exact.byProvider, {});
+  assert.equal(exact.candidates[0].reason, 'review-required');
+  const parent = { ...base, recipient: 'City of Marco Island' };
+  const result = resolveStateEmsAwards('FL', [
+    { key: 'FDID:FL:parent', name: 'City of Marco Island' },
+    { key: 'FDID:FL:fire', name: 'Marco Island Fire Rescue', aliases: ['City of Marco Island'] },
+  ], [parent], []);
+  assert.deepEqual(result.byProvider, {});
+  assert.equal(result.candidates[0].reason, 'ambiguous-recipient');
+  assert.equal(result.candidates[0].providerKeys.length, 2);
+  assert.deepEqual(resolve([parent]).candidates[0].providerKeys, []);
+});
+
+test('only an explicit complete row-level reviewed link attaches; conflicting or stale links are withheld', () => {
+  assert.equal(resolve([base], [link]).byProvider[identity.key].length, 1);
+  for (const links of [[{ ...link, method: '' }], [{ ...link, providerName: 'Different department' }],
+    [{ ...link, evidenceUrls: [] }], [link, { ...link, providerKey: 'FDID:FL:other' }]]) {
+    const result = resolve([base], links);
+    assert.deepEqual(result.byProvider, {});
+    assert.equal(result.candidates[0].reason, 'invalid-review');
+  }
+  const revision = { ...base, documentId: 'new-document', recordId: 'new-document:row-1' };
+  assert.deepEqual(resolve([revision], [link]).byProvider, {});
+  assert.deepEqual(resolveStateEmsAwards('VA', [identity], [base], [link]).byProvider, {});
+});
+
+test('duplicates do not double awards, conflicting row IDs are quarantined, separate projects survive', () => {
+  const repeated = resolve([base, base], [link]);
+  assert.equal(repeated.byProvider[identity.key].length, 1);
+  assert.equal(repeated.counters.duplicates, 1);
+  const conflicting = resolve([base, { ...base, reportedAward: 1 }], [link]);
+  assert.deepEqual(conflicting.byProvider, {});
+  assert.equal(conflicting.candidates[0].reason, 'conflicting-row');
+  const copy = { ...base, recordId: 'reprint:row-1', documentId: 'reprint', duplicateOf: base.recordId };
+  assert.equal(resolve([base, copy], [link]).duplicateRecords.length, 1);
+  const changedCopy = { ...copy, reportedAward: 10 };
+  assert.equal(resolve([base, changedCopy], [link]).candidates[0].reason, 'invalid-revision');
+  const second = stateEmsAwardRecords[1];
+  assert.equal(resolve([base, second], [link, reviewedStateAwardLinks[1]]).byProvider[identity.key].length, 2);
+});
+
+test('amendments retain originals and require a separate review; missing and circular relationships fail closed', () => {
+  const amendment = { ...base, recordId: 'amended:row-1', documentId: 'amended', reportedAward: 120000,
+    stateAward: 120000, supersedes: base.recordId };
+  const review = { ...link, recordId: amendment.recordId };
+  const unreviewed = resolve([base, amendment], [link]);
+  assert.equal(unreviewed.byProvider[identity.key].length, 1);
+  assert.deepEqual(unreviewed.byProvider[identity.key][0].supersededBy, [amendment.recordId]);
+  const result = resolve([base, amendment], [link, review]).byProvider[identity.key];
+  assert.equal(result.length, 2);
+  assert.equal(result[1].supersedes, base.recordId);
+  assert.match(result[1].basis, /not additive/);
+  assert.equal(resolve([amendment], [review]).candidates[0].reason, 'invalid-revision');
+  assert.deepEqual(resolve([{ ...base, supersedes: amendment.recordId }, amendment], [link, review]).byProvider, {});
+});
+
+test('missing dates, match dashes and RSAF ratios never invent dates, dollar shares or expenditures', () => {
+  const va = stateEmsAwardRecords.find(row => row.recipient === 'RICHMOND AMBULANCE AUTHORITY')!;
+  const funding = stateAwardFunding(va, reviewedStateAwardLinks.at(-1)!);
+  assert.equal(funding.amount, 4895);
+  assert.equal(funding.stateAward, null);
+  assert.equal(funding.localMatch, undefined);
+  assert.equal(funding.projectTotal, null);
+  assert.equal(funding.matchText, '50 / 50 State/Local Match');
+  assert.equal(funding.status, 'Awarded');
+  assert.equal(funding.awardedOn, null);
+  assert.equal(funding.publishedOn, null);
+  assert.equal(funding.spendBy, undefined);
+  assert.equal(funding.fiscalYear, undefined);
+  assert.doesNotMatch(funding.source.date, /2026-06-08|2026-07-01|2026-11-29/);
+  assert.match(funding.basis, /expenditure, payment, delivered assets, installed inventory and supplier are not established/);
+  const dash = stateEmsAwardRecords.find(row => row.state === 'FL' && row.matchText === '-')!;
+  assert.equal(dash.localMatch, null);
+  assert.equal(dash.projectTotal, dash.stateAward);
+});
+
+test('legacy imports reconcile to one award per project and preserve the Jacksonville discrepancy', () => {
+  const baker = findProviderEvidenceByConfirmedKeys(['FDID:FL:52021'])!;
+  assert.equal(baker.funding?.length, 2);
+  const generated = resolve(stateEmsAwardRecords.filter(row => row.recipient === base.recipient) as StateEmsAward[],
+    reviewedStateAwardLinks.filter(review => review.providerKey === identity.key)).byProvider[identity.key];
+  const reconciled = reconcileProviderEvidence([baker, { ...baker, funding: generated }])!;
+  assert.equal(reconciled.funding?.length, 2);
+  assert.ok(baker.equipment?.every(item => item.status === 'Documented historically' && item.model === 'LIFEPAK 15'));
+  const jax = findProviderEvidenceByConfirmedKeys(['FDID:FL:02072'])!.funding!.filter(f => f.evidenceId);
+  assert.equal(jax.length, 1);
+  assert.equal(jax[0].localMatch, 8624.06);
+  assert.equal(jax[0].projectTotal, 34496.25);
+  assert.equal(jax[0].previousReports?.[0].localMatch, 8620.06);
+  assert.equal(jax[0].previousReports?.[0].projectTotal, 34492.25);
+  assert.match(jax[0].basis, /No formal amendment established/);
+  const richmond = findProviderEvidenceByConfirmedKeys(['NPI:1134124431'])!;
+  assert.equal(richmond.funding?.filter(f => f.evidenceId).length, 1);
+  assert.equal(richmond.equipment, undefined);
+  assert.equal(findProviderEvidenceByConfirmedKeys(['NPI:1346287695'])?.funding?.some(f => f.evidenceId), undefined);
+});

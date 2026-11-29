@@ -536,6 +536,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'contacts-' + state + '.json'), JSON.stringify(contacts));
   }
   const awards = departmentAwards(state,rows,manifest.countyNames);
+  assert.ok(awards.stateEms.counters.attached <= awards.stateEms.counters.rows);
+  assert.ok(!awards.stateEms.candidates.some(candidate => candidate.reason === 'invalid-review'),
+    'A reviewed state EMS award identity no longer resolves uniquely in ' + state);
   const awardFile = 'awards-'+state+'.json';
   const payload = JSON.stringify(awards);
   generatedFiles.set('/data/providers/'+awardFile,payload);

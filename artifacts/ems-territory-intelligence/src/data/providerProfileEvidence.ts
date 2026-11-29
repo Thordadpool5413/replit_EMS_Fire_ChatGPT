@@ -13,6 +13,8 @@ import { expandedProviderRecords } from './providerSourceExpansion';
 import { publicDepartmentLeadership } from './providerLeadership';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
+import { reviewedStateAwardEvidence } from '../services/stateEmsAwards';
+import type { ReviewedStateAwardLink } from './stateEmsAwardTypes';
 
 export type ProviderEvidenceSource = {
   excerpt?: string;
@@ -48,6 +50,24 @@ export type ProviderEquipmentEvidence = {
 };
 
 export type ProviderFundingEvidence = {
+  evidenceId?: string;
+  documentId?: string;
+  rowId?: string;
+  awardCode?: string;
+  awardCycle?: string;
+  recipient?: string;
+  amountBasis?: string;
+  stateAward?: number | null;
+  projectTotal?: number | null;
+  matchText?: string;
+  fundingStatus?: string;
+  publishedOn?: string | null;
+  awardedOn?: string | null;
+  observedOn?: string;
+  identityReview?: ReviewedStateAwardLink;
+  supersedes?: string;
+  supersededBy?: string[];
+  previousReports?: { amount: number; localMatch?: number; projectTotal?: number; note: string; source: ProviderEvidenceSource }[];
   title: string;
   amount?: number;
   status: 'Requested' | 'Approved' | 'Awarded' | 'Reported expenditure';
@@ -562,6 +582,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...interstateProviderEvidence,
   ...municipalAedPurchases,
   ...departmentPublishedReports,
+  ...reviewedStateAwardEvidence,
   ...agencyCoverageEvidence,
   ...procurementEvidenceCycle,
 ] satisfies ProviderEvidence[];

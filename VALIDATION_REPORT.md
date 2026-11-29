@@ -1,5 +1,11 @@
 # Validation report
 
+## Mobile map label regression — 2026-11-29
+
+Profile presentation [#449](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313977554) on `1778be5` passed the nationwide report reconciliation, procurement parity, security, unit tests, typecheck, production builds and responsive profile checks. The remaining failure was the 320×568 mobile map label readability check. The logged map frame decreased from 295.25px in the last passing run to 289.25px. The previous fixed 26-unit SVG font had insufficient margin for the actual screen scale.
+
+The home map now measures its rendered SVG transformation and uses a 9 CSS-pixel phone-label floor, retaining the existing 26-unit minimum, desktop sizing and geometry. ResizeObserver and viewport resize handling keep the labels synchronized with the rendered frame. The browser regression retains its 8.5 CSS-pixel threshold, verifies labels actually exist, and logs per-viewport minimum sizes. No tests, provider data or permission checks were removed. Full CI on the corrective revision must be observed before marking the repair verified; production publication is outside this change.
+
 ## Coverage reconciliation repair — 2026-11-29
 
 Profile presentation [#448](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46311134581) on `3ad5cdc` passed the security job, unit tests, typecheck and builds, but the strict nationwide coverage check rejected the stale committed report. Isolated read-only reconstruction [46313813259](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313813259) regenerated and checked the exact report from the pinned source build. SHA-256: `5010cc99509199843313646369475a6d2dec84c402d3bbdcee6447c701bd8dae`.

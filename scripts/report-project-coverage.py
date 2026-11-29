@@ -132,6 +132,19 @@ if __name__ == "__main__":
     payload = serialize(measure())
     if args.check:
         if not REPORT.is_file() or REPORT.read_text() != payload:
+            if REPORT.is_file():
+                previous = read(REPORT)
+                actual = json.loads(payload)
+                changed = {key: {"committed": previous.get("national", {}).get(key), "built": value}
+                           for key, value in actual["national"].items()
+                           if previous.get("national", {}).get(key) != value}
+                print("National coverage differences:", json.dumps(changed, sort_keys=True))
+                for section in ("states", "counties"):
+                    old_rows = previous.get(section, {})
+                    new_rows = actual[section]
+                    keys = sorted(key for key in old_rows.keys() | new_rows.keys()
+                                  if old_rows.get(key) != new_rows.get(key))
+                    print(f"Changed {section}: {len(keys)}", ", ".join(keys[:50]))
             raise SystemExit("Coverage changed. Run python3 scripts/report-project-coverage.py after building and review the diff.")
     else:
         REPORT.write_text(payload)

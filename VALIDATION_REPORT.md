@@ -1,5 +1,13 @@
 # Validation report
 
+## Coverage reconciliation repair — 2026-11-29
+
+Profile presentation [#448](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46311134581) on `3ad5cdc` passed the security job, unit tests, typecheck and builds, but the strict nationwide coverage check rejected the stale committed report. Isolated read-only reconstruction [46313813259](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313813259) regenerated and checked the exact report from the pinned source build. SHA-256: `5010cc99509199843313646369475a6d2dec84c402d3bbdcee6447c701bd8dae`.
+
+The regenerated public directory has 45,441 profiles (previously 45,445), 45,117 county-associated profiles (previously 45,112), 297 without a county candidate (previously 306), and 2,160 funding-present profiles (previously 2,159). Identity presence follows the directory population; service presence changed from 11,369 to 11,368. Changes are confined to Massachusetts and Virginia and eight county rows. The source changes include reviewed Massachusetts license crosswalk/county placements and Virginia grant evidence; these are route and structural presence measures, not independent counts of active providers. All other national measures are unchanged, including 44 equipment, 15 quality, 2 procurement and 65,970 station rows.
+
+The strict build-to-committed nationwide equality check remains enabled and now reports the actual differences when stale. The historical procurement baseline and results are retained unchanged. The procurement regression verifies the original exact source observations, funding, built evidence presence and display mapping without incorrectly freezing unrelated future national totals. Full CI on the corrective main revision must still be observed; no production changes are claimed.
+
 ## NERIS merge check recovery — 2026-11-29
 
 ### GitHub check history

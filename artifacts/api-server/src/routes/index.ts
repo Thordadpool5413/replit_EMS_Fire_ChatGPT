@@ -14,9 +14,11 @@ import authorityRouter from "./agency-authority";
 import sharedEvidenceRouter from "./shared-evidence";
 import workingPipelineRouter from "./working-pipeline";
 import authRouter from "./auth";
+import brandingRouter from './branding';
 
 const router: IRouter = Router();
 
+router.use(brandingRouter);
 router.use(healthRouter);
 router.use(coachRouter);
 router.use(discoveryRouter);

@@ -6,6 +6,7 @@ import App from './App.tsx';
 import './index.css';
 import './components/NationalAgencyImportPanel.css';
 import {startPwaLifecycle} from './pwa/lifecycle';
+import OpeningSplash from './components/OpeningSplash';
 
 // Google Maps Platform Quota Defense & Global Error Listeners
 // Source: Google Maps Platform Code Assist
@@ -58,11 +59,13 @@ const profileReference = new URLSearchParams(window.location.search).get('profil
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
+    <OpeningSplash>
     {profileReference === null ? <App /> : (
       <Suspense fallback={<p role="status" className="p-5">Loading provider profile…</p>}>
         <ProviderRecord reference={profileReference} />
       </Suspense>
     )}
+    </OpeningSplash>
   </QueryClientProvider>
 );
 

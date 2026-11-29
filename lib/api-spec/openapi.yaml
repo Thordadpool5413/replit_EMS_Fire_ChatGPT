@@ -21,6 +21,64 @@ tags:
   - name: Auth
     description: Browser and mobile Replit authentication endpoints
 paths:
+  /branding/opening-splash-mobile-v1.mp4:
+    get:
+      operationId: getMobileOpeningSplashVideo
+      summary: Read the public portrait opening splash video
+      description: Serves only the fixed mobile branding video from App Storage, with byte-range support.
+      parameters:
+        - in: header
+          name: Range
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Complete portrait MP4
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+        "206":
+          description: Requested byte range
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+        "416":
+          description: Invalid byte range
+        "503":
+          description: Splash asset unavailable
+  /branding/opening-splash-v1.mp4:
+    get:
+      operationId: getOpeningSplashVideo
+      summary: Read the public opening splash video
+      description: Serves only the fixed branding video from App Storage. Supports byte ranges; no private objects or upload operations are exposed.
+      parameters:
+        - in: header
+          name: Range
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Complete MP4
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+        "206":
+          description: Requested byte range
+          content:
+            video/mp4:
+              schema:
+                type: string
+                format: binary
+        "416":
+          description: Invalid byte range
+        "503":
+          description: Splash asset unavailable
   /:
     get:
       operationId: apiRoot

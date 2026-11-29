@@ -5,7 +5,7 @@
 - [Vite dev banner under artifact paths](vite-dev-banner-basepath.md) — a root-absolute banner script can 404 behind a path-prefixed artifact even when the app is healthy.
 - [Compressed Vite assets](vite-gzip-assets.md) — browser fetch may transparently decompress `.gz` URLs in development; detect gzip magic before inflating.
 - [USFA registry feed latency](usfa-registry-feed-latency.md) — national CSV downloads are slow; load them in the background and surface NERIS matches independently.
-- [EMS public-source limits](ems-public-source-limits.md) — NPPES is an identity candidate, NEMSIS public dashboards are aggregated, and Florida publishes a separate license roster.
+- [EMS public-source limits](ems-public-source-limits.md) — NPPES is an identity candidate, NEMSIS is aggregate, and state-license rosters have source-specific status and location semantics.
 - [Geographic identity and vintage](geographic-joins.md) — keep agency location, service area, and source geography distinct; only join compatible native IDs.
 - [County-to-state rollups](county-state-rollups.md) — exact county FIPS, sourced inputs, explicit coverage, and correct aggregation formulas; never treat missing as zero.
 - [Florida EMS roster date mismatch](florida-ems-roster-date.md) — the DOH PDF's embedded processed date conflicts with its upload-path vintage; use each MQA record's own date.
@@ -32,3 +32,4 @@
 - [Profile verification boundaries](profile-verification-boundaries.md) — retain unconfirmed research; separate sources, individual fact reviews, corrections and original history.
 - [Mobile nearby provider discovery](mobile-nearby-provider-discovery.md) — make location-assisted EMS/fire lookup immediate on phones, with a manual fallback and clear mapped-location limits.
 - [Git safety guard](git-safety-guard.md) — back up local history and changes first; Git metadata updates in this Replit shell may require explicit authorization.
+- [Google Maps marker compatibility](google-maps-marker-metadata.md) — Replit metadata can break Maps `PinElement`; use plain DOM children inside `AdvancedMarker`.

@@ -1,0 +1,332 @@
+import type { ProviderEvidence, ProviderEvidenceSource, ProviderFundingEvidence } from './providerProfileEvidence';
+
+const rome = {
+  label: 'Rome–Floyd Fire Department 2024 annual report, New Equipment', date: 'CY2024',
+  url: 'https://embed-rech-01.dialog.cm/romefloydfiredepartment/docs/2024_annual_report',
+} satisfies ProviderEvidenceSource;
+const cambridge = {
+  label: 'City of Cambridge Fire Department AED installation announcement', date: '2026-10-21',
+  url: 'https://www.cambridgema.gov/cfd/news/detail?path=/sitecore/content/home/cfd/news/2026/10/cambridgeexpandsaccesstolifesavingaedsatparksandathleticfieldscitywide',
+} satisfies ProviderEvidenceSource;
+const wellesley = {
+  label: 'Wellesley Fire Rescue AED installation release', date: '2026-05-21',
+  url: 'https://wellesleyma.gov/DocumentCenter/View/51349/AEDs-at-Sprague-and-Hunnewell-Fields-news-release_WFD-FINAL',
+} satisfies ProviderEvidenceSource;
+const stuart = {
+  label: 'City of Stuart weekly newsletter', date: '2024-07-26',
+  url: 'https://www.stuartfl.gov/CivicSend/ViewMessage/message/236443',
+} satisfies ProviderEvidenceSource;
+const chicago = {
+  label: 'Chicago vendor payment ledger, contract 243444', date: '2026-10-15',
+  url: 'https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts/243444/payments',
+} satisfies ProviderEvidenceSource;
+const paloAlto = {
+  label: 'Palo Alto Fire Department annual report, p. 10', date: 'CY2024',
+  url: 'https://www.paloalto.gov/files/content/public/v/24/departments/fire/fire-administration/calendar-year-2024.pdf',
+} satisfies ProviderEvidenceSource;
+const sarasota = {
+  label: 'Sarasota County Fire Department cardiac care announcement', date: '2025-05-07',
+  url: 'https://www.scgov.net/Home/Components/News/News/7682/6094',
+} satisfies ProviderEvidenceSource;
+const tamarac = {
+  label: 'Tamarac Fire Rescue annual report, p. 18', date: 'CY2024',
+  url: 'https://tamaracfirerescue.org/wp-content/uploads/2025/11/2024-Annual-Report.pdf',
+} satisfies ProviderEvidenceSource;
+const medicTransit = {
+  label: 'HHS Departmental Appeals Board decision CR6832, background and findings', date: '2026',
+  url: 'https://www.hhs.gov/about/agencies/dab/decisions/alj-decisions/2026/alj-cr6832/index.html',
+} satisfies ProviderEvidenceSource;
+
+export const chicagoDefibrillatorPayments: ProviderFundingEvidence[] = [{
+  title: 'ZOLL defibrillator and AED contract payments in 2024', amount: 8666476.35,
+  status: 'Reported expenditure', fiscalYear: 2024, purchasingVehicle: '243444',
+  basis: 'The city ledger publishes the combined 2024 payment total for the Chicago Fire contract. The total covers the contract and does not break out individual model or unit quantities.',
+  source: { ...chicago, date: 'CY2024' },
+}, {
+  title: 'ZOLL defibrillator and AED contract payment, October 15, 2026', amount: 3570,
+  status: 'Reported expenditure', purchasingVehicle: '243444 · voucher PVCI26CI702389',
+  basis: 'Dated city payment to ZOLL Medical Corp under the department contract. The voucher listing does not identify the delivered line item.',
+  source: chicago,
+}];
+
+const maynard = {
+  label: 'Maynard Fire Department AED installation announcement', date: '2025-10-09',
+  url: 'https://maynardfd.com/2025/10/09/maynard-fire-announces-five-new-aeds-officially-installed-in-town-thanks-to-local-girl-scout/',
+} satisfies ProviderEvidenceSource;
+const sharon = {
+  label: 'Town of Sharon AED installation announcement', date: '2026-08-04',
+  url: 'https://sharonma.gov/m/newsflash/Home/Detail/144',
+} satisfies ProviderEvidenceSource;
+const district = {
+  label: 'DC Fire and EMS FY25–26 oversight response, pp. 24–25', date: 'FY2025',
+  url: 'https://dccouncil.gov/wp-content/uploads/2026/03/FEMS-FY25-26-Oversight-Pre-Hearing-RESPONSES.pdf',
+} satisfies ProviderEvidenceSource;
+const stateGrant = {
+  label: 'Florida Health 2026 State EMS Matching Grant Awards, published in Baker County packet', date: '2026-02-17',
+  url: 'https://www.bakercountyfl.org/board/agenda/CountyCommission_2172026_1.pdf',
+} satisfies ProviderEvidenceSource;
+const devine = {
+  label: 'HHS Departmental Appeals Board decision 3159, claims review findings', date: '2024-10-31',
+  url: 'https://www.hhs.gov/about/agencies/dab/decisions/board-decisions/2024/board-dab-3159/index.html',
+} satisfies ProviderEvidenceSource;
+
+const nowthen = {
+  label: 'Nowthen City Council payment register, reference 2103432', date: '2021-10-05',
+  url: 'https://www.cityofnowthen.gov/media/1906',
+} satisfies ProviderEvidenceSource;
+const delano = {
+  label: 'Delano Fire Department invoice distribution report, fund 704', date: '2025-06-03',
+  url: 'https://www.delanomn.gov/DocumentCenter/View/5463/10A1---CLAIMS-LISTING-FOR-JUNE-3-2025-PDF?bidId=',
+} satisfies ProviderEvidenceSource;
+const quincy = {
+  label: 'Quincy City Council minutes, AED replacement resolution', date: '2022-09-12',
+  url: 'https://www.quincyil.gov/files/assets/city/v/1/city-council-archive/2022/minutes/2022-09-12council-minutes.pdf',
+} satisfies ProviderEvidenceSource;
+
+export const departmentPublishedReports: ProviderEvidence[] = [
+  {
+    registryKey: 'FDID:GA:05702', registryName: 'Rome Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'ZOLL', model: 'AED 3 BLS', quantity: 10,
+      status: 'Purchase documented', lastPurchasedOn: '2024', owner: 'Rome–Floyd Fire Department', deployment: 'Frontline fire apparatus',
+      details: 'The department reported buying 10 units in 2024 with grant funding. It credited the International Paper Foundation and Firehouse Subs Public Safety Foundation. The purchase count is for 2024.',
+      source: rome,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:17049', registryName: 'Cambridge Fire Department',
+    equipment: [{
+      category: 'aed', quantity: 42, status: 'In service reported', owner: 'City of Cambridge',
+      deployment: 'City parks and athletic fields',
+      details: 'The city reported 42 newly installed public-access units and more than 90 indoor units in its buildings. Four further locations were planned. The 42 count describes the outdoor expansion.',
+      source: cambridge,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:21317', registryName: 'Wellesley Fire Department',
+    equipment: [{
+      category: 'aed', quantity: 2, status: 'Purchase documented', maintainedBy: 'Wellesley Fire Department',
+      deployment: 'Sprague Field house and Hunnewell Field bathroom building',
+      details: 'The town confirmed that the fire, police, and health departments purchased the two public-access units and that they were installed by the report date. The release gives the installation sites and maintenance responsibility.',
+      source: wellesley,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:42082', registryName: 'City of Stuart Fire Rescue',
+    equipment: [{
+      category: 'aed', status: 'Documented historically',
+      deployment: 'Sailfish Park and Guy Davis Field',
+      details: 'The city reported installation at both public-access locations by July 2024. The announcement identifies the locations. The current unit count, manufacturer, and purchase date remain unknown.',
+      source: stuart,
+    }],
+  },
+  {
+    registryKey: 'FDID:CA:43060', registryName: 'City of Palo Alto Fire Department', combinedServices: true,
+    quality: [{
+      label: 'Return of spontaneous circulation (ROSC)', value: 25, format: 'percent', reportingPeriod: 'CY2024',
+      context: 'The department reports 15 of 61 cardiac arrest patients achieved ROSC after high-performance CPR.',
+      source: paloAlto,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:16072', registryName: 'Sarasota County Fire Department', combinedServices: true,
+    quality: [
+      { label: 'Bystander CPR', value: 46.5, format: 'percent', reportingPeriod: 'FY2024', source: sarasota },
+      { label: 'Sustained heart rhythm restored', value: 32.6, format: 'percent', reportingPeriod: 'FY2024',
+        context: 'Non-traumatic cardiac arrest patients. The release does not report the cohort size.', source: sarasota },
+      { label: 'Overall survival to hospital discharge', value: 27.7, format: 'percent', reportingPeriod: 'FY2024',
+        context: 'Overall cardiac arrest survival to hospital discharge as reported by the county. The release does not report the cohort size.', source: sarasota },
+    ],
+  },
+  {
+    registryKey: 'FDID:FL:10202', registryName: 'Tamarac Fire Rescue', combinedServices: true,
+    quality: [{
+      label: 'Out-of-hospital return of spontaneous circulation (ROSC)', value: 31, format: 'percent',
+      reportingPeriod: 'CY2024', context: 'The annual report presents 31% ROSC alongside 62 Utstein cardiac arrests. It does not give the ROSC numerator.',
+      source: tamarac,
+    }],
+  },
+  {
+    registryKey: 'NPI:1346361698', registryName: 'MEDIC TRANSIT EMS, INC.',
+    billingDenials: [{
+      label: 'Medicare denials upheld after appeal (targeted review)', value: 39, denialPayer: 'Medicare',
+      reportingPeriod: 'April–June 2019 services, 2019 post-payment review',
+      context: '39 of 67 claims in the targeted sample were upheld after appeal, or 58% of reviewed claims. This historical sample covers non-emergency ground ambulance claims.',
+      source: medicTransit,
+    }, {
+      label: 'Medicare claims denied in targeted review', value: 16, denialPayer: 'Medicare',
+      reportingPeriod: 'July–November 2021 services, 2022 post-payment review',
+      context: 'All 16 claims in the post-payment review sample were denied. The decision reports no appeal of this sample.',
+      source: medicTransit,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:17174', registryName: 'Maynard Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'ZOLL', supplier: 'ZOLL', quantity: 5, owner: 'Town of Maynard',
+      status: 'In service reported', deployment: 'Five public-access locations',
+      details: 'The fire department reports five donated devices installed and introduced in October 2025. The count is specific to that deployment.',
+      source: maynard,
+    }],
+  },
+  {
+    registryKey: 'FDID:MA:21266', registryName: 'Town of Sharon Fire Department',
+    equipment: [{
+      category: 'aed', quantity: 4, status: 'In service reported', deployment: 'Sharon public-access expansion',
+      details: 'The town reported four newly installed units from a fire, public works, schools and recreation partnership. The count covers the 2026 additions.',
+      source: sharon,
+    }],
+  },
+  {
+    registryKey: 'FDID:DC:11001', registryName: 'Washington, DC Fire & EMS Department', combinedServices: true,
+    quality: [{
+      label: 'Utstein 1 survival to hospital discharge', value: 38.25, format: 'percent', reportingPeriod: 'FY2025',
+      context: 'The department measure covers sudden cardiac arrest with an initial rhythm of ventricular fibrillation.',
+      source: district,
+    }, {
+      label: 'Utstein 2 survival to hospital discharge', value: 48.25, format: 'percent', reportingPeriod: 'FY2025',
+      context: 'The department tracks suspected cardiac etiology with initial ventricular fibrillation, witnessed by a bystander other than 911 personnel, and layperson CPR.',
+      source: district,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:52021', registryName: 'Baker County Fire Rescue Department', combinedServices: true,
+    equipment: [{
+      category: 'monitor', manufacturer: 'Stryker / Physio-Control', model: 'LIFEPAK 15',
+      status: 'Documented historically', deployment: 'Primary rescue units',
+      details: 'The February 2026 grant attachment describes then-current LIFEPAK 15 units as 14 years old. The county sought two LIFEPAK 35 replacements, one for each of two primary rescue units.',
+      source: { ...stateGrant, label: 'Baker County Fire Rescue local grant request and equipment description' },
+    }],
+    funding: [{
+      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000,
+      localMatch: 13000, fiscalYear: 2026, basis: 'State award schedule lists a $130,000 project total for these monitors.',
+      source: stateGrant,
+    }, {
+      title: 'State matching grant for AEDs, cabinets and signs', status: 'Awarded', amount: 28509.52,
+      localMatch: 3167.72, fiscalYear: 2026, basis: 'State award schedule gives $31,677.24 as the project total.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:43041', registryName: 'Laurel Hill Volunteer Fire Department',
+    funding: [{
+      title: 'State matching grant for ZOLL AEDs', status: 'Awarded', amount: 3250, fiscalYear: 2026,
+      basis: 'The award gives the brand and purpose. The schedule does not specify model or number of units.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:35081', registryName: 'Madison County Fire Rescue',
+    funding: [{
+      title: 'State matching grant for LIFEPAK 35 monitors', status: 'Awarded', amount: 117000, fiscalYear: 2026,
+      localMatch: 13000, basis: 'The award schedule lists a $130,000 project total and partial state funding.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:02072', registryName: 'Jacksonville Fire and Rescue',
+    funding: [{
+      title: 'State matching grant for ventilator and video laryngoscopes', status: 'Awarded', amount: 25872.19,
+      localMatch: 8620.06, fiscalYear: 2026, basis: 'The state schedule lists a $34,492.25 project total for both equipment classes.',
+      source: stateGrant,
+    }],
+  },
+  {
+    registryKey: 'TX-DSHS:license:1000830', registryName: 'QUICK RESPONSE EMS',
+    billingDenials: [{
+      label: 'Medicare claim denials upheld on reconsideration', value: 13, denialPayer: 'Medicare',
+      reportingPeriod: 'January 2014–February 2015 services, 2016 reconsideration',
+      context: '13 of 32 reviewed ambulance claims remained denied following reconsideration, according to the final Board decision.',
+      source: devine,
+    }, {
+      label: 'Medicare claims denied in sampled review', value: 35, denialPayer: 'Medicare',
+      reportingPeriod: 'September–October 2018 services, 2018 review',
+      context: 'The final Board decision reports 35 of 39 sampled claims for A0425 and A0428. This is a historical review cohort.',
+      source: devine,
+    }],
+  },
+  {
+    registryKey: 'NERIS:FD27003711', registryName: 'Nowthen Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'Physio-Control / Stryker', model: 'LIFEPAK 1000',
+      supplier: 'Advanced First Aid Inc.', status: 'Purchase documented', paidOn: '2021-10-05',
+      details: 'The city register identifies a $2,180 cash payment on October 5 for Fire Department invoice 0921-599, dated September 28, 2021.',
+      source: nowthen,
+    }],
+  },
+  {
+    registryKey: 'FDID:MN:86106', registryName: 'Delano Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'ZOLL', model: 'AED Plus Semi-Automatic', supplier: 'Lifeline Incorporated',
+      status: 'Documented historically',
+      details: 'The city lists a $1,924.81 invoice line for this model in the Fire Department capital equipment fund. The report includes open and paid items and shows no check number for this line.',
+      source: delano,
+    }],
+  },
+  {
+    registryKey: 'FDID:IL:AA211', registryName: 'Quincy Fire Department',
+    equipment: [{
+      category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      details: 'The council minutes state that Quincy Fire and Adams County Ambulance were using this model in September 2022.',
+      source: quincy,
+    }],
+  },
+  {
+    registryKey: 'NPI:1730186271', registryName: 'ADAMS COUNTY AMBULANCE & E M S',
+    equipment: [{
+      category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      details: 'The council minutes identify Adams County Ambulance as a user of this model in September 2022.',
+      source: quincy,
+    }],
+  },
+  {
+    registryKey: 'TX-DSHS:license:227007', registryName: 'AUSTIN / TRAVIS COUNTY EMS',
+    quality: [
+      { label: 'Pulse on arrival at a medical facility', value: 28.6, format: 'percent', reportingPeriod: 'FY2024',
+        context: 'Applies to patients in cardiac arrest from cardiac causes. The city reports the rate without a case count.',
+        source: { label: 'Austin-Travis County EMS public safety performance overview, July 2026', date: 'FY2024',
+          url: 'https://services.austintexas.gov/edims/document.cfm?id=478193' } },
+      { label: 'Pulse on arrival at a medical facility', value: 29.2, format: 'percent', reportingPeriod: 'FY2025',
+        context: 'Applies to patients in cardiac arrest from cardiac causes. The city reports the rate without a case count.',
+        source: { label: 'Austin-Travis County EMS public safety performance overview, July 2026', date: 'FY2025',
+          url: 'https://services.austintexas.gov/edims/document.cfm?id=478193' } },
+    ],
+  },
+  {
+    registryKey: 'FDID:PA:06777', registryName: 'Reading PA Department of Fire & Rescue Services', combinedServices: true,
+    equipment: [{
+      category: 'aed', manufacturer: 'Stryker', supplier: 'Stryker Sales LLC', quantity: 20,
+      status: 'Proposed purchase',
+      details: 'The November 2025 council meeting materials identify 20 AEDs in a combined contract item with EMS litters. The equipment model, payment and delivery are unconfirmed.',
+      source: { label: 'Reading City Council meeting materials, contract item E', date: '2025-11-10',
+        url: 'https://www.readingpa.gov/regular-council-meeting-11-10-2025' },
+    }],
+  },
+  {
+    registryKey: 'FDID:MI:04117', registryName: 'Plainfield Fire Department',
+    equipment: [{
+      category: 'aed', manufacturer: 'Stryker / Physio-Control', model: 'LIFEPAK CR2',
+      supplier: 'Stryker', status: 'In service reported',
+      details: 'Plainfield Charter Township in Kent County reported that crews used a CR2 in May 2026. The department was replacing older units through a trade-in with Stryker. The release does not give the number installed.',
+      source: { label: 'Plainfield Charter Township AED deployment announcement', date: '2026-06-04',
+        url: 'https://www.plainfieldmi.org/m/newsflash/home/detail/80' },
+    }],
+  },
+  {
+    registryKey: 'FDID:FL:40040', registryName: 'Hernando County Fire Rescue', combinedServices: true,
+    equipment: [
+      { category: 'aed', quantity: 3, status: 'Purchase documented',
+        details: 'The completed-capital-projects section lists three AEDs procured in FY2023–25. Model and exact purchase date are unspecified.',
+        source: { label: 'Hernando County Fire Rescue budget, completed capital projects', date: 'FY2023–25',
+          url: 'https://stories.opengov.com/hernandocountyfl/published/9GFrri9RDX' } },
+      { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK family', quantity: 17, status: 'Purchase documented',
+        details: 'Completed procurement in FY2023–25. The exact LIFEPAK model and purchase date are unspecified.',
+        source: { label: 'Hernando County Fire Rescue budget, completed capital projects', date: 'FY2023–25',
+          url: 'https://stories.opengov.com/hernandocountyfl/published/9GFrri9RDX' } },
+      { category: 'cpr', manufacturer: 'Stryker', model: 'LUCAS family', quantity: 10, status: 'Purchase documented',
+        details: 'Completed procurement in FY2023–25. The generation of the units and exact purchase date are unspecified.',
+        source: { label: 'Hernando County Fire Rescue budget, completed capital projects', date: 'FY2023–25',
+          url: 'https://stories.opengov.com/hernandocountyfl/published/9GFrri9RDX' } },
+    ],
+  },
+];

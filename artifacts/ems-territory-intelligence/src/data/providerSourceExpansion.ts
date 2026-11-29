@@ -9,6 +9,8 @@ const cache = source('Cache County Council budget carryover packet, PO 28957', '
 const californiaCity = source('California City paid check register, check 202400591', '2024-11-07', 'https://www.californiacity-ca.gov/CC/images/11_12_2024_AGENDA.pdf');
 const fairfaxQuality = source('Fairfax County FY2025 Adopted Budget, fire and rescue performance', 'CY2023', 'https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2025/adopted/volume1/92.pdf');
 const fairfaxBilling = source('Fairfax County FY2026 Adopted Budget, EMS transport billing performance', 'FY2026 budget', 'https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2026/adopted/pm/92_pm.pdf');
+const fairfaxPayments = source('Fairfax County FY2024 budget questions, EMS charges and collections', '2023',
+  'https://www.fairfaxcounty.gov/budget/sites/budget/files/assets/documents/fy2024/qa/fy_2024_qa.pdf');
 const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');
 
 const elginInventory = source('City of Elgin council inventory report', '2025-09-24', 'https://elginil.gov/Archive/ViewFile/Item/9437');
@@ -130,10 +132,16 @@ export const expandedProviderRecords: ProviderEvidence[] = [
         context: 'Count among the 61 patients in the reported Utstein cohort.', source: fairfaxQuality },
     ],
     billing: [
+      { label: 'Payments received on EMS transports', value: 21492217.91, format: 'currency', reportingPeriod: 'FY2022', source: fairfaxPayments },
+      { label: 'EMS transport charges', value: 39058632.80, format: 'currency', reportingPeriod: 'FY2022', source: fairfaxPayments },
       { label: 'Actual transport revenue billing', value: 23000000, format: 'currency', reportingPeriod: 'FY2023', context: 'Department program figure. Payer split unpublished.', source: fairfaxBilling },
       { label: 'Actual transport revenue billing', value: 16500000, format: 'currency', reportingPeriod: 'FY2024', context: 'Department program figure. Payer split unpublished.', source: fairfaxBilling },
       { label: 'Transport bills processed', value: 59334, reportingPeriod: 'FY2023', source: fairfaxBilling },
       { label: 'Transport bills processed', value: 43011, reportingPeriod: 'FY2024', source: fairfaxBilling },
+    ],
+    payerMix: [
+      { label: 'Share of payments received from insurance, including Medicare', value: 96.5, format: 'percent', reportingPeriod: 'FY2022', context: 'Share of dollars collected.', source: fairfaxPayments },
+      { label: 'Share of payments received directly from patients', value: 3.5, format: 'percent', reportingPeriod: 'FY2022', context: 'Share of dollars collected.', source: fairfaxPayments },
     ],
   },
   {

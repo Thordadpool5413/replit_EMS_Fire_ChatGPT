@@ -36,3 +36,4 @@
 - [Google Maps marker compatibility](google-maps-marker-metadata.md) — Replit metadata can break Maps `PinElement`; use plain DOM children inside `AdvancedMarker`.
 - [App Storage branding assets](app-storage-branding-assets.md) — serve public branding through a fixed backend route; the bucket prevents anonymous GCS ACLs.
 - [Provider source coverage rows](provider-source-coverage-rows.md) — keep source listing identity distinct from the canonical profile route when counting evidence coverage.
+- [Discovery publication boundary](discovery-publication-boundary.md) — on-demand public-source reads do not authorize enabling scheduled GitHub redistribution.

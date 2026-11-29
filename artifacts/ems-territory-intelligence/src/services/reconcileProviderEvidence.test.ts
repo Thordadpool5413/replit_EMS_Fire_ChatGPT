@@ -33,6 +33,13 @@ test('actual Brevard and Chicago batch does not suppress pre-existing evidence',
   assert.ok(chicago.funding?.length);
   assert.equal(chicago.procurement?.[0].endsOn, '2028-12-19');
   assert.equal(chicago.procurement?.[0].amountBasis, 'Contract ceiling');
+  const chicagoPayments = chicago.funding!.filter(row => row.status === 'Reported expenditure' && row.purchasingVehicle?.startsWith('243444'));
+  assert.deepEqual(chicagoPayments.map(({ source, amount }) => [source.date, amount]), [
+    ['CY2024', 8666476.35], ['CY2025', 315912.56], ['through 2026-10-15', 416809.49],
+  ]);
+  assert.equal(chicagoPayments.reduce((total, row) => total + (row.amount ?? 0), 0), 9399198.4);
+  assert.match(chicagoPayments[2].basis, /PVCI26CI702389/);
+  assert.doesNotMatch(chicago.funding!.map(row => row.title).join(' '), /payment, October 15, 2026/);
   assert.equal(findProviderEvidenceByConfirmedKeys(['FDID:FL:19182', 'FDID:IL:CS931']), undefined);
 });
 test('all source-specific station directories survive reconciliation', () => {

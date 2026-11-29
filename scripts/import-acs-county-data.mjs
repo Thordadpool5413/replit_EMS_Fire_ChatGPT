@@ -18,6 +18,17 @@ const source = {
     poverty: 'https://data.census.gov/table/ACSDT5Y2024.B17001',
     householdIncome: 'https://data.census.gov/table/ACSDT5Y2024.B19013',
   },
+  limitations: [
+    {
+      countyFips: '35011',
+      countyName: 'De Baca County, New Mexico',
+      table: 'B19013',
+      field: 'B19013_E001',
+      rawValue: '-666666666',
+      explanation: 'The Census Bureau did not compute this estimate due to an insufficient number of sample cases.',
+      sourceUrl: 'https://www.census.gov/help/topics/faq.acs-summary-file-value-meanings.html',
+    },
+  ],
 };
 
 const packedCountyData = gunzipSync(readFileSync(appCountyPath));
@@ -74,9 +85,22 @@ async function readCountyTable(table, fields, applyRow) {
     if (!byFips.has(fips)) return;
     if (seen.has(fips)) throw new Error(`Census table ${table} repeats county FIPS ${fips}.`);
     seen.add(fips);
-    const values = Object.fromEntries(
-      fields.map((field) => [field, validEstimate(columns[headerIndexes.get(field)] ?? '')]),
+    const rawValues = Object.fromEntries(
+      fields.map((field) => [field, columns[headerIndexes.get(field)] ?? '']),
     );
+    const values = Object.fromEntries(
+      fields.map((field) => [field, validEstimate(rawValues[field])]),
+    );
+    for (const limitation of source.limitations.filter(
+      (item) => item.countyFips === fips && item.table === table,
+    )) {
+      if (rawValues[limitation.field] !== limitation.rawValue || values[limitation.field] !== null) {
+        throw new Error(
+          `Census limitation changed for ${limitation.countyName} ${table} ${limitation.field}: ` +
+            `expected ${limitation.rawValue}, found ${rawValues[limitation.field] ?? 'missing'}.`,
+        );
+      }
+    }
     applyRow(byFips.get(fips), values);
   };
 

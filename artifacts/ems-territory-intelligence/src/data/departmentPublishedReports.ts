@@ -39,14 +39,19 @@ const medicTransit = {
 
 export const chicagoDefibrillatorPayments: ProviderFundingEvidence[] = [{
   title: 'ZOLL defibrillator and AED contract payments in 2024', amount: 8666476.35,
-  status: 'Reported expenditure', fiscalYear: 2024, purchasingVehicle: '243444',
-  basis: 'The city ledger publishes the combined 2024 payment total for the Chicago Fire contract. The total covers the contract and does not break out individual model or unit quantities.',
+  status: 'Reported expenditure', purchasingVehicle: '243444',
+  basis: 'The city ledger publishes a summarized 2024 payment total for the Chicago Fire contract. It covers the contract and does not break out delivered products or unit quantities.',
   source: { ...chicago, date: 'CY2024' },
 }, {
-  title: 'ZOLL defibrillator and AED contract payment, October 15, 2026', amount: 3570,
-  status: 'Reported expenditure', purchasingVehicle: '243444 · voucher PVCI26CI702389',
-  basis: 'Dated city payment to ZOLL Medical Corp under the department contract. The voucher listing does not identify the delivered line item.',
-  source: chicago,
+  title: 'ZOLL defibrillator and AED contract payments in 2025', amount: 315912.56,
+  status: 'Reported expenditure', purchasingVehicle: '243444 · 30 payment entries',
+  basis: 'Sum of 30 dated City payment entries under contract 243444 for Chicago Fire Department and ZOLL Medical Corp. The records do not identify delivered products or quantities.',
+  source: { ...chicago, date: 'CY2025' },
+}, {
+  title: 'ZOLL defibrillator and AED contract payments through October 15, 2026', amount: 416809.49,
+  status: 'Reported expenditure', purchasingVehicle: '243444 · 13 payment entries',
+  basis: 'Sum of 13 dated City payment entries through 2026-10-15. This includes voucher PVCI26CI702389 for $3,570, previously shown separately; that voucher is not an additional amount. Combined with the 2024 and 2025 observations, the retrieved records total $9,399,198.40. The City dataset does not identify delivered products or quantities, and this is not a certified contract balance.',
+  source: { ...chicago, date: 'through 2026-10-15' },
 }];
 
 const maynard = {

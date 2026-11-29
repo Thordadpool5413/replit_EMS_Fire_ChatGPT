@@ -526,7 +526,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     registryKey: 'FDID:IL:CS931', registryName: 'Chicago Fire Department', combinedServices: true,
     funding: [{
       title: 'ZOLL defibrillator and AED contract 243444', amount: 10000000, status: 'Awarded',
-      basis: 'Chicago’s contract register lists a ceiling through December 19, 2028. The ceiling does not identify quantities purchased or amounts paid.',
+      basis: 'Chicago’s contract register lists a ceiling through December 19, 2028; it is not spend. Separate City payment records show $9,399,198.40 across the retrieved 2024 summary and 2025–2026 payments through October 15, 2026. Those records do not show equipment quantities or delivery dates.',
       purchasingVehicle: '243444',
       source: { label: 'Chicago vendor and contract register, contract 243444', date: '2023-12-21',
         url: 'https://webapps1.chicago.gov/vcsearch/city/contracts/243444' },

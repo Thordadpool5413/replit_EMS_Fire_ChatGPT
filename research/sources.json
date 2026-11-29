@@ -620,5 +620,50 @@
     "tier": 1,
     "evidencePath": "research/sources/followup-fema-changelog.md",
     "observedAt": "2026-11-29"
+  },
+  {
+    "key": "brevard-7981-meeting-action",
+    "title": "Brevard County Board of County Commissioners meeting, May 20, 2025",
+    "url": "https://brevardfl.legistar.com/MeetingDetail.aspx?ID=1237313&GUID=511C93D6-8E29-4655-B5F3-6D204AD51904&Options=&Search=",
+    "publishedDate": "2025-05-20",
+    "tier": 1,
+    "evidencePath": "research/sources/brevard-7981-meeting-action.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-243444-payment-details",
+    "title": "Payment Details for Contract 243444",
+    "url": "https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts/243444/payments",
+    "publishedDate": "Not established; latest dated row 2026-10-15",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-02-payment-detail.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-payment-search-rules",
+    "title": "City of Chicago Vendor Payments search and reporting details",
+    "url": "https://webapps1.chicago.gov/vcsearch/payments",
+    "publishedDate": "Not established; retrieved 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-04-payment-search-methodology.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-243444-payment-rows",
+    "title": "City of Chicago vendor payments filtered to contract 243444",
+    "url": "https://data.cityofchicago.org/resource/s4vu-giwb.json?$where=contract_number%3D%27243444%27&$limit=1000",
+    "publishedDate": "Latest dated payment 2026-10-15; retrieved 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-05-open-data-payment-rows.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-payments-dataset-method",
+    "title": "City of Chicago Payments dataset metadata",
+    "url": "https://data.cityofchicago.org/api/views/s4vu-giwb.json",
+    "publishedDate": "Originally published 2018-12-20; data updated 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-06-open-data-metadata.md",
+    "observedAt": "2026-11-29"
   }
 ]

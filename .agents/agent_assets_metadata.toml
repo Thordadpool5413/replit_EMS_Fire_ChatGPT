@@ -238,3 +238,17 @@ mtime_ms = 1795918430232
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/2c5c7bba-4c03-411d-a460-a586733dbbbe/504448cb-c0b5-432b-9a95-1c9116182e97"
 storage_version_token = "1795918431690464"
 content_type = "text/csv"
+
+[[outputs]]
+id = "qFZCC0uygMFwS0Xss-vsS"
+uri = "file://research/evidence-cycle-procurement-audit.md"
+type = "text"
+title = "Brevard and Chicago Procurement Evidence Audit"
+description = "What public records establish about approval, contract payments, delivery gaps, and provider-profile updates."
+logical_id = "89c1c92b-3bfd-444c-a0b9-b3009e767906"
+content_hash = "sha256:2d161fc41e9271beb79f702e9b92658d938c64669a53dbe117b0e8f6b1baff23"
+size = 13099
+mtime_ms = 1795983214941
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/89c1c92b-3bfd-444c-a0b9-b3009e767906/ed0c4ac9-63a3-4fc9-a6e6-5b43dcb3ece4"
+storage_version_token = "1795983253074328"
+content_type = "text/markdown"

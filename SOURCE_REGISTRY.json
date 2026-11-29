@@ -56,6 +56,32 @@
       "evidence": "research/sources/evidence-cycle-procurement-excerpts.md",
       "limitations": "Up-to ceiling is not expenditure. No delivered count/current inventory/last supplier claim. Same contract as existing funding observation.",
       "nextAction": "Reconcile itemized orders and payments to the same transaction without double counting"
+    },
+    {
+      "id": "chicago-243444-payments",
+      "owner": "City of Chicago Procurement Services",
+      "url": "https://data.cityofchicago.org/resource/s4vu-giwb.json?$where=contract_number%3D%27243444%27&$limit=1000",
+      "access": "public HTTPS; no authentication; single bounded contract filter",
+      "pagination": "Limit 1000; 44 matching rows returned",
+      "nativeId": "contract 243444; specification 1235914",
+      "subject": "FDID:IL:CS931",
+      "scope": "Chicago Fire Department payments to ZOLL Medical Corp under the exact contract",
+      "reportingPeriod": "2024 summary; dated payments in 2025 and through 2026-10-15",
+      "fields": ["funding.amount", "funding.status", "funding.fiscalYear", "funding.purchasingVehicle", "funding.basis"],
+      "attribution": "Each row identifies the vendor, department and contract; no equipment line item is available",
+      "retention": "Filtered public payment rows and dataset metadata; no full city payment dataset retained",
+      "cadence": "Daily update frequency stated in City dataset metadata",
+      "rateLimit": "Not documented; one bounded manual request",
+      "lastSuccessfulRetrieval": "2026-11-29",
+      "lastFailure": null,
+      "acquired": 44,
+      "attributed": 44,
+      "published": 0,
+      "publicationStatus": "Local source integration; production pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts",
+      "evidence": "research/sources/chicago-243444-05-open-data-payment-rows.md",
+      "limitations": "The 2024 amount is summarized; 2025–2026 rows are contract-level payments without delivered item quantities. The total is not a certified remaining contract balance. No delivery date or equipment inventory is established.",
+      "nextAction": "Seek itemized orders or receiving records before asserting device quantities or delivery."
     }
   ]
 }

@@ -47,6 +47,8 @@ The two source pages were retrieved successfully and retained excerpts are at re
 
 Before integration, clean local `10f7bd3ce1e5dafc11c05d0425427bd3b9f47784` was protected with `recovery/evidence-cycle-start-20261129` and an ignored recovery bundle. Upstream `ba716472dd22647175bf4a07b05cecebcdd990b0` merged without conflict, preserving the local compact county-card work. The PR and actual validation status of its final revision are reported separately; local checks are not a claim of GitHub CI success. No force update, reset, discard or publication was performed.
 
+**GitHub handoff blocked:** the complete implementation was committed locally as `cecbebe68b504d15d76b134d43a40d1c064388bd` on `feature/evidence-reconciliation-procurement-cycle`, and preserved on `recovery/evidence-cycle-validated-20261129`. The normal push was rejected explicitly because the Git OAuth connection lacks `workflow` scope for `.github/workflows/profile-presentation.yml`. The connected GitHub app could read this repository/main but its alternative Git-tree creation request returned HTTP 404. That failure is not evidence of working write authorization. No remote feature branch or PR was created, and no GitHub CI result for this delivery exists. Existing workflow safeguards were not stripped to bypass the restriction. The user must restore workflow-write authorization or explicitly approve a code-only PR with the complete CI changes retained locally. The delivery remains open pending this handoff.
+
 ---
 
 ## Historical upstream validation record

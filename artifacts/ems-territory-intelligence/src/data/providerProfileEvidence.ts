@@ -1,3 +1,4 @@
+import { agencyCoverageEvidence } from './agencyCoverageEvidence';
 import { chicagoDefibrillatorPayments, departmentPublishedReports } from './departmentPublishedReports';
 import { nycFireProcurement } from './nycFireProcurement';
 import {departmentCouncilRecords} from './departmentCouncilRecords';
@@ -538,6 +539,7 @@ export const providerProfileEvidence = [
   ...interstateProviderEvidence,
   ...municipalAedPurchases,
   ...departmentPublishedReports,
+  ...agencyCoverageEvidence,
 ] satisfies ProviderEvidence[];
 
 // Identity bridges grounded in the state roster and matching published headquarters.

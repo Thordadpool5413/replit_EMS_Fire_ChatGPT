@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public DepartmentBrief fact destinations consumed by ServiceBrief and WorkspaceDepartmentFacts. Detailed evidence fields also render in topic-specific components. Private-source pathways are separately listed. Field-level verification outside the brief remains in progress.",
+  "factSections": {
+    "equipment": "equipment",
+    "funding": "equipment",
+    "quality": "quality",
+    "operations": "operations",
+    "stations": "stations",
+    "staff": "operations",
+    "service": "sources",
+    "people": "people",
+    "claims": "claims",
+    "license": "sources",
+    "identity": "sources"
+  },
+  "defaults": {
+    "subject": "Canonical operating provider unless the source identifies a station, billing organization, grant recipient or reporting cohort.",
+    "publicRoute": "?profile={state}/{source}/{id}#{section}",
+    "service": "artifacts/ems-territory-intelligence/src/services/departmentBrief.ts#loadDepartmentBrief",
+    "access": "public",
+    "reportingScope": "Preserve source subject and reporting period",
+    "aggregation": "Count distinct profiles with evidence. Totals across overlapping groups are nonadditive.",
+    "desktop": "Tabbed internal provider page and inline facts",
+    "mobilePwa": "Responsive section selector with inline facts. Offline availability depends on cached assets.",
+    "historical": "Retain the source period and lifecycle label",
+    "conflict": "Preserve conflicting reports. Withhold a definitive assertion until reconciled.",
+    "missing": "Leave the value absent and show the available evidence state.",
+    "verification": "artifacts/ems-territory-intelligence/build/assembleProviders.ts; scripts/check-profile-redesign.mjs",
+    "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
+  },
+  "categories": {
+    "equipment": {
+      "fields": [
+        "equipment.category",
+        "equipment.brand",
+        "equipment.manufacturer",
+        "equipment.model",
+        "equipment.quantity",
+        "equipment.supplier",
+        "equipment.status",
+        "equipment.owner",
+        "equipment.maintainedBy",
+        "equipment.deployment",
+        "equipment.approvedOn",
+        "equipment.lastPurchasedOn",
+        "equipment.acquiredOn",
+        "equipment.paidOn",
+        "equipment.warrantyEnds",
+        "equipment.serviceEnds",
+        "equipment.padsExpireOn",
+        "equipment.batteriesExpireOn",
+        "equipment.details"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts"
+      ],
+      "section": "equipment",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
+      "secondarySections": [
+        "equipment"
+      ],
+      "workspaceTopic": "equipment",
+      "transformation": "Manufacturer, model, supplier, dates and quantity as reported. Retain separate lifecycle events."
+    },
+    "funding": {
+      "fields": [
+        "funding.title",
+        "funding.status",
+        "funding.amount",
+        "funding.fiscalYear",
+        "funding.localMatch",
+        "funding.spendBy",
+        "funding.purchasingVehicle",
+        "funding.basis"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/build/departmentAwards.ts"
+      ],
+      "section": "equipment",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
+      "secondarySections": [
+        "grants"
+      ],
+      "workspaceTopic": "purchasing",
+      "transformation": "USD, award stage and fiscal period. A proposal, award and payment can refer to one project."
+    },
+    "quality": {
+      "fields": [
+        "quality.label",
+        "quality.value",
+        "quality.format",
+        "quality.reportingPeriod",
+        "quality.context"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts"
+      ],
+      "section": "quality",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderMetrics.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "operations",
+      "transformation": "Format as source count, duration or percent. Preserve cohort, denominator and period."
+    },
+    "operations": {
+      "fields": [
+        "operations.label",
+        "operations.value",
+        "operations.format",
+        "operations.reportingPeriod",
+        "operations.context",
+        "publicActivity"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/build/data/nfirs-2024.json.gz"
+      ],
+      "section": "operations",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderMetrics.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "operations",
+      "transformation": "Source units and reporting period. NFIRS counts represent reported incident activity."
+    },
+    "stations": {
+      "fields": [
+        "reportedStationCount",
+        "stationDirectory.stations",
+        "stationDirectory.visitContact",
+        "otherPlaces",
+        "stationDirectory.stations[].apparatus",
+        "stationDirectory.stations[].contact",
+        "stationDirectory.stations[].activity"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/public/registry/neris-stations",
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts"
+      ],
+      "section": "stations",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/NerisDepartmentStations.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "operations",
+      "transformation": "Distinguish reported count, individual station IDs and historical sites."
+    },
+    "staff": {
+      "fields": [
+        "ops.metrics.firefighters"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/public/registry/usfa-operations"
+      ],
+      "section": "operations",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "operations",
+      "transformation": "Count by career, volunteer and paid-per-call in the registry edition."
+    },
+    "service": {
+      "fields": [
+        "identity.serviceLevel",
+        "registryFields.Registered taxonomies",
+        "billingLink.npi"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/public/registry"
+      ],
+      "section": "sources",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "overview",
+      "transformation": "Decode the reported capability or taxonomy. A billing match carries its identity basis."
+    },
+    "people": {
+      "fields": [
+        "contacts.role",
+        "contacts.name",
+        "contacts.phone",
+        "contacts.email",
+        "rosterContact",
+        "stationDirectory.visitContact"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/public/registry/state-ems/FL-contacts.json"
+      ],
+      "section": "people",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/DepartmentContacts.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "decision_makers",
+      "transformation": "Identify the role and organization in the source. A title alone does not establish buying authority."
+    },
+    "claims": {
+      "fields": [
+        "billing",
+        "payerMix",
+        "billingDenials",
+        "payments",
+        "medicare"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/build/data",
+        "artifacts/ems-territory-intelligence/public/data/medicaid"
+      ],
+      "section": "claims",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderPublishedBilling.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "medicare",
+      "transformation": "Format payment dollars, units or rates with the payer, period and cohort. Preserve suppression and distinguish charges from collections."
+    },
+    "license": {
+      "fields": [
+        "identity.licenseExpiresAt",
+        "registryFields.Roster status",
+        "registryFields.License type"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/public/registry/state-ems"
+      ],
+      "section": "sources",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "overview",
+      "transformation": "Display license and historical reporting dates from the issuing roster."
+    },
+    "identity": {
+      "fields": [
+        "registryKey",
+        "identifier",
+        "registryName",
+        "registryFields",
+        "identitySources"
+      ],
+      "storage": [
+        "artifacts/ems-territory-intelligence/public/registry"
+      ],
+      "section": "sources",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
+      "secondarySections": [
+        "overview"
+      ],
+      "workspaceTopic": "overview",
+      "transformation": "Resolve only confirmed identifiers and display the issuing registry."
+    }
+  },
+  "privateSources": {
+    "inventory": {
+      "section": "equipment",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/inventory",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+    },
+    "purchases": {
+      "section": "equipment",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/purchases",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+    },
+    "clinical": {
+      "section": "quality",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/clinical",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+    },
+    "billing": {
+      "section": "claims",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/billing",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+    }
+  }
+}

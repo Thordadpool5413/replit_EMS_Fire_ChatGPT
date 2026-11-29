@@ -5,7 +5,7 @@ import { addressText } from '../src/services/providerLocationContract';
 import { countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
 import { departmentAwards } from './departmentAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
-import { loadDepartmentBrief } from '../src/services/departmentBrief';
+import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
 import { historicSites, matchHistoricStations } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
@@ -461,7 +461,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     for (const area of evidence?.serviceAreas ?? []) {
       assert.equal(censusCountyState.get(area.countyFips), state, 'Service area jurisdiction mismatch for ' + key);
       places.set(area.countyFips + '/' + area.city.toLowerCase(), {
-        county: area.countyFips, city: area.city, basis: 'Documented fire and EMS service agreement',
+        county: area.countyFips, city: area.city, basis: 'Documented service area',
       });
     }
     if (!county && !places.size && !p.withholdGeography && !(ref.source === 'state-ems' && state === 'MA')) {
@@ -531,6 +531,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     [[state, state] as const, ...censusCountyState].flatMap(([area, jurisdiction]) =>
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
+  const presenceByProfile: Record<string, string[]> = {};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
@@ -554,6 +555,28 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (medicaid) counts.medicaid++;
     const medicare = brief.medicare.some(Boolean);
     const incidents = brief.publicActivity.length > 0;
+    const equipment = brief.evidence?.equipment ?? [];
+    const presence = new Set<string>();
+    for (const fact of brief.facts) {
+      assert.ok(factSection[fact.kind], 'No display section for ' + fact.kind);
+      presence.add('brief.' + fact.kind);
+    }
+    const details = {
+      model: equipment.some(unit => unit.model),
+      manufacturer: equipment.some(unit => unit.manufacturer || unit.brand),
+      aed: equipment.some(unit => unit.category === 'aed'),
+      supplier: equipment.some(unit => unit.supplier),
+      reportedInServiceQuantity: equipment.some(unit => unit.status === 'In service reported' && unit.quantity != null),
+      historicalEquipment: equipment.some(unit => unit.status === 'Documented historically'),
+      datedPurchase: equipment.some(unit => unit.lastPurchasedOn),
+      paidEquipment: equipment.some(unit => unit.paidOn),
+      lifecycleDate: equipment.some(unit => unit.serviceEnds || unit.warrantyEnds || unit.padsExpireOn || unit.batteriesExpireOn),
+      payerMix: Boolean(brief.evidence?.payerMix?.length),
+      payerDenialFigure: Boolean(brief.evidence?.billingDenials?.some(metric => metric.denialPayer)),
+      medicare, medicaid, nfirs: incidents,
+    };
+    for (const [category, present] of Object.entries(details)) if (present) presence.add(category);
+    presenceByProfile[row.ref.source + '/' + row.ref.id] = [...presence].sort();
     if (medicare) counts.medicare++;
     if (incidents) counts.nfirs++;
     if (!row.county && !row.otherPlaces?.length) coverage[state].unassigned++;
@@ -561,7 +584,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
       coverage[area]=countDepartment(coverage[area],brief.evidence,medicaid,medicare,incidents);
     counts.renderableBriefs++;
   }
-  if(process.argv[2]) await writeFile(path.join(process.argv[2],'coverage-'+state+'.json'),JSON.stringify(coverage));
+  if (process.argv[2]) {
+    await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
+    await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
+  }
   generatedFiles.delete('/data/providers/contacts-' + state + '.json');
   counts.states++;
   counts.sourceRoutes += refs.length;

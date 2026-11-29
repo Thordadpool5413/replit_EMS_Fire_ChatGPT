@@ -228,7 +228,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   });
   const catalog = useQuery({queryKey:['profile-directory-state',ref?.state],enabled:!!ref,queryFn:()=>loadProviderCatalog(ref!.state),staleTime:Infinity});
   const row = ref && catalog.data?.find(p=>p.ref.id===ref.id && p.ref.source===ref.source);
-  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || (!!row?.county && !query.data?.county),staleTime:Infinity});
+  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || !!row?.otherPlaces?.length || (!!row?.county && !query.data?.county),staleTime:Infinity});
   const profile=useMemo(()=>{
     const p=query.data;
     if(!p || !row || p.withholdGeography) return p;
@@ -325,9 +325,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         <div className="pr-detail">
           {section === 'discovery' && <><ProfileGlance evidence={evidence}/><DiscoveryCoach identity={profile.identity} evidence={evidence} key={reference} agency={profile.name} /></>}
           {section === 'overview' && <>{evidence?.equipment?.length || evidence?.funding?.length ? <ProviderCallBrief evidence={evidence} /> : null}<Overview profile={profile} />
-            {evidence?.serviceAreas?.map((area) => <section className="pr-panel" key={area.countyFips}>
+            {evidence?.serviceAreas?.map((area) => <section className="pr-panel" key={area.countyFips + area.city}>
               <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> Documented service area</h2>
-              <p>{area.city} fire and EMS service agreement</p>
+              <p>{[area.city, geography.data?.countyNames[area.countyFips] ?? 'County FIPS ' + area.countyFips].join(' · ')}</p>
               <ProviderSourceLink source={area.source} />
             </section>)}</>}
           {ref && (section==='grants' || section==='sources') && <DepartmentAwardLedger record={ref} coverage={section==='sources'}/>}

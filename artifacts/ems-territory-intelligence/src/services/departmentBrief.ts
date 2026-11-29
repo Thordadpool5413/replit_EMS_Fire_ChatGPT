@@ -1,3 +1,4 @@
+import displayMapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import {
@@ -85,19 +86,7 @@ export function sourceRef(state: string, key: string): ProviderProfileRef | unde
   return undefined;
 }
 
-export const factSection: Record<FactKind, string> = {
-  equipment: 'equipment',
-  funding: 'equipment',
-  quality: 'quality',
-  operations: 'operations',
-  stations: 'stations',
-  staff: 'operations',
-  service: 'sources',
-  people: 'people',
-  claims: 'claims',
-  license: 'sources',
-  identity: 'sources',
-};
+export const factSection: Record<FactKind, string> = displayMapping.factSections;
 // NUCC ambulance taxonomy group, as registered by the organization in NPPES.
 const ambulanceTaxonomies: Record<string, string> = {
   '341600000X': 'Ambulance',

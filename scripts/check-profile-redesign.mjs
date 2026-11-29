@@ -1,6 +1,6 @@
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,6 +8,8 @@ import path from 'node:path';
 process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
 const base = process.env.PROFILE_TEST_URL || 'http://127.0.0.1:5173/';
+// Reconcile the same built public assets used by the responsive profile suite.
+execFileSync('python3', ['scripts/report-project-coverage.py', '--check'], { stdio: 'inherit' });
 const output = path.resolve('generated-artifacts/profile-redesign');
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(path.join(os.tmpdir(), 'profile-redesign-'));
@@ -112,6 +114,29 @@ try {
   await waitFor(cdp, 'new URL(location.href).searchParams.get("profile") === "TX/registry/usfa:TX:AA302"', 'Bethel Cayuga has one profile across source IDs', 60000);
 
 
+
+  const publicTopics = [
+    ['FL/registry/usfa:FL:06272', 'quality', ['10.4%', '5 of 52', 'Calendar 2025']],
+    ['IL/registry/usfa:IL:LB331', 'quality', ['61.9%', '13 of 21']],
+    ['VA/registry/usfa:VA:84000', 'equipment', ['LIFEPAK 15', '2015']],
+    ['VA/registry/usfa:VA:05900', 'claims', ['96.5%', '3.5%', 'FY2022']],
+    ['TX/regional-ems/TX-DSHS:license:1001118', 'operations', ['2,990', 'Units in service', 'Reserve units']],
+    ['TX/regional-ems/TX-DSHS:license:1001118', 'overview', ['Hays County', 'Documented service area']],
+  ];
+  for (const width of [390, 1440]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (const [identity, section, terms] of publicTopics) {
+      const url = new URL(base);
+      url.searchParams.set('profile', identity);
+      url.hash = section;
+      await cdp.send('Page.navigate', { url: url.href });
+      await waitFor(cdp, JSON.stringify(terms) + '.every(term => document.body?.innerText.includes(term))',
+        identity + ' ' + section + ' at ' + width, 60000);
+      assert.ok(await ev('document.documentElement.scrollWidth <= innerWidth + 1'), 'Public profile overflow: ' + identity);
+    }
+  }
+  await cdp.send('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS: 12 sourced public equipment, claims, outcome and service-area views');
 
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));

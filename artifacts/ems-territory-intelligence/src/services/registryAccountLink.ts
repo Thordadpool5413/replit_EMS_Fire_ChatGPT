@@ -2,6 +2,8 @@ import { unrelatedProviderName } from './providerServiceName';
 import { departmentKey } from './departmentIdentity';
 import type { Agency, AgencySourceRecordAssociation } from '../types';
 import type { SourceDirectoryRecord } from './nationalSourceDirectory';
+import { confirmedRegistryKey, registryIdentityKey, readPublicRegistryLinks, validNpiChecksum } from '../../../../shared/registryIdentity.mjs';
+export { confirmedRegistryKey, registryIdentityKey };
 
 export interface RegistryIdentity {
   sourceName:'USFA NFDR'|'NPPES'|'NERIS'|'State EMS'; identifier:string; stateCode:string;
@@ -27,21 +29,6 @@ export function registryIdentifierText(row: SourceDirectoryRecord): string {
 }
 /** Registry claims must agree in namespace, state, source field and record ID.
  * A confirmed decision is not proof of a valid identifier. Legacy claims remain review candidates. */
-export function confirmedRegistryKey(s:AgencySourceRecordAssociation,state:string):string|undefined{
- if(s.decision!=='confirmed'||s.sourceFields?.stateCode!==state||!s.matchBasis?.trim()||!Number.isFinite(Date.parse(s.decidedAt)))return;
- const fields=s.sourceFields,source=s.sourceName,record=s.sourceRecordId;
- let id:unknown,kind:RegistryIdentity['identifierKind'];
- try{
-  const u=new URL(s.sourceUrl);if(u.protocol!=='https:'||u.username||u.password||u.port)return;
-  if(source==='USFA NFDR'&&u.hostname==='apps.usfa.fema.gov'){id=fields.fdid;if(record!==state+':'+id)return;}
-  else if(source==='NPPES'&&u.hostname==='npiregistry.cms.hhs.gov'){id=fields.npi;if(record!==id||typeof id!=='string'||!validNpiChecksum(id))return;}
-  else if(source==='NERIS'&&['services5.arcgis.com','www.usfa.fema.gov'].includes(u.hostname)){id=fields.nerisId;if(record!==id||typeof id!=='string'||!/^[-A-Z0-9]{1,14}$/.test(id.toUpperCase()))return;}
-  else if(source==='State EMS'&&((state==='OH'&&u.hostname==='ems.ohio.gov'&&fields.identifierKind==='agency-code')||(state==='FL'&&u.href==='https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'&&fields.identifierKind==='license')||(state==='MA'&&u.href==='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts'&&fields.identifierKind==='license'))){id=fields.stateAgencyId;kind=fields.identifierKind as RegistryIdentity['identifierKind'];if(record!==state+':'+id||state==='FL'&&(typeof id!=='string'||!/^\d{1,12}$/.test(id)||fields.headquartersState!=='FL')||state==='MA'&&(typeof id!=='string'||!/^AMB-\d{4}$/.test(id)||fields.headquartersState!=='MA'))return;}
-  else return;
- }catch{return;}
- if(typeof id!=='string')return;
- return registryIdentityKey({sourceName:source as RegistryIdentity['sourceName'],identifier:id,stateCode:state,identifierKind:kind} as RegistryIdentity);
-}
 export function registryClaims(a:Agency){
  const native=a.registryIdentity&&registryIdentityKey(a.registryIdentity);
  const keys=new Set<string>();if(native)keys.add(native);
@@ -51,9 +38,17 @@ export function registryClaims(a:Agency){
   const key=confirmedRegistryKey(s,a.stateCode);
   if(key)keys.add(key);else invalid.push(s.id);
  }
+ const projection = readPublicRegistryLinks(a);
+ if (projection?.blocked) invalid.push('public-identity-conflict');
+ else for (const key of projection?.keys ?? []) keys.add(key);
  const groups=new Map<string,string[]>();
  for(const key of keys){const family=key.split(':')[0],rows=groups.get(family)??[];rows.push(key);groups.set(family,rows);}
  return {keys:[...keys],invalid,conflicts:[...groups.values()].filter(rows=>rows.length>1)};
+}
+export function hasConfirmedRegistryClaim(a:Agency,key:string):boolean{
+ const projection = readPublicRegistryLinks(a);
+ return (a.sourceRecordAssociations??[]).some(s=>confirmedRegistryKey(s,a.stateCode)===key) ||
+   !!projection && !projection.blocked && projection.keys.includes(key);
 }
 export function findRegistryIdentityAccounts(identity:RegistryIdentity,agencies:Agency[]):Agency[]{
  const key=registryIdentityKey(identity);if(!key)return [];
@@ -100,15 +95,6 @@ export function createReviewedRegistryAssociation(identity:RegistryIdentity,agen
 }
 
 /** Source namespace and record grain: NPI and NERIS are national, FDID and state EMS codes are state-scoped. */
-export function registryIdentityKey(identity:RegistryIdentity):string|undefined{
- const id=identity.identifier?.trim().toUpperCase(),state=identity.stateCode?.toUpperCase();
- if(!id||!state||!/^[-A-Z0-9.]{1,80}$/.test(id)||/^LOCATION-/i.test(id)||!(/^[A-Z]{2}$/.test(state)))return undefined;
- if(identity.sourceName==='NPPES')return /^\d{10}$/.test(id)?'NPI:'+id:undefined;
- if(identity.sourceName==='NERIS')return /^[-A-Z0-9]{1,14}$/.test(id)?'NERIS:'+id:undefined;
- if(identity.sourceName==='USFA NFDR')return /^(?:[A-Z]{2}-(?:FD|EMS)-\d{5})/i.test(id)?undefined:'FDID:'+state+':'+id;
- if(identity.sourceName==='State EMS'&&['agency-code','license'].includes(identity.identifierKind??''))return 'STATE-EMS:'+state+':'+identity.identifierKind+':'+id;
- return undefined;
-}
 export function registryAccountId(identity:RegistryIdentity):string{
  const key=registryIdentityKey(identity);if(!key)throw Error('Invalid native registry identifier.');
  if(key.startsWith('STATE-EMS:MA:license:'))return 'registry-'+key.replaceAll(':','-');
@@ -116,10 +102,6 @@ export function registryAccountId(identity:RegistryIdentity):string{
 }
 export function registryIdentityLabel(identity:RegistryIdentity):string{
  return (identity.sourceName==='NPPES'?'NPI':identity.sourceName==='NERIS'?'NERIS ID':identity.sourceName==='USFA NFDR'?'FDID':identity.identifierKind==='license'?'State EMS license':'State agency code')+' '+identity.identifier;
-}
-function validNpiChecksum(value:string):boolean {
- const digits='80840'+value;
- return /^\d{10}$/.test(value)&&[...digits].reverse().reduce((sum,d,i)=>{const n=Number(d)*(i%2?2:1);return sum+(n>9?n-9:n)},0)%10===0;
 }
 export function canCreateRegistryAccount(identity:RegistryIdentity):boolean{
  if(!registryIdentityKey(identity)||!identity.name?.trim()||identity.deactivatedAt)return false;

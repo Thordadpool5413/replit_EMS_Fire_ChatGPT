@@ -1,7 +1,7 @@
 import type { Agency } from '../types';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
-import { confirmedRegistryKey, registryClaims } from './registryAccountLink';
+import { hasConfirmedRegistryClaim, registryClaims } from './registryAccountLink';
 import { buildProviderCardFacts } from './providerCardIntelligence';
 import { sourceRef, type BriefFact, type FactKind } from './departmentBrief';
 
@@ -22,9 +22,7 @@ export function matchedWorkspaceAgency(ref: ProviderProfileRef, agencies: Agency
     registryClaims(agency).keys.some((claim) => {
       if (!keys.has(claim)) return false;
       if (claim.startsWith('STATE-EMS:MA:license:') && claim !== key) {
-        return (agency.sourceRecordAssociations ?? []).some(
-          (association) => confirmedRegistryKey(association, agency.stateCode) === claim,
-        );
+        return hasConfirmedRegistryClaim(agency, claim);
       }
       return true;
     }),

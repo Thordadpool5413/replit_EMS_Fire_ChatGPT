@@ -1,5 +1,18 @@
 # Validation report
 
+## November 29 public identity-link repair and import preparation
+
+- Fixed anonymous identity-link loss without publishing private source associations, review text/actors/dates, field notes or local source facts. Transport projections are always derived on the server; stored/client projections are ignored.
+- Added ten mapping/import regression tests, including real privacy serialization, same-state canonical profile resolution, private/local hydration, state-license semantics, invalid/conflicting claims, duplicate owners, occupied IDs, unassigned/disputed counties, station rejection and NPPES billing-only holds.
+- Unit suite: **677 passed, zero failures**. Existing backend public-redaction test also passed in the focused check.
+- Workspace TypeScript, API production build and web production build: **passed**.
+- Source-coverage, coverage freshness, 71-requirement continuity, proposal-to-build catalog hashes and `git diff --check`: **passed**.
+- Actual read-only proposal: 45,441 profiles across 51 state/DC scopes; 34,572 proposed identities, zero visible existing duplicates, 10,869 held, **zero database writes**. All 51 state catalogs and 267 loaded public assets were pinned and checked. The API collision-detection snapshot remained unchanged before/after planning.
+- `--apply` is rejected before any read or write operation. The script has no apply mode or database client. Source loaders cannot make external network requests; API reads are anonymous GETs restricted to an explicit development preview.
+- Self-contained review report and county CSV were generated under the Git/deployment-ignored output directory. Research and reproduction steps: `research/provider-identity-import-preparation.md`.
+- This prepares identities, not equipment, supplier, clinical, funding or service-area claims. A future authorized import still needs end-user approval and transactional collision revalidation, including hidden/quarantined records.
+- No provider records were inserted, modified or removed; no production-record inspection, credential access, push or publication was performed.
+
 ## November 29 omitted department-field restoration
 
 - Root cause: the prior reduced NERIS directory projection omitted available workforce, registered-unit, service-capability and website fields. The new field-specific acquisition preserves these observations without changing identity, station/service-area relationships or saved user data.

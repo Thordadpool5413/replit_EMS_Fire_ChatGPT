@@ -252,3 +252,45 @@ mtime_ms = 1795983214941
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/89c1c92b-3bfd-444c-a0b9-b3009e767906/ed0c4ac9-63a3-4fc9-a6e6-5b43dcb3ece4"
 storage_version_token = "1795983253074328"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "B0r2YEeo8iiEVcs1YT6G6"
+uri = "file://generated-artifacts/provider-import/review.html"
+type = "html"
+title = "Provider import review"
+description = "Read-only review of 45,441 profiles: 34,572 proposed identities and 10,869 holds, with state and county counts. No database writes."
+logical_id = "912eabaa-f1c7-4b4c-9c8a-688c8cf97a77"
+content_hash = "sha256:585f211c3003e402e060a7a44948ddda242a2d2c7b3fc72910e936963452a6ad"
+size = 72586
+mtime_ms = 1795992003005
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/912eabaa-f1c7-4b4c-9c8a-688c8cf97a77/a8e6d0b2-dd20-4069-ba00-4cbcf66e0f52"
+storage_version_token = "1795992106775439"
+content_type = "text/html"
+
+[[outputs]]
+id = "bF8IiGPpZHg6PDgREmpTN"
+uri = "file://generated-artifacts/provider-import/county-review.csv"
+type = "table"
+title = "County import review counts"
+description = "Proposed, duplicate and held identity counts by state and reported primary county. Held records receive no proposed county assignment."
+logical_id = "bbd61936-7f83-4ca7-a64c-338a1f591390"
+content_hash = "sha256:f70fd0365f0c938f1a1264aff0da42c4f604b6b0f0174f11b5327fe8028eb8d9"
+size = 49233
+mtime_ms = 1795991714398
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/bbd61936-7f83-4ca7-a64c-338a1f591390/bf90de11-f292-4e6a-a43e-acdafa725b81"
+storage_version_token = "1795992107347706"
+content_type = "text/csv"
+
+[[outputs]]
+id = "5UUYGIEKe_gcHbtAS2WkH"
+uri = "file://generated-artifacts/provider-import/provider-review.csv"
+type = "table"
+title = "Individual provider import review"
+description = "All 45,441 public source profiles with listing names, identity references, proposed or held status, reasons and source links where available. No private saved-record data."
+logical_id = "16003ae8-fa82-410c-a8f7-2683be6e1299"
+content_hash = "sha256:0415052f3432fb77f230fb87e49d5732694f376366144bd5ab763e9ad905124f"
+size = 12809411
+mtime_ms = 1795992196502
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/16003ae8-fa82-410c-a8f7-2683be6e1299/2a81ff82-31ab-4fce-ae52-f83434278c81"
+storage_version_token = "1795992257706733"
+content_type = "text/csv"

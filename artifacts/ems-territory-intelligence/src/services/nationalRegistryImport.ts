@@ -5,6 +5,7 @@ import { canBulkHydrateAgency } from '../utils/providerRecordTrust';
 import {
   canCreateRegistryAccount,
   registryIdentityKey,
+  registryClaims,
   snapshotRegistryIdentity,
   type RegistryIdentity,
 } from './registryAccountLink';
@@ -237,7 +238,7 @@ function addCountyCount(
 }
 
 function existingIdentityKeys(agency: Agency): string[] {
-  const keys: string[] = [];
+  const keys: string[] = [...registryClaims(agency).keys];
   const identityKey = agency.registryIdentity && registryIdentityKey(agency.registryIdentity);
   if (identityKey) keys.push(identityKey);
   for (const association of agency.sourceRecordAssociations ?? []) {

@@ -254,6 +254,8 @@ export interface DocumentedTradeInOffer {
 export interface Agency {
   /** Public, source-native identity stored with the account; separate from browser-local reviews. */
   registryIdentity?: import('../services/registryAccountLink').RegistryIdentity;
+  /** Read-only transport projection; the API always derives this, never a review history. */
+  publicRegistryLinks?: import('../../../../shared/registryIdentity.mjs').PublicRegistryLinks;
   sourceCountyName?: string;
   sourceCountyFips?: string;
   countyLocationBasis?: 'canonical-name' | 'town-crosswalk' | 'user-confirmed';

@@ -10,7 +10,7 @@ import {
 import { db, agencyMutationReceiptsTable, agencyRecordsTable } from "@workspace/db";
 
 import { agencyWorkspaceRole, canReadAgencyWorkspaceFields, requireAgencyWorkspace } from "../middlewares/agencyWorkspaceAccess";
-import { publicAgencyProfilePayload } from "../lib/publicAgencyProfile";
+import { publicAgencyProfilePayload, agencyIdentityTransportPayload } from "../lib/publicAgencyProfile";
 import { AddressReviewError, reconcileAddressReviews } from "../lib/addressReviewReconciliation";
 import { coordinateDecision, CoordinateDecisionError, preserveCoordinateDecisions, currentCoordinatePreview } from "../lib/coordinateDecision";
 
@@ -27,12 +27,13 @@ function hasAgencyId(value: Record<string, unknown>): value is Record<string, un
   return typeof value.id === "string" && value.id.trim().length > 0 && value.id.length <= 300;
 }
 
-function responseRecord(id: string, revision: number, payload: Record<string, unknown>) {
-  return { id, revision, agency: { ...payload, id, _revision: revision } };
+function responseRecord(id: string, revision: number, payload: Record<string, unknown>, publicView = false) {
+  const transport = publicView ? publicAgencyProfilePayload(payload) : agencyIdentityTransportPayload(payload);
+  return { id, revision, agency: { ...transport, id, _revision: revision } };
 }
 
 function publicProfileRecord(id: string, revision: number, payload: Record<string, unknown>) {
-  return responseRecord(id, revision, publicAgencyProfilePayload(payload));
+  return responseRecord(id, revision, payload, true);
 }
 
 function requestError(res: Response, status: number, code: string, message: string) {

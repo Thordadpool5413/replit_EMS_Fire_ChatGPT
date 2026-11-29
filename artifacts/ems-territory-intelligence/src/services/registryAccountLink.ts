@@ -1,9 +1,11 @@
+import { unrelatedProviderName } from './providerServiceName';
+import { departmentKey } from './departmentIdentity';
 import type { Agency, AgencySourceRecordAssociation } from '../types';
 import type { SourceDirectoryRecord } from './nationalSourceDirectory';
 
 export interface RegistryIdentity {
   sourceName:'USFA NFDR'|'NPPES'|'NERIS'|'State EMS'; identifier:string; stateCode:string;
-  identifierKind?:'agency-code'|'license'; sourceAuthority?:string; serviceLevel?:string|null; deactivatedAt?:string; postalCode?:string; countyName?:string;
+  identifierKind?:'agency-code'|'license'; sourceAuthority?:string; serviceLevel?:string|null; licenseStatus?:string; deactivatedAt?:string; postalCode?:string; countyName?:string;
   name:string; city?:string; countyFips?:string; address?:string;
   sourceCounty?:string; countyAssignmentBasis?:string;
   headquartersState?:string;licenseIssuedAt?:string;licenseExpiresAt?:string;
@@ -34,7 +36,7 @@ export function confirmedRegistryKey(s:AgencySourceRecordAssociation,state:strin
   if(source==='USFA NFDR'&&u.hostname==='apps.usfa.fema.gov'){id=fields.fdid;if(record!==state+':'+id)return;}
   else if(source==='NPPES'&&u.hostname==='npiregistry.cms.hhs.gov'){id=fields.npi;if(record!==id||typeof id!=='string'||!validNpiChecksum(id))return;}
   else if(source==='NERIS'&&['services5.arcgis.com','www.usfa.fema.gov'].includes(u.hostname)){id=fields.nerisId;if(record!==id||typeof id!=='string'||!/^[-A-Z0-9]{1,14}$/.test(id.toUpperCase()))return;}
-  else if(source==='State EMS'&&((state==='OH'&&u.hostname==='ems.ohio.gov'&&fields.identifierKind==='agency-code')||(state==='FL'&&u.href==='https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'&&fields.identifierKind==='license'))){id=fields.stateAgencyId;kind=fields.identifierKind as RegistryIdentity['identifierKind'];if(record!==state+':'+id||state==='FL'&&(typeof id!=='string'||!/^\d{1,12}$/.test(id)||fields.headquartersState!=='FL'))return;}
+  else if(source==='State EMS'&&((state==='OH'&&u.hostname==='ems.ohio.gov'&&fields.identifierKind==='agency-code')||(state==='FL'&&u.href==='https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'&&fields.identifierKind==='license')||(state==='MA'&&u.href==='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts'&&fields.identifierKind==='license'))){id=fields.stateAgencyId;kind=fields.identifierKind as RegistryIdentity['identifierKind'];if(record!==state+':'+id||state==='FL'&&(typeof id!=='string'||!/^\d{1,12}$/.test(id)||fields.headquartersState!=='FL')||state==='MA'&&(typeof id!=='string'||!/^AMB-\d{4}$/.test(id)||fields.headquartersState!=='MA'))return;}
   else return;
  }catch{return;}
  if(typeof id!=='string')return;
@@ -55,7 +57,8 @@ export function registryClaims(a:Agency){
 }
 export function findRegistryIdentityAccounts(identity:RegistryIdentity,agencies:Agency[]):Agency[]{
  const key=registryIdentityKey(identity);if(!key)return [];
- return agencies.filter(a=>registryClaims(a).keys.includes(key));
+ const canonical = departmentKey(identity.stateCode,key) ?? key;
+ return agencies.filter(a=>a.stateCode===identity.stateCode && registryClaims(a).keys.some(k=>(departmentKey(a.stateCode,k) ?? k)===canonical));
 }
 /** Conservative collision check: malformed links are review candidates, never confirmed matches. */
 export function possibleRegistryClaim(identity:RegistryIdentity,a:Agency):boolean{
@@ -88,7 +91,7 @@ export function createReviewedRegistryAssociation(identity:RegistryIdentity,agen
   if(agency.registryIdentity?.sourceName===identity.sourceName&&registryIdentityKey(agency.registryIdentity)!==registryIdentityKey(identity))throw Error('Account already has a different native identity in this registry.');
   if(agency.sourceRecordAssociations?.some(s=>s.decision==='confirmed'&&s.sourceName===identity.sourceName&&!findRegistryIdentityAccounts(identity,[{...agency,registryIdentity:undefined,sourceRecordAssociations:[s]}]).length))throw Error('Account already has a different confirmed identity in this registry. Review that association first.');
   const sourceRecordId=identity.sourceName==='USFA NFDR'||identity.sourceName==='State EMS'?identity.stateCode+':'+identity.identifier:identity.identifier;
-  return {id:identity.sourceName+':'+sourceRecordId,sourceName:identity.sourceName,sourceRecordId,sourceUrl:identity.sourceUrl,decision:'confirmed',matchBasis:basis.trim(),sourceDate:identity.sourceDate,retrievedAt:identity.retrievedAt,decidedAt:new Date().toISOString(),sourceFields:{agencyName:identity.name,stateCode:identity.stateCode,city:identity.city??'',postalCode:identity.postalCode??'',countyFips:identity.countyFips??'',headquartersAddress:identity.address??'',...(identity.sourceName==='USFA NFDR'?{fdid:identity.identifier}:identity.sourceName==='NERIS'?{nerisId:identity.identifier}:identity.sourceName==='State EMS'?{stateAgencyId:identity.identifier,identifierKind:identity.identifierKind??'agency-code',...(identity.licenseIssuedAt?{licenseIssuedAt:identity.licenseIssuedAt}:{}),...(identity.licenseExpiresAt?{licenseExpiresAt:identity.licenseExpiresAt}:{}),...(identity.headquartersState?{headquartersState:identity.headquartersState}:{})}:{npi:identity.identifier})}};
+  return {id:identity.sourceName+':'+sourceRecordId,sourceName:identity.sourceName,sourceRecordId,sourceUrl:identity.sourceUrl,decision:'confirmed',matchBasis:basis.trim(),sourceDate:identity.sourceDate,retrievedAt:identity.retrievedAt,decidedAt:new Date().toISOString(),sourceFields:{agencyName:identity.name,stateCode:identity.stateCode,city:identity.city??'',postalCode:identity.postalCode??'',countyFips:identity.countyFips??'',headquartersAddress:identity.address??'',...(identity.sourceName==='USFA NFDR'?{fdid:identity.identifier}:identity.sourceName==='NERIS'?{nerisId:identity.identifier}:identity.sourceName==='State EMS'?{stateAgencyId:identity.identifier,identifierKind:identity.identifierKind??'agency-code',...(identity.licenseIssuedAt?{licenseIssuedAt:identity.licenseIssuedAt}:{}),...(identity.licenseExpiresAt?{licenseExpiresAt:identity.licenseExpiresAt}:{}),...(identity.headquartersState?{headquartersState:identity.headquartersState}:{}),...(identity.licenseStatus?{licenseStatus:identity.licenseStatus}:{}),...(identity.serviceLevel?{serviceLevel:identity.serviceLevel}:{})}:{npi:identity.identifier})}};
 }
 
 /** Source namespace and record grain: NPI and NERIS are national, FDID and state EMS codes are state-scoped. */
@@ -103,7 +106,7 @@ export function registryIdentityKey(identity:RegistryIdentity):string|undefined{
 }
 export function registryAccountId(identity:RegistryIdentity):string{
  const key=registryIdentityKey(identity);if(!key)throw Error('Invalid native registry identifier.');
- return 'registry-'+key.replaceAll(':','-');
+ return 'registry-'+(departmentKey(identity.stateCode,key) ?? key).replaceAll(':','-');
 }
 export function registryIdentityLabel(identity:RegistryIdentity):string{
  return (identity.sourceName==='NPPES'?'NPI':identity.sourceName==='NERIS'?'NERIS ID':identity.sourceName==='USFA NFDR'?'FDID':identity.identifierKind==='license'?'State EMS license':'State agency code')+' '+identity.identifier;
@@ -114,13 +117,15 @@ function validNpiChecksum(value:string):boolean {
 }
 export function canCreateRegistryAccount(identity:RegistryIdentity):boolean{
  if(!registryIdentityKey(identity)||!identity.name?.trim()||identity.deactivatedAt)return false;
+ if(identity.sourceName!=='NERIS' && identity.sourceName!=='USFA NFDR' && unrelatedProviderName(identity.name) && !departmentKey(identity.stateCode,registryIdentityKey(identity)))return false;
  if(identity.sourceName==='State EMS'&&identity.stateCode==='OH'&&!['Paramedic','AEMT','EMT','EMR'].includes(identity.serviceLevel??''))return false;
  try {
   const u=new URL(identity.sourceUrl);if(u.protocol!=='https:'||u.username||u.password)return false;
   if(identity.sourceName==='USFA NFDR')return u.hostname==='apps.usfa.fema.gov';
   if(identity.sourceName==='NPPES')return u.hostname==='npiregistry.cms.hhs.gov'&&validNpiChecksum(identity.identifier);
   if(identity.sourceName==='NERIS')return u.hostname==='www.usfa.fema.gov'||u.hostname==='services5.arcgis.com';
-  if(identity.stateCode==='FL')return identity.identifierKind==='license'&&/^\d{1,12}$/.test(identity.identifier)&&identity.headquartersState==='FL'&&u.href==='https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'&&['AIR/I','AIR/IR','AIR/IP','AIR/P','ALS/T','ALS/N','BLS/T','BLS/N'].includes(identity.serviceLevel??'')&&[identity.licenseIssuedAt,identity.licenseExpiresAt,identity.sourceDate].every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)&&identity.licenseIssuedAt!<=identity.sourceDate!&&identity.licenseExpiresAt!>=identity.sourceDate!;
+   if(identity.stateCode==='FL')return identity.identifierKind==='license'&&/^\d{1,12}$/.test(identity.identifier)&&identity.headquartersState==='FL'&&u.href==='https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'&&['AIR/I','AIR/IR','AIR/IP','AIR/P','ALS/T','ALS/N','BLS/T','BLS/N'].includes(identity.serviceLevel??'')&&[identity.licenseIssuedAt,identity.licenseExpiresAt,identity.sourceDate].every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)&&identity.licenseIssuedAt!<=identity.sourceDate!&&identity.licenseExpiresAt!>=identity.sourceDate!;
+   if(identity.stateCode==='MA')return identity.identifierKind==='license'&&/^AMB-\d{4}$/.test(identity.identifier)&&identity.headquartersState==='MA'&&identity.licenseStatus==='Current'&&['ALS - Paramedic','BLS','ALS - Advanced','Critical Care'].includes(identity.serviceLevel??'')&&u.href==='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts'&&[identity.licenseIssuedAt,identity.licenseExpiresAt,identity.sourceDate].every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)&&identity.licenseIssuedAt!<=identity.sourceDate!;
   return identity.stateCode==='OH'&&identity.identifierKind==='agency-code'&&u.hostname==='ems.ohio.gov';
  }catch{return false}
 }

@@ -47,12 +47,15 @@ assert.equal(florida?.coverageStatus, "official-agency-roster");
 assert.equal(florida?.appConnection.includes("347 license listings"), true);
 assert.equal(
   EMS_JURISDICTION_SOURCE_COVERAGE.filter((entry) => entry.coverageStatus === "official-license-reference").length,
-  4,
+  3,
   "Do not claim that unreviewed state licensing sources are mapped",
 );
 assert.equal(EMS_JURISDICTION_SOURCE_URLS.floridaMqaLicenseSearch, florida?.sourceUrl);
 
 assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="VA")?.coverageStatus,"official-license-reference");
-assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-license-reference").map(entry=>entry.code).sort(),["MA","PA","TX","VA"]);
-assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-agency-roster").map(entry=>entry.code),["FL","OH"]);
-console.log("EMS source coverage checks passed: 56 jurisdictions, four official lookup routes and Florida/Ohio agency rosters.");
+assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-license-reference").map(entry=>entry.code).sort(),["PA","TX","VA"]);
+assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-agency-roster").map(entry=>entry.code),["FL","MA","OH"]);
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="MA")?.appConnection ?? "", /305 current Massachusetts-address license listings are included in the statewide directory; 295 have Census ZIP-area or unique locality county placement, while 10 stay statewide/);
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="TX")?.appConnection ?? "", /765 named entries/);
+assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="NY")?.supplementalSources?.[0]?.appConnection.includes("39 named regional listings"), true);
+console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Massachusetts/Ohio official rosters, and Texas/New York source catalogs.");

@@ -19,14 +19,14 @@ content_type = "text/markdown"
 id = "dmm-nZT7TH1G7kQ2-WfIM"
 uri = "file://research/notes.md"
 type = "text"
-title = "EMS & Fire Data Research Notes"
-description = "Research scope, coverage checklist, and findings log for the data-source analysis."
+title = "Provider evidence research notes"
+description = "Research scope and findings, with no data imports or app changes."
 logical_id = "b6847ef8-0bfc-4ad2-bddd-b47df7443169"
-content_hash = "sha256:32ec0955758e7e4b3f71d994604d70f547303d724f7e470cc06806b279a7b443"
-size = 1963
-mtime_ms = 1793509638598
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/c130d594-9606-4322-8bcc-1153c33fa2e3"
-storage_version_token = "1793509643159779"
+content_hash = "sha256:13d1f6ab77b1aaeb172c86f33f722e9373110f8e1674f0614696742b75b4c18c"
+size = 1576
+mtime_ms = 1795918005099
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/b7ba1dc6-9bba-41da-a59d-f17e5d3e5401"
+storage_version_token = "1795918005918135"
 content_type = "text/markdown"
 
 [[outputs]]
@@ -210,3 +210,31 @@ mtime_ms = 1794630504959
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/4b92a8fd-bb35-414f-ab53-2e1d64d7793d/4d6b7f12-1c8a-481a-b5d5-a616233fd6be"
 storage_version_token = "1794630551919081"
 content_type = "image/png"
+
+[[outputs]]
+id = "G32pXPpRfZ5vUSJPnnDtj"
+uri = "file://research/provider-evidence-source-inventory.md"
+type = "text"
+title = "Public provider evidence: findings and integration priorities"
+description = "Cited report covering AEDs, clinical outcomes, purchasing, grants, safe matching rules and limits."
+logical_id = "337fafb6-a7b5-4e1a-985a-b0006ff34857"
+content_hash = "sha256:62e06a2915309c1059e62309222646c0b2cec75ec58bed46c7bcbf1d09f8b135"
+size = 33096
+mtime_ms = 1795918366691
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/337fafb6-a7b5-4e1a-985a-b0006ff34857/ceb6b545-8660-408a-9512-5602aa04c559"
+storage_version_token = "1795918431084667"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "OirFoFIx9EKulGeX1cnCj"
+uri = "file://research/provider-evidence-source-inventory.csv"
+type = "table"
+title = "Detailed public-source inventory"
+description = "38 source entries with owners, identifiers, fields, geography, dates, access and provider-matching limits."
+logical_id = "2c5c7bba-4c03-411d-a460-a586733dbbbe"
+content_hash = "sha256:70b840343c8ba9b41e80d745556b340e3dbd4b645a7e498d5eb300a59fe81dff"
+size = 31028
+mtime_ms = 1795918430232
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/2c5c7bba-4c03-411d-a460-a586733dbbbe/504448cb-c0b5-432b-9a95-1c9116182e97"
+storage_version_token = "1795918431690464"
+content_type = "text/csv"

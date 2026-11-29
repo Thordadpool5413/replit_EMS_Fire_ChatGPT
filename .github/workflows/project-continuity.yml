@@ -1,0 +1,25 @@
+name: Project continuity
+on:
+  push:
+    branches: [main]
+    paths: &continuity
+      - ATLAS_MASTER_DIRECTIVE.md
+      - EXECUTION_ROADMAP.md
+      - REQUIREMENTS_MATRIX.md
+      - DATA_COVERAGE_REPORT.json
+      - DATA_DISPLAY_MAPPING.json
+      - RESEARCH_BACKLOG.md
+      - VALIDATION_REPORT.md
+      - AGENTS.md
+      - scripts/check-project-continuity.py
+      - .github/workflows/project-continuity.yml
+  pull_request:
+    paths: *continuity
+permissions:
+  contents: read
+jobs:
+  governing-requirements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check-project-continuity.py

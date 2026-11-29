@@ -3,6 +3,12 @@ name: Browser regression checks
 description: Browser automation constraints and conventions for the EMS territory app.
 ---
 
+Select a DevTools target with `type: page` and the intended URL, never the first target.
+
+**Why:** Chromium can list an extension background page before the actual app tab, so navigation and layout polling silently inspect the wrong document.
+
+**How to apply:** Find the explicit `about:blank` page target before navigating a fresh local browser.
+
 Disabling touch emulation does not guarantee a fine pointer. Headless Chromium here can report `pointer: none` at laptop widths.
 
 **Why:** A fine-pointer-only density rule appeared unchanged at 1366px in the rendered audit even though the compact marker was present.

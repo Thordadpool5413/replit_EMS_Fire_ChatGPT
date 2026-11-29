@@ -61,6 +61,28 @@ def build(gnis, zcta, places, counties, zip_shapes):
     valid_counties = load_json(ROOT / "scripts/fixtures/census-2026-county-identities.json")["counties"]
     numeric_by_postal = {row["USPS"]: row["GEOID"][:2] for row in valid_counties}
     fips_codes = {row["GEOID"] for row in valid_counties}
+    massachusetts_address_evidence = load_json(
+        ROOT / "scripts/fixtures/massachusetts-address-county-geocodes.json"
+    )
+    if (
+        massachusetts_address_evidence.get("authority") != "U.S. Census Bureau Census Geocoder"
+        or massachusetts_address_evidence.get("sourceUrl")
+        != "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress"
+        or massachusetts_address_evidence.get("benchmark") != "Public_AR_Current"
+        or massachusetts_address_evidence.get("vintage") != "Current_Current"
+        or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", massachusetts_address_evidence.get("retrievedAt", ""))
+    ):
+        raise ValueError("Invalid Massachusetts Census address-geocode source metadata")
+    if set(massachusetts_address_evidence["matches"]) & set(massachusetts_address_evidence["unresolved"]):
+        raise ValueError("Massachusetts Census address results cannot be both matched and unresolved")
+    if any(
+        not re.fullmatch(r"AMB-\d{4}", identifier)
+        or evidence.get("countyFips") not in fips_codes
+        or not evidence.get("countyFips", "").startswith("25")
+        or not re.fullmatch(r".+, MA, \d{5}", evidence.get("matchedAddress", ""))
+        for identifier, evidence in massachusetts_address_evidence["matches"].items()
+    ):
+        raise ValueError("Invalid Massachusetts Census address county match")
     registry = APP / "public/registry"
     requests = defaultdict(set)
     for state, numeric in numeric_by_postal.items():
@@ -171,6 +193,7 @@ def build(gnis, zcta, places, counties, zip_shapes):
         "sources": [{"url": SOURCES[p.name] + p.name, "sha256": digest(p)} for p in (gnis, zcta, places, counties, zip_shapes)],
         "zipLocalities": zip_localities,
         "ohioLocalities": ohio_localities,
+        "massachusettsAddressEvidence": massachusetts_address_evidence,
     }
 
 

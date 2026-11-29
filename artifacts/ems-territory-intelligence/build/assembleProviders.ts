@@ -94,7 +94,14 @@ const manifest = await loadSourceDirectoryManifest();
 const ohioLocalityCounties = JSON.parse(await readFile(
   new URL('./data/ohio-place-counties.json', import.meta.url), 'utf8',
 )).places as Record<string, string>;
-const providerLocalities = JSON.parse(await readArchive('provider-locality-counties')) as { zipLocalities: Record<string, string>; ohioLocalities: Record<string, string> };
+const providerLocalities = JSON.parse(await readArchive('provider-locality-counties')) as {
+  zipLocalities: Record<string, string>;
+  ohioLocalities: Record<string, string>;
+  massachusettsAddressEvidence: {
+    matches: Record<string, { countyFips: string; matchedAddress: string }>;
+    unresolved: Record<string, string>;
+  };
+};
 const normalizedLocality = (city?: string) => city?.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '') ?? '';
 const countyNameKey = (name: string) => normalizedLocality(name.replace(/ County$/i, ''));
 const ohioRosterName = (name: string) => normalizedLocality(name.toLowerCase()
@@ -161,6 +168,7 @@ const counts = {
   countyFromMailingRoster: 0,
   countyFromLocality: 0,
   countyFromFederalLocality: 0,
+  countyFromCensusAddress: 0,
   countyFromCorroboratedRoster: 0,
   countyFromRegionalDirectory: 0,
   countyConflicts: 0,
@@ -380,12 +388,17 @@ for (const state of Object.keys(manifest.byState).sort()) {
       : undefined;
     const federalLocality = federalCounty && censusCountyState.get(federalCounty) === state && manifest.countyNames[federalCounty]
       ? federalCounty : undefined;
+    const censusAddressMatch =
+      canUseFallback && ref.source === 'state-ems' && state === 'MA'
+        ? providerLocalities.massachusettsAddressEvidence.matches[ref.id]
+        : undefined;
+    const censusAddressCounty = censusAddressMatch?.countyFips;
     const ohioMatches = canUseFallback && ref.source === 'state-ems' && state === 'OH' && p.city
       ? ohioCorroboration.get(ohioRosterKey(p.name, p.city)) : undefined;
     const confirmedRoster = ohioMatches?.size === 1 ? [...ohioMatches][0] : undefined;
     const regionalCounty = canUseFallback && ref.source === 'regional-ems' && state === 'NY'
       ? westchesterMailingCounties.get(ref.id) : undefined;
-    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || confirmedRoster || regionalCounty || '';
+    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || censusAddressCounty || confirmedRoster || regionalCounty || '';
     const native = ref.source === 'registry' ? registryById.get(ref.id) : undefined;
     const location = native?.[1] === 'USFA' ? locations.entries.get(key) : undefined;
     const registeredFips = native?.[6];
@@ -401,20 +414,25 @@ for (const state of Object.keys(manifest.byState).sort()) {
       : localityCounty ? 'Census 2024 Ohio roster locality'
         : statisticalCounty ? 'Census 2020 ZIP area'
           : federalLocality ? 'USGS and Census locality match'
+            : censusAddressCounty ? 'Census street address match'
             : confirmedRoster ? 'Ohio roster corroborated by federal directory'
               : regionalCounty ? 'Westchester regional EMS directory' : undefined;
     if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
     if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
     if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;
     if (countyBasis === 'USGS and Census locality match') counts.countyFromFederalLocality++;
+    if (countyBasis === 'Census street address match') counts.countyFromCensusAddress++;
     if (countyBasis === 'Ohio roster corroborated by federal directory') counts.countyFromCorroboratedRoster++;
     if (countyBasis === 'Westchester regional EMS directory') counts.countyFromRegionalDirectory++;
     if (countyConflict) counts.countyConflicts++;
     const site =
-      !p.withholdGeography &&
-      (p.coordinates
-        ? p
-        : members.find((m) => m.profile.coordinates && county && m.profile.countyFips === county)?.profile);
+      ref.source === 'state-ems' && state === 'MA'
+        ? undefined
+        : !p.withholdGeography
+          ? p.coordinates
+            ? p
+            : members.find((m) => m.profile.coordinates && county && m.profile.countyFips === county)?.profile
+          : undefined;
     const alias = new Set<string>();
     for (const m of members) {
       if (m.profile.name !== p.name) alias.add(m.profile.name);
@@ -478,6 +496,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       zip: p.zip ?? '',
       county,
       ...(countyBasis ? { countyBasis } : {}),
+      ...(censusAddressMatch ? { countyMatchAddress: censusAddressMatch.matchedAddress } : {}),
       ...(countyConflict ? { countyConflict } : {}),
       kind,
       ...(p.address ? { address: p.address } : {}),
@@ -523,8 +542,31 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const maLicenses = rows.filter((row) => row.ref.source === 'state-ems');
     assert.ok(maLicenses.every((row) => !row.point), 'A reported license address must not create a station pin');
     assert.ok(
-      maLicenses.every((row) => !row.county || ['Census 2020 ZIP area', 'USGS and Census locality match'].includes(row.countyBasis ?? '')),
-      'Massachusetts county placement must retain its ZIP-area or exact locality basis',
+      maLicenses.every((row) => !row.county || ['Census 2020 ZIP area', 'USGS and Census locality match', 'Census street address match'].includes(row.countyBasis ?? '')),
+      'Massachusetts county placement must retain its ZIP-area, exact locality, or street-address basis',
+    );
+    assert.equal(
+      maLicenses.filter((row) => row.countyBasis === 'Census street address match').length,
+      Object.keys(providerLocalities.massachusettsAddressEvidence.matches).length,
+      'Every unique Massachusetts Census street-address match must be assigned once',
+    );
+    assert.ok(
+      Object.entries(providerLocalities.massachusettsAddressEvidence.matches).every(([identifier, match]) =>
+        maLicenses.some((row) => row.ref.id === identifier && row.county === match.countyFips && row.countyMatchAddress === match.matchedAddress) &&
+        censusCountyState.get(match.countyFips) === 'MA',
+      ),
+      'Massachusetts address matches must map to their unique in-state Census county',
+    );
+    assert.ok(
+      Object.keys(providerLocalities.massachusettsAddressEvidence.unresolved ?? {}).every((identifier) =>
+        maLicenses.some((row) => row.ref.id === identifier && !row.county),
+      ),
+      'Unresolved Massachusetts address matches must remain statewide',
+    );
+    assert.deepEqual(
+      maLicenses.filter((row) => !row.county).map((row) => row.ref.id).sort(),
+      Object.keys(providerLocalities.massachusettsAddressEvidence.unresolved).sort(),
+      'Only Massachusetts licenses without unique source-matched addresses may remain statewide',
     );
   }
   if (process.argv[2]) {

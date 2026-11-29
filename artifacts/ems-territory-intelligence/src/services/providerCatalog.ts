@@ -7,7 +7,8 @@ export type DirectoryProvider = {
   city: string;
   zip: string;
   county: string;
-  countyBasis?: 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match' | 'Ohio roster corroborated by federal directory' | 'Westchester regional EMS directory';
+  countyBasis?: 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match' | 'Census street address match' | 'Ohio roster corroborated by federal directory' | 'Westchester regional EMS directory';
+  countyMatchAddress?: string;
   countyConflict?: { registry: string; streetMatch: string };
   kind: 'ems' | 'fire' | 'combined';
   address?: string;

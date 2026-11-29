@@ -200,9 +200,9 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
           directoryUrl:"https://checkahealthlicense.mass.gov/",
           sourceScope:"Current Ambulance Service License records with a Massachusetts-reported organization address.",
           matchKeys:["Massachusetts ambulance license number","Organization name and reported city","License status and service level"],
-          periodAndFreshness:"Bundled public export generated 2026-11-28. The state page defines Current status as operational regardless of the displayed expiration date.",
-          appConnection:"305 current Massachusetts-address license listings are included in the statewide directory; 295 have Census ZIP-area or unique locality county placement, while 10 stay statewide because the address does not resolve to one county. The roster is source-linked; saved Replit agency profiles are created only through user action.",
-          limitations:"The license address is not a station coordinate or county service boundary. Equipment, clinical outcomes, grants and supplier contracts require separate provider-level sources."
+          periodAndFreshness:"Bundled public export generated 2026-11-28; Census street-address matches use Public_AR_Current/Current_Current checked 2026-11-29. The state page defines Current status as operational regardless of the displayed expiration date.",
+          appConnection:"305 current Massachusetts-address license listings are included in the statewide directory; 295 use Census ZIP-area or unique locality placement and 9 more use unique U.S. Census street-address matches. AMB-3289 (Lahey Hospital Ambulance) stays statewide because the geocoder did not uniquely match its reported street address. Street-address matches are shown in registry details; some geocoded ZIPs differ from the license export, which remains unchanged.",
+          limitations:"A license address is not a station coordinate or county service boundary, and it never creates a station pin. Equipment, clinical outcomes, grants and supplier contracts require separate provider-level sources."
         } : code === "PA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
           sourceName:"Pennsylvania EMS agency public search",

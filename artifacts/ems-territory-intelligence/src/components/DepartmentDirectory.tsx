@@ -50,6 +50,7 @@ function RecordDetails({ row, ...actions }: { row: DirectoryProvider } & Actions
             {profile.identifier} · {profile.source.date}
           </p>
           <p>{profile.address}</p>
+          {row.countyMatchAddress && <p>U.S. Census street-address match: {row.countyMatchAddress}</p>}
           {id && <RegistryAccountReview showPublicProfile={false} identity={id} {...actions} />}
         </>
       )}

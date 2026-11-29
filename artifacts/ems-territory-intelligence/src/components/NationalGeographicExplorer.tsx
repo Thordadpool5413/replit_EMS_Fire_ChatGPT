@@ -2517,6 +2517,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                     onClick={() => onSelectAgency(agency)}
                     className={`agency-directory-card ${isFire ? 'agency-directory-card--fire' : 'agency-directory-card--ems'} group relative grid min-w-0 cursor-pointer grid-cols-1 content-between gap-3 overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_6px_18px_-16px_rgba(15,23,42,0.5)] transition-colors duration-150 hover:border-blue-300 hover:shadow-[0_18px_42px_-28px_rgba(30,64,175,0.38)] dark:border-slate-800 dark:bg-slate-900 sm:p-4`}
                     data-testid={`agency-card-${agency.id}`}
+                    data-county-card={selectedCountyName !== 'all' ? '' : undefined}
                   >
                     <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${isFire ? 'bg-gradient-to-r from-rose-500 to-orange-300' : 'bg-gradient-to-r from-blue-700 to-cyan-300'}`} />
                     <div className="space-y-2.5">

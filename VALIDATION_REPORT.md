@@ -1,5 +1,41 @@
 # Validation report
 
+## NERIS merge check recovery — 2026-11-29
+
+### GitHub check history
+
+The provider-evidence change and the later NERIS checkpoint failures are separate validation events:
+
+| Revision and event | Result |
+| --- | --- |
+| Provider-evidence PR [#178](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/pull/178), run [46301582648](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46301582648) | **Passed**: both `verify` and `evidence-security` |
+| NERIS checkpoint PR [#179](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/pull/179), run [46301935678](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46301935678) | **Failed after the merge**: the unit runner and shared working-pipeline integration test |
+| Main at `6c1109b`, run [46301987499](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46301987499) | **Failed for the same reason** in both affected checks |
+| Main repair at `7fb501f`, run [46302285077](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46302285077) | **Passed**: both `verify` and `evidence-security` |
+
+The failing CI logs identify a TypeScript/esbuild parse error at `nerisGridAddressContract.ts:12:147` (`Unexpected "}"`). A stale `sourceAddress`/generic `point` declaration closed the type before its fully typed NERIS point evidence; imports then failed in both the unit runner and pipeline test before authorization code executed. The `7fb501f` repair removed only that stale declaration, retaining the nested native address, coordinates, source identifiers, and line-component evidence type. This was not an authorization regression.
+
+### Recovery changes and local verification
+
+- Added three backend NERIS grid contract tests using retained Wisconsin and Michigan examples. They verify the complete point evidence, bind the address to the retained proof, reject changed evidence, and preserve both supported line/component variants.
+- Added the new test to `scripts/test-ems-unit.mjs`; the workflow path filters now also include its retained-example fixture, so fixture-only changes still trigger CI.
+- Kept the shared working-pipeline integration test and its permission checks unchanged. Running it on a disposable, freshly provisioned PostgreSQL instance now passes; the exact CI database test is confirmed to reach route behavior rather than stopping during module import.
+
+| Check on the repaired workspace | Result |
+| --- | --- |
+| `pnpm run typecheck` | Passed across workspace packages |
+| `PORT=5173 BASE_PATH=/ pnpm run build` | Passed for the full workspace |
+| `node scripts/test-ems-unit.mjs` | **631 passed** on the final rebased workspace, 0 failed, 0 skipped |
+| NERIS grid contract test | **3 passed** |
+| Disposable-PostgreSQL evidence/permission integration suite | **18 passed** before rebase; shared-pipeline integration rerun after rebase: **1 passed** |
+| Workspace authorization and browser-origin tests | **4 passed** after rebase |
+| Python data suite | **273 passed** |
+| Mobile map, responsive profile, and evidence-cycle browser checks | Passed; 60 responsive profile checks and 16 evidence-cycle scenarios, with no write requests |
+| National registry, EMS source coverage, Ohio refresh, migration, PWA, release configuration, style ownership, location snapshot, and evidence-cycle coverage checks | Passed |
+| `git diff --check` | Passed |
+
+The GitHub green result at run 46302285077 belongs to the syntax repair on main. The new regression test and fixture-trigger changes above are verified locally in this workspace; they have not yet produced a new GitHub Actions run.
+
 ## Evidence integration cycle — 2026-11-29
 
 This section supersedes historical claims below for this cycle. Complete specification adoption does **not** mean all 71 requirements are implemented. Their dispositions remain in REQUIREMENTS_MATRIX.md; the earlier document and matrix are retained under docs/history. No production release or live customer validation is claimed.

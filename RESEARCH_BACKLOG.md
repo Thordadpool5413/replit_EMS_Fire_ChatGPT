@@ -7,6 +7,7 @@ The latest build reduces the nationwide population without a documented county c
 Keep these separate on the next pass:
 - 27 profiles with competing county candidates and no other documented county association.
 - Separately governed organizations with a common address. Morrow County EMS and the NPPES-listed Morrow County Firefighters & Squadmens Association share a street address. An independent billing relationship still needs documentation.
+- Among the 242 exceptions, 149 have a retained address with no accepted registry geocode, 46 Ohio roster rows lack a street, and 14 are historical NPPES rows. Use authoritative street or station evidence before promoting any of these to a current location.
 - For remaining roster-only records, verify the provider and the location independently. Ohio prefixes may reflect reporting relationships. Texas out-of-state mailing locations require operating-base evidence.
 
 ## Next executable evidence cycle

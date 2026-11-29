@@ -19,14 +19,14 @@ content_type = "text/markdown"
 id = "dmm-nZT7TH1G7kQ2-WfIM"
 uri = "file://research/notes.md"
 type = "text"
-title = "Provider evidence research notes"
-description = "Research scope and findings, with no data imports or app changes."
+title = "Procurement Evidence Research Notes"
+description = "The scope, source checks, and findings for verifying these two public procurement records."
 logical_id = "b6847ef8-0bfc-4ad2-bddd-b47df7443169"
-content_hash = "sha256:13d1f6ab77b1aaeb172c86f33f722e9373110f8e1674f0614696742b75b4c18c"
-size = 1576
-mtime_ms = 1795918005099
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/b7ba1dc6-9bba-41da-a59d-f17e5d3e5401"
-storage_version_token = "1795918005918135"
+content_hash = "sha256:de7fd5add6cbb08675cd8f8fdeffc8f99348103722468d31c11e402b3ecec998"
+size = 5463
+mtime_ms = 1795982137181
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/601bc5c9-e15a-4478-bcc7-a15ef973ac95"
+storage_version_token = "1795982137895760"
 content_type = "text/markdown"
 
 [[outputs]]

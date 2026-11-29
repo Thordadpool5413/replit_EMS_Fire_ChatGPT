@@ -57,3 +57,38 @@
 - git diff --check passed.
 - App builds not rerun: research-only changes; no application or production data modified.
 - Prior notes and source evidence preserved.
+
+
+## Follow-up: Brevard and Chicago procurement lifecycle audit
+
+**Status:** researching
+**Depth:** Quick
+
+### Plan
+- **Question:** Do public records prove actual delivery, invoicing, or payment for Brevard adopted file 7981 or Chicago contract 243444?
+- **Scope:** Exact existing transactions and department IDs only; official public sources; no private records, production reads, or database changes.
+- **Audience:** Product owner and implementation team.
+- **Deliverable:** Cited evidence report and profile updates only for facts confirmed by dated primary records.
+
+### Focus Areas
+| # | Area | Status | Sources |
+|---|---|---|---|
+| 1 | Brevard order, receipt and payment | pending | -- |
+| 2 | Chicago contract amendments, invoices and payment | pending | -- |
+| 3 | Exact source matching and status safeguards | pending | -- |
+
+### Coverage Checklist
+- [ ] Confirm the approval and contract terms from the exact source records.
+- [ ] Find official order, amendment, receipt, invoice or payment evidence tied to each transaction.
+- [ ] Verify agency/dept identity and source date for every new fact.
+- [ ] Keep approval, award, ceiling, order, delivery and paid amounts distinct.
+- [ ] Identify what remains unknown and avoid inferring equipment inventory or last supplier.
+
+### Findings Log
+Pending source collection.
+
+### Conflicts & Open Questions
+- The initial search callback returned an access/billing error; continue through public government records and official data APIs.
+
+### Gaps
+- None assessed yet.

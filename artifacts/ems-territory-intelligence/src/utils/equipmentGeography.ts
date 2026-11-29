@@ -10,6 +10,7 @@ import {
 } from './equipmentPresence';
 import {
   buildCountyAgencyEquipmentRecord,
+  type CountyAssignmentReviewRecord,
   type CountyAgencyEquipmentRecord,
 } from './countyEquipmentRecords';
 
@@ -94,6 +95,7 @@ type LocationCandidate = {
 };
 
 const assignmentBasisRank: Record<LocationCandidate['basis'], number> = {
+  'user-confirmed': 5,
   'source-fips': 4,
   'town-crosswalk': 3,
   'canonical-name': 2,
@@ -247,6 +249,7 @@ export function buildEquipmentGeography(
   let unassignedState = 0;
   let unassignedCounty = 0;
   let conflictingCounty = 0;
+  const countyAssignmentReviews: CountyAssignmentReviewRecord[] = [];
 
   for (const group of agencyGroups.values()) {
     const normalized = group.map((agency) => canonicalizeAgencyCounty(agency));
@@ -282,13 +285,15 @@ export function buildEquipmentGeography(
       const rawCountyFips = agency.countyFips
         ? String(agency.countyFips).padStart(5, '0')
         : '';
-      const basis: LocationCandidate['basis'] = agency.countyLocationBasis === 'town-crosswalk'
-        ? 'town-crosswalk'
-        : rawCountyFips === county.countyFips
-          ? 'source-fips'
-          : agency.countyLocationBasis === 'canonical-name'
-            ? 'canonical-name'
-            : 'unique-county-name';
+      const basis: LocationCandidate['basis'] = agency.countyLocationBasis === 'user-confirmed'
+        ? 'user-confirmed'
+        : agency.countyLocationBasis === 'town-crosswalk'
+          ? 'town-crosswalk'
+          : rawCountyFips === county.countyFips
+            ? 'source-fips'
+            : agency.countyLocationBasis === 'canonical-name'
+              ? 'canonical-name'
+              : 'unique-county-name';
       const prior = candidates.get(county.countyFips);
       if (!prior || assignmentBasisRank[basis] > assignmentBasisRank[prior.basis]) {
         candidates.set(county.countyFips, {
@@ -306,6 +311,15 @@ export function buildEquipmentGeography(
         conflictingCounty++;
         byState[stateCode].conflictingAgencyCount++;
       }
+      const representative = group.find((agency) => agency.isVerifiedRecord) ?? group[0];
+      countyAssignmentReviews.push({
+        agencyId: representative.id?.trim() || `unidentified-row:${countyAssignmentReviews.length}`,
+        agencyName: representative.name?.trim() || 'Agency name not stated',
+        stateCode,
+        issue: hasConflictingLocation || candidates.size > 1 ? 'conflicting-county' : 'missing-county',
+        agencies: group,
+        candidateCounties: [...candidates.values()].map(({ countyFips, countyName }) => ({ countyFips, countyName })),
+      });
       continue;
     }
 
@@ -341,7 +355,7 @@ export function buildEquipmentGeography(
     }
   }
 
-  return { byState, byCounty, unassignedState, unassignedCounty, conflictingCounty, excludedPlanningRecords };
+  return { byState, byCounty, unassignedState, unassignedCounty, conflictingCounty, excludedPlanningRecords, countyAssignmentReviews };
 }
 
 export const EQUIPMENT_COVERAGE_STYLES = {

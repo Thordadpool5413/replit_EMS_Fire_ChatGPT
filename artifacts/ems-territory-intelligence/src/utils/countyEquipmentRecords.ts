@@ -59,13 +59,49 @@ export interface CountyAgencyEquipmentRecord {
   agencyIdentityStatus: 'verified' | 'unverified';
   countyFips: string;
   countyName: string;
-  assignmentBasis: 'source-fips' | 'canonical-name' | 'town-crosswalk' | 'unique-county-name';
+  assignmentBasis: 'source-fips' | 'canonical-name' | 'town-crosswalk' | 'unique-county-name' | 'user-confirmed';
   equipmentStatus: AgencyEquipmentStatus;
   /** Source-reported facts are shown separately and are not assumed to be installed today. */
   sourceFactRecordCount: number;
   equipmentRecords: CountyEquipmentRecord[];
   notReportedFamilies: Exclude<EquipmentFamily, 'all'>[];
   serviceAreas: CountyServiceAreaReference[];
+}
+
+export type CountyAssignmentReviewIssue = 'missing-county' | 'conflicting-county';
+
+export interface CountyAssignmentReviewRecord {
+  agencyId: string;
+  agencyName: string;
+  stateCode: string;
+  issue: CountyAssignmentReviewIssue;
+  agencies: Agency[];
+  candidateCounties: Array<{ countyFips: string; countyName: string }>;
+}
+
+export function withConfirmedCountyAssignment(
+  agency: Agency,
+  county: { countyFips: string; countyName: string; stateCode: string },
+  reviewedAt = new Date().toISOString(),
+): Agency {
+  if (agency.stateCode.trim().toUpperCase() !== county.stateCode.trim().toUpperCase()) {
+    throw new Error('The selected county must be in the agency’s recorded state.');
+  }
+  if (!/^\d{5}$/.test(county.countyFips)) {
+    throw new Error('The selected county must have a valid five-digit county FIPS.');
+  }
+  const sourceCountyName = agency.sourceCountyName?.trim() || agency.county?.trim();
+  const sourceCountyFips = agency.sourceCountyFips?.trim()
+    || (agency.countyFips ? String(agency.countyFips).padStart(5, '0') : undefined);
+  return {
+    ...agency,
+    ...(sourceCountyName ? { sourceCountyName } : {}),
+    ...(sourceCountyFips ? { sourceCountyFips } : {}),
+    county: county.countyName,
+    countyFips: county.countyFips,
+    countyLocationBasis: 'user-confirmed',
+    countyAssignmentReviewedAt: reviewedAt,
+  };
 }
 
 const EQUIPMENT_FAMILIES: Exclude<EquipmentFamily, 'all'>[] = [

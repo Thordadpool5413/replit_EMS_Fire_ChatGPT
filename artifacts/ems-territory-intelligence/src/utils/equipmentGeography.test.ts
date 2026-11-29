@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import type{Agency}from'../types';import{buildEquipmentGeography,equipmentCoverageColor,EQUIPMENT_COVERAGE_STYLES,emptyCoverage}from'./equipmentGeography';
+import test from 'node:test';import assert from 'node:assert/strict';import type{Agency}from'../types';import{buildEquipmentGeography,equipmentCoverageColor,EQUIPMENT_COVERAGE_STYLES,emptyCoverage}from'./equipmentGeography';import{withConfirmedCountyAssignment}from'./countyEquipmentRecords';
 const states=[{code:'FL',state:'Florida'},{code:'TX',state:'Texas'},{code:'AK',state:'Alaska'}];
 const counties=[{stateCode:'FL',countyFips:'12005',countyName:'Bay County'},{stateCode:'TX',countyFips:'48001',countyName:'Anderson County'},{stateCode:'AK',countyFips:'02013',countyName:'Aleutians East Borough'}];
 const agency=(id:string,stateCode:string,county:string,defibBrand:string,countyFips?:string)=>({id,stateCode,county,countyFips,installedFleet:{defibBrand}} as Agency);
@@ -104,6 +104,58 @@ test('conflicting county assignments for one directory ID stay outside all count
  assert.equal(result.conflictingCounty,1);
  assert.equal(result.byCounty['12005'].total,0);
  assert.equal(result.byCounty['12057'].total,0);
+});
+test('unresolved county review rows retain original evidence and never use service areas as candidates',()=>{
+ const missing=agency('missing','FL','Unknown County','ZOLL');
+ missing.address='15 Main Street';missing.city='Sample Town';missing.zipCode='32000';
+ missing.sourceFacts=[{id:'loc-fact',fieldKey:'billingSoftware',value:'Location reference',sourceName:'State roster',sourceRecordId:'loc-7',sourceUrl:'https://example.gov/loc-7',geographicLevel:'agency',geographicId:'missing',geographicRelationship:'located-at',basis:'source-reported',enteredAt:'2026-01-01'}];
+ missing.geographicLinks=[{relationship:'serves',level:'county',label:'Hillsborough County',sourceGeographyId:'12057',matchBasis:'source-id'}];
+ const conflictA=agency('conflict','FL','Bay','ZOLL','12005');
+ const conflictB=agency('conflict','FL','Hillsborough','LIFEPAK','12057');
+ const result=buildEquipmentGeography(
+  [missing,conflictA,conflictB],
+  states,
+  [...counties,{stateCode:'FL',countyFips:'12057',countyName:'Hillsborough County'}],
+  {presence:'all',family:'all'},
+ );
+ const missingReview=result.countyAssignmentReviews.find((record)=>record.agencyId==='missing');
+ const conflictReview=result.countyAssignmentReviews.find((record)=>record.agencyId==='conflict');
+ assert.equal(missingReview?.issue,'missing-county');
+ assert.equal(missingReview?.agencies[0].address,'15 Main Street');
+ assert.equal(missingReview?.agencies[0].sourceFacts?.[0].sourceRecordId,'loc-7');
+ assert.deepEqual(missingReview?.candidateCounties,[]);
+ assert.equal(conflictReview?.issue,'conflicting-county');
+ assert.deepEqual(conflictReview?.candidateCounties.map((county)=>county.countyFips).sort(),['12005','12057']);
+ assert.equal(result.byCounty['12057'].total,0);
+});
+test('a user-confirmed county preserves original location and service-area evidence and rolls up once',()=>{
+ const original=agency('reviewed','FL','Unresolved locality','ZOLL');
+ original.address='1 Original Road';
+ original.sourceCountyName='Original county label';
+ original.sourceCountyFips='12057';
+ original.serviceAreaGeographyIds=['12057'];
+ const assigned=withConfirmedCountyAssignment(original,{stateCode:'FL',countyFips:'12005',countyName:'Bay County'},'2026-11-29T12:00:00.000Z');
+ const result=buildEquipmentGeography(
+  [assigned],
+  states,
+  [...counties,{stateCode:'FL',countyFips:'12057',countyName:'Hillsborough County'}],
+  {presence:'all',family:'all'},
+  {includeAgencyRecords:true},
+ );
+ assert.equal(assigned.county,'Bay County');
+ assert.equal(assigned.countyFips,'12005');
+ assert.equal(assigned.countyLocationBasis,'user-confirmed');
+ assert.equal(assigned.countyAssignmentReviewedAt,'2026-11-29T12:00:00.000Z');
+ assert.equal(assigned.sourceCountyName,'Original county label');
+ assert.equal(assigned.sourceCountyFips,'12057');
+ assert.equal(assigned.address,'1 Original Road');
+ assert.deepEqual(assigned.serviceAreaGeographyIds,['12057']);
+ assert.equal(result.byCounty['12005'].total,1);
+ assert.equal(result.byCounty['12057'].total,0);
+ assert.equal(result.byState.FL.total,1);
+ assert.equal(result.byState.FL.unassignedAgencyCount,0);
+ assert.equal(result.byCounty['12005'].agencyRecords?.[0].assignmentBasis,'user-confirmed');
+ assert.equal(result.unassignedCounty,0);
 });
 test('source evidence and missing equipment categories stay distinct',()=>{
  const sourced=agency('documented','FL','Bay','ZOLL X Series','12005');

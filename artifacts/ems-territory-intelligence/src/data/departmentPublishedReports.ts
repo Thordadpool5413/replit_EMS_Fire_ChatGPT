@@ -40,17 +40,17 @@ const medicTransit = {
 export const chicagoDefibrillatorPayments: ProviderFundingEvidence[] = [{
   title: 'ZOLL defibrillator and AED contract payments in 2024', amount: 8666476.35,
   status: 'Reported expenditure', transactionId: 'chicago-243444', purchasingVehicle: '243444',
-  basis: 'The City payment page publishes a summarized 2024 paid amount for Chicago Fire Department under contract 243444. This is a contract-level payment, not a delivered-product or unit-quantity record.',
+  basis: 'The City payment page publishes a summarized 2024 payment total for the Chicago Fire Department under contract 243444. This is contract-level payment, not a delivered-product or unit-quantity record.',
   source: { ...chicago, date: 'CY2024' },
 }, {
   title: 'ZOLL defibrillator and AED contract payments in 2025', amount: 315912.56,
   status: 'Reported expenditure', transactionId: 'chicago-243444', purchasingVehicle: '243444 · 30 payment entries',
-  basis: 'Sum of 30 dated City payment entries under contract 243444 for Chicago Fire Department and ZOLL Medical Corp. The entries document payments, not delivered products or quantities.',
+  basis: 'Sum of 30 dated City payment entries under contract 243444 for Chicago Fire Department and ZOLL Medical Corp. The records document payments, not delivered products or quantities.',
   source: { ...chicago, date: 'CY2025' },
 }, {
   title: 'ZOLL defibrillator and AED contract payments through October 15, 2026', amount: 416809.49,
   status: 'Reported expenditure', transactionId: 'chicago-243444', purchasingVehicle: '243444 · 13 payment entries',
-  basis: 'Sum of 13 dated City payment entries through 2026-10-15. This includes voucher PVCI26CI702389 for $3,570; it is not an additional amount. Together with the 2024 and 2025 observations, the retrieved records total $9,399,198.40. These are contract-level payments, not delivered-product quantities or a certified remaining contract balance.',
+  basis: 'Sum of 13 dated City payment entries through 2026-10-15. This includes voucher PVCI26CI702389 for $3,570, previously shown separately; it is not an additional amount. Combined with the 2024 and 2025 observations, the retrieved records total $9,399,198.40. These are contract-level payments; the City dataset does not identify delivered products or quantities, and this is not a certified remaining contract balance.',
   source: { ...chicago, date: 'through 2026-10-15' },
 }];
 

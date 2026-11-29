@@ -256,7 +256,8 @@ export interface Agency {
   registryIdentity?: import('../services/registryAccountLink').RegistryIdentity;
   sourceCountyName?: string;
   sourceCountyFips?: string;
-  countyLocationBasis?: 'canonical-name' | 'town-crosswalk';
+  countyLocationBasis?: 'canonical-name' | 'town-crosswalk' | 'user-confirmed';
+  countyAssignmentReviewedAt?: string;
   /** Derived UI overlay metadata; imported data remains unchanged. */
   _factReviews?: import('../services/factReviewStore').FactReviewEntry[];
   _reviewOriginalValues?: Record<string, string>;

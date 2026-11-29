@@ -1313,6 +1313,7 @@ export default function App() {
             <ErrorBoundary fallback={<HomeMapFailureFallback onBrowseDirectory={() => handleNavigateTab('states_directory')} />}>
               <HomeHubView
                 agencies={agencies}
+                onUpdateAgency={updateAgencyInCloud}
                 directoryLoad={nationalDirectoryStatus}
                 onRetryDirectory={retryNationalDirectory}
                 onNavigateTab={handleNavigateTab}

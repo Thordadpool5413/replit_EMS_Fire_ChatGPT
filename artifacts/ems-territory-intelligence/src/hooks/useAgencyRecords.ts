@@ -303,8 +303,9 @@ export function useAgencyRecords({
         saveAgencies(next);
         return next;
       });
-    } catch {
+    } catch (error) {
       onToast?.("Replit save failed. The local record remains available for recovery.", "error");
+      throw error;
     } finally {
       setIsSyncing(false);
     }

@@ -31,6 +31,9 @@ import { formatInteger, formatScore } from '../utils/numberFormatting';
 import { DataLabel, inferDataLabelKind } from './DataLabel';
 import { HomeDirectoryStatus } from './HomeDirectoryStatus';
 import { HomeMapUnavailableFallback } from './HomeMapFallbacks';
+import { CountyAssignmentReviewDialog } from './CountyAssignmentReviewDialog';
+import { buildEquipmentGeography } from '../utils/equipmentGeography';
+import { withConfirmedCountyAssignment } from '../utils/countyEquipmentRecords';
 
 const HOME_MAP_TRANSLATE_X = 48;
 // Tight frame around the drawn content (states, AK/HI insets, east-coast callouts)
@@ -197,6 +200,7 @@ interface HomeHubViewProps {
   directoryLoad?: DirectoryLoadStatus;
   onRetryDirectory?: () => void;
   agencies: Agency[];
+  onUpdateAgency: (agency: Agency) => Promise<void>;
   onNavigateTab: (tab: string) => void;
   onClearGeography?: () => void;
   globalCategory: 'all' | 'ems' | 'fire';
@@ -210,6 +214,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   directoryLoad,
   onRetryDirectory,
   agencies,
+  onUpdateAgency,
   onNavigateTab,
   onClearGeography,
   globalCategory,
@@ -222,6 +227,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   const {manifest:sourceDirectory}=useNationalSourceDirectory();
   const registryDialog=useRef<HTMLDialogElement>(null);
   const [registryOpen,setRegistryOpen]=useState(false);
+  const [countyReviewOpen,setCountyReviewOpen]=useState(false);
   const [mapOptionsOpen, setMapOptionsOpen] = useState(false);
   const [browseOpen, setBrowseOpen] = useState(false);
   const [stateSearch, setStateSearch] = useState('');
@@ -279,6 +285,15 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
     if (globalCategory === 'all') return agencies;
     return agencies.filter(a => matchesAgencyScope(a, globalCategory));
   }, [agencies, globalCategory]);
+  const countyAssignmentReviews = useMemo(() => {
+    const states = Object.values(ALL_50_STATES_SUMMARIES).map(({ code, state }) => ({ code, state }));
+    return buildEquipmentGeography(
+      scopedAgencies,
+      states,
+      ALL_NATIONWIDE_COUNTIES.map(({ stateCode, countyFips, countyName }) => ({ stateCode, countyFips, countyName })),
+      { presence: 'all', family: 'all' },
+    ).countyAssignmentReviews;
+  }, [scopedAgencies]);
   const providerScopeLabel = globalCategory === 'all'
     ? 'all-provider'
     : globalCategory === 'ems'
@@ -653,6 +668,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
 
   const mapHeaderActions = (
     <>
+      {countyAssignmentReviews.length > 0 && <button type="button" className="workspace-text-button" data-testid="button-review-county-assignments" onClick={()=>setCountyReviewOpen(true)}>Review county assignments · {countyAssignmentReviews.length.toLocaleString()}</button>}
       <button type="button" className="workspace-text-button" onClick={()=>{
         setSelectedStateCode('all');
         setRegionFilter('All');
@@ -672,6 +688,19 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         <button autoFocus type="button" className="workspace-button mb-3" onClick={()=>setRegistryOpen(false)}>Close registry</button>
         {registryOpen&&<NationalSourceDirectory stateCode={selectedStateCode==='all'?'':selectedStateCode} providerScope={globalCategory}/>}
       </dialog>
+      <CountyAssignmentReviewDialog
+        open={countyReviewOpen}
+        onClose={() => setCountyReviewOpen(false)}
+        records={countyAssignmentReviews}
+        counties={ALL_NATIONWIDE_COUNTIES.map(({ stateCode, countyFips, countyName }) => ({ stateCode, countyFips, countyName }))}
+        states={Object.values(ALL_50_STATES_SUMMARIES).map(({ code, state }) => ({ code, state }))}
+        initialState={selectedStateCode === 'all' ? '' : selectedStateCode}
+        onConfirm={async (record, county) => {
+          const agency = record.agencies.find((candidate) => candidate.id === record.agencyId) ?? record.agencies[0];
+          if (!agency) throw new Error('The agency record is unavailable. Refresh and try again.');
+          await onUpdateAgency(withConfirmedCountyAssignment(agency, county));
+        }}
+      />
       <dialog ref={detailDialog} className="home-state-picker home-state-details" aria-labelledby="home-state-detail-title" onClose={() => setDetailCode(null)}>
         {detailCode && detail && <>
           <div className="home-state-picker-heading">

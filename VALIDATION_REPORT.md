@@ -1,5 +1,56 @@
 # Validation report
 
+## Evidence integration cycle — 2026-11-29
+
+This section supersedes historical claims below for this cycle. Complete specification adoption does **not** mean all 71 requirements are implemented. Their dispositions remain in REQUIREMENTS_MATRIX.md; the earlier document and matrix are retained under docs/history. No production release or live customer validation is claimed.
+
+### Changes and measurements
+
+- Full uploaded master text and its interpretation instructions retained in MASTER_DEVELOPMENT_DIRECTIVE.md, with immutable checksums and stable requirement IDs checked by `python3 scripts/check-project-continuity.py`.
+- Before/after measurements: `reports/evidence-cycle-baseline.json`, `DATA_COVERAGE_REPORT.json`, `reports/evidence-cycle-results.json`. The audit date is pinned in SOURCE_REGISTRY.json rather than the build's filesystem timestamp so a next-day CI build can reproduce it. This is a local shipped-artifact structural measurement, not a live database audit or accuracy estimate.
+- 45,445 public directory profiles; 45,112 county-linked; 38,412 with a profile map point; 65,970 station records. These are mixed source-directory routes, **not** a counted universe of independently verified active operators. All 51 jurisdictions including DC and 3,144 county equivalents remain present.
+- Existing structured-presence counts did not decrease. The sole category delta is `brief.procurement`: absent/0 → **2**. Model (29), AED (30), clinical quality (15), and all prior categories are unchanged. A current inventory/HQ/clinical completeness percentage cannot responsibly be supplied from this denominator.
+- Curated storage has **109 source-observation groups / 107 exact canonical subjects** after adding two same-identity procurement supplements. Canonical exports stay unique; conflicting observations and station editions are retained, while different subjects never combine.
+- **Two public records refreshed, two existing providers attributed, two structured procurement observations persisted**, across Florida/Brevard (`12009`) and Illinois/Cook (`17031`). Both transactions already had funding summaries. No newly discovered purchase, additional dollars, new operational provider, station, clinical outcome or in-service equipment fact is claimed.
+- Brevard: May 20, 2025 **$397,667.78 authorization**, six power-load systems and six stretchers. Brand wording does not establish the awarded supplier; no delivery/payment/current-count assertion.
+- Chicago: original **$10,000,000 contract ceiling**, ZOLL MEDICAL CORP, award December 21, 2023, term December 20, 2023–December 19, 2028. No additive payment, item quantity, current model or “last supplier” assertion.
+- Twelve scalar procurement fields are registered in DATA_DISPLAY_MAPPING.json and checked by the display contract. Public and saved views consume the same source objects. Other categories still need equivalent field-level expansion; source attribution itself continues through the existing source renderer.
+
+### Completed local checks
+
+| Check | Observed result |
+| --- | --- |
+| `python3 scripts/check-project-continuity.py` | Passed: all 12 required resources, full-spec/history fingerprints, all 71 stable dispositions |
+| `pnpm run typecheck` | Passed across all workspace packages |
+| `pnpm run test:ems:unit` | **624 passed**, 0 failed, 0 skipped, including the new reconciliation/display regressions |
+| `PORT=5173 BASE_PATH=/ pnpm run build` | Full workspace production build passed; prior large-chunk warnings remain |
+| `python3 scripts/report-project-coverage.py --check` | Passed against the new complete local build |
+| `pnpm --dir scripts exec tsx report-evidence-cycle.mts --check` | Passed: exact provider attribution and no prior measured category loss |
+| `pnpm run test:ems-source-coverage` | Passed, including all 56 catalog jurisdictions and official roster coverage assertions |
+| Agency workspace permission unit checks | **2 passed**: writes require editor sign-in; private fields require an authorized same-origin reader |
+| Source-template integration test, name-filtered to its pure fixture case | **1 passed**: fixed aggregate columns, identity, scope, stage and denominator constraints |
+| `node --test scripts/pwa-worker.test.mjs` | **8 passed**: cache/offline/HTML safety |
+| `node scripts/check-evidence-cycle.mjs` | **16 rendered scenarios passed**: two public and two isolated saved-fixture profiles × phone (390) / desktop (1440) × light/dark; no procurement overflow; no write requests attempted |
+| `COUNTY_TEST_URL=http://127.0.0.1:5173/ node scripts/check-county-provider-density.mjs` | Passed: compact provider cards retained with no horizontal overflow and at least 30% height reduction |
+| Managed preview restart, logs and 390px screenshot | Passed: public Brevard equipment profile loads cleanly with the existing compact mobile layout |
+| `git diff --check` | Passed before source-control handoff |
+
+The rendered scenarios use an isolated loopback-only static production build and disposable browser storage containing **synthetic** saved-account fixtures. All non-loopback traffic and non-GET requests are blocked by interception. No authenticated customer's saved profile or production database was accessed. The database-writing integration case was intentionally **not run**: it requires a disposable database with an exact guarded CI-only URL. The pure case and permission units above are not presented as a live authenticated database test. CI retains its disposable-database authorization job unchanged.
+
+### Remaining boundaries and highest-value gaps
+
+Production deployment is unchanged and the integrated revision is not production-verified. No schema migration, background production writer, remote data mutation or unattended acquisition job was introduced. The backend remains the existing Replit API/PostgreSQL stack.
+
+The two source pages were retrieved successfully and retained excerpts are at research/sources/evidence-cycle-procurement-excerpts.md. Delivery/payment reconciliation, remaining field contracts, explicit conflict presentation, station inventory, privacy-safe clinical denominators and the active-provider/HQ denominator remain open. Missing data stays missing, not zero. Source status, identity confidence, freshness and end-user confirmation are not interchangeable.
+
+### Source-control evidence
+
+Before integration, clean local `10f7bd3ce1e5dafc11c05d0425427bd3b9f47784` was protected with `recovery/evidence-cycle-start-20261129` and an ignored recovery bundle. Upstream `ba716472dd22647175bf4a07b05cecebcdd990b0` merged without conflict, preserving the local compact county-card work. The PR and actual validation status of its final revision are reported separately; local checks are not a claim of GitHub CI success. No force update, reset, discard or publication was performed.
+
+---
+
+## Historical upstream validation record
+
 ## Continuity and profile evidence cycle · November 28, 2026
 
 Baseline GitHub main was cd286dd33dfe2d0e0b8c61f03a7e8a0209f5d671. The preceding presentation workflow passed both jobs in [run 46214528505](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46214528505). The attached master was copied byte-for-byte. SHA-256 is 2c0ca73e6fdc544d69fe8a7cb02ad442de5491303cfde3db616669e1562a22b5.

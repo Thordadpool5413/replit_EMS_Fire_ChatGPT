@@ -111,7 +111,7 @@ import { providerEvidenceNerisId, findProviderEvidence, findProviderEvidenceByCo
 import { registryIdentityKey, registryClaims } from '../services/registryAccountLink';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './profile/ProviderPublicSources';
-import { ProviderEquipmentFunding } from './profile/ProviderEquipmentFunding';
+import { ProviderEquipmentFunding, ProviderProcurementEvidence } from './profile/ProviderEquipmentFunding';
 import { ProviderMetrics } from './profile/ProviderMetrics';
 import { ProviderCompetitiveProfile } from './profile/ProviderCompetitiveProfile';
 import { ProfileCommandOverview } from './profile/ProfileCommandOverview';
@@ -1732,6 +1732,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
           {activeSection === 'purchasing' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="purchases" />}
           {activeSection === 'purchasing' && <ProviderStory evidence={publicEvidence} topic="Funding" />}
+          {activeSection === 'purchasing' && <ProviderProcurementEvidence evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderPurchasing registryKey={publicEvidence?.registryKey ?? (publicIdentity && registryIdentityKey(publicIdentity))} />}
           {activeSection === 'purchasing' && <ProviderGrants state={agency.stateCode} name={publicIdentity?.name ?? agency.name} evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderCompetitiveProfile agency={rawAgency} directory={directoryAgencies} view="purchasing" onOpenSources={openProfileSources}/>}

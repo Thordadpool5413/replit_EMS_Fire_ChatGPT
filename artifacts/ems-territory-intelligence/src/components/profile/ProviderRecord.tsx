@@ -1,4 +1,5 @@
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
+import { reconcileProviderEvidence } from '../../services/reconcileProviderEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { DepartmentAwardLedger } from './DepartmentAwardLedger';
 import { StationContactHistory } from './StationContactHistory';
@@ -156,7 +157,7 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
   const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
-  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })));
+  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
   const sources = [...new Map(rows.map(({ source }) => [source.url, source])).values()];
   return <section className="pr-panel pr-sources">
@@ -238,9 +239,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});
   const timelineEvidence=brief.data?.evidence;
   const directEvidence = profile ? (findProviderEvidence(profile.registryKey, profile.name) ?? (ref && findProviderEvidenceByConfirmedKeys([profileSourceKey(ref)]))) : undefined;
-  const evidence = timelineEvidence && directEvidence
-    ? { ...directEvidence, ...timelineEvidence, funding: [...new Set([...(directEvidence.funding ?? []), ...(timelineEvidence.funding ?? [])])] }
-    : timelineEvidence ?? directEvidence;
+  const evidence = reconcileProviderEvidence([directEvidence, timelineEvidence].filter((row): row is ProviderEvidence => !!row));
   const floridaLicenses = new Set<string>();
   if (profile?.stateCode === 'FL') {
     if (profile.identity?.sourceName === 'State EMS') floridaLicenses.add(profile.identity.identifier);

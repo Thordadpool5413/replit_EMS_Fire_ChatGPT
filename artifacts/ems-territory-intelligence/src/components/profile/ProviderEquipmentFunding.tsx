@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { Activity, ArrowDown, ArrowUpRight, BadgeCheck, BriefcaseMedical, CalendarClock, CircleDollarSign, ClipboardList, Clock3, HeartPulse, Monitor, Package, Receipt, ShieldCheck, Wind } from 'lucide-react';
 import type { EquipmentCategory, EquipmentStatus, ProviderEquipmentEvidence, ProviderEvidence, ProviderEvidenceSource, ProviderFundingEvidence } from '../../data/providerProfileEvidence';
 import { providerCurrency } from '../../services/providerCardIntelligence';
+import { procurementMetadata } from '../../services/procurementDisplay';
 import './ProviderRecord.css';
 
 const equipmentCategories = [
@@ -104,6 +105,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
         <h3><BriefcaseMedical size={16} aria-hidden="true" /> Equipment categories without a published record</h3>
         <ul>{missing.map(({ key, label, icon: Icon }) => <li key={key}><Icon size={16} aria-hidden="true" />{label}</li>)}</ul>
       </section>}
+      <ProviderProcurementEvidence evidence={evidence} />
       {equipmentContext}
     </section>
     <div className="pr-equipment-rail">
@@ -117,6 +119,22 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
       {children}
     </div>
   </div>;
+}
+
+export function ProviderProcurementEvidence({ evidence }: { evidence?: ProviderEvidence }) {
+  if (!evidence?.procurement?.length) return null;
+  return <section className="pr-panel" aria-label="Documented procurement">
+    <h2><Receipt size={20} aria-hidden="true" /> Documented procurement</h2>
+    <p className="pr-muted">Individual source observations, not additive spending totals. Approval and awards do not establish delivery.</p>
+    <ol className="pr-timeline">{evidence.procurement.map(entry => <li className="pr-timeline-event" key={entry.evidenceId}>
+      <div className="pr-timeline-date">{entry.eventDate} · {entry.status}</div>
+      <h3>{entry.title}</h3>
+      <p className="pr-funding-amount">{providerCurrency.format(entry.amount)}</p>
+      <EvidenceFields values={procurementMetadata(entry)} />
+      <p>{entry.details}</p>
+      <ProviderSourceLink source={entry.source} />
+    </li>)}</ol>
+  </section>;
 }
 
 function EvidenceFields({ values }: { values: [string, string | number | undefined][] }) {

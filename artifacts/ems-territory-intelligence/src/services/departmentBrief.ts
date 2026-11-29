@@ -1,4 +1,5 @@
 import displayMapping from '../../../../DATA_DISPLAY_MAPPING.json';
+import { reconcileProviderEvidence } from './reconcileProviderEvidence';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import {
@@ -18,6 +19,7 @@ import type { BillingIdentityLink } from './providerBillingIdentity';
 export type FactKind =
   | 'equipment'
   | 'funding'
+  | 'procurement'
   | 'quality'
   | 'operations'
   | 'stations'
@@ -166,11 +168,13 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       context: 'Reported incident types in the NFIRS 300 series. Counts reflect reporting participation and cover rescue and EMS incidents.',
     },
   ] : [];
-  const evidence = awards.length || publicActivity.length
-    ? { ...localEvidence, registryKey: key, registryName: records[0]?.name ?? key,
-        funding: [...awards, ...(localEvidence?.funding ?? [])],
-        operations: [...(localEvidence?.operations ?? []), ...publicActivity] }
-    : localEvidence;
+  const evidence = reconcileProviderEvidence([
+    ...(localEvidence ? [localEvidence] : []),
+    ...(awards.length || publicActivity.length ? [{
+      registryKey: localEvidence?.registryKey ?? key, registryName: records[0]?.name ?? key,
+      funding: awards, operations: publicActivity,
+    }] : []),
+  ]);
   const facts: BriefFact[] = [];
   if (billingLink)
     facts.push({
@@ -227,6 +231,12 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: fund.source.label + ' · ' + fund.source.date,
     });
   for (const m of evidence?.quality ?? []) metric('quality', m);
+  for (const event of evidence?.procurement ?? []) facts.push({
+    kind: 'procurement', label: event.title, value: money(event.amount),
+    note: [event.status, event.amountBasis, event.eventDate, event.supplier && 'Supplier ' + event.supplier,
+      event.endsOn && 'Reported end ' + event.endsOn, 'Not additive to related funding records'].filter(Boolean).join(' · '),
+    source: event.source.label + ' · ' + event.source.date,
+  });
   for (const m of evidence?.operations ?? []) metric('operations', m);
   for (const value of [...evidence?.billing??[],...evidence?.payerMix??[],...evidence?.billingDenials??[]]) metric('claims', value);
   for (const person of evidence?.contacts ?? [])

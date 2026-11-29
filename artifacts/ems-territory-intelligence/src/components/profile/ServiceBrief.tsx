@@ -61,9 +61,11 @@ const symbols = {
   claims: BadgeDollarSign,
   license: CalendarClock,
   identity: IdCard,
+  procurement: CalendarClock,
 };
 const priority: FactKind[] = [
   'equipment',
+  'procurement',
   'funding',
   'quality',
   'operations',
@@ -77,7 +79,7 @@ const priority: FactKind[] = [
 ];
 
 const topicNames: Record<FactKind, string> = {
-  equipment: 'Equipment', funding: 'Funding & purchasing', quality: 'Clinical outcomes', operations: 'Operations',
+  equipment: 'Equipment', procurement: 'Documented procurement', funding: 'Funding & purchasing', quality: 'Clinical outcomes', operations: 'Operations',
   stations: 'Stations', staff: 'Staffing', service: 'Service capabilities', people: 'Contacts',
   claims: 'Billing and claims', license: 'Licensing', identity: 'Registry identifiers',
 };

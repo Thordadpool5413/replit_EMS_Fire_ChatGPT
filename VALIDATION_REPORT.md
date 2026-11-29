@@ -49,6 +49,8 @@ Before integration, clean local `10f7bd3ce1e5dafc11c05d0425427bd3b9f47784` was p
 
 **GitHub handoff blocked:** the complete implementation was committed locally as `cecbebe68b504d15d76b134d43a40d1c064388bd` on `feature/evidence-reconciliation-procurement-cycle`, and preserved on `recovery/evidence-cycle-validated-20261129`. The normal push was rejected explicitly because the Git OAuth connection lacks `workflow` scope for `.github/workflows/profile-presentation.yml`. The connected GitHub app could read this repository/main but its alternative Git-tree creation request returned HTTP 404. That failure is not evidence of working write authorization. No remote feature branch or PR was created, and no GitHub CI result for this delivery exists. Existing workflow safeguards were not stripped to bypass the restriction. The user must restore workflow-write authorization or explicitly approve a code-only PR with the complete CI changes retained locally. The delivery remains open pending this handoff.
 
+GitHub `main` subsequently advanced to `0c4ed18c08bb4bd67984ebe403d63a727b30b384`; local `main` and `origin/main` now match exactly, cleanly. The feature branch incorporated that update without conflicts. After that merge, workspace typecheck, all 624 unit tests, the full production build, source-coverage checks, eight PWA checks, nationwide coverage/continuity, and all 16 isolated responsive procurement scenarios passed again; the 30%-smaller county-card check also remained passing. Retrying the feature-branch push still received the same missing-`workflow`-scope rejection. Therefore Git `main` synchronization is fixed, but this feature is not yet on GitHub and there is still no PR or remote CI result.
+
 ---
 
 ## Historical upstream validation record

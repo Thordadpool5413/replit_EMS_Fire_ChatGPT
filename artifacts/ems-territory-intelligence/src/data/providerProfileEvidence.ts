@@ -53,6 +53,7 @@ export type ProviderFundingEvidence = {
   fiscalYear?: number;
   localMatch?: number;
   spendBy?: string;
+  transactionId?: string;
   purchasingVehicle?: string;
   basis: string;
   source: ProviderEvidenceSource;

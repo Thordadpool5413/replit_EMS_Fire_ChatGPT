@@ -34,6 +34,7 @@ test('actual Brevard and Chicago batch does not suppress pre-existing evidence',
   assert.equal(chicago.procurement?.[0].endsOn, '2028-12-19');
   assert.equal(chicago.procurement?.[0].amountBasis, 'Contract ceiling');
   const chicagoPayments = chicago.funding!.filter(row => row.status === 'Reported expenditure' && row.purchasingVehicle?.startsWith('243444'));
+  assert.deepEqual(chicagoPayments.map(row => row.transactionId), Array(3).fill('chicago-243444'));
   assert.deepEqual(chicagoPayments.map(({ source, amount }) => [source.date, amount]), [
     ['CY2024', 8666476.35], ['CY2025', 315912.56], ['through 2026-10-15', 416809.49],
   ]);

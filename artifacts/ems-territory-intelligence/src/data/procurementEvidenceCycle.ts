@@ -8,7 +8,7 @@ export const procurementEvidenceCycle: ProviderEvidence[] = [
       evidenceId: 'brevard-legistar-7981-approval', transactionId: 'brevard-legistar-7981',
       title: 'Six power-load systems and six stretchers', status: 'Approved', eventDate: '2025-05-20',
       amount: 397667.78, amountBasis: 'Authorization', retrievedOn: '2026-11-29',
-      details: 'Adopted approval for BCFR in the FY2024–25 vehicle budget. The record anticipated receipt and installation within six months after approval and order placement; it does not establish actual delivery, payment or in-service inventory. This is the same transaction shown in the existing funding record, not additional spending. The agenda names Stryker products but does not independently establish the contracted supplier.',
+      details: 'Adopted approval for BCFR in the FY2024–25 vehicle budget. The record anticipates receipt and installation within six months after approval and order placement, but no order, receipt, payment or in-service inventory is established by the approval or its attached quote. The quote names Stryker Sales, LLC as its seller; that is not proof of the awarded or contracted supplier. No delivery or payment fact is added.',
       source: {
         label: 'Brevard commissioners · adopted file 7981, full text', date: '2025-05-20',
         url: 'https://brevardfl.legistar.com/LegislationDetail.aspx?GUID=9F254495-784C-45CB-99E8-095777FDD297&ID=7398381&FullText=1',
@@ -24,7 +24,7 @@ export const procurementEvidenceCycle: ProviderEvidence[] = [
       status: 'Awarded', eventDate: '2023-12-21', supplier: 'ZOLL MEDICAL CORP',
       amount: 10000000, amountBasis: 'Contract ceiling', startsOn: '2023-12-20', endsOn: '2028-12-19',
       retrievedOn: '2026-11-29',
-      details: 'City contract register identifies Chicago Fire Department as the original department and specification 1235914. Up to $10,000,000 is a ceiling, not paid expenditure, delivered quantity, current inventory or proof of the actual last supplier. This refines the existing funding observation for the same contract; do not add the two values.',
+      details: 'City contract register identifies Chicago Fire Department as the original department and specification 1235914. The City payment page separately reports payments under this same transaction; those dated and period-total observations appear in Funding & purchasing with this transaction reference. Up to $10,000,000 is a contract ceiling, not paid expenditure. Payment records do not identify delivered products or quantities, prove current inventory, or establish a later supplier.',
       source: {
         label: 'City of Chicago · original contract 243444', date: '2023-12-21',
         url: 'https://webapps1.chicago.gov/vcsearch/city/contracts/243444',

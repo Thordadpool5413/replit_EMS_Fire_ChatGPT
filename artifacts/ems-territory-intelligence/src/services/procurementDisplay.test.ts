@@ -42,3 +42,16 @@ test('shared public and workspace paths retain the same complete procurement obs
   assert.match(readFileSync(new URL('FocusedProviderProfile.tsx', root), 'utf8'), /activeSection === 'purchasing'.*ProviderProcurementEvidence/);
   assert.match(readFileSync(new URL('profile/ProviderRecord.tsx', root), 'utf8'), /ProviderEquipmentFunding evidence=\{evidence\}/);
 });
+
+test('Chicago payment summaries are linked to the award without claiming delivery', () => {
+  const chicago = findProviderEvidenceByConfirmedKeys(['FDID:IL:CS931'])!;
+  const payments = chicago.funding!.filter(row => row.transactionId === chicago.procurement?.[0].transactionId);
+  assert.equal(payments.length, 3);
+  assert.ok(payments.every(row => row.status === 'Reported expenditure' && row.amount !== undefined && row.source.url.includes('/payments')));
+  assert.equal(payments.reduce((sum, row) => sum + (row.amount ?? 0), 0), 9399198.4);
+  const component = readFileSync(new URL('../components/profile/ProviderEquipmentFunding.tsx', import.meta.url), 'utf8');
+  assert.match(component, /\['Transaction reference', entry\.transactionId\]/);
+  assert.match(component, /Approval, award, payment, order and delivery are separate events/);
+  assert.match(component, /not added to an authorization or contract ceiling/);
+  assert.match(component, /No delivery is implied/);
+});

@@ -69,7 +69,7 @@ function FundingEntry({ entry }: { entry: ProviderFundingEvidence }) {
     <p>{entry.basis}</p>
     <EvidenceFields values={[
       ['Fiscal year', entry.fiscalYear], ['Local match', entry.localMatch === undefined ? undefined : providerCurrency.format(entry.localMatch)],
-      ['Spend by', entry.spendBy], ['Purchasing vehicle', entry.purchasingVehicle],
+      ['Spend by', entry.spendBy], ['Transaction reference', entry.transactionId], ['Purchasing vehicle', entry.purchasingVehicle],
     ]} />
     <ProviderSourceLink source={entry.source} />
   </li>;
@@ -125,7 +125,7 @@ export function ProviderProcurementEvidence({ evidence }: { evidence?: ProviderE
   if (!evidence?.procurement?.length) return null;
   return <section className="pr-panel" aria-label="Documented procurement">
     <h2><Receipt size={20} aria-hidden="true" /> Documented procurement</h2>
-    <p className="pr-muted">Individual source observations, not additive spending totals. Approval and awards do not establish delivery.</p>
+    <p className="pr-muted">Approval, award, payment, order and delivery are separate events. Linked payments appear in Funding &amp; purchasing and are not added to an authorization or contract ceiling. No delivery is implied.</p>
     <ol className="pr-timeline">{evidence.procurement.map(entry => <li className="pr-timeline-event" key={entry.evidenceId}>
       <div className="pr-timeline-date">{entry.eventDate} · {entry.status}</div>
       <h3>{entry.title}</h3>

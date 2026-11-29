@@ -28,8 +28,8 @@
       "publicationStatus": "Local source integration; production pending",
       "storage": "artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts",
       "evidence": "research/sources/evidence-cycle-procurement-excerpts.md",
-      "limitations": "Stryker brand does not independently establish supplier. Anticipated delivery is not actual delivery. Same transaction as existing funding observation.",
-      "nextAction": "Seek receiving/payment records before asserting paid or in-service status"
+      "limitations": "The attached Stryker Sales, LLC quote is not an executed award, purchase order, invoice, payment or receiving record. Anticipated delivery is not actual delivery; payment, order and in-service status remain absent.",
+      "nextAction": "Seek an executed order, invoice, payment record or receiving report before asserting purchase completion"
     },
     {
       "id": "chicago-243444",
@@ -55,7 +55,7 @@
       "storage": "artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts",
       "evidence": "research/sources/evidence-cycle-procurement-excerpts.md",
       "limitations": "Up-to ceiling is not expenditure. No delivered count/current inventory/last supplier claim. Same contract as existing funding observation.",
-      "nextAction": "Reconcile itemized orders and payments to the same transaction without double counting"
+      "nextAction": "Seek itemized orders or receiving records to verify products and delivered quantities; retain the linked payment summaries without adding them to the contract ceiling"
     },
     {
       "id": "chicago-243444-payments",

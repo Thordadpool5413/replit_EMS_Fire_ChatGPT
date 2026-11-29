@@ -117,6 +117,7 @@
         "funding.fiscalYear",
         "funding.localMatch",
         "funding.spendBy",
+        "funding.transactionId",
         "funding.purchasingVehicle",
         "funding.basis"
       ],
@@ -130,7 +131,7 @@
         "grants"
       ],
       "workspaceTopic": "purchasing",
-      "transformation": "USD, award stage and fiscal period. A proposal, award and payment can refer to one project."
+      "transformation": "USD, award stage and fiscal period. Use the shared transaction reference to link payments to the same procurement without adding them to its authorization or contract ceiling."
     },
     "quality": {
       "fields": [

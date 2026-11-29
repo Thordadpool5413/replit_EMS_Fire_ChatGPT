@@ -10,6 +10,8 @@ import { municipalAedPurchases } from './providerAedPurchasingEvidence';
 import { municipalBillingRecords } from './providerBillingEvidence';
 import { expandedProviderRecords } from './providerSourceExpansion';
 import { publicDepartmentLeadership } from './providerLeadership';
+import { procurementEvidenceCycle } from './procurementEvidenceCycle';
+import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
 
 export type ProviderEvidenceSource = {
   excerpt?: string;
@@ -92,6 +94,22 @@ export type ProviderStation = {
   activity?: { period: string; emsCalls: number; primaryCalls: number; responses: number };
 };
 
+export type ProviderProcurementEvidence = {
+  evidenceId: string;
+  transactionId: string;
+  title: string;
+  status: 'Approved' | 'Awarded';
+  eventDate: string;
+  supplier?: string;
+  amount: number;
+  amountBasis: 'Authorization' | 'Contract ceiling';
+  startsOn?: string;
+  endsOn?: string;
+  details: string;
+  source: ProviderEvidenceSource;
+  retrievedOn: string;
+};
+
 export type ProviderEvidence = {
   registryKey: string;
   registryName: string;
@@ -109,6 +127,9 @@ export type ProviderEvidence = {
   serviceAreas?: { countyFips: string; city: string; source: ProviderEvidenceSource }[];
   publicAwardRecipients?: string[];
   identitySources?: ProviderEvidenceSource[];
+  procurement?: ProviderProcurementEvidence[];
+  reportedNames?: string[];
+  stationDirectories?: NonNullable<ProviderEvidence['stationDirectory']>[];
 };
 
 const flaglerBudget = {
@@ -206,7 +227,7 @@ const cocoaDirectory = {label:'City of Cocoa fire department directory', date:'A
 const cocoaActivity = {label:'City of Cocoa annual statistics', date:'2021', url:'https://www.cocoafl.gov/1716/Annual-Statistics'};
 const canaveralContacts = {label:'Canaveral Fire Rescue staff directory',date:'Accessed 2026-11-27',url:'https://www.ccvfd.org/contact.html'};
 const canaveralBudget = {label:'City of Cape Canaveral adopted budget',date:'FY2024–25',url:'https://cms3.revize.com/revize/capecanaveralfl/document_center/Documents/Administration%20Financial%20Services/FY2024-2025%20FINAL%20ADOPTED%20BUDGET.pdf'};
-export const providerProfileEvidence = [
+export const providerEvidenceObservations: ProviderEvidence[] = [
   {registryKey:'FDID:FL:19011',registryName:'Canaveral Fire/Rescue',combinedServices:true,
     identitySources:[canaveralBudget],operations:[{label:'Stations in the city budget',value:3,reportingPeriod:'FY2024–25',context:'One city station and two port stations.',source:canaveralBudget}],
     contacts:[{role:'Fire Chief',name:'Chris Quinn',phone:'321-783-4424 ext. 202',source:canaveralContacts},
@@ -540,7 +561,18 @@ export const providerProfileEvidence = [
   ...municipalAedPurchases,
   ...departmentPublishedReports,
   ...agencyCoverageEvidence,
+  ...procurementEvidenceCycle,
 ] satisfies ProviderEvidence[];
+
+// Preserve independently acquired observations; expose one reconciled row per canonical identity.
+const observationsByIdentity = new Map<string, ProviderEvidence[]>();
+for (const row of providerEvidenceObservations) {
+  const entries = observationsByIdentity.get(row.registryKey) ?? [];
+  entries.push(row);
+  observationsByIdentity.set(row.registryKey, entries);
+}
+export const providerProfileEvidence: ProviderEvidence[] = [...observationsByIdentity.values()]
+  .map(rows => reconcileProviderEvidence(rows)!);
 
 // Identity bridges grounded in the state roster and matching published headquarters.
 const registryEvidenceMatches = new Map([
@@ -610,7 +642,7 @@ export function findProviderEvidence(registryKey: string | undefined, registryNa
 export function findProviderEvidenceByConfirmedKeys(keys: string[]): ProviderEvidence | undefined {
   const identities = new Set(keys.map(key => registryEvidenceMatches.get(key)?.fdid ?? key));
   const matches = providerProfileEvidence.filter(entry => identities.has(entry.registryKey));
-  return matches.length === 1 ? matches[0] : undefined;
+  return reconcileProviderEvidence(matches);
 }
 
 function linkedSourceId(evidence: ProviderEvidence | undefined, prefix: string) {

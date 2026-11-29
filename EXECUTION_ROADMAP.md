@@ -1,6 +1,20 @@
 # Execution roadmap
 
-The active application is Nick’s EMS & Fire Territory Intelligence. ATLAS_MASTER_DIRECTIVE.md contains the project governance. The cycle baseline is GitHub main at cd286dd. The live deployment and GitHub results are tracked separately in VALIDATION_REPORT.md.
+The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
+
+## Current bounded implementation cycle
+
+1. **Adopt governance and baseline** — Implemented: full supplied text, 71 stable requirement IDs, historical crosswalk and pre-cycle measurement retained. Broad requirements remain open; no inherited completion percentages.
+2. **Reconcile compatible evidence** — Implemented: preserve independent source observations, expose one row per exact canonical identity, deduplicate identical content, retain different values/periods and every source-specific station directory. Different canonical subjects remain unresolved rather than merged.
+3. **Complete procurement display** — Implemented: two refreshed official records for existing Brevard and Chicago transactions now have attributable structured procurement observations, public equipment detail and saved purchasing/equipment detail. These are not two new purchases or new manufacturers.
+4. **Verify and measure** — Local typecheck, all 624 unit tests, complete production build and population-wide coverage reconciliation passed. Representative public/saved-fixture rendered verification is recorded in VALIDATION_REPORT.md.
+5. **Integrate and release** — Source-control integration and CI must be verified on the actual revision. Production publication is separately authorized; no production query or mutation is part of this cycle.
+
+### Next dependency-aware work
+- Extend the validated field-level contract beyond procurement to equipment lifecycle and station-specific facts; reuse existing stores and avoid a third profile.
+- Acquire itemized receiving/payment evidence for the two linked transactions before asserting delivery/current inventory or summing financial events.
+- Keep the existing state-grant and Massachusetts license/county tasks separate. Geography remediation need not block attributable equipment research.
+- Execute broader requirements from REQUIREMENTS_MATRIX.md as bounded vertical cycles; the historical phase list below is context, not an instruction to complete everything in this delivery.
 
 | Phase | Status and evidence | Dependency and next deliverable |
 |---|---|---|

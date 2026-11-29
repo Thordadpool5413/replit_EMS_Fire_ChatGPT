@@ -51,11 +51,11 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
     staleTime: 15 * 60_000,
     retry: false,
   });
-  const directory = evidence?.stationDirectory;
+  const directories = evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : []);
   const comparison = legacy.data?.nerisParentCandidates ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Building2 size={22} aria-hidden="true" /> Stations &amp; apparatus</h2>
-    {directory && <>
+    {directories.map((directory, index) => <div key={directory.source.url + index}>
       <p className="pr-muted">{directory.stations.length} locations in the department directory. Shared stations retain their published relationship.</p>
       <ProviderSourceLink source={directory.source} />
       {directory.visitContact && <div className="pr-station-call">
@@ -77,7 +77,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
           {station.contact && <><p className="pr-muted">{[station.contact.name, station.contact.role].filter(Boolean).join(' · ')}</p><ContactLinks contact={station.contact} /><ProviderSourceLink source={station.contact.source} /></>}
         </li>)}
       </ul>
-    </>}
+    </div>)}
     {fdid && legacy.isPending && <p role="status">Loading archived USFA stations…</p>}
     {legacy.isError && <p role="status">Archived station source unavailable. <button type="button" className="pr-source-link" onClick={() => void legacy.refetch()}>Retry</button></p>}
     {legacy.data && <section className="pr-station-directory">
@@ -99,8 +99,8 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
         <a className="pr-source-link" href={'?' + new URLSearchParams({profile: item.state + '/neris/' + item.id}) + '#stations'}>{item.name} · {item.id}</a>
       </li>)}</ul>
     </details>}
-    {!directory && !nerisId && !legacy.data && !legacy.isError && (!fdid || !legacy.isPending) && <p className="pr-muted">No station records linked to this source identity.</p>}
-    {!directory && <p className="pr-muted">Registry station sources provide addresses and IDs. Direct station phone and email details appear when a department publishes them.</p>}
+    {!directories.length && !nerisId && !legacy.data && !legacy.isError && (!fdid || !legacy.isPending) && <p className="pr-muted">No station records linked to this source identity.</p>}
+    {!directories.length && <p className="pr-muted">Registry station sources provide addresses and IDs. Direct station phone and email details appear when a department publishes them.</p>}
   </section>;
 }
 

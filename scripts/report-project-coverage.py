@@ -94,6 +94,9 @@ def measure():
         national.update(total)
     return {
         "schemaVersion": 1, "period": "Build from pinned source editions; provider observations retain their own dates.",
+        "snapshotDate": read(ROOT / "SOURCE_REGISTRY.json")["reconciledOn"],
+        "measurementEnvironment": "Local production build artifacts; not production database contents or live deployment verification",
+        "eligibilityBoundary": "All shipped public directory routes, including source listings. Independently verified active canonical provider universe remains unmeasured.",
         "censusSource": boundaries["source"], "geographyVintage": "2026 Census Gazetteer county identities",
         "geography": {"statesIncludingDC": len(states), "countyEquivalentsAudited": len(areas),
                       "countiesWithDirectoryProfiles": sum(v["profiles"] > 0 for v in areas.values())},

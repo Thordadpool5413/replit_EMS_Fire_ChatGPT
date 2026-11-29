@@ -12,3 +12,9 @@ Before integrating upstream changes, capture the current commit on a recovery br
 **Why:** On 2026-11-28, unsorted mockup-file discovery rewrote a tracked generated index after preview startup, making a synchronized checkout appear dirty.
 
 **How to apply:** If the Git pane reports uncommitted changes after a preview restart, inspect tracked generated files and sort discovered paths before writing their indexes.
+
+Workflow-file updates need separate GitHub workflow-write permission even when repository reads and ordinary code pushes work.
+
+**Why:** Replit's Git authorization can have repository-content access without workflow scope. Excluding CI changes just to make a push succeed would omit part of the intended safeguards.
+
+**How to apply:** When Git explicitly rejects workflow scope, preserve the complete commit and ask for restored workflow authorization or explicit approval for a code-only handoff before excluding any workflow changes. Do not treat successful repository reads as proof of write permission.

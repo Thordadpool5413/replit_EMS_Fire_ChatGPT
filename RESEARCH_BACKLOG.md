@@ -1,5 +1,11 @@
 # Research backlog
 
+## Next executable evidence cycle
+
+The two successfully refreshed records in SOURCE_REGISTRY.json are historical approval/contract observations. Resolve receiving reports or itemized paid orders for `brevard-legistar-7981` and `chicago-243444`, keeping exact purchaser/operator identity and one transaction linkage. Acceptance: any newly established supplier, delivery, quantity or payment must reach the public and saved detail views with its own evidence and period; do not treat the existing ceiling or approval as new spend. A missing receiving source remains a research gap, not zero inventory.
+
+The procurement field registry now has 12 explicit scalar fields. Expand the same source-to-render contract to equipment lifecycle and station-specific observations next; other mappings remain category-level. Requirements for shared purchasing, cross-state operations, public/private field parity and physical-HQ adjudication remain open. No unattended acquisition job has been started.
+
 Use the state maps and county columns in DATA_COVERAGE_REPORT.json for the current affected populations. A zero in a presence column means no qualifying bundled evidence was found. Private records are outside the public snapshot.
 
 | Priority | Gap and population | Reason and research action | Acceptance evidence |

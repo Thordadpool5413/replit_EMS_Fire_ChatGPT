@@ -2,6 +2,13 @@ name: Profile presentation
 on:
   pull_request:
     paths:
+      - 'DATA_DISPLAY_MAPPING.json'
+      - 'DATA_COVERAGE_REPORT.json'
+      - 'SOURCE_REGISTRY.json'
+      - 'reports/evidence-cycle-*.json'
+      - 'scripts/report-*coverage.py'
+      - 'scripts/report-evidence-cycle.mts'
+      - 'scripts/check-evidence-cycle.mjs'
       - 'artifacts/ems-territory-intelligence/**'
       - 'scripts/check-profile-*.mjs'
       - 'scripts/check-mobile-*.mjs'
@@ -70,6 +77,13 @@ on:
   push:
     branches: [main]
     paths:
+      - 'DATA_DISPLAY_MAPPING.json'
+      - 'DATA_COVERAGE_REPORT.json'
+      - 'SOURCE_REGISTRY.json'
+      - 'reports/evidence-cycle-*.json'
+      - 'scripts/report-*coverage.py'
+      - 'scripts/report-evidence-cycle.mts'
+      - 'scripts/check-evidence-cycle.mjs'
       - 'artifacts/ems-territory-intelligence/**'
       - 'scripts/check-profile-*.mjs'
       - 'scripts/check-mobile-*.mjs'
@@ -200,6 +214,10 @@ jobs:
       - run: pnpm --dir artifacts/api-server run build
       - run: node scripts/check-style-ownership.mjs
       - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Reconcile the bounded procurement cycle against built public coverage
+        run: |
+          python3 scripts/report-project-coverage.py --check
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
       - name: Install browser for responsive profile checks
         run: |
           npx --yes --package=@playwright/test playwright install --with-deps chromium
@@ -223,12 +241,16 @@ jobs:
       - name: Responsive read-only profile checks
         if: always() && steps.preview.outcome == 'success'
         run: node scripts/check-profile-redesign.mjs
+      - name: Public and isolated saved procurement parity with external requests and writes blocked
+        if: always() && steps.preview.outcome == 'success'
+        run: node scripts/check-evidence-cycle.mjs
       - name: Keep layout measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: profile-presentation
           path: |
+            generated-artifacts/evidence-cycle/
             generated-artifacts/profile-redesign/
             generated-artifacts/mobile-field-polish/
           if-no-files-found: ignore

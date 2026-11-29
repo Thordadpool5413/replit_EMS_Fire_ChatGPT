@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { reconcileProviderEvidence, observationKey } from './reconcileProviderEvidence';
+import { findProviderEvidenceByConfirmedKeys, type ProviderEvidence } from '../data/providerProfileEvidence';
+
+const source = { label: 'Isolated test source', date: '2025', url: 'https://example.test/report' };
+const base: ProviderEvidence = { registryKey: 'FDID:ZZ:test', registryName: 'Test provider' };
+test('same-identity observations combine without losing categories or periods', () => {
+  const first = { ...base, quality: [{ label: 'ROSC', value: 20, reportingPeriod: '2024', source }] };
+  const second = { ...base, quality: [{ label: 'ROSC', value: 21, reportingPeriod: '2025', source }],
+    equipment: [{ category: 'aed' as const, status: 'Purchase approved' as const, details: 'Approval only', source }] };
+  const result = reconcileProviderEvidence([first, second])!;
+  assert.equal(result.quality?.length, 2);
+  assert.equal(result.equipment?.length, 1);
+  assert.deepEqual(reconcileProviderEvidence([result, result, first, second]), result);
+  assert.equal(result.equipment?.[0].quantity, undefined);
+});
+test('distinct canonical organizations are never merged and conflicting values remain observable', () => {
+  assert.equal(reconcileProviderEvidence([base, { ...base, registryKey: 'FDID:ZZ:other' }]), undefined);
+  const metric = { label: 'ROSC', value: 20, reportingPeriod: '2025', source };
+  const result = reconcileProviderEvidence([{ ...base, quality: [metric, { ...metric, value: 30 }] }]);
+  assert.deepEqual(result?.quality?.map(row => row.value), [20, 30]);
+  assert.equal(observationKey({ a: 1, b: 2 }), observationKey({ b: 2, a: 1 }));
+});
+test('actual Brevard and Chicago batch does not suppress pre-existing evidence', () => {
+  const brevard = findProviderEvidenceByConfirmedKeys(['FDID:FL:19182', 'NERIS:FD12009171'])!;
+  assert.ok(brevard.equipment?.some(row => row.model === 'LIFEPAK 15'));
+  assert.ok(brevard.quality?.length);
+  assert.equal(brevard.procurement?.length, 1);
+  assert.equal(brevard.procurement[0].amountBasis, 'Authorization');
+  assert.equal(brevard.procurement[0].supplier, undefined);
+  const chicago = findProviderEvidenceByConfirmedKeys(['FDID:IL:CS931'])!;
+  assert.ok(chicago.funding?.length);
+  assert.equal(chicago.procurement?.[0].endsOn, '2028-12-19');
+  assert.equal(chicago.procurement?.[0].amountBasis, 'Contract ceiling');
+  assert.equal(findProviderEvidenceByConfirmedKeys(['FDID:FL:19182', 'FDID:IL:CS931']), undefined);
+});
+test('all source-specific station directories survive reconciliation', () => {
+  const directory = { source, stations: [{ name: 'Test station', number: '1', category: 'Department' as const, address: 'Test fixture' }] };
+  const revised = { ...directory, source: { ...source, date: '2026' } };
+  const result = reconcileProviderEvidence([{ ...base, stationDirectory: directory }, { ...base, stationDirectory: revised }]);
+  assert.equal(result?.stationDirectories?.length, 2);
+});

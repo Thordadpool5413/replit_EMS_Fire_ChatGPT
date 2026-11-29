@@ -4,6 +4,7 @@
   "factSections": {
     "equipment": "equipment",
     "funding": "equipment",
+    "procurement": "equipment",
     "quality": "quality",
     "operations": "operations",
     "stations": "stations",
@@ -30,6 +31,51 @@
     "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
   },
   "categories": {
+    "procurement": {
+      "fields": ["procurement.evidenceId", "procurement.transactionId", "procurement.title", "procurement.status", "procurement.eventDate", "procurement.supplier", "procurement.amount", "procurement.amountBasis", "procurement.startsOn", "procurement.endsOn", "procurement.details", "procurement.retrievedOn"],
+      "storage": ["artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts"],
+      "section": "equipment",
+      "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
+      "secondarySections": ["overview", "sources"],
+      "workspaceTopic": "purchasing",
+      "fieldDefinitions": [
+        {"id":"procurement.evidenceId","path":"evidenceId","label":"Evidence reference","type":"string","required":true},
+        {"id":"procurement.transactionId","path":"transactionId","label":"Transaction reference","type":"string","required":true},
+        {"id":"procurement.title","path":"title","label":"Title","type":"string","required":true,"placement":"heading"},
+        {"id":"procurement.status","path":"status","label":"Source event status","type":"enum","required":true,"values":["Approved","Awarded"]},
+        {"id":"procurement.eventDate","path":"eventDate","label":"Event date","type":"date","required":true},
+        {"id":"procurement.supplier","path":"supplier","label":"Named supplier","type":"string","required":false},
+        {"id":"procurement.amount","path":"amount","label":"Published amount","type":"currency","unit":"USD","required":true,"placement":"amount"},
+        {"id":"procurement.amountBasis","path":"amountBasis","label":"Amount basis","type":"enum","required":true,"values":["Authorization","Contract ceiling"]},
+        {"id":"procurement.startsOn","path":"startsOn","label":"Reported contract start","type":"date","required":false},
+        {"id":"procurement.endsOn","path":"endsOn","label":"Reported contract end","type":"date","required":false},
+        {"id":"procurement.details","path":"details","label":"Reporting context","type":"string","required":true,"placement":"context"},
+        {"id":"procurement.retrievedOn","path":"retrievedOn","label":"Source retrieved","type":"date","required":true}
+      ],
+      "fieldContractDefaults": {
+        "subjectType": "operating provider; exact state-qualified FDID",
+        "storagePath": "ProviderEvidence.procurement[]",
+        "backendPath": "build/assembleProviders.ts -> loadDepartmentBrief; public source bundle, no database mutation",
+        "publicRoute": "?profile={state}/{source}/{id}#equipment",
+        "workspaceRoute": "existing saved profile -> purchasing; secondary equipment",
+        "stationDestination": "Not applicable; never copied to station inventory",
+        "sourceRequirements": "Attributable official procurement record, retained excerpt and original URL/date",
+        "identityRequirements": "Existing exact department identity; no name-only or geographic matching",
+        "deduplication": "Stable content including evidence ID and period; same transaction ID links observations, never adds money",
+        "aggregation": "No monetary sums; provider presence counts only",
+        "freshness": "Historical event retained; live contract status requires refresh",
+        "endUserValidation": "Awaiting validation; source attribution is not user certification",
+        "access": "public; private source inputs prohibited",
+        "missing": "Optional absent value is omitted, never zero or inferred",
+        "historical": "Retain original event and term dates",
+        "conflict": "Preserve incompatible observations, no newest-wins rule",
+        "responsive": "Existing wrapping evidence rows and progressive disclosure; no information removed on phone",
+        "pwa": "Online/current build required; no new caching of private records",
+        "test": "artifacts/ems-territory-intelligence/src/services/procurementDisplay.test.ts",
+        "status": "Verification pending"
+      },
+      "transformation": "Read-only public observations. Same transaction reference is never added to funding amounts. Authorization and contract ceiling are not expenditures."
+    },
     "equipment": {
       "fields": [
         "equipment.category",

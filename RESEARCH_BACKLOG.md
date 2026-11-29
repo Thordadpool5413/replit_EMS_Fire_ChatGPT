@@ -1,5 +1,14 @@
 # Research backlog
 
+## County and identity reconciliation · November 29, 2026
+
+The latest build reduces the nationwide population without a documented county candidate from 297 to 242. The original state and federal IDs remain supported. Published agency pages supply the two new county service associations and the retained station and contact details. The remaining no-candidate queue starts with Ohio (58), Texas (46), Pennsylvania (15), Illinois (12) and Georgia (11).
+
+Keep these separate on the next pass:
+- 27 profiles with competing county candidates and no other documented county association.
+- Separately governed organizations with a common address. Morrow County EMS and the NPPES-listed Morrow County Firefighters & Squadmens Association share a street address. An independent billing relationship still needs documentation.
+- For remaining roster-only records, verify the provider and the location independently. Ohio prefixes may reflect reporting relationships. Texas out-of-state mailing locations require operating-base evidence.
+
 ## Next executable evidence cycle
 
 The two successfully refreshed records in SOURCE_REGISTRY.json are historical approval/contract observations. Resolve receiving reports or itemized paid orders for `brevard-legistar-7981` and `chicago-243444`, keeping exact purchaser/operator identity and one transaction linkage. Acceptance: any newly established supplier, delivery, quantity or payment must reach the public and saved detail views with its own evidence and period; do not treat the existing ceiling or approval as new spend. A missing receiving source remains a research gap, not zero inventory.

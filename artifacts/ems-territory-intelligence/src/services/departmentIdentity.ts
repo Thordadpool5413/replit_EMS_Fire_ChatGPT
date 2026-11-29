@@ -1,3 +1,4 @@
+import reviewedOhioAgencyLinks from '../data/reviewedOhioAgencyLinks.json';
 import siteAliases from '../data/providerSiteAliases.json';
 import ohioEmsDepartments from '../data/emsDepartmentCodes.json';
 import aliases from '../data/providerDepartmentAliases.json';
@@ -5,7 +6,15 @@ import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 
 const byState: Record<string, Record<string,string>> = aliases;
 const aliasesByDepartment = new Map<string, string[]>();
-const siteByState:Record<string,Record<string,string>>=siteAliases;
+const siteByState: Record<string, Record<string, string>> = {
+  ...siteAliases,
+  OH: {
+    ...(siteAliases as Record<string, Record<string, string>>).OH,
+    ...Object.fromEntries(Object.entries(reviewedOhioAgencyLinks).map(([code, row]) =>
+      ['STATE-EMS:OH:agency-code:' + code, row.canonicalKey],
+    )),
+  },
+};
 const combined = new Set<string>(ohioEmsDepartments);
 for (const [state, sources] of Object.entries(byState)) {
   for (const [key, fdid] of Object.entries(sources)) {

@@ -1,5 +1,24 @@
 # Validation report
 
+## County and identity reconciliation · November 29, 2026
+
+Baseline revision: edb7ea5. Nationwide production build covered all 50 states, Washington, DC and all 3,144 Census county equivalents.
+
+| Measure | Baseline | Reconciled |
+|---|---:|---:|
+| Supported public source routes | 70,361 | 70,361 |
+| Distinct public directory profiles | 45,441 | 45,388 |
+| Profiles with documented county associations | 45,117 | 45,119 |
+| Profiles with no county candidate | 297 | 242 |
+| Profiles with conflicting county candidates only | 27 | 27 |
+| Provider directory map points | 38,412 | 38,412 |
+
+- The build verifies 53 Ohio state agency codes against both retained source names and the chosen federal identifier. Fifty-one link to USFA fire departments by corresponding IDs and reviewed operating names. Fayette County EMS and Newport EMS link to existing NPPES routes using corroborated operating names and municipalities. The two Oakwood fire departments stay independent. Bluffton Fire and Bluffton EMS also remain separate.
+- The originally published Ohio EMS source roster and retained federal names are the identity checks. The 53 older provider URLs remain supported through canonical routing. No registry entry was removed. A state roster county prefix alone is insufficient for a map point or physical headquarters claim.
+- Clearcreek’s station list includes headquarters at Station 24 and distinguishes it from Station 21. Morrow County EMS adds five published station addresses, its office contact and Morrow County service coverage. Fayette County adds the EMS director and department office from the county site. Hays County ESD 9 adds its confirmed service association, published district office and office telephone. The Texas roster mailing address is still available.
+- Workspace typecheck, production frontend build, all 655 EMS unit checks, the continuity checker and the nationwide coverage comparison passed. Rendered checks followed all four changed example routes to their correct profile pages and found the expected data inline. No database migration was needed.
+- The live Replit Ohio shard still had separate Clearcreek state-roster and USFA directory rows when checked. This release is validated against the built GitHub source. Replit publication and its parity check are separate.
+
 ## Mobile map label regression — 2026-11-29
 
 Profile presentation [#449](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313977554) on `1778be5` passed the nationwide report reconciliation, procurement parity, security, unit tests, typecheck, production builds and responsive profile checks. The remaining failure was the 320×568 mobile map label readability check. The logged map frame decreased from 295.25px in the last passing run to 289.25px. The previous fixed 26-unit SVG font had insufficient margin for the actual screen scale.

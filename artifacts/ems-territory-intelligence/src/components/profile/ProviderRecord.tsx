@@ -324,6 +324,11 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         <div className="pr-detail">
           {section === 'discovery' && <><ProfileGlance evidence={evidence}/><DiscoveryCoach identity={profile.identity} evidence={evidence} key={reference} agency={profile.name} /></>}
           {section === 'overview' && <>{evidence?.equipment?.length || evidence?.funding?.length ? <ProviderCallBrief evidence={evidence} /> : null}<Overview profile={profile} />
+            {evidence?.offices?.map(office => <section className="pr-panel" key={office.address}>
+              <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> {office.name}</h2>
+              <p>{office.address}</p>
+              <ProviderSourceLink source={office.source} />
+            </section>)}
             {evidence?.serviceAreas?.map((area) => <section className="pr-panel" key={area.countyFips + area.city}>
               <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> Documented service area</h2>
               <p>{[area.city, geography.data?.countyNames[area.countyFips] ?? 'County FIPS ' + area.countyFips].join(' · ')}</p>

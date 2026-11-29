@@ -1,3 +1,4 @@
+import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import type { CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
@@ -246,6 +247,17 @@ for (const state of Object.keys(manifest.byState).sort()) {
     siblings.push({ ref, profile });
     byAccount.set(url, siblings);
   }
+  if (state === 'OH') {
+    for (const [code, link] of Object.entries(reviewedOhioAgencyLinks)) {
+      const ref: ProviderProfileRef = { state, source: 'state-ems', id: code };
+      assert.equal(profileSourceKey(departmentProfile(ref)), link.canonicalKey, 'Ohio alias destination changed: ' + code);
+      const members = byAccount.get(providerProfileHref(ref)) ?? [];
+      const source = members.find(member => member.ref.id === code);
+      const target = members.find(member => profileSourceKey(member.ref) === link.canonicalKey);
+      assert.equal(source?.profile.name, link.stateRosterName, 'Ohio roster identity needs review: ' + code);
+      assert.equal(target?.profile.name, link.registryName, 'Federal registry identity needs review: ' + link.canonicalKey);
+    }
+  }
   const ohioCorroboration = new Map<string, Set<string>>();
   if (state === 'OH') {
     for (const members of byAccount.values()) {
@@ -449,7 +461,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
       members.some((m) => m.profile.kind === 'EMS organization') ||
       /\b(?:EMS|emergency medical services)\b/i.test(p.name);
     const kind =
-      isCombinedDepartment(key) || evidence?.combinedServices || (fire && ems)
+      isCombinedDepartment(key) || evidence?.combinedServices || (fire && (ems || members.some(({ profile }) =>
+        ['Paramedic', 'EMT', 'AEMT', 'EMR'].includes(profile.identity?.serviceLevel ?? ''),
+      )))
         ? 'combined'
         : fire
           ? 'fire'

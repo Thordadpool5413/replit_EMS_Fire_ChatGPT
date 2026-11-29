@@ -292,18 +292,24 @@
         "identifier",
         "registryName",
         "registryFields",
-        "identitySources"
+        "identitySources",
+        "reviewedOhioAgencyLinks[].canonicalKey",
+        "serviceAreas[].countyFips",
+        "offices[].address"
       ],
       "storage": [
-        "artifacts/ems-territory-intelligence/public/registry"
+        "artifacts/ems-territory-intelligence/public/registry",
+        "artifacts/ems-territory-intelligence/src/data/reviewedOhioAgencyLinks.json",
+        "artifacts/ems-territory-intelligence/src/data/reviewedDistrictEvidence.ts"
       ],
       "section": "sources",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",
       "secondarySections": [
-        "overview"
+        "overview",
+        "county directory"
       ],
       "workspaceTopic": "overview",
-      "transformation": "Resolve only confirmed identifiers and display the issuing registry."
+      "transformation": "Resolve only confirmed identifiers and display the issuing registry. Reviewed Ohio EMS codes resolve to the canonical profile. Documented county associations support county directory placement. Office addresses remain distinct from mailing addresses and pin coordinates."
     }
   },
   "privateSources": {

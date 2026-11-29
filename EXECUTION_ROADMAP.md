@@ -2,6 +2,12 @@
 
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
+## County and identity reconciliation · November 29, 2026
+
+The production audit reconciled 45,388 public directory profiles across all 50 states, Washington, DC, and all 3,144 Census county equivalents. The Ohio crosswalk brought 53 duplicate source routes into their existing provider profiles. Official Morrow County EMS and Hays County ESD 9 service documentation added two county associations. Their source records and public routes are retained.
+
+Next coverage cycle: start with the 58 Ohio and 46 Texas profiles with no county candidate, then Pennsylvania (15), Illinois (12) and Georgia (11). Use provider-published facilities and authoritative GIS for physical locations. Keep the 27 profiles whose only county information conflicts in the separate review queue. Continue source-level equipment, finance, operations and clinical acquisition without assuming county placement resolves those categories.
+
 ## Current bounded implementation cycle
 
 1. **Adopt governance and baseline** — Implemented: full supplied text, 71 stable requirement IDs, historical crosswalk and pre-cycle measurement retained. Broad requirements remain open; no inherited completion percentages.

@@ -168,7 +168,14 @@
         "quality.value",
         "quality.format",
         "quality.reportingPeriod",
-        "quality.context"
+        "quality.context",
+        "quality.clinicalObservation.measureId",
+        "quality.clinicalObservation.scope",
+        "quality.clinicalObservation.kind",
+        "quality.clinicalObservation.reporter",
+        "quality.clinicalObservation.cohort",
+        "quality.clinicalObservation.numerator",
+        "quality.clinicalObservation.denominator"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts"
@@ -269,11 +276,20 @@
         "contacts.name",
         "contacts.phone",
         "contacts.email",
+        "medicalOversight.id",
+        "medicalOversight.person",
+        "medicalOversight.role",
+        "medicalOversight.scope",
+        "medicalOversight.observedOn",
+        "medicalOversight.reportedEffectiveOn",
+        "medicalOversight.source",
+        "medicalOversight.corroboration",
         "rosterContact",
         "stationDirectory.visitContact"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/src/data/providerMedicalDirection.ts",
         "artifacts/ems-territory-intelligence/public/registry/state-ems/FL-contacts.json"
       ],
       "section": "people",
@@ -282,6 +298,7 @@
         "overview"
       ],
       "workspaceTopic": "decision_makers",
+      "medicalOversightRenderer": "ProviderPublicSources.tsx#ProviderPeople in public People and saved People & roles/Evidence; canonical key through loadDepartmentBrief",
       "transformation": "Identify the role and organization in the source. A title alone does not establish buying authority."
     },
     "claims": {

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "executionMode": "bounded_vertical_slices_parallel_independent_work",
+  "tasks": [
+    {
+      "id": "CLIN-00",
+      "title": "Baseline and exact bindings",
+      "dependencies": [],
+      "work": [
+        "Pin remote commit, inventory and baseline; resolve existing logical/physical field contracts and permissions",
+        "Preserve current route and registry entries; audit assumptions"
+      ],
+      "acceptance": [
+        "Baseline generated from actual inventory or explicit inaccessible fields",
+        "Root documents reconciled; exact field bindings and tests tracked"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-01",
+      "title": "Florida and Texas medical direction vertical slice",
+      "dependencies": [
+        "CLIN-00"
+      ],
+      "work": [
+        "Acquire permitted official rosters; separate TX first responder and EMS identifiers",
+        "Map existing provider, source-reported physician names, resolved physicians; public and saved People and Sources"
+      ],
+      "acceptance": [
+        "Real source rows retained with edition and identity evidence",
+        "Public/saved exact provider renders; no duplicate provider; independent review"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-02",
+      "title": "Physician enrichment and reciprocal relationships",
+      "dependencies": [
+        "CLIN-01"
+      ],
+      "work": [
+        "NPPES Type 1, state medical board corroboration, effective dates, physician profile",
+        "Resolve ambiguity without inventing dates; user validation separate"
+      ],
+      "acceptance": [
+        "Each physician link resolves verified identity; unresolved source name remains labeled",
+        "Multiple agencies and historical appointments tested"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-03",
+      "title": "Nationwide medical direction expansion",
+      "dependencies": [
+        "CLIN-01"
+      ],
+      "work": [
+        "Generate state/county/provider queue from current inventory; ingest broad official rosters then targeted gaps",
+        "Report researched, eligible, mapped, unresolved and inaccessible counts per jurisdiction"
+      ],
+      "acceptance": [
+        "All 51 jurisdictions have documented discovery dispositions; no exclusions for difficult providers",
+        "95%+ eligible relationship goal measured, not asserted"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-04",
+      "title": "Clinical observation and benchmark vertical slice",
+      "dependencies": [
+        "CLIN-00"
+      ],
+      "work": [
+        "Acquire named official agency metrics and TX/WA regional context; pin definition and cohort",
+        "Implement structured observations, scope, denominator/missingness; separate benchmark"
+      ],
+      "acceptance": [
+        "Actual values trace to source, correct reporting scope, public/saved quality render",
+        "Regional metrics not copied to agency; no false physician attribution"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-05",
+      "title": "Clinical acquisition expansion",
+      "dependencies": [
+        "CLIN-04"
+      ],
+      "work": [
+        "State/municipal/agency outcome reports and authorized aggregate opportunities; expand categories and source registry"
+      ],
+      "acceptance": [
+        "Actual acquisition and scope/mapping denominators; blocked sources documented",
+        "No restricted or patient-level information in public data"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-06",
+      "title": "Protocol, QI, research and network",
+      "dependencies": [
+        "CLIN-02",
+        "CLIN-04"
+      ],
+      "work": [
+        "Versioned protocols, adoption evidence, verified authorship, hospital/registry programs",
+        "Link to existing provider and physician views; distinguish program from outcome"
+      ],
+      "acceptance": [
+        "Source-backed data and provenance render; no name-only authorship or inferred adoption"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-07",
+      "title": "Billing, technology and decision authority",
+      "dependencies": [
+        "CLIN-00"
+      ],
+      "work": [
+        "Reuse CMS billing path; separate operator, billing, owner, purchasing authority; verified professional disclosures",
+        "Generate evidence-backed discovery topics only"
+      ],
+      "acceptance": [
+        "Payment basis and grain verified; no duplicate totals or unsupported recommendations"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-08",
+      "title": "Operations, permissions and correction",
+      "dependencies": [
+        "CLIN-01",
+        "CLIN-04"
+      ],
+      "work": [
+        "Resumable acquisition jobs, bounded refresh, source rights, revocation, corrections and stale handling"
+      ],
+      "acceptance": [
+        "Dry-run/job logs and monitoring; permission and cache invalidation tests"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    },
+    {
+      "id": "CLIN-09",
+      "title": "Nationwide acceptance and release",
+      "dependencies": [
+        "CLIN-03",
+        "CLIN-05",
+        "CLIN-06",
+        "CLIN-07",
+        "CLIN-08"
+      ],
+      "work": [
+        "Reconcile provider counts, all field destinations, independent audit, CI, deploy and live parity where authorized"
+      ],
+      "acceptance": [
+        "Actual denominator-specific coverage, independently audited accuracy, no known attribution or privacy defects",
+        "Separate code/CI/deploy/live states; remaining public data restrictions listed"
+      ],
+      "status": "not_executed_in_package",
+      "evidence": []
+    }
+  ]
+}

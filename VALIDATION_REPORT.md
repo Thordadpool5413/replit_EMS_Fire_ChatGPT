@@ -1,5 +1,17 @@
 # Validation report
 
+## November 30 Florida medical direction expansion
+
+Seven additional exact Florida EMS license relationships were corroborated against state records. Six of their physicians had exact matching NPPES license and state evidence. The seventh remains resolved through the state medical license with no NPI assigned. The current build has 11 oversight profiles, 10 with a corroborated individual NPI, across 45,388 public profiles. Existing quality figures remain present on 15 profiles and the Austin structured measures remain on one.
+
+Production build, 710 unit tests, workspace persistence, nationwide coverage reconciliation and continuity passed. Chromium verified all seven additional public People views and the existing public and saved clinical batch at 1366px and 390px without horizontal overflow. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the medical license identifiers, case counts and prior GitHub workflow runs. This is pending integration into main and Replit publication.
+
+## November 30 provider clinical intelligence batch
+
+The [clinical checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) lists exact source records, qualified identity joins, initial physical bindings and measured directory denominators. Three Florida license links and one Texas system oversight link were reviewed and integrated. Four Austin observations retain fiscal year, scope and whether they are a clinical outcome or care process. The complete build still contains 45,388 directory profiles and 15 profiles with sourced quality figures. The newly measured oversight count is four profiles, with three distinct physician identities.
+
+Local verification passed for the full build, 709 unit tests, workspace persistence, package contracts, and regenerated provider and station coverage. See the linked checkpoint for release and remaining validation scope.
+
 ## November 30 Idaho FY2022–FY2026 vehicle-award mapping
 
 - Acquired the official multi-year Idaho EMSAVE report and parsed **35** vehicle-award rows across FY2022, FY2023, FY2024, FY2025 and FY2026. The pinned PDF and extracted-text fingerprints were verified; all five report tables had expected consecutive row counts.

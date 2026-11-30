@@ -162,6 +162,9 @@ function Sources({ profile, evidence }: { profile: PublicProviderProfile; eviden
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
   rows.push(...(evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : [])));
+  for (const oversight of evidence?.medicalOversight ?? []) {
+    rows.push({ source: oversight.source }, ...oversight.corroboration.map(source => ({ source })));
+  }
   const sources = [...new Map(rows.map(({ source }) => [source.url, source])).values()];
   return <section className="pr-panel pr-sources">
     <h2>Sources</h2>

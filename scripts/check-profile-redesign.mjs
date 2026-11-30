@@ -121,6 +121,11 @@ try {
 
 
   const publicTopics = [
+    ['FL/state-ems/304', 'people', ['Medical direction', 'Huan Minh-Ngo Vu', 'ME82406']],
+    ['FL/state-ems/4803', 'people', ['Christian Chastain Zuver', 'ME97144']],
+    ['FL/state-ems/501', 'people', ['Medical direction', 'John Ramey McPherson', 'ME58708']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'people', ['Mark Edward Escott', 'Austin and Travis County EMS system']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'quality', ['28.6%', '29.2%', 'Naloxone administered before EMS arrival']],
     ['FL/registry/usfa:FL:06272', 'quality', ['10.4%', '5 of 52', 'Calendar 2025']],
     ['IL/registry/usfa:IL:LB331', 'quality', ['61.9%', '13 of 21']],
     ['VA/registry/usfa:VA:84000', 'equipment', ['LIFEPAK 15', '2015']],
@@ -141,7 +146,7 @@ try {
     }
   }
   await cdp.send('Emulation.clearDeviceMetricsOverride');
-  console.log('PASS: 12 sourced public equipment, claims, outcome and service-area views');
+  console.log(`PASS: ${publicTopics.length * 2} sourced public equipment, claims, outcome, people and service-area views`);
 
   const districtProfiles = [
     ['OH/state-ems/83-101', 'OH/registry/usfa:OH:83101', 'stations', ['735 Gardner Road', '925 South Main Street']],

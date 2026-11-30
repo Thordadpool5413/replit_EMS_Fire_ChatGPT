@@ -23,7 +23,7 @@ export function reconcileProviderEvidence(rows: readonly ProviderEvidence[]): Pr
   const result: ProviderEvidence = { registryKey: rows[0].registryKey, registryName: rows[0].registryName };
   if (rows.some(row => row.combinedServices)) result.combinedServices = true;
   const collections = ['equipment', 'funding', 'procurement', 'operations', 'quality', 'billing', 'billingDenials',
-     'payerMix', 'accountContext', 'contacts', 'offices', 'serviceAreas', 'publicAwardRecipients', 'identitySources', 'serviceCapabilities'] as const;
+     'payerMix', 'accountContext', 'contacts', 'medicalOversight', 'offices', 'serviceAreas', 'publicAwardRecipients', 'identitySources', 'serviceCapabilities'] as const;
   for (const field of collections) {
     const values = rows.flatMap(row => (row[field] ?? []) as unknown[]);
     if (values.length) Object.assign(result, { [field]: uniqueObservations(values) });

@@ -12,6 +12,7 @@ import { municipalAedPurchases } from './providerAedPurchasingEvidence';
 import { municipalBillingRecords } from './providerBillingEvidence';
 import { expandedProviderRecords } from './providerSourceExpansion';
 import { publicDepartmentLeadership } from './providerLeadership';
+import { providerMedicalDirection } from './providerMedicalDirection';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
 import { reviewedStateAwardEvidence } from '../services/stateEmsAwards';
@@ -90,6 +91,15 @@ export type DepartmentMetric = {
   context?: string;
   reportingPeriod?: string;
   comparison?: 'apparatus';
+  clinicalObservation?: {
+    measureId: string;
+    scope: 'provider';
+    kind: 'outcome' | 'process';
+    reporter: string;
+    cohort: string;
+    numerator: number | null;
+    denominator: number | null;
+  };
   denialPayer?: string;
   source: ProviderEvidenceSource;
 };
@@ -107,6 +117,18 @@ export type ProviderContact = {
   phone?: string;
   email?: string;
   source: ProviderEvidenceSource;
+};
+
+export type ProviderMedicalOversight = {
+  id: string;
+  person: { name: string; license: string; npi?: string };
+  role: string;
+  scope: string;
+  observedOn: string;
+  /** Effective date of the source-listed relationship, not an inferred appointment date. */
+  reportedEffectiveOn?: string;
+  source: ProviderEvidenceSource;
+  corroboration: ProviderEvidenceSource[];
 };
 
 export type ProviderStation = {
@@ -149,6 +171,7 @@ export type ProviderEvidence = {
   payerMix?: DepartmentMetric[];
   accountContext?: ProviderAccountContext[];
   contacts?: ProviderContact[];
+  medicalOversight?: ProviderMedicalOversight[];
   stationDirectory?: { source: ProviderEvidenceSource; visitContact?: ProviderContact; stations: ProviderStation[] };
   offices?: { name: string; address: string; source: ProviderEvidenceSource }[];
   serviceAreas?: { countyFips: string; city: string; source: ProviderEvidenceSource }[];
@@ -566,6 +589,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     publicAwardRecipients: ['City of New York', 'New York City'],
   },
   ...publicDepartmentLeadership,
+  ...providerMedicalDirection,
   {
     registryKey: 'FDID:IL:WG221', registryName: 'Joliet Fire Department',
     equipment: [

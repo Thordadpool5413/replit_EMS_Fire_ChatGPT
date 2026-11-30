@@ -248,6 +248,14 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     source: capability.source.label + ' · ' + capability.source.date,
   });
   for (const value of [...evidence?.billing??[],...evidence?.payerMix??[],...evidence?.billingDenials??[]]) metric('claims', value);
+  for (const oversight of evidence?.medicalOversight ?? [])
+    facts.push({
+      kind: 'people',
+      label: oversight.role,
+      value: oversight.person.name,
+      note: [oversight.scope, 'Observed ' + oversight.observedOn].join(' · '),
+      source: oversight.source.label + ' · ' + oversight.source.date,
+    });
   for (const person of evidence?.contacts ?? [])
     facts.push({
       kind: 'people',

@@ -1,15 +1,16 @@
+import floridaMqaBatch from './providerFloridaMqaBatch.json';
 import type { ProviderEvidence, ProviderEvidenceSource, ProviderMedicalOversight } from './providerProfileEvidence';
 
-const floridaDirectors = (page: number): ProviderEvidenceSource => ({
+const floridaDirectors = (page: number, observedOn: string): ProviderEvidenceSource => ({
   label: 'Florida Department of Health EMS medical directors roster',
-  date: 'Accessed 2026-11-30; roster date undisclosed',
+  date: 'Accessed ' + observedOn + '; roster date undisclosed',
   url: 'https://www.floridahealth.gov/wp-content/uploads/2026/01/medical-directors.pdf#page=' + page,
 });
 
-const floridaBoard = (record: number): ProviderEvidenceSource => ({
+const floridaBoard = (record: number, profession = 1501, observedOn = '2026-11-30'): ProviderEvidenceSource => ({
   label: 'Florida Medical Quality Assurance license verification',
-  date: 'Accessed 2026-11-30',
-  url: 'https://mqa-internet.doh.state.fl.us/MQASearchServices/HealthCareProviders/LicenseVerification?LicInd=' + record + '&ProCde=1501',
+  date: 'Accessed ' + observedOn,
+  url: 'https://mqa-internet.doh.state.fl.us/MQASearchServices/HealthCareProviders/LicenseVerification?LicInd=' + record + '&ProCde=' + profession,
 });
 
 const austinOffice: ProviderEvidenceSource = {
@@ -27,18 +28,33 @@ const floridaOversight = (
   page: number,
   medicalBoard: ProviderEvidenceSource,
   reportedEffectiveOn: string,
+  observedOn = '2026-11-30',
 ): ProviderMedicalOversight => ({
   id: 'FL-MQA:EMS:' + id + ':' + person.license,
   person,
   role: 'EMS medical director',
   scope: 'Provider license ' + id,
-  observedOn: '2026-11-30',
+  observedOn,
   reportedEffectiveOn,
-  source: floridaDirectors(page),
+  source: floridaDirectors(page, observedOn),
   corroboration: [medicalBoard],
 });
 
+const verifiedFloridaBatch: ProviderEvidence[] = floridaMqaBatch.records.map(row => ({
+  registryKey: row.registryKey,
+  registryName: row.registryName,
+  medicalOversight: [floridaOversight(
+    row.providerLicense,
+    { name: row.physicianName, license: 'FL ' + row.physicianLicense, npi: row.npi ?? undefined },
+    row.rosterPage,
+    floridaBoard(row.boardRecord, row.boardProfession, floridaMqaBatch.observedOn),
+    row.reportedEffectiveOn,
+    floridaMqaBatch.observedOn,
+  )],
+}));
+
 export const providerMedicalDirection: ProviderEvidence[] = [
+  ...verifiedFloridaBatch,
   {
     registryKey: 'FDID:FL:11062', registryName: 'Alachua County Fire Rescue Services',
     medicalOversight: [floridaOversight('101',

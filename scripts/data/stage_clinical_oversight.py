@@ -97,40 +97,49 @@ def texas(path, kind, registered):
         workbook.close()
 
 
-def florida(path, registered):
+def florida_director_rows(path):
     if path.stat().st_size > 5_000_000:
         raise ValueError("Florida director report exceeds size limit")
     result = subprocess.run(["pdftotext", "-bbox-layout", str(path), "-"], capture_output=True, check=True, timeout=30)
     if b"<!ENTITY" in result.stdout or len(result.stdout) > 10_000_000:
         raise ValueError("Unexpected extracted PDF format")
-    document = ET.fromstring(result.stdout)
-    candidates = defaultdict(list)
-    for record in registered:
-        candidates[normalized(record["name"])].append(record)
-    counts = Counter()
-    matched = set()
-    pages = document.findall(".//pdf:page", NS)
+    pages = ET.fromstring(result.stdout).findall(".//pdf:page", NS)
     if not 1 <= len(pages) <= 100:
         raise ValueError("Unexpected Florida report page count")
-    for page in pages:
+    rows = []
+    unexpected_layout = 0
+    for page_number, page in enumerate(pages, 1):
         for block in page.findall(".//pdf:block", NS):
             lines = [" ".join(word.text for word in line.findall("pdf:word", NS))
                      for line in block.findall("pdf:line", NS)]
-            if len(lines) != 2 or not all(lines) or "," not in lines[1]:
-                counts["unexpectedLayout"] += 1
-                continue
-            counts["rows"] += 1
-            match = candidates[normalized(lines[0])]
-            if not match:
-                counts["noExactRosterName"] += 1
-            elif len(match) != 1 or match[0]["identifier"] in matched:
-                counts["nonuniqueRosterName"] += 1
+            if len(lines) == 2 and all(lines) and "," in lines[1]:
+                rows.append((page_number, *lines))
             else:
-                matched.add(match[0]["identifier"])
-                counts["candidateLicenseLinks"] += 1
-    if not counts["rows"]:
+                unexpected_layout += 1
+    if not rows:
         raise ValueError("Florida director report has no recognized rows")
-    return {"edition": None, "sha256": sha256(path), "pages": len(pages), "counts": dict(sorted(counts.items()))}
+    return rows, len(pages), unexpected_layout
+
+
+def florida(path, registered):
+    rows, page_count, unexpected_layout = florida_director_rows(path)
+    candidates = defaultdict(list)
+    for record in registered:
+        candidates[normalized(record["name"])].append(record)
+    counts = Counter(rows=len(rows))
+    if unexpected_layout:
+        counts["unexpectedLayout"] = unexpected_layout
+    matched = set()
+    for _, organization, _ in rows:
+        match = candidates[normalized(organization)]
+        if not match:
+            counts["noExactRosterName"] += 1
+        elif len(match) != 1 or match[0]["identifier"] in matched:
+            counts["nonuniqueRosterName"] += 1
+        else:
+            matched.add(match[0]["identifier"])
+            counts["candidateLicenseLinks"] += 1
+    return {"edition": None, "sha256": sha256(path), "pages": page_count, "counts": dict(sorted(counts.items()))}
 
 
 def main():

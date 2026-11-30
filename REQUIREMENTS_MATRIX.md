@@ -113,10 +113,10 @@ These stable IDs extend the 71 master clauses. The full acceptance conditions an
 | ID | Disposition | Evidence still required |
 | --- | --- | --- |
 | CLIN-00 | In progress | Pinned baseline and first exact paths verified. Remaining logical fields and private production schema bindings are open. |
-| CLIN-01 | In progress | Florida and Texas editions acquired and staged. Eleven reviewed relationships integrated. Bulk release and individual unresolved relationships remain open. |
-| CLIN-02 | In progress | Ten individual physician identities corroborated through public state licenses, nine also matched to NPPES. Reciprocal physician navigation and historical coverage remain open. |
+| CLIN-01 | In progress | Florida and Texas editions acquired and staged. Ninety-eight reviewed relationships integrated. Bulk release and individual unresolved relationships remain open. |
+| CLIN-02 | In progress | Twenty-six physician identities corroborated through state licenses, 21 with exact NPPES corroboration. Reciprocal physician navigation and historical coverage remain open. |
 | CLIN-03 | Not started | Work the nationwide oversight queue and measure eligibility and active relationships by jurisdiction. |
-| CLIN-04 | In progress | Four Austin actual observations retain their measure scope and reporting period. Additional agency and separate benchmark handling remain open. |
+| CLIN-04 | In progress | Four Austin and two DC actual observations retain their measure scope and reporting period. Additional agency and separate benchmark handling remain open. |
 | CLIN-05 | Not started | Expand clinical acquisition and scope verification nationwide. |
 | CLIN-06 | Not started | Map versioned clinical protocols, documented adoption, QI and research author identities. |
 | CLIN-07 | Not started | Continue distinct billing, equipment and purchasing authority bindings. |

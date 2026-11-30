@@ -1,10 +1,16 @@
 # Validation report
 
+## November 30 continued Florida and DC provider mapping
+
+The approved PR #181 is in main at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. Both push workflows passed on that merge. The continuation staged 20 official Florida physician records and mapped 87 new oversight relationships to existing provider profiles. Sixty-four new profiles have a confirmed individual NPI. The 29 unresolved board rows are held. Two sourced FY2025 clinical actuals now render on DC Fire and EMS.
+
+The continuation build reconciled 98 oversight profiles, 74 NPI-linked oversight profiles, and two structured clinical profiles within the same 45,388-profile directory. Production build, 712 unit tests, workspace persistence, source snapshot regeneration, coverage reconciliation and continuity passed. Chromium confirmed public People, Sources and Quality, and saved People & roles at 1366 and 390 pixels. Sources, exact identity joins, limits and the live Replit comparison are in the [clinical checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md).
+
 ## November 30 Florida medical direction expansion
 
 Seven additional exact Florida EMS license relationships were corroborated against state records. Six of their physicians had exact matching NPPES license and state evidence. The seventh remains resolved through the state medical license with no NPI assigned. The current build has 11 oversight profiles, 10 with a corroborated individual NPI, across 45,388 public profiles. Existing quality figures remain present on 15 profiles and the Austin structured measures remain on one.
 
-Production build, 710 unit tests, workspace persistence, nationwide coverage reconciliation and continuity passed. Chromium verified all seven additional public People views and the existing public and saved clinical batch at 1366px and 390px without horizontal overflow. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the medical license identifiers, case counts and prior GitHub workflow runs. This is pending integration into main and Replit publication.
+Production build, 710 unit tests, workspace persistence, nationwide coverage reconciliation and continuity passed. Chromium verified all seven additional public People views and the existing public and saved clinical batch at 1366px and 390px without horizontal overflow. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the medical license identifiers, case counts and prior GitHub workflow runs. PR #181 has since merged into main. Replit publication remains pending.
 
 ## November 30 provider clinical intelligence batch
 

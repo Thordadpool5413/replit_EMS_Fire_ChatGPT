@@ -121,6 +121,10 @@ try {
 
 
   const publicTopics = [
+    ['FL/state-ems/3606', 'people', ['Benjamin N. Abo', 'OS13845', 'Provider license 3606']],
+    ['FL/state-ems/5003', 'people', ['Jeniel Parmar', 'ME130878', 'Provider license 5003']],
+    ['FL/state-ems/6407', 'people', ['Jessica Beth Daly', 'ME123153', 'Provider license 6407']],
+    ['DC/registry/usfa:DC:11001', 'quality', ['8.73%', '36.5%', 'Layperson CPR']],
     ['FL/state-ems/304', 'people', ['Medical direction', 'Huan Minh-Ngo Vu', 'ME82406']],
     ['FL/state-ems/4803', 'people', ['Christian Chastain Zuver', 'ME97144']],
     ['FL/state-ems/501', 'people', ['Medical direction', 'John Ramey McPherson', 'ME58708']],

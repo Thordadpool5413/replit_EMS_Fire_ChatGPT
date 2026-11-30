@@ -372,5 +372,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, ops, staffing, payments, medicare, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { facts, records, contacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

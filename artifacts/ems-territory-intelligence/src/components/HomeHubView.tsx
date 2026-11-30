@@ -9,7 +9,7 @@ import {WorkspaceIcon} from './design/WorkspaceIcon';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { hasRecordedEquipmentValue } from '../utils/equipmentPresence';
 import { useIsMobile } from '../hooks/use-mobile';
 import { Agency } from '../types';
@@ -47,8 +47,9 @@ const HOME_MAP_GEOMETRY_TRANSFORM =
   `scale(${HOME_MAP_GEOMETRY_SCALE}) ` +
   `translate(${-HOME_MAP_SCALE_ORIGIN_X} ${-HOME_MAP_SCALE_ORIGIN_Y})`;
 const isHomeMapInsetState = (stateCode: string) => stateCode === 'AK' || stateCode === 'HI';
-// Keep abbreviations legible when the 872-unit map fits a 320px viewport.
+// The viewBox is scaled into the actual map frame, not the device width.
 const PHONE_STATE_LABEL_SIZE = 26;
+const PHONE_STATE_LABEL_MIN_SCREEN_PX = 9;
 const PHONE_STATE_LABEL_ANCHORS: Record<string, { x: number; y: number }> = {
   CA: { x: 96, y: 250 },
   FL: { x: 590, y: 394 },
@@ -268,6 +269,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
     return Number.isFinite(saved) ? Math.max(1, Math.min(1.8, saved)) : 1;
   });
   const mapViewportRef = useRef<HTMLDivElement>(null);
+  const [phoneStateLabelSize, setPhoneStateLabelSize] = useState(PHONE_STATE_LABEL_SIZE);
   const hasInitializedMapRef = useRef(false);
 
   useEffect(() => {
@@ -524,6 +526,31 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   });
   const getStateMapFill = (code: string) =>
     mapMetricQuantileColors.get(code) ?? activeMapPalette.stops[0];
+
+  // Account for frame padding, scrollbar width and responsive layout changes.
+  // Measuring the rendered SVG keeps labels readable without enlarging the map,
+  // changing the state geometry, or altering the desktop typography.
+  useLayoutEffect(() => {
+    if (!isPhone) return;
+    const svg = mapViewportRef.current?.querySelector('svg');
+    if (!svg) return;
+    const measure = () => {
+      const matrix = svg.getScreenCTM();
+      const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 0;
+      if (scale <= 0 || !Number.isFinite(scale)) return;
+      const size = Math.max(PHONE_STATE_LABEL_SIZE,
+        Math.ceil(PHONE_STATE_LABEL_MIN_SCREEN_PX / scale * 10) / 10);
+      setPhoneStateLabelSize(size);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(svg);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [isPhone, mapZoom, hasNationwideMapGeometry]);
 
   useEffect(() => {
     const viewport = mapViewportRef.current;
@@ -1118,7 +1145,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                             stroke="#ffffff"
                             strokeWidth={isPhone ? 3 : 2}
                             paintOrder="stroke"
-                            fontSize={isPhone ? PHONE_STATE_LABEL_SIZE : 11.5}
+                            fontSize={isPhone ? phoneStateLabelSize : 11.5}
                             fontWeight={cSel ? '800' : '750'}
                             fontFamily="Arial, Helvetica, system-ui, sans-serif"
                             letterSpacing=".2"
@@ -1157,7 +1184,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                           stroke="#ffffff"
                           strokeWidth={isPhone ? 2.8 : 1.9}
                           paintOrder="stroke"
-                          fontSize={isPhone ? PHONE_STATE_LABEL_SIZE : 11.5}
+                          fontSize={isPhone ? phoneStateLabelSize : 11.5}
                           fontWeight={isSelected ? '800' : '750'}
                           fontFamily="Arial, Helvetica, system-ui, sans-serif"
                           letterSpacing=".12"

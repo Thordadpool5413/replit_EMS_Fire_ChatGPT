@@ -1,7 +1,7 @@
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
 import { savedDepartmentRef } from '../services/matchedWorkspaceFacts';
 import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
-import { ServiceBrief, DepartmentSourceFields, DepartmentPayments, useDepartmentBrief } from './profile/ServiceBrief';
+import { ServiceBrief, DepartmentSourceFields, useDepartmentBrief } from './profile/ServiceBrief';
 import { DepartmentContacts } from './profile/DepartmentContacts';
 import { StationContactHistory } from './profile/StationContactHistory';
 import { ProviderChanges } from './profile/ProviderChanges';
@@ -486,6 +486,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     ? publicIdentity.identifier : providerEvidenceFloridaLicense(publicEvidence) ?? linkedKeys.find(key => key.startsWith('STATE-EMS:FL:license:'))?.split(':').pop();
   const linkedBillingNpi = linkedBillingOrganization(departmentId ?? (publicIdentity && registryIdentityKey(publicIdentity)), publicEvidence) ??
     linkedKeys.find(key=>key.startsWith('NPI:'))?.slice(4);
+  const savedBillingAgency = rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi };
+  const savedBillingNpi = profileCmsLookupNpi(savedBillingAgency).npi;
+  const supplementalBillingNpis = departmentBrief.data?.payments.map(({ npi }) => npi)
+    .filter(npi => npi !== savedBillingNpi) ?? [];
   const [activeSection, setActiveSection] = useState<ProfileSection>('overview');
   // Measure the sticky profile header so the topic navigation docks directly beneath it
   // on every phone width and text size instead of relying on a fixed pixel guess.
@@ -2075,10 +2079,11 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
         )}
         </ProfileDetail>)}
 
-                {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi }} autoLoad/>}
+                {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
                 {activeSection === 'medicare' && <>
                   <ProviderPublishedBilling evidence={publicEvidence} />
-                  {departmentBrief.data && <DepartmentPayments data={departmentBrief.data} />}
+                  {supplementalBillingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+                    matchBasis={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.matchBasis : undefined} />)}
                   <ProviderBillingImport agency={rawAgency} />
                 </>}
                 {activeSection === 'medicare' && (

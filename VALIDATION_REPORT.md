@@ -1,5 +1,13 @@
 # Validation report
 
+## November 30 safe Git merge repair
+
+- Preserved the pre-repair history in a verified Git bundle and recovery branch, plus the conflicted index, working files, merge metadata and staged/unstaged patches in the ignored recovery directory.
+- Combined local public identity/import preparation and NERIS activity/capability support with upstream billing links, office evidence, reviewed Ohio identities, interstate station navigation and mobile label fixes. Both validation histories were retained.
+- Regenerated the coverage report from the combined production build rather than selecting either conflicted report. It contains 45,388 canonical profiles after upstream identity reconciliation; legacy source routes remain supported.
+- Passed 678 unit tests, workspace TypeScript, web/API production builds, national registry integrity, EMS source coverage, county identities/routing, coverage freshness, all 71 requirement continuity checks and Git whitespace checks.
+- No production database access, provider import or publication was performed. Git synchronization is separate from production release verification.
+
 ## November 29 public identity-link repair and import preparation
 
 - Fixed anonymous identity-link loss without publishing private source associations, review text/actors/dates, field notes or local source facts. Transport projections are always derived on the server; stored/client projections are ignored.
@@ -42,6 +50,58 @@ The nationwide directive remains incomplete. Detailed acquisition, display paths
 - No production database read/write, private-record import, publication, Git push, scheduler or automatic outreach was performed.
 
 This increment does not complete the full directive. See `research/neris-incident-integration.md` for actual acquired/displayed scope and remaining source limitations.
+## Backend to display audit · November 29, 2026
+
+The audit started at main revision 1fb3fe8 and inspected the production directory, source snapshots, Express routes and rendered profile paths.
+
+| Level | Backend path and join | Observed result |
+|---|---|---|
+| State | Census boundary state codes, built state directory and state coverage shard. FEMA risk records roll up only when the state county set and source edition are complete. | All 51 state and DC shards reconcile with their built profile records. |
+| County | Five digit Census county FIPS joins geography, county coverage and FEMA context. Directory affiliation, station location and headquarters have different source roles. | All 3,144 display rollups reconcile with profile presence for twelve shared categories. The live Florida FEMA API returned 67 distinct county FIPS, including Brevard 12009. |
+| Provider | Reviewed state and federal identifiers lead to the canonical brief. USFA, NERIS, state rosters, grants, the HHS Medicaid files and CMS snapshots remain separately attributed. | 45,388 resolvable public profile routes. Every route passed the build's source and destination checks. Browser confirmation is representative. |
+| Saved workspace | The Express agency and source snapshot routes use state and exact agency identity. Snapshot reads require workspace access and the original source binding. | Public health and state directory endpoints answered on Replit. Workspace permission behavior was tested in GitHub's isolated database. This audit did not read production private records. |
+
+### Defects corrected
+
+- The public Claims tab previously computed its own billing NPI list and omitted 279 billing crosswalk entries across 31 states. Of those profiles, 178 have retained Medicare service rows and 129 have Medicaid history. Public Claims and saved Financial Intelligence now use the department brief's resolved billing identifiers. The matching rule also checks ambiguity on both sides, including second agencies that match more than one NPI. The production dataset kept the same 280 links and all evidence counts. The live CMS API returned three 2024 rows for Northshore Fire Protection District’s NPI 1730249640 and explicitly reported no denial rate.
+- The county station map used the station county's state to construct the parent profile route. The build includes 77 entries whose reported address state and parent state differ. Of those, 62 have a county FIPS and a resolvable parent across 29 county views in 20 states. The map now opens the correct parent state, and the map and station directory use that state's catalog when filtering by provider type. Station county membership remains tied to the reported point. The other 15 cross-state entries lack a county FIPS.
+- The Sources tab now lists reconciled station directories, office and service-area sources. County coverage copy explains its documented associations and state coverage includes profiles awaiting county placement. Missing coverage exports report unavailable.
+- The coverage checker now compares the per-area exports used by the browser with independently tallied built profile facts. These tables count profiles with evidence. They are not sums of spending or clinical performance.
+
+### Limits and verification
+
+Equipment evidence is present on 44 profiles across 18 states, clinical measures on 15 profiles across seven states, funding on 2,161 profiles across 48 states, Medicare service evidence on 5,102 profiles and Medicaid on 4,236. The payer denial coverage figure is three profiles with a named payer observation. These measures reflect the shipped snapshot. Production workspace coverage, complete physical headquarters verification and current nationwide source coverage remain open.
+
+Workspace type checking, 656 unit tests, the production frontend build, all-area coverage reconciliation and the responsive suite were run locally. The rendered regression checks Northshore’s billing data, the Connecticut map pin for station FD36047462S005, its New York parent and the existing phone and desktop profile pathways. No database migration was required.
+
+The Northshore Medicare panel also rendered the exact NPI once in a saved profile loaded from an isolated local fixture with server writes blocked. [Profile presentation](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46318399186) passed both verify and evidence security on code revision f4c1038. [Project continuity](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46318399219) passed. The live Ohio directory still returned both Clearcreek source rows during the audit, confirming it serves an older release.
+
+## County and identity reconciliation · November 29, 2026
+
+Baseline revision: edb7ea5. Nationwide production build covered all 50 states, Washington, DC and all 3,144 Census county equivalents.
+
+| Measure | Baseline | Reconciled |
+|---|---:|---:|
+| Supported public source routes | 70,361 | 70,361 |
+| Distinct public directory profiles | 45,441 | 45,388 |
+| Profiles with documented county associations | 45,117 | 45,119 |
+| Profiles with no county candidate | 297 | 242 |
+| Profiles with conflicting county candidates only | 27 | 27 |
+| Provider directory map points | 38,412 | 38,412 |
+
+- The build verifies 53 Ohio state agency codes against both retained source names and the chosen federal identifier. Fifty-one link to USFA fire departments by corresponding IDs and reviewed operating names. Fayette County EMS and Newport EMS link to existing NPPES routes using corroborated operating names and municipalities. The two Oakwood fire departments stay independent. Bluffton Fire and Bluffton EMS also remain separate.
+- The originally published Ohio EMS source roster and retained federal names are the identity checks. The 53 older provider URLs remain supported through canonical routing. No registry entry was removed. A state roster county prefix alone is insufficient for a map point or physical headquarters claim.
+- Clearcreek’s station list includes headquarters at Station 24 and distinguishes it from Station 21. Morrow County EMS adds five published station addresses, its office contact and Morrow County service coverage. Fayette County adds the EMS director and department office from the county site. Hays County ESD 9 adds its confirmed service association, published district office and office telephone. The Texas roster mailing address is still available.
+- Workspace typecheck, production frontend build, all 655 EMS unit checks, the continuity checker and the nationwide coverage comparison passed. Rendered checks followed all four changed example routes to their correct profile pages and found the expected data inline. No database migration was needed.
+- Chromium also opened the Warren, Fayette, Morrow and Hays county directories and searched by the relevant roster or license ID. Each query returned exactly one correct profile on both desktop and phone. The full responsive profile suite passed all 60 checks and the four new district route checks.
+- GitHub verified code revision 0efd593. [Profile presentation](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46316811538) passed both verify and evidence security. [Project continuity](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46316811567) passed the governing requirements check.
+- The live Replit Ohio shard still had separate Clearcreek state-roster and USFA directory rows when checked. This release is validated against the built GitHub source. Replit publication and its parity check are separate.
+
+## Mobile map label regression — 2026-11-29
+
+Profile presentation [#449](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46313977554) on `1778be5` passed the nationwide report reconciliation, procurement parity, security, unit tests, typecheck, production builds and responsive profile checks. The remaining failure was the 320×568 mobile map label readability check. The logged map frame decreased from 295.25px in the last passing run to 289.25px. The previous fixed 26-unit SVG font had insufficient margin for the actual screen scale.
+
+The home map now measures its rendered SVG transformation and uses a 9 CSS-pixel phone-label floor, retaining the existing 26-unit minimum, desktop sizing and geometry. ResizeObserver and viewport resize handling keep the labels synchronized with the rendered frame. The browser regression retains its 8.5 CSS-pixel threshold, verifies labels actually exist, and logs per-viewport minimum sizes. No tests, provider data or permission checks were removed. Full CI on the corrective revision must be observed before marking the repair verified; production publication is outside this change.
 
 ## Coverage reconciliation repair — 2026-11-29
 

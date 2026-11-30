@@ -1,0 +1,267 @@
+{
+  "04-155": {
+    "canonicalKey": "FDID:OH:04155",
+    "stateRosterName": "Windsor Fire Rescue",
+    "registryName": "Windsor Fire and Rescue"
+  },
+  "07-041": {
+    "canonicalKey": "FDID:OH:07041",
+    "stateRosterName": "Cumberland Trail Fire Dist",
+    "registryName": "Cumberland Trail Fire District"
+  },
+  "09-025": {
+    "canonicalKey": "FDID:OH:09025",
+    "stateRosterName": "Monroe Fire Division",
+    "registryName": "Monroe Fire Department"
+  },
+  "13-109": {
+    "canonicalKey": "FDID:OH:13109",
+    "stateRosterName": "Miami Twp Fire & Emergency Service",
+    "registryName": "Miami Township Fire & EMS"
+  },
+  "14-001": {
+    "canonicalKey": "FDID:OH:14001",
+    "stateRosterName": "Blanchester-Marion Twp Fire Department",
+    "registryName": "Blanchester Marion Township Fire District"
+  },
+  "17-200": {
+    "canonicalKey": "FDID:OH:17200",
+    "stateRosterName": "Jefferson Twp FD",
+    "registryName": "Jefferson Township Fire Department"
+  },
+  "18-057": {
+    "canonicalKey": "FDID:OH:18057",
+    "stateRosterName": "Mayfield Village Fire Department",
+    "registryName": "Mayfield Village Fire Department"
+  },
+  "18-079": {
+    "canonicalKey": "FDID:OH:18079",
+    "stateRosterName": "Orange Village Fire Dept",
+    "registryName": "Orange Village Fire Department"
+  },
+  "20-011": {
+    "canonicalKey": "FDID:OH:20011",
+    "stateRosterName": "Sherwood Village Fire Dept",
+    "registryName": "Village of Sherwood Volunteer Fire Department"
+  },
+  "22-017": {
+    "canonicalKey": "FDID:OH:22017",
+    "stateRosterName": "Vermillion Fire Department",
+    "registryName": "Vermilion Fire Department"
+  },
+  "22-200": {
+    "canonicalKey": "FDID:OH:22200",
+    "stateRosterName": "Vermilion Twp Fire Department",
+    "registryName": "Vermilion Township Fire Department"
+  },
+  "23-123": {
+    "canonicalKey": "FDID:OH:23123",
+    "stateRosterName": "Violet Twp Fire Dept - HQ",
+    "registryName": "Violet Township Fire Department"
+  },
+  "25-013": {
+    "canonicalKey": "FDID:OH:25013",
+    "stateRosterName": "Washington Twp Fire Dept",
+    "registryName": "Washington Township-Dublin Fire Department"
+  },
+  "25-055": {
+    "canonicalKey": "FDID:OH:25055",
+    "stateRosterName": "Westerville Fire Dept",
+    "registryName": "Westerville Division of Fire"
+  },
+  "25-222": {
+    "canonicalKey": "FDID:OH:25222",
+    "stateRosterName": "Port Columbus Int Fire Dept",
+    "registryName": "Port Columbus Aircraft Rescue Firefighting"
+  },
+  "26-011": {
+    "canonicalKey": "FDID:OH:26011",
+    "stateRosterName": "Swanton Fire  & Rescue",
+    "registryName": "Village of Swanton Fire Department"
+  },
+  "29-124": {
+    "canonicalKey": "FDID:OH:29124",
+    "stateRosterName": "Sugarcreek Twp Fire District",
+    "registryName": "Sugarcreek Township Fire Department"
+  },
+  "31-069": {
+    "canonicalKey": "FDID:OH:31069",
+    "stateRosterName": "Sycamore Twp Fire Dept",
+    "registryName": "Sycamore Township Fire Department"
+  },
+  "31-083": {
+    "canonicalKey": "FDID:OH:31083",
+    "stateRosterName": "North College Hill Fire Dept",
+    "registryName": "North College Hill Fire Department"
+  },
+  "31-089": {
+    "canonicalKey": "FDID:OH:31089",
+    "stateRosterName": "Sharonville Fire Department",
+    "registryName": "Sharonville Fire Department"
+  },
+  "31-093": {
+    "canonicalKey": "FDID:OH:31093",
+    "stateRosterName": "St. Bernard Fire Dept",
+    "registryName": "Saint Bernard Fire Department"
+  },
+  "33-235": {
+    "canonicalKey": "FDID:OH:33235",
+    "stateRosterName": "SE HARDIN/NW UNION JT FIRE DISTRICT",
+    "registryName": "Southeast Hardin Northwest Union Joint Fire District"
+  },
+  "36-001": {
+    "canonicalKey": "FDID:OH:36001",
+    "stateRosterName": "Paint Creek Joint EMS/Fire Dist.",
+    "registryName": "Paint Creek Joint EMS/Fire District"
+  },
+  "36-009": {
+    "canonicalKey": "FDID:OH:36009",
+    "stateRosterName": "Lynchburg Jt Fire & Ambulance Dist",
+    "registryName": "Lynchburg Area Joint Fire & Ambulance District"
+  },
+  "42-017": {
+    "canonicalKey": "FDID:OH:42017",
+    "stateRosterName": "Mount Vernon FD",
+    "registryName": "Mount Vernon Fire Department"
+  },
+  "45-201": {
+    "canonicalKey": "FDID:OH:45201",
+    "stateRosterName": "National Trail Fire Dept",
+    "registryName": "National Trail Volunteer Fire Department"
+  },
+  "49-121": {
+    "canonicalKey": "FDID:OH:49121",
+    "stateRosterName": "Range Twp Fire Department",
+    "registryName": "Range Township Volunteer Fire Department"
+  },
+  "49-237": {
+    "canonicalKey": "FDID:OH:49237",
+    "stateRosterName": "Tri County Jt Fire Dist",
+    "registryName": "Tri-County Joint Fire District"
+  },
+  "50-078": {
+    "canonicalKey": "FDID:OH:50078",
+    "stateRosterName": "Damascus Fire Dept Inc.",
+    "registryName": "Damascus Volunteer Fire Department"
+  },
+  "53-227": {
+    "canonicalKey": "FDID:OH:53227",
+    "stateRosterName": "Salem Twp Vol Fire Department",
+    "registryName": "Salem Township Volunteer Fire Department"
+  },
+  "57-033": {
+    "canonicalKey": "FDID:OH:57033",
+    "stateRosterName": "Oakwood Public Safety Dept",
+    "registryName": "City of Oakwood Public Safety Department"
+  },
+  "57-101": {
+    "canonicalKey": "FDID:OH:57101",
+    "stateRosterName": "Butler Twp Fire Dept - Station 88",
+    "registryName": "Butler Township Fire Department"
+  },
+  "57-125": {
+    "canonicalKey": "FDID:OH:57125",
+    "stateRosterName": "Huber Heights Fire Division",
+    "registryName": "Huber Heights Fire Department"
+  },
+  "62-009": {
+    "canonicalKey": "FDID:OH:62009",
+    "stateRosterName": "Harris-Elmore Fire Department",
+    "registryName": "Harris-Elmore Volunteer Fire Department"
+  },
+  "63-015": {
+    "canonicalKey": "FDID:OH:63015",
+    "stateRosterName": "Oakwood Fire",
+    "registryName": "Village of Oakwood Fire Department"
+  },
+  "64-019": {
+    "canonicalKey": "FDID:OH:64019",
+    "stateRosterName": "Shawnee Fire Dept",
+    "registryName": "Shawnee Volunteer Fire Department"
+  },
+  "65-121": {
+    "canonicalKey": "FDID:OH:65121",
+    "stateRosterName": "Saltcreek Tarlton Vol Fire Dept",
+    "registryName": "Saltcreek-Tarlton Fire Department"
+  },
+  "65-200": {
+    "canonicalKey": "FDID:OH:65200",
+    "stateRosterName": "Pic-A-Fay Jt Fire District",
+    "registryName": "Pic-A-Fay Joint Fire District"
+  },
+  "70-013": {
+    "canonicalKey": "FDID:OH:70013",
+    "stateRosterName": "Plymouth Fire Dept",
+    "registryName": "Plymouth Volunteer Fire Department"
+  },
+  "71-119": {
+    "canonicalKey": "FDID:OH:71119",
+    "stateRosterName": "Liberty Twp Fire Dept",
+    "registryName": "Liberty Township Volunteer Fire Department"
+  },
+  "74-009": {
+    "canonicalKey": "FDID:OH:74009",
+    "stateRosterName": "Fostoria Fire Dept",
+    "registryName": "Fostoria Fire Division"
+  },
+  "74-011": {
+    "canonicalKey": "FDID:OH:74011",
+    "stateRosterName": "Green Springs Vol Fire Dept",
+    "registryName": "Green Springs Rural Volunteer Fire Department"
+  },
+  "76-113": {
+    "canonicalKey": "FDID:OH:76113",
+    "stateRosterName": "Marlboro Vol Fire Co Inc",
+    "registryName": "Marlboro Volunteer Fire Company"
+  },
+  "78-127": {
+    "canonicalKey": "FDID:OH:78127",
+    "stateRosterName": "Kinsman Vol. Fire Department",
+    "registryName": "Kinsman Township Fire Department"
+  },
+  "78-143": {
+    "canonicalKey": "FDID:OH:78143",
+    "stateRosterName": "Vienna Fire Dept",
+    "registryName": "Vienna Fire Department"
+  },
+  "80-220": {
+    "canonicalKey": "FDID:OH:80220",
+    "stateRosterName": "Pleasant Valley Joint Fire Dist",
+    "registryName": "Pleasant Valley Joint Fire District"
+  },
+  "83-030": {
+    "canonicalKey": "FDID:OH:83030",
+    "stateRosterName": "Deerfield Twp Fire Dept",
+    "registryName": "Deerfield Township Fire Rescue Department"
+  },
+  "83-101": {
+    "canonicalKey": "FDID:OH:83101",
+    "stateRosterName": "Clearcreek Fire Distr",
+    "registryName": "Clearcreek Fire District"
+  },
+  "85-023": {
+    "canonicalKey": "FDID:OH:85023",
+    "stateRosterName": "Rittman Fire Dept",
+    "registryName": "Rittman Fire and Rescue"
+  },
+  "87-047": {
+    "canonicalKey": "FDID:OH:87047",
+    "stateRosterName": "Lake Twp Fire Dept",
+    "registryName": "Lake Township Fire Department"
+  },
+  "88-007": {
+    "canonicalKey": "FDID:OH:88007",
+    "stateRosterName": "Marseilles Vol Fire Department",
+    "registryName": "Marseilles Volunteer Fire Department"
+  },
+  "24-E004": {
+    "canonicalKey": "NPI:1417729773",
+    "stateRosterName": "Fayette County Emergency Medical Services District",
+    "registryName": "FAYETTE COUNTY EMERGENCY MEDICAL SERVICE DISTRICT"
+  },
+  "84-E010": {
+    "canonicalKey": "NPI:1518818970",
+    "stateRosterName": "Newport EMS, Inc.",
+    "registryName": "NEWPORT EMS INC"
+  }
+}

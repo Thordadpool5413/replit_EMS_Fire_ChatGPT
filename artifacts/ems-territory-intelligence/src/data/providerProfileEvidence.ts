@@ -1,3 +1,4 @@
+import { reviewedDistrictEvidence } from './reviewedDistrictEvidence';
 import { agencyCoverageEvidence } from './agencyCoverageEvidence';
 import { chicagoDefibrillatorPayments, departmentPublishedReports } from './departmentPublishedReports';
 import { nycFireProcurement } from './nycFireProcurement';
@@ -147,6 +148,7 @@ export type ProviderEvidence = {
   accountContext?: ProviderAccountContext[];
   contacts?: ProviderContact[];
   stationDirectory?: { source: ProviderEvidenceSource; visitContact?: ProviderContact; stations: ProviderStation[] };
+  offices?: { name: string; address: string; source: ProviderEvidenceSource }[];
   serviceAreas?: { countyFips: string; city: string; source: ProviderEvidenceSource }[];
   publicAwardRecipients?: string[];
   identitySources?: ProviderEvidenceSource[];
@@ -585,6 +587,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...departmentPublishedReports,
   ...reviewedStateAwardEvidence,
   ...agencyCoverageEvidence,
+  ...reviewedDistrictEvidence,
   ...procurementEvidenceCycle,
 ] satisfies ProviderEvidence[];
 

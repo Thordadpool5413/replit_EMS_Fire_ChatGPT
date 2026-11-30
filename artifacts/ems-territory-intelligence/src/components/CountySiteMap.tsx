@@ -25,10 +25,10 @@ import {
 import { providerProfileHref, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 import type { CountyBoundaryNode } from '../services/countyBoundaryHierarchyService';
 import { countyViewport, mapWidth, mapHeight, worldPoint, type XY } from '../services/countyMapProjection';
-import { departmentProfile } from '../services/departmentIdentity';
 import { loadProviderCatalog } from '../services/providerCatalog';
-import { filterNerisCountyStations, loadNerisMapState } from '../services/nerisStationMap';
+import { filterNerisCountyStations, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
 import { nerisAddressText } from '../services/nerisStationCatalog';
+import { useStationParentKinds, stationProfileKey } from '../hooks/useStationParentKinds';
 import './CountySiteMap.css';
 
 type Layer = 'Departments' | 'Stations' | 'Places';
@@ -149,10 +149,13 @@ export function CountySiteMap({
     () => countyViewport({ geometry, bbox, centroid }, zoom, focus),
     [geometry, bbox, centroid, zoom, focus],
   );
+  const countyStations = useMemo(() => stations.data ? filterNerisCountyStations(stations.data, county.countyFips) : [],
+    [stations.data, county.countyFips]);
+  const stationKinds = useStationParentKinds(countyStations, scope !== 'all');
   const pins = useMemo(() => {
     const layers: Record<Layer, Pin[]> = { Departments: [], Stations: [], Places: [] };
     const catalog = departments.data ?? [];
-    const kinds = new Map(catalog.map((p) => [refKey(p.ref), p.kind]));
+
     for (const row of catalog)
       if (
         row.point &&
@@ -170,13 +173,12 @@ export function CountySiteMap({
           ref: row.ref,
         });
       }
-    for (const station of stations.data
-      ? filterNerisCountyStations(stations.data, county.countyFips)
-      : []) {
+    for (const station of countyStations) {
       if (!station.coordinates) continue;
-      const ref = departmentProfile({ source: 'neris', state, id: station.parentId });
-      if (scope === 'fire' && kinds.get(refKey(ref)) === 'ems') continue;
-      if (scope === 'ems' && !['combined', 'ems'].includes(kinds.get(refKey(ref)) ?? '')) continue;
+      const ref = stationParentProfile(station);
+      const kind = stationKinds[stationProfileKey(ref)];
+      if (scope === 'fire' && kind === 'ems') continue;
+      if (scope === 'ems' && (station.parentNameConflict || (kind !== 'ems' && kind !== 'combined'))) continue;
       layers.Stations.push({
         id: station.id,
         label: (station.name || station.id) + ' · ' + station.parentName,
@@ -186,6 +188,7 @@ export function CountySiteMap({
         address: nerisAddressText(station.address),
         note:
           'NERIS reported station point' +
+          (station.parentState !== state ? ' · Parent department registered in ' + station.parentState : '') +
           (station.sharedPoint ? ' · Shared coordinates' : '') +
           (station.parentNameConflict ? ' · Parent name under review' : ''),
         ref: station.parentNameConflict ? undefined : ref,
@@ -200,7 +203,7 @@ export function CountySiteMap({
       note: p.isCountySeat ? 'County seat' : 'Place center',
     }));
     return layers;
-  }, [county, scope, departments.data, state, stations.data]);
+  }, [county, scope, departments.data, state, countyStations, stationKinds]);
   const points = pins[layer],
     active = points.find(
       (p) => p.id === selected || (layer === 'Places' && !selected && p.id === selectedCity),

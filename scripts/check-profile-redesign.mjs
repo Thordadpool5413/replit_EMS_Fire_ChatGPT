@@ -34,9 +34,14 @@ try {
   assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname),'Synthetic QA fixtures require loopback preview');
   // A clean, offline preview must not fabricate provider cards before QA injects fixtures.
   const ev = expression => evaluate(cdp, expression);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
   await cdp.send('Page.navigate',{url:base});
-  await waitFor(cdp,'Boolean(document.querySelector("main"))','clean app',60000);
-  await ev('(()=>{const button=[...document.querySelectorAll("button")].find(b=>(b.getAttribute("aria-label")||b.innerText).trim()==="Agencies"&&b.getBoundingClientRect().height>0);if(!button)throw Error("Missing Agencies");button.click()})()');
+  const agenciesButton = 'Array.from(document.querySelectorAll("button")).find(button => (button.getAttribute("aria-label") || button.innerText).trim() === "Agencies" && button.getBoundingClientRect().height > 0)';
+  const openAgencyDirectory = async () => {
+    await waitFor(cdp, 'Boolean(' + agenciesButton + ') && !document.querySelector(".opening-splash")', 'agency navigation', 60000);
+    await ev('(' + agenciesButton + ').click()');
+  };
+  await openAgencyDirectory();
   await waitFor(cdp,'Boolean(document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\'))','clean agency directory',60000);
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'No synthetic providers in clean directory');
   console.log('PASS: clean browser does not seed provider cards');
@@ -138,6 +143,53 @@ try {
   await cdp.send('Emulation.clearDeviceMetricsOverride');
   console.log('PASS: 12 sourced public equipment, claims, outcome and service-area views');
 
+  const districtProfiles = [
+    ['OH/state-ems/83-101', 'OH/registry/usfa:OH:83101', 'stations', ['735 Gardner Road', '925 South Main Street']],
+    ['OH/state-ems/24-E004', 'OH/registry/nppes:1417729773', 'people', ['Rodney List', '740-335-6137']],
+    ['OH/state-ems/59-E006', 'OH/state-ems/59-E006', 'stations', ['140 South Main Street', '7478 County Road 242']],
+    ['TX/regional-ems/TX-DSHS:license:1001135', 'TX/regional-ems/TX-DSHS:license:1001135', 'overview', ['101 Uhland Road', 'Hays County', 'Documented service area']],
+  ];
+  for (const [input, canonical, section, terms] of districtProfiles) {
+    const url = new URL(base);
+    url.searchParams.set('profile', input);
+    url.hash = section;
+    await cdp.send('Page.navigate', { url: url.href });
+    await waitFor(cdp, `new URL(location.href).searchParams.get('profile') === ${JSON.stringify(canonical)}
+      && ${JSON.stringify(terms)}.every(term => document.body?.innerText.includes(term))`,
+      input + ' resolves to the sourced ' + section + ' view', 60000);
+  }
+  console.log('PASS: four reviewed district routes render canonical agency, location and contact records');
+
+  const billingProfile = new URL('?profile=CA/registry/usfa:CA:17055#claims', base);
+  await cdp.send('Page.navigate', { url: billingProfile.href });
+  await waitFor(cdp, `document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('NPI 1730249640')
+    && document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('published ambulance HCPCS / place-of-service rows')`,
+    'exact billing crosswalk supplies the provider Claims tab', 60000);
+  assert.ok(await ev(`document.body.innerText.includes('Exact organization name, city, and ZIP')`));
+  assert.ok(!(await ev(`document.body.innerText.includes('No organization NPI linked')`)));
+
+  const stationArea = new URL(base);
+  stationArea.search = new URLSearchParams({ state: 'CT', county: 'Western Connecticut Planning Region' });
+  await cdp.send('Page.navigate', { url: stationArea.href });
+  const stationToggle = `Array.from(document.querySelectorAll('.cm-layers button')).find(button => button.textContent.startsWith('Stations'))`;
+  await waitFor(cdp, 'Boolean(' + stationToggle + ')', 'Connecticut county station layer', 60000);
+  await ev('(' + stationToggle + ').click()');
+  await waitFor(cdp, `Boolean(document.querySelector('.cm-inspect option[value="FD36047462S005"]'))`,
+    'Connecticut station reported under a New York parent', 60000);
+  await ev(`(() => {
+    const select = document.querySelector('.cm-inspect select');
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'FD36047462S005');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(cdp, `document.querySelector('.cm-detail')?.textContent.includes('Parent department registered in NY')`,
+    'county pin describes the parent registration state', 60000);
+  const stationLink = await ev(`document.querySelector('.cm-detail a').href`);
+  assert.equal(new URL(stationLink).searchParams.get('profile'), 'NY/neris/FD36047462');
+  await cdp.send('Page.navigate', { url: stationLink });
+  await waitFor(cdp, `document.querySelector('.pr-hero h1')?.textContent.includes('Metro-North Railroad Fire Brigade')`,
+    'station opens the owning department profile', 60000);
+  console.log('PASS: exact billing data renders and cross-state county stations open their registered parent');
+
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));
   const entries=fixtures.map(record=>[record.id,{record}]);
@@ -151,8 +203,7 @@ try {
     const { width } = scenario;
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 844 : 768, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Page.navigate', { url: base });
-    await waitFor(cdp, 'Boolean(document.querySelector("main"))', 'app', 60000);
-    await ev('(()=>{const button=[...document.querySelectorAll("button")].find(b=>(b.getAttribute("aria-label")||b.innerText).trim()==="Agencies"&&b.getBoundingClientRect().height>0);if(!button)throw Error("Missing Agencies");button.click()})()');
+    await openAgencyDirectory();
     await waitFor(cdp, 'Boolean(document.querySelector(".agency-lead-cards-grid > div"))', 'agency directory', 60000);
     if (scenario.agency) {
       await ev('(()=>{const input=document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(input,' + JSON.stringify(scenario.agency) + ');input.dispatchEvent(new Event("input",{bubbles:true}))})()');

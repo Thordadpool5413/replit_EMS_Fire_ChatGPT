@@ -1,0 +1,41 @@
+{
+  "texasProvider": {
+    "edition": "2026-11-05",
+    "sha256": "4dd225344289ad0835bbee98ff03f3a99a730cd718775aef637283f12947f3e6",
+    "counts": {
+      "credentialsWithMedicalDirector": 741,
+      "credentialsWithMultipleRelationships": 26,
+      "duplicateRelationshipRows": 1,
+      "matchedExistingCredential": 781,
+      "rows": 784,
+      "withMedicalDirector": 782,
+      "withReportedPhysicianLicense": 780,
+      "withoutMedicalDirector": 2
+    }
+  },
+  "texasFirstResponder": {
+    "edition": "2026-11-05",
+    "sha256": "fdc26587a38e4a59fa5e1fe195f293b7662a4b984bd91831c7bbf4094ab94de1",
+    "counts": {
+      "credentialsWithMedicalDirector": 639,
+      "credentialsWithMultipleRelationships": 8,
+      "duplicateRelationshipRows": 25,
+      "matchedExistingCredential": 647,
+      "rows": 676,
+      "withMedicalDirector": 672,
+      "withReportedPhysicianLicense": 647,
+      "withoutMedicalDirector": 4
+    }
+  },
+  "floridaDirectors": {
+    "edition": null,
+    "sha256": "d7d73bd38286176bd10bdb27299dceb64c253c21b5120e9f940e833cbf7a7809",
+    "pages": 18,
+    "counts": {
+      "candidateLicenseLinks": 298,
+      "noExactRosterName": 49,
+      "rows": 347
+    }
+  },
+  "floridaLicenseEdition": "2026-11-24"
+}

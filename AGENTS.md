@@ -15,3 +15,7 @@ For each cycle:
 7. Report local build, GitHub verification, deployed revision and live data verification separately. When Replit synchronization is user-managed, provide the exact revision and a live comparison. Never overwrite unsynced Replit edits.
 
 Mark an atomic requirement complete only after the applicable source, identity, backend, internal display, permissions and validation gates pass. Preserve the open obligations of each parent section. A research candidate, configuration, link or successful build alone cannot close an intelligence requirement.
+
+## Medical direction and clinical intelligence
+
+Apply [the clinical implementation contract](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) and [the additive clinical instructions](docs/clinical-intelligence/AGENTS_APPENDIX.md). Resume the next executable item in [the clinical execution queue](docs/clinical-intelligence/EXECUTION_QUEUE.json) using the latest recorded checkpoint.

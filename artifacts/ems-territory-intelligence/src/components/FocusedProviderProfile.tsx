@@ -1694,6 +1694,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && <ProviderStory key={rawAgency.id} evidence={publicEvidence} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : providerEvidenceNerisId(publicEvidence)} stationDevices={<StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />} />}
           {activeSection === 'evidence' && <InlineAgencyRecords state={agency.stateCode} registryKey={departmentId ?? (publicIdentity && registryIdentityKey(publicIdentity))} evidence={publicEvidence} />}
           {activeSection === 'evidence' && <ProviderCapabilities evidence={publicEvidence} />}
+          {activeSection === 'evidence' && !!publicEvidence?.medicalOversight?.length && <ProviderPeople evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderEvidenceStatus evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderCardIntelligence agency={agency} />}
           {activeSection === 'overview' && <DepartmentFacilities key={rawAgency.id} agency={rawAgency} onReview={openProfileSources}/>}
@@ -1764,7 +1765,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
 
           {/* TOPIC 4: DECISION MAKERS & AUTHORIZED COMMAND ROSTER */}
-          {showSection('leadership') && publicEvidence?.contacts?.length ? <ProviderPeople evidence={publicEvidence} /> : null}
+          {showSection('leadership') && (publicEvidence?.contacts?.length || publicEvidence?.medicalOversight?.length) ? <ProviderPeople evidence={publicEvidence} /> : null}
           {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agencyId={rawAgency.id} autoLoad/></>}
 
           {showSection('battlecard') && (<ProfileDetail testId="detail-battlecard" icon={Scale} tone="navy" kind="reference" title="Head-to-head comparison" summary={`Recorded incumbent ${agency.installedFleet.defibBrand} vs. benchmark alternative · manufacturer claims, not agency outcomes`}>

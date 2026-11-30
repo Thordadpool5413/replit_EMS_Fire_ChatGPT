@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "taskId": null,
+  "repositoryCommit": null,
+  "environment": null,
+  "startedAt": null,
+  "finishedAt": null,
+  "baselineRef": null,
+  "sourceEditions": [],
+  "actualCounts": {
+    "canonicalProviders": null,
+    "eligibleProviders": null,
+    "unknownEligibility": null,
+    "providersResearched": null,
+    "physicianNamesLocated": null,
+    "providersWithConfirmedCurrentOversight": null,
+    "physicianCandidates": null,
+    "resolvedPhysicians": null,
+    "clinicalObservationsAcquired": null,
+    "clinicalObservationsMapped": null,
+    "clinicalScopeAudited": null,
+    "clinicalScopeCorrect": null,
+    "fieldsBound": null,
+    "fieldsRendered": null,
+    "auditedRelationships": null,
+    "correctAuditedRelationships": null,
+    "publishedEvidenceRecords": null
+  },
+  "coverageDefinitions": {
+    "medicalDirection": "confirmed current oversight / eligible canonical providers",
+    "accuracy": "independently audited correct / audited mappings",
+    "clinical": "providers with applicable observations / applicable providers",
+    "unknownEligibility": "reported separately; no silent exclusion"
+  },
+  "filesChanged": [],
+  "testResults": [],
+  "ciStatus": null,
+  "deploymentStatus": null,
+  "productionVerification": null,
+  "unresolved": [],
+  "nextTask": null
+}

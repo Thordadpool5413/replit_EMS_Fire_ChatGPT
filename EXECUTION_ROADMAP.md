@@ -1,5 +1,11 @@
 # Execution roadmap
 
+## Medical direction and clinical intelligence · November 30, 2026
+
+The [execution package](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) governs this additive work. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the pinned 51-jurisdiction baseline and findings. The first release binds reviewed Florida and Texas medical oversight relationships and Austin clinical observations to existing provider routes. Geographic directory coverage remains independent of evidence depth.
+
+Next executable work: expand individually corroborated Florida agency relationships from the 298 exact-name candidates, confirm Texas reuse before bulk public release, and continue official named-provider clinical reports independently. Confirm physical bindings and acceptance scenarios for each subsequent slice before closing its requirement.
+
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
 ## Idaho funding acquisition · November 30, 2026

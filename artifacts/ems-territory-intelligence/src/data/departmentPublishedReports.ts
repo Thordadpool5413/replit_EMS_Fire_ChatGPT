@@ -257,13 +257,38 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'TX-DSHS:license:227007', registryName: 'AUSTIN / TRAVIS COUNTY EMS',
     quality: [
       { label: 'Pulse on arrival at a medical facility', value: 28.6, format: 'percent', reportingPeriod: 'FY2024',
+        clinicalObservation: {
+          measureId: 'austin-eperformance-1448', scope: 'provider', kind: 'outcome', reporter: 'Austin-Travis County EMS',
+          cohort: 'Patients with cardiac arrest from cardiac causes delivered to an appropriate medical facility',
+          numerator: null, denominator: null,
+        },
         context: 'Applies to patients in cardiac arrest from cardiac causes. The city reports the rate without a case count.',
         source: { label: 'Austin-Travis County EMS public safety performance overview, July 2026', date: 'FY2024',
           url: 'https://services.austintexas.gov/edims/document.cfm?id=478193' } },
       { label: 'Pulse on arrival at a medical facility', value: 29.2, format: 'percent', reportingPeriod: 'FY2025',
+        clinicalObservation: {
+          measureId: 'austin-eperformance-1448', scope: 'provider', kind: 'outcome', reporter: 'Austin-Travis County EMS',
+          cohort: 'Patients with cardiac arrest from cardiac causes delivered to an appropriate medical facility',
+          numerator: null, denominator: null,
+        },
         context: 'Applies to patients in cardiac arrest from cardiac causes. The city reports the rate without a case count.',
         source: { label: 'Austin-Travis County EMS public safety performance overview, July 2026', date: 'FY2025',
           url: 'https://services.austintexas.gov/edims/document.cfm?id=478193' } },
+      ...([['FY2024', 49], ['FY2025', 51]] as const).map(([reportingPeriod, value]) => ({
+        label: 'Naloxone administered before EMS arrival',
+        value, format: 'percent' as const, reportingPeriod,
+        clinicalObservation: {
+          measureId: 'austin-kpi-478193-prearrival-naloxone',
+          scope: 'provider' as const, kind: 'process' as const, reporter: 'Austin-Travis County EMS',
+          cohort: 'Patients with reported opioid overdose', numerator: null, denominator: null,
+        },
+        context: 'The city reports the rate without a case count.',
+        source: {
+          label: 'Austin-Travis County EMS public safety performance overview, July 2026',
+          date: reportingPeriod,
+          url: 'https://services.austintexas.gov/edims/document.cfm?id=478193',
+        },
+      })),
     ],
   },
   {

@@ -121,6 +121,8 @@ try {
 
 
   const publicTopics = [
+    ['FL/state-ems/304', 'people', ['Medical direction', 'Huan Minh-Ngo Vu', 'ME82406']],
+    ['FL/state-ems/4803', 'people', ['Christian Chastain Zuver', 'ME97144']],
     ['FL/state-ems/501', 'people', ['Medical direction', 'John Ramey McPherson', 'ME58708']],
     ['TX/regional-ems/TX-DSHS:license:227007', 'people', ['Mark Edward Escott', 'Austin and Travis County EMS system']],
     ['TX/regional-ems/TX-DSHS:license:227007', 'quality', ['28.6%', '29.2%', 'Naloxone administered before EMS arrival']],

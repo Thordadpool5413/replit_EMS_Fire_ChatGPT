@@ -38,3 +38,23 @@ test('Austin clinical actuals preserve fiscal periods and unknown denominators i
   }
   assert.deepEqual(metrics.map(row => row.clinicalObservation?.kind), ['outcome', 'outcome', 'process', 'process']);
 });
+
+test('Florida expansion preserves operating routes and allows state license corroboration without an NPI', () => {
+  for (const [key, id, npi] of [
+    ['FDID:FL:52021', '201', '1477013555'],
+    ['STATE-EMS:FL:license:304', '304', '1164429874'],
+    ['STATE-EMS:FL:license:401', '401', '1780828988'],
+    ['FDID:FL:18022', '3611', '1255354973'],
+    ['STATE-EMS:FL:license:803', '803', '1376565606'],
+    ['STATE-EMS:FL:license:10021', '10021', '1629166137'],
+    ['FDID:FL:07072', '4803', undefined],
+  ] as const) {
+    const credential = 'STATE-EMS:FL:license:' + id;
+    const aliases = departmentAliases('FL', key);
+    assert.ok(key === credential || aliases.includes(credential));
+    const [relationship] = findProviderEvidenceByConfirmedKeys([key, ...aliases])?.medicalOversight ?? [];
+    assert.equal(relationship?.scope, 'Provider license ' + id);
+    assert.equal(relationship.person.npi, npi);
+    assert.match(relationship.person.license, /^FL ME[0-9]+$/);
+  }
+});

@@ -36,3 +36,21 @@ Local production build passed, 709 unit tests passed, workspace persistence pass
 ## Open work
 
 Validate and enrich the remaining Florida candidates using exact Florida MQA provider license links. Review the 49 unjoined Florida rows by authoritative identifiers and independent names. Continue Texas corroboration from local agencies while resolving commercial bulk roster reuse. Expand independent official agency quality data, Texas and Washington scope fixtures, and the eligible denominators. The reciprocal physician view, historical oversight, protocols and QI research, financial and purchasing authority coverage, and the nationwide release gates remain open. See the active roadmap and research backlog for continuation.
+
+## Florida expansion
+
+Seven additional current roster relationships were independently checked against exact Florida MQA service license identifiers. This brings the build to ten Florida oversight profiles and one Texas oversight profile, with ten distinct state-qualified physicians across both states. Nine physicians have corroborated individual NPIs, linked from ten profiles. Christian Chastain Zuver qualified through the state license and the explicit provider relationship. No NPI was assigned from an inconclusive federal search.
+
+| Existing provider profile | FL EMS license | Physician and FL medical license | Corroborated NPI |
+| --- | --- | --- | --- |
+| Baker County Fire Rescue Department | 201 | Grant Patrick Barker, ME154935 | 1477013555 |
+| Bay County Fire Rescue | 304 | Huan Minh-Ngo Vu, ME82406 | 1164429874 |
+| Bradford County Fire Rescue | 401 | Matthew Richard Odom, ME112150 | 1780828988 |
+| Cape Coral Fire Department | 3611 | Douglas S. Lee, ME94545 | 1255354973 |
+| Charlotte County Fire and EMS Department | 803 | Daniel Vincent O'Leary, ME77926 | 1376565606 |
+| Citrus County Fire Rescue | 10021 | Roderick Neal Bennett, ME98577 | 1629166137 |
+| Apopka Fire Department | 4803 | Christian Chastain Zuver, ME97144 | No exact Florida license match returned |
+
+The Florida medical director PDF rows are on pages 2 and 3. The page for Cape Coral's provider license ALS3611 corroborates the director role and registry effective date, and its physician link leads to FL ME94545. The remaining physicians' board detail includes the exact provider licenses directly. Boca Raton and Bonita Springs require additional exact provider license relationship checks. Their oversight data remains unassigned.
+
+On the first review revision `b7e3867148ad2fc91a147f41eadf32df4c6ff66c`, [Project continuity](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46479940681) and [Profile presentation, including evidence security](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/46479940574) passed. An isolated Chromium preview verified public Florida People/Sources, Austin People/Quality, and Brevard's saved People & roles at 1366px and 390px. The Florida expansion is tracked on the same review branch. Replit production publication is pending.

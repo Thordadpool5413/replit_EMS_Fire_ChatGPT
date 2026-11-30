@@ -53,6 +53,48 @@ export const providerMedicalDirection: ProviderEvidence[] = [
     medicalOversight: [floridaOversight('516', mcPherson, 17, mqaMcPherson, '2020-09-22')],
   },
   {
+    registryKey: 'FDID:FL:52021', registryName: 'Baker County Fire Rescue Department',
+    medicalOversight: [floridaOversight('201',
+      { name: 'Grant Patrick Barker, MD', license: 'FL ME154935', npi: '1477013555' }, 2, floridaBoard(159780), '2025-12-04')],
+  },
+  {
+    registryKey: 'STATE-EMS:FL:license:304', registryName: 'Bay County Fire Rescue',
+    medicalOversight: [floridaOversight('304',
+      { name: 'Huan Minh-Ngo Vu, MD', license: 'FL ME82406', npi: '1164429874' }, 2, floridaBoard(79190), '2023-03-08')],
+  },
+  {
+    registryKey: 'STATE-EMS:FL:license:401', registryName: 'Bradford County Fire Rescue',
+    medicalOversight: [floridaOversight('401',
+      { name: 'Matthew Richard Odom, MD', license: 'FL ME112150', npi: '1780828988' }, 2, floridaBoard(111083), '2021-08-24')],
+  },
+  {
+    registryKey: 'FDID:FL:18022', registryName: 'Cape Coral Fire Department',
+    medicalOversight: [{
+      ...floridaOversight('3611',
+        { name: 'Douglas S. Lee, MD', license: 'FL ME94545', npi: '1255354973' }, 2, floridaBoard(92350), '2016-03-30'),
+      corroboration: [{
+        label: 'Florida Medical Quality Assurance service license ALS3611',
+        date: 'Accessed 2026-11-30',
+        url: 'https://mqa-internet.doh.state.fl.us/MQASearchServices/HealthcareProviders/LicenseVerification?LicInd=310&ProCde=2601',
+      }, floridaBoard(92350)],
+    }],
+  },
+  {
+    registryKey: 'STATE-EMS:FL:license:803', registryName: 'Charlotte County Fire And Ems Department',
+    medicalOversight: [floridaOversight('803',
+      { name: "Daniel Vincent O'Leary, MD", license: 'FL ME77926', npi: '1376565606' }, 3, floridaBoard(74291), '2009-12-14')],
+  },
+  {
+    registryKey: 'STATE-EMS:FL:license:10021', registryName: 'Citrus County Fire Rescue',
+    medicalOversight: [floridaOversight('10021',
+      { name: 'Roderick Neal Bennett, MD', license: 'FL ME98577', npi: '1629166137' }, 3, floridaBoard(96757), '2020-01-08')],
+  },
+  {
+    registryKey: 'FDID:FL:07072', registryName: 'Apopka Fire Department',
+    medicalOversight: [floridaOversight('4803',
+      { name: 'Christian Chastain Zuver, MD', license: 'FL ME97144' }, 3, floridaBoard(95481), '2019-04-04')],
+  },
+  {
     registryKey: 'TX-DSHS:license:227007', registryName: 'AUSTIN / TRAVIS COUNTY EMS',
     medicalOversight: [{
       id: 'TX:ATCEMS:system-medical-director:N3637',

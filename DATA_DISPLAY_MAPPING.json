@@ -61,7 +61,10 @@
   "categories": {
     "procurement": {
       "fields": ["procurement.evidenceId", "procurement.transactionId", "procurement.title", "procurement.status", "procurement.eventDate", "procurement.supplier", "procurement.amount", "procurement.amountBasis", "procurement.startsOn", "procurement.endsOn", "procurement.details", "procurement.retrievedOn"],
-      "storage": ["artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts"],
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts",
+        "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts"
+      ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
       "secondarySections": ["overview", "sources"],

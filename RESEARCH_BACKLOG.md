@@ -1,5 +1,10 @@
 # Research backlog
 
+## Municipal equipment follow-up · November 30, 2026
+
+- Dearborn resolution 1-47-26 and Shaker Heights ordinance 26-39 are mapped as authorizations. Executed contracts, invoices, receiving records, inventory placement and warranty dates still need evidence. Use each city's decision identifier when searching so that later stages can be linked to the same transaction.
+- El Paso item 23-59 is now corroborated by the adopted council motion and attached to the fire department under purchase reference 2023-0033. Track down the issued order, payment and receiving record for the next lifecycle stage.
+
 ## Clinical evidence pending by jurisdiction · November 30, 2026
 
 - **Florida medical direction.** The published director document has 347 parsed rows. Of these, 298 have one exact candidate in the November 24 license roster and 49 require a different name or identifier path. Use Florida MQA provider relationship records to corroborate exact provider license identifiers. Ninety-seven Florida relationships are corroborated after the 87-record increment. The 20-physician MQA batch withheld 25 board/roster disagreements and four board rows lacking one exact roster candidate. The director PDF does not specify an edition date.

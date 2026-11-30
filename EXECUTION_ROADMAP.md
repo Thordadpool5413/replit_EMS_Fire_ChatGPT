@@ -1,8 +1,12 @@
 # Execution roadmap
 
+## Municipal equipment approvals · November 30, 2026
+
+Dearborn and Shaker Heights approved LIFEPAK 35 packages for their fire departments. El Paso approved a ZOLL X Series package under reference 2023-0033. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).
+
 ## Medical direction and clinical intelligence · November 30, 2026
 
-The [execution package](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) governs this additive work. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the pinned 51-jurisdiction baseline and findings. PR #181 is merged at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. The next batch adds 87 exact Florida medical oversight relationships and two Washington, DC clinical actuals to existing provider routes. Geographic directory coverage remains independent of evidence depth.
+The [execution package](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) governs this additive work. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the pinned 51-jurisdiction baseline and findings. PR #181 is merged at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. PR #182 added 87 verified Florida medical oversight relationships and two Washington, DC clinical actuals to existing routes. Main commit `12e51bd7731df21f63aa616e3abdeacd5452d3b7` passed both push workflows. Geographic directory coverage remains independent of evidence depth.
 
 Next executable work: continue the remaining exact Florida candidates using staged MQA snapshots, review 25 conflicting board rows and four unmatched rows, establish Texas reuse before bulk public release, and continue independent named-provider reports. Confirm physical bindings and acceptance scenarios for each subsequent slice before closing its requirement.
 

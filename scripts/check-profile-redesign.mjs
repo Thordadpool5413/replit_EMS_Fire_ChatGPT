@@ -121,6 +121,9 @@ try {
 
 
   const publicTopics = [
+    ['TX/registry/usfa:TX:GB803', 'equipment', ['ZOLL X Series', 'Zoll Medical Corporation', '$370,052.72']],
+    ['MI/registry/usfa:MI:08205', 'equipment', ['LIFEPAK 35', 'Stryker Sales, LLC', '$643,660']],
+    ['OH/registry/usfa:OH:18084', 'equipment', ['LIFEPAK 35', 'Stryker Corporation', '$349,793.4']],
     ['FL/state-ems/3606', 'people', ['Benjamin N. Abo', 'OS13845', 'Provider license 3606']],
     ['FL/state-ems/5003', 'people', ['Jeniel Parmar', 'ME130878', 'Provider license 5003']],
     ['FL/state-ems/6407', 'people', ['Jessica Beth Daly', 'ME123153', 'Provider license 6407']],

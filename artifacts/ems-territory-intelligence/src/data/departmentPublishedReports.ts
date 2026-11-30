@@ -58,6 +58,14 @@ const maynard = {
   label: 'Maynard Fire Department AED installation announcement', date: '2025-10-09',
   url: 'https://maynardfd.com/2025/10/09/maynard-fire-announces-five-new-aeds-officially-installed-in-town-thanks-to-local-girl-scout/',
 } satisfies ProviderEvidenceSource;
+const dearbornMonitorApproval = {
+  label: 'Dearborn City Council · adopted resolution 1-47-26', date: '2026-01-27',
+  url: 'https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Minutes.pdf#page=12',
+} satisfies ProviderEvidenceSource;
+const shakerMonitorApproval = {
+  label: 'Shaker Heights City Council · enacted ordinance 26-39', date: '2026-04-27',
+  url: 'https://www.shakerheightsoh.gov/AgendaCenter/ViewFile/Minutes/_04272026-1622#page=2',
+} satisfies ProviderEvidenceSource;
 const sharon = {
   label: 'Town of Sharon AED installation announcement', date: '2026-08-04',
   url: 'https://sharonma.gov/m/newsflash/Home/Detail/144',
@@ -89,6 +97,40 @@ const quincy = {
 } satisfies ProviderEvidenceSource;
 
 export const departmentPublishedReports: ProviderEvidence[] = [
+  {
+    registryKey: 'FDID:MI:08205', registryName: 'Dearborn Fire Department',
+    equipment: [{
+      category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 10,
+      supplier: 'Stryker Sales, LLC', status: 'Purchase approved', approvedOn: dearbornMonitorApproval.date,
+      details: 'City Council approved ten monitor defibrillators with accessories and service coverage for the Fire Department.',
+      source: dearbornMonitorApproval,
+    }],
+    procurement: [{
+      evidenceId: 'dearborn-resolution-1-47-26-approval', transactionId: 'dearborn-resolution-1-47-26',
+      title: '10 LIFEPAK 35 monitor defibrillators and service coverage',
+      status: 'Approved', eventDate: dearbornMonitorApproval.date, supplier: 'Stryker Sales, LLC',
+      amount: 643660, amountBasis: 'Authorization', retrievedOn: '2026-11-30',
+      details: 'The adopted resolution designated the sole source. The amount covers monitors, accessories and service coverage. Contract execution is subject to legal approval in the resolution.',
+      source: dearbornMonitorApproval,
+    }],
+  },
+  {
+    registryKey: 'FDID:OH:18084', registryName: 'Shaker Heights Fire Department',
+    equipment: [{
+      category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 5,
+      supplier: 'Stryker Corporation', status: 'Purchase approved', approvedOn: shakerMonitorApproval.date,
+      details: 'City Council authorized five cardiac monitors for the Fire Department, including a seven year maintenance agreement.',
+      source: shakerMonitorApproval,
+    }],
+    procurement: [{
+      evidenceId: 'shaker-heights-ordinance-26-39-approval', transactionId: 'shaker-heights-ordinance-26-39',
+      title: '5 LIFEPAK 35 cardiac monitors with seven year maintenance',
+      status: 'Approved', eventDate: shakerMonitorApproval.date, supplier: 'Stryker Corporation',
+      amount: 349793.4, amountBasis: 'Authorization', retrievedOn: '2026-11-30',
+      details: 'The enacted ordinance authorizes a combined equipment and maintenance amount. The minutes identify the seller as Stryker Corporation.',
+      source: shakerMonitorApproval,
+    }],
+  },
   {
     registryKey: 'FDID:GA:05702', registryName: 'Rome Fire Department',
     equipment: [{

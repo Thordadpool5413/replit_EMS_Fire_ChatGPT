@@ -1,0 +1,7 @@
+# Municipal LIFEPAK 35 purchase approvals
+
+Dearborn resolution 1-47-26 authorizes 10 monitors, accessories and service coverage from Stryker Sales, LLC for $643,660. The existing provider is FDID MI 08205. Shaker Heights ordinance 26-39 authorizes five monitors and a seven year maintenance agreement from Stryker Corporation for $349,793.40. The existing provider is FDID OH 18084. Official meeting minutes name the recipient departments and confirm adoption. Source URLs, decision locators and PDF hashes are in SOURCE_REGISTRY.json.
+
+The approved quantity, named supplier and authorization appear on public Equipment and saved Purchasing. The source documents establish the authorization stage. Actual payment, purchase date, receipt and installed inventory remain unverified. The authorization amounts cover packages that include service and therefore do not establish individual monitor prices.
+
+The production build and all 713 unit tests passed. Workspace persistence, continuity, nationwide coverage reconciliation and the historical procurement check passed. Coverage in the 45,388-profile build increased from 44 to 46 with equipment evidence, 23 to 25 with supplier evidence, and two to four with procurement evidence. The six profiles with reported in-service quantities stayed at six. The affected county directory scopes are Wayne County, Michigan, and Cuyahoga County, Ohio. The approval amounts, supplier names and purchasing statuses rendered on the public and saved profiles at 1366 and 390 pixels.

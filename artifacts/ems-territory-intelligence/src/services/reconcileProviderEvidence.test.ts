@@ -52,11 +52,12 @@ test('all source-specific station directories survive reconciliation', () => {
 
 test('municipal monitor approvals are attributed to the exact department and retain their lifecycle', () => {
   for (const row of [
-    { key: 'FDID:MI:08205', count: 10, supplier: 'Stryker Sales, LLC', date: '2026-01-27', amount: 643660 },
-    { key: 'FDID:OH:18084', count: 5, supplier: 'Stryker Corporation', date: '2026-04-27', amount: 349793.4 },
+    { key: 'FDID:TX:GB803', model: 'X Series', count: 8, supplier: 'Zoll Medical Corporation', date: '2023-01-18', amount: 370052.72 },
+    { key: 'FDID:MI:08205', model: 'LIFEPAK 35', count: 10, supplier: 'Stryker Sales, LLC', date: '2026-01-27', amount: 643660 },
+    { key: 'FDID:OH:18084', model: 'LIFEPAK 35', count: 5, supplier: 'Stryker Corporation', date: '2026-04-27', amount: 349793.4 },
   ]) {
     const evidence = findProviderEvidenceByConfirmedKeys([row.key]);
-    const device = evidence?.equipment?.find(entry => entry.model === 'LIFEPAK 35');
+    const device = evidence?.equipment?.find(entry => entry.model === row.model);
     assert.ok(device);
     assert.equal(device.status, 'Purchase approved');
     assert.equal(device.quantity, row.count);
@@ -65,7 +66,7 @@ test('municipal monitor approvals are attributed to the exact department and ret
     assert.equal(device.lastPurchasedOn, undefined);
     assert.equal(device.paidOn, undefined);
     assert.equal(device.deployment, undefined);
-    const approval = evidence?.procurement?.find(entry => entry.source.url === device.source.url);
+    const approval = evidence?.procurement?.find(entry => entry.eventDate === row.date && entry.supplier === row.supplier);
     assert.ok(approval);
     assert.equal(approval.status, 'Approved');
     assert.equal(approval.amountBasis, 'Authorization');

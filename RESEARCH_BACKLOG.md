@@ -3,7 +3,7 @@
 ## Municipal equipment follow-up · November 30, 2026
 
 - Dearborn resolution 1-47-26 and Shaker Heights ordinance 26-39 are mapped as authorizations. Executed contracts, invoices, receiving records, inventory placement and warranty dates still need evidence. Use each city's decision identifier when searching so that later stages can be linked to the same transaction.
-- El Paso item 23-59 identifies a proposed X Series monitor procurement. The checked legislation record showed an agenda entry. Verify council action or a signed contract before attaching an approved or awarded supplier event.
+- El Paso item 23-59 is now corroborated by the adopted council motion and attached to the fire department under purchase reference 2023-0033. Track down the issued order, payment and receiving record for the next lifecycle stage.
 
 ## Clinical evidence pending by jurisdiction · November 30, 2026
 

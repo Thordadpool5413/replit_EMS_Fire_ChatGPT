@@ -66,6 +66,14 @@ const shakerMonitorApproval = {
   label: 'Shaker Heights City Council · enacted ordinance 26-39', date: '2026-04-27',
   url: 'https://www.shakerheightsoh.gov/AgendaCenter/ViewFile/Minutes/_04272026-1622#page=2',
 } satisfies ProviderEvidenceSource;
+const elPasoMonitorApproval = {
+  label: 'El Paso City Council · item 25, purchase reference 2023-0033', date: '2023-01-18',
+  url: 'https://elpasotexas.legistar.com/View.ashx?G=2431E662-8524-4328-8249-389E26A066A2&GUID=C2EFB04D-6E5D-4E20-94BF-35C542DCCE9D&ID=1073351&M=M#page=59',
+} satisfies ProviderEvidenceSource;
+const elPasoMonitorPackage = {
+  label: 'El Paso Fire Department · staff package for council file 23-59', date: '2023-01-18',
+  url: 'https://elpasotexas.legistar.com/View.ashx?G=2431E662-8524-4328-8249-389E26A066A2&GUID=CB198ECE-5C64-4213-95A6-A464C84A4E09&ID=11571181&M=F#page=1',
+} satisfies ProviderEvidenceSource;
 const sharon = {
   label: 'Town of Sharon AED installation announcement', date: '2026-08-04',
   url: 'https://sharonma.gov/m/newsflash/Home/Detail/144',
@@ -97,6 +105,23 @@ const quincy = {
 } satisfies ProviderEvidenceSource;
 
 export const departmentPublishedReports: ProviderEvidence[] = [
+  {
+    registryKey: 'FDID:TX:GB803', registryName: 'El Paso Fire Department',
+    equipment: [{
+      category: 'monitor', manufacturer: 'ZOLL', model: 'X Series', quantity: 8,
+      supplier: 'Zoll Medical Corporation', status: 'Purchase approved', approvedOn: elPasoMonitorApproval.date,
+      details: 'The Fire Department staff package specifies eight additional monitor defibrillators with accessories, warranty and service. Council approved the matching purchase authorization under reference 2023-0033.',
+      source: elPasoMonitorPackage,
+    }],
+    procurement: [{
+      evidenceId: 'el-paso-2023-0033-approval', transactionId: 'el-paso-2023-0033',
+      title: 'ZOLL X Series monitors and services',
+      status: 'Approved', eventDate: elPasoMonitorApproval.date, supplier: 'Zoll Medical Corporation',
+      amount: 370052.72, amountBasis: 'Authorization', retrievedOn: '2026-11-30',
+      details: 'Council authorized an estimated amount for a one year purchase order. The published action identifies the Mobile Integrated Health Team and Rescues 36 and 38 as the intended recipients of the package.',
+      source: elPasoMonitorApproval,
+    }],
+  },
   {
     registryKey: 'FDID:MI:08205', registryName: 'Dearborn Fire Department',
     equipment: [{

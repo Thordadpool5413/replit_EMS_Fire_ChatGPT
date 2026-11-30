@@ -6,6 +6,38 @@
   "batchScope": "Retained procurement records plus nationwide NERIS incident summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
+      "id": "el-paso-council-2023-0033",
+      "owner": "City of El Paso",
+      "url": "https://elpasotexas.legistar.com/View.ashx?G=2431E662-8524-4328-8249-389E26A066A2&GUID=C2EFB04D-6E5D-4E20-94BF-35C542DCCE9D&ID=1073351&M=M#page=59",
+      "access": "Official public council minutes and staff meeting packet",
+      "nativeId": "Council item 25, purchase reference 2023-0033, adopted 2023-01-18",
+      "subject": "El Paso Fire Department, FDID TX GB803",
+      "scope": "One department purchase authorization with an estimated package amount",
+      "reportingPeriod": "Council decision on 2023-01-18",
+      "fields": [
+        "equipment.model",
+        "equipment.quantity",
+        "equipment.supplier",
+        "equipment.approvedOn",
+        "procurement.amount",
+        "procurement.status"
+      ],
+      "attribution": "Minutes and staff packet agree on the purchase reference, supplier, estimated value, date, and department. Staff specifies eight monitors.",
+      "retention": "Council and staff source locators, hashes and selected structured facts",
+      "lastSuccessfulRetrieval": "2026-11-30",
+      "acquired": 1,
+      "attributed": 1,
+      "published": 0,
+      "publicationStatus": "Integrated in branch build; Replit publication pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts",
+      "evidence": "docs/procurement/2026-11-30-municipal-monitor-approvals.md",
+      "sha256": "50dffd96db854d2ac9aa9c7b97a6fb9bae533b9e51da4c45e796a6af8cd9993b",
+      "supportingSource": "https://elpasotexas.legistar.com/View.ashx?G=2431E662-8524-4328-8249-389E26A066A2&GUID=CB198ECE-5C64-4213-95A6-A464C84A4E09&ID=11571181&M=F#page=1",
+      "supportingSourceSha256": "fbedf4db309aca75483852efe7d32fcac7dc3cc376ee72e98dd58d14fe95d819",
+      "limitations": "The adopted motion permits issuing a purchase order at the stated estimate. Receipt, actual payment, contract start and in-service count are unverified.",
+      "nextAction": "Seek issued orders, executed contract, receiving record, payment ledger and inventory independently."
+    },
+    {
       "id": "dearborn-council-1-47-26",
       "owner": "City of Dearborn",
       "url": "https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Minutes.pdf#page=12",

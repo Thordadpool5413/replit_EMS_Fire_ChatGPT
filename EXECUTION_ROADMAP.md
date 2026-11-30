@@ -2,7 +2,7 @@
 
 ## Municipal equipment approvals · November 30, 2026
 
-The Dearborn and Shaker Heights councils approved LIFEPAK 35 packages for their fire departments. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).
+Dearborn and Shaker Heights approved LIFEPAK 35 packages for their fire departments. El Paso approved a ZOLL X Series package under reference 2023-0033. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).
 
 ## Medical direction and clinical intelligence · November 30, 2026
 

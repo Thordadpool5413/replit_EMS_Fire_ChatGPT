@@ -134,7 +134,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     keys.some((k) => k.startsWith('STATE-EMS:FL:license:'))
       ? read('Florida license contacts', loadLicenseContacts())
       : undefined,
-    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string};stateEms?:{counters:{rows:number;attached:number;reviewCandidates:number;duplicates:number}}}>('data/providers/awards-'+ref.state+'.json')),
+    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string;publicAssistance?:{sourceRows:number;eligibleAndObligatedRows:number;attachedRows:number;ambiguousRows:number;unmatchedRows:number;profileCount:number}};stateEms?:{counters:{rows:number;attached:number;reviewCandidates:number;duplicates:number}}}>('data/providers/awards-'+ref.state+'.json')),
     read(
       'Directory contacts',
       snapshot<Record<string, DepartmentContact>>('data/providers/contacts-' + ref.state + '.json'),
@@ -372,5 +372,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { facts, records, contacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

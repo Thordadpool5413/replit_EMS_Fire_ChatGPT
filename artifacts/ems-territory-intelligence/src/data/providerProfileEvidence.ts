@@ -51,6 +51,7 @@ export type ProviderEquipmentEvidence = {
 };
 
 export type ProviderFundingEvidence = {
+  evidenceType?: 'fema-public-assistance';
   evidenceId?: string;
   documentId?: string;
   rowId?: string;
@@ -64,6 +65,7 @@ export type ProviderFundingEvidence = {
   projectTotal?: number | null;
   matchText?: string;
   fundingStatus?: string;
+  projectCloseoutStatus?: string;
   publishedOn?: string | null;
   awardedOn?: string | null;
   observedOn?: string;
@@ -73,7 +75,7 @@ export type ProviderFundingEvidence = {
   previousReports?: { amount: number; localMatch?: number; projectTotal?: number; note: string; source: ProviderEvidenceSource }[];
   title: string;
   amount?: number;
-  status: 'Requested' | 'Approved' | 'Awarded' | 'Reported expenditure';
+  status: 'Requested' | 'Approved' | 'Awarded' | 'De-obligation' | 'Reported expenditure';
   fiscalYear?: number;
   localMatch?: number;
   spendBy?: string;

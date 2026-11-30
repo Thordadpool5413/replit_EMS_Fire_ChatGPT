@@ -4,6 +4,9 @@ import { profileSourceKey } from '../src/services/departmentIdentity';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
+import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
+import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
+import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
 type Grant = {
   id: string;
@@ -29,9 +32,9 @@ const texasGrantEditions: StateGrantEdition[] = JSON.parse(
   gunzipSync(readFileSync(new URL('./data/texas-fire-grants.json.gz', import.meta.url))).toString(),
 );
 function texasRecipientKey(recipient: string, county: string) {
-  const name = normalized(recipient)
+  const name = normalizeAwardRecipientName(recipient)
     .replace(/\s+(?:inc|incorporated|llc)$/, '');
-  return name + '|' + normalized(county.replace(/ County$/i, ''));
+  return name + '|' + normalizeAwardRecipientName(county.replace(/ County$/i, ''));
 }
 
 type Edition = { checked: string; records: Grant[] };
@@ -42,26 +45,11 @@ const purchases: { throughDate: string; byState: Record<string, { awards: Contra
   JSON.parse(
     readFileSync(new URL('../public/data/national-aed-procurement.json', import.meta.url), 'utf8'),
   );
-function normalized(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .replace(/\bdept\b/g, 'department')
-    .replace(/\bv\s*f\s*d\b/g, 'volunteer fire department')
-    .replace(/\bfire\s+dist\b/g, 'fire district')
-    .replace(/\bfire\s+co\b/g, 'fire company')
-    .replace(/\bfire\s+pro(?:t|tection)?\s+dist(?:rict)?\b/g, 'fire protection district')
-    .replace(/\s+(?:incorporated|inc)(?=\s*$)/, '')
-    .replace(/\bvol\b/g, 'volunteer')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 export function departmentAwards(state: string, rows: DirectoryProvider[], countyNames: Record<string, string>) {
   const names = new Map<string, Set<string>>();
   for (const row of rows)
     for (const value of [row.name, ...(row.aliases ?? [])]) {
-      const name = normalized(value);
+      const name = normalizeAwardRecipientName(value);
       if (!/\b(fire|ambulance|ems|rescue|emergency medical services)\b/.test(name)) continue;
       // Generic service labels and government-only payees cannot identify the operating agency.
       if (
@@ -105,7 +93,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     .filter((r) => r.vendorState === state)
     .sort((a, b) => b.fiscalYear - a.fiscalYear || a.awardNumber.localeCompare(b.awardNumber))) {
     counters.grantRows++;
-    accept(names.get(normalized(r.vendorName)), {
+    accept(names.get(normalizeAwardRecipientName(r.vendorName)), {
       title: 'Assistance to Firefighters Grant · ' + r.awardNumber,
       status: 'Awarded',
       fiscalYear: r.fiscalYear,
@@ -123,7 +111,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
   }
   for (const r of purchases.byState[state]?.awards ?? []) {
     counters.contractRows++;
-    accept(names.get(normalized(r.recipient)), {
+    accept(names.get(normalizeAwardRecipientName(r.recipient)), {
       title: 'Federal contract recipient · ' + r.id,
       status: 'Awarded',
       ...(r.awardAmount != null ? { amount: r.awardAmount } : {}),
@@ -171,6 +159,13 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     key: profileSourceKey(row.ref), name: row.name, aliases: row.aliases,
   })));
   for (const [key, events] of Object.entries(stateEms.byProvider)) (byProvider[key] ??= []).push(...events);
+  const publicAssistance = resolveFemaPublicAssistanceAwards(
+    state,
+    rows,
+    femaPublicAssistanceEdition,
+  );
+  for (const [key, events] of Object.entries(publicAssistance.byProvider))
+    (byProvider[key] ??= []).push(...events);
   // Public source rows and candidate suggestions stay separate from attached profile evidence.
-  return { byProvider, counters, stateEms };
+  return { byProvider, counters: { ...counters, publicAssistance: publicAssistance.counters }, stateEms };
 }

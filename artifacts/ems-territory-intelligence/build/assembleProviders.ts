@@ -5,6 +5,7 @@ import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/
 import { addressText } from '../src/services/providerLocationContract';
 import { countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
 import { departmentAwards } from './departmentAwards';
+import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
 import { historicSites, matchHistoricStations } from './stationHistory';
@@ -190,6 +191,14 @@ const counts = {
 const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
+const publicAssistanceTotals = {
+  sourceRows: 0,
+  eligibleAndObligatedRows: 0,
+  attachedRows: 0,
+  ambiguousRows: 0,
+  unmatchedRows: 0,
+  profileCount: 0,
+};
 type Member = { ref: ProviderProfileRef; profile: PublicProviderProfile };
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
@@ -597,6 +606,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'contacts-' + state + '.json'), JSON.stringify(contacts));
   }
   const awards = departmentAwards(state,rows,manifest.countyNames);
+  for (const key of Object.keys(publicAssistanceTotals) as (keyof typeof publicAssistanceTotals)[])
+    publicAssistanceTotals[key] += awards.counters.publicAssistance[key];
   assert.ok(awards.stateEms.counters.attached <= awards.stateEms.counters.rows);
   assert.ok(!awards.stateEms.candidates.some(candidate => candidate.reason === 'invalid-review'),
     'A reviewed state EMS award identity no longer resolves uniquely in ' + state);
@@ -705,6 +716,35 @@ for (const state of Object.keys(manifest.byState)) {
   );
   await publishSnapshot('practices-' + state + '.json', JSON.stringify(locations));
 }
+const inDirectoryScope = femaPublicAssistanceEdition.records.filter(row =>
+  Object.hasOwn(manifest.byState, row.stateAbbreviation),
+);
+const eligibleObligatedInScope = inDirectoryScope.filter(row =>
+  row.damageCategoryCode === 'E - Buildings and Equipment' &&
+  row.eligibilityStatus === 'E' &&
+  row.fundingStatus === 'O',
+);
+assert.equal(
+  publicAssistanceTotals.sourceRows,
+  inDirectoryScope.length,
+  'Every retained FEMA category-E source row in the state/DC directory scope must be counted',
+);
+assert.equal(
+  publicAssistanceTotals.eligibleAndObligatedRows,
+  eligibleObligatedInScope.length,
+  'Every eligible FEMA obligation in the state/DC directory scope must be reconciled',
+);
+assert.equal(
+  publicAssistanceTotals.attachedRows +
+    publicAssistanceTotals.ambiguousRows +
+    publicAssistanceTotals.unmatchedRows,
+  publicAssistanceTotals.eligibleAndObligatedRows,
+  'Every eligible FEMA obligation must be attached, ambiguous or unmatched exactly once',
+);
+console.log('Validated FEMA Public Assistance profile mapping', JSON.stringify({
+  ...publicAssistanceTotals,
+  outsideDirectoryScope: femaPublicAssistanceEdition.records.length - inDirectoryScope.length,
+}));
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

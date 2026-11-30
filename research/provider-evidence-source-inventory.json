@@ -1,6 +1,6 @@
 {
-  "researchDate": "2026-11-29",
-  "scope": "Public sources only; no imports or production queries",
+  "researchDate": "2026-11-30",
+  "scope": "Public sources only; local Replit source-edition acquisition; no private data or production queries",
   "sources": [
     {
       "title": "District of Columbia - Automated External Defibrillator",
@@ -844,6 +844,25 @@
       "verification": "saved-page-or-snippet",
       "observedAt": "2026-11-29",
       "publicationDate": "Not established; use reporting period separately"
+    },
+    {
+      "category": "grants",
+      "title": "OpenFEMA Public Assistance Grant Award Activities, version 2",
+      "owner": "Federal Emergency Management Agency (FEMA)",
+      "stable_url": "https://www.fema.gov/api/open/v2/PublicAssistanceGrantAwardActivities",
+      "native_identifiers": "applicantId, stateAbbreviation, disasterNumber, pwNumber and versionNumber. API id is not persistent across refreshes.",
+      "available_fields": ["applicantName", "applicantId", "stateAbbreviation", "county", "projectTitle", "damageCategoryCode", "disasterNumber", "pwNumber", "versionNumber", "dateObligated", "federalShareObligated", "fundingStatus", "eligibilityStatus", "paCloseoutStatus"],
+      "geography": "Applicant state and source-reported applicant county/political subdivision; not the provider's service territory; 116 territorial rows retained but not routed",
+      "reporting_period": "Retained category-E obligation rows from 1998-12-15 through 2026-11-18",
+      "update_cadence": "Current edition retrieved 2026-11-30; manual refresh only; field dictionary last refresh 2026-07-21",
+      "access_method": "Public paginated JSON API; four applicant-name filters (Fire, EMS, Ambulance, Rescue), category E only, 1000 rows per page",
+      "safe_match_classification": "Exact unique normalized applicant name and same-state canonical provider profile only. Of 2,324 eligible/obligated rows in the app's state/DC scope, 902 attach; 132 are ambiguous and 1,290 unmatched. Territorial rows remain unrouted.",
+      "evidence_path": "research/sources/fema-public-assistance-category-e.md",
+      "key": "provider-grants-39",
+      "evidencePath": "research/sources/fema-public-assistance-category-e.md",
+      "verification": "pinned-source-edition-and-profile-build",
+      "observedAt": "2026-11-30",
+      "publicationDate": "Per-record obligation date; not a purchase or equipment delivery date"
     }
   ]
 }

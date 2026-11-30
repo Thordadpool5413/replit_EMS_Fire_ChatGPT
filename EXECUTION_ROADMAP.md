@@ -8,6 +8,31 @@ Reports & intelligence now has a public evidence queue for every manufacturer, o
 
 Every row opens the assembled provider profile and retains the original source, reporting status and any stated model, maker, supplier, quantity, owner, maintainer or dates. Proposed and historical records stay distinct from reported in-service equipment. No supplier, county service area or current inventory is inferred. The next acquisition pass should start with these documented equipment profiles and expand to additional providers only when provider-specific sources are available. National equipment and clinical gaps remain open.
 
+## FEMA Public Assistance funding mapping · November 30, 2026
+
+Acquired the official OpenFEMA Public Assistance v2 source for category-E
+Buildings and Equipment projects. The pinned edition contains 2,650 distinct
+source rows from four bounded applicant-name queries in 47 state/territory
+jurisdictions. Within the app's 50-state/DC directories, 2,534 rows include
+2,324 eligible and obligated rows. The resolver links 902 source observations
+to 432 exact, unique same-state provider profiles across 38 states. It leaves
+132 ambiguous and 1,290 unmatched eligible/obligated rows unattached; 116
+territorial rows remain acquired but outside directory scope. Each linked
+record preserves the applicant ID, disaster/project/version, obligation date,
+source-reported applicant jurisdiction and signed federal-share amount.
+
+This improves documented funding visibility in existing provider profiles; it
+does not identify actual itemized equipment, suppliers, purchases, deliveries,
+current equipment or service areas. Versions and negative adjustments remain
+separate. State and county discovery continues to use independent provider
+geography. See `research/sources/fema-public-assistance-category-e.md`.
+
+Next: review identity-held FEMA rows and continue acquiring authoritative,
+itemized equipment, supplier/receiving, clinical and non-FEMA grant evidence
+for additional provider profiles. Nationwide equipment and clinical gaps remain
+open; this public source edition is bundled in Replit, not written to PostgreSQL
+or deployed to production.
+
 ## Idaho funding acquisition · November 30, 2026
 
 The follow-on FY2022–FY2026 report yielded 35 parsed vehicle awards. Six FY2025

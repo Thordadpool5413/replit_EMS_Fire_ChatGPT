@@ -3,6 +3,7 @@ import { Activity, ArrowDown, ArrowUpRight, BadgeCheck, BriefcaseMedical, Calend
 import type { EquipmentCategory, EquipmentStatus, ProviderEquipmentEvidence, ProviderEvidence, ProviderEvidenceSource, ProviderFundingEvidence } from '../../data/providerProfileEvidence';
 import { providerCurrency } from '../../services/providerCardIntelligence';
 import { procurementMetadata } from '../../services/procurementDisplay';
+import { fundingEvidenceMetadata } from '../../services/fundingEvidenceDisplay';
 import './ProviderRecord.css';
 import { ProviderSourceLink } from './ProviderSourceLink';
 export { ProviderSourceLink } from './ProviderSourceLink';
@@ -25,6 +26,7 @@ const statusStyle = {
   Requested: { tone: 'planned', icon: CalendarClock },
   Approved: { tone: 'service', icon: BadgeCheck },
   Awarded: { tone: 'service', icon: CircleDollarSign },
+  'De-obligation': { tone: 'muted', icon: ArrowDown },
   'Reported expenditure': { tone: 'contract', icon: Receipt },
 } satisfies Record<EquipmentStatus | ProviderFundingEvidence['status'], { tone: string; icon: typeof HeartPulse }>;
 
@@ -56,27 +58,22 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
   const currency = entry.evidenceId
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
     : providerCurrency;
+  const sourceAwardFields = fundingEvidenceMetadata(entry, currency);
   return <li className="pr-timeline-event" data-tone={statusStyle[entry.status].tone}>
     <span className="pr-timeline-marker" aria-hidden="true" />
     <div className="pr-timeline-date">{entry.source.date}</div>
     <EvidenceStatus status={entry.status} />
     <h3>{entry.title}</h3>
     {entry.amount !== undefined && <p className="pr-funding-amount">{currency.format(entry.amount)}</p>}
-    {entry.evidenceId && <p className="pr-muted">Reported award · not expenditure</p>}
+    {entry.evidenceId && <p className="pr-muted">
+      {entry.status === 'De-obligation'
+        ? 'Reported federal-share de-obligation · not expenditure'
+        : 'Reported award · not expenditure'}
+    </p>}
     <p>{entry.basis}</p>
     <EvidenceFields values={[
       ['Fiscal year', entry.fiscalYear], ['Local match', entry.evidenceId || entry.localMatch === undefined ? undefined : currency.format(entry.localMatch)],
-      ...(entry.evidenceId ? [
-        ['Award cycle', entry.awardCycle], ['Recipient', entry.recipient],
-        ['Award report county', entry.reportedCounty], ['Document row', entry.rowId],
-        ['State award', entry.stateAward == null ? 'Not separately reported' : currency.format(entry.stateAward)],
-        ['Grantee match', entry.localMatch == null ? 'Not separately reported (source: ' + entry.matchText + ')' : currency.format(entry.localMatch)],
-        ['Project total', entry.projectTotal == null ? 'Not separately reported' : currency.format(entry.projectTotal)],
-        ['Source funding status', entry.fundingStatus], ['Published match', entry.matchText],
-        ['Award date', entry.awardedOn ?? 'Not reported'], ['Publication date', entry.publishedOn ?? 'Not reported'],
-        ['Source checked', entry.observedOn], ['Amount basis', entry.amountBasis],
-        ['Replaces', entry.supersedes], ['Superseded by', entry.supersededBy?.join(', ')],
-      ] as [string, string | number | undefined][] : []),
+      ...(entry.evidenceId ? sourceAwardFields : []),
       ['Spend by', entry.spendBy], ['Transaction reference', entry.transactionId], ['Purchasing vehicle', entry.purchasingVehicle],
     ]} />
     {entry.previousReports?.map((report, index) => <div key={index}>

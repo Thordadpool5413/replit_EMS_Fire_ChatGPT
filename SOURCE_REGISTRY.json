@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "reconciledOn": "2026-11-30",
   "inventory": "research/provider-evidence-source-inventory.json",
-  "inventoryStatus": "Existing 38-source research inventory retained; discovery does not imply operational ingestion.",
-  "batchScope": "Retained procurement records plus nationwide NERIS incident summaries and omitted department fields; no claim of complete equipment or clinical coverage",
+  "inventoryStatus": "Existing public research inventory retained and extended with a bounded OpenFEMA Public Assistance category-E edition; discovery does not imply complete operational ingestion.",
+  "batchScope": "Retained procurement records, nationwide NERIS summaries, FEMA category-E award-project rows and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
       "id": "idaho-emsave-fy2025",
@@ -188,6 +188,33 @@
       "evidence": "research/sources/chicago-243444-05-open-data-payment-rows.md",
       "limitations": "The 2024 amount is summarized; 2025–2026 rows are contract-level payments without delivered item quantities. The total is not a certified remaining contract balance. No delivery date or equipment inventory is established.",
       "nextAction": "Seek itemized orders or receiving records before asserting device quantities or delivery."
+    },
+    {
+      "id": "fema-public-assistance-category-e",
+      "owner": "Federal Emergency Management Agency (FEMA), OpenFEMA",
+      "url": "https://www.fema.gov/api/open/v2/PublicAssistanceGrantAwardActivities",
+      "access": "Public JSON API; no sign-in, private database access or production records",
+      "pagination": "Four bounded applicant-name queries (Fire, EMS, Ambulance, Rescue), 1000 records per page; counts and source-native IDs reconciled before retaining the edition",
+      "nativeId": "FEMA applicantId plus disasterNumber, pwNumber and versionNumber. Source UUID id is retained in the acquired source row but is not used as the durable evidence identity.",
+      "subject": "Public Assistance applicant and project worksheet; attached only to one exact normalized same-state canonical provider name",
+      "scope": "All-year category-E Buildings and Equipment rows returned for four applicant-name terms: 2,650 rows across 47 state/territory jurisdictions. The app's 50-state/DC provider catalogs contain 2,534 of those rows, including 2,324 eligible and obligated. 902 observations attach to 432 exact unique canonical provider profiles across 38 states; 132 are ambiguous and 1,290 are unmatched in the 50-state/DC scope. The 116 territorial rows remain acquired but outside the app directory's state/DC scope.",
+      "reportingPeriod": "Obligation dates in the retained source edition range from 1998-12-15 through 2026-11-18; project versions and closeout states are retained separately",
+      "fields": ["applicantId", "applicantName", "stateAbbreviation", "county", "projectTitle", "damageCategoryCode", "disasterNumber", "pwNumber", "versionNumber", "dateObligated", "federalShareObligated", "fundingStatus", "eligibilityStatus", "paCloseoutStatus"],
+      "attribution": "The applicant name, state and unique canonical same-state provider listing must match after documented recipient-name normalization. Multiple owners and missing matches are not attached. FEMA applicant IDs and project identifiers are retained as evidence context; the durable profile link queries those native project fields instead of the refresh-volatile UUID.",
+      "retention": "Public institution/project records only; no private, patient or customer information",
+      "cadence": "Explicit manual retrieval only; no scheduler, publication or production database writer",
+      "rateLimit": "No published limit identified; 1000-row pages and bounded, deduplicated keyword queries",
+      "lastSuccessfulRetrieval": "2026-11-30",
+      "lastFailure": null,
+      "acquired": 2650,
+      "attributed": 902,
+      "published": 0,
+      "publicationStatus": "Integrated in the local Replit app build; production deployment not performed",
+      "storage": "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz",
+      "sha256": "910e5a1e74b1932ffed09267bf8006d4fd88732e64b28628540cb70f7e3f5eca",
+      "evidence": "research/sources/fema-public-assistance-category-e.md",
+      "limitations": "Category E includes buildings, vehicles and equipment and does not name all purchased items. Obligations may be partial; negative values are de-obligations; versions are separate and not summed. Applicant geography is not provider geography. The source does not prove expenditure, supplier, delivery, equipment ownership or current stock. In the 50-state/DC scope, 132 ambiguous and 1,290 unmatched eligible/obligated rows remain unattached; 116 territorial rows are acquired but not routed. This filtered edition is not a complete national provider or funding census.",
+      "nextAction": "Review exact identity conflicts and source-unmatched applicants; acquire independent itemized equipment, purchasing, supplier and clinical evidence across the remaining provider population"
     }
   ]
 }

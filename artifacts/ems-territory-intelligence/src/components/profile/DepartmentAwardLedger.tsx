@@ -33,6 +33,9 @@ export function DepartmentAwardLedger({
           {edition.stateGrantRows ? ` Texas HB 2604 also contributed ${edition.stateGrantRows.toLocaleString()} approval rows, matched by department and county.` : null}
         </p>
       )}
+      {coverage && data.publicAssistanceCoverage && data.publicAssistanceCoverage.sourceRows > 0 && <p className="pr-muted">
+        FEMA Public Assistance category E · {data.publicAssistanceCoverage.eligibleAndObligatedRows.toLocaleString()} eligible, obligated project-version rows in this state · {data.publicAssistanceCoverage.attachedRows.toLocaleString()} attached through exact unique same-state provider names · {data.publicAssistanceCoverage.ambiguousRows.toLocaleString()} ambiguous · {data.publicAssistanceCoverage.unmatchedRows.toLocaleString()} unmatched. FEMA’s applicant county is not the provider’s service area. Project versions are separate federal-share obligations, not cumulative expenditure or current equipment inventory.
+      </p>}
       {coverage && data.stateEmsCoverage && data.stateEmsCoverage.rows > 0 && <p className="pr-muted">
         Public state EMS awards · {data.stateEmsCoverage.rows} source rows in this state ·{' '}
         {data.stateEmsCoverage.attached} explicitly reviewed row links ·{' '}

@@ -1,5 +1,24 @@
 # Requirements matrix
 
+## November 30 OpenFEMA applicant-to-provider funding increment
+
+The official OpenFEMA Public Assistance v2 category-E edition was acquired,
+validated, and connected to the shared provider evidence build. The public
+source contains 2,650 rows; the app's state/DC directories cover 2,534 rows,
+including 2,324 eligible/obligated rows. 902 project-version observations
+match 432 exact unique same-state provider profiles across 38 states. 132
+ambiguous and 1,290 unmatched eligible/obligated rows are held; 116 territorial
+rows remain unrouted. Applicant geography is displayed as source context only. Signed amounts, project
+versions, date, and source IDs are preserved; no expenditure, itemized device,
+supplier, delivery, or service-area inference is made.
+
+This bounded increment supports **EVIDENCE-014/015/016, ACQUISITION-017/018,
+FUNDING-027/028, DISPLAY-040/044 and COVERAGE-058**. Full national grant,
+equipment, procurement, supplier, clinical and operating-provider completeness
+remains in progress. The bundled public source is served by Replit; no
+PostgreSQL write or production release is claimed. Verification is in
+`VALIDATION_REPORT.md`.
+
 ## November 30 manufacturer-neutral equipment priority view
 
 The public Reports & intelligence queue resolves each existing source-backed equipment observation to the exact canonical provider profile and prioritizes by category, not by manufacturer: 44 profiles, 68 records, including AEDs (30 profiles), monitors/defibrillators (21), mechanical CPR (4), ventilators (1) and supplies (1). The count by category overlaps. All-maker category search, state/directory-county filters, source status, source links and profile navigation are implemented and locally checked. This is a new read-only public build asset, not a PostgreSQL import or a full equipment census. No production release is claimed.

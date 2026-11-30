@@ -1,5 +1,26 @@
 # Research backlog
 
+## OpenFEMA Public Assistance category-E mapping · November 30, 2026
+
+Acquired 2,650 distinct public category-E project rows across 47
+state/territory jurisdictions. The app's 50-state/DC directories cover 2,534
+rows, of which 2,324 are eligible and obligated. Exact unique normalized
+applicant name and same-state canonical profile matching maps 902 observations
+to 432 profiles across 38 states; 132 ambiguous and 1,290 unmatched rows
+remain unattached. 116 territorial rows remain acquired but unrouted. FEMA's
+applicant county field remains source context and does not
+change provider county or service-area placement. Every linked row is labeled
+as a federal-share obligation for its own project version, not expenditure or
+equipment delivery. Negative adjustments are preserved and versions are never
+summed. Exact source details and retained counts:
+`research/sources/fema-public-assistance-category-e.md`.
+
+This adds public funding evidence, not itemized EMS/fire equipment, a last
+supplier, clinical outcomes or complete provider coverage. Review the held
+applicant identities and separately acquire itemized official receiving,
+payment, equipment, supplier, and provider-reported quality sources. Continue
+outside the 38 matched states and avoid assuming a missing source is zero.
+
 ## Portfolio-relevant equipment priority · November 30, 2026
 
 The current public build has source-backed equipment evidence on **44 canonical provider profiles** across **68 equipment records**: AED on 30 profiles, monitor/defibrillator on 21, mechanical CPR on four, a ventilator on one and supplies on one. These overlapping category counts form the first evidence-review queue. Include all makers; do not restrict research to existing ZOLL records.

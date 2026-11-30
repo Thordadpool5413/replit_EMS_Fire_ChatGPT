@@ -56,6 +56,20 @@
       "fields": ["funding.title", "funding.amount", "funding.stateAward", "funding.recipient", "funding.awardCycle", "funding.rowId", "funding.documentId", "funding.source", "funding.identityReview"],
       "excludedInferences": ["current equipment inventory", "delivered quantity", "payment", "supplier", "last vendor", "clinical outcomes"],
       "verification": "src/services/idahoEmsAwards.test.tsx; build/assembleProviders.ts; scripts/report-project-coverage.py"
+    },
+    "fema-public-assistance-category-e": {
+      "source": "https://www.fema.gov/api/open/v2/PublicAssistanceGrantAwardActivities",
+      "storage": "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz",
+      "identity": "Exact normalized applicant name and source state must resolve to one canonical provider. Same applicant ID with distinct source names, multiple canonical owners, and missing names remain unattached.",
+      "backend": "scripts/data/refresh_fema_public_assistance.py -> retained FEMA source edition -> build/departmentAwards.ts -> data/providers/awards-{state}.json -> loadDepartmentBrief",
+      "database": "Public sourced observations served by the Replit application build; no customer records, PostgreSQL write, or production import",
+      "public": "?profile={state}/registry/{provider-key}#equipment or #grants -> ProviderEquipmentFunding and DepartmentAwardLedger",
+      "saved": "Existing shared public-evidence brief in the provider's saved profile; public source facts remain distinct from private user data",
+      "geography": "FEMA's applicant-county field is retained as an applicant jurisdiction label only. Provider county and service area continue to come from their existing source-matched directory records.",
+      "fields": ["funding.evidenceType", "funding.evidenceId", "funding.documentId", "funding.rowId", "funding.awardCycle", "funding.recipient", "funding.reportedCounty", "funding.amount", "funding.status", "funding.fundingStatus", "funding.projectCloseoutStatus", "funding.amountBasis", "funding.source"],
+      "selection": "OpenFEMA category E (Buildings and Equipment); applicant-name searches Fire, EMS, Ambulance and Rescue; only eligible (E), obligated (O) rows are attached. Retain project versions separately, including negative de-obligations.",
+      "excludedInferences": ["current equipment ownership or inventory", "itemized equipment", "purchase completion", "expenditure or payment", "supplier", "delivery", "provider county or service area from applicant jurisdiction", "sum of project versions"],
+      "verification": "src/services/femaPublicAssistance.test.ts; src/services/fundingEvidenceDisplay.ts; build/assembleProviders.ts; build/departmentAwards.ts; src/components/profile/ProviderFundingEntry; scripts/report-project-coverage.py"
     }
   },
   "publicEvidenceIndexes": {
@@ -164,11 +178,23 @@
         "funding.spendBy",
         "funding.transactionId",
         "funding.purchasingVehicle",
-        "funding.basis"
+        "funding.basis",
+        "funding.evidenceType",
+        "funding.evidenceId",
+        "funding.documentId",
+        "funding.rowId",
+        "funding.awardCycle",
+        "funding.recipient",
+        "funding.fundingStatus",
+        "funding.projectCloseoutStatus",
+        "funding.amountBasis",
+        "funding.source"
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
-        "artifacts/ems-territory-intelligence/build/departmentAwards.ts"
+        "artifacts/ems-territory-intelligence/build/departmentAwards.ts",
+        "artifacts/ems-territory-intelligence/src/services/femaPublicAssistance.ts",
+        "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
@@ -176,7 +202,49 @@
         "grants"
       ],
       "workspaceTopic": "purchasing",
-      "transformation": "USD, award stage and fiscal period. Preserve a source-reported county separately from provider geography; do not treat it as headquarters, station placement or service area. Use the shared transaction reference to link payments to the same procurement without adding them to its authorization or contract ceiling."
+      "fieldContractDefaults": {
+        "subjectType": "Public funding observation attributed only to a unique canonical operating provider in the same source state",
+        "storagePath": "ProviderEvidence.funding[] in generated data/providers/awards-{state}.json; source edition at build/data/fema-public-assistance-e.json.gz",
+        "backendPath": "scripts/data/refresh_fema_public_assistance.py -> build/femaPublicAssistanceAwards.ts -> build/departmentAwards.ts -> build/assembleProviders.ts -> loadDepartmentBrief",
+        "apiResponse": "Replit-served /data/providers/awards-{state}.json byProvider[providerKey][]; public source evidence only",
+        "publicRoute": "?profile={state}/registry/{provider-key}#equipment or #grants -> ProviderEquipmentFunding and DepartmentAwardLedger",
+        "workspaceRoute": "Existing saved profile public-evidence brief -> equipment and purchasing sections; private workspace records remain separate",
+        "stationDestination": "None; applicant county or applicant identity is not a station record",
+        "identityRequirements": "Exact normalized applicant name, matching state, one canonical operating profile; no county/proximity fallback",
+        "aggregation": "Keep disaster/project versions and signed federal-share obligations separate; no sum across versions or overlapping county rows",
+        "freshness": "Store source retrieval date; current production publication requires a separate release",
+        "access": "Public sourced evidence only; no customer records, private notes or production database writes",
+        "missing": "Do not infer absent amount, supplier, item, purchase completion, service area or outcome",
+        "historical": "Retain source dates, version, closeout and signed adjustment status",
+        "conflict": "Ambiguous identities remain unattached; source versions remain separate",
+        "responsive": "Shared evidence row layout in the existing responsive profile; field and source notes wrap on narrow viewports",
+        "pwa": "Served as a versioned public application data asset; no private-source cache behavior added",
+        "test": "src/services/femaPublicAssistance.test.ts; pnpm run test:ems:unit; source asset and native project-detail URL checked in development",
+        "status": "Local Replit build and development asset verified; signed-in display, GitHub CI and production parity not verified"
+      },
+      "fieldDefinitions": [
+        {"id":"funding.title","path":"title","label":"Project title","type":"string","required":true,"sourceField":"projectTitle"},
+        {"id":"funding.status","path":"status","label":"Funding event status","type":"enum","required":true,"values":["Requested","Approved","Awarded","De-obligation","Reported expenditure"],"sourceRule":"Negative federal-share obligations display as De-obligation; nonnegative eligible obligated rows display as Awarded"},
+        {"id":"funding.amount","path":"amount","label":"Federal share obligated","type":"currency","unit":"USD","required":false,"signed":true,"sourceField":"federalShareObligated"},
+        {"id":"funding.fiscalYear","path":"fiscalYear","label":"Fiscal year","type":"integer","required":false},
+        {"id":"funding.reportedCounty","path":"reportedCounty","label":"FEMA applicant jurisdiction","type":"string","required":false,"sourceField":"county","scope":"Applicant jurisdiction only, not provider county or service area"},
+        {"id":"funding.localMatch","path":"localMatch","label":"Local match","type":"currency","unit":"USD","required":false},
+        {"id":"funding.spendBy","path":"spendBy","label":"Spend-by date","type":"date","required":false},
+        {"id":"funding.transactionId","path":"transactionId","label":"Source transaction reference","type":"string","required":false},
+        {"id":"funding.purchasingVehicle","path":"purchasingVehicle","label":"Purchasing vehicle","type":"string","required":false},
+        {"id":"funding.basis","path":"basis","label":"Amount basis and limitations","type":"string","required":true},
+        {"id":"funding.evidenceType","path":"evidenceType","label":"Evidence source type","type":"enum","required":true,"values":["fema-public-assistance"]},
+        {"id":"funding.evidenceId","path":"evidenceId","label":"Stable observation ID","type":"string","required":true},
+        {"id":"funding.documentId","path":"documentId","label":"FEMA applicant ID","type":"string","required":true,"sourceField":"applicantId"},
+        {"id":"funding.rowId","path":"rowId","label":"Disaster/project/version","type":"string","required":true,"sourceFields":["disasterNumber","projectWorksheet","versionNumber"]},
+        {"id":"funding.awardCycle","path":"awardCycle","label":"Latest source obligation date","type":"date","required":false,"sourceField":"obligationDate"},
+        {"id":"funding.recipient","path":"recipient","label":"FEMA applicant","type":"string","required":true,"sourceField":"applicantName"},
+        {"id":"funding.fundingStatus","path":"fundingStatus","label":"FEMA eligibility/funding status","type":"string","required":true,"sourceFields":["eligibilityStatus","fundingStatus"]},
+        {"id":"funding.projectCloseoutStatus","path":"projectCloseoutStatus","label":"Project closeout status","type":"string","required":false,"sourceField":"projectCloseoutStatus"},
+        {"id":"funding.amountBasis","path":"amountBasis","label":"Reported amount basis","type":"string","required":true,"value":"FEMA federal share obligated"},
+        {"id":"funding.source","path":"source.url","label":"Original source record","type":"uri","required":true}
+      ],
+      "transformation": "USD, award stage and fiscal period when a source reports it. Preserve source-reported applicant geography separately from provider geography; do not treat it as headquarters, station placement or service area. FEMA category-E project worksheets retain the source project version and federal-share obligation as an individual observation; negative adjustments remain signed, versions are not summed, and no purchase, expenditure, supplier, delivery or current inventory is inferred. Use the shared transaction reference only where source records identify the same procurement."
     },
     "quality": {
       "fields": [

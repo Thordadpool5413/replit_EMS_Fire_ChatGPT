@@ -290,6 +290,7 @@
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
         "artifacts/ems-territory-intelligence/src/data/providerMedicalDirection.ts",
+        "artifacts/ems-territory-intelligence/src/data/providerFloridaMqaBatch.json",
         "artifacts/ems-territory-intelligence/public/registry/state-ems/FL-contacts.json"
       ],
       "section": "people",

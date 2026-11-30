@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import floridaMqaBatch from '../data/providerFloridaMqaBatch.json';
 import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
 import { departmentAliases, profileSourceKey } from './departmentIdentity';
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
@@ -19,9 +20,8 @@ test('medical oversight attaches to the existing Florida departments and exclude
     assert.equal(records?.length, 1);
     assert.equal(records?.[0].person.npi, npi);
     assert.equal(reconcileProviderEvidence([evidence!, evidence!])?.medicalOversight?.length, 1);
-
   }
-  assert.equal(findProviderEvidenceByConfirmedKeys(['FDID:FL:19052'])?.medicalOversight, undefined);
+  assert.equal(findProviderEvidenceByConfirmedKeys(['FDID:FL:19011'])?.medicalOversight, undefined);
 });
 
 test('Austin clinical actuals preserve fiscal periods and unknown denominators independently of oversight', () => {
@@ -56,5 +56,43 @@ test('Florida expansion preserves operating routes and allows state license corr
     assert.equal(relationship?.scope, 'Provider license ' + id);
     assert.equal(relationship.person.npi, npi);
     assert.match(relationship.person.license, /^FL ME[0-9]+$/);
+  }
+});
+
+test('the Florida MQA batch binds every qualified service credential to one existing provider route', () => {
+  const ids = new Set<string>();
+  for (const row of floridaMqaBatch.records) {
+    const source = 'STATE-EMS:FL:license:' + row.providerLicense;
+    assert.ok(row.registryKey === source || departmentAliases('FL', row.registryKey).includes(source));
+    assert.ok(!ids.has(source));
+    ids.add(source);
+    const evidence = findProviderEvidenceByConfirmedKeys([row.registryKey, ...departmentAliases('FL', row.registryKey)]);
+    assert.equal(evidence?.registryKey, row.registryKey);
+    const relationship = evidence.medicalOversight?.find(item => item.scope === 'Provider license ' + row.providerLicense);
+    assert.ok(relationship);
+    assert.equal(relationship.person.license, 'FL ' + row.physicianLicense);
+    assert.equal(relationship.person.npi, row.npi ?? undefined);
+    assert.equal(relationship.reportedEffectiveOn, row.reportedEffectiveOn);
+    const board = new URL(relationship.corroboration[0].url);
+    assert.equal(board.searchParams.get('LicInd'), String(row.boardRecord));
+    assert.equal(board.searchParams.get('ProCde'), String(row.boardProfession));
+  }
+  assert.equal(ids.size, floridaMqaBatch.counts.acceptedRelationships);
+  const boca = findProviderEvidenceByConfirmedKeys(['STATE-EMS:FL:license:5003']);
+  const bonita = findProviderEvidenceByConfirmedKeys(['STATE-EMS:FL:license:3606']);
+  assert.equal(boca?.medicalOversight?.[0].person.name, 'Jeniel Parmar, MD');
+  assert.equal(bonita?.medicalOversight?.[0].person.license, 'FL OS13845');
+  assert.equal(findProviderEvidenceByConfirmedKeys(['STATE-EMS:FL:license:5220'])?.medicalOversight, undefined);
+});
+
+test('DC clinical measures retain provider scope and actual values without importing targets or other cohorts', () => {
+  const evidence = findProviderEvidenceByConfirmedKeys(['FDID:DC:11001']);
+  const observations = evidence?.quality?.filter(row => row.clinicalObservation) ?? [];
+  assert.deepEqual(observations.map(row => row.value), [8.73, 36.5]);
+  assert.deepEqual(observations.map(row => row.clinicalObservation?.kind), ['outcome', 'process']);
+  for (const row of observations) {
+    assert.equal(row.reportingPeriod, 'FY2025');
+    assert.equal(row.clinicalObservation?.scope, 'provider');
+    assert.equal(row.clinicalObservation?.denominator, null);
   }
 });

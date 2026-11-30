@@ -192,6 +192,23 @@ export const departmentPublishedReports: ProviderEvidence[] = [
       label: 'Utstein 2 survival to hospital discharge', value: 48.25, format: 'percent', reportingPeriod: 'FY2025',
       context: 'The department tracks suspected cardiac etiology with initial ventricular fibrillation, witnessed by a bystander other than 911 personnel, and layperson CPR.',
       source: district,
+    }, {
+      label: 'Overall sudden cardiac arrest survival to hospital discharge', value: 8.73, format: 'percent', reportingPeriod: 'FY2025',
+      clinicalObservation: {
+        measureId: 'dc-fems-fy25-sudden-cardiac-arrest-overall-discharge', scope: 'provider', kind: 'outcome',
+        reporter: 'DC Fire and EMS', cohort: 'Patients overall who experienced a sudden cardiac arrest',
+        numerator: null, denominator: null,
+      },
+      source: { ...district, label: 'DC Fire and EMS FY2025 performance actuals, p. 24', url: district.url + '#page=25' },
+    }, {
+      label: 'Cardiac arrest with CPR from a layperson before EMS arrival', value: 36.5, format: 'percent', reportingPeriod: 'FY2025',
+      clinicalObservation: {
+        measureId: 'dc-fems-fy25-layperson-cpr', scope: 'provider', kind: 'process',
+        reporter: 'DC Fire and EMS', cohort: 'Patients eligible for the department’s layperson CPR measure',
+        numerator: null, denominator: null,
+      },
+      context: 'Layperson CPR includes family members and lay medical providers. The measure excludes first responders and EMS personnel.',
+      source: { ...district, label: 'DC Fire and EMS FY2025 performance actuals, p. 24', url: district.url + '#page=25' },
     }],
   },
   {

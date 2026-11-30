@@ -16,6 +16,7 @@ import {
   fetchAgencyDirectoryPage,
 } from "../utils/replitAgencyApi";
 import { saveAgencies, loadStoredAgencies } from "../utils/syncStore";
+import { cacheDirectoryRefresh } from "../services/directoryCachePolicy";
 import { dataSanitizationService } from "../services/dataSanitizationService";
 import {
   applyAgencySourceRecordData,
@@ -129,7 +130,7 @@ export function useAgencyRecords({
       }
       const merged = [...agencyMap.values()];
       try {
-        saveAgencies(merged);
+        cacheDirectoryRefresh(merged, saveAgencies);
       } catch (error) {
         toastRef.current?.(error instanceof Error ? error.message : "The local cache could not be saved.", "error");
       }

@@ -322,3 +322,31 @@ mtime_ms = 1796008716537
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b4916aee-b947-4dd0-bf6c-46353a37553c/d9a29793-c308-45ec-9652-a32646ec817d"
 storage_version_token = "1796009508844469"
 content_type = "text/csv"
+
+[[outputs]]
+id = "PS4AAp7vrmPV5TTZ2_MsE"
+uri = "file://generated-artifacts/replit-provider-import-20261130/results.html"
+type = "html"
+title = "Verified Replit provider import results"
+description = "Actual development insertion, complete repeat-run and public API results, state counts, and remaining evidence boundaries."
+logical_id = "108a2a28-aa84-48c6-b0e3-0c932fab32f6"
+content_hash = "sha256:9ab5161921a74f264e88db15ef74820593a0ddd45d51170ba1964234f8aa3072"
+size = 5857
+mtime_ms = 1796020620228
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/108a2a28-aa84-48c6-b0e3-0c932fab32f6/a8bab722-232e-4f44-a9a1-74d1806db2ce"
+storage_version_token = "1796020656091400"
+content_type = "text/html"
+
+[[outputs]]
+id = "4i9xH9WxbWLv9jH5U_wmJ"
+uri = "file://generated-artifacts/replit-provider-import-20261130/held-source-identities.csv"
+type = "table"
+title = "Provider identities held for review"
+description = "10,855 public source identities with geography, identity or duplication reasons; none was forced into the saved directory."
+logical_id = "a5000f58-346e-4dc8-a052-7be2b53dd624"
+content_hash = "sha256:440d9119a440fab215ccb92d2ced2e14dcde1676b794251e04056bf328a32243"
+size = 1306964
+mtime_ms = 1796020620316
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/a5000f58-346e-4dc8-a052-7be2b53dd624/3719a296-1c4b-4ecb-8773-c7b933f8d637"
+storage_version_token = "1796020656848079"
+content_type = "text/csv"

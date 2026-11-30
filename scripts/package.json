@@ -7,7 +7,10 @@
     "hello": "tsx ./src/hello.ts",
     "import:replit-records": "tsx ./src/import-replit-records.ts",
     "test:replit-migration": "tsx --test ./src/import-replit-records.test.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "providers:import": "tsx ./import-reviewed-providers.mts",
+    "test:provider-import": "tsx --test ./provider-import/contract.test.mts",
+    "typecheck:provider-import": "tsc -p tsconfig.provider-import.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.provider-import.json"
   },
   "devDependencies": {
     "@google-cloud/storage": "^7.22.0",

@@ -1,5 +1,17 @@
 # Validation report
 
+## November 30 executed Replit development provider import
+
+- **Actually inserted 34,533 profiles**, starting from zero saved development records, spanning all 50 states plus DC and 3,140 primary-location counties. Held 10,855 identities; 39 extra collision holds were added beyond the earlier source review.
+- Complete repeat execution inserted **0**, skipped **34,533**, and left the database count unchanged. Fresh post-import preparation found 0 new eligible profiles, 34,533 duplicates and 10,855 holds.
+- Anonymous development API checks verified every imported ID, native evidence key and state/county identity: 70 national pages, 172 GET requests including selected-state and individual-profile checks in all 51 scopes. Private notes/tasks/reviews and internal run metadata were absent.
+- Added a development-only, explicitly invoked, hash-pinned operator command; no public route or authorization bypass. Every bounded transaction rechecks all saved identity claims under the existing import advisory lock plus a write lock that also excludes racing manual edits. Existing payloads and history are never updated.
+- Real PostgreSQL adapter verification used a session-local temporary fixture table: insertion, retry preservation and rollback passed, with zero real agency writes during that test.
+- Fixed optional browser refresh caching so a nationwide backend directory cannot overflow localStorage or evict existing recovery data. Explicit user-save persistence retains its strict failure behavior.
+- Final checks passed: **697 unit tests**, workspace/operator TypeScript, web/API production builds and source/county checks. Read-only real-data browsing opened Brevard County's saved-profile links at 1366×900 and 390×844, with no horizontal document overflow or browser-storage warning. The opening video was skipped only in the temporary QA browser.
+- Public browsing remains anonymous; anonymous batch creation still returns 401. Production data, authentication membership and publication remain unchanged by this work.
+- The prior nationwide source acquisition obligation remains incomplete. Saved identities and existing evidence links are not newly acquired equipment/supplier/funding/clinical observations.
+
 ## November 30 canonical county discovery and safe import increment
 
 - Connected the import panel to the canonical county catalog, including NERIS departments and supported state EMS records; retained source, geography, station and billing-identity holds.

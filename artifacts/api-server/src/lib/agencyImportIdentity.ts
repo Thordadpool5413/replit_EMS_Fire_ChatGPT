@@ -10,6 +10,12 @@ const nameKey = (p: Payload) => [p.stateCode, p.name, p.city].map(v =>
  * Similar names cause a review hold, never an automatic merge.
  */
 export function assertAgencyImportIdentities(incoming: Payload[], existing: Payload[]): void {
+  const guard = agencyImportIdentityGuard(existing);
+  incoming.forEach(payload => guard.reserve(payload));
+}
+
+/** Reusable for a bounded administrative review. Reserve only after all checks pass. */
+export function agencyImportIdentityGuard(existing: Payload[]) {
   const ids = new Map(existing.map(p => [p.id, p]));
   const owners = new Map<string, Set<unknown>>();
   const names = new Map<string, Set<unknown>>();
@@ -32,9 +38,9 @@ export function assertAgencyImportIdentities(incoming: Payload[], existing: Payl
     }
   };
   existing.forEach(remember);
-  for (const payload of incoming) {
+  return { reserve(payload: Payload): void {
     const native = payload.registryIdentity as Payload | undefined;
-    if (!native) continue; // Existing non-registry workflows retain their current contract.
+    if (!native) return; // Existing non-registry workflows retain their current contract.
     const key = registryIdentityKey(native), claims = projectRegistryLinks(payload);
     if (!key || native.stateCode !== payload.stateCode || claims?.blocked ||
       native.sourceName === 'NERIS' && !/^FD\d{8}$/.test(String(native.identifier))) {
@@ -53,5 +59,5 @@ export function assertAgencyImportIdentities(incoming: Payload[], existing: Payl
       throw new AgencyImportIdentityError('A possible existing organization needs review before import.');
     }
     ids.set(payload.id, payload); remember(payload);
-  }
+  } };
 }

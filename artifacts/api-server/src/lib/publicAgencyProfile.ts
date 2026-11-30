@@ -19,6 +19,7 @@ export function publicAgencyProfilePayload(payload: Record<string, unknown>): Re
     "_factReviews",
     "_coordinateEvidenceDecisions",
     "_reviewOriginalValues",
+    "_administrativeImport",
   ]) {
     delete publicPayload[key];
   }

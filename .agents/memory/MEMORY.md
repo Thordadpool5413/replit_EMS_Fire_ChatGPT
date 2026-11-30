@@ -38,3 +38,4 @@
 - [Nationwide enrichment scope](nationwide-enrichment-scope.md) — audits and sample providers do not fulfill the user's nationwide acquisition and profile-integration requirement.
 - [Provider source coverage rows](provider-source-coverage-rows.md) — keep source listing identity distinct from the canonical profile route when counting evidence coverage.
 - [Discovery publication boundary](discovery-publication-boundary.md) — on-demand public-source reads do not authorize enabling scheduled GitHub redistribution.
+- [Development import targets](development-import-targets.md) — Replit platform environment labels do not establish the application database target.

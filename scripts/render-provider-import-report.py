@@ -4,10 +4,15 @@ import csv
 import hashlib
 import html
 import json
+import argparse
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-output = root / "generated-artifacts/provider-import"
+parser = argparse.ArgumentParser(description="Render an existing review-only provider proposal.")
+parser.add_argument("--directory", default="generated-artifacts/provider-import")
+args = parser.parse_args()
+output = (root / args.directory).resolve()
+assert (root / "generated-artifacts").resolve() in output.parents, "Reports must remain under generated-artifacts."
 summary = json.loads((output / "summary.json").read_text())
 assert summary["mode"] == "review-only" and summary["databaseWrites"] == 0
 assert sum(summary["totals"].values()) == summary["totalSourceProfiles"]

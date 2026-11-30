@@ -21,12 +21,14 @@ export type DirectoryProvider = {
 
 const pending = new Map<string, Promise<DirectoryProvider[]>>();
 
-export function loadProviderCatalog(state: string) {
+export function loadProviderCatalog(state: string, refresh = false) {
   if (!/^[A-Z]{2}$/.test(state)) return Promise.reject(new Error('Invalid state'));
+  if (refresh) pending.delete(state);
   let task = pending.get(state);
   if (!task) {
     task = fetch((import.meta.env?.BASE_URL ?? '/') + 'data/providers/' + state + '.json', {
       signal: AbortSignal.timeout(30000),
+      cache: refresh ? 'no-store' : 'default',
     })
       .then(async (response) => {
         if (!response.ok) throw Error('Department directory unavailable for ' + state);

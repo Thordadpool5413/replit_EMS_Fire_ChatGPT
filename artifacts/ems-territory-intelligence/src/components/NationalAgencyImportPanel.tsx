@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowUpRight, Check, ChevronLeft, ChevronRight, Database, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { Agency } from '../types';
 import {
-  buildNationwideRegistryPreview,
-  loadRegistryStatePreview,
+  registryImportSources,
   MAX_REGISTRY_IMPORT_SELECTION,
   type RegistryImportCandidate,
   type RegistryImportNationalPreview,
@@ -11,11 +10,12 @@ import {
   type RegistryImportResult,
   type RegistryImportWriteProgress,
   type RegistryImportDisposition,
+  type RegistryImportSource,
 } from '../services/nationalRegistryImport';
+import { loadCanonicalNationalPreview, loadCanonicalStatePreview } from '../services/canonicalProviderImport';
 import { loadAgencyWorkspaceAccess, type AgencyWorkspaceAccess } from '../services/agencyWorkspaceAccess';
 import { createSourceNativeAgency } from '../services/sourceNativeAgency';
-import { loadSourceDirectoryManifest, loadSourceDirectoryState } from '../services/nationalSourceDirectory';
-import { loadNationalLocationState } from '../services/nationalLocationSnapshot';
+import { loadSourceDirectoryManifest } from '../services/nationalSourceDirectory';
 
 type Props = {
   agencies: Agency[];
@@ -71,13 +71,13 @@ export function NationalAgencyImportPanel({
   const [preview, setPreview] = useState<RegistryImportNationalPreview>();
   const [manifest, setManifest] = useState<Awaited<ReturnType<typeof loadSourceDirectoryManifest>>>();
   const [selectedState, setSelectedState] = useState('');
-  const [statePreview, setStatePreview] = useState<Awaited<ReturnType<typeof loadRegistryStatePreview>>>();
+  const [statePreview, setStatePreview] = useState<Awaited<ReturnType<typeof loadCanonicalStatePreview>>>();
   const [loadingState, setLoadingState] = useState(false);
   const [stateProgress, setStateProgress] = useState<RegistryImportProgress>();
   const [scanError, setScanError] = useState('');
   const [stateError, setStateError] = useState('');
   const [scanning, setScanning] = useState(false);
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'USFA' | 'NPPES'>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | RegistryImportSource>('all');
   const [dispositionFilter, setDispositionFilter] = useState<RegistryImportDisposition | 'all'>('all');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Map<string, RegistryImportCandidate>>(() => new Map());
@@ -134,7 +134,7 @@ export function NationalAgencyImportPanel({
     let active = true;
     setLoadingState(true);
     setStateError('');
-    void loadRegistryStatePreview({
+    void loadCanonicalStatePreview({
       stateCode: selectedState,
       manifest,
       agencies,
@@ -162,11 +162,9 @@ export function NationalAgencyImportPanel({
     try {
       const loadedManifest = await loadSourceDirectoryManifest();
       setManifest(loadedManifest);
-      const result = await buildNationwideRegistryPreview({
+      const result = await loadCanonicalNationalPreview({
         manifest: loadedManifest,
         agencies,
-        loadStateRecords: loadSourceDirectoryState,
-        loadLocationState: loadNationalLocationState,
         onProgress: setStateProgress,
       });
       setPreview(result);
@@ -214,6 +212,29 @@ export function NationalAgencyImportPanel({
     setWriteResult(undefined);
     setWriteProgress({ processed: 0, created: 0, alreadyPresent: 0, total: selectedEligible.length });
     try {
+      if (!manifest || !directoryReady) throw new Error('Refresh the saved directory before creating profiles.');
+      // Re-run the same canonical and geography checks immediately before any write.
+      // A source or duplicate change requires review rather than silently applying an old proposal.
+      const refreshed = new Map<string, RegistryImportCandidate>();
+      for (const stateCode of new Set(selectedEligible.map(candidate => candidate.stateCode))) {
+        const review = await loadCanonicalStatePreview({ stateCode, manifest, agencies, refreshCatalog: true });
+        for (const candidate of review.candidates) refreshed.set(candidate.id, candidate);
+      }
+      for (const candidate of selectedEligible) {
+        const current = refreshed.get(candidate.id);
+        const retriedProfile = stagedRetry?.selectionKey === selectedProfilesKey
+          ? stagedRetry.profiles.find(profile => profile.registryIdentity && candidate.identity &&
+            profile.registryIdentity.identifier === candidate.identity.identifier &&
+            profile.registryIdentity.sourceName === candidate.identity.sourceName &&
+            profile.stateCode === candidate.stateCode)
+          : undefined;
+        const acknowledgedRetry = current?.disposition === 'duplicate' && retriedProfile &&
+          agencies.some(agency => agency.id === retriedProfile.id);
+        if (!acknowledgedRetry && (current?.disposition !== 'eligible' ||
+          JSON.stringify(current.identity) !== JSON.stringify(candidate.identity))) {
+          throw new Error('A selected source or saved identity changed. Run the scan again and review the updated results.');
+        }
+      }
       const profiles = stagedRetry?.selectionKey === selectedProfilesKey
         ? stagedRetry.profiles
         : selectedEligible.map(({ identity }) => {
@@ -253,7 +274,7 @@ export function NationalAgencyImportPanel({
 
       <div className="nri-notice" role="note" data-testid="notice-registry-limitations">
         <ShieldCheck size={18} aria-hidden="true" />
-        <p><strong>A listing is identity evidence only.</strong> Registry presence does not establish licensure, active operations, service area, equipment, contacts, or operational metrics. USFA updates are retired. NPPES Type 2 ambulance taxonomy is not licensure.</p>
+        <p><strong>Review the same canonical profiles shown in counties.</strong> Sources include USFA, NERIS and supported state EMS rosters. NPPES billing-only candidates, individual stations and conflicting county assignments are held out. A saved identity does not establish equipment, service coverage or clinical outcomes; available public evidence remains accessible without saving an account.</p>
       </div>
 
       <section className="nri-readiness" aria-labelledby="nri-readiness-title">
@@ -329,7 +350,7 @@ export function NationalAgencyImportPanel({
               ))}
             </div>
             <div className="nri-source-totals" data-testid="summary-source-totals">
-              {(['USFA', 'NPPES'] as const).map((source) => (
+              {registryImportSources.map((source) => (
                 <div key={source} data-testid={`row-source-totals-${source.toLowerCase()}`}>
                   <strong>{source}</strong>
                   <span>{count(sourceTotals?.[source].total ?? 0)} listings</span>
@@ -350,7 +371,7 @@ export function NationalAgencyImportPanel({
                     <tr key={state.stateCode} data-testid={`row-state-total-${state.stateCode}`}>
                       <th scope="row">{manifest.stateNames[state.stateCode] ?? state.stateCode}</th>
                       <td>{count(state.totals.eligible)}</td><td>{count(state.totals.excluded)}</td><td>{count(state.totals.duplicate)}</td><td>{count(state.totals.ambiguous)}</td><td>{count(state.totals.unassigned)}</td>
-                      <td><details data-testid={`details-state-source-${state.stateCode}`}><summary data-testid={`summary-state-source-${state.stateCode}`}>USFA + NPPES</summary><div className="nri-state-source-breakdown">{(['USFA', 'NPPES'] as const).map((source) => {
+                      <td><details data-testid={`details-state-source-${state.stateCode}`}><summary data-testid={`summary-state-source-${state.stateCode}`}>Registry sources</summary><div className="nri-state-source-breakdown">{registryImportSources.map((source) => {
                         const sourceCounts = state.bySource[source];
                         return <section key={source}><strong>{source}</strong><span>{count(sourceCounts.total)} total · {count(sourceCounts.eligible)} eligible · {count(sourceCounts.excluded)} excluded · {count(sourceCounts.duplicate)} duplicates · {count(sourceCounts.ambiguous)} possible · {count(sourceCounts.unassigned)} unassigned</span></section>;
                       })}</div></details></td>
@@ -374,7 +395,7 @@ export function NationalAgencyImportPanel({
               </label>
               <label>Source
                 <select value={sourceFilter} onChange={(event) => setSourceFilter(event.target.value as typeof sourceFilter)} data-testid="select-import-source" aria-label="Filter candidates by source">
-                  <option value="all">Both sources</option><option value="USFA">USFA</option><option value="NPPES">NPPES</option>
+                  <option value="all">All sources</option>{registryImportSources.map(source => <option key={source} value={source}>{source}</option>)}
                 </select>
               </label>
               <label>Disposition
@@ -398,7 +419,7 @@ export function NationalAgencyImportPanel({
               <details className="nri-county-totals" data-testid={`details-county-totals-${selectedState}`}>
                 <summary data-testid={`summary-county-totals-${selectedState}`}>Eligible listings by exact county <span>{Object.keys(selectedStateSummary.countyTotals).length} counties</span></summary>
                 <ul>{Object.entries(selectedStateSummary.countyTotals).sort((a, b) => a[1].countyName.localeCompare(b[1].countyName)).map(([fips, county]) => (
-                  <li key={fips} data-testid={`row-county-total-${fips}`}><strong>{county.countyName}</strong><span>{count(county.total)} listings</span><small>FIPS {fips} · USFA {count(county.USFA)} · NPPES {count(county.NPPES)}</small></li>
+                  <li key={fips} data-testid={`row-county-total-${fips}`}><strong>{county.countyName}</strong><span>{count(county.total)} listings</span><small>FIPS {fips} · {registryImportSources.map(source => `${source} ${count(county[source] ?? 0)}`).join(' · ')}</small></li>
                 ))}</ul>
               </details>
             )}

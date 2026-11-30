@@ -1,5 +1,17 @@
 # Validation report
 
+## November 30 canonical county discovery and safe import increment
+
+- Connected the import panel to the canonical county catalog, including NERIS departments and supported state EMS records; retained source, geography, station and billing-identity holds.
+- Added direct, uniquely matched saved-profile actions to county cards without requiring saved accounts for public browsing.
+- Added import-time server identity/occupied-ID checks inside serialized create-only transactions, plus selected-source revalidation before submission. No database schema or private-read boundary changed.
+- Passed **684 unit tests**, workspace TypeScript, web/API production builds, registry/source checks, county identity/routing, coverage freshness and all 71 requirement continuity checks.
+- Refreshed the read-only nationwide proposal: **45,388 examined, 34,572 proposed, 10,816 held, zero writes**.
+- Refreshed bounded federal defibrillator procurement discovery in 51 scopes: 377 unlinked candidates, all scopes partial. No candidate was promoted to provider equipment, funding or supplier evidence.
+- Development health returned 200 and anonymous batch creation returned 401. No production database mutation, Git push or publication performed.
+- Existing read-only responsive regression passed all 60 topic checks and public county/profile, sourced evidence, district-route and interstate-station-parent checks. Authorized database insertion was not executed.
+- Scope and remaining work: `research/provider-discovery-integration.md`. Nationwide acquisition and the actual authorized import remain incomplete.
+
 ## November 30 safe Git merge repair
 
 - Preserved the pre-repair history in a verified Git bundle and recovery branch, plus the conflicted index, working files, merge metadata and staged/unstaged patches in the ignored recovery directory.

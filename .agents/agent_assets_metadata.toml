@@ -294,3 +294,31 @@ mtime_ms = 1795992196502
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/16003ae8-fa82-410c-a8f7-2683be6e1299/2a81ff82-31ab-4fce-ae52-f83434278c81"
 storage_version_token = "1795992257706733"
 content_type = "text/csv"
+
+[[outputs]]
+id = "nKdAZhoLlE8bKKkAwfDmF"
+uri = "file://generated-artifacts/provider-import-current/review.html"
+type = "html"
+title = "Current nationwide provider import review"
+description = "Updated to the current canonical catalogs: 45,388 profiles examined, 34,572 proposed, 10,816 held; zero database writes."
+logical_id = "526163aa-bd17-4e9d-b5f3-7006c16fe7eb"
+content_hash = "sha256:0fd2f259eec1c9278d1e348ba6ae6435e2289d2702596501f019265fac603ee9"
+size = 72692
+mtime_ms = 1796008716541
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/526163aa-bd17-4e9d-b5f3-7006c16fe7eb/22ae95aa-21fc-4d36-95a8-5183d4d78c12"
+storage_version_token = "1796009507712817"
+content_type = "text/html"
+
+[[outputs]]
+id = "d3zYlrFVyW-THgDAOeK8T"
+uri = "file://generated-artifacts/provider-import-current/provider-review.csv"
+type = "table"
+title = "Current individual-provider review"
+description = "Every current provider proposal and hold, with source identity and reported versus proposed county assignments."
+logical_id = "b4916aee-b947-4dd0-bf6c-46353a37553c"
+content_hash = "sha256:2ffb919d292efb7bad5f3bee94bad729b6b3cdca7fec4d37454612d22b07733e"
+size = 12799051
+mtime_ms = 1796008716537
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b4916aee-b947-4dd0-bf6c-46353a37553c/d9a29793-c308-45ec-9652-a32646ec817d"
+storage_version_token = "1796009508844469"
+content_type = "text/csv"

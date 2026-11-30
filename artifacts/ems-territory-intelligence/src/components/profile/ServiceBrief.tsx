@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 import {
   Activity,
   Ambulance,

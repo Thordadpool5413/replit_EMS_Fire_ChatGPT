@@ -3,6 +3,12 @@ name: Browser regression checks
 description: Browser automation constraints and conventions for the EMS territory app.
 ---
 
+Server-rendered component tests run through `tsx` can require an explicit React import in each JSX-bearing component, even when Vite renders the same components correctly.
+
+**Why:** The test runner's JSX runtime can differ from Vite's automatic runtime; adding a rendered regression exposed `React is not defined` in previously browser-only components.
+
+**How to apply:** When extending server-rendered regressions, ensure the imported component tree has the required JSX runtime bindings. Do not hide the mismatch with a test-global React object.
+
 Select a DevTools target with `type: page` and the intended URL, never the first target.
 
 **Why:** Chromium can list an extension background page before the actual app tab, so navigation and layout polling silently inspect the wrong document.

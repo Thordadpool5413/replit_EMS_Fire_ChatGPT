@@ -245,6 +245,8 @@ paths:
           description: Replit sign-in is required
         "403":
           description: Agency-workspace editor access is required
+        "409":
+          description: A source identity, possible duplicate or occupied account ID needs review; the batch was not inserted
   /evidence/workspaces/{workspaceId}/role:
     get:
       operationId: getEvidenceWorkspaceRole

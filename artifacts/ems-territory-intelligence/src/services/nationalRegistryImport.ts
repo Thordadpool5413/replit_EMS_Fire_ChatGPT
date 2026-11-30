@@ -21,7 +21,8 @@ import {
   type LocationState,
 } from './nationalLocationSnapshot';
 
-export type RegistryImportSource = 'USFA' | 'NPPES';
+export const registryImportSources = ['USFA', 'NPPES', 'NERIS', 'State EMS', 'Regional EMS'] as const;
+export type RegistryImportSource = typeof registryImportSources[number];
 export type RegistryImportDisposition = 'eligible' | 'excluded' | 'duplicate' | 'ambiguous' | 'unassigned';
 export const MAX_REGISTRY_IMPORT_SELECTION = 500;
 
@@ -59,7 +60,7 @@ export interface RegistryImportStatePreview {
   bySource: Record<RegistryImportSource, RegistryImportCounts>;
   totals: RegistryImportCounts;
   candidates: RegistryImportCandidate[];
-  countyTotals: Record<string, { countyName: string; total: number; USFA: number; NPPES: number }>;
+  countyTotals: Record<string, { countyName: string; total: number; USFA: number; NPPES: number; NERIS?: number; 'State EMS'?: number; 'Regional EMS'?: number }>;
   locationSnapshotUnavailable: boolean;
 }
 
@@ -67,7 +68,7 @@ export interface RegistryImportNationalPreview {
   byState: RegistryImportStatePreview[];
   bySource: Record<RegistryImportSource, RegistryImportCounts>;
   totals: RegistryImportCounts;
-  exactCountyTotals: Record<string, { countyName: string; total: number; USFA: number; NPPES: number }>;
+  exactCountyTotals: RegistryImportStatePreview['countyTotals'];
   outsideStatesAndDc: number;
 }
 
@@ -162,6 +163,9 @@ const emptyCounts = (): RegistryImportCounts => ({
 const emptyBySource = (): Record<RegistryImportSource, RegistryImportCounts> => ({
   USFA: emptyCounts(),
   NPPES: emptyCounts(),
+  NERIS: emptyCounts(),
+  'State EMS': emptyCounts(),
+  'Regional EMS': emptyCounts(),
 });
 
 const normalized = (value: string | undefined) =>
@@ -233,7 +237,7 @@ function addCountyCount(
     NPPES: 0,
   };
   row.total += 1;
-  row[candidate.source] += 1;
+  row[candidate.source] = (row[candidate.source] ?? 0) + 1;
   countyTotals[candidate.countyFips] = row;
 }
 
@@ -404,7 +408,7 @@ export function aggregateRegistryNationalPreview(
   const totals = emptyCounts();
   const exactCountyTotals: RegistryImportNationalPreview['exactCountyTotals'] = {};
   for (const state of states) {
-    for (const source of ['USFA', 'NPPES'] as const) {
+    for (const source of registryImportSources) {
       for (const key of Object.keys(state.bySource[source]) as Array<keyof RegistryImportCounts>) {
         bySource[source][key] += state.bySource[source][key];
       }
@@ -417,6 +421,9 @@ export function aggregateRegistryNationalPreview(
       existing.total += county.total;
       existing.USFA += county.USFA;
       existing.NPPES += county.NPPES;
+      existing.NERIS = (existing.NERIS ?? 0) + (county.NERIS ?? 0);
+      existing['State EMS'] = (existing['State EMS'] ?? 0) + (county['State EMS'] ?? 0);
+      existing['Regional EMS'] = (existing['Regional EMS'] ?? 0) + (county['Regional EMS'] ?? 0);
       exactCountyTotals[fips] = existing;
     }
   }

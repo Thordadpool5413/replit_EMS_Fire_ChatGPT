@@ -13,6 +13,7 @@ import { agencyWorkspaceRole, canReadAgencyWorkspaceFields, requireAgencyWorkspa
 import { publicAgencyProfilePayload, agencyIdentityTransportPayload } from "../lib/publicAgencyProfile";
 import { AddressReviewError, reconcileAddressReviews } from "../lib/addressReviewReconciliation";
 import { coordinateDecision, CoordinateDecisionError, preserveCoordinateDecisions, currentCoordinatePreview } from "../lib/coordinateDecision";
+import { assertAgencyImportIdentities, AgencyImportIdentityError } from "../lib/agencyImportIdentity";
 
 const router: IRouter = Router();
 router.use("/agencies", (_req, res, next) => {
@@ -262,13 +263,31 @@ router.post("/agencies/batch-create", requireAgencyWorkspace, async (req, res) =
         : null;
       return { id: agency.id, stateCode, payload: { ...preserveCoordinateDecisions(undefined, reconcileAddressReviews(undefined, agency, req.user!.id, updatedAt)), _revision: 1, _updatedAt: updatedAt }, revision: 1 };
     });
-    const inserted = await db.insert(agencyRecordsTable).values(values)
-      .onConflictDoNothing().returning({ id: agencyRecordsTable.id });
+    const inserted = await db.transaction(async tx => {
+      // Serialize imports, then check identities across all saved rows, including
+      // records hidden from the anonymous directory. No history is overwritten.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('atlas:agency-import', 0))`);
+      const existing = await tx.select({
+        id: agencyRecordsTable.id,
+        stateCode: agencyRecordsTable.stateCode,
+        name: sql<unknown>`${agencyRecordsTable.payload}->'name'`,
+        city: sql<unknown>`${agencyRecordsTable.payload}->'city'`,
+        registryIdentity: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'`,
+        sourceRecordAssociations: sql<unknown>`${agencyRecordsTable.payload}->'sourceRecordAssociations'`,
+        fdid: sql<unknown>`${agencyRecordsTable.payload}->'fdid'`,
+        npiNumber: sql<unknown>`${agencyRecordsTable.payload}->'npiNumber'`,
+      }).from(agencyRecordsTable).limit(100001);
+      if (existing.length > 100000) throw new AgencyImportIdentityError('The directory exceeds the bounded import review. An indexed review is required.');
+      assertAgencyImportIdentities(records, existing);
+      return tx.insert(agencyRecordsTable).values(values)
+        .onConflictDoNothing().returning({ id: agencyRecordsTable.id });
+    });
     const insertedIds = new Set(inserted.map(row => row.id));
     const createdIds = records.filter(record => insertedIds.has(record.id)).map(record => record.id);
     return res.json({ createdIds });
   } catch (error) {
     if (error instanceof AddressReviewError) return requestError(res, 422, "invalid_address_review", error.message);
+    if (error instanceof AgencyImportIdentityError) return requestError(res, 409, "identity_review_required", error.message);
     logFailure(req, error, "batch-create");
     return requestError(res, 503, "database_unavailable", "The agency batch could not be saved.");
   }

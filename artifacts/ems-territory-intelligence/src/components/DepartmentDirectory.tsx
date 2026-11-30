@@ -1,8 +1,8 @@
 import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {coverageLabels,loadDepartmentCoverage,type Coverage} from '../services/departmentCoverage';
-import { workspaceFactsFor } from '../services/matchedWorkspaceFacts';
-import { useMemo, useState } from 'react';
+import { matchedWorkspaceAgency, workspaceFactsFor } from '../services/matchedWorkspaceFacts';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Ambulance,
@@ -136,11 +136,13 @@ export function DepartmentResults({
               (!!scope.city && row.city.toLowerCase() !== scope.city.toLowerCase()))
               ? local.basis + ' · ' + [local.city, row.ref.state].filter(Boolean).join(', ')
               : [row.city, row.ref.state].filter(Boolean).join(', ');
+          const saved = matchedWorkspaceAgency(row.ref, actions.agencies);
           const sourceControl = (
-            <button className="dd-source-toggle" type="button" aria-expanded={detail === key}
+            <><button className="dd-source-toggle" type="button" aria-expanded={detail === key}
               onClick={() => setDetail(detail === key ? '' : key)}>
               Registry details
-            </button>
+            </button>{saved && actions.onOpen && <button className="dd-source-toggle" type="button"
+              onClick={() => actions.onOpen?.(saved)}>Open saved profile</button>}</>
           );
           return (
             <li key={key} data-testid="public-provider-result">

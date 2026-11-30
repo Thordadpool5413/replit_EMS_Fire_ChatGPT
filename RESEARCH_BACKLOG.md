@@ -1,5 +1,11 @@
 # Research backlog
 
+## Portfolio-relevant equipment priority · November 30, 2026
+
+The current public build has source-backed equipment evidence on **44 canonical provider profiles** across **68 equipment records**: AED on 30 profiles, monitor/defibrillator on 21, mechanical CPR on four, a ventilator on one and supplies on one. These overlapping category counts form the first evidence-review queue. Include all makers; do not restrict research to existing ZOLL records.
+
+The new queue retains each profile's exact assembled route and its source status. It is not a complete equipment census. Start follow-up with the AED records, then monitors/defibrillators, mechanical CPR and ventilators, then supplies; check supplier, quantity, owner, purchase and lifecycle details against the cited source. Continue broader acquisition only through attributable provider sources. Do not infer current inventory from grants, approvals, planned purchases or contract records.
+
 ## Idaho source-linked awards · November 30, 2026
 
 The FY2022–FY2026 report contains 35 vehicle-award rows. Six FY2025 rows were

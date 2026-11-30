@@ -1,5 +1,11 @@
 # Requirements matrix
 
+## November 30 manufacturer-neutral equipment priority view
+
+The public Reports & intelligence queue resolves each existing source-backed equipment observation to the exact canonical provider profile and prioritizes by category, not by manufacturer: 44 profiles, 68 records, including AEDs (30 profiles), monitors/defibrillators (21), mechanical CPR (4), ventilators (1) and supplies (1). The count by category overlaps. All-maker category search, state/directory-county filters, source status, source links and profile navigation are implemented and locally checked. This is a new read-only public build asset, not a PostgreSQL import or a full equipment census. No production release is claimed.
+
+This verified local slice supports **EQUIPMENT-022/023, EVIDENCE-016, ACQUISITION-017, DISPLAY-040/041/042/044, COVERAGE-058 and VALIDATION-061**. Their parent requirements remain **In progress**: wider manufacturer/product catalogs, nationwide missing evidence acquisition, lifecycle/inventory completeness, clinical/financial coverage and production parity are not established by the 44-profile queue. `VALIDATION_REPORT.md` records the exact local verification scope.
+
 ## November 30 Idaho multi-year award follow-on
 
 `research/idaho-emsave-multi-year-vehicle-integration.md` records 35 rows parsed

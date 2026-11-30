@@ -2,6 +2,12 @@
 
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
+## Portfolio-relevant equipment priority · November 30, 2026
+
+Reports & intelligence now has a public evidence queue for every manufacturer, ordered by equipment category: AED, monitor/defibrillator, mechanical CPR and ventilator, then accessories/supplies. The nationwide build currently attaches 68 equipment evidence records to 44 canonical public profiles: 30 profiles have AED evidence, 21 monitor/defibrillator evidence, four mechanical CPR evidence, one ventilator evidence and one supplies entry. Category counts overlap. The initial queue is an exact-profile research index, not an inventory census or ZOLL-user list.
+
+Every row opens the assembled provider profile and retains the original source, reporting status and any stated model, maker, supplier, quantity, owner, maintainer or dates. Proposed and historical records stay distinct from reported in-service equipment. No supplier, county service area or current inventory is inferred. The next acquisition pass should start with these documented equipment profiles and expand to additional providers only when provider-specific sources are available. National equipment and clinical gaps remain open.
+
 ## Idaho funding acquisition · November 30, 2026
 
 The follow-on FY2022–FY2026 report yielded 35 parsed vehicle awards. Six FY2025

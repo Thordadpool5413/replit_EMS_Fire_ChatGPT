@@ -58,6 +58,22 @@
       "verification": "src/services/idahoEmsAwards.test.tsx; build/assembleProviders.ts; scripts/report-project-coverage.py"
     }
   },
+  "publicEvidenceIndexes": {
+    "portfolioEquipmentPriority": {
+      "scope": "One row per canonical public provider profile with source-backed AED, monitor/defibrillator, mechanical CPR, transport ventilator or supplies evidence",
+      "source": "Resolved public DepartmentBrief.evidence.equipment; retains original manufacturer-neutral source records",
+      "build": "artifacts/ems-territory-intelligence/build/assembleProviders.ts",
+      "output": "artifacts/ems-territory-intelligence/public/data/providers/equipment-evidence-priority.json",
+      "consumer": "artifacts/ems-territory-intelligence/src/components/PublicEquipmentEvidencePriority.tsx in Reports & intelligence",
+      "identity": "The exact canonical profile ref from the nationwide assembler; no name-only, county-only or proximity match",
+      "priority": ["AED", "monitor/defibrillator", "mechanical CPR and ventilator", "accessories and supplies"],
+      "makerScope": "All manufacturers; priority is product-category relevance, not existing ZOLL adoption",
+      "fields": ["provider profile route", "state", "directory county", "EMS/fire type", "equipment category", "manufacturer or brand", "model", "quantity", "supplier", "owner", "maintainer", "deployment", "status", "approval/purchase/payment/acquisition/warranty/service/pads/battery dates", "details", "source label", "source date", "source URL"],
+      "excludedInferences": ["current installed stock from proposals, approvals, grants or contracts", "supplier from manufacturer", "service area from directory county", "independent confirmation from source presence"],
+      "database": "Read-only public source evidence emitted as a Replit-served build asset; no PostgreSQL or private snapshot write",
+      "verification": "src/services/portfolioEquipmentPriority.test.ts; src/components/PublicEquipmentEvidencePriority.test.tsx; build assertion covers every assembled profile with equipment evidence"
+    }
+  },
   "categories": {
     "procurement": {
       "fields": ["procurement.evidenceId", "procurement.transactionId", "procurement.title", "procurement.status", "procurement.eventDate", "procurement.supplier", "procurement.amount", "procurement.amountBasis", "procurement.startsOn", "procurement.endsOn", "procurement.details", "procurement.retrievedOn"],
@@ -100,7 +116,7 @@
         "responsive": "Existing wrapping evidence rows and progressive disclosure; no information removed on phone",
         "pwa": "Online/current build required; no new caching of private records",
         "test": "artifacts/ems-territory-intelligence/src/services/procurementDisplay.test.ts",
-        "status": "Verification pending"
+        "status": "Local verification complete; production parity and end-user validation pending"
       },
       "transformation": "Read-only public observations. Same transaction reference is never added to funding amounts. Authorization and contract ceiling are not expenditures."
     },

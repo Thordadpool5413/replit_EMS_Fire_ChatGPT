@@ -44,6 +44,7 @@ import {
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
+import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -186,6 +187,7 @@ const counts = {
   nerisCapabilityProfiles: 0,
   nppesIdentityLinks: 0,
 };
+const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
 type Member = { ref: ProviderProfileRef; profile: PublicProviderProfile };
@@ -649,6 +651,16 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (nerisDepartmentFacts) counts.nerisDepartmentFactProfiles++;
     if (serviceCapabilities) counts.nerisCapabilityProfiles++;
     const equipment = brief.evidence?.equipment ?? [];
+    if (equipment.length) {
+      equipmentEvidencePriorityInputs.push({
+        ref: row.ref,
+        name: row.name,
+        city: row.city,
+        ...(row.county ? { countyFips: row.county, countyName: manifest.countyNames[row.county] } : {}),
+        kind: row.kind,
+        equipment,
+      });
+    }
     const presence = new Set<string>();
     for (const fact of brief.facts) {
       assert.ok(factSection[fact.kind], 'No display section for ' + fact.kind);
@@ -693,6 +705,13 @@ for (const state of Object.keys(manifest.byState)) {
   );
   await publishSnapshot('practices-' + state + '.json', JSON.stringify(locations));
 }
+const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
+assert.equal(
+  equipmentEvidencePriority.providerCount,
+  counts.equipment,
+  'Portfolio equipment queue must cover every public profile with equipment evidence',
+);
+await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
 assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');
 console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size, attachedEvidence: attachedEvidence.size }));

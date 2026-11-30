@@ -12,6 +12,7 @@ import {PublicIntelligenceDiscovery} from './PublicIntelligenceDiscovery';
 import {SharedEvidenceWorkspace} from './SharedEvidenceWorkspace';
 import {OpportunityRadar} from './OpportunityRadar';
 import {IntelligenceResearchQueue} from './IntelligenceResearchQueue';
+import {PublicEquipmentEvidencePriority} from './PublicEquipmentEvidencePriority';
 import {NationalSourceDirectory} from './NationalSourceDirectory';
 import { NationalAgencyImportPanel } from './NationalAgencyImportPanel';
 import {WorkspaceIcon,WorkspaceHeading} from './design/WorkspaceIcon';
@@ -53,6 +54,7 @@ export const WorkspaceHub: React.FC<{kind:'reports'|'settings';quarantinedProvid
     {kind==='reports'&&<SharedEvidenceWorkspace agencies={agencies}/>}
     {kind==='reports'&&<OpportunityRadar agencies={agencies} onOpen={onOpenAgency}/>}
     {kind==='reports'&&<NationalCompetitiveResearch agencies={agencies} onOpen={onOpenAgency}/>}
+    {kind==='reports'&&<PublicEquipmentEvidencePriority/>}
     {kind==='reports'&&<RecurringDiscoveryInbox/>}
     {kind==='reports'&&<PublicIntelligenceDiscovery agencies={agencies} onOpen={onOpenAgency}/>}
     {kind==='reports'&&<FederalSpendingDiscovery agencies={agencies} onOpen={onOpenAgency}/>}

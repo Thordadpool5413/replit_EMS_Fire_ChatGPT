@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 process.env.PROFILE_HELPERS_ONLY = '1';
-const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
+const { createCdpClient, evaluate, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
 const output = 'generated-artifacts/idaho-ems-awards';
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(path.join(os.tmpdir(), 'idaho-award-display-'));
@@ -16,7 +16,7 @@ const browser = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-
   '--remote-debugging-port=' + port, '--user-data-dir=' + directory, 'about:blank'], { stdio: 'ignore' });
 let cdp;
 const results = [];
-const awardVisible = "document.body.innerText.includes('Idaho EMSAVE · AED (4)') && document.body.innerText.includes('equipment-2')";
+const awardVisible = "Array.from(document.querySelectorAll('h3')).some(e=>e.textContent.includes('Idaho EMSAVE'))";
 try {
   await waitForJson('http://127.0.0.1:' + port + '/json/version');
   const pages = await fetch('http://127.0.0.1:' + port + '/json/list').then(r => r.json());
@@ -30,7 +30,9 @@ try {
   for (const [width, height] of [[1366, 900], [390, 844]]) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await cdp.send('Page.navigate', { url: 'http://127.0.0.1:80/?profile=ID/registry/usfa:ID:31201#equipment' });
-    await waitFor(cdp, awardVisible, 'public award detail', 90_000);
+    await new Promise(resolve => setTimeout(resolve, 11_000));
+    assert.ok(await evaluate(cdp, awardVisible), 'public award detail');
+    assert.ok(await evaluate(cdp, "document.body.innerText.includes('Idaho EMSAVE · AED (4)') && document.body.innerText.includes('equipment-2')"));
     assert.ok(await evaluate(cdp, 'document.documentElement.scrollWidth <= innerWidth + 2'));
     assert.ok(await evaluate(cdp, "document.body.innerText.includes('Award authorization only')"));
     await evaluate(cdp, "Array.from(document.querySelectorAll('h3')).find(e=>e.textContent.includes('Idaho EMSAVE')).scrollIntoView({block:'center'})");
@@ -38,17 +40,22 @@ try {
     await writeFile(`${output}/public-award-${width}.png`, Buffer.from(shot.result.data, 'base64'));
     await cdp.send('Page.navigate', { url: 'http://127.0.0.1:80/?state=ID&county=Cassia%20County' });
     const savedButton = `Array.from(document.querySelectorAll('.dd-cards li')).find(e=>e.innerText.includes('City of Burley Fire Department')) && Array.from(Array.from(document.querySelectorAll('.dd-cards li')).find(e=>e.innerText.includes('City of Burley Fire Department')).querySelectorAll('button')).find(b=>b.textContent.trim()==='Open saved profile')`;
-    await waitFor(cdp, `Boolean(${savedButton})`, 'Burley saved profile link', 120_000);
+    await new Promise(resolve => setTimeout(resolve, 11_000));
+    assert.ok(await evaluate(cdp, `Boolean(${savedButton})`), 'Burley saved profile link');
     await evaluate(cdp, `(${savedButton}).click()`);
-    await waitFor(cdp, "Boolean(document.querySelector('.provider-profile-overlay [data-testid=\"profile-sticky-header\"]'))", 'saved profile', 60_000);
+    await new Promise(resolve => setTimeout(resolve, 8_000));
+    assert.ok(await evaluate(cdp, "Boolean(document.querySelector('.provider-profile-overlay [data-testid=\"profile-sticky-header\"]'))"), 'saved profile');
     await evaluate(cdp, `document.querySelector('[data-testid="tab-profile-equipment"]').click()`);
-    await waitFor(cdp, awardVisible, 'saved award detail', 60_000);
+    await new Promise(resolve => setTimeout(resolve, 8_000));
+    assert.ok(await evaluate(cdp, awardVisible), 'saved award detail');
+    assert.ok(await evaluate(cdp, "document.body.innerText.includes('Idaho EMSAVE · AED (4)') && document.body.innerText.includes('equipment-2')"));
     assert.ok(await evaluate(cdp, 'document.documentElement.scrollWidth <= innerWidth + 2'));
     assert.ok(await evaluate(cdp, "!document.body.innerText.includes('Device storage is full')"));
     await evaluate(cdp, "Array.from(document.querySelectorAll('.provider-profile-overlay h3')).find(e=>e.textContent.includes('Idaho EMSAVE')).scrollIntoView({block:'center'})");
     shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
     await writeFile(`${output}/saved-award-${width}.png`, Buffer.from(shot.result.data, 'base64'));
-    results.push({ width, height, publicAward: true, savedAward: true, countySavedNavigation: true, horizontalOverflow: false });
+    results.push({ width, height, publicAward: true, savedAward: true,
+      countySavedNavigation: true, horizontalOverflow: false });
   }
   const report = { environment: 'development', productionBlocked: true, writes: 0, results };
   await writeFile(`${output}/display-verification.json`, JSON.stringify(report, null, 2) + '\n');

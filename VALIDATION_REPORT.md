@@ -1,5 +1,18 @@
 # Validation report
 
+## November 30 Idaho FY2022–FY2026 vehicle-award mapping
+
+- Acquired the official multi-year Idaho EMSAVE report and parsed **35** vehicle-award rows across FY2022, FY2023, FY2024, FY2025 and FY2026. The pinned PDF and extracted-text fingerprints were verified; all five report tables had expected consecutive row counts.
+- Compared all **six** FY2025 report rows against the existing detailed schedule and excluded them as duplicates. Retained **29** distinct rows; individually reviewed **six** source rows against exact existing provider identities. A separate review linked one existing FY2025 Bannock County award without adding a duplicate record.
+- Linked rows to Bannock County Ambulance District, Blackfoot Fire Department, Cascade Rural Fire Protection District, Council Valley Ambulance, Garden Valley Fire Protection District and Hagerman Fire Protection District. Added funding evidence to **four** previously unfunded profiles. Twenty-three new rows and 37 FY2025 rows remain candidates.
+- Coverage reconciliation: nationwide funding presence **2,172 → 2,176** profiles; Idaho **20 → 24**. Equipment presence stayed **44** nationwide; supplier presence **23** and quality presence **15** did not change. Source rows are awards, not inventory, purchase, payment, supplier or clinical results.
+- Source county is rendered as **Award report county** and remains separate from the provider's mapped county, headquarters, station placement and service area. Public and saved profiles share the existing evidence component.
+- `pnpm run test:ems:unit`: **707 passed, zero failed**. `pnpm run typecheck`: passed. `pnpm run test:ems-source-coverage`: passed for **56 jurisdictions**. County identity and routing passed for **51 state/DC scopes and 3,144 counties**.
+- Frontend production build passed with `DATABASE_URL` unset. Existing large-chunk advisory remains. Coverage report regeneration and `--check`, continuity for all **71** requirement IDs, and `git diff --check` passed.
+- `node scripts/check-idaho-multiyear-award-display.mjs`: passed for exact EMS and fire profiles at **1366×900** and **390×844**; amount, row ID, county-source label and no-horizontal-overflow were verified. `node scripts/check-idaho-award-display.mjs`: public and saved award path plus county-to-saved-profile navigation passed at the same widths. Browser checks were local and read-only; no production/customer data or database writes were used.
+- Source is bundled in the Replit application build, **not inserted into PostgreSQL**. No Git commit, push, GitHub synchronization or production publication was performed. Local branch remains four commits ahead of its existing `origin/main` tracking reference, with these new edits uncommitted.
+- This Idaho award increment does not complete nationwide provider evidence acquisition. Equipment inventories, actual suppliers and last-supplier histories, payment/receiving evidence, clinical outcomes and unresolved identities remain open.
+
 ## November 30 Idaho EMSAVE acquisition and provider display
 
 - Actually acquired **50** official FY2025 award rows: six vehicle and 44 equipment awards; the two source sections each total $850,000. The complete document's $1.7 million is not the newly attributed total.

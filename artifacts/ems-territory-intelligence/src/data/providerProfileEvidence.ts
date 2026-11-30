@@ -57,6 +57,8 @@ export type ProviderFundingEvidence = {
   awardCode?: string;
   awardCycle?: string;
   recipient?: string;
+  /** County printed in the award source; does not establish provider service area. */
+  reportedCounty?: string;
   amountBasis?: string;
   stateAward?: number | null;
   projectTotal?: number | null;

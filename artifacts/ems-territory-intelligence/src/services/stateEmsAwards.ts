@@ -1,12 +1,15 @@
 import importedRows from '../data/stateEmsAwardRecords.json';
 import idahoRows from '../data/idahoEmsAwardRecords.json';
+import idahoVehicleRows from '../data/idahoEmsaveVehicleAwardRecords.json';
 import { reviewedStateAwardLinks } from '../data/stateEmsAwardLinks';
 import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
 import type { ProviderEvidence, ProviderFundingEvidence } from '../data/providerProfileEvidence';
 import { observationKey } from './reconcileProviderEvidence';
 
-export const stateEmsAwardRecords: readonly StateEmsAward[] = [...importedRows, ...idahoRows] as StateEmsAward[];
+export const stateEmsAwardRecords: readonly StateEmsAward[] = [
+  ...importedRows, ...idahoRows, ...idahoVehicleRows,
+] as StateEmsAward[];
 export const allReviewedStateAwardLinks = [...reviewedStateAwardLinks, ...reviewedIdahoAwardLinks];
 const packet = {
   label: 'Previously imported Florida award schedule in Baker County packet', date: '2026-02-17',
@@ -26,6 +29,7 @@ export function stateAwardFunding(row: StateEmsAward, link: ReviewedStateAwardLi
   return {
     evidenceId: row.recordId, documentId: row.documentId, rowId: row.rowId,
     awardCycle: row.cycle, recipient: row.recipient, awardCode: row.awardCode ?? undefined,
+    ...(row.reportedCounty ? { reportedCounty: row.reportedCounty } : {}),
     title: row.program + ' · ' + row.purpose, status: row.status, amount: row.reportedAward,
     amountBasis: row.amountBasis, stateAward: row.stateAward, projectTotal: row.projectTotal,
     ...(row.localMatch !== null ? { localMatch: row.localMatch } : {}),
@@ -40,6 +44,8 @@ export function stateAwardFunding(row: StateEmsAward, link: ReviewedStateAwardLi
       'Award date and publication date are not reported; the cycle is not a spend-by deadline.' +
       (row.supersedes ? ' Amendment replaces ' + row.supersedes + '; not additive.' : '') +
       (supersededBy.length ? ' Superseded by ' + supersededBy.join(', ') + '; do not count as additional funding.' : '') +
+      (row.reportedCounty ? ' Source-listed grant county: ' + row.reportedCounty +
+        '; this is not a verified provider headquarters or service territory.' : '') +
       (prior ? ' ' + prior.note : ''),
     source: {
       label: row.program + ' · ' + (row.awardCode ?? row.rowId) + ' · page ' + row.page,

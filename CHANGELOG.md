@@ -1,5 +1,12 @@
 # Material changes
 
+## 2026-11-30 — Idaho multi-year EMSAVE vehicle awards
+
+- Parsed 35 official FY2022–FY2026 report rows, cross-checked and excluded its six duplicate FY2025 rows, and retained 29 unique source observations.
+- Linked six individually reviewed report rows to six existing provider profiles; one additional FY2025 Bannock award recipient was linked without duplicating the source event.
+- Preserved the report county as award-source geography and kept 23 new rows plus 37 FY2025 rows in review. No vehicle inventory, delivery, payment, supplier or clinical result was inferred.
+- Added the source-to-display path for anonymous public and saved profiles using the existing shared Replit application data build. No PostgreSQL, private record, production or GitHub changes were made.
+
 ## 2026-11-30 — Idaho EMSAVE award acquisition
 
 - Imported all 50 official FY2025 EMSAVE source rows with source and extracted-text fingerprints, complete-section validation and stable observation IDs.

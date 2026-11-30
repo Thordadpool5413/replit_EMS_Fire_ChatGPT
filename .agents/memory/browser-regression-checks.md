@@ -57,6 +57,12 @@ For a focused profile-topic layout check, open the profile directly on that topi
 
 **How to apply:** Keep the setup path limited to the topic being measured; test topic switching separately when navigation itself is in scope.
 
+Avoid repeatedly polling `document.body.innerText` while the full territory app is still rendering.
+
+**Why:** In headless Chromium at desktop width, repeated full-body text reads during initial profile hydration stalled DevTools evaluations, even though a settled page rendered and passed the same content assertions.
+
+**How to apply:** Wait on a small DOM marker or allow the profile to settle, then batch content, scope and overflow assertions into one evaluation.
+
 When selecting a named agency from the card directory, locate its exact heading and click the profile action within that heading's nearest card. Do not match the agency name against broad ancestor text, which can select another card when the ancestor contains multiple results.
 
 **Why:** A broad ancestor can contain a matching agency name elsewhere in the results while the first profile button belongs to a different agency.

@@ -8,6 +8,8 @@ export type StateEmsAward = {
   program: string;
   cycle: string;
   recipient: string;
+  /** Source-reported award-table county; not a service-area or headquarters claim. */
+  reportedCounty?: string;
   awardCode: string | null;
   purpose: string;
   status: 'Awarded';

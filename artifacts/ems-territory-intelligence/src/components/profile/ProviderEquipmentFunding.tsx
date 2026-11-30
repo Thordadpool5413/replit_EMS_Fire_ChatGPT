@@ -67,7 +67,8 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
     <EvidenceFields values={[
       ['Fiscal year', entry.fiscalYear], ['Local match', entry.evidenceId || entry.localMatch === undefined ? undefined : currency.format(entry.localMatch)],
       ...(entry.evidenceId ? [
-        ['Award cycle', entry.awardCycle], ['Recipient', entry.recipient], ['Document row', entry.rowId],
+        ['Award cycle', entry.awardCycle], ['Recipient', entry.recipient],
+        ['Award report county', entry.reportedCounty], ['Document row', entry.rowId],
         ['State award', entry.stateAward == null ? 'Not separately reported' : currency.format(entry.stateAward)],
         ['Grantee match', entry.localMatch == null ? 'Not separately reported (source: ' + entry.matchText + ')' : currency.format(entry.localMatch)],
         ['Project total', entry.projectTotal == null ? 'Not separately reported' : currency.format(entry.projectTotal)],

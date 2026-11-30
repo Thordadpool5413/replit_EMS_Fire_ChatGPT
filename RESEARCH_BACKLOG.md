@@ -1,16 +1,24 @@
 # Research backlog
 
-## Idaho acquisition · November 30, 2026
+## Idaho source-linked awards · November 30, 2026
 
-All 50 FY2025 EMSAVE award rows were acquired; 12 observations were linked to 11
-departments using the source-native organization and corroborating Idaho Fire
-Marshal directory identity/address. The other 38 stay in the state-award review
-queue. Generic “Shoshone County FPD” and the two co-located Kamiah organizations
-need more specific recipient documentation; nearby departments must not inherit
-these awards. The 12 attached rows prove awards only, not receiving, payments,
-installed equipment or suppliers. Nationwide funding presence is now 2,172
-profiles; other equipment and clinical gaps remain. See
-`research/idaho-emsave-integration.md`.
+The FY2022–FY2026 report contains 35 vehicle-award rows. Six FY2025 rows were
+verified duplicates of the previously imported schedule; 29 rows were retained,
+six linked by exact review, and 23 left as candidates. The detailed FY2025
+schedule now has 13 linked observations and 37 candidates. The six new links
+reach Bannock County Ambulance District, Blackfoot Fire Department, Cascade
+Rural Fire Protection District, Council Valley Ambulance, Garden Valley Fire
+Protection District and Hagerman Fire Protection District. This adds funding
+evidence only: equipment inventory, suppliers, delivery, payments and clinical
+results remain unsupported by these sources. Full joins and source boundaries:
+`research/idaho-emsave-multi-year-vehicle-integration.md`.
+
+Do not resolve co-located East Boise, Marsing or Lincoln County EMS NPI identities
+by name or proximity: each has more than one plausible same-locality record.
+Keep all remaining awards as candidates until an authoritative unique identity
+is available. Continue acquisition outside Idaho; neither these award reports
+nor the existing national registry establish nationwide equipment, supplier or
+clinical coverage.
 
 ## Backend to display audit · November 29, 2026
 

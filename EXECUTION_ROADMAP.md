@@ -4,17 +4,29 @@ The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEV
 
 ## Idaho funding acquisition · November 30, 2026
 
-Acquired all 50 FY2025 EMSAVE award rows. Twelve individually reviewed grant
-observations now map to 11 existing departments in nine primary-location counties
-through the existing public/saved evidence path. National funding presence rose
-from 2,161 to 2,172 profiles; equipment inventory, suppliers and clinical coverage
-did not increase. Thirty-eight Idaho rows remain review candidates.
-See `research/idaho-emsave-integration.md` and `VALIDATION_REPORT.md`.
+The follow-on FY2022–FY2026 report yielded 35 parsed vehicle awards. Six FY2025
+rows were checked against the detailed FY2025 schedule and not duplicated; the
+other 29 are retained. Six exact rows now attach to six existing EMS/fire
+profiles, and 23 stay in candidate review. One additional FY2025 Bannock
+recipient link reduces that schedule's candidate queue from 38 to 37. No
+equipment inventory, supplier, payment, delivered vehicle or clinical outcome
+was inferred. See `research/idaho-emsave-multi-year-vehicle-integration.md`.
+
+This is source-controlled public evidence in the Replit app build, not a
+PostgreSQL import or production publication. The nationwide acquisition and
+identity queues remain open.
 
 Next: work those remaining recipient identities without name-only promotion,
 continue independent procurement/clinical acquisition in the other jurisdictions,
 and retain the unresolved national identity queue. This increment does not
 complete nationwide integration or publish production.
+
+### FY2025 source snapshot
+
+The detailed FY2025 schedule retains all 50 rows. With the reviewed Bannock link,
+13 observations attach to 12 departments; 37 remain candidates. The original
+source acquisition and its initial mapping are documented in
+`research/idaho-emsave-integration.md`.
 
 ## Previous backend to display audit · November 29, 2026
 

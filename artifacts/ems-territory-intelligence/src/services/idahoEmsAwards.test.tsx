@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { parseIdahoEmsAwards } from '../../build/importIdahoEmsAwards';
+import {
+  parseIdahoEmsaveVehicleAwardLine,
+  removeAlreadyImportedIdahoFy2025VehicleAwards,
+} from '../../build/importIdahoEmsaveVehicleAwards';
 import rows from '../data/idahoEmsAwardRecords.json';
+import vehicleRows from '../data/idahoEmsaveVehicleAwardRecords.json';
 import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
-import { resolveStateEmsAwards, stateAwardFunding } from './stateEmsAwards';
+import { resolveStateEmsAwards, stateAwardFunding, stateEmsAwardRecords } from './stateEmsAwards';
 import type { StateEmsAward } from '../data/stateEmsAwardTypes';
 
 const records = rows as StateEmsAward[];
+const parsedVehicleRows = vehicleRows as StateEmsAward[];
 const identities = [...new Map(reviewedIdahoAwardLinks.map(link =>
   [link.providerKey, { key: link.providerKey, name: link.providerName }])).values()];
 const layout = [
@@ -37,11 +43,11 @@ test('a partial, changed or malformed Idaho schedule fails rather than publishin
   ]) assert.throws(() => parseIdahoEmsAwards(text));
 });
 
-test('only reviewed recipients attach: 12 awards, 11 departments; the other 38 stay in review', () => {
-  const resolved = resolveStateEmsAwards('ID', identities);
-  assert.equal(Object.keys(resolved.byProvider).length, 11);
-  assert.equal(Object.values(resolved.byProvider).flat().length, 12);
-  assert.equal(resolved.candidates.length, 38);
+test('the original Idaho schedule retains its 12 original links plus the newly reviewed Bannock row', () => {
+  const resolved = resolveStateEmsAwards('ID', identities, records, reviewedIdahoAwardLinks);
+  assert.equal(Object.keys(resolved.byProvider).length, 12);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 13);
+  assert.equal(resolved.candidates.length, 37);
   assert.deepEqual(resolveStateEmsAwards('ID', identities, records, []).byProvider, {});
   assert.deepEqual(resolveStateEmsAwards('VA', identities, records).byProvider, {});
   const record = records[0];
@@ -51,15 +57,22 @@ test('only reviewed recipients attach: 12 awards, 11 departments; the other 38 s
     [record], [foreign]).byProvider, {});
 });
 
-test('reviewed source identities still match the bundled USFA names, state and county', () => {
+test('reviewed fire identities match the bundled USFA records; EMS identities use exact NPI evidence', () => {
   const national = JSON.parse(readFileSync(new URL('../../public/registry/national/ID.json', import.meta.url), 'utf8')) as string[][];
-  for (const link of reviewedIdahoAwardLinks) {
+  for (const link of reviewedIdahoAwardLinks.filter(link => link.providerKey.startsWith('FDID:'))) {
     const matches = national.filter(row => 'FDID:' + row[0].slice(5) === link.providerKey);
     assert.equal(matches.length, 1);
     assert.equal(matches[0][2], link.providerName);
     assert.equal(matches[0][3], 'ID');
     assert.match(matches[0][6], /^16\d{3}$/);
     assert.ok(matches[0][10]);
+  }
+  const emsLinks = reviewedIdahoAwardLinks.filter(link => link.providerKey.startsWith('NPI:'));
+  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1861558868', 'NPI:1962485946']);
+  for (const link of emsLinks) {
+    assert.ok(link.evidenceUrls.some(url =>
+      url === `https://npiregistry.cms.hhs.gov/api/?version=2.1&number=${link.providerKey.slice(4)}`));
+    assert.ok(link.method.includes('ambulance taxonomy'));
   }
 });
 
@@ -73,9 +86,9 @@ test('public and saved-profile evidence lookup returns the same dated grant obse
     assert.equal(award.awardedOn, null);
     assert.equal(award.projectTotal, null);
     assert.equal(award.localMatch, undefined);
-    assert.ok(!evidence.equipment?.some(entry => entry.source.url.includes('FY2025-Award')));
+    assert.equal(Boolean(evidence.equipment?.some(entry => entry.source.url.includes('FY2025-Award'))), false);
     assert.ok(award.rowId);
-    assert.match(award.source.url, /ems\.idaho\.gov\/.+#page=1$/);
+    assert.match(award.source.url, /ems\.idaho\.gov\/.+#page=(1|7|9|11)$/);
     assert.match(award.basis, /delivered assets, installed inventory and supplier are not established/);
   }
 });
@@ -90,4 +103,90 @@ test('a grant description containing a model or quantity never creates supplier,
   assert.match(award.basis, /Award authorization only/);
   assert.equal((award as unknown as Record<string, unknown>).supplier, undefined);
   assert.equal((award as unknown as Record<string, unknown>).quantity, undefined);
+});
+
+test('the multi-year vehicle parser retains the reported county as source scope only', () => {
+  const row = parseIdahoEmsaveVehicleAwardLine(
+    '2     Boise    Garden Valley Fire Protection District    Non-Transport/Rescue    $76,915',
+    'FY2026',
+    'ID:sha256:report',
+    7,
+  );
+  assert.equal(row.reportedCounty, 'Boise');
+  assert.equal(row.purpose, 'Non-Transport/Rescue');
+  assert.equal(row.reportedAward, 76915);
+  assert.equal(row.page, 7);
+  assert.equal(row.status, 'Awarded');
+  assert.match(row.amountBasis, /not a purchase price, invoice, payment or verified delivered vehicle/);
+  assert.throws(() => parseIdahoEmsaveVehicleAwardLine(
+    '2 Boise Garden Valley Fire Protection District $76,915', 'FY2026', 'ID:sha256:report', 7,
+  ));
+});
+
+test('the multi-year source adds 29 nonduplicate vehicle awards and cross-checks six FY2025 rows', () => {
+  assert.equal(parsedVehicleRows.length, 29);
+  assert.deepEqual(
+    Object.fromEntries(['FY2022', 'FY2023', 'FY2024', 'FY2026'].map(cycle => [
+      cycle, parsedVehicleRows.filter(row => row.cycle === cycle).length,
+    ])),
+    { FY2022: 9, FY2023: 6, FY2024: 7, FY2026: 7 },
+  );
+  assert.ok(parsedVehicleRows.every(row =>
+    row.sourceUrl.includes('FY22-FY26-EMSAVE-Report_Final.pdf') &&
+    row.rowId.startsWith('vehicles-FY') && row.reportedCounty && row.awardedOn === null &&
+    row.publishedOn === null && row.stateAward === row.reportedAward &&
+    row.localMatch === null && row.projectTotal === null));
+
+  const fy2025Recipients = [
+    ['Wilderness Ranch Fire Protection District', 'Ada', 115000, 'vehicles-6'],
+    ['Meadows Valley Rural Fire District', 'Adams', 76691, 'vehicles-5'],
+    ['Bannock County Ambulance District', 'Bannock', 208333, 'vehicles-1'],
+    ['Intermountain Cassia Hospital Paramedics', 'Cassia', 126643, 'vehicles-4'],
+    ['Franklin County Ambulance Association', 'Franklin', 208333, 'vehicles-3'],
+    ['Cascade Rural Fire Protection District', 'Valley', 115000, 'vehicles-2'],
+  ] as const;
+  const reportRows = fy2025Recipients.map(([recipient, reportedCounty, reportedAward, rowId], index) => {
+    const prior = records.find(row => row.rowId === rowId)!;
+    return {
+      ...prior, recordId: `report-row-${index}`, documentId: 'ID:sha256:report',
+      rowId: `vehicles-FY2025-${index + 1}`, recipient, reportedCounty, reportedAward,
+    };
+  });
+  assert.deepEqual(removeAlreadyImportedIdahoFy2025VehicleAwards(
+    [...reportRows, ...parsedVehicleRows], records,
+  ), parsedVehicleRows);
+  assert.throws(() => removeAlreadyImportedIdahoFy2025VehicleAwards(
+    [{ ...reportRows[0], reportedAward: 1 }, ...reportRows.slice(1), ...parsedVehicleRows], records,
+  ));
+});
+
+test('only six individually reviewed report rows attach; ambiguous and unsupported agencies stay candidates', () => {
+  const idahoRows = stateEmsAwardRecords.filter(row => row.state === 'ID');
+  const resolved = resolveStateEmsAwards('ID', identities, idahoRows, reviewedIdahoAwardLinks);
+  assert.equal(Object.keys(resolved.byProvider).length, 15);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 19);
+  assert.equal(resolved.candidates.length, 60);
+  assert.equal(resolved.byProvider['NPI:1962485946'].length, 2);
+  assert.equal(resolved.byProvider['NPI:1861558868'].length, 1);
+  assert.ok(!resolved.byProvider['NPI:1053801035'], 'East Boise has multiple same-locality NPI identities');
+  assert.ok(!resolved.byProvider['NPI:1881582195'], 'Marsing has multiple same-locality NPI identities');
+  assert.equal(resolved.candidates.filter(candidate =>
+    candidate.recordId.startsWith('ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:')).length, 23);
+});
+
+test('new vehicle grants appear as award evidence on exact profiles, not equipment inventory', () => {
+  const newlyLinked = reviewedIdahoAwardLinks.filter(link =>
+    link.recordId.startsWith('ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:'));
+  assert.equal(newlyLinked.length, 6);
+  for (const link of newlyLinked) {
+    const evidence = findProviderEvidenceByConfirmedKeys([link.providerKey])!;
+    const award = evidence.funding?.find(entry => entry.evidenceId === link.recordId);
+    assert.ok(award);
+    assert.equal(award.status, 'Awarded');
+    assert.ok(award.reportedCounty);
+    assert.match(award.basis, /not a verified provider headquarters or service territory/);
+    assert.match(award.source.url, /FY22-FY26-EMSAVE-Report_Final\.pdf#page=(7|9|11)$/);
+    assert.equal(Boolean(evidence.equipment?.some(item => item.source.url.includes('FY22-FY26-EMSAVE-Report'))), false);
+    assert.equal((award as unknown as Record<string, unknown>).supplier, undefined);
+  }
 });

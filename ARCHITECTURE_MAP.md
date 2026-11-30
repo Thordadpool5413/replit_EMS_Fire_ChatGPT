@@ -20,5 +20,8 @@
 ## First cycle data path
 Government procurement page → bounded retained public excerpt → exact FDID identity already supported in the registry → `procurementEvidenceCycle.ts` → canonical reconciliation → `loadDepartmentBrief` and built evidence-presence → public equipment / saved purchasing and equipment → rendered verification.
 
+## Idaho award source path
+Official EMSAVE PDF and exact recipient/identity review → pinned importer and source-row JSON under `src/data` → `stateEmsAwards.ts` with report county preserved separately → `loadDepartmentBrief`/`ProviderEquipmentFunding` → anonymous public and saved profile award detail. The PDF source is part of the Replit application build; it is not inserted into PostgreSQL. No private data, production records or database migrations are part of this path.
+
 ## Unresolved work
 See REQUIREMENTS_MATRIX.md and RESEARCH_BACKLOG.md. A functioning public artifact path does not imply complete live acquisition, station parity or fully adjudicated headquarters.

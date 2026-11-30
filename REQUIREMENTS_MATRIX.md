@@ -1,15 +1,24 @@
 # Requirements matrix
 
-## November 30 Idaho acquisition increment
+## November 30 Idaho multi-year award follow-on
 
-`research/idaho-emsave-integration.md` records 50 newly acquired official award
-rows, 12 reviewed observations attached to 11 departments and 38 unassigned
-observations. The existing evidence path serves both public and saved profiles.
-Funding presence increased by 11 profiles; installed equipment, supplier,
-clinical and held-identity coverage did not change. This bounded addition
-supports ACQUISITION, FINANCE and DISPLAY work but does not close any parent
-requirement or establish nationwide completion. Validation and production
+`research/idaho-emsave-multi-year-vehicle-integration.md` records 35 rows parsed
+from the official FY2022–FY2026 report, six repeated FY2025 rows verified and
+excluded, 29 new award observations retained, six exact links to existing
+profiles and 23 source rows still awaiting identity review. The detailed
+FY2025 schedule now has 13 linked observations and 37 candidates. The shared
+public/saved profile path displays the award county as source-only geography.
+No inventory, supplier, payment, delivery, clinical or nationwide completion is
+claimed. This bounded source increment supports ACQUISITION, FINANCE and DISPLAY
+work but does not close any parent requirement. Validation and production
 status are reported separately in `VALIDATION_REPORT.md`.
+
+## November 30 Idaho FY2025 acquisition snapshot
+
+`research/idaho-emsave-integration.md` preserves the original acquisition record
+for all 50 FY2025 source rows. The initial 12 links to 11 departments and 38
+unassigned observations preceded the follow-on Bannock identity review; current
+counts are in the multi-year follow-on section above.
 
 ## November 29 nationwide operations increment
 

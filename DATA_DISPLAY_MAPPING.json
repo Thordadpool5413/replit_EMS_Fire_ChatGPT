@@ -31,6 +31,19 @@
     "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
   },
   "publicSourceEditions": {
+    "idaho-emsave-fy22-fy26": {
+      "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY22-FY26-EMSAVE-Report_Final.pdf",
+      "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveVehicleAwardRecords.json",
+      "identity": "idahoEmsAwardLinks.ts: six exact report-row reviews to existing state-qualified FDID/NPI profiles; ambiguous recipients stay unattached",
+      "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
+      "database": "Public bundled award observations; not a PostgreSQL write, private source snapshot or production import",
+      "public": "?profile=ID/registry/{provider-key}#equipment -> ProviderEquipmentFunding",
+      "saved": "FocusedProviderProfile existing publicEvidence -> equipment and purchasing sections",
+      "geography": "Preserves the report's county as an award-table field only; it does not replace provider headquarters, station placement or service area",
+      "fields": ["funding.title", "funding.amount", "funding.awardCycle", "funding.recipient", "funding.reportedCounty", "funding.rowId", "funding.source", "funding.identityReview"],
+      "excludedInferences": ["purchase order", "expenditure", "payment", "delivered vehicle", "manufacturer", "supplier", "current inventory", "clinical outcome"],
+      "verification": "build/importIdahoEmsaveVehicleAwards.ts; src/services/idahoEmsAwards.test.tsx; scripts/check-idaho-multiyear-award-display.mjs"
+    },
     "idaho-emsave-fy2025": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY2025-Award-List-Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsAwardRecords.json",
@@ -130,6 +143,7 @@
         "funding.status",
         "funding.amount",
         "funding.fiscalYear",
+        "funding.reportedCounty",
         "funding.localMatch",
         "funding.spendBy",
         "funding.transactionId",
@@ -146,7 +160,7 @@
         "grants"
       ],
       "workspaceTopic": "purchasing",
-      "transformation": "USD, award stage and fiscal period. Use the shared transaction reference to link payments to the same procurement without adding them to its authorization or contract ceiling."
+      "transformation": "USD, award stage and fiscal period. Preserve a source-reported county separately from provider geography; do not treat it as headquarters, station placement or service area. Use the shared transaction reference to link payments to the same procurement without adding them to its authorization or contract ceiling."
     },
     "quality": {
       "fields": [

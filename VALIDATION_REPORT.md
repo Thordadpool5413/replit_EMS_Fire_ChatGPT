@@ -1,5 +1,21 @@
 # Validation report
 
+## November 30 Idaho EMSAVE acquisition and provider display
+
+- Actually acquired **50** official FY2025 award rows: six vehicle and 44 equipment awards; the two source sections each total $850,000. The complete document's $1.7 million is not the newly attributed total.
+- Individually reviewed **12 observations** attached to **11 existing departments** in **nine primary-location counties**. Attributed award value is **$332,980.84**, representing source awards, not expenditure, delivery or current equipment value. **38 source rows remain unassigned** in the existing state-award review queue.
+- National `brief.funding` presence increased from **2,161 to 2,172** profiles. No other national coverage category changed. The prior **10,855 held identities** were not resolved by this cycle.
+- Used the existing source-native FDID, canonical profile, state-award and shared public/saved rendering pathways. Added a state-qualified review guard; no new public mutation route, authorization bypass or third profile store.
+- `pnpm run test:ems:unit`: **703 passed, zero failed**, including six new acquisition, incomplete-source, exact-identity, reviewed-catalog, shared evidence and no-inventory-inference regressions.
+- `pnpm run typecheck`: **passed** across workspace packages. Pinned-PDF/extracted-text import rerun passed with deterministic output.
+- `PORT=24938 BASE_PATH=/ pnpm --filter @workspace/ems-territory-intelligence run build`: **passed** on the final mapping/data contract; existing large-chunk warnings remain.
+- `python3 scripts/report-project-coverage.py` and `--check`: **passed**, reconciled fingerprint `0916e6f07aabc23e78e2cdde596bfccf168ba3d91471148de3055d647306b8b4`.
+- EMS source checks passed for **56 jurisdictions**. County identities and routing passed for **51 state/DC scopes and 3,144 counties**. Continuity passed for all **71 requirement IDs**. `git diff --check`: **passed**.
+- `node scripts/check-idaho-award-display.mjs`: **passed** at **1366×900** and **390×844**, opening the public Burley equipment/funding topic and navigating Cassia County → actual saved Burley profile → Equipment. The $6,800 AED project award, source row and award-only interpretation were present in both. No horizontal document overflow or storage-full warning. Tests were anonymous/read-only on loopback development preview, with production hostnames blocked. Screenshots and JSON evidence: `generated-artifacts/idaho-ems-awards/`.
+- Managed frontend restarted cleanly; existing API remained running. The separate screenshot tool showed the opening splash only; post-intro display evidence comes from the read-only browser regression, not that splash capture. No real Safari/device test is claimed.
+- No PostgreSQL mutation, private history change, Git push or production publication was performed by this cycle. Source-controlled public evidence is bundled and served by Replit; this is **not a database facts import**.
+- **Task #65 remains incomplete.** Nationwide acquisition of missing inventories, actual suppliers, receiving/payment records, clinical evidence and held-identity resolution remains substantive unfinished work, not a request for another blanket permission.
+
 ## November 30 executed Replit development provider import
 
 - **Actually inserted 34,533 profiles**, starting from zero saved development records, spanning all 50 states plus DC and 3,140 primary-location counties. Held 10,855 identities; 39 extra collision holds were added beyond the earlier source review.

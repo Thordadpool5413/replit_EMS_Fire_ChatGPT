@@ -350,3 +350,17 @@ mtime_ms = 1796020620316
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/a5000f58-346e-4dc8-a052-7be2b53dd624/3719a296-1c4b-4ecb-8773-c7b933f8d637"
 storage_version_token = "1796020656848079"
 content_type = "text/csv"
+
+[[outputs]]
+id = "pXrY0OTU33iieYB6f8DaU"
+uri = "file://generated-artifacts/idaho-ems-awards/saved-award-390.png"
+type = "image"
+title = "New source-linked grant evidence on a provider profile"
+description = "Development phone view: Burley Fire Department’s $6,800 FY2025 AED project grant, retained as an award—not installed inventory."
+logical_id = "ac150039-aef1-4a1c-a64a-856a57943a03"
+content_hash = "sha256:13c131622602ada1f96a7e08f1aee64b2df8267d78efc3742b1868125bd28939"
+size = 78821
+mtime_ms = 1796040164947
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/ac150039-aef1-4a1c-a64a-856a57943a03/653e8cf2-14b9-4b44-87bd-9eb3cdc66d51"
+storage_version_token = "1796040248705192"
+content_type = "image/png"

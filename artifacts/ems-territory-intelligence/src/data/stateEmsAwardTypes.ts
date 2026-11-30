@@ -4,7 +4,7 @@ export type StateEmsAward = {
   documentId: string;
   rowId: string;
   page: number;
-  state: 'FL' | 'VA';
+  state: 'FL' | 'VA' | 'ID';
   program: string;
   cycle: string;
   recipient: string;

@@ -2,7 +2,21 @@
 
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
-## Backend to display audit · November 29, 2026
+## Idaho funding acquisition · November 30, 2026
+
+Acquired all 50 FY2025 EMSAVE award rows. Twelve individually reviewed grant
+observations now map to 11 existing departments in nine primary-location counties
+through the existing public/saved evidence path. National funding presence rose
+from 2,161 to 2,172 profiles; equipment inventory, suppliers and clinical coverage
+did not increase. Thirty-eight Idaho rows remain review candidates.
+See `research/idaho-emsave-integration.md` and `VALIDATION_REPORT.md`.
+
+Next: work those remaining recipient identities without name-only promotion,
+continue independent procurement/clinical acquisition in the other jurisdictions,
+and retain the unresolved national identity queue. This increment does not
+complete nationwide integration or publish production.
+
+## Previous backend to display audit · November 29, 2026
 
 Canonical billing identifiers now flow from the shared brief into both public and saved Claims detail. County station maps open the registered parent even when the station address crosses a state line. The build cross-checks each state and county coverage export against its underlying public provider facts. See VALIDATION_REPORT.md for scope, exact measurements and checked examples.
 

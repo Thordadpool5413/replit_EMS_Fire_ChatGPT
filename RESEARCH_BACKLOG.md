@@ -1,5 +1,17 @@
 # Research backlog
 
+## Idaho acquisition · November 30, 2026
+
+All 50 FY2025 EMSAVE award rows were acquired; 12 observations were linked to 11
+departments using the source-native organization and corroborating Idaho Fire
+Marshal directory identity/address. The other 38 stay in the state-award review
+queue. Generic “Shoshone County FPD” and the two co-located Kamiah organizations
+need more specific recipient documentation; nearby departments must not inherit
+these awards. The 12 attached rows prove awards only, not receiving, payments,
+installed equipment or suppliers. Nationwide funding presence is now 2,172
+profiles; other equipment and clinical gaps remain. See
+`research/idaho-emsave-integration.md`.
+
 ## Backend to display audit · November 29, 2026
 
 - **Source acquisition.** The current profile build has equipment evidence in 18 states and clinical measures in seven. Known missing evidence requires provider-level sources with a date, subject and operating scope. Published Medicare utilization has no denial rate. Existing aggregate state and county context stays at its published scope.

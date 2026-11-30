@@ -1,5 +1,16 @@
 # Requirements matrix
 
+## November 30 Idaho acquisition increment
+
+`research/idaho-emsave-integration.md` records 50 newly acquired official award
+rows, 12 reviewed observations attached to 11 departments and 38 unassigned
+observations. The existing evidence path serves both public and saved profiles.
+Funding presence increased by 11 profiles; installed equipment, supplier,
+clinical and held-identity coverage did not change. This bounded addition
+supports ACQUISITION, FINANCE and DISPLAY work but does not close any parent
+requirement or establish nationwide completion. Validation and production
+status are reported separately in `VALIDATION_REPORT.md`.
+
 ## November 29 nationwide operations increment
 
 The subsequent department-field restoration acquires omitted workforce, registered-unit, service and website facts for the 30,672 pinned NERIS department IDs and connects shared public/saved profile and directory views. See `research/neris-department-facts-integration.md`. Source-backed mapping of these fields is not completion of equipment, procurement, clinical-outcome or non-NERIS EMS-source requirements.

@@ -1,10 +1,13 @@
 import importedRows from '../data/stateEmsAwardRecords.json';
+import idahoRows from '../data/idahoEmsAwardRecords.json';
 import { reviewedStateAwardLinks } from '../data/stateEmsAwardLinks';
+import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
 import type { ProviderEvidence, ProviderFundingEvidence } from '../data/providerProfileEvidence';
 import { observationKey } from './reconcileProviderEvidence';
 
-export const stateEmsAwardRecords: readonly StateEmsAward[] = importedRows as StateEmsAward[];
+export const stateEmsAwardRecords: readonly StateEmsAward[] = [...importedRows, ...idahoRows] as StateEmsAward[];
+export const allReviewedStateAwardLinks = [...reviewedStateAwardLinks, ...reviewedIdahoAwardLinks];
 const packet = {
   label: 'Previously imported Florida award schedule in Baker County packet', date: '2026-02-17',
   url: 'https://www.bakercountyfl.org/board/agenda/CountyCommission_2172026_1.pdf',
@@ -62,7 +65,7 @@ export type StateAwardCandidate = {
 export function resolveStateEmsAwards(
   state: string, providers: readonly ProviderIdentity[],
   records: readonly StateEmsAward[] = stateEmsAwardRecords,
-  links: readonly ReviewedStateAwardLink[] = reviewedStateAwardLinks,
+  links: readonly ReviewedStateAwardLink[] = allReviewedStateAwardLinks,
 ) {
   const sourceRecords = records.filter(row => row.state === state);
   const groups = new Map<string, StateEmsAward[]>();
@@ -94,7 +97,9 @@ export function resolveStateEmsAwards(
     const rowLinks = links.filter(link => link.recordId === row.recordId);
     const reviewed = rowLinks.length === 1 ? rowLinks[0] : undefined;
     const targets = reviewed && providers.filter(provider => provider.key === reviewed.providerKey);
-    if (reviewed && targets?.length === 1 && reviewed.providerName === targets[0].name &&
+    const stateQualified = !reviewed || !/^(FDID|STATE-EMS):/.test(reviewed.providerKey) ||
+      reviewed.providerKey.split(':')[1] === state;
+    if (reviewed && stateQualified && targets?.length === 1 && reviewed.providerName === targets[0].name &&
       reviewed.reviewedOn && reviewed.method.trim() && reviewed.evidenceUrls.length &&
       reviewed.evidenceUrls.every(url => /^https:\/\//.test(url))) {
       const replacements = [...valid.values()].filter(next => next.supersedes === row.recordId &&
@@ -121,9 +126,9 @@ export function resolveStateEmsAwards(
 }
 
 // Static profile surfaces consume exactly the same reviewed records as the generated directory.
-const reviewedIdentities = [...new Map(reviewedStateAwardLinks.map(link =>
+const reviewedIdentities = [...new Map(allReviewedStateAwardLinks.map(link =>
   [link.providerKey, { key: link.providerKey, name: link.providerName }])).values()];
-export const reviewedStateAwardEvidence: ProviderEvidence[] = ['FL', 'VA'].flatMap(state => {
+export const reviewedStateAwardEvidence: ProviderEvidence[] = [...new Set(stateEmsAwardRecords.map(row => row.state))].flatMap(state => {
   const resolved = resolveStateEmsAwards(state, reviewedIdentities);
   return Object.entries(resolved.byProvider).map(([registryKey, funding]) => ({
     registryKey, registryName: reviewedIdentities.find(provider => provider.key === registryKey)!.name, funding,

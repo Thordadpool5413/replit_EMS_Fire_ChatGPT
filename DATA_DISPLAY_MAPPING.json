@@ -30,6 +30,21 @@
     "verification": "artifacts/ems-territory-intelligence/build/assembleProviders.ts; scripts/check-profile-redesign.mjs",
     "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
   },
+  "publicSourceEditions": {
+    "idaho-emsave-fy2025": {
+      "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY2025-Award-List-Final.pdf",
+      "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsAwardRecords.json",
+      "identity": "idahoEmsAwardLinks.ts: exact document-row review -> state-qualified FDID; unreviewed rows remain candidates",
+      "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
+      "database": "Public bundled evidence; not a PostgreSQL write, private source snapshot or production import",
+      "public": "?profile=ID/registry/usfa:ID:{fdid}#equipment -> ProviderEquipmentFunding",
+      "saved": "FocusedProviderProfile existing publicEvidence -> equipment and purchasing sections",
+      "geography": "Provider-native ID to existing county associations; never copied to every provider in a recipient's county",
+      "fields": ["funding.title", "funding.amount", "funding.stateAward", "funding.recipient", "funding.awardCycle", "funding.rowId", "funding.documentId", "funding.source", "funding.identityReview"],
+      "excludedInferences": ["current equipment inventory", "delivered quantity", "payment", "supplier", "last vendor", "clinical outcomes"],
+      "verification": "src/services/idahoEmsAwards.test.tsx; build/assembleProviders.ts; scripts/report-project-coverage.py"
+    }
+  },
   "categories": {
     "procurement": {
       "fields": ["procurement.evidenceId", "procurement.transactionId", "procurement.title", "procurement.status", "procurement.eventDate", "procurement.supplier", "procurement.amount", "procurement.amountBasis", "procurement.startsOn", "procurement.endsOn", "procurement.details", "procurement.retrievedOn"],

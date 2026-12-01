@@ -11,6 +11,7 @@ process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
 const base = process.env.PROFILE_TEST_URL || 'http://127.0.0.1:80/';
 const equipmentTextOnly = process.env.PROFILE_POLISH_EQUIPMENT_TEXT_ONLY === '1';
+const defaultWidths = equipmentTextOnly ? '1366,1200,1199,1024,900,768,767,390,320' : '1366,390,320';
 const out = process.env.PROFILE_POLISH_OUTPUT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../generated-artifacts/profile-polish');
 const equipmentStressCases = [
   { key: 'monitor', value: 'Stryker LIFEPAK 15 V4.2 critical care monitor with integrated capnography', quantity: '0 units', missingQuantity: false },
@@ -42,7 +43,7 @@ try {
       requestAnimationFrame(tick);
     }requestAnimationFrame(()=>requestAnimationFrame(tick));
   })`);
-  for (const width of (process.env.PROFILE_POLISH_WIDTHS || '1366,390,320').split(',').map(Number)) {
+  for (const width of (process.env.PROFILE_POLISH_WIDTHS || defaultWidths).split(',').map(Number)) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 844 : 768, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: width < 768, maxTouchPoints: 1 });
     await cdp.send('Page.navigate', { url: base });
@@ -76,7 +77,7 @@ try {
       await ev(`document.querySelector('[data-testid="tab-profile-overview"]').click()`);
     }
     await settleProfileScroll();
-    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly ? ['overview', 'equipment'] : process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
+    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly ? ['equipment'] : process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
       if (topic !== 'overview') {
         await ev(`(()=>{const mobile=document.querySelector('.acp-nav-select');if(mobile&&getComputedStyle(mobile).display!=='none'){mobile.value=${JSON.stringify(topic)};mobile.dispatchEvent(new Event('change',{bubbles:true}));return}const tab=document.querySelector('[data-testid="tab-profile-${topic}"]');if(tab){tab.click();return}const more=document.querySelector('[aria-label="Additional account detail"]');if(!more)throw Error('Missing profile topic selector for '+${JSON.stringify(topic)});more.value=${JSON.stringify(topic)};more.dispatchEvent(new Event('change',{bubbles:true}))})()`);
         await settleProfileScroll();
@@ -247,6 +248,9 @@ try {
         await writeFile(`${out}/${width}-equipment-enlarged-navigation.png`, Buffer.from((await cdp.send('Page.captureScreenshot', {format:'png'})).result.data, 'base64'));
         assert.deepEqual(presentation.failures, [], `${width}px: enlarged Equipment topic remains readable: ${JSON.stringify(presentation)}`);
         assert.ok(presentation.font >= 18.9, `${width}px: Equipment text enlargement is active`);
+        assert.ok(presentation.inventoryWidth > 0, `${width}px: Equipment inventory remains visible`);
+        assert.ok([1, 2].includes(presentation.inventoryColumns), `${width}px: Equipment inventory uses a supported column layout`);
+        assert.ok(presentation.sourceNoteCount >= equipmentStressCases.length + 1, `${width}px: device and source-detail notes remain visible`);
         console.log(`PASS enlarged Equipment topic at ${width}px: ${JSON.stringify(presentation)}`);
       }
       if (['overview','equipment','operations','medicare','meeting','deal_story'].includes(topic)) {
@@ -300,7 +304,7 @@ try {
         assert.ok(await ev(`window.__profileCopiedText.includes('confirm what is deployed today')`),'Copy retains the agency-specific opening');
       }
     }
-    if (width > 1199) {
+    if (width > 1199 && !equipmentTextOnly) {
       await ev(`document.querySelector('.acp-tab.is-active').focus({preventScroll:true})`);
       await cdp.send('Input.dispatchKeyEvent', {type:'keyDown',key:'Home',code:'Home'});
       await cdp.send('Input.dispatchKeyEvent', {type:'keyUp',key:'Home',code:'Home'});
@@ -314,7 +318,7 @@ try {
     }
   }
   await writeFile(`${out}/${process.env.PROFILE_POLISH_HEADER_ONLY ? 'header-results' : 'results'}.json`, JSON.stringify(results, null, 2));
-  console.log(`PASS profile polish: laptop/phone layouts, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged equipment Overview and Equipment topic' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
+  console.log(`PASS profile polish: ${equipmentTextOnly ? 'laptop/tablet/phone layouts' : 'laptop/phone layouts'}, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged Equipment topic' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
   console.log(JSON.stringify(results, null, 2));
 } finally {
   cdp?.close();

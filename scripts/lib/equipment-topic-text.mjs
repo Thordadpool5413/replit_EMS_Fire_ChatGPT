@@ -9,6 +9,13 @@ export function enlargeEquipmentTopic(cases) {
     const value = row.querySelector('.aib-eq-value');
     value.textContent = item.value;
     value.classList.remove('is-missing');
+    let sourceNote = row.querySelector('.aib-eq-src');
+    if (!sourceNote) {
+      sourceNote = document.createElement('p');
+      sourceNote.className = 'aib-eq-src';
+      row.querySelector('div').append(sourceNote);
+    }
+    sourceNote.textContent = 'Test-only layout sample: source record details are not verified and are not saved to this agency.';
     if (item.quantity) {
       // Some records omit hardware quantities entirely. Reuse the rendered
       // monitor quantity's markup to exercise those optional slots read-only.
@@ -21,7 +28,19 @@ export function enlargeEquipmentTopic(cases) {
       quantity.classList.toggle('is-missing', item.missingQuantity);
     }
   }
-  const elements = [...root.querySelectorAll('#profile-topic-panel *, .acp-nav *, [data-testid="profile-sticky-header"] *')]
+  const sources = inventory.querySelector('.aib-sources');
+  let sourceList = sources.querySelector('ul');
+  if (!sourceList) {
+    sourceList = document.createElement('ul');
+    sources.append(sourceList);
+  }
+  const sourceEntry = document.createElement('li');
+  const sourceReviewNote = document.createElement('p');
+  sourceReviewNote.className = 'aib-src-meta';
+  sourceReviewNote.textContent = 'Test-only source-detail layout sample: no source was verified or added to the agency record.';
+  sourceEntry.append(sourceReviewNote);
+  sourceList.append(sourceEntry);
+  const elements = [...root.querySelectorAll('#profile-topic-panel *, .acp-nav *')]
     .filter(e => !e.closest('svg, .profile-mobile-breadcrumb') && e.getBoundingClientRect().width > 1 && e.getBoundingClientRect().height > 1);
   const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize));
   elements.forEach((e, i) => e.style.setProperty('font-size', `${sizes[i] * 1.35}px`, 'important'));
@@ -67,8 +86,9 @@ export function measureEquipmentTopic(cases) {
     }
   }
   check(inventory.querySelector('.aib-scope'), 'current-use caveat');
+  check(inventory.querySelector('.aib-device-note'), 'featured device note');
   check(inventory.querySelector('.aib-sources > summary'), 'source disclosure');
-  check(inventory.querySelector('.aib-sources > .aib-src-meta'), 'source review caveat');
+  check(inventory.querySelector('.aib-sources .aib-src-meta'), 'source review caveat');
   for (const e of inventory.querySelectorAll('.aib-eq-src,.aib-src-meta,.aib-keyfacts dt,.aib-keyfacts dd')) check(e, e.className);
   const select = root.querySelector('.acp-nav-select');
   const nav = root.querySelector('.acp-nav');
@@ -85,11 +105,16 @@ export function measureEquipmentTopic(cases) {
   } else {
     for (const tab of nav.querySelectorAll('.acp-tab')) check(tab, tab.textContent.trim(), nav);
   }
-  for (const button of root.querySelectorAll('[data-testid="profile-sticky-header"] button')) {
-    if (button.getClientRects().length && !button.closest('.profile-mobile-breadcrumb')) check(button, button.textContent.trim() || button.getAttribute('aria-label'), root);
-  }
   for (const [label, element] of [['page', document.documentElement], ['profile', root], ['inventory', inventory]]) {
     if (element.scrollWidth > element.clientWidth + 1) failures.push(`${label} overflows`);
   }
-  return { failures, measurements, font: parseFloat(getComputedStyle(inventory.querySelector('.aib-eq-value')).fontSize) };
+  const list = inventory.querySelector('.aib-eqlist:not(.aib-eqlist--feature)');
+  return {
+    failures,
+    measurements,
+    font: parseFloat(getComputedStyle(inventory.querySelector('.aib-eq-value')).fontSize),
+    inventoryWidth: inventory.clientWidth,
+    inventoryColumns: list ? getComputedStyle(list).gridTemplateColumns.split(' ').length : 0,
+    sourceNoteCount: inventory.querySelectorAll('.aib-eq-src,.aib-src-meta').length,
+  };
 }

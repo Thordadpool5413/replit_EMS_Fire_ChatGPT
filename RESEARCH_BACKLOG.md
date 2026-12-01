@@ -1,5 +1,9 @@
 # Research backlog
 
+## North Carolina operating provider gaps · December 1, 2026
+
+The first reproducible county EMS cohort resolved 39 of 43 targeted roster rows. Caswell, Martin, Surry and Union remain open for an exact link or a standalone state source identity. Caswell publishes an EMS base. Martin lists a county ambulance service. Surry has multiple organizational billing names requiring an operator check. Union EMS reports a contracted manager, so public operating identity and billing representation require separate review. Review other roster naming formats, fire and EMS combinations, rescue squads and municipality-operated agencies after the county cohort.
+
 ## OpenFEMA Assistance to Firefighters Grants recipient review · December 1, 2026
 
 The exact-program source edition contains **56,022** public records for

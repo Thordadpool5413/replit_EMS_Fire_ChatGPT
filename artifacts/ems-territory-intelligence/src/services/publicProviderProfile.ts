@@ -22,6 +22,7 @@ export type PublicProviderProfile = {
   city?: string;
   county?: string;
   countyFips?: string;
+  countyBasis?: 'North Carolina OSFM directory';
   locationNote?: string;
   withholdGeography?: boolean;
   zip?: string;
@@ -164,17 +165,33 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
   const enriched = enrichRegistryRow(row, locations);
   const acceptedSite = location.status === 'mapped' ? location.address : null;
   const resolvedKey = identity && registryIdentityKey(identity);
-  const countyFips = providerProfileCountyFips(row, locations, location);
+  const roster = municipal ? municipal.stateDirectory : undefined;
+  const rosterCounty = roster && ['no-match', 'pending', 'source-missing'].includes(location.status)
+    && manifest.countyNames[roster.countyFips] ? roster.countyFips : undefined;
+  const registryCounty = providerProfileCountyFips(row, locations, location);
+  const countyFips = registryCounty || rosterCounty;
+  const countyBasis = !registryCounty && rosterCounty ? 'North Carolina OSFM directory' : undefined;
   const address = acceptedSite ? addressText(acceptedSite) : street || (location.address ? addressText(location.address) : undefined);
   const proof = location.primaryAddressEvidence;
   return {
     name: operatingName, zip: acceptedSite?.zip ?? row[5], state: jurisdiction.name, stateCode,
-    registryFields: billing ? fields([['Registered name',billing.legalName],['Operating name',municipal?.serviceName],['Other organization name',billing.alternateName],['Registered taxonomies',billing.taxonomies.join(', ')],['NPPES updated',billing.sourceUpdatedAt],['NPI deactivated',billing.deactivationDate],['NPI reactivated',billing.reactivationDate]]) : undefined,
+    registryFields: billing ? fields([
+      ['Registered name', billing.legalName],
+      ['Operating name', municipal?.serviceName],
+      ['Other organization name', billing.alternateName === '<UNAVAIL>' ? undefined : billing.alternateName],
+      ['North Carolina OSFM directory FDID', roster?.fdid],
+      ['OSFM directory county', roster && manifest.countyNames[roster.countyFips]],
+      ['Registered taxonomies', billing.taxonomies.join(', ')],
+      ['NPPES updated', billing.sourceUpdatedAt],
+      ['NPI deactivated', billing.deactivationDate],
+      ['NPI reactivated', billing.reactivationDate],
+    ]) : undefined,
     city: acceptedSite?.city ?? (enriched[4] || city),
     kind: source === 'USFA' ? 'Fire department' : 'EMS organization',
     county: countyFips ? manifest.countyNames[countyFips] : undefined,
     countyFips: countyFips || undefined,
-    locationNote: proof ? primaryAssociationLabel(proof) : undefined,
+    countyBasis,
+    locationNote: proof ? primaryAssociationLabel(proof) : countyBasis && 'County association from the North Carolina OSFM directory.',
     address,
     withholdGeography: location.status === 'review' || location.status === 'historical',
     recordedAddress: proof?.originalAddress ? addressText(proof.originalAddress) : undefined,

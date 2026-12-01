@@ -13,4 +13,16 @@ This cycle does not authorize publication or production data mutations.
 9. A JSON request returning the HTML shell is a failure even with status 200. Record blocked access and unknown revisions explicitly.
 10. Recover source from the preserved recovery branch/bundle/checkpoint rather than overwriting user records. Do not assume a source checkpoint covers every production database change.
 
+## Read-only published-build commit check
+
+The web build publishes `source-revision.json` at the app's base path. It contains only a schema version and the full source commit SHA (or `null` when the build environment cannot determine one). Check the public file after an approved publication with:
+
+```sh
+PUBLISHED_APP_URL=https://your-published-app.example \
+EXPECTED_MERGED_SHA=<full-commit-sha> \
+pnpm run check:published-commit
+```
+
+The check makes one unauthenticated, cache-bypassing `GET` to that version file only. `PASS` means the SHA matches; `MISMATCH` means the published bundle reports another SHA; `UNAVAILABLE` means the file could not be reached; and missing or invalid version data is reported separately as unavailable metadata. It does not access customer data, call an API or database, publish, or redeploy. A successful build is not a substitute for this check against the actual published app URL.
+
 Current production verification: not executed; no new release is asserted.

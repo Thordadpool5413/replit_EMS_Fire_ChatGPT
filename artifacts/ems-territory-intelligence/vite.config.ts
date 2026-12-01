@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import {providerCatalog} from './build/providerCatalog';
 import {pwaRevision} from './build/pwaRevision';
+import {sourceRevision} from './build/sourceRevision';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
@@ -34,7 +35,6 @@ const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: import.meta.dirname,
   encoding: 'utf8',
 }).trim();
-
 if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceCommit)) {
   throw new Error(`Could not determine a valid source commit SHA: "${sourceCommit}"`);
 }
@@ -49,6 +49,7 @@ export default defineConfig({
     tailwindcss(),
     runtimeErrorOverlay(),
     pwaRevision(),
+    sourceRevision(sourceCommit),
     providerCatalog(path.resolve(import.meta.dirname)),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined

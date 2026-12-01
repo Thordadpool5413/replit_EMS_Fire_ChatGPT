@@ -70,6 +70,8 @@ on:
       - 'scripts/pwa-worker.test.mjs'
       - 'scripts/check-release-config.mjs'
       - 'scripts/check-release-config.test.mjs'
+      - 'scripts/check-published-commit.mjs'
+      - 'scripts/check-published-commit.test.mjs'
       - 'scripts/post-merge.sh'
       - 'security/**'
       - '.github/actions/setup-data-tests/**'
@@ -146,6 +148,8 @@ on:
       - 'scripts/pwa-worker.test.mjs'
       - 'scripts/check-release-config.mjs'
       - 'scripts/check-release-config.test.mjs'
+      - 'scripts/check-published-commit.mjs'
+      - 'scripts/check-published-commit.test.mjs'
       - 'scripts/post-merge.sh'
       - 'security/**'
       - '.github/actions/setup-data-tests/**'
@@ -212,6 +216,10 @@ jobs:
         run: node --test scripts/pwa-worker.test.mjs
       - name: Verify release configuration checks
         run: node --test scripts/check-release-config.test.mjs
+      - name: Verify published commit check
+        run: |
+          node --test scripts/check-published-commit.test.mjs
+          node --experimental-strip-types --test artifacts/ems-territory-intelligence/build/sourceRevision.test.ts
       - run: pnpm run typecheck
       - run: pnpm --dir artifacts/api-server run build
       - run: node scripts/check-style-ownership.mjs

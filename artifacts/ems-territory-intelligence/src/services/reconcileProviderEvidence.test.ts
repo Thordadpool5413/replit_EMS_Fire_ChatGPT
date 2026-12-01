@@ -102,3 +102,21 @@ test('municipal service authorizations carry package amounts without creating eq
   assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:MI:08102'])?.procurement?.some(entry =>
     entry.transactionId === 'ann-arbor-council-21-0125'));
 });
+
+test('Durham County EMS retains one package authorization and a separate supplies amendment', () => {
+  const evidence = findProviderEvidenceByConfirmedKeys(['NPI:1437159613']);
+  assert.equal(evidence?.registryName, 'COUNTY OF DURHAM FINANCE DEPT');
+  assert.ok(evidence?.reportedNames?.includes('Durham County EMS'));
+  assert.deepEqual(evidence?.equipment?.map(({ model, quantity }) => [model, quantity]), [
+    ['LIFEPAK 35', 55], ['LIFEPAK CR2', 26],
+  ]);
+  assert.ok(evidence?.equipment?.every(({ status, deployment, lastPurchasedOn }) =>
+    status === 'Purchase approved' && !deployment && !lastPurchasedOn));
+  assert.deepEqual(evidence?.procurement?.map(({ transactionId, amount, amountBasis }) => [transactionId, amount, amountBasis]), [
+    ['durham-county-26-0145', 2779569.38, 'Authorization'],
+    ['durham-county-26-0160', 75000, 'Authorization'],
+  ]);
+  assert.ok(evidence?.identitySources?.some(source => source.label.includes('FDID 03252')));
+  assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:NC:03203'])?.procurement?.some(entry =>
+    entry.transactionId.startsWith('durham-county-')));
+});

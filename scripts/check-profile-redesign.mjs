@@ -121,6 +121,8 @@ try {
 
 
   const publicTopics = [
+    ['NC/registry/nppes:1437159613', 'equipment', ['Durham County EMS', 'LIFEPAK 35', 'LIFEPAK CR2', '$2,779,569.38', 'Boundtree Medical', '$75,000']],
+    ['NC/registry/nppes:1437159613', 'sources', ['Durham County EMS', 'FDID 03252', '1437159613']],
     ['OK/registry/usfa:OK:72002', 'equipment', ['LIFEPAK 35', 'LUCAS', '$642,760.12', '$48,410.67']],
     ['TN/registry/usfa:TN:71333', 'equipment', ['ZOLL X Series', 'ZOLL Medical Corporation', '$45,728.94']],
     ['CA/registry/usfa:CA:07090', 'equipment', ['LIFEPAK maintenance agreement', 'Stryker Sales, LLC', '$100,900']],

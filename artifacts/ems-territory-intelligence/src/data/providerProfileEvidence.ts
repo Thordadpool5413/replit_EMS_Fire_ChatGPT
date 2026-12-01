@@ -15,6 +15,7 @@ import { publicDepartmentLeadership } from './providerLeadership';
 import { providerMedicalDirection } from './providerMedicalDirection';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
+import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
 import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
 import { reviewedStateAwardEvidence } from '../services/stateEmsAwards';
 import type { ReviewedStateAwardLink } from './stateEmsAwardTypes';
@@ -617,6 +618,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...reviewedDistrictEvidence,
   ...procurementEvidenceCycle,
   ...municipalProcurementDecisions,
+  durhamCountyEmsEvidence,
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

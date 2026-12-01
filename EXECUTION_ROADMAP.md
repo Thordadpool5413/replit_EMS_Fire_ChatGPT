@@ -1,5 +1,9 @@
 # Execution roadmap
 
+## Durham County EMS identity and procurement · November 30, 2026
+
+Durham County EMS is now eligible in the public directory under its corroborated organizational NPI. North Carolina OSFM reports FDID 03252 for the operating agency, separate from the City of Durham Fire Department. The county’s approved monitor and AED package and EMS supplies amendment follow the county EMS profile. See the [Durham County EMS checkpoint](docs/procurement/2026-11-30-durham-county-ems.md). The North Carolina statewide roster reconciliation remains open.
+
 ## Municipal procurement and service approvals · November 30, 2026
 
 Nine additional city, township and district decisions now map to eight existing provider keys in California, Michigan, Oklahoma, Tennessee and Texas. Seven decisions include a documented device quantity. Two describe service and supplies packages. Their public Equipment and saved Purchasing routes retain the approved supplier, amount, date and official decision. The [procurement checkpoint](docs/procurement/2026-11-30-municipal-purchase-and-service.md) records exact provider scope and validation. Seek issued orders, receipts, payment and asset records as separate observations. The [research backlog](RESEARCH_BACKLOG.md) retains the unresolved Durham County candidate and adjacent Broken Arrow transactions.

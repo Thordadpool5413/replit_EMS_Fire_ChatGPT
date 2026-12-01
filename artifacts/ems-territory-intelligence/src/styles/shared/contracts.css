@@ -368,6 +368,8 @@
 .workspace-hub-summary { background:var(--pi-surface-bg); border:1px solid var(--pi-border); border-radius:8px; padding:10px 14px; }
 .workspace-hub-summary > span { display:inline-flex; align-items:center; gap:8px; }
 .workspace-hub-summary > span::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--pi-text-muted); }
+.workspace-version { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .75rem; margin:-.55rem 0 1.2rem; color:var(--pi-text-secondary); font-size:.78rem; }
+.workspace-version code { color:var(--pi-text-primary); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
 .workspace-export-panel { border-left:3px solid var(--pi-action); box-shadow:var(--shadow-card); }
 .followup-workspace > header h2 { display:flex; align-items:center; gap:8px; }
 .followup-workspace > header h2 .workspace-icon { color:var(--pi-action-ink); }

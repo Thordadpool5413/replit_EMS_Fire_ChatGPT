@@ -6,6 +6,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {MobileBottomNav} from '../components/MobileBottomNav';
 import {ProviderEvidenceStatus} from '../components/PublicProviderEvidenceCoverage';
 import {WorkspaceHub} from '../components/WorkspaceHub';
+import {SourceRevision} from '../components/SourceRevision';
 import {buildWorkspaceCsv} from './workspacePresentation';
 import type {Agency} from '../types';
 const task={id:'task-1',taskOnly:true,nextAction:'Review equipment list',dueDate:'2026-11-22',owner:'Unassigned',priority:'high',history:[{id:'create-1',at:'2026-11-15T12:00:00Z',before:{},after:{nextAction:'Review equipment list',dueDate:'2026-11-22',owner:'',priority:'high',followUpStatus:'open'}},{id:'edit-1',at:'2026-11-16T12:00:00Z',before:{nextAction:'Review equipment list'},after:{nextAction:'Review equipment list with agency'}}]};
@@ -34,6 +35,14 @@ test('settings retains source, import, status, and recovery destinations',()=>{
  const html=renderToStaticMarkup(<WorkspaceHub kind="settings" agencies={[agency]} navigate={()=>{}} pending={2} online/>);
  for(const title of ['Backup &amp; restore','Data status &amp; sync','Public data &amp; imports','Source directory']) assert.ok(html.includes(title));
  assert.ok(html.includes('2 changes waiting'));
+  assert.ok(html.includes('Running source commit'));
+});
+
+test('source revision displays the exact commit supplied by the build',()=>{
+ const commit='7e48c2214e8c102d0b8aad05cb514bf44f929c80';
+ const html=renderToStaticMarkup(<SourceRevision commit={commit}/>);
+ assert.ok(html.includes('Running source commit'));
+ assert.ok(html.includes(`<code>${commit}</code>`));
 });
 
 test('generated equipment is excluded by default and isolated in opt-in planning export',()=>{

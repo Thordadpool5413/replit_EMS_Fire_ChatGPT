@@ -1,4 +1,5 @@
 import path from 'path';
+import { execFileSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -29,8 +30,20 @@ if (!basePath) {
   );
 }
 
+const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
+  cwd: import.meta.dirname,
+  encoding: 'utf8',
+}).trim();
+
+if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceCommit)) {
+  throw new Error(`Could not determine a valid source commit SHA: "${sourceCommit}"`);
+}
+
 export default defineConfig({
   base: basePath,
+  define: {
+    __APP_SOURCE_COMMIT__: JSON.stringify(sourceCommit),
+  },
   plugins: [
     react(),
     tailwindcss(),

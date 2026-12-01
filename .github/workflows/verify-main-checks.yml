@@ -1,0 +1,37 @@
+name: Verify required checks on main
+on:
+  workflow_dispatch:
+    inputs:
+      required_checks:
+        description: Exact check names to verify, one per line
+        required: true
+        type: string
+        default: |-
+          verify
+          evidence-security
+          governing-requirements
+  workflow_call:
+    inputs:
+      required_checks:
+        description: Exact check names to verify, one per line
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check required results for the exact current main SHA
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUIRED_CHECKS: ${{ inputs.required_checks }}
+        run: python3 scripts/verify_main_checks.py

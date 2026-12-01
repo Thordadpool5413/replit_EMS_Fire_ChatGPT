@@ -1,5 +1,13 @@
 # Validation report
 
+## December 1 required-check verification
+
+- Added a reusable, manually runnable or callable GitHub Actions workflow that records the full 40-character `main` SHA, queries check runs plus legacy commit statuses only for that exact SHA, then rechecks that `main` has not moved. It does not write repository content, trigger builds, publish or deploy.
+- Required contexts are explicit, one per line. The default list (`verify`, `evidence-security`, `governing-requirements`) matches the current job names. A read-only GitHub API snapshot of `main` at `7e48c2214e8c102d0b8aad05cb514bf44f929c80` showed all three completed successfully when inspected; branch protection has no configured required-check list, so the workflow does not assume one.
+- Each context is classified as successful, pending, failed, cancelled or missing. The latest attempt wins; skipped checks are treated as missing, not passed. Duplicate names from different workflow runs are reported as ambiguous and unverified. The `main` ref is read again at the end; if it advanced, the result is not current. Failed check output includes its name, summary and GitHub details link; pending, missing, cancelled and unsuccessful outcomes explicitly remain not yet verified.
+- `python3 -m unittest scripts.test_verify_main_checks -v`: **9 passed**. Python compilation and `git diff --check`: **passed**. Running without a GitHub token returned an explicit not-verified error and nonzero exit.
+- The new workflow itself was not dispatched from this unmerged change. The local tests verify the result classifications and fail-closed report; the existing GitHub API snapshot verifies the actual default check names, but does not claim a run of the new workflow. No push, publication or deployment was performed.
+
 ## December 1 safe Git reconciliation
 
 - Reconciled local `main` at `cf2cdf860c434f454287652d7cbdddea67b805d5` with the verified `origin/main` revision `e1c754568b43fd63cf15bc95048406f7ccf6444c`. Before integration, created two local recovery branches and a complete `.git/recovery-snapshots/20261201T050613Z` snapshot of the prior working state.

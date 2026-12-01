@@ -1,4 +1,5 @@
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
+import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import type { CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
@@ -442,14 +443,14 @@ for (const state of Object.keys(manifest.byState).sort()) {
       censusCountyState.get(locatedFips) === state && manifest.countyNames[registeredFips] && manifest.countyNames[locatedFips]
       ? { registry: registeredFips, streetMatch: locatedFips }
       : undefined;
-    const countyBasis: DirectoryProvider['countyBasis'] = mailingCounty
+    const countyBasis: DirectoryProvider['countyBasis'] = p.countyBasis ?? (mailingCounty
       ? 'Texas DSHS mailing county'
       : localityCounty ? 'Census 2024 Ohio roster locality'
         : statisticalCounty ? 'Census 2020 ZIP area'
           : federalLocality ? 'USGS and Census locality match'
             : censusAddressCounty ? 'Census street address match'
             : confirmedRoster ? 'Ohio roster corroborated by federal directory'
-              : regionalCounty ? 'Westchester regional EMS directory' : undefined;
+              : regionalCounty ? 'Westchester regional EMS directory' : undefined);
     if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
     if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
     if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;
@@ -556,6 +557,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     counts.historicStationPhones += sites.filter((s) => s.phone).length;
   }
   rows.sort((a, b) => a.name.localeCompare(b.name, 'en-US') || a.ref.id.localeCompare(b.ref.id));
+  if (state === 'NC') {
+    for (const match of northCarolinaCountyEms.linked) {
+      const row = rows.find(({ ref }) => ref.source === 'registry' && ref.id === 'nppes:' + match.npi);
+      assert.ok(row, 'Missing North Carolina EMS route for state ID ' + match.fdid);
+      assert.equal(row.name, match.serviceName, 'North Carolina EMS name mismatch for ' + match.fdid);
+      assert.equal(row.county, match.countyFips, 'North Carolina EMS county mismatch for ' + match.fdid);
+      assert.equal(row.kind, 'ems', 'North Carolina EMS category mismatch for ' + match.fdid);
+    }
+  }
   if (state === 'MA') {
     const maLicenseMembers = [...byAccount.values()].flatMap((members) =>
       members.filter((member) => member.ref.source === 'state-ems' && member.ref.state === 'MA'),

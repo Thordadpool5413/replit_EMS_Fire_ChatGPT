@@ -121,6 +121,8 @@ try {
 
 
   const publicTopics = [
+    ['NC/registry/nppes:1568419273', 'sources', ['Alexander County E.M.S.', 'North Carolina OSFM directory FDID', '00251', 'Alexander County']],
+    ['NC/registry/nppes:1922098029', 'sources', ['Wake Co. E.M.S.', 'North Carolina OSFM directory FDID', '09260', 'Wake County']],
     ['NC/registry/nppes:1437159613', 'equipment', ['Durham County EMS', 'LIFEPAK 35', 'LIFEPAK CR2', '$2,779,569.38', 'Boundtree Medical', '$75,000']],
     ['NC/registry/nppes:1437159613', 'sources', ['Durham County EMS', 'FDID 03252', '1437159613']],
     ['OK/registry/usfa:OK:72002', 'equipment', ['LIFEPAK 35', 'LUCAS', '$642,760.12', '$48,410.67']],

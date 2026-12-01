@@ -6,6 +6,34 @@
   "batchScope": "Public FEMA AFG recipient awards, FEMA category-E award-project rows, retained procurement records, nationwide NERIS summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
+      "id": "nc-osfm-county-ems-crosswalk-2026-11-04",
+      "owner": "North Carolina Office of State Fire Marshal",
+      "url": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open",
+      "access": "Public dated state directory PDF with federal organization and billing corroboration",
+      "nativeId": "November 4, 2026 edition; North Carolina OSFM FDID",
+      "subject": "43 county EMS and county ambulance roster observations",
+      "scope": "Conventional county EMS names with source-native state identifiers",
+      "reportingPeriod": "2026-11-04 OSFM; retained November NPPES; CY2024 Original Medicare",
+      "fields": [
+        "identity.source",
+        "identity.operatingName",
+        "identity.stateDirectoryId",
+        "identity.countyDirectoryAssociation"
+      ],
+      "attribution": "One exact county government or operating name with ambulance taxonomy, emergency ground ambulance billing and concordant county or roster locality.",
+      "retention": "Pinned PDF hash and row locators; generated reproducible crosswalk; pending identities retained",
+      "sha256": "c5d4fc9df928946b3df3c871745ac489e8f4a110edaa4e32940073e219b08e1c",
+      "lastSuccessfulRetrieval": "2026-12-01",
+      "acquired": 43,
+      "attributed": 39,
+      "published": 0,
+      "publicationStatus": "Replit publication pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/northCarolinaCountyEms.json",
+      "evidence": "docs/north-carolina-county-ems-mapping.md",
+      "limitations": "County directory and payer billing corroboration. No physical headquarters inference from a ZIP, locality or county heading. This cohort is a subset of the statewide roster.",
+      "nextAction": "Resolve the four pending organizations and reconcile additional roster name formats and ownership models."
+    },
+    {
       "id": "nc-osfm-durham-county-ems-03252",
       "owner": "North Carolina Office of State Fire Marshal",
       "url": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open#page=32",

@@ -2,6 +2,30 @@
 
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
+## OpenFEMA Assistance to Firefighters Grants mapping · December 1, 2026
+
+The local Replit build now retains the complete exact-program OpenFEMA AFG
+edition: 56,022 records, FY2005–FY2024. Of 55,956 rows within the app's
+50-state/DC directory, 15,365 exact unique same-state recipient rows attach to
+7,615 provider profiles in 49 states. Another 1,312 rows are ambiguous and
+39,279 unmatched; all remain held, not discarded. Sixty-six records from AS,
+GU, MP, PR and VI stay in the retained source but outside the current catalog.
+The build asserts this row partition and generates state-scoped evidence for
+the existing public and saved-profile brief pathway.
+
+This raises nationwide public `brief.funding` presence from 2,535 to 8,439
+profiles, a net increase of 5,904. It does not establish itemized equipment,
+supplier, purchase, delivery, current inventory, county service area, clinical
+outcome or complete provider coverage. OpenFEMA's `vendorName` is the award
+recipient, not an equipment seller; amounts can be de-obligated. Source
+provenance and attribution limits are recorded in `SOURCE_REGISTRY.json` and
+`research/sources/afg-procurement-census-04-openfema-current.md`.
+
+Next: work held recipient identities from authoritative state/local sources,
+expand the source set and continue independent equipment, supplier/receiving,
+clinical and other grant acquisitions. No production database write, GitHub
+sync, commit, push or publication was performed.
+
 ## Portfolio-relevant equipment priority · November 30, 2026
 
 Reports & intelligence now has a public evidence queue for every manufacturer, ordered by equipment category: AED, monitor/defibrillator, mechanical CPR and ventilator, then accessories/supplies. The nationwide build currently attaches 68 equipment evidence records to 44 canonical public profiles: 30 profiles have AED evidence, 21 monitor/defibrillator evidence, four mechanical CPR evidence, one ventilator evidence and one supplies entry. Category counts overlap. The initial queue is an exact-profile research index, not an inventory census or ZOLL-user list.

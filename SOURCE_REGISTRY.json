@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "reconciledOn": "2026-11-30",
+  "reconciledOn": "2026-12-01",
   "inventory": "research/provider-evidence-source-inventory.json",
-  "inventoryStatus": "Existing public research inventory retained and extended with a bounded OpenFEMA Public Assistance category-E edition; discovery does not imply complete operational ingestion.",
-  "batchScope": "Retained procurement records, nationwide NERIS summaries, FEMA category-E award-project rows and omitted department fields; no claim of complete equipment or clinical coverage",
+  "inventoryStatus": "Existing public research inventory retained and extended with OpenFEMA Assistance to Firefighters Grants and Public Assistance category-E editions; acquisition and exact-match counts are not complete operational coverage.",
+  "batchScope": "Public FEMA AFG recipient awards, FEMA category-E award-project rows, retained procurement records, nationwide NERIS summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
       "id": "idaho-emsave-fy2025",
@@ -188,6 +188,33 @@
       "evidence": "research/sources/chicago-243444-05-open-data-payment-rows.md",
       "limitations": "The 2024 amount is summarized; 2025–2026 rows are contract-level payments without delivered item quantities. The total is not a certified remaining contract balance. No delivery date or equipment inventory is established.",
       "nextAction": "Seek itemized orders or receiving records before asserting device quantities or delivery."
+    },
+    {
+      "id": "openfema-assistance-firefighters-grants-v1",
+      "owner": "Federal Emergency Management Agency (FEMA), OpenFEMA",
+      "url": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants",
+      "access": "Public JSON API; no authentication, credentials, private records or production database",
+      "pagination": "Bounded source-native pages of 500 rows with two concurrent requests; full retained source edition validated at 56,022 unique IDs and exact programName",
+      "nativeId": "OpenFEMA source UUID id; awardNumber, fiscalYear and recipient name retained as descriptive award fields",
+      "subject": "AFG award recipient organization; vendorName in this dataset identifies the recipient, not an equipment vendor",
+      "scope": "All 56,022 source rows for exact programName Assistance to Firefighters Grants across 56 reported state/territory codes. The 50-state/DC provider catalog contains 55,956 rows: 15,365 attached to 7,615 unique profiles in 49 states; 1,312 ambiguous and 39,279 unmatched. 66 rows in AS, GU, MP, PR and VI remain outside the app's 50-state/DC directory.",
+      "reportingPeriod": "FY2005–FY2024 in the retained source edition; 2024 is the latest available fiscal year",
+      "fields": ["programName", "awardNumber", "fiscalYear", "vendorName", "vendorState", "awardAmount", "id"],
+      "attribution": "Exact normalized recipient name and same-state canonical identity or alias, with exactly one profile; otherwise held as ambiguous or unmatched. No county or proximity fallback.",
+      "retention": "Public award rows and source-native IDs only; no private, patient or customer data",
+      "cadence": "Explicit source refresh and local build only; no scheduler, production writer or automatic publication",
+      "rateLimit": "Public API; pages bounded at 500 rows with two concurrent requests and retry on incomplete transport",
+      "lastSuccessfulRetrieval": "2026-12-01",
+      "lastFailure": null,
+      "acquired": 56022,
+      "attributed": 15365,
+      "published": 0,
+      "publicationStatus": "Integrated into local Replit app build and development assets; production publication not performed",
+      "storage": "artifacts/ems-territory-intelligence/build/data/department-awards.json.gz",
+      "sha256": "579d2424bf69ce91fba87d8f918c31d971089d0e23f4f52038e35513a624d9d9",
+      "evidence": "research/sources/afg-procurement-census-04-openfema-current.md",
+      "limitations": "Award amounts may be de-obligated and do not prove final expenditure, itemized purchase, supplier, delivery, ownership, current inventory, county service area or clinical outcome. 1,312 ambiguous and 39,279 unmatched rows in the state/DC catalog remain unattached. The 66 territorial rows remain acquired but outside current catalog scope.",
+      "nextAction": "Expand exact recipient crosswalks from authoritative state/local identities and acquire itemized equipment, supplier, delivery, clinical and other funding sources independently"
     },
     {
       "id": "fema-public-assistance-category-e",

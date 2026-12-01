@@ -1,5 +1,22 @@
 # Research backlog
 
+## OpenFEMA Assistance to Firefighters Grants recipient review · December 1, 2026
+
+The exact-program source edition contains **56,022** public records for
+FY2005–FY2024. In the current state/DC directories, **15,365 rows attach to
+7,615 unique profiles across 49 states**, **1,312 are ambiguous**, and
+**39,279 are unmatched**. The 55,956 row state/DC partition is checked by the
+build. The remaining 66 source rows from AS, GU, MP, PR and VI stay retained
+but unrouted. The local development profile build contains these source links;
+no production release has occurred.
+
+Next steps are to resolve held names with authoritative state/local identities
+without broad fuzzy or county matching, then acquire independently sourced
+itemized equipment, suppliers, receiving/payment, clinical and additional
+grant evidence. AFG recipient/award/amount fields do not identify the seller,
+purchased item, delivery, current inventory, service area or clinical outcome.
+See `SOURCE_REGISTRY.json` and `research/sources/afg-procurement-census-04-openfema-current.md`.
+
 ## OpenFEMA Public Assistance category-E mapping · November 30, 2026
 
 Acquired 2,650 distinct public category-E project rows across 47
@@ -74,7 +91,7 @@ Use the state maps and county columns in DATA_COVERAGE_REPORT.json for the curre
 | Priority | Gap and population | Reason and research action | Acceptance evidence |
 |---|---|---|---|
 | 1 | 306 public profiles with no county candidate. Another 138 carry conflicting counties, including some that already have other documented places. | Start with Ohio (112), Texas (47) and Pennsylvania (15). Separate historical records, missing locality, out-of-state mailing addresses and conflicting jurisdictions. Query authoritative state rosters, department station directories, Census matches and state GIS. Preserve the full disputed queue. | Exact source key, location role, dated provenance and an internally displayed association. A service area may support directory placement while leaving HQ unresolved. |
-| 2 | 45,401 profiles without an equipment brief record. Only six profiles have an in-service quantity observation. | Research asset registers, check registers, council packets, bid awards and service agreements. Distinguish buyer, owner, operator and supplier. Prioritize counties containing several eligible providers under a shared public purchasing authority. | Retained item, date, reporting stage, attributable organization, units or amount as available. Render in Equipment & funding with corroborated identity. |
+| 2 | 45,344 profiles without an equipment brief record. Only six profiles have an in-service quantity observation. | Research asset registers, check registers, council packets, bid awards and service agreements. Distinguish buyer, owner, operator and supplier. Prioritize counties containing several eligible providers under a shared public purchasing authority. | Retained item, date, reporting stage, attributable organization, units or amount as available. Render in Equipment & funding with corroborated identity. |
 | 3 | 45,430 profiles without a clinical brief measure. | Search the agency’s annual cardiac arrest and quality reports. Record cohort, period, counts and any exclusions. Preserve system-level outcomes at system scope. | Correct denominator and cohort shown directly in Quality & outcomes. |
 | 4 | Provider-specific payer denials, rates and payment mix. Three profiles have a named-payer denial figure. Ten have payment-source or payer-mix evidence. | Inspect published municipal billing reports and properly authorized aggregates when available. Missing denominators prevent rate calculation. Public CMS payment and service releases remain useful under their named payer. | Named payer, agency or billing identity, reporting period, units and numerator/denominator for any derived rate. |
 | 5 | Headquarters, station and authority coverage. Source-reported map points have multiple meanings. | Reconcile headquarters against physical-address evidence. Audit the 1,139 NERIS station records without a boundary county, including outside-state and missing points. Research professional contacts and purchasing delegations independently. | Distinct station ID and parent, location role, dated role or authority, and point evidence. Record historical sites separately. |

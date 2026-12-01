@@ -5,17 +5,10 @@ import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
+import { resolveOpenFemaAfgAwards, type OpenFemaAfgEdition } from '../src/services/openFemaAfgAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
-type Grant = {
-  id: string;
-  vendorState: string;
-  vendorName: string;
-  fiscalYear: number;
-  awardNumber: string;
-  awardAmount: number | null;
-};
 type Contract = {
   id: string;
   recipient: string;
@@ -37,10 +30,21 @@ function texasRecipientKey(recipient: string, county: string) {
   return name + '|' + normalizeAwardRecipientName(county.replace(/ County$/i, ''));
 }
 
-type Edition = { checked: string; records: Grant[] };
-const grants: Edition = JSON.parse(
+const grants = JSON.parse(
   gunzipSync(readFileSync(new URL('./data/department-awards.json.gz', import.meta.url))).toString(),
-);
+) as OpenFemaAfgEdition;
+export const openFemaAfgEdition = grants;
+if (
+  grants.schemaVersion !== 1 ||
+  grants.dataset !== 'NonDisasterAssistanceFirefighterGrants' ||
+  grants.datasetVersion !== 1 ||
+  grants.programName !== 'Assistance to Firefighters Grants' ||
+  grants.sourceRows !== grants.records.length ||
+  new Set(grants.records.map(row => row.id)).size !== grants.records.length ||
+  grants.records.some(row => row.programName !== grants.programName)
+) {
+  throw new Error('Pinned OpenFEMA AFG source edition failed integrity checks');
+}
 const purchases: { throughDate: string; byState: Record<string, { awards: Contract[]; status: string }> } =
   JSON.parse(
     readFileSync(new URL('../public/data/national-aed-procurement.json', import.meta.url), 'utf8'),
@@ -89,26 +93,13 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     (byProvider[key] ??= []).push(event);
     counters.matched++;
   }
-  for (const r of grants.records
-    .filter((r) => r.vendorState === state)
-    .sort((a, b) => b.fiscalYear - a.fiscalYear || a.awardNumber.localeCompare(b.awardNumber))) {
-    counters.grantRows++;
-    accept(names.get(normalizeAwardRecipientName(r.vendorName)), {
-      title: 'Assistance to Firefighters Grant · ' + r.awardNumber,
-      status: 'Awarded',
-      fiscalYear: r.fiscalYear,
-      ...(r.awardAmount != null ? { amount: r.awardAmount } : {}),
-      basis:
-        'OpenFEMA names ' +
-        r.vendorName +
-        ' as the recipient. The award record does not specify equipment or expenditure.',
-      source: {
-        label: 'OpenFEMA · ' + r.awardNumber,
-        date: 'FY ' + r.fiscalYear,
-        url: 'https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/' + r.id,
-      },
-    });
-  }
+  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants);
+  counters.grantRows = afgAwards.counters.sourceRows;
+  counters.matched += afgAwards.counters.attachedRows;
+  counters.ambiguous += afgAwards.counters.ambiguousRows;
+  counters.unmatched += afgAwards.counters.unmatchedRows;
+  for (const [key, events] of Object.entries(afgAwards.byProvider))
+    byProvider[key] = [...(byProvider[key] ?? []), ...events];
   for (const r of purchases.byState[state]?.awards ?? []) {
     counters.contractRows++;
     accept(names.get(normalizeAwardRecipientName(r.recipient)), {
@@ -167,5 +158,15 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
   for (const [key, events] of Object.entries(publicAssistance.byProvider))
     (byProvider[key] ??= []).push(...events);
   // Public source rows and candidate suggestions stay separate from attached profile evidence.
-  return { byProvider, counters: { ...counters, publicAssistance: publicAssistance.counters }, stateEms };
+  return {
+    byProvider,
+    counters: {
+      ...counters,
+      firstFiscalYear: grants.firstFiscalYear,
+      lastFiscalYear: grants.lastFiscalYear,
+      afg: afgAwards.counters,
+      publicAssistance: publicAssistance.counters,
+    },
+    stateEms,
+  };
 }

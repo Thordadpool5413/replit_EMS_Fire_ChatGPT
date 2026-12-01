@@ -4,6 +4,7 @@ export function normalizeAwardRecipientName(value: string) {
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\bdept\b/g, 'department')
+    .replace(/\b(?:twp|twnshp|townshp)\b/g, 'township')
     .replace(/\bv\s*f\s*d\b/g, 'volunteer fire department')
     .replace(/\bfire\s+dist\b/g, 'fire district')
     .replace(/\bfire\s+co\b/g, 'fire company')

@@ -4,7 +4,7 @@ import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySeconda
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
 import { countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
-import { departmentAwards } from './departmentAwards';
+import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
@@ -194,6 +194,13 @@ const attachedEvidence = new Set<string>();
 const publicAssistanceTotals = {
   sourceRows: 0,
   eligibleAndObligatedRows: 0,
+  attachedRows: 0,
+  ambiguousRows: 0,
+  unmatchedRows: 0,
+  profileCount: 0,
+};
+const openFemaAfgTotals = {
+  sourceRows: 0,
   attachedRows: 0,
   ambiguousRows: 0,
   unmatchedRows: 0,
@@ -606,6 +613,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'contacts-' + state + '.json'), JSON.stringify(contacts));
   }
   const awards = departmentAwards(state,rows,manifest.countyNames);
+  for (const key of Object.keys(openFemaAfgTotals) as (keyof typeof openFemaAfgTotals))
+    openFemaAfgTotals[key] += awards.counters.afg[key];
   for (const key of Object.keys(publicAssistanceTotals) as (keyof typeof publicAssistanceTotals)[])
     publicAssistanceTotals[key] += awards.counters.publicAssistance[key];
   assert.ok(awards.stateEms.counters.attached <= awards.stateEms.counters.rows);
@@ -719,6 +728,9 @@ for (const state of Object.keys(manifest.byState)) {
 const inDirectoryScope = femaPublicAssistanceEdition.records.filter(row =>
   Object.hasOwn(manifest.byState, row.stateAbbreviation),
 );
+const afgInDirectoryScope = openFemaAfgEdition.records.filter(row =>
+  Object.hasOwn(manifest.byState, row.vendorState),
+);
 const eligibleObligatedInScope = inDirectoryScope.filter(row =>
   row.damageCategoryCode === 'E - Buildings and Equipment' &&
   row.eligibilityStatus === 'E' &&
@@ -744,6 +756,22 @@ assert.equal(
 console.log('Validated FEMA Public Assistance profile mapping', JSON.stringify({
   ...publicAssistanceTotals,
   outsideDirectoryScope: femaPublicAssistanceEdition.records.length - inDirectoryScope.length,
+}));
+assert.equal(
+  openFemaAfgTotals.sourceRows,
+  afgInDirectoryScope.length,
+  'Every retained OpenFEMA AFG source row in the state/DC directory scope must be counted',
+);
+assert.equal(
+  openFemaAfgTotals.attachedRows + openFemaAfgTotals.ambiguousRows + openFemaAfgTotals.unmatchedRows,
+  openFemaAfgTotals.sourceRows,
+  'Every OpenFEMA AFG source row in the state/DC directory scope must be mapped, ambiguous or unmatched exactly once',
+);
+console.log('Validated OpenFEMA AFG provider mapping', JSON.stringify({
+  ...openFemaAfgTotals,
+  firstFiscalYear: openFemaAfgEdition.firstFiscalYear,
+  lastFiscalYear: openFemaAfgEdition.lastFiscalYear,
+  outsideDirectoryScope: openFemaAfgEdition.records.length - afgInDirectoryScope.length,
 }));
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(

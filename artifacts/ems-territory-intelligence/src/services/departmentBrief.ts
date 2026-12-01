@@ -134,7 +134,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     keys.some((k) => k.startsWith('STATE-EMS:FL:license:'))
       ? read('Florida license contacts', loadLicenseContacts())
       : undefined,
-    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string;publicAssistance?:{sourceRows:number;eligibleAndObligatedRows:number;attachedRows:number;ambiguousRows:number;unmatchedRows:number;profileCount:number}};stateEms?:{counters:{rows:number;attached:number;reviewCandidates:number;duplicates:number}}}>('data/providers/awards-'+ref.state+'.json')),
+    read('Department awards', snapshot<{byProvider:Record<string,ProviderFundingEvidence[]>;counters:{checked:string;grantRows:number;firstFiscalYear?:number;lastFiscalYear?:number;afg?:{sourceRows:number;attachedRows:number;ambiguousRows:number;unmatchedRows:number;profileCount:number;firstFiscalYear:number;lastFiscalYear:number};stateGrantRows?:number;contractRows:number;matched:number;ambiguous:number;unmatched:number;contractCoverage:string;publicAssistance?:{sourceRows:number;eligibleAndObligatedRows:number;attachedRows:number;ambiguousRows:number;unmatchedRows:number;profileCount:number}};stateEms?:{counters:{rows:number;attached:number;reviewCandidates:number;duplicates:number}}}>('data/providers/awards-'+ref.state+'.json')),
     read(
       'Directory contacts',
       snapshot<Record<string, DepartmentContact>>('data/providers/contacts-' + ref.state + '.json'),

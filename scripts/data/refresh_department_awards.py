@@ -4,9 +4,12 @@ import gzip
 import json
 import os
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import URLError
 from urllib.request import urlopen
 
 SOURCE = "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants"
@@ -19,10 +22,18 @@ def page(offset, limit):
     params = {"$filter": f"programName eq '{PROGRAM}'",
               "$orderby": "id asc", "$top": limit, "$skip": offset, "$count": "true",
               "$select": "id,awardNumber,vendorState,vendorName,awardAmount,fiscalYear,programName"}
-    with urlopen(SOURCE + "?" + urlencode(params), timeout=90) as response:
-        if response.status != 200 or "application/json" not in response.headers.get("Content-Type", ""):
-            raise ValueError("OpenFEMA AFG endpoint did not return JSON")
-        return json.load(response)
+    last_error = None
+    for attempt in range(4):
+        try:
+            with urlopen(SOURCE + "?" + urlencode(params), timeout=90) as response:
+                if response.status != 200 or "application/json" not in response.headers.get("Content-Type", ""):
+                    raise ValueError("OpenFEMA AFG endpoint did not return JSON")
+                return json.load(response)
+        except (IncompleteRead, TimeoutError, URLError, OSError, json.JSONDecodeError) as error:
+            last_error = error
+            if attempt < 3:
+                time.sleep(0.75 * (2 ** attempt))
+    raise RuntimeError(f"OpenFEMA page at offset {offset} failed after retries") from last_error
 
 
 def main():
@@ -30,7 +41,8 @@ def main():
     parser.add_argument("--output", type=Path, default=OUTPUT,
                         help="Output path; defaults to the app's pinned build source")
     output = parser.parse_args().output
-    first = page(0, 1000)
+    page_size = 500
+    first = page(0, page_size)
     if first.get("metadata", {}).get("entityname") != ENTITY:
         raise ValueError("OpenFEMA returned an unexpected dataset")
     total = first.get("metadata", {}).get("count")
@@ -38,8 +50,8 @@ def main():
         raise ValueError("OpenFEMA returned an invalid AFG row count")
     records = first[ENTITY]
     source_run = first["metadata"]["rundate"]
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        for batch in pool.map(lambda offset: page(offset, 1000), range(1000, total, 1000)):
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for batch in pool.map(lambda offset: page(offset, page_size), range(page_size, total, page_size)):
             if (batch.get("metadata", {}).get("entityname") != ENTITY or
                     batch["metadata"]["count"] != total):
                 raise ValueError("Source changed during pagination")

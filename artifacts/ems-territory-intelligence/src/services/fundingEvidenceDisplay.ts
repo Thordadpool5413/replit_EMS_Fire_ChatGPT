@@ -17,6 +17,16 @@ export function fundingEvidenceMetadata(
       ['Amount basis', entry.amountBasis],
     ];
 
+  if (entry.evidenceType === 'fema-afg')
+    return [
+      ['FEMA grant recipient', entry.recipient],
+      ['FEMA award number', entry.awardCode],
+      ['Source row ID', entry.documentId],
+      ['Source funding status', entry.fundingStatus],
+      ['Source checked', entry.observedOn],
+      ['Amount basis', entry.amountBasis],
+    ];
+
   return [
     ['Award cycle', entry.awardCycle],
     ['Recipient', entry.recipient],

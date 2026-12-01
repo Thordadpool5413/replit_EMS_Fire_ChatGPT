@@ -19,17 +19,16 @@ export function DepartmentAwardLedger({
     <section className="pr-panel">
       <h2 className="pr-icon-heading">
         <Landmark size={20} />
-        Public awards naming this department
+        Public awards naming this provider
       </h2>
       <p>
-        {awards.length.toLocaleString()} federal / Texas matched records · Federal sources checked {edition.checked}
+        {awards.length.toLocaleString()} public grant and award records attached · Sources checked {edition.checked}
       </p>
       {coverage && (
         <p className="pr-muted">
-          State source coverage · {edition.grantRows.toLocaleString()} firefighter grant records since FY
-          2020 and {edition.contractRows.toLocaleString()} federal AED procurement records in the retained
-          USAspending search ({edition.contractCoverage}). Matches require a unique department recipient in
-          the state.
+        OpenFEMA Assistance to Firefighters Grants · FY{edition.afg?.firstFiscalYear ?? edition.firstFiscalYear}–FY{edition.afg?.lastFiscalYear ?? edition.lastFiscalYear} · {edition.afg?.sourceRows?.toLocaleString() ?? edition.grantRows.toLocaleString()} source rows in this state, {edition.afg?.attachedRows?.toLocaleString() ?? '—'} attached, {edition.afg?.ambiguousRows?.toLocaleString() ?? '—'} ambiguous and {edition.afg?.unmatchedRows?.toLocaleString() ?? '—'} unmatched. Links require an exact, unique same-state recipient name; the recipient is not necessarily the equipment supplier.
+          {' '}{edition.contractRows.toLocaleString()} federal procurement records in the retained
+          USAspending search ({edition.contractCoverage}).
           {edition.stateGrantRows ? ` Texas HB 2604 also contributed ${edition.stateGrantRows.toLocaleString()} approval rows, matched by department and county.` : null}
         </p>
       )}

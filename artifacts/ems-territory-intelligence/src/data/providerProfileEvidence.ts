@@ -51,7 +51,7 @@ export type ProviderEquipmentEvidence = {
 };
 
 export type ProviderFundingEvidence = {
-  evidenceType?: 'fema-public-assistance';
+  evidenceType?: 'fema-public-assistance' | 'fema-afg';
   evidenceId?: string;
   documentId?: string;
   rowId?: string;

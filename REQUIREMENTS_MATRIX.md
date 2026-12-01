@@ -1,5 +1,25 @@
 # Requirements matrix
 
+## December 1 OpenFEMA AFG funding mapping
+
+The complete exact-program OpenFEMA Assistance to Firefighters Grants source
+edition is retained locally: 56,022 rows across FY2005–FY2024. Within the
+50-state/DC app directory, all 55,956 rows are accounted for as 15,365 exact,
+unique same-state recipient matches across 7,615 profiles in 49 states, 1,312
+ambiguous records and 39,279 unmatched records. Sixty-six territorial rows
+remain in the source edition but are outside the app's present state/DC
+directory. Per-state provider assets feed the existing shared public/saved
+profile funding brief.
+
+Nationwide `brief.funding` presence increased by 5,904 profiles, from 2,535
+to 8,439. This bounded source supports funding evidence mapping and display; it
+does not complete national mapping. Equipment items, supplier history,
+itemized purchase/delivery, clinical outcome, provider service-area and
+universe-completeness requirements remain open. `vendorName` is treated only
+as award recipient, not supplier. The build asserts exact source-row
+accounting; `VALIDATION_REPORT.md` records the verified scope. No production
+database write or publication is claimed.
+
 ## November 30 OpenFEMA applicant-to-provider funding increment
 
 The official OpenFEMA Public Assistance v2 category-E edition was acquired,

@@ -155,6 +155,7 @@ const SourceBasis: React.FC<{ agency: Agency; fields: AgencyFactEvidenceKey[] }>
           </li>
         ))}
       </ul>}
+      {items.length === 0 && <p className="aib-src-meta">No equipment source details are attached to this agency record.</p>}
     </details>
   );
 };

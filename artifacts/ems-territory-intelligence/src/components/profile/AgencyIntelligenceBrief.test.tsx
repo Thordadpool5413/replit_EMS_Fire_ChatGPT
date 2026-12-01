@@ -41,6 +41,17 @@ test('populated equipment remains visible without repetitive missing-source mess
   assert.equal(summarizeEvidence(agency, 'verifiedHardware').stateLabel, '');
 });
 
+test('empty equipment source details explain that no source is attached without changing the value', () => {
+  const html = render(record({
+    installedFleet: { defibBrand: 'Recorded monitor' } as Agency['installedFleet'],
+  }));
+  const disclosure = html.match(/<details class="aib-sources"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.match(disclosure, /Source details/);
+  assert.match(disclosure, /No equipment source details are attached to this agency record\./);
+  assert.match(html, /Recorded monitor/);
+  assert.doesNotMatch(disclosure, /equipment (?:is )?(?:verified|absent)|no equipment (?:is )?recorded/i);
+});
+
 test('available operational figures remain visible without evidence tags', () => {
   const html = render(record());
   assert.match(html, /12,500/);
@@ -139,6 +150,8 @@ test('source metadata is available in touch-opened details and does not certify 
   assert.match(html, /FY2024/);
   assert.match(html, /Scope agency test-agency/);
   assert.match(html, /Review marker recorded \(does not confirm current use\)/);
+  const populatedDisclosure = html.match(/<details class="aib-sources"[^>]*>[\s\S]*?Equipment ledger[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.doesNotMatch(populatedDisclosure, /No equipment source details are attached/);
   assert.equal(summarizeEvidence(record(), 'verifiedHardware').state, 'none');
 });
 

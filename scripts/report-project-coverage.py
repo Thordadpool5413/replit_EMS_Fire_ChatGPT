@@ -66,7 +66,8 @@ def measure():
                 *("brief." + key for key in mapping["factSections"]),
                 "model", "manufacturer", "aed", "supplier", "reportedInServiceQuantity", "historicalEquipment",
                 "datedPurchase", "paidEquipment", "lifecycleDate", "payerMix", "payerDenialFigure", "medicare", "medicaid", "nfirs", "neris",
-                "nerisDepartmentFacts", "serviceCapabilities"]
+                "nerisDepartmentFacts", "serviceCapabilities", "medicalOversight", "resolvedOversightPhysician",
+                "providerClinicalObservation"]
     for state in states:
         total = Counter()
         rows = read(directory / (state + ".json"))
@@ -134,6 +135,9 @@ def measure():
             "nerisDepartmentFacts": "Profiles with source-native, same-state NERIS department counts; registered units are all types, not AED or monitor inventory. Explicit source zero is retained; missing fields are not zero-filled.",
             "serviceCapabilities": "Profiles with source-reported EMS/fire capabilities or an institutional website; not clinical outcomes, licensing confirmation or a service-area polygon.",
             "neris": "Profiles with exact department-ID matched NERIS public incident report rows; not unique incidents, annual call totals, service areas or clinical outcomes.",
+            "medicalOversight": "Directory profiles with an individually sourced medical oversight relationship; statewide roster candidates are excluded.",
+            "resolvedOversightPhysician": "Directory profiles with a sourced oversight relationship linked to a corroborated individual NPI.",
+            "providerClinicalObservation": "Directory profiles with a structured provider-scoped clinical observation. Regional context and unstructured quality observations are excluded.",
             "providerMeasures": "Numerator is distinct profiles with at least one qualifying record. Denominator is all directory profiles at the stated level. Missing = profiles minus numerator. Missing evidence has no implication for actual activity.",
             "brief.*": "Presence of a rendered brief category assembled through loadDepartmentBrief. Category names and destinations are in DATA_DISPLAY_MAPPING.json.",
             "directoryCounty": "At least one documented directory association, including mailing, locality, practice or service area. County rows are nonadditive. Disputed candidates alone are excluded from those rows.",
@@ -144,7 +148,7 @@ def measure():
             "claims": "Medicare and Medicaid indicate attributable billing observations. payerMix includes published payment-source shares. payerDenialFigure requires a named payer on a denial metric and is not a rate-coverage measure.",
             "delta": "Compare exact snapshots in Git. Initial measured deltas against the preceding build are recorded in VALIDATION_REPORT.md. New series have no previous comparable measurement."
         },
-        "unmeasured": ["complete eligible provider universe", "complete current owned AED inventories", "agency-specific payer denial rates with comparable denominators", "fully adjudicated physical headquarters", "station-equipment completeness", "confirmed purchasing authority coverage", "clinical comparability", "private evidence populations", "freshness and end-user validation by field"],
+        "unmeasured": ["complete eligible provider universe", "complete current owned AED inventories", "agency-specific payer denial rates with comparable denominators", "fully adjudicated physical headquarters", "station-equipment completeness", "confirmed purchasing authority coverage", "clinical comparability", "active medically eligible provider denominator", "private evidence populations", "freshness and end-user validation by field"],
         "detailSources": {"provider": "/data/providers/evidence-presence-{state}.json",
                           "providerDirectory": "/data/providers/{state}.json", "station": "/registry/neris-station-map/{state}.json"},
         "national": {k: national[k] for k in measures}, "states": jurisdictions,

@@ -121,6 +121,24 @@ try {
 
 
   const publicTopics = [
+    ['NC/registry/nppes:1437159613', 'equipment', ['Durham County EMS', 'LIFEPAK 35', 'LIFEPAK CR2', '$2,779,569.38', 'Boundtree Medical', '$75,000']],
+    ['NC/registry/nppes:1437159613', 'sources', ['Durham County EMS', 'FDID 03252', '1437159613']],
+    ['OK/registry/usfa:OK:72002', 'equipment', ['LIFEPAK 35', 'LUCAS', '$642,760.12', '$48,410.67']],
+    ['TN/registry/usfa:TN:71333', 'equipment', ['ZOLL X Series', 'ZOLL Medical Corporation', '$45,728.94']],
+    ['CA/registry/usfa:CA:07090', 'equipment', ['LIFEPAK maintenance agreement', 'Stryker Sales, LLC', '$100,900']],
+    ['MI/registry/usfa:MI:08101', 'equipment', ['LUCAS', 'Stryker Medical', '$95,793.67']],
+    ['TX/registry/usfa:TX:GB803', 'equipment', ['ZOLL X Series', 'Zoll Medical Corporation', '$370,052.72']],
+    ['MI/registry/usfa:MI:08205', 'equipment', ['LIFEPAK 35', 'Stryker Sales, LLC', '$643,660']],
+    ['OH/registry/usfa:OH:18084', 'equipment', ['LIFEPAK 35', 'Stryker Corporation', '$349,793.4']],
+    ['FL/state-ems/3606', 'people', ['Benjamin N. Abo', 'OS13845', 'Provider license 3606']],
+    ['FL/state-ems/5003', 'people', ['Jeniel Parmar', 'ME130878', 'Provider license 5003']],
+    ['FL/state-ems/6407', 'people', ['Jessica Beth Daly', 'ME123153', 'Provider license 6407']],
+    ['DC/registry/usfa:DC:11001', 'quality', ['8.73%', '36.5%', 'Layperson CPR']],
+    ['FL/state-ems/304', 'people', ['Medical direction', 'Huan Minh-Ngo Vu', 'ME82406']],
+    ['FL/state-ems/4803', 'people', ['Christian Chastain Zuver', 'ME97144']],
+    ['FL/state-ems/501', 'people', ['Medical direction', 'John Ramey McPherson', 'ME58708']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'people', ['Mark Edward Escott', 'Austin and Travis County EMS system']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'quality', ['28.6%', '29.2%', 'Naloxone administered before EMS arrival']],
     ['FL/registry/usfa:FL:06272', 'quality', ['10.4%', '5 of 52', 'Calendar 2025']],
     ['IL/registry/usfa:IL:LB331', 'quality', ['61.9%', '13 of 21']],
     ['VA/registry/usfa:VA:84000', 'equipment', ['LIFEPAK 15', '2015']],
@@ -141,7 +159,7 @@ try {
     }
   }
   await cdp.send('Emulation.clearDeviceMetricsOverride');
-  console.log('PASS: 12 sourced public equipment, claims, outcome and service-area views');
+  console.log(`PASS: ${publicTopics.length * 2} sourced public equipment, claims, outcome, people and service-area views`);
 
   const districtProfiles = [
     ['OH/state-ems/83-101', 'OH/registry/usfa:OH:83101', 'stations', ['735 Gardner Road', '925 South Main Street']],

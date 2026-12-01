@@ -1,5 +1,14 @@
 # Validation report
 
+## December 1 safe Git reconciliation
+
+- Reconciled local `main` at `cf2cdf860c434f454287652d7cbdddea67b805d5` with the verified `origin/main` revision `e1c754568b43fd63cf15bc95048406f7ccf6444c`. Before integration, created two local recovery branches and a complete `.git/recovery-snapshots/20261201T050613Z` snapshot of the prior working state.
+- Preserved the local nationwide FEMA and provider-profile work while merging upstream clinical/medical-direction, municipal-procurement and related ATLAS changes. Resolved the three documentation/coverage conflicts by combining both sides and regenerating the coverage report. No functional changes were intentionally discarded.
+- The rebuilt coverage report contains **45,389** public directory profiles. Compared with the report on upstream `main`, funding-evidence coverage increased **2,176 → 8,440 profiles (+6,264)** across **49 state jurisdictions** and **2,178 counties (+6,454 county/profile associations)**. Funding was the only changed report category; county rows are nonadditive.
+- `env -u DATABASE_URL PORT=5173 BASE_PATH=/ pnpm run build`: passed. `env -u DATABASE_URL pnpm run test:ems:unit`: **734 passed, 0 failed**. EMS source coverage passed for **56 jurisdictions**; county identity/routing passed for **51 state/DC areas and 3,144 counties**; national registry integrity passed for **47,671 source records**; clinical contract validation passed for **136 fields, 19 source seeds, 51 jurisdictions, 53 measure families/items, 10 tasks and 27 scenarios**.
+- The read-only profile browser regression passed all **60 responsive profile-topic checks**. Coverage regeneration and `--check` passed with fingerprint `d9506f17ab5d7fc16193376504acd9400d631ee45cc435f0ae01bf4d6488809d`; project continuity passed for all **71** stable requirement IDs.
+- The local build was run with `DATABASE_URL` unset. No production records were read or changed, and no deployment or publication was performed. GitHub CI and deployed revision are not asserted here.
+
 ## December 1 OpenFEMA Assistance to Firefighters Grants mapping
 
 - Retrieved the complete official OpenFEMA public dataset edition for exact `programName = Assistance to Firefighters Grants`: **56,022 unique source records**, FY2005–FY2024, across 56 reported state/territory codes. No credential, private record, customer data or production database was accessed.
@@ -39,6 +48,23 @@
 - A local read-only Chromium check opened Reports & intelligence, exercised Florida → Hernando County → monitor → Stryker, and confirmed the result opens Hernando County Fire Rescue’s exact canonical profile route. Layout, controls and page width passed at **1366px** and **390px**; no write or external request was attempted. The component was checked from the app; the screenshot tool itself showed the opening splash / public map rather than Reports.
 - Local Git only: `main` is `bdcb72fa47275b978e7405a033aa866ccf6dc8a1`; cached `origin/main` is `0fb973b6dbdf1dc160f78e7993c2ef07ab85442e`, so the local branch is one commit ahead of that cached reference. No fresh fetch was performed. The queue changes are uncommitted; there was no commit, push, GitHub CI run or publication.
 - This increment contributes to EQUIPMENT-022/023, EVIDENCE-016, ACQUISITION-017, DISPLAY-040/041/042/044, COVERAGE-058 and VALIDATION-061. Their parent requirements remain **In progress**. Production parity and user validation remain unverified.
+## November 30 continued Florida and DC provider mapping
+
+The approved PR #181 is in main at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. Both push workflows passed on that merge. The continuation staged 20 official Florida physician records and mapped 87 new oversight relationships to existing provider profiles. Sixty-four new profiles have a confirmed individual NPI. The 29 unresolved board rows are held. Two sourced FY2025 clinical actuals now render on DC Fire and EMS.
+
+The continuation build reconciled 98 oversight profiles, 74 NPI-linked oversight profiles, and two structured clinical profiles within the same 45,388-profile directory. Production build, 712 unit tests, workspace persistence, source snapshot regeneration, coverage reconciliation and continuity passed. Chromium confirmed public People, Sources and Quality, and saved People & roles at 1366 and 390 pixels. Sources, exact identity joins, limits and the live Replit comparison are in the [clinical checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md).
+
+## November 30 Florida medical direction expansion
+
+Seven additional exact Florida EMS license relationships were corroborated against state records. Six of their physicians had exact matching NPPES license and state evidence. The seventh remains resolved through the state medical license with no NPI assigned. The current build has 11 oversight profiles, 10 with a corroborated individual NPI, across 45,388 public profiles. Existing quality figures remain present on 15 profiles and the Austin structured measures remain on one.
+
+Production build, 710 unit tests, workspace persistence, nationwide coverage reconciliation and continuity passed. Chromium verified all seven additional public People views and the existing public and saved clinical batch at 1366px and 390px without horizontal overflow. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the medical license identifiers, case counts and prior GitHub workflow runs. PR #181 has since merged into main. Replit publication remains pending.
+
+## November 30 provider clinical intelligence batch
+
+The [clinical checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) lists exact source records, qualified identity joins, initial physical bindings and measured directory denominators. Three Florida license links and one Texas system oversight link were reviewed and integrated. Four Austin observations retain fiscal year, scope and whether they are a clinical outcome or care process. The complete build still contains 45,388 directory profiles and 15 profiles with sourced quality figures. The newly measured oversight count is four profiles, with three distinct physician identities.
+
+Local verification passed for the full build, 709 unit tests, workspace persistence, package contracts, and regenerated provider and station coverage. See the linked checkpoint for release and remaining validation scope.
 
 ## November 30 Idaho FY2022–FY2026 vehicle-award mapping
 

@@ -41,6 +41,8 @@ test('enrichment belongs to exact registry identities and preserves purchase sta
     const departments = JSON.parse(readFileSync(new URL('../neris-stations/' + state + '.json', shards), 'utf8')) as { id: string; name: string }[];
     for (const department of departments) names.set('NERIS:' + department.id, department.name);
   }
+  const florida = JSON.parse(readFileSync(new URL('../state-ems/FL.json', shards), 'utf8')) as StateEmsRoster;
+  for (const { identifier, name } of florida.records) names.set('STATE-EMS:FL:license:' + identifier, name);
   const ohio = JSON.parse(readFileSync(new URL('../state-ems/OH.json', shards), 'utf8')) as StateEmsRoster;
   for (const { identifier, name } of ohio.records) names.set('STATE-EMS:OH:agency-code:' + identifier, name);
   const texas: TexasReviewCatalog = JSON.parse(readFileSync(new URL('../state-ems-review/TX-review.json', shards), 'utf8'));

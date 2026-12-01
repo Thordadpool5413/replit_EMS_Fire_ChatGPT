@@ -32,6 +32,23 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
         <ProviderSourceLink source={contact.source} />
       </li>)}
     </ul> : <p className="pr-muted">No named leadership contact in the department reports on file.</p>}
+    {!!evidence?.medicalOversight?.length && <div>
+      <h3>Medical direction</h3>
+      <ul className="pr-source-grid">
+        {evidence.medicalOversight.map(row => <li className="pr-source-tile" key={row.id}>
+          <h4>{row.person.name}</h4>
+          <p>{row.role} · {row.scope}</p>
+          <p className="pr-muted">Physician license {row.person.license}</p>
+          {row.reportedEffectiveOn && <p className="pr-muted">Registry relationship effective {row.reportedEffectiveOn}</p>}
+          <ProviderSourceLink source={row.source} />
+          {row.corroboration.map(source => <ProviderSourceLink key={source.url} source={source} />)}
+          {row.person.npi && <ProviderSourceLink source={{
+            label: 'CMS NPI Registry · ' + row.person.npi, date: 'Matched ' + row.observedOn,
+            url: 'https://npiregistry.cms.hhs.gov/provider-view/' + row.person.npi,
+          }} />}
+        </li>)}
+      </ul>
+    </div>}
     {context.length > 0 && <div className="pr-call-context">
       <h3>Buying roles &amp; workflow</h3>
       {context.map(item => <div key={item.title}>

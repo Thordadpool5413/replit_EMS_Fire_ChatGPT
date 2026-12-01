@@ -1,5 +1,23 @@
 # Execution roadmap
 
+## Durham County EMS identity and procurement · November 30, 2026
+
+Durham County EMS is now eligible in the public directory under its corroborated organizational NPI. North Carolina OSFM reports FDID 03252 for the operating agency, separate from the City of Durham Fire Department. The county’s approved monitor and AED package and EMS supplies amendment follow the county EMS profile. See the [Durham County EMS checkpoint](docs/procurement/2026-11-30-durham-county-ems.md). The North Carolina statewide roster reconciliation remains open.
+
+## Municipal procurement and service approvals · November 30, 2026
+
+Nine additional city, township and district decisions now map to eight existing provider keys in California, Michigan, Oklahoma, Tennessee and Texas. Seven decisions include a documented device quantity. Two describe service and supplies packages. Their public Equipment and saved Purchasing routes retain the approved supplier, amount, date and official decision. The [procurement checkpoint](docs/procurement/2026-11-30-municipal-purchase-and-service.md) records exact provider scope and validation. Seek issued orders, receipts, payment and asset records as separate observations. The [research backlog](RESEARCH_BACKLOG.md) retains the unresolved Durham County candidate and adjacent Broken Arrow transactions.
+
+## Municipal equipment approvals · November 30, 2026
+
+Dearborn and Shaker Heights approved LIFEPAK 35 packages for their fire departments. El Paso approved a ZOLL X Series package under reference 2023-0033. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).
+
+## Medical direction and clinical intelligence · November 30, 2026
+
+The [execution package](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) governs this additive work. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the pinned 51-jurisdiction baseline and findings. PR #181 is merged at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. PR #182 added 87 verified Florida medical oversight relationships and two Washington, DC clinical actuals to existing routes. Main commit `12e51bd7731df21f63aa616e3abdeacd5452d3b7` passed both push workflows. Geographic directory coverage remains independent of evidence depth.
+
+Next executable work: continue the remaining exact Florida candidates using staged MQA snapshots, review 25 conflicting board rows and four unmatched rows, establish Texas reuse before bulk public release, and continue independent named-provider reports. Confirm physical bindings and acceptance scenarios for each subsequent slice before closing its requirement.
+
 The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
 
 ## OpenFEMA Assistance to Firefighters Grants mapping · December 1, 2026

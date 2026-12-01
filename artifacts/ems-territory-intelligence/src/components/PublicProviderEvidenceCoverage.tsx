@@ -199,7 +199,7 @@ export function ProviderEvidenceStatus({ evidence }: { evidence?: ProviderEviden
 
 export function KingCountyOutcome() {
   return <section className="pr-panel">
-      <h3 className="pr-icon-heading"><HeartPulse size={18} aria-hidden="true" /> King County cardiac arrest outcomes</h3>
+      <h3 className="pr-icon-heading"><HeartPulse size={18} aria-hidden="true" /> King County systemwide cardiac arrest outcomes</h3>
       <p><strong>44% survived to hospital discharge</strong> · 99 of 226 eligible cases in 2024.</p>
       <p className="text-sm">Systemwide Utstein cohort: bystander-witnessed, non-traumatic arrests with an initial shockable rhythm. Across 2020–2024, 473 of 1,028 survived (46%).</p>
       <a className="underline" href="https://cdn.kingcounty.gov/-/media/king-county/depts/dph/documents/health-safety/health-programs-services/emergency-medical-services/reports/2025-annual-report.pdf">King County EMS annual report, page 30</a>

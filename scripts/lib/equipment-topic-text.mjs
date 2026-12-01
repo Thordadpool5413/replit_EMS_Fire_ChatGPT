@@ -2,7 +2,6 @@
 export function enlargeEquipmentTopic(cases) {
   const root = document.querySelector('.agency-command-profile');
   const inventory = root.querySelector('[data-testid="profile-equipment-summary"]');
-  inventory.querySelector('[data-testid="equipment-source-basis"]').open = true;
   for (const item of cases) {
     const row = inventory.querySelector(`[data-testid="equipment-line-${item.key}"]`);
     if (!row) throw Error(`Missing Equipment row: ${item.key}`);
@@ -44,6 +43,39 @@ export function enlargeEquipmentTopic(cases) {
     .filter(e => !e.closest('svg, .profile-mobile-breadcrumb') && e.getBoundingClientRect().width > 1 && e.getBoundingClientRect().height > 1);
   const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize));
   elements.forEach((e, i) => e.style.setProperty('font-size', `${sizes[i] * 1.35}px`, 'important'));
+}
+
+/** Supplies a browser-only source row when the selected public profile has no evidence attached. */
+export function ensureEquipmentSourceFixture() {
+  const disclosure = document.querySelector('[data-testid="equipment-source-basis"]');
+  if (disclosure.querySelector('.aib-sources li .aib-eq-label')) return;
+  let list = disclosure.querySelector('ul');
+  if (!list) {
+    list = document.createElement('ul');
+    disclosure.append(list);
+  }
+  let item = list.querySelector('li');
+  if (!item) {
+    item = document.createElement('li');
+    list.append(item);
+  }
+  item.dataset.state = 'test-fixture';
+  const label = document.createElement('p');
+  label.className = 'aib-eq-label';
+  label.textContent = 'Test-only label · Monitor / defibrillator';
+  let source = item.querySelector('.aib-src-meta:not(.aib-src-state)');
+  if (!source) {
+    source = document.createElement('p');
+    source.className = 'aib-src-meta';
+  }
+  source.textContent = 'Test-only sample · equipment ledger · Period FY2024 · Scope agency fixture · not verified or saved';
+  const caveat = document.createElement('p');
+  caveat.className = 'aib-src-meta aib-src-state';
+  caveat.textContent = 'Test-only caveat · does not confirm current use';
+  item.prepend(label);
+  item.append(source, caveat);
+  const count = disclosure.querySelector('.aib-sources-count');
+  if (count) count.textContent = '1';
 }
 
 export function measureEquipmentTopic(cases) {
@@ -89,6 +121,18 @@ export function measureEquipmentTopic(cases) {
   check(inventory.querySelector('.aib-device-note'), 'featured device note');
   check(inventory.querySelector('.aib-sources > summary'), 'source disclosure');
   check(inventory.querySelector('.aib-sources .aib-src-meta'), 'source review caveat');
+  if (!inventory.querySelector('.aib-device-note')?.textContent.includes('Age describes the record, not buying intent.')) {
+    failures.push('equipment age caveat text changed');
+  }
+  const sourceLabels = [...inventory.querySelectorAll('.aib-sources li .aib-eq-label')];
+  if (sourceLabels.length === 0) failures.push('source labels missing');
+  for (const label of sourceLabels) check(label, 'source label');
+  const sourceMetadata = [...inventory.querySelectorAll('.aib-sources li .aib-src-meta')];
+  if (sourceMetadata.length === 0) failures.push('source metadata missing');
+  for (const metadata of sourceMetadata) check(metadata, 'source metadata');
+  if (!inventory.querySelector('.aib-sources .aib-src-state')?.textContent.includes('does not confirm current use')) {
+    failures.push('source-use caveat missing');
+  }
   for (const e of inventory.querySelectorAll('.aib-eq-src,.aib-src-meta,.aib-keyfacts dt,.aib-keyfacts dd')) check(e, e.className);
   const select = root.querySelector('.acp-nav-select');
   const nav = root.querySelector('.acp-nav');

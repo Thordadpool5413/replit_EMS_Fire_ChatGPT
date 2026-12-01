@@ -134,9 +134,11 @@ test('source metadata is available in touch-opened details and does not certify 
   assert.match(evidence.stateLabel, /does not confirm current use/);
   const html = render(agency);
   assert.match(html, /equipment-source-basis/);
+  assert.match(html, /Monitor \/ defibrillator/);
   assert.match(html, /Equipment ledger/);
   assert.match(html, /FY2024/);
   assert.match(html, /Scope agency test-agency/);
+  assert.match(html, /Review marker recorded \(does not confirm current use\)/);
   assert.equal(summarizeEvidence(record(), 'verifiedHardware').state, 'none');
 });
 

@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enlargeEquipmentTopic, measureEquipmentTopic } from './lib/equipment-topic-text.mjs';
+import { enlargeEquipmentTopic, ensureEquipmentSourceFixture, measureEquipmentTopic } from './lib/equipment-topic-text.mjs';
 
 process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
@@ -113,7 +113,63 @@ try {
         })()`);
       }
       if (equipmentTextOnly && topic === 'equipment') {
+        await ev(`(${ensureEquipmentSourceFixture})()`);
         await ev(`(${enlargeEquipmentTopic})(${JSON.stringify(equipmentStressCases)})`);
+        await settleProfileScroll();
+        await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+        await waitFor(cdp, `document.hasFocus()`, 'keyboard focus', 5000);
+        const disclosureState = await ev(`(()=>{
+          const root=document.querySelector('.agency-command-profile');
+          const nav=root.querySelector('.acp-nav');
+          const select=nav.querySelector('.acp-nav-select');
+          const start=select?.getClientRects().length?select:nav.querySelector('.acp-tab.is-active');
+          const disclosure=root.querySelector('[data-testid="equipment-source-basis"]');
+          start?.focus();
+          return {
+            startFocused:document.activeElement===start,
+            closed:!disclosure?.open
+          };
+        })()`);
+        assert.ok(disclosureState.startFocused, `${width}px: keyboard navigation starts from the selected Equipment control`);
+        assert.ok(disclosureState.closed, `${width}px: source details starts collapsed`);
+        let sourceDisclosureFocused = false;
+        for (let step = 0; step < 80; step++) {
+          sourceDisclosureFocused = await ev(`document.activeElement===document.querySelector('[data-testid="equipment-source-basis"] > summary')`);
+          if (sourceDisclosureFocused) break;
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+        }
+        assert.ok(sourceDisclosureFocused, `${width}px: Tab reaches the Equipment source disclosure`);
+        await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await cdp.send('Input.dispatchKeyEvent', { type: 'char', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r' });
+        await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await waitFor(cdp, `document.querySelector('[data-testid="equipment-source-basis"]')?.open===true`, 'keyboard-expanded source details', 5000);
+        const sourceContent = await ev(`(()=>{
+          const root=document.querySelector('.agency-command-profile');
+          const disclosure=root.querySelector('[data-testid="equipment-source-basis"]');
+          const labels=[...disclosure.querySelectorAll('li .aib-eq-label')].map(e=>e.textContent.trim());
+          const metadata=[...disclosure.querySelectorAll('li .aib-src-meta:not(.aib-src-state)')].map(e=>e.textContent.trim()).filter(Boolean);
+          const caveats=[...disclosure.querySelectorAll('li .aib-src-state')].map(e=>e.textContent.trim()).filter(Boolean);
+          const caveat=root.querySelector('.aib-device-note')?.textContent.trim()||'';
+          return {
+            open:disclosure.open,
+            focused:document.activeElement===disclosure.querySelector('summary'),
+            labels,
+            metadata,
+            caveats,
+            caveat,
+            labelsVisible:[...disclosure.querySelectorAll('li .aib-eq-label')].every(e=>e.getClientRects().length>0),
+            metadataVisible:[...disclosure.querySelectorAll('li .aib-src-meta')].every(e=>e.getClientRects().length>0),
+            caveatVisible:Boolean(root.querySelector('.aib-device-note')?.getClientRects().length)
+          };
+        })()`);
+        assert.ok(sourceContent.open && sourceContent.focused, `${width}px: Enter opens the focused source disclosure`);
+        assert.ok(sourceContent.labels.length > 0 && sourceContent.labels.every(Boolean), `${width}px: source labels are present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.metadata.length > 0, `${width}px: source evidence details are present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.caveats.some(text=>text.includes('does not confirm current use')), `${width}px: source-use caveat remains present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.caveat.includes('Age describes the record, not buying intent.'), `${width}px: equipment caveat remains present`);
+        assert.ok(sourceContent.labelsVisible && sourceContent.metadataVisible && sourceContent.caveatVisible, `${width}px: source labels and caveat remain visible`);
+        await ev(`document.querySelector('.agency-command-profile').scrollTop=0`);
         await settleProfileScroll();
       }
       const geometry = await ev(`(()=>{
@@ -322,7 +378,10 @@ try {
   console.log(JSON.stringify(results, null, 2));
 } finally {
   cdp?.close();
+  const chromeExit = chrome.exitCode !== null || chrome.signalCode !== null
+    ? Promise.resolve()
+    : new Promise(resolve => chrome.once('exit', resolve));
   chrome.kill('SIGTERM');
-  await new Promise(resolve => setTimeout(resolve, 150));
-  await rm(dir, { recursive: true, force: true });
+  await chromeExit;
+  await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

@@ -150,6 +150,7 @@ const SourceBasis: React.FC<{ agency: Agency; fields: AgencyFactEvidenceKey[] }>
                   .filter(Boolean).map((t) => <span key={String(t)}> · {t}</span>)}
               </p>
             )}
+            {e.stateLabel && <p className="aib-src-meta aib-src-state">{e.stateLabel}</p>}
             {e.note && <p className="aib-src-meta">{e.note}</p>}
           </li>
         ))}

@@ -136,18 +136,18 @@ const SourceBasis: React.FC<{ agency: Agency; fields: AgencyFactEvidenceKey[] }>
   };
   return (
     <details className="aib-sources" data-testid="equipment-source-basis">
-      <summary>Source details{items.length > 0 && <span className="aib-sources-count">{items.length}</span>}</summary>
+      <summary>Equipment source details{items.length > 0 && <span className="aib-sources-count" aria-hidden="true">{items.length}</span>}</summary>
       {items.length > 0 && <ul>
         {items.map((e) => (
           <li key={e.field} data-state={e.state}>
             <p className="aib-eq-label">{labels[e.field] || 'Equipment record'}</p>
             {e.state !== 'none' && (
               <p className="aib-src-meta">
-                {e.sourceUrl
+                {e.sourceName && <>Source: {e.sourceUrl
                   ? <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">{e.sourceName}</a>
-                  : e.sourceName}
-                {[e.period && `Period ${e.period}`, e.scope && `Scope ${e.scope}`]
-                  .filter(Boolean).map((t) => <span key={String(t)}> · {t}</span>)}
+                  : e.sourceName}</>}
+                {e.period && <span>{e.sourceName ? '; ' : ''}Period: {e.period}</span>}
+                {e.scope && <span>{e.sourceName || e.period ? '; ' : ''}Scope: {e.scope}</span>}
               </p>
             )}
             {e.stateLabel && <p className="aib-src-meta aib-src-state">{e.stateLabel}</p>}

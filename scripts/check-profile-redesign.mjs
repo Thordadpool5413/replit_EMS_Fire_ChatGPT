@@ -121,6 +121,12 @@ try {
 
 
   const publicTopics = [
+    ['CT/registry/nppes:1396718581', 'sources', ['Town of Westport EMS', 'CMS NPPES registered DBA', '1396718581']],
+    ['HI/registry/nppes:1205417243', 'sources', ['Honolulu EMS', 'CMS NPPES registered DBA', '1205417243']],
+    ['DE/registry/usfa:DE:20011', 'claims', ['1376522359', 'Exact fire organization name and practice address']],
+    ['DC/registry/usfa:DC:11001', 'claims', ['1992805022', 'Agency source for billing match', 'Published ambulance transport service units']],
+    ['MS/registry/usfa:MS:17012', 'claims', ['1245218742', 'Agency source for billing match']],
+    ['VT/registry/usfa:VT:04114', 'claims', ['1306870381', 'Agency source for billing match']],
     ['NC/registry/nppes:1568419273', 'sources', ['Alexander County E.M.S.', 'North Carolina OSFM directory FDID', '00251', 'Alexander County']],
     ['NC/registry/nppes:1922098029', 'sources', ['Wake Co. E.M.S.', 'North Carolina OSFM directory FDID', '09260', 'Wake County']],
     ['NC/registry/nppes:1437159613', 'equipment', ['Durham County EMS', 'LIFEPAK 35', 'LIFEPAK CR2', '$2,779,569.38', 'Boundtree Medical', '$75,000']],

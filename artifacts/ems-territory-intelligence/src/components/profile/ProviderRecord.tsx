@@ -216,6 +216,7 @@ function Claims({ brief, evidence, loading, unavailable }: {
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
     <ProviderPublishedBilling evidence={evidence} />
     {billingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+      matchSourceUrl={brief?.billingLink?.npi === npi ? brief.billingLink.corroborationUrl : undefined}
       matchBasis={brief?.billingLink?.npi === npi ? brief.billingLink.matchBasis : undefined} />)}
     {loading && <p role="status">Checking billing identifiers…</p>}
     {unavailable && <p role="status">Some billing identifiers could not be checked.</p>}

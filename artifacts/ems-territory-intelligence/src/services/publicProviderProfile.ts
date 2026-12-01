@@ -22,7 +22,7 @@ export type PublicProviderProfile = {
   city?: string;
   county?: string;
   countyFips?: string;
-  countyBasis?: 'North Carolina OSFM directory';
+  countyBasis?: 'North Carolina OSFM directory' | 'Official municipality directory';
   locationNote?: string;
   withholdGeography?: boolean;
   zip?: string;
@@ -169,8 +169,10 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
   const rosterCounty = roster && ['no-match', 'pending', 'source-missing'].includes(location.status)
     && manifest.countyNames[roster.countyFips] ? roster.countyFips : undefined;
   const registryCounty = providerProfileCountyFips(row, locations, location);
-  const countyFips = registryCounty || rosterCounty;
-  const countyBasis = !registryCounty && rosterCounty ? 'North Carolina OSFM directory' : undefined;
+  const municipalCounty = location.status === 'no-match' ? municipal?.federalDba?.countyFips : undefined;
+  const countyFips = registryCounty || rosterCounty || municipalCounty;
+  const countyBasis = registryCounty ? undefined : rosterCounty ? 'North Carolina OSFM directory'
+    : municipalCounty ? 'Official municipality directory' : undefined;
   const address = acceptedSite ? addressText(acceptedSite) : street || (location.address ? addressText(location.address) : undefined);
   const proof = location.primaryAddressEvidence;
   return {
@@ -178,6 +180,8 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     registryFields: billing ? fields([
       ['Registered name', billing.legalName],
       ['Operating name', municipal?.serviceName],
+      ['Operating name source', municipal?.federalDba ? 'CMS NPPES registered DBA' : undefined],
+      ['CMS DBA reference row', municipal?.federalDba && String(municipal.federalDba.sourceRow)],
       ['Other organization name', billing.alternateName === '<UNAVAIL>' ? undefined : billing.alternateName],
       ['North Carolina OSFM directory FDID', roster?.fdid],
       ['OSFM directory county', roster && manifest.countyNames[roster.countyFips]],
@@ -191,7 +195,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     county: countyFips ? manifest.countyNames[countyFips] : undefined,
     countyFips: countyFips || undefined,
     countyBasis,
-    locationNote: proof ? primaryAssociationLabel(proof) : countyBasis && 'County association from the North Carolina OSFM directory.',
+    locationNote: proof ? primaryAssociationLabel(proof) : countyBasis && 'County association based on ' + countyBasis + '.',
     address,
     withholdGeography: location.status === 'review' || location.status === 'historical',
     recordedAddress: proof?.originalAddress ? addressText(proof.originalAddress) : undefined,

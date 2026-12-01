@@ -2084,6 +2084,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 {activeSection === 'medicare' && <>
                   <ProviderPublishedBilling evidence={publicEvidence} />
                   {supplementalBillingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+                    matchSourceUrl={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.corroborationUrl : undefined}
                     matchBasis={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.matchBasis : undefined} />)}
                   <ProviderBillingImport agency={rawAgency} />
                 </>}

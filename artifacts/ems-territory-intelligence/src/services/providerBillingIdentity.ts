@@ -9,7 +9,11 @@ export type BillingIdentityCandidate = {
 export type BillingIdentityLink = {
   npi: string;
   sourceUrl: string;
-  matchBasis: 'Exact organization name, city, and ZIP';
+  matchBasis: 'Exact organization name, city, and ZIP'
+    | 'Reciprocal CMS and USFA source identity'
+    | 'Exact fire organization name and practice address'
+    | 'CMS registered DBA and public agency ambulance record';
+  corroborationUrl?: string;
 };
 
 const keyPart = (value: string) =>

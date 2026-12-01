@@ -5,6 +5,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enlargeEquipmentTopic, measureEquipmentTopic } from './lib/equipment-topic-text.mjs';
 
 process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
@@ -46,6 +47,10 @@ try {
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: width < 768, maxTouchPoints: 1 });
     await cdp.send('Page.navigate', { url: base });
     await waitFor(cdp, `Boolean(document.querySelector('main'))`, 'app', 60000);
+    // A fresh browser session can start with the welcome splash over the app.
+    // Dismiss only that presentation layer before locating workspace controls.
+    await ev(`document.querySelector('.opening-splash__skip')?.click()`);
+    await waitFor(cdp, `Boolean([...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies'&&b.getBoundingClientRect().height>0))`, 'agency workspace control', 10000);
     await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies'&&b.getBoundingClientRect().height>0);if(!b)throw Error('Missing Agencies');b.click()})()`);
     await waitFor(cdp, `Boolean(document.querySelector('.agency-lead-cards-grid > div'))`, 'agency cards', 60000);
     if (process.env.PROFILE_POLISH_AGENCY) {
@@ -71,7 +76,7 @@ try {
       await ev(`document.querySelector('[data-testid="tab-profile-overview"]').click()`);
     }
     await settleProfileScroll();
-    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly || process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
+    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly ? ['overview', 'equipment'] : process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
       if (topic !== 'overview') {
         await ev(`(()=>{const mobile=document.querySelector('.acp-nav-select');if(mobile&&getComputedStyle(mobile).display!=='none'){mobile.value=${JSON.stringify(topic)};mobile.dispatchEvent(new Event('change',{bubbles:true}));return}const tab=document.querySelector('[data-testid="tab-profile-${topic}"]');if(tab){tab.click();return}const more=document.querySelector('[aria-label="Additional account detail"]');if(!more)throw Error('Missing profile topic selector for '+${JSON.stringify(topic)});more.value=${JSON.stringify(topic)};more.dispatchEvent(new Event('change',{bubbles:true}))})()`);
         await settleProfileScroll();
@@ -105,6 +110,10 @@ try {
             }
           }
         })()`);
+      }
+      if (equipmentTextOnly && topic === 'equipment') {
+        await ev(`(${enlargeEquipmentTopic})(${JSON.stringify(equipmentStressCases)})`);
+        await settleProfileScroll();
       }
       const geometry = await ev(`(()=>{
         const root=document.querySelector('.agency-command-profile');
@@ -232,6 +241,14 @@ try {
         await waitFor(cdp, `document.querySelector('[data-testid="tab-profile-overview"]')?.getAttribute('aria-selected')==='true'`,'return to Overview',10000);
         console.log(`PASS enlarged equipment overview at ${width}px: ${JSON.stringify(presentation)}`);
       }
+      if (equipmentTextOnly && topic === 'equipment') {
+        const presentation = await ev(`(${measureEquipmentTopic})(${JSON.stringify(equipmentStressCases)})`);
+        results.push({ width, topic, enlargedText: presentation });
+        await writeFile(`${out}/${width}-equipment-enlarged-navigation.png`, Buffer.from((await cdp.send('Page.captureScreenshot', {format:'png'})).result.data, 'base64'));
+        assert.deepEqual(presentation.failures, [], `${width}px: enlarged Equipment topic remains readable: ${JSON.stringify(presentation)}`);
+        assert.ok(presentation.font >= 18.9, `${width}px: Equipment text enlargement is active`);
+        console.log(`PASS enlarged Equipment topic at ${width}px: ${JSON.stringify(presentation)}`);
+      }
       if (['overview','equipment','operations','medicare','meeting','deal_story'].includes(topic)) {
         assert.ok(geometry.contentIcons >= 3, `${topic}: topic content needs its own icons, not just navigation icons`);
       }
@@ -297,7 +314,7 @@ try {
     }
   }
   await writeFile(`${out}/${process.env.PROFILE_POLISH_HEADER_ONLY ? 'header-results' : 'results'}.json`, JSON.stringify(results, null, 2));
-  console.log(`PASS profile polish: laptop/phone layouts, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged equipment Overview' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
+  console.log(`PASS profile polish: laptop/phone layouts, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged equipment Overview and Equipment topic' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
   console.log(JSON.stringify(results, null, 2));
 } finally {
   cdp?.close();

@@ -1,5 +1,9 @@
 # Execution roadmap
 
+## North Carolina county EMS roster integration · December 1, 2026
+
+The official county EMS roster now flows through the existing federal provider, county and claims loaders in a reproducible batch. Source matches and remaining candidate rows are retained in [the North Carolina checkpoint](docs/north-carolina-county-ems-mapping.md). Map the remaining roster formats and separately scoped operators with the same source, government identity and county validation. Continue the clinical and procurement evidence queues independently.
+
 ## Durham County EMS identity and procurement · November 30, 2026
 
 Durham County EMS is now eligible in the public directory under its corroborated organizational NPI. North Carolina OSFM reports FDID 03252 for the operating agency, separate from the City of Durham Fire Department. The county’s approved monitor and AED package and EMS supplies amendment follow the county EMS profile. See the [Durham County EMS checkpoint](docs/procurement/2026-11-30-durham-county-ems.md). The North Carolina statewide roster reconciliation remains open.

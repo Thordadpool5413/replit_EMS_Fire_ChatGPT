@@ -121,6 +121,10 @@ try {
 
 
   const publicTopics = [
+    ['OK/registry/usfa:OK:72002', 'equipment', ['LIFEPAK 35', 'LUCAS', '$642,760.12', '$48,410.67']],
+    ['TN/registry/usfa:TN:71333', 'equipment', ['ZOLL X Series', 'ZOLL Medical Corporation', '$45,728.94']],
+    ['CA/registry/usfa:CA:07090', 'equipment', ['LIFEPAK maintenance agreement', 'Stryker Sales, LLC', '$100,900']],
+    ['MI/registry/usfa:MI:08101', 'equipment', ['LUCAS', 'Stryker Medical', '$95,793.67']],
     ['TX/registry/usfa:TX:GB803', 'equipment', ['ZOLL X Series', 'Zoll Medical Corporation', '$370,052.72']],
     ['MI/registry/usfa:MI:08205', 'equipment', ['LIFEPAK 35', 'Stryker Sales, LLC', '$643,660']],
     ['OH/registry/usfa:OH:18084', 'equipment', ['LIFEPAK 35', 'Stryker Corporation', '$349,793.4']],

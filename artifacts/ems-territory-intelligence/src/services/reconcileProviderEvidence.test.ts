@@ -55,6 +55,13 @@ test('municipal monitor approvals are attributed to the exact department and ret
     { key: 'FDID:TX:GB803', model: 'X Series', count: 8, supplier: 'Zoll Medical Corporation', date: '2023-01-18', amount: 370052.72 },
     { key: 'FDID:MI:08205', model: 'LIFEPAK 35', count: 10, supplier: 'Stryker Sales, LLC', date: '2026-01-27', amount: 643660 },
     { key: 'FDID:OH:18084', model: 'LIFEPAK 35', count: 5, supplier: 'Stryker Corporation', date: '2026-04-27', amount: 349793.4 },
+    { key: 'FDID:CA:24030', model: 'LIFEPAK 35', count: 1, supplier: 'Stryker', date: '2026-10-05', amount: 60000 },
+    { key: 'FDID:MI:08108', model: 'LIFEPAK 35', count: 5, supplier: 'Stryker Sales, LLC', date: '2026-10-28', amount: 340732.6 },
+    { key: 'FDID:MI:08101', model: 'LUCAS', count: 6, supplier: 'Stryker Medical', date: '2021-02-16', amount: 95793.67 },
+    { key: 'FDID:TX:KZ601', model: 'LIFEPAK 35', count: 1, supplier: 'Stryker Sales, LLC', date: '2025-02-04', amount: 66655.37 },
+    { key: 'FDID:TN:71333', model: 'X Series', count: 1, supplier: 'ZOLL Medical Corporation', date: '2026-03-19', amount: 45728.94 },
+    { key: 'FDID:OK:72002', model: 'LIFEPAK 35', count: 12, supplier: 'Stryker Emergency Medical Services Equipment', date: '2026-10-06', amount: 642760.12 },
+    { key: 'FDID:OK:72002', model: 'LUCAS', count: 3, supplier: 'Stryker Emergency Medical Services Equipment', date: '2026-10-06', amount: 48410.67 },
   ]) {
     const evidence = findProviderEvidenceByConfirmedKeys([row.key]);
     const device = evidence?.equipment?.find(entry => entry.model === row.model);
@@ -66,7 +73,7 @@ test('municipal monitor approvals are attributed to the exact department and ret
     assert.equal(device.lastPurchasedOn, undefined);
     assert.equal(device.paidOn, undefined);
     assert.equal(device.deployment, undefined);
-    const approval = evidence?.procurement?.find(entry => entry.eventDate === row.date && entry.supplier === row.supplier);
+    const approval = evidence?.procurement?.find(entry => entry.eventDate === row.date && entry.title.includes(row.model));
     assert.ok(approval);
     assert.equal(approval.status, 'Approved');
     assert.equal(approval.amountBasis, 'Authorization');
@@ -75,4 +82,23 @@ test('municipal monitor approvals are attributed to the exact department and ret
   }
   assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:MI:08206'])?.procurement?.some(entry =>
     entry.transactionId === 'dearborn-resolution-1-47-26'));
+});
+
+test('municipal service authorizations carry package amounts without creating equipment records', () => {
+  for (const row of [
+    { key: 'FDID:CA:07090', transactionId: 'contra-costa-board-25-683', amount: 100900 },
+    { key: 'FDID:CA:30060', transactionId: 'orange-council-25-0359', amount: 40000 },
+  ]) {
+    const evidence = findProviderEvidenceByConfirmedKeys([row.key]);
+    const approval = evidence?.procurement?.find(entry => entry.transactionId === row.transactionId);
+    assert.ok(approval);
+    assert.equal(approval.status, 'Approved');
+    assert.equal(approval.amountBasis, 'Authorization');
+    assert.equal(approval.amount, row.amount);
+    assert.equal(approval.startsOn, undefined);
+    assert.equal(approval.endsOn, undefined);
+    assert.ok(!evidence?.equipment?.some(device => device.source.url === approval.source.url));
+  }
+  assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:MI:08102'])?.procurement?.some(entry =>
+    entry.transactionId === 'ann-arbor-council-21-0125'));
 });

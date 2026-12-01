@@ -1,5 +1,9 @@
 # Execution roadmap
 
+## Municipal procurement and service approvals · November 30, 2026
+
+Nine additional city, township and district decisions now map to eight existing provider keys in California, Michigan, Oklahoma, Tennessee and Texas. Seven decisions include a documented device quantity. Two describe service and supplies packages. Their public Equipment and saved Purchasing routes retain the approved supplier, amount, date and official decision. The [procurement checkpoint](docs/procurement/2026-11-30-municipal-purchase-and-service.md) records exact provider scope and validation. Seek issued orders, receipts, payment and asset records as separate observations. The [research backlog](RESEARCH_BACKLOG.md) retains the unresolved Durham County candidate and adjacent Broken Arrow transactions.
+
 ## Municipal equipment approvals · November 30, 2026
 
 Dearborn and Shaker Heights approved LIFEPAK 35 packages for their fire departments. El Paso approved a ZOLL X Series package under reference 2023-0033. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).

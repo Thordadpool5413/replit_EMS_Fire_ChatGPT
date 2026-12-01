@@ -6,6 +6,39 @@
   "batchScope": "Public FEMA AFG recipient awards, FEMA category-E award-project rows, retained procurement records, nationwide NERIS summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
+      "id": "national-cms-usfa-ambulance-profile-reconciliation-2026-12-01",
+      "owner": "Centers for Medicare & Medicaid Services and U.S. Fire Administration",
+      "url": "https://download.cms.gov/nppes/NPI_Files.html",
+      "access": "Retained public NPPES Other Name, USFA registry, and Original Medicare source snapshots",
+      "nativeId": "Organizational NPI, exact Type 3 DBA reference rows, state-qualified USFA FDID",
+      "subject": "Nationwide emergency ground ambulance billing identities",
+      "scope": "All 50 states and Washington, DC; 8,268 organizational NPI records with published billing activity",
+      "reportingPeriod": "NPPES November 9, 2026; Original Medicare calendar year 2024",
+      "fields": [
+        "identity.operatingName",
+        "identity.billingNpi",
+        "identity.countyDirectoryAssociation",
+        "claims.source",
+        "claims.matchBasis"
+      ],
+      "attribution": "154 exact operating profiles and 153 billing links on existing profiles. Identity and county conflicts remain held.",
+      "sourceReportSha256": {
+        "otherNames": "93a4efffc6a859b480394e0b8530857a97e605e01e3f83da7b7db7ad1e04e518",
+        "reciprocalPhone": "1d3cef364553555c883bfa9646814a9e5c6afccbcf82452387cef17ff034dc4d"
+      },
+      "retention": "Original pinned federal reports, build baseline, source row locators, 51 jurisdiction disposition ledger",
+      "lastSuccessfulRetrieval": "2026-11-26",
+      "acquired": 8268,
+      "attributed": 307,
+      "published": 0,
+      "publicationStatus": "Replit publication pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/nationalAmbulanceReconciliation.json",
+      "evidence": "docs/national-ambulance-provider-reconciliation.md",
+      "supportingSource": "https://catalog.data.gov/dataset/medicare-physician-other-practitioners-by-provider-and-service-f9cd9",
+      "limitations": "Operating identity or source-NPI billing relationship. No service-area, active license or equipment-inventory inference.",
+      "nextAction": "Resolve source, ownership and locality gaps in each jurisdiction without replacing existing identities."
+    },
+    {
       "id": "nc-osfm-county-ems-crosswalk-2026-11-04",
       "owner": "North Carolina Office of State Fire Marshal",
       "url": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open",

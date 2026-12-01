@@ -1,5 +1,9 @@
 # Research backlog
 
+## Nationwide ambulance source gaps · December 1, 2026
+
+The federal reconciliation leaves 3,497 cohort records unresolved across source, identity, locality and ambiguity categories. Their state dispositions are retained in the [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md). Resolve role and address conflicts before linking a billing entity to an operating department. Continue acquisition of equipment, clinical measures and decision authority in all jurisdictions.
+
 ## North Carolina operating provider gaps · December 1, 2026
 
 The first reproducible county EMS cohort resolved 39 of 43 targeted roster rows. Caswell, Martin, Surry and Union remain open for an exact link or a standalone state source identity. Caswell publishes an EMS base. Martin lists a county ambulance service. Surry has multiple organizational billing names requiring an operator check. Union EMS reports a contracted manager, so public operating identity and billing representation require separate review. Review other roster naming formats, fire and EMS combinations, rescue squads and municipality-operated agencies after the county cohort.

@@ -1,5 +1,6 @@
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
+import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
 import type { CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
@@ -38,13 +39,13 @@ import { loadOhioRoster } from '../src/services/stateEmsRoster';
 import { loadMassachusettsRoster } from '../src/services/massachusettsEmsRoster';
 import { loadTexasReviewRoster } from '../src/services/texasEmsReviewRoster';
 import { loadWestchesterCatalog } from '../src/services/westchesterEmsReview';
-import { buildExactBillingIdentityLinks, type BillingIdentityCandidate } from '../src/services/providerBillingIdentity';
+import { buildExactBillingIdentityLinks, type BillingIdentityCandidate, type BillingIdentityLink } from '../src/services/providerBillingIdentity';
 import {
   loadPublicProviderProfile,
   type PublicProviderProfile,
 } from '../src/services/publicProviderProfile';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
-import { findProviderEvidenceByConfirmedKeys, providerProfileEvidence } from '../src/data/providerProfileEvidence';
+import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 
@@ -208,6 +209,14 @@ const openFemaAfgTotals = {
   profileCount: 0,
 };
 type Member = { ref: ProviderProfileRef; profile: PublicProviderProfile };
+assert.deepEqual(Object.keys(nationalAmbulance.states).sort(), Object.keys(manifest.byState).sort(), 'Nationwide ambulance reconciliation scope');
+await publishSnapshot('national-ambulance-reconciliation.json', JSON.stringify({
+  schemaVersion: nationalAmbulance.schemaVersion,
+  baseline: nationalAmbulance.baseline,
+  nppesEdition: nationalAmbulance.nppesEdition,
+  medicareYear: nationalAmbulance.medicareYear,
+  states: nationalAmbulance.states,
+}));
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
@@ -323,6 +332,29 @@ for (const state of Object.keys(manifest.byState).sort()) {
     billingCandidates,
     rawRegistry.filter((row) => row[1] === 'NPPES'),
   );
+  const federalBilling = nationalAmbulance.billing[state as keyof typeof nationalAmbulance.billing] ?? [];
+  const federalOperating = nationalAmbulance.operating[state as keyof typeof nationalAmbulance.operating] ?? [];
+  const usedBillingNpis = new Set(Object.values(billingIdentityLinks).map(link => link.npi));
+  for (const link of federalBilling) {
+    const ref = { state, source: 'registry', id: 'usfa:' + link.target.slice(5) } as const;
+    const members = byAccount.get(providerProfileHref(ref));
+    const member = members?.find(item => item.ref.id === ref.id);
+    const raw = rawRegistry.find(row => row[0] === 'nppes:' + link.npi);
+    assert.ok(members && member && profileSourceKey(departmentProfile(ref)) === link.target, 'Missing matched public billing target ' + link.target);
+    assert.equal(member.profile.name, link.providerName, 'Billing target name changed for ' + link.target);
+    assert.ok(raw && raw[2] === link.legalName && !raw[9], 'Billing organization changed for ' + link.target);
+    assert.ok(!billingIdentityLinks[link.target] && !usedBillingNpis.has(link.npi), 'Existing billing association for ' + link.target);
+    assert.ok(!linkedBillingOrganization(link.target, findProviderEvidenceByConfirmedKeys([link.target])),
+      'Existing explicit billing association for ' + link.target);
+    assert.ok(!members.some(item => item.ref.id.startsWith('nppes:'))
+      && !byAccount.has(providerProfileHref({ state, source: 'registry', id: 'nppes:' + link.npi })),
+      'An NPPES route is already present for ' + link.target);
+    billingIdentityLinks[link.target] = {
+      npi: link.npi, sourceUrl: raw[11], matchBasis: link.basis as BillingIdentityLink['matchBasis'],
+      ...('corroborationUrl' in link ? { corroborationUrl: link.corroborationUrl } : {}),
+    };
+    usedBillingNpis.add(link.npi);
+  }
   await publishSnapshot('billing-links-' + state + '.json', JSON.stringify(billingIdentityLinks));
   counts.nppesIdentityLinks += Object.keys(billingIdentityLinks).length;
   const byParent = new Map<string, Map<string, { county: string; city: string; basis: string }>>();
@@ -557,6 +589,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     counts.historicStationPhones += sites.filter((s) => s.phone).length;
   }
   rows.sort((a, b) => a.name.localeCompare(b.name, 'en-US') || a.ref.id.localeCompare(b.ref.id));
+  for (const link of federalBilling) {
+    const row = rows.find(item => profileSourceKey(item.ref) === link.target);
+    assert.equal(row?.county, link.countyFips, 'Matched billing county changed for ' + link.target);
+  }
+  for (const link of federalOperating) {
+    const row = rows.find(item => item.ref.source === 'registry' && item.ref.id === 'nppes:' + link.npi);
+    assert.ok(row?.kind === 'ems' && row.name === link.serviceName && row.county === link.countyFips,
+      'New transport profile identity or county changed for ' + link.npi);
+  }
   if (state === 'NC') {
     for (const match of northCarolinaCountyEms.linked) {
       const row = rows.find(({ ref }) => ref.source === 'registry' && ref.id === 'nppes:' + match.npi);

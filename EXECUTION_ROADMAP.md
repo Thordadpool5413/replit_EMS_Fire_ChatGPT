@@ -1,5 +1,9 @@
 # Execution roadmap
 
+## Nationwide ambulance reconciliation · December 1, 2026
+
+The federal NPPES and Original Medicare reconciliation resolves 307 additional provider or billing associations across all 50 states and DC. The [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md) records the evidence, profile delivery and outstanding source decisions for every jurisdiction. County scope remains independent from procurement, equipment, clinical and operational evidence depth.
+
 ## North Carolina county EMS roster integration · December 1, 2026
 
 The official county EMS roster now flows through the existing federal provider, county and claims loaders in a reproducible batch. Source matches and remaining candidate rows are retained in [the North Carolina checkpoint](docs/north-carolina-county-ems-mapping.md). Map the remaining roster formats and separately scoped operators with the same source, government identity and county validation. Continue the clinical and procurement evidence queues independently.

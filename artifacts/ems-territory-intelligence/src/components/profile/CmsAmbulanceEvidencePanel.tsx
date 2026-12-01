@@ -3,6 +3,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import { Banknote, CalendarDays, ClipboardList, Receipt, Truck, Users, type LucideIcon } from 'lucide-react';
 import { validateNpiCheckDigit } from '../../services/npiVerificationService';
 import type {Agency} from '../../types';
+import { safeSourceUrl } from './decisionSupport';
 import {profileCmsLookupNpi,loadCmsServiceEvidence,loadMedicareSnapshot,isCmsTransportService,type CmsServiceEvidence,type CmsReportingYear} from '../../services/cmsAmbulanceEvidence';
 const count=(v:number|null)=>v===null?'Not reported':v.toLocaleString(undefined,{maximumFractionDigits:2});
 const money=(v:number|null)=>v===null?'Not reported':v.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -12,14 +13,15 @@ function CmsEvidenceMetric({ icon: Icon, label, value }: { icon: LucideIcon; lab
     <dd className="font-semibold tabular-nums">{value}</dd>
   </div>;
 }
-type CmsEvidenceProps = { autoLoad?: boolean; matchBasis?: string } & ({ agency: Agency; sourceNpi?: never } | { agency?: never; sourceNpi: string });
+type CmsEvidenceProps = { autoLoad?: boolean; matchBasis?: string; matchSourceUrl?: string } & ({ agency: Agency; sourceNpi?: never } | { agency?: never; sourceNpi: string });
 
-export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false, matchBasis}: CmsEvidenceProps){
+export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false, matchBasis, matchSourceUrl}: CmsEvidenceProps){
  const lookup = agency ? profileCmsLookupNpi(agency) : {
    npi: validateNpiCheckDigit(sourceNpi).isValid ? sourceNpi : null,
    reason: matchBasis ? 'Billing match: ' + matchBasis + '.' : 'Linked organization billing identifier.',
  };
  const npi = lookup.npi;
+ const corroboration = matchSourceUrl && safeSourceUrl(matchSourceUrl);
  const lookupKey = agency?.id ?? sourceNpi;
  const [year,setYear]=useState<CmsReportingYear>(2024);
  const [result,setResult]=useState<CmsServiceEvidence|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
@@ -44,6 +46,7 @@ export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false, 
  <h3 className="font-semibold text-sm">Federal Medicare ambulance service evidence</h3>
  <p className="text-xs">CMS Original Medicare Part B public-use data, calendar year {year}. Available nationwide by NPI without a state license lookup. This is source-reported evidence, not verified operating agency claims or station activity.</p>
  <p className="text-xs">{lookup.reason}{npi?' NPI '+npi+'.':''}</p>
+ {corroboration && <a className="underline text-xs" href={corroboration} target="_blank" rel="noreferrer">Agency source for billing match</a>}
  {npi&&<label>Reporting year <select value={year} onChange={event=>setYear(event.target.value==='2023'?2023:2024)}>
   <option value="2024">2024</option><option value="2023">2023</option>
  </select></label>}

@@ -88,7 +88,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Test profile mappings and rendered attribution
-        run: pnpm --filter @workspace/scripts exec tsx --tsconfig ../artifacts/ems-territory-intelligence/tsconfig.json --test ../artifacts/ems-territory-intelligence/src/components/profile/NationalClinicalIntegration.test.tsx
+        run: |
+          cat > "$RUNNER_TEMP/clinical-test-loader.mjs" <<'JS'
+          import { registerHooks } from 'node:module';
+          registerHooks({load(url, context, nextLoad) {
+            if (url.endsWith('.css')) return {format:'module',source:'export default {}',shortCircuit:true};
+            return nextLoad(url,context);
+          }});
+          JS
+          pnpm --filter @workspace/scripts exec tsx --tsconfig ../artifacts/ems-territory-intelligence/tsconfig.json --import "$RUNNER_TEMP/clinical-test-loader.mjs" --test ../artifacts/ems-territory-intelligence/src/components/profile/NationalClinicalIntegration.test.tsx
       - name: Typecheck existing application
         run: pnpm run typecheck
       - name: Build actual production-compatible app

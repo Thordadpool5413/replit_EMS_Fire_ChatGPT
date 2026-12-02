@@ -1,0 +1,95 @@
+name: Clinical intelligence source recovery
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5
+      - name: Export actual registry and acquire public medical direction records
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request, hashlib, io, gzip, re, concurrent.futures
+          from openpyxl import load_workbook
+          root=pathlib.Path('artifacts/ems-territory-intelligence')
+          out=pathlib.Path('clinical-source-export');out.mkdir(exist_ok=True)
+          log={}
+          def put(name,data):
+              (out/name).write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
+          def get(url,limit=12000000):
+              req=urllib.request.Request(url,headers={'User-Agent':'EMS public data research/1.0','Accept':'*/*'})
+              with urllib.request.urlopen(req,timeout=25) as r: data=r.read(limit+1)
+              if len(data)>limit: raise ValueError('Response exceeds size limit')
+              return data
+          def copy(name,path):
+              put(name,json.loads(path.read_text()))
+          national=root/'public/registry/national'
+          index=json.loads((national/'index.json').read_text())
+          rows=[]
+          for ch in index['chunks']:
+              if ch['state'] not in index['byState']:continue
+              b=(national/ch['file']).read_bytes()
+              assert hashlib.sha256(b).hexdigest()==ch['sha256']
+              a=json.loads(b);assert len(a)==ch['count']
+              rows.extend(a)
+          assert len(rows)==index['statesAndDcRecords']
+          put('national.json',rows);put('national-index.json',index)
+          for name in ['providerDepartmentAliases.json','providerSiteAliases.json','providerFloridaMqaBatch.json']:
+              copy(name,root/'src/data'/name)
+          for state in ['FL','MA','OH']:
+              copy('state-'+state+'.json',root/'public/registry/state-ems'/ (state+'.json'))
+          copy('TX-review.json',root/'public/registry/state-ems-review/TX-review.json')
+          # Retain only professional appointment fields; no contact details.
+          txbase='https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/'
+          def tx(kind,filename,license_col):
+              url=txbase+filename
+              try:
+                  b=get(url);w=load_workbook(io.BytesIO(b),read_only=True,data_only=True,keep_links=False)
+                  it=w.active.values;edition=str(next(it)[0]);headers=list(next(it))
+                  required=['License_Number','License_Type','License_Status','Primary_Name','DBA_Name','Medical_Director',license_col]
+                  assert all(headers.count(x)==1 for x in required),str(headers)
+                  indices=[headers.index(x) for x in required]
+                  data=[]
+                  for line in it:
+                      if not any(line):continue
+                      d=dict(zip(required,[str(line[i]).strip() if line[i] is not None else '' for i in indices]))
+                      if d['License_Number']:data.append(d)
+                  w.close();put('TX-extended-'+kind+'.json',{'url':url,'edition':edition,'sha256':hashlib.sha256(b).hexdigest(),'rows':data,'physician_license_column':license_col})
+                  log['TX-'+kind]={'status':'retrieved','rows':len(data)}
+              except Exception as e:log['TX-'+kind]={'status':'error','detail':str(e)}
+          tx('provider','emsproviderextendedroster.xlsx','Medical_Director_License_Number')
+          tx('first-responder','emsfirstresponderextendedroster.xlsx','MD_License_Number')
+          # Missouri open API roster, independently count and reconcile the payload.
+          for name,ds in [('ground','e7p8-a69d'),('emra','48x6-nbth')]:
+              try:
+                  url='https://data.mo.gov/resource/'+ds+'.json?$limit=10000'
+                  data=json.loads(get(url));assert len(data)<10000
+                  allowed={'service_classification','service_name','service_license_number','service_city','service_county','service_user_position','user_full_name'}
+                  put('MO-'+name+'.json',{'url':url,'rows':[{k:v for k,v in row.items() if k in allowed} for row in data]})
+                  log['MO-'+name]={'status':'retrieved','rows':len(data)}
+              except Exception as e:log['MO-'+name]={'status':'error','detail':str(e)}
+          # Existing official CMS snapshot, one NPI row per recorded procedure/POS, not claim-level records.
+          for p in sorted((root/'build/data').glob('medicare-2024-*.json.gz')):
+              (out/p.name).write_bytes(p.read_bytes())
+          # National source ID aliases and source rows retained independently of operational eligibility.
+          log['registry']={'status':'retrieved','rows':len(rows)}
+          log['cms_snapshot']={'status':'retrieved','files':len(list(out.glob('medicare-2024-*.json.gz')))}
+          put('acquisition-log.json',log)
+          print(json.dumps(log,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: national-clinical-source-export
+          path: clinical-source-export/
+          if-no-files-found: error
+          retention-days: 7

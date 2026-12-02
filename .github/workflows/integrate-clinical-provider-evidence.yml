@@ -17,6 +17,9 @@ jobs:
   integrate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
     if: github.ref == 'refs/heads/clinical-intelligence/national-acquisition-20261202'
     steps:
       - uses: actions/checkout@v4

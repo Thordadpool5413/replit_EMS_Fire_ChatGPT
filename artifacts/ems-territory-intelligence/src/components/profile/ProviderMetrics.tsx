@@ -25,7 +25,7 @@ function MetricContext({ metric }: { metric: DepartmentMetric }) {
 }
 
 export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
-  const comparable = metrics.filter(metric => metric.comparison === 'apparatus');
+  const comparable = metrics.filter(metric => metric.comparison === 'apparatus' && !metric.reportedComparison);
   const source = comparable[0]?.source;
   const grouped = source && comparable.length > 1 && comparable.every(metric =>
     metric.source.url === source.url && metric.source.date === source.date &&
@@ -39,7 +39,7 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
   }
   const trends = [...periods].filter(([, rows]) =>
     new Set(rows.map(row => row.reportingPeriod)).size === rows.length && rows.length > 1 &&
-    rows.every(row => row.format === rows[0].format && row.value >= 0 && (row.format !== 'percent' || row.value <= 100)));
+    rows.every(row => !row.reportedComparison && row.format === rows[0].format && row.value >= 0 && (row.format !== 'percent' || row.value <= 100)));
   const trendLabels = new Set(trends.map(([label]) => label));
   const featured = metrics.filter(metric => !trendLabels.has(metric.label) && !(grouped && comparable.includes(metric)));
   const max = grouped ? Math.max(...comparable.map(metric => metric.value), 1) : 1;
@@ -50,7 +50,7 @@ export function ProviderMetrics({ metrics }: { metrics: DepartmentMetric[] }) {
         const Icon = iconFor(metric.label);
         return <div key={metric.label + ':' + (metric.reportingPeriod ?? metric.source.date)} className="pr-metric-card">
           <dt><Icon size={17} aria-hidden="true" />{metric.label}</dt>
-          <dd>{formatProviderMetric(metric)}{metric.reportingPeriod && metric.reportingPeriod !== metric.source.date && <small>{metric.reportingPeriod}</small>}{metric.format === 'percent' && metric.value >= 0 && metric.value <= 100 &&
+          <dd>{formatProviderMetric(metric)}{metric.reportingPeriod && metric.reportingPeriod !== metric.source.date && <small>{metric.reportingPeriod}</small>}{metric.format === 'percent' && !metric.reportedComparison && metric.value >= 0 && metric.value <= 100 &&
             <span className="pr-metric-bar" aria-hidden="true"><span style={{ width: metric.value + '%' }} /></span>}<MetricContext metric={metric} /><ProviderSourceLink source={metric.source} /></dd>
         </div>;
       })}

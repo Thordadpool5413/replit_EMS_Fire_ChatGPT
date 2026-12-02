@@ -1,15 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
+import { registerHooks } from 'node:module';
 import { renderToStaticMarkup } from 'react-dom/server';
 import entries from '../../data/providerNationalClinicalEvidence.json';
 import cms from '../../data/providerPhysicianCmsSnapshot.json';
 import { findProviderEvidenceByConfirmedKeys } from '../../data/providerProfileEvidence';
-import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
-import { ProviderMetrics } from './ProviderMetrics';
-import { ProviderPeople } from './ProviderPublicSources';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 
+// The app uses Vite's automatic JSX runtime; Node SSR tests run with preserved JSX.
+Object.assign(globalThis, { React });
+// Style imports are inert for these markup and data attribution assertions.
+const hooks = registerHooks({ load(url, context, nextLoad) {
+  if (url.endsWith('.css')) return { format: 'module', source: 'export default {}', shortCircuit: true };
+  return nextLoad(url, context);
+} });
+const { PhysicianCmsEvidence } = await import('./PhysicianCmsEvidence');
+const { ProviderMetrics } = await import('./ProviderMetrics');
+const { ProviderPeople } = await import('./ProviderPublicSources');
+hooks.deregister();
 const rows = entries as ProviderEvidence[];
 test('each new provider key resolves to its own published role, without conflicting Texas identities', () => {
   assert.equal(rows.length,994);

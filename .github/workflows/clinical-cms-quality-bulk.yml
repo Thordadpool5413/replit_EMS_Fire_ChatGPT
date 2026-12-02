@@ -19,7 +19,7 @@ jobs:
       - name: Acquire complete CMS MIPS performance files
         run: |
           python - <<'PY'
-          import csv,hashlib,json,pathlib,subprocess,tempfile,collections,datetime
+          import csv,hashlib,json,pathlib,subprocess,tempfile,collections,datetime,re,traceback
           targets=set(pathlib.Path('docs/clinical-intelligence/cms-bulk-npi-targets-2026-12-02.txt').read_text().split())
           assert len(targets)==528
           out=pathlib.Path('cms-quality-output');out.mkdir()
@@ -38,16 +38,20 @@ jobs:
                 matches=[];seen=set();row_count=0
                 with f.open(encoding='utf-8-sig',newline='') as x:
                   reader=csv.DictReader(x)
-                  assert set(keys)<=set(reader.fieldnames)
-                  assert len(set(reader.fieldnames))==len(reader.fieldnames)
+                  norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
+                  print(kind,'headers',repr(reader.fieldnames),'bytes',f.stat().st_size,flush=True)
+                  mapped={norm(k):k for k in reader.fieldnames}
+                  assert len(mapped)==len(reader.fieldnames), 'Duplicate normalized headers'
+                  assert all(norm(k) in mapped for k in keys), 'Missing fields '+str(keys)
+                  native_keys=[mapped[norm(k)] for k in keys]
                   for r in reader:
                     row_count+=1
-                    assert None not in r and all(v is not None for v in r.values())
-                    if r['NPI'] not in targets:continue
+                    assert None not in r and all(v is not None for v in r.values()), 'Malformed CSV row '+str(row_count)
+                    if r[native_keys[0]].strip() not in targets:continue
                     # Preserve full professional performance row and original grain.
-                    k=tuple(r[c] for c in keys)
+                    k=tuple(r[c].strip() for c in native_keys)
                     if k in seen:raise ValueError('Duplicate target grain: '+str(k))
-                    seen.add(k);matches.append(r)
+                    seen.add(k);matches.append({**r,'NPI':k[0],**{a:b for a,b in zip(keys,k)}})
                 if row_count<100000 or (expected is not None and row_count!=expected):raise ValueError('Unexpected source row count '+str(row_count))
                 found={r['NPI'] for r in matches}
                 payload={'kind':kind,'source':{'url':url,'dataset':dataset,'year':2024},'source_bytes':f.stat().st_size,'source_sha256':h.hexdigest(),'source_rows':row_count,'target_count':len(targets),'matched_npis':len(found),'matched_rows':len(matches),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'rows':matches,'dispositions':{n:'published_individual' if n in found else 'no_published_row' for n in sorted(targets)}}
@@ -55,7 +59,7 @@ jobs:
                 print(kind,row_count,len(found),len(matches),flush=True)
             except Exception as e:
               (out/(kind+'-error.json')).write_text(json.dumps({'kind':kind,'status':'error','error':str(e)}))
-              print(kind,'ERROR',str(e),flush=True)
+              print(kind,'ERROR',repr(e),flush=True);traceback.print_exc()
           if list(out.glob('*-error.json')):raise SystemExit(1)
           PY
       - uses: actions/upload-artifact@v4

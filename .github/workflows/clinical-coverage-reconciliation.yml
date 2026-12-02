@@ -1,0 +1,65 @@
+name: Regenerate and validate clinical coverage report
+on:
+  push:
+    branches: [fix/clinical-coverage-reconciliation-20261202]
+    paths: ['.github/workflows/clinical-coverage-reconciliation.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/fix/clinical-coverage-reconciliation-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build current application
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Regenerate exact coverage, validate deltas, preserve original procurement
+        run: |
+          cp DATA_COVERAGE_REPORT.json "$RUNNER_TEMP/coverage-before.json"
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          python3 - <<'PY'
+          import json,os,pathlib
+          before=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'coverage-before.json').read_text())
+          after=json.loads(pathlib.Path('DATA_COVERAGE_REPORT.json').read_text())
+          allowed={'brief.people':655,'brief.quality':1,'medicalOversight':994,'providerClinicalObservation':1,'resolvedOversightPhysician':988}
+          assert before['geography']==after['geography']
+          assert before['countyColumns']==after['countyColumns']
+          assert before['states'].keys()==after['states'].keys()
+          assert before['counties'].keys()==after['counties'].keys()
+          observed={k:v-before['national'][k] for k,v in after['national'].items() if v!=before['national'][k]}
+          assert observed==allowed,(observed,allowed)
+          for st,v in after['states'].items():
+              for k,n in v.items():
+                  delta=n-before['states'][st][k]
+                  assert delta>=0 and (delta==0 or k in allowed),(st,k,delta)
+          for fips,values in after['counties'].items():
+              for i,(old,new) in enumerate(zip(before['counties'][fips],values)):
+                  assert new>=old and (new==old or after['countyColumns'][i] in allowed),(fips,i,old,new)
+          print('Validated exact national deltas:',observed)
+          PY
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          git diff --check
+          test "$(git diff --name-only)" = "DATA_COVERAGE_REPORT.json"
+      - name: Commit generated report on repair branch
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DATA_COVERAGE_REPORT.json
+          git commit -m 'Regenerate verified state and county clinical coverage report'
+          git push origin HEAD:refs/heads/fix/clinical-coverage-reconciliation-20261202
+          git rev-parse HEAD

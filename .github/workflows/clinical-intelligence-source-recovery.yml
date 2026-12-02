@@ -1,7 +1,5 @@
 name: Clinical intelligence source recovery
 on:
-  push:
-    branches: [clinical-intelligence/national-acquisition-20261202]
   workflow_dispatch:
 permissions:
   contents: read

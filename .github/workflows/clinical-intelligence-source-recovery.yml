@@ -93,3 +93,135 @@ jobs:
           path: clinical-source-export/
           if-no-files-found: error
           retention-days: 7
+
+  canonical-directory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Assemble canonical production directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/clinical-directory"
+          pnpm --filter @workspace/scripts exec tsx ../artifacts/ems-territory-intelligence/build/assembleProviders.ts "$RUNNER_TEMP/clinical-directory"
+      - name: Export verified directory routes and public evidence presence
+        run: |
+          python - <<'PY'
+          import json, pathlib, os, re, shutil
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'clinical-directory'
+          out=pathlib.Path('canonical-clinical-directory');out.mkdir()
+          profiles=0;states=0
+          for p in sorted(src.glob('*.json')):
+              if not re.fullmatch(r'(?:[A-Z]{2}|billing-links-[A-Z]{2}|evidence-presence-[A-Z]{2})\.json',p.name):continue
+              v=json.loads(p.read_text())
+              if re.fullmatch(r'[A-Z]{2}\.json',p.name):
+                  assert isinstance(v,list) and all('ref' in r and 'name' in r for r in v)
+                  profiles+=len(v);states+=1
+              shutil.copyfile(p,out/p.name)
+          assert states==51 and profiles>40000
+          (out/'manifest.json').write_text(json.dumps({'states':states,'profiles':profiles,'commit':os.environ['GITHUB_SHA']}))
+          print('Canonical export',states,profiles)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canonical-clinical-directory
+          path: canonical-clinical-directory/
+          retention-days: 7
+          if-no-files-found: error
+  physician-resolution:
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-clinical-source-export
+          path: clinical-source-export
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve Texas physician licenses against NPPES and query CMS
+        run: |
+          python - <<'PY'
+          import concurrent.futures as cf, json, pathlib, urllib.request, urllib.parse, re, time, collections, datetime
+          root=pathlib.Path('clinical-source-export')
+          out=pathlib.Path('physician-resolution');out.mkdir()
+          people=collections.defaultdict(set)
+          for f in root.glob('TX-extended-*.json'):
+              j=json.loads(f.read_text())
+              for r in j['rows']:
+                  lic=r[j['physician_license_column']].strip().upper()
+                  if r['Medical_Director'] and lic: people[lic].add(r['Medical_Director'])
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'Public EMS source reconciliation/1.0','Accept':'application/json'})
+              with urllib.request.urlopen(req,timeout=12) as r: return json.load(r)
+          def key(s):return re.sub(r'[^A-Z0-9]','',str(s or '').upper())
+          def names(s):
+              parts=s.split(',',1)
+              if len(parts)!=2:return None
+              last=re.sub(r'\b(?:JR|SR|II|III|IV)\b','',parts[0],flags=re.I).strip()
+              first=parts[1].strip().split()[0] if parts[1].strip() else ''
+              return (first,last) if first and last else None
+          def resolve(entry):
+              lic,labels=entry;labels=sorted(labels)
+              rec={'license':lic,'roster_names':labels,'status':'unresolved','candidates':[],'queries':[]}
+              if len(labels)!=1 or not names(labels[0]):
+                  rec['status']='roster_name_conflict';return rec
+              first,last=names(labels[0])
+              try:
+                  matches={}
+                  for state in ['TX','']:
+                      q={'version':'2.1','enumeration_type':'NPI-1','first_name':first,'last_name':last,'limit':200,'use_first_name_alias':'False'}
+                      if state:q['state']=state
+                      url='https://npiregistry.cms.hhs.gov/api/?'+urllib.parse.urlencode(q)
+                      rec['queries'].append(url)
+                      data=get(url);results=data.get('results',[])
+                      if data.get('Errors'):raise ValueError(str(data['Errors']))
+                      if data.get('result_count',0)>=200:
+                          rec['status']='query_truncated';return rec
+                      for p in results:
+                          b=p.get('basic',{})
+                          if p.get('enumeration_type')!='NPI-1' or b.get('status')!='A':continue
+                          if key(b.get('first_name'))!=key(first) or key(b.get('last_name'))!=key(last):continue
+                          tx=[t for t in p.get('taxonomies',[]) if t.get('state')=='TX' and key(t.get('license'))==key(lic)]
+                          if not tx:continue
+                          npi=str(p['number']);matches[npi]={'npi':npi,'first_name':b.get('first_name'),'last_name':b.get('last_name'),'middle_name':b.get('middle_name'),'credential':b.get('credential'),'taxonomies':[{k:t.get(k) for k in ['code','desc','state','license','primary']} for t in tx],'last_updated':b.get('last_updated')}
+                      if matches:break
+                  rec['candidates']=list(matches.values())
+                  rec['status']='exact_license_name_match' if len(matches)==1 else 'multiple_matches' if matches else 'no_exact_license_match'
+              except Exception as e:rec['status']='request_error';rec['detail']=str(e)[:500]
+              return rec
+          # Bounded concurrency; no contact details or addresses are retained.
+          with cf.ThreadPoolExecutor(max_workers=6) as pool: records=list(pool.map(resolve,sorted(people.items())))
+          (out/'texas-npi-resolution.json').write_text(json.dumps(records,separators=(',',':')))
+          print('NPPES',dict(collections.Counter(r['status'] for r in records)))
+          verified=sorted({r['candidates'][0]['npi'] for r in records if r['status']=='exact_license_name_match'})
+          def cms(npi):
+              q=urllib.parse.urlencode({'filter[Rndrng_NPI]':npi,'size':2})
+              url='https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?'+q
+              rec={'npi':npi,'url':url,'status':'request_error','rows':[]}
+              try:
+                  rows=get(url)
+                  if not isinstance(rows,list) or len(rows)>1 or any(str(r.get('Rndrng_NPI'))!=npi or r.get('Rndrng_Prvdr_Ent_Cd')!='I' for r in rows):raise ValueError('Unexpected CMS identity/grain')
+                  keys=['Rndrng_NPI','Rndrng_Prvdr_Last_Org_Name','Rndrng_Prvdr_First_Name','Rndrng_Prvdr_Ent_Cd','Rndrng_Prvdr_City','Rndrng_Prvdr_State_Abrvtn','Rndrng_Prvdr_Type','Tot_HCPCS_Cds','Tot_Benes','Tot_Srvcs','Tot_Sbmtd_Chrg','Tot_Mdcr_Alowd_Amt','Tot_Mdcr_Pymt_Amt','Tot_Mdcr_Stdzd_Amt','Bene_Avg_Age','Bene_Avg_Risk_Scre']
+                  rec.update(status='published' if rows else 'no_published_row',rows=[{k:r.get(k) for k in keys} for r in rows])
+              except Exception as e:rec['detail']=str(e)[:500]
+              return rec
+          with cf.ThreadPoolExecutor(max_workers=5) as pool: claims=list(pool.map(cms,verified))
+          (out/'texas-cms-provider-2024.json').write_text(json.dumps(claims,separators=(',',':')))
+          print('CMS',dict(collections.Counter(r['status'] for r in claims)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physician-resolution
+          path: physician-resolution/
+          retention-days: 7
+          if-no-files-found: error

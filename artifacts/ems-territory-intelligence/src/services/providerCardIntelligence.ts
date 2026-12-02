@@ -15,10 +15,10 @@ export const providerCurrency = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
 
-export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format'>) {
+export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format' | 'reportedComparison'>) {
   if (metric.format === 'currency') return providerCurrency.format(metric.value);
   if (metric.format === 'duration') return Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
-  return metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
+  return (metric.reportedComparison ?? '') + metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
 }
 
 type CardSource = { label: string; date?: string; url?: string };

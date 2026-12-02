@@ -13,6 +13,7 @@ import { municipalBillingRecords } from './providerBillingEvidence';
 import { expandedProviderRecords } from './providerSourceExpansion';
 import { publicDepartmentLeadership } from './providerLeadership';
 import { providerMedicalDirection } from './providerMedicalDirection';
+import nationalClinicalEvidence from './providerNationalClinicalEvidence.json';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
 import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
@@ -96,6 +97,8 @@ export type DepartmentMetric = {
   context?: string;
   reportingPeriod?: string;
   comparison?: 'apparatus';
+  /** A published bound, not an exact measured value. */
+  reportedComparison?: '>' | '<' | '>=' | '<=';
   clinicalObservation?: {
     measureId: string;
     scope: 'provider';
@@ -623,6 +626,8 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...municipalProcurementDecisions,
   durhamCountyEmsEvidence,
   ...northCarolinaCountyEmsEvidence,
+  // Keep the pre-existing registry identity authoritative; clinical observations supplement it.
+  ...nationalClinicalEvidence as ProviderEvidence[],
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

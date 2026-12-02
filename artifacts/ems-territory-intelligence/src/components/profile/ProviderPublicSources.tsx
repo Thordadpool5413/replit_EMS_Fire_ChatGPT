@@ -11,6 +11,7 @@ import { loadLegacyStationParent } from '../../services/usfaStationCatalog';
 import { DISCOVERY_STATES } from '../../services/publicIntelligenceDiscovery';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
 import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
+import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
 
 function ContactLinks({ contact }: { contact: ProviderContact }) {
   return <div className="pr-contact-links">
@@ -46,6 +47,7 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
             label: 'CMS NPI Registry · ' + row.person.npi, date: 'Matched ' + row.observedOn,
             url: 'https://npiregistry.cms.hhs.gov/provider-view/' + row.person.npi,
           }} />}
+          {row.person.npi && <PhysicianCmsEvidence npi={row.person.npi} />}
         </li>)}
       </ul>
     </div>}

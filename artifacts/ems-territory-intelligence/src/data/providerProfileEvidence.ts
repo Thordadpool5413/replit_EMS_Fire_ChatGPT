@@ -598,7 +598,6 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   },
   ...publicDepartmentLeadership,
   ...providerMedicalDirection,
-  ...nationalClinicalEvidence as ProviderEvidence[],
   {
     registryKey: 'FDID:IL:WG221', registryName: 'Joliet Fire Department',
     equipment: [
@@ -627,6 +626,8 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...municipalProcurementDecisions,
   durhamCountyEmsEvidence,
   ...northCarolinaCountyEmsEvidence,
+  // Keep the pre-existing registry identity authoritative; clinical observations supplement it.
+  ...nationalClinicalEvidence as ProviderEvidence[],
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

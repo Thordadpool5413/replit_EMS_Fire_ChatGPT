@@ -100,6 +100,8 @@ jobs:
           }});
           JS
           pnpm --filter @workspace/scripts exec tsx --tsconfig ../artifacts/ems-territory-intelligence/tsconfig.json --import "$RUNNER_TEMP/clinical-test-loader.mjs" --test ../artifacts/ems-territory-intelligence/src/components/profile/NationalClinicalIntegration.test.tsx
+      - name: Run complete EMS regression suite before publishing
+        run: node scripts/test-ems-unit.mjs
       - name: Typecheck existing application
         run: pnpm run typecheck
       - name: Build actual production-compatible app

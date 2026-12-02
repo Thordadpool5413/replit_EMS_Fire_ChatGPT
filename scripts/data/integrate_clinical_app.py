@@ -107,7 +107,12 @@ def main():
     # Preserve existing data model and application evidence assembly; append only exact-key records.
     p=DATA/'providerProfileEvidence.ts'
     patch(p,"import { providerMedicalDirection } from './providerMedicalDirection';","import { providerMedicalDirection } from './providerMedicalDirection';\nimport nationalClinicalEvidence from './providerNationalClinicalEvidence.json';")
-    patch(p,'  ...providerMedicalDirection,','  ...providerMedicalDirection,\n  ...nationalClinicalEvidence as ProviderEvidence[],')
+    # Keep the authoritative existing registry name before supplemental clinical observations.
+    t=p.read_text()
+    previous='  ...providerMedicalDirection,\n  ...nationalClinicalEvidence as ProviderEvidence[],\n'
+    if previous in t:
+        p.write_text(t.replace(previous,'  ...providerMedicalDirection,\n',1))
+    patch(p,'  ...northCarolinaCountyEmsEvidence,\n] satisfies ProviderEvidence[];','  ...northCarolinaCountyEmsEvidence,\n  // Keep the pre-existing registry identity authoritative; clinical observations supplement it.\n  ...nationalClinicalEvidence as ProviderEvidence[],\n] satisfies ProviderEvidence[];')
     patch(p,"  comparison?: 'apparatus';","  comparison?: 'apparatus';\n  /** A published bound, not an exact measured value. */\n  reportedComparison?: '>' | '<' | '>=' | '<=';")
     p=APP/'src/services/providerCardIntelligence.ts'
     patch(p,"export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format'>) {","export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format' | 'reportedComparison'>) {")

@@ -107,6 +107,10 @@ test('Durham County EMS retains one package authorization and a separate supplie
   const evidence = findProviderEvidenceByConfirmedKeys(['NPI:1437159613']);
   assert.equal(evidence?.registryName, 'COUNTY OF DURHAM FINANCE DEPT');
   assert.ok(evidence?.reportedNames?.includes('Durham County EMS'));
+  assert.ok(evidence?.medicalOversight?.some(row => row.person.name === 'Anjni Joiner'));
+  assert.ok(evidence?.medicalOversight?.some(row => row.person.name === 'Erin Hanlin'));
+  assert.equal(evidence?.quality?.find(row => row.clinicalObservation?.measureId === 'durham-2025-cardiac-arrest-survival')?.value, 16.3);
+  assert.equal(evidence?.quality?.find(row => row.clinicalObservation?.measureId === 'durham-2025-bystander-cpr-aed')?.reportedComparison, '>');
   assert.deepEqual(evidence?.equipment?.map(({ model, quantity }) => [model, quantity]), [
     ['LIFEPAK 35', 55], ['LIFEPAK CR2', 26],
   ]);

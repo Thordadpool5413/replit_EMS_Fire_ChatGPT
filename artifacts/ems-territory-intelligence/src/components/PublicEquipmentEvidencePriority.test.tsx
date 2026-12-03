@@ -24,6 +24,7 @@ test('equipment priority view includes competitors, source details, and exact pr
     city: 'Bothell',
     countyFips: '53033',
     countyName: 'King',
+    associatedCounties:[{fips:'53061',name:'Snohomish'}],
     kind: 'fire',
     equipment: [row('aed', 'Philips'), row('monitor', 'Stryker / Physio-Control')],
   }]);
@@ -36,6 +37,7 @@ test('equipment priority view includes competitors, source details, and exact pr
     'Stryker / Physio-Control LIFEPAK 15',
     'City council record',
     'King',
+    'Snohomish',
     'not a service-area claim',
     'select-equipment-evidence-county',
     'Reported dates:',

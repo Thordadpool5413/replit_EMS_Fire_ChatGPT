@@ -3,8 +3,8 @@
   "thresholdPercent": 95,
   "scopeDefinitions": {
     "directory": "All canonical public directory routes are research targets; no exclusion based on absence of evidence. This is not a verified operating-organization universe.",
-    "medical": "Source-reported EMS service applicability (positive NERIS EMS enum, state service/credential or direct agency medical/transport observation). EMS/combined directory kind alone is provisional. Sole explicit NERIS NO MEDICAL without positive or competing evidence is source-reported outside this research scope; not a legal/current-operation finding.",
-    "billing": "Attributable organizational NPI or published billing evidence establishes the data-lookup scope only; EMS capability is a candidate. Payer enrollment, no-billing status and suppressed utilization are not established.",
+    "medical": "Source-reported EMS service applicability (positive NERIS EMS enum, state service/credential or direct agency medical/transport observation). EMS/combined directory kind alone is provisional. Sole explicit NERIS NO MEDICAL without positive or competing evidence is source-reported outside this research scope; not a legal/current-operation finding. Missouri exact state directory credential links are also positive source evidence, not verification of current license status.",
+    "billing": "Attributable organizational NPI or published billing evidence establishes the data-lookup scope only; EMS capability is a candidate. Payer enrollment, no-billing status and suppressed utilization are not established. The independently acquired Medicare primary enrollment series is measured separately; absence of a matched enrollment does not establish nonenrollment.",
     "transport": "Source-reported transport capability or positive historical transport activity; license/EMS classification without exact transport evidence is provisional. No-transport alone does not exclude another operating unit or a billing relationship.",
     "namedDirector": "Secondary conditional measure: existing source-reported oversight profiles only. Other profiles are outside this conditional denominator, not exempt from medical direction research."
   },
@@ -267,6 +267,18 @@
       "scope": "namedDirector",
       "evidenceField": "resolvedOversightPhysician",
       "description": "At least one corroborated physician NPI among source-reported medical oversight profiles"
+    },
+    {
+      "id": "officialMedicareEnrollment",
+      "scope": "billing",
+      "evidenceField": "officialMedicareEnrollment",
+      "description": "Exact same-state organizational NPI match to a published primary ambulance Medicare enrollment in the 2026-09-29 CMS extract; no claim or state operating status inferred."
+    },
+    {
+      "id": "officialMoCredential",
+      "scope": "medical",
+      "evidenceField": "officialMoCredential",
+      "description": "Distinct Missouri ground ambulance or EMRA source credential matched by exact normalized organization name, native street and ZIP; independent state directory listing, not verified active license or expiration."
     }
   ],
   "certification": {
@@ -277,7 +289,7 @@
       "Complete current owned equipment inventory by category and station",
       "Confirmed purchasing authority and actual decision rights",
       "Grant-program-specific eligibility",
-      "Medicare/Medicaid enrollment and no-billing status",
+      "Complete Medicare and Medicaid enrollment (including additional NPIs, secondary specialties and other enrollment types), current payer status and no-billing status",
       "Payer denial rate with comparable denominators",
       "Clinical event eligibility, reporting completeness, risk/cohort comparability and survival outcome coverage",
       "Physical headquarters adjudication",

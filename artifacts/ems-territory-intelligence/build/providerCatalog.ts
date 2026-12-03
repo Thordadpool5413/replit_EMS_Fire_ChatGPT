@@ -30,7 +30,7 @@ export function providerCatalog(root: string): Plugin {
   const currentPrebuilt = () => (prebuiltCheck ??= (async () => {
     const publicDir = path.join(root, 'dist/public');
     const providersDir = path.join(publicDir, 'data/providers');
-    const required = ['index.html', 'data/providers/FL.json', 'data/providers/billing-links-FL.json'];
+    const required = ['index.html', 'data/providers/FL.json', 'data/providers/billing-links-FL.json', 'data/providers/official-eligibility-FL.json'];
     try {
       await Promise.all(required.map((file) => stat(path.join(publicDir, file))));
     } catch {
@@ -43,6 +43,8 @@ export function providerCatalog(root: string): Plugin {
       'public/data',
       'vite.config.ts',
       'package.json',
+      '../../research/clinical-intelligence/pecos-q4-2026',
+      '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
     ].map((file) => newestMtime(path.join(root, file)))));
     if ((await stat(path.join(publicDir, 'index.html'))).mtimeMs < latestSource) return undefined;
     return providersDir;

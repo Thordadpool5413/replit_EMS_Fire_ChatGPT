@@ -1,6 +1,7 @@
 """Validate actual per-profile clinical linkage and geographic rollups against retained evidence."""
 import argparse
 import json
+import gzip
 from collections import Counter
 from pathlib import Path
 
@@ -29,6 +30,18 @@ def main():
     for npi,record in second["physicians"].items():
         assert npi not in cms or cms[npi]==record
         cms[npi]=record
+    retained_claims={}
+    def claim_record(npi):
+        return retained_claims.setdefault(npi,{"medicareRows":0,"medicaidYears":0})
+    for digit in range(10):
+        with gzip.open(app/"build/data"/("medicare-2024-"+str(digit)+".json.gz"),"rt") as stream:
+            edition=json.load(stream)
+        for npi,provider in edition["providers"].items():
+            claim_record(npi)["medicareRows"]=len(provider[4])
+    for prefix in range(10,20):
+        for npi,years in read(app/"public/data/medicaid"/(str(prefix)+".json")).items():
+            claim_record(npi)["medicaidYears"]=len(years)
+    claim_routes={}
     census=read(Path("scripts/fixtures/census-2026-county-identities.json"))
     counties={x["GEOID"]:x["USPS"] for x in census["counties"]}
     summary=read(d/"clinical-coverage-national.json")
@@ -94,6 +107,12 @@ def main():
             assert all(isinstance(c[k],int) and c[k]>=0 for c in claims for k in ("medicareRows","medicaidYears")),(state,route)
             assert {c["npi"] for c in claims if c["medicaidYears"]>0}==set(f["medicaidPublishedNpis"]),(state,route)
             assert set(f["medicareTransportNpis"])<={c["npi"] for c in claims if c["medicareRows"]>0},(state,route)
+            for claim in claims:
+                n=claim["npi"]
+                actual={k:claim[k] for k in ("medicareRows","medicaidYears")}
+                assert actual==retained_claims.get(n,{"medicareRows":0,"medicaidYears":0}),(state,route,n)
+                if n in retained_claims:
+                    claim_routes.setdefault(n,[]).append({"state":state,"route":route,"counties":sorted(places)})
             for area in places|{state}:
                 totals[area]["profiles"]+=1
                 for k in categories:totals[area][k]+=1
@@ -116,7 +135,18 @@ def main():
         assert sorted(entry["routes"],key=sort_key)==sorted(routes,key=sort_key),npi
         assert entry["rows"]==row_counts(record),npi
         assert entry["status"]==("linked" if routes else "retained_without_verified_provider_route"),npi
-    result={"national":dict(national),"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
+    billing=read(d/"billing-reconciliation-national.json")
+    assert billing["schemaVersion"]==1 and set(billing["byNpi"])==set(retained_claims)
+    billing_summary={"retainedNpis":len(retained_claims),"linkedNpis":len(claim_routes),"unlinkedNpis":len(retained_claims)-len(claim_routes)}
+    assert summary["organizationReconciliation"]==billing_summary
+    assert all(billing[k]==v for k,v in billing_summary.items())
+    for npi,record in retained_claims.items():
+        entry=billing["byNpi"][npi]
+        routes=claim_routes.get(npi,[])
+        assert sorted(entry["routes"],key=sort_key)==sorted(routes,key=sort_key),npi
+        assert entry["rows"]==record,npi
+        assert entry["status"]==("linked" if routes else "retained_without_verified_provider_route"),npi
+    result={"national":dict(national),"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
             "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:

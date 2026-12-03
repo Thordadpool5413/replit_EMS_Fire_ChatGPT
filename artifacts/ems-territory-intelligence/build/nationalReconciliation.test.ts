@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {NationalReconciliation,fundingStatus,holdStatus} from './nationalReconciliation';
+const fixture=()=>{
+ const engine=new NationalReconciliation(['FL','GA'],new Map([['12009','FL'],['12095','FL'],['13121','GA']]));
+ engine.profile('FL','registry/usfa:FL:1',{counties:['12009','12095'],sourceKeys:['FDID:FL:1']});
+ engine.profile('GA','registry/usfa:GA:2',{counties:['13121'],sourceKeys:['FDID:GA:2']});
+ engine.register('test','Test','source record','fixture');
+ return engine;
+};
+test('retained source rows conserve status counts and verified routes only',async()=>{
+ const e=fixture(),a={state:'FL',route:'registry/usfa:FL:1'},b={state:'GA',route:'registry/usfa:GA:2'};
+ e.add('test',{id:'1',status:'linked',reason:'exact',routes:[a,a,b],observations:3});
+ e.add('test',{id:'2',status:'ambiguous',reason:'multiple',sourceState:'FL',candidates:[a,b]});
+ e.add('test',{id:'3',status:'identity_unresolved',reason:'no match'});
+ e.add('test',{id:'4',status:'excluded',reason:'outside'});
+ const files:Record<string,any>={};
+ await e.publish(async(name,payload)=>{files[name]=JSON.parse(payload);});
+ const n=files['reconciliation-national.json'];
+ assert.equal(n.national.test.records,4);
+ assert.equal(n.national.test.observations,6);
+ assert.equal(n.national.test.linked,1);
+ assert.equal(n.states.FL.test.records,2);
+ assert.equal(n.states.GA.test.records,1);
+ const fl=files['reconciliation-FL.json'];
+ assert.equal(fl.counties['12009'].test.records,1);
+ assert.equal(fl.counties['12095'].test.records,1);
+ assert.equal(fl.providers[a.route].test,1);
+ assert.equal(files['reconciliation-source-test.json'].records.length,4);
+});
+test('reject duplicate identities, unverified assignments and phantom routes',async()=>{
+ const e=fixture();
+ assert.throws(()=>e.add('test',{id:'1',status:'linked',reason:'no route'}));
+ e.add('test',{id:'2',status:'identity_unresolved',reason:'held'});
+ assert.throws(()=>e.add('test',{id:'2',status:'excluded',reason:'duplicate'}));
+ assert.throws(()=>e.add('test',{id:'3',status:'ambiguous',reason:'hold',routes:[{state:'FL',route:'registry/usfa:FL:1'}]}));
+ e.add('test',{id:'4',status:'linked',reason:'bad route',routes:[{state:'FL',route:'missing'}]});
+ await assert.rejects(e.publish(async()=>{}),/Unknown canonical route/);
+});
+test('source-specific statuses remain distinct',()=>{
+ assert.equal(fundingStatus('duplicate_observation'),'duplicate');
+ assert.equal(fundingStatus('unmatched'),'identity_unresolved');
+ assert.equal(holdStatus('hold_reviewed_credential_identity_conflict'),'identity_conflict');
+ assert.equal(holdStatus('mapped_exact_name_street_zip'),'linked');
+ assert.throws(()=>fundingStatus('unknown'));
+});

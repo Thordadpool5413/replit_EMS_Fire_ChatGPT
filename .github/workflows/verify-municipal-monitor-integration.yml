@@ -7,6 +7,8 @@ on:
       - 'artifacts/ems-territory-intelligence/src/data/municipalMonitorEvidence.ts'
       - 'artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts'
       - 'artifacts/ems-territory-intelligence/src/services/municipalMonitorEvidence.test.ts'
+      - 'docs/clinical-intelligence/2026-12-02-municipal-monitor-integration.md'
+      - 'DATA_DISPLAY_MAPPING.json'
   workflow_dispatch:
 permissions:
   contents: write
@@ -82,8 +84,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json docs/clinical-intelligence/2026-12-02-municipal-monitor-built-audit.json
           git diff --cached --check
-          git commit -m 'Record verified municipal monitor mapping coverage'
-          git push origin HEAD:refs/heads/clinical-intelligence/municipal-source-to-profile-20261202
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record verified municipal monitor mapping coverage'
+            git push origin HEAD:refs/heads/clinical-intelligence/municipal-source-to-profile-20261202
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

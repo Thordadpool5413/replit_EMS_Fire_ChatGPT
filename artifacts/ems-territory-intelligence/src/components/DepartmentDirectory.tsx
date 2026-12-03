@@ -195,7 +195,7 @@ function CoverageDetails({state,county}:{state:string;county:string}){
       <p>{county
         ? 'Counts cover profiles with a documented county association, such as a registry address, station or service area. Profiles with only disputed county candidates remain in the directory for review.'
         : 'Counts cover profiles in the state directory, including profiles awaiting a county association.'}</p>
-      <dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{counts[key as keyof Coverage].toLocaleString()}</dd></div>)}</dl>
+      <dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{counts[key as keyof Coverage]?.toLocaleString() ?? 'Not loaded'}</dd></div>)}</dl>
     </> : <p>Coverage for this area is unavailable.</p>)}</details>;
 }
 

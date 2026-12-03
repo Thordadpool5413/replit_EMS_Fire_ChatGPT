@@ -6,7 +6,7 @@ export type EnrollmentRow = {
 };
 export type CredentialRow = {
   credential: string; scope: 'ground' | 'emra' | 'air'; classification: string;
-  organization: string; street: string; city: string; zip: string; county: string;
+  organization: string; street: string; city: string; zip: string; county: string; reportedState: string;
   sourceUrl: string;
 };
 export type EligibilityRecord = {
@@ -71,7 +71,7 @@ export function reconcileOfficialEligibility(
     seen.add(id);
     const loc=locationKey(c.organization,c.street,c.zip);
     const candidates=loc?Array.from(locations.get(loc)??[]).sort():[];
-    const status=c.scope==='air'?'hold_air_operator_base_scope':
+    const status=c.scope==='air'?'hold_air_operator_base_scope':c.reportedState!=='MO'?'hold_non_missouri_or_missing_source_address':
       candidates.length===1?'mapped_exact_name_street_zip':
       candidates.length>1?'hold_multiple_provider_routes':'hold_no_exact_name_street_zip';
     audit.push({type:'credential',id,status,candidates});
@@ -89,7 +89,7 @@ export function parseOfficialEligibility(value:unknown,state:string):OfficialEli
     if(!Array.isArray(row.enrollments)||!Array.isArray(row.credentials))throw Error('Invalid eligibility rows');
     if(row.enrollments.some(e=>e.enrollmentState!==state||!validateNpiCheckDigit(e.npi).isValid||
       !e.enrollmentId||!e.organization))throw Error('Invalid enrollment association');
-    if(row.credentials.some(c=>state!=='MO'||c.scope==='air'||!c.credential||
+    if(row.credentials.some(c=>state!=='MO'||c.reportedState!=='MO'||c.scope==='air'||!c.credential||
       !c.sourceUrl.startsWith('https://data.mo.gov/')||!c.organization))throw Error('Invalid state credential association');
   }
   return x;

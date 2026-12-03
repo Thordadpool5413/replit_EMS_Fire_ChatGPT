@@ -29,10 +29,10 @@ export async function loadOfficialEligibilityInputs() {
     assert.equal(s.rows.length,s.count);
     assert.equal(new Set(s.rows.map(r=>r[s.identifierField])).size,s.count);
     for(const r of s.rows){
-      assert.ok(r[s.identifierField]&&r.service_state==='MO'&&r.service_name);
+      assert.ok(r[s.identifierField]&&r.service_name);
       credentials.push({credential:r[s.identifierField]!,scope:s.scope,classification:r.service_classification,
         organization:r.service_name,street:r.service_street_1??'',city:r.service_city??'',zip:r.service_postal_code??'',
-        county:r.service_county??'',sourceUrl:s.url});
+        county:r.service_county??'',reportedState:r.service_state??'',sourceUrl:s.url});
     }
   }
   assert.equal(credentials.length,281);

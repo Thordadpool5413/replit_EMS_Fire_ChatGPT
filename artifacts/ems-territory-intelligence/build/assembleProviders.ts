@@ -795,7 +795,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     ledger.forEach((entry,index)=>{
       const status=fundingStatus(entry.status);
       const targets=entry.routes.map(route=>({state,route:route.route}));
-      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,sourceState:state,...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
     });
     return [source,ledger];
   }));
@@ -1192,7 +1192,7 @@ for(const entry of practiceLedger){
 }
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];
-  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',sourceState:contact.state,routes});
+  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,routes});
 }
 for(const entry of outsideStationRows)reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state});
 for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state}));

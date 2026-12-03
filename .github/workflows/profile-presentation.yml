@@ -233,8 +233,16 @@ jobs:
       - name: Reconcile the bounded procurement cycle against built public coverage
         run: |
           python3 scripts/report-project-coverage.py --check
-          python3 scripts/report-intelligence-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
+          python3 scripts/report-provider-gap-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger --output generated-artifacts/provider-intelligence/gaps
           pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+      - name: Retain verified state, county and individual provider intelligence gaps
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          path: generated-artifacts/provider-intelligence/
+          if-no-files-found: error
+          retention-days: 30
       - name: Install browser for responsive profile checks
         run: |
           npx --yes --package=@playwright/test playwright install --with-deps chromium

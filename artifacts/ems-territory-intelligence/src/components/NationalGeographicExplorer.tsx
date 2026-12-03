@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { loadDepartmentCoverage } from '../services/departmentCoverage';
+import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
 import { matchesAgencyScope } from '../utils/providerRecordTrust';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import type { AgencySourceRecordAssociation } from '../types';
@@ -1202,6 +1203,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
 
   return (
     <div className="workspace-section-grid territory-explorer-screen">
+      <ClinicalGeographyCoverage state={selectedStateCode}/>
       {/* Contextual Drill-Down Breadcrumb Bar (Only shown when drilled into a State, County, or City) */}
       {activeFocusLevel !== 'states' && activeFocusLevel !== 'counties' && (
         <div className="geography-drilldown-breadcrumb bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 shadow-2xs grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center justify-between gap-2 min-w-0">

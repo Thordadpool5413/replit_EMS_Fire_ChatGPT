@@ -1,5 +1,4 @@
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
-import { reconcileProviderEvidence } from '../../services/reconcileProviderEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { ProviderCapabilities } from './ProviderCapabilities';
 import { DepartmentAwardLedger } from './DepartmentAwardLedger';
@@ -38,6 +37,7 @@ import { ProviderCallBrief } from './ProviderCallBrief';
 import { ProviderPurchasing } from './ProviderPurchasing';
 import { ProviderPublishedBilling } from './ProviderPublishedBilling';
 import { ProviderOfficialEligibility } from './ProviderOfficialEligibility';
+import { ProviderClinicalRelationship } from './ProviderClinicalRelationship';
 import { ProviderMetrics } from './ProviderMetrics';
 import { ProfileReplitSourceData } from './ProfileReplitSourceData';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './ProviderPublicSources';
@@ -254,7 +254,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});
   const timelineEvidence=brief.data?.evidence;
   const directEvidence = profile ? (findProviderEvidence(profile.registryKey, profile.name) ?? (ref && findProviderEvidenceByConfirmedKeys([profileSourceKey(ref)]))) : undefined;
-  const evidence = reconcileProviderEvidence([directEvidence, timelineEvidence].filter((row): row is ProviderEvidence => !!row));
+  // The assembled brief already resolves the authoritative canonical route and its aliases.
+  // Combining an alias-keyed fallback with a differently keyed canonical record discards both.
+  const evidence = timelineEvidence ?? directEvidence;
   const floridaLicenses = new Set<string>();
   if (profile?.stateCode === 'FL') {
     if (profile.identity?.sourceName === 'State EMS') floridaLicenses.add(profile.identity.identifier);
@@ -357,9 +359,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
               [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
             } />}
             {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
-          {section === 'claims' && <><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
+          {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
             unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
-          {section === 'quality' && <><Quality evidence={evidence} />{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
+          {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
           {section === 'sources' && <>{ref && <DepartmentSourceFields record={ref}/>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}

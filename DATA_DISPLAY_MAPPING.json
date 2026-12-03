@@ -204,6 +204,59 @@
         "physical headquarters"
       ],
       "verification": "src/services/waAmbulanceRates.test.ts; build/assembleProviders.ts; scripts/report-intelligence-coverage.py"
+    },
+    "linked-physician-cms-2024": {
+      "source": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service",
+      "storage": [
+        "artifacts/ems-territory-intelligence/src/data/providerPhysicianCmsSnapshot.json",
+        "artifacts/ems-territory-intelligence/src/data/providerSupplementalPhysicianCmsSnapshot.json"
+      ],
+      "identity": "Source-reported medical oversight relationship plus validated exact physician NPI; not organization billing NPI",
+      "backend": "build/assembleProviders.ts -> clinical-linkage-{state}.json, coverage-{state}.json and clinical-coverage-national.json; existing loadDepartmentBrief authoritative canonical evidence",
+      "database": "Read-only public evidence and build shards; no private PostgreSQL write",
+      "public": "ProviderRecord.tsx Quality and Claims -> ProviderClinicalRelationship; ProviderPeople and ServiceBrief",
+      "saved": "FocusedProviderProfile.tsx Clinical and Medicare -> ProviderClinicalRelationship",
+      "geography": "National distinct provider counts, state totals and existing nonadditive county associations; counts never aggregate physician dollars or clinical outcomes across agencies",
+      "fields": [
+        "medicalOversight.id",
+        "medicalOversight.person.npi",
+        "medicalOversight.role",
+        "medicalOversight.scope",
+        "annual.Rndrng_Prvdr_Type",
+        "annual.Tot_Benes",
+        "annual.Tot_Srvcs",
+        "annual.Tot_Sbmtd_Chrg",
+        "annual.Tot_Mdcr_Alowd_Amt",
+        "annual.Tot_Mdcr_Pymt_Amt",
+        "procedures.HCPCS_Cd",
+        "procedures.HCPCS_Desc",
+        "procedures.Place_Of_Srvc",
+        "procedures.Tot_Benes",
+        "procedures.Tot_Srvcs",
+        "procedures.Avg_Sbmtd_Chrg",
+        "procedures.Avg_Mdcr_Alowd_Amt",
+        "procedures.Avg_Mdcr_Pymt_Amt",
+        "scores.Org_PAC_ID",
+        "scores.source",
+        "scores.final_MIPS_score",
+        "scores.Quality_category_score",
+        "measures.Ind_PAC_ID",
+        "measures.measure_cd",
+        "measures.measure_title",
+        "measures.collection_type",
+        "measures.prf_rate",
+        "measures.patient_count",
+        "measures.attestation_value",
+        "measures.star_value"
+      ],
+      "excludedInferences": [
+        "agency claims",
+        "agency quality from physician MIPS",
+        "physician compensation",
+        "current appointment tenure",
+        "physician-specific agency cardiac arrest survival"
+      ],
+      "verification": "ClinicalRelationship.test.tsx; scripts/data/validate_clinical_linkage.py"
     }
   },
   "publicEvidenceIndexes": {
@@ -842,10 +895,12 @@
       "section": "people",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/DepartmentContacts.tsx",
       "secondarySections": [
-        "overview"
+        "overview",
+        "quality",
+        "claims"
       ],
       "workspaceTopic": "decision_makers",
-      "medicalOversightRenderer": "ProviderPublicSources.tsx#ProviderPeople in public People and saved People & roles/Evidence; canonical key through loadDepartmentBrief",
+      "medicalOversightRenderer": "ProviderPublicSources.tsx#ProviderPeople and ProviderClinicalRelationship.tsx in public Quality/Claims and saved Clinical/Medicare sections; canonical route through loadDepartmentBrief",
       "transformation": "Identify the role and organization in the source. A title alone does not establish buying authority."
     },
     "claims": {

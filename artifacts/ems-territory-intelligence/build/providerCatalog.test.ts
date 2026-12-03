@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { requiredProviderCatalogAssets,providerCatalogRevisionMatches } from './providerCatalog';
+test('prebuilt catalogs require the same source commit and every state/DC provider shard',()=>{
+  const sha='a'.repeat(40);
+  assert.equal(providerCatalogRevisionMatches({schemaVersion:1,sourceCommitSha:sha},sha),true);
+  assert.equal(providerCatalogRevisionMatches({schemaVersion:1,sourceCommitSha:'b'.repeat(40)},sha),false);
+  assert.equal(providerCatalogRevisionMatches(null,sha),false);
+  const assets=requiredProviderCatalogAssets();
+  assert.equal(new Set(assets).size,assets.length);
+  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-']){
+    assert.equal(assets.filter(p=>new RegExp('/'+prefix+'[A-Z]{2}\\.json$').test(p)).length,51);
+  }
+  assert.ok(assets.includes('data/providers/wa-ambulance-rates.json'));
+  assert.ok(assets.includes('data/providers/clinical-coverage-national.json'));
+});

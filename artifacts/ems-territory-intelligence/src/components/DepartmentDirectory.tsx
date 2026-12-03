@@ -1,6 +1,6 @@
 import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
-import {coverageLabels,loadDepartmentCoverage,type Coverage} from '../services/departmentCoverage';
+import {coverageLabels,loadDepartmentCoverage,loadDepartmentEvidenceIndex,evidenceCategories,evidenceCategorySections,type Coverage,type EvidenceCategory} from '../services/departmentCoverage';
 import { matchedWorkspaceAgency, workspaceFactsFor } from '../services/matchedWorkspaceFacts';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -61,8 +61,9 @@ function RecordDetails({ row, ...actions }: { row: DirectoryProvider } & Actions
 export function DepartmentResults({
   scope,
   states,
+  evidenceCategory='',
   ...actions
-}: { scope: PublicSearchScope & { unassignedOnly?: boolean }; states: string[] } & Actions) {
+}: { scope: PublicSearchScope & { unassignedOnly?: boolean }; states: string[]; evidenceCategory?: EvidenceCategory|'' } & Actions) {
   const stateKey = states.join(',');
   const query = useQuery({
     queryKey: ['department-results', stateKey],
@@ -85,24 +86,32 @@ export function DepartmentResults({
     },
     staleTime: 300000,
   });
+  const evidenceIndex=useQuery({
+    queryKey:['department-evidence-index',stateKey],
+    enabled:Boolean(evidenceCategory),
+    staleTime:300000,
+    queryFn:async()=>Object.fromEntries(await Promise.all(states.map(async state=>[state,await loadDepartmentEvidenceIndex(state)] as const))),
+  });
   const matches = useMemo(
     () =>
-      filterProviders(query.data?.records ?? [], scope).sort(
+      filterProviders(query.data?.records ?? [], scope).filter(row=>!evidenceCategory||Boolean(evidenceIndex.data?.[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory))).sort(
         (a, b) =>
           a.name.localeCompare(b.name) ||
           a.ref.state.localeCompare(b.ref.state) ||
           a.ref.id.localeCompare(b.ref.id),
       ),
-    [query.data, scope],
+    [query.data, scope,evidenceCategory,evidenceIndex.data],
   );
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
-  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly].join(
+  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory].join(
     '|',
   );
   const pages = Math.ceil(matches.length / 8),
     page = cursor.scope === signature ? Math.min(cursor.page, Math.max(0, pages - 1)) : 0;
   const [detail, setDetail] = useState('');
   if (query.isPending) return <p role="status">Loading department profiles…</p>;
+  if(evidenceCategory&&evidenceIndex.isPending)return <p role="status">Loading exact provider evidence matches…</p>;
+  if(evidenceCategory&&evidenceIndex.isError)return <p role="alert">Provider evidence filter unavailable. <button type="button" onClick={()=>void evidenceIndex.refetch()}>Retry</button></p>;
   return (
     <>
       {(query.isError || !!query.data?.failed.length) && (
@@ -119,6 +128,7 @@ export function DepartmentResults({
         {matches.length === 1 ? 'department' : 'departments'}
         {query.data?.failed.length ? ' in loaded states' : ''}
       </div>
+      {evidenceCategory&&<p className="pr-muted">Showing profiles with retained evidence: {coverageLabels[evidenceCategory]}. Missing source evidence is not zero activity.</p>}
       {matches.length === 0 && !query.data?.failed.length && <p>No departments match this search.</p>}
       <ul className={'dd-cards' + (scope.countyFips ? ' county-provider-cards' : '')}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
@@ -157,6 +167,7 @@ export function DepartmentResults({
                 directoryRow={row}
                 sourceControl={scope.countyFips ? sourceControl : undefined}
               />
+              {evidenceCategory&&<a className="pr-source-link" href={providerProfileHref(row.ref)+'#'+evidenceCategorySections[evidenceCategory]}>Open matched evidence</a>}
               {!scope.countyFips && sourceControl}
               {detail === key && <RecordDetails row={row} {...actions} />}
             </li>
@@ -195,7 +206,7 @@ function CoverageDetails({state,county}:{state:string;county:string}){
       <p>{county
         ? 'Counts cover profiles with a documented county association, such as a registry address, station or service area. Profiles with only disputed county candidates remain in the directory for review.'
         : 'Counts cover profiles in the state directory, including profiles awaiting a county association.'}</p>
-      <dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{counts[key as keyof Coverage].toLocaleString()}</dd></div>)}</dl>
+      <dl className="pr-metrics">{Object.entries(coverageLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{counts[key as keyof Coverage]?.toLocaleString() ?? 'Not loaded'}</dd></div>)}</dl>
     </> : <p>Coverage for this area is unavailable.</p>)}</details>;
 }
 
@@ -244,6 +255,7 @@ export function AreaDepartmentDirectory({
   const { manifest } = useNationalSourceDirectory();
   const [query, setQuery] = useState('');
   const [unassignedOnly, setUnassignedOnly] = useState(false);
+  const [evidenceCategory,setEvidenceCategory]=useState<EvidenceCategory|''>('');
   const [selected, setSelected] = useState<PublicSearchScope['category'] | 'stations'>(category);
   const tabs = [
     { id: 'all', label: 'All departments', Icon: Layers3 },
@@ -277,6 +289,7 @@ export function AreaDepartmentDirectory({
         </label>
       </header>
       <CoverageDetails state={state} county={county}/>
+      {selected!=='stations'&&<label className="dd-unassigned">Evidence category <select aria-label="Filter departments by mapped evidence" value={evidenceCategory} onChange={e=>setEvidenceCategory(e.target.value as EvidenceCategory|'')}><option value="">All provider records</option>{evidenceCategories.map(key=><option key={key} value={key}>{coverageLabels[key]}</option>)}</select></label>}
       {!county && <label className="dd-unassigned">
         <input type="checkbox" checked={unassignedOnly} onChange={(e) => setUnassignedOnly(e.target.checked)} />
         Show only departments awaiting a county
@@ -308,6 +321,7 @@ export function AreaDepartmentDirectory({
       ) : (
         <DepartmentResults
           states={[state]}
+          evidenceCategory={evidenceCategory}
           scope={{ state, countyFips: county, city, zip: '', category: selected, query, unassignedOnly }}
           {...actions}
         />

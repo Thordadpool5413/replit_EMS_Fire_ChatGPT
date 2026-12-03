@@ -793,6 +793,18 @@ for (const state of Object.keys(manifest.byState).sort()) {
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     for(const {npi} of brief.payments){
+      const key='NPI:'+npi;
+      const retained=allContacts.get(key);
+      if(!retained)continue;
+      const matches=brief.contacts.filter(contact=>contact.key===key);
+      // The contact is an organization source observation, not an operating
+      // provider headquarters assertion. Exactly one retained record may render.
+      assert.equal(matches.length,1,'Retained NPI contact did not reach provider brief: '+profileSourceKey(row.ref)+' '+key);
+      assert.equal(matches[0].phone,retained.phone);
+      assert.equal(matches[0].agency,retained.agency);
+      if(matches[0].billingOnly&&retained.phone)assert.ok(brief.facts.some(f=>f.kind==='people'&&f.label==='Linked billing organization practice phone'&&f.value===retained.phone));
+    }
+    for(const {npi} of brief.payments){
       if(!practicesByNpi.has(npi))continue;
       const candidates=billingPracticeCandidates.get(npi)??new Map<string,{ref:ProviderProfileRef;name:string}>();
       candidates.set(providerProfileHref(row.ref),{ref:row.ref,name:row.name});

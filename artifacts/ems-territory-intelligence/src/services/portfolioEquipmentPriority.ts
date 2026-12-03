@@ -15,10 +15,15 @@ export type PortfolioEquipmentProviderInput = {
   city: string;
   countyFips?: string;
   countyName?: string;
+  associatedCounties?: {fips:string;name:string}[];
   kind: 'ems' | 'fire' | 'combined';
   equipment: ProviderEquipmentEvidence[];
 };
 
+/** Directory associations describe the provider, not where any device is installed. */
+export function equipmentDirectoryCounties(provider:PortfolioEquipmentProviderInput){
+  return [...new Map([...(provider.countyFips?[{fips:provider.countyFips,name:provider.countyName??'FIPS '+provider.countyFips}]:[]),...(provider.associatedCounties??[])].map(c=>[c.fips,c])).values()].sort((a,b)=>a.fips.localeCompare(b.fips));
+}
 export type PortfolioEquipmentProvider = PortfolioEquipmentProviderInput & {
   evidenceKey: string;
   priorityRank: number;
@@ -77,6 +82,7 @@ export function buildPortfolioEquipmentPriority(
       .join(' + ');
     unique.set(key, {
       ...provider,
+      associatedCounties:equipmentDirectoryCounties(provider),
       evidenceKey: key,
       priorityRank,
       priorityLabel,

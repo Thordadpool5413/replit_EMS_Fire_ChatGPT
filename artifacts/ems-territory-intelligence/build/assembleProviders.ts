@@ -10,7 +10,7 @@ import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
-import { historicSites, matchHistoricStations } from './stationHistory';
+import { historicSites, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
@@ -172,6 +172,8 @@ const countyPracticeLocations = new Map<string, CountyPracticeLocation[]>();
 const linkedPracticeRows = new Set<string>();
 const allContacts = await archivedContacts();
 const siteArchive = await historicSites();
+const operationsByState:Record<string,Record<string,number>>={};
+const linkedContactKeys=new Set<string>();
 const counts = {
   renderableBriefs: 0,
   equipment: 0,
@@ -616,12 +618,16 @@ for (const state of Object.keys(manifest.byState).sort()) {
       ...(alias.size ? { aliases: [...alias] } : {}),
     });
   }
+  const stationDispositions:HistoricStationDisposition[]=[];
   const stationHistory = matchHistoricStations(
     state,
     siteArchive.get(state) ?? [],
     neris.departments,
     new Map(rows.map((row) => [profileSourceKey(row.ref), row.name])),
+    stationDispositions,
   );
+  assert.equal(stationDispositions.length,(siteArchive.get(state)??[]).length);
+  assert.equal(stationDispositions.filter(row=>row.status==='linked').length,Object.values(stationHistory).flat().length);
   for (const sites of Object.values(stationHistory)) {
     counts.historicStationRecords += sites.length;
     counts.historicStationPhones += sites.filter((s) => s.phone).length;
@@ -766,6 +772,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     [[state, state] as const, ...censusCountyState].flatMap(([area, jurisdiction]) =>
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
+  const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}>={};
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
@@ -826,6 +833,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         name: row.name,
         city: row.city,
         ...(row.county ? { countyFips: row.county, countyName: manifest.countyNames[row.county] } : {}),
+        associatedCounties:[...new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)].filter(Boolean))].sort().map(fips=>({fips,name:manifest.countyNames[fips]??'FIPS '+fips})),
         kind: row.kind,
         equipment,
       });
@@ -860,6 +868,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
     const countyKeys=[...new Set([row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))].sort();
+    const contactSourceKeys=[...new Set(brief.contacts.map(contact=>contact.key))].sort();
+    for(const sourceKey of contactSourceKeys)linkedContactKeys.add(sourceKey);
+    operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0};
     const factCounts:Record<string,number>={};
     for(const fact of brief.facts)factCounts[fact.kind]=(factCounts[fact.kind]??0)+1;
     const linkedPhysicians=[...new Set((brief.evidence?.medicalOversight??[]).flatMap(role=>role.person.npi&&physicianCmsRecord(role.person.npi)?[role.person.npi]:[]))].sort();
@@ -936,6 +947,22 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
+  const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
+  for(const entry of stationDispositions){
+    const field={linked:'linkedHistoricStationRows',identity_conflict:'identityConflictStationRows',unmatched:'unmatchedStationRows',no_historical_measure:'noHistoricalMeasureRows'}[entry.status];
+    operationSummary[field]++;
+  }
+  for(const entry of Object.values(operationProfiles)){
+    if(entry.contactSourceKeys.length)operationSummary.profilesWithContacts++;
+    if(entry.equipmentRows)operationSummary.profilesWithEquipment++;
+    if(entry.procurementRows)operationSummary.profilesWithProcurement++;
+    if(entry.namedLeadershipRows)operationSummary.profilesWithNamedLeadership++;
+    if(entry.operationsRows)operationSummary.profilesWithOperations++;
+  }
+  assert.equal(Object.keys(operationProfiles).length,rows.length);
+  assert.equal(Object.values(operationProfiles).reduce((n,row)=>n+row.historicStationIds.length,0),operationSummary.linkedHistoricStationRows);
+  operationsByState[state]=operationSummary;
+  await publishSnapshot('operations-reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:operationSummary,profiles:operationProfiles,stationDispositions}));
   assert.equal(Object.keys(clinicalLinkage).length,rows.length);
   await publishSnapshot('clinical-linkage-'+state+'.json',JSON.stringify(clinicalLinkage));
   stateClinicalCoverage[state]=coverage[state];
@@ -1030,6 +1057,13 @@ const outsideDirectory=[...officialEligibility.byState].filter(([state])=>!Objec
 assert.equal(auditRows.filter(x=>x.type==='enrollment').length+outsideDirectory.length,officialEligibility.manifest.sourceRows);
 assert.equal(auditRows.filter(x=>x.type==='credential').length,officialEligibility.credentials.length);
 await publishSnapshot('official-eligibility-reconciliation.json',JSON.stringify({schemaVersion:1,sourceRows:officialEligibility.manifest.sourceRows,credentialRows:officialEligibility.credentials.length,outsideDirectory,states:officialAudit}));
+const nationalOperations:Record<string,number>={};
+for(const summary of Object.values(operationsByState))for(const [key,value] of Object.entries(summary))nationalOperations[key]=(nationalOperations[key]??0)+value;
+assert.equal(nationalOperations.profiles,counts.profiles);
+const unlinkedContactKeys=[...allContacts.keys()].filter(key=>!linkedContactKeys.has(key)).sort();
+const outsideStationRows=[...siteArchive].filter(([state])=>!Object.hasOwn(operationsByState,state)).flatMap(([state,sites])=>sites.map(site=>({state,sourceId:site.OBJECTID})));
+assert.equal(nationalOperations.retainedHistoricStationRows+outsideStationRows.length,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
+await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

@@ -90,11 +90,13 @@ function namesAgree(site: string, department: string) {
   );
 }
 
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string};
 export function matchHistoricStations(
   state: string,
   sites: Site[],
   parents: NerisCatalogDepartment[],
   agencyNames: Map<string, string>,
+  dispositions?:HistoricStationDisposition[],
 ) {
   const sourceSites = new Map<string, { key: string; id: string; parent: string }[]>();
   for (const parent of parents) {
@@ -117,9 +119,12 @@ export function matchHistoricStations(
     const own = claimed && agencyNames.get(claimed);
     const exact = !!own && namesAgree(r.NAME, own);
     const paired = !!site && namesAgree(r.NAME, site.parent) && (!claimed || claimed === site.key);
-    if ((!exact && !paired) || (exact && site && site.key !== claimed)) continue;
+    if ((!exact && !paired) || (exact && site && site.key !== claimed)) {
+      dispositions?.push({sourceId:r.OBJECTID,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
+      continue;
+    }
     const key = exact ? claimed! : site!.key;
-    if (!agencyNames.has(key)) continue;
+    if (!agencyNames.has(key)) {dispositions?.push({sourceId:r.OBJECTID,status:'unmatched'});continue;}
     const digits = r.TELEPHONE.replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;
@@ -134,11 +139,12 @@ export function matchHistoricStations(
     })) {
       if (Number.isSafeInteger(value) && value > 0) figures[label] = value;
     }
-    if (!phone && !Object.keys(figures).length) continue;
+    if (!phone && !Object.keys(figures).length) {dispositions?.push({sourceId:r.OBJECTID,status:'no_historical_measure',providerKey:key,stationId:paired?site?.id:undefined});continue;}
     const date =
       r.CONTDATE && Number.isFinite(new Date(r.CONTDATE).getTime())
         ? new Date(r.CONTDATE).toISOString().slice(0, 10)
         : undefined;
+    dispositions?.push({sourceId:r.OBJECTID,status:'linked',providerKey:key,stationId:paired?site?.id:undefined});
     (results[key] ??= []).push({
       sourceId: r.OBJECTID,
       name: r.NAME,

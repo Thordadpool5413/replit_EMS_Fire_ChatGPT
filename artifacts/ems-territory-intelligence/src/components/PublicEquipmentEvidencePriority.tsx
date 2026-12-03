@@ -3,6 +3,7 @@ import { ArrowUpRight, Search } from 'lucide-react';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {
   parsePortfolioEquipmentPriority,
+  equipmentDirectoryCounties,
   PORTFOLIO_EQUIPMENT_PRIORITY,
   type PortfolioEquipmentPrioritySnapshot,
 } from '../services/portfolioEquipmentPriority';
@@ -50,19 +51,19 @@ export function PublicEquipmentEvidencePriority({
   );
   const counties = useMemo(() => {
     const rows = (snapshot?.providers ?? []).filter(row => state === 'all' || row.ref.state === state);
-    return [...new Map(rows.filter(row => row.countyFips).map(row => [
-      `${row.ref.state}/${row.countyFips}`,
-      { key: `${row.ref.state}/${row.countyFips}`, label: `${row.countyName ?? `FIPS ${row.countyFips}`} · ${row.ref.state}` },
-    ])).values()].sort((a, b) => a.label.localeCompare(b.label));
+    return [...new Map(rows.flatMap(row => equipmentDirectoryCounties(row).map(place => [
+      `${row.ref.state}/${place.fips}`,
+      { key: `${row.ref.state}/${place.fips}`, label: `${place.name} · ${row.ref.state}` },
+    ] as const))).values()].sort((a, b) => a.label.localeCompare(b.label));
   }, [snapshot, state]);
   const filtered = useMemo(() => {
     const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     return (snapshot?.providers ?? []).filter(row => {
       if (state !== 'all' && row.ref.state !== state) return false;
-      if (county !== 'all' && `${row.ref.state}/${row.countyFips ?? ''}` !== county) return false;
+      if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
       const searchable = [
-        row.name, row.city, row.countyName, row.ref.state, row.equipment.map(item =>
+        row.name, row.city, ...equipmentDirectoryCounties(row).map(place=>place.name), row.ref.state, row.equipment.map(item =>
           [item.manufacturer, item.brand, item.model, item.supplier, item.details, item.source.label].join(' '),
         ).join(' '),
       ].join(' ').toLocaleLowerCase();

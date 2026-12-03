@@ -227,3 +227,34 @@ export async function loadFundingReconciliation(state='all',county?:string):Prom
   }
   return result;
 }
+
+export type OperationsReconciliation = {
+  profiles:number;profilesWithContacts:number;profilesWithEquipment:number;profilesWithProcurement:number;profilesWithNamedLeadership:number;profilesWithOperations:number;linkedHistoricStationRows:number;
+  retainedHistoricStationRows?:number;identityConflictStationRows?:number;unmatchedStationRows?:number;noHistoricalMeasureRows?:number;
+};
+export async function loadOperationsReconciliation(state='all',county?:string):Promise<OperationsReconciliation>{
+  if(state!=='all'&&!/^[A-Z]{2}$/.test(state))throw Error('Invalid operations geography');
+  const file=county&&state!=='all'?state:'national';
+  const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/operations-reconciliation-'+file+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Operations reconciliation unavailable');
+  const data=await response.json();
+  if(data.schemaVersion!==1)throw Error('Invalid operations reconciliation');
+  if(!county||state==='all'){
+    const summary=state==='all'?data.national:data.states?.[state];
+    if(!summary||!Number.isSafeInteger(summary.profiles)||summary.retainedHistoricStationRows!==summary.linkedHistoricStationRows+summary.identityConflictStationRows+summary.unmatchedStationRows+summary.noHistoricalMeasureRows)throw Error('Incomplete operations reconciliation');
+    return summary;
+  }
+  if(data.state!==state||!data.profiles||Object.keys(data.profiles).length!==data.summary?.profiles)throw Error('Incomplete county operations reconciliation');
+  const result:OperationsReconciliation={profiles:0,profilesWithContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0,linkedHistoricStationRows:0};
+  for(const row of Object.values(data.profiles) as {counties:string[];contactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}[]){
+    if(!row.counties.includes(county))continue;
+    result.profiles++;
+    if(row.contactSourceKeys.length)result.profilesWithContacts++;
+    if(row.equipmentRows)result.profilesWithEquipment++;
+    if(row.procurementRows)result.profilesWithProcurement++;
+    if(row.namedLeadershipRows)result.profilesWithNamedLeadership++;
+    if(row.operationsRows)result.profilesWithOperations++;
+    result.linkedHistoricStationRows+=row.historicStationIds.length;
+  }
+  return result;
+}

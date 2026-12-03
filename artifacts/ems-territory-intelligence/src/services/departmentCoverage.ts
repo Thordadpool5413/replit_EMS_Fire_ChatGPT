@@ -33,6 +33,7 @@ export const coverageLabels = {
   officialEnrollment: 'Matched CMS ambulance enrollment',
   officialMoCredential: 'Matched Missouri credential record',
   waRates: 'Matched Washington locally set ambulance rates',
+  waContractor: 'Source-reported Washington ambulance contractor relationships',
 };
 export type Coverage = Record<keyof typeof coverageLabels, number> & { unassigned: number };
 export function emptyCoverage(): Coverage {
@@ -69,6 +70,7 @@ export function emptyCoverage(): Coverage {
     officialEnrollment: 0,
     officialMoCredential: 0,
     waRates: 0,
+    waContractor: 0,
   };
 }
 
@@ -118,11 +120,12 @@ export async function loadDepartmentCoverage(state: string) {
   return await response.json() as Record<string, Coverage>;
 }
 
-export function addOfficialSourceCoverage(count: Coverage, facts: {billingNpis: readonly string[]; officialEnrollmentRows?: number; officialMoCredentialRows?: number; waAmbulanceRateRows?: number}) {
+export function addOfficialSourceCoverage(count: Coverage, facts: {billingNpis: readonly string[]; officialEnrollmentRows?: number; officialMoCredentialRows?: number; waAmbulanceRateRows?: number; waContractorRows?: number}) {
   if (facts.billingNpis.length) count.organizationBillingIdentity++;
   if ((facts.officialEnrollmentRows ?? 0) > 0) count.officialEnrollment++;
   if ((facts.officialMoCredentialRows ?? 0) > 0) count.officialMoCredential++;
   if ((facts.waAmbulanceRateRows ?? 0) > 0) count.waRates++;
+  if ((facts.waContractorRows ?? 0) > 0) count.waContractor++;
 }
 
 export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>};
@@ -147,7 +150,7 @@ export const evidenceCategorySections:Record<EvidenceCategory,string>={
   medicaid:'claims',medicare:'claims',incidents:'operations',departmentFacts:'operations',
   capabilities:'operations',procurement:'equipment',publishedBilling:'claims',namedContacts:'people',
   stationDirectory:'stations',serviceArea:'stations',organizationBillingIdentity:'claims',
-  officialEnrollment:'claims',officialMoCredential:'sources',waRates:'claims',
+  officialEnrollment:'claims',officialMoCredential:'sources',waRates:'claims',waContractor:'claims',
 };
 export const evidenceCategories=Object.keys(evidenceCategorySections) as EvidenceCategory[];
 export function profileEvidenceCategories(count: Coverage):EvidenceCategory[] {

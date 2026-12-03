@@ -699,7 +699,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
   const presenceByProfile: Record<string, string[]> = {};
-  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number}> = {};
+  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
   const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>;evidenceCategories:EvidenceCategory[]}>={};
   const profileCoverageByRoute:Record<string,Coverage>={};
@@ -811,12 +811,17 @@ for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('official-eligibility-'+state+'.json',JSON.stringify(official.shard));
   if(state==='WA') {
     const wa=reconcileWaRates(waRateEdition.rows.map((row,i)=>({...row,sourceRow:i+1})),officialCandidates);
-    const shard:WaRateShard={schemaVersion:1,state:'WA',observedOn:waRateEdition.observedOn,sourceUrl:waRateEdition.sourceUrl,byProfile:wa.byProfile};
+    const shard:WaRateShard={schemaVersion:2,state:'WA',observedOn:waRateEdition.observedOn,sourceUrl:waRateEdition.sourceUrl,byProfile:wa.byProfile,byContractorProfile:wa.byContractorProfile};
     assert.equal(wa.audit.length,waRateEdition.count);
     assert.equal(Object.values(wa.byProfile).flat().length,wa.audit.filter(a=>a.disposition==='mapped_exact_gaso_npi').length);
-    for(const [route,facts] of Object.entries(scopeFactsByProfile))facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
+    assert.equal(wa.contractorAudit.length,waRateEdition.rows.filter(row=>row.rate_type==='contract1').length);
+    assert.equal(Object.values(wa.byContractorProfile).flat().length,wa.contractorAudit.filter(row=>row.disposition==='mapped_exact_contractor_npi').length);
+    for(const [route,facts] of Object.entries(scopeFactsByProfile)){
+      facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
+      facts.waContractorRows=wa.byContractorProfile[route]?.length??0;
+    }
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
-    await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit}));
+    await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit,contractorAudit:wa.contractorAudit}));
   }
   // Enrollment and state-rate evidence is reconciled only after canonical routes are built.
   // Count it on those exact routes and their existing county associations, not on names or service ZIPs.

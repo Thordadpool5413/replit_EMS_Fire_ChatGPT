@@ -196,7 +196,8 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:CA:43060', registryName: 'City of Palo Alto Fire Department', combinedServices: true,
     quality: [{
       label: 'Return of spontaneous circulation (ROSC)', value: 25, format: 'percent', reportingPeriod: 'CY2024',
-      context: 'The department reports 15 of 61 cardiac arrest patients achieved ROSC after high-performance CPR.',
+      clinicalObservation: { measureId: 'palo-alto-cy2024-rosc', scope: 'provider', kind: 'outcome', reporter: 'Palo Alto Fire Department', cohort: 'Cardiac arrest patients receiving high-performance CPR', numerator: 15, denominator: 61 },
+      context: 'The department reports 15 of 61 cardiac arrest patients achieved ROSC after high-performance CPR. Published rate rounded to 25%.',
       source: paloAlto,
     }],
   },
@@ -205,8 +206,10 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     quality: [
       { label: 'Bystander CPR', value: 46.5, format: 'percent', reportingPeriod: 'FY2024', source: sarasota },
       { label: 'Sustained heart rhythm restored', value: 32.6, format: 'percent', reportingPeriod: 'FY2024',
+        clinicalObservation: { measureId: 'sarasota-fy2024-sustained-rhythm', scope: 'provider', kind: 'outcome', reporter: 'Sarasota County Fire Department', cohort: 'Patients experiencing non-traumatic cardiac arrest', numerator: null, denominator: null },
         context: 'Non-traumatic cardiac arrest patients. The release does not report the cohort size.', source: sarasota },
       { label: 'Overall survival to hospital discharge', value: 27.7, format: 'percent', reportingPeriod: 'FY2024',
+        clinicalObservation: { measureId: 'sarasota-fy2024-survival-discharge', scope: 'provider', kind: 'outcome', reporter: 'Sarasota County Fire Department', cohort: 'Overall cardiac arrest cases as defined by the reporting agency', numerator: null, denominator: null },
         context: 'Overall cardiac arrest survival to hospital discharge as reported by the county. The release does not report the cohort size.', source: sarasota },
     ],
   },

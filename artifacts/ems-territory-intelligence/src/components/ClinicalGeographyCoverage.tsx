@@ -9,14 +9,20 @@ function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof type
   return <dl className="pr-metrics">{keys.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key].toLocaleString('en-US')}</dd></div>)}</dl>;
 }
 export function ClinicalGeographyCoverage({state='all',county}:{state?:string;county?:string}){
-  const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,enabled:!county,staleTime:Infinity});
+  const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,staleTime:Infinity});
   const countyQuery=useQuery({queryKey:['department-coverage',state],queryFn:()=>loadDepartmentCoverage(state),enabled:Boolean(county&&state!=='all'),staleTime:Infinity});
   const counts=county?countyQuery.data?.[county]:state==='all'?query.data?.national:query.data?.states[state];
   const active=county?countyQuery:query;
+  const reconciliation=query.data?.physicianReconciliation;
+  const localPhysicians=reconciliation?Object.values(reconciliation.byNpi).filter(entry=>entry.routes.some(route=>(state==='all'||route.state===state)&&(!county||route.counties.includes(county)))).length:undefined;
   return <section className="pr-panel min-w-0" aria-label="Clinical and billing evidence by geography">
     <h3 className="pr-icon-heading"><HeartPulse size={18} aria-hidden="true"/> Provider intelligence · {county?'County '+county:state==='all'?'United States':state}</h3>
     <p className="pr-muted">Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p>
     {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
+    {reconciliation&&<details><summary>Retained physician CMS reconciliation</summary><dl className="pr-metrics">
+      <div><dt>Distinct physicians linked in this geography</dt><dd>{localPhysicians?.toLocaleString('en-US')}</dd></div>
+      {!county&&state==='all'&&<><div><dt>Retained physician identities nationally</dt><dd>{reconciliation.retainedNpis.toLocaleString('en-US')}</dd></div><div><dt>Retained identities without a verified provider route</dt><dd>{reconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div></>}
+    </dl><p className="pr-muted">These are distinct physician identities in the retained CMS snapshot, not provider totals. Unlinked identities are acquired evidence awaiting a verified relationship, not unavailable records. County counts overlap.</p></details>}
     {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
   </section>;
 }

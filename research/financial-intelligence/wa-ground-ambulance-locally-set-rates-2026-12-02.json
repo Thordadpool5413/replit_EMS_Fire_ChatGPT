@@ -360,7 +360,9 @@
       "rate_type": "contract1",
       "a0428_bls_ne": "1450",
       "a0425_mileage": "23",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TriMed"
     },
     {
       "recorded_date": "2024-09-24T00:00:00.000",
@@ -395,7 +397,9 @@
       "a0428_bls_ne": "950",
       "a0429_bls_e": "950",
       "a0425_mileage": "15",
-      "effective_date": "2021-01-01T00:00:00.000"
+      "effective_date": "2021-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1336214204",
+      "contracted_ambulance_provider_name": "Tri Med Ambulance"
     },
     {
       "recorded_date": "2024-09-24T00:00:00.000",
@@ -423,7 +427,9 @@
       "a0427_als1_e": "4795.28",
       "a0433_als2": "4795.28",
       "a0425_mileage": "47.72",
-      "effective_date": "2025-06-01T00:00:00.000"
+      "effective_date": "2025-06-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response Service INC"
     },
     {
       "recorded_date": "2024-09-24T00:00:00.000",
@@ -436,7 +442,9 @@
       "a0429_bls_e": "997",
       "a0434_sct": "2459",
       "a0425_mileage": "21.60",
-      "effective_date": "2024-12-31T00:00:00.000"
+      "effective_date": "2024-12-31T00:00:00.000",
+      "contracted_ambulance_provider": "1679770549",
+      "contracted_ambulance_provider_name": "Northwest Ambulance"
     },
     {
       "recorded_date": "2024-09-25T00:00:00.000",
@@ -572,7 +580,9 @@
       "a0428_bls_ne": "1450",
       "a0429_bls_e": "1450",
       "a0425_mileage": "23",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med"
     },
     {
       "recorded_date": "2024-09-26T00:00:00.000",
@@ -1104,7 +1114,9 @@
       "a0428_bls_ne": "100",
       "a0429_bls_e": "1000",
       "a0425_mileage": "18",
-      "effective_date": "2024-04-01T00:00:00.000"
+      "effective_date": "2024-04-01T00:00:00.000",
+      "contracted_ambulance_provider": "1962161380",
+      "contracted_ambulance_provider_name": "Stevens County Fire District 7"
     },
     {
       "recorded_date": "2024-10-07T00:00:00.000",
@@ -1161,7 +1173,8 @@
       "a0433_als2": "800",
       "a0434_sct": "800",
       "a0425_mileage": "16",
-      "effective_date": "2022-05-18T00:00:00.000"
+      "effective_date": "2022-05-18T00:00:00.000",
+      "contracted_ambulance_provider": "1548790421"
     },
     {
       "recorded_date": "2024-10-08T00:00:00.000",
@@ -1420,7 +1433,9 @@
       "a0433_als2": "2150",
       "a0434_sct": "2950",
       "a0425_mileage": "18",
-      "effective_date": "2022-12-01T00:00:00.000"
+      "effective_date": "2022-12-01T00:00:00.000",
+      "contracted_ambulance_provider": "1588105670",
+      "contracted_ambulance_provider_name": "Adventure Medics"
     },
     {
       "recorded_date": "2024-10-09T00:00:00.000",
@@ -1633,7 +1648,9 @@
       "service_zips": "98024",
       "rate_type": "contract1",
       "a0429_bls_e": "1450",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TriMed Ambulance"
     },
     {
       "recorded_date": "2024-10-10T00:00:00.000",
@@ -1681,7 +1698,9 @@
       "a0433_als2": "1705.28",
       "a0434_sct": "1876.05",
       "a0425_mileage": "34.38",
-      "effective_date": "2022-01-01T00:00:00.000"
+      "effective_date": "2022-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1912083023",
+      "contracted_ambulance_provider_name": "Olympic Ambulance Service"
     },
     {
       "recorded_date": "2024-10-10T00:00:00.000",
@@ -1732,7 +1751,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "23.45",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770518490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-10-10T00:00:00.000",
@@ -1840,7 +1861,9 @@
       "a0427_als1_e": "2880.96",
       "a0433_als2": "2880.96",
       "a0425_mileage": "19.74",
-      "effective_date": "2024-06-01T00:00:00.000"
+      "effective_date": "2024-06-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770518490",
+      "contracted_ambulance_provider_name": "AMR"
     },
     {
       "recorded_date": "2025-03-19T00:00:00.000",
@@ -1852,7 +1875,9 @@
       "a0429_bls_e": "1654.20",
       "a0427_als1_e": "1964.37",
       "a0425_mileage": "48.51",
-      "effective_date": "2025-05-01T00:00:00.000"
+      "effective_date": "2025-05-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "MEDIX AMBULANCE"
     },
     {
       "recorded_date": "2024-10-11T00:00:00.000",
@@ -2036,7 +2061,9 @@
       "a0428_bls_ne": "1450",
       "a0429_bls_e": "1450",
       "a0425_mileage": "23",
-      "effective_date": "2024-01-01T00:00:00.000"
+      "effective_date": "2024-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance LLC"
     },
     {
       "recorded_date": "2024-10-14T00:00:00.000",
@@ -2340,7 +2367,9 @@
       "a0433_als2": "1500",
       "a0434_sct": "1500",
       "a0425_mileage": "23",
-      "effective_date": "2024-08-01T00:00:00.000"
+      "effective_date": "2024-08-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2024-10-15T00:00:00.000",
@@ -2366,7 +2395,9 @@
       "a0427_als1_e": "1764",
       "a0433_als2": "1764",
       "a0425_mileage": "29.05",
-      "effective_date": "2024-05-13T00:00:00.000"
+      "effective_date": "2024-05-13T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2024-10-15T00:00:00.000",
@@ -2432,7 +2463,9 @@
       "a0434_sct": "1500",
       "a0998_non_tx": "0",
       "a0425_mileage": "23",
-      "effective_date": "2024-08-01T00:00:00.000"
+      "effective_date": "2024-08-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri Med"
     },
     {
       "recorded_date": "2024-10-15T00:00:00.000",
@@ -2516,7 +2549,9 @@
       "a0433_als2": "1813.39",
       "a0998_non_tx": "1813.39",
       "a0425_mileage": "29.87",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285685578",
+      "contracted_ambulance_provider_name": "American Medical Response Northwest, Inc."
     },
     {
       "recorded_date": "2024-10-15T00:00:00.000",
@@ -2899,7 +2934,9 @@
       "a0434_sct": "3150",
       "a0998_non_tx": "420.62",
       "a0425_mileage": "29.05",
-      "effective_date": "2024-05-01T00:00:00.000"
+      "effective_date": "2024-05-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance Service Inc"
     },
     {
       "recorded_date": "2024-10-16T00:00:00.000",
@@ -2936,7 +2973,9 @@
       "rate_type": "contract1",
       "a0428_bls_ne": "4104",
       "a0425_mileage": "50",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "American Medical Responce"
     },
     {
       "recorded_date": "2024-10-16T00:00:00.000",
@@ -2974,7 +3013,9 @@
       "a0429_bls_e": "4104",
       "a0427_als1_e": "4104",
       "a0425_mileage": "50",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "AMR"
     },
     {
       "recorded_date": "2024-10-16T00:00:00.000",
@@ -3094,7 +3135,9 @@
       "a0427_als1_e": "4104",
       "a0433_als2": "4104",
       "a0425_mileage": "50",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "AMR"
     },
     {
       "recorded_date": "2024-10-16T00:00:00.000",
@@ -3229,7 +3272,9 @@
       "a0427_als1_e": "1680",
       "a0433_als2": "2325",
       "a0425_mileage": "21",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1679956064",
+      "contracted_ambulance_provider_name": "LEWIS COUNTY FIRE DISTRICT #15"
     },
     {
       "recorded_date": "2024-10-18T00:00:00.000",
@@ -3257,7 +3302,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "25.37",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-10-19T00:00:00.000",
@@ -3272,7 +3319,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "25.37",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-10-21T00:00:00.000",
@@ -3287,7 +3336,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "25.37",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-10-22T00:00:00.000",
@@ -3324,7 +3375,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "25.37",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-10-23T00:00:00.000",
@@ -3382,7 +3435,9 @@
       "a0427_als1_e": "2271.85",
       "a0433_als2": "2271.85",
       "a0425_mileage": "47.17",
-      "effective_date": "2024-09-10T00:00:00.000"
+      "effective_date": "2024-09-10T00:00:00.000",
+      "contracted_ambulance_provider": "1285669903",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service INC"
     },
     {
       "recorded_date": "2024-10-25T00:00:00.000",
@@ -3393,7 +3448,9 @@
       "rate_type": "contract1",
       "a0428_bls_ne": "3459.86",
       "a0429_bls_e": "3459.86",
-      "effective_date": "2024-10-01T00:00:00.000"
+      "effective_date": "2024-10-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "AMR"
     },
     {
       "recorded_date": "2024-10-26T00:00:00.000",
@@ -3490,7 +3547,9 @@
       "a0427_als1_e": "2387",
       "a0433_als2": "2387",
       "a0425_mileage": "25.37",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2024-12-02T00:00:00.000",
@@ -3521,7 +3580,9 @@
       "a0427_als1_e": "1847.68",
       "a0433_als2": "2481.39",
       "a0425_mileage": "24.86",
-      "effective_date": "2024-01-01T00:00:00.000"
+      "effective_date": "2024-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1669479119",
+      "contracted_ambulance_provider_name": "Aero Methow"
     },
     {
       "recorded_date": "2024-12-11T00:00:00.000",
@@ -3537,7 +3598,9 @@
       "a0433_als2": "2318",
       "a0998_non_tx": "260",
       "a0425_mileage": "38",
-      "effective_date": "2024-01-01T00:00:00.000"
+      "effective_date": "2024-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "Life Line"
     },
     {
       "recorded_date": "2024-12-12T00:00:00.000",
@@ -3718,7 +3781,9 @@
       "a0428_bls_ne": "1450",
       "a0429_bls_e": "1450",
       "a0425_mileage": "23",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TriMed Ambulance"
     },
     {
       "recorded_date": "2025-02-25T00:00:00.000",
@@ -3734,7 +3799,9 @@
       "a0433_als2": "2318",
       "a0998_non_tx": "260",
       "a0425_mileage": "38",
-      "effective_date": "2024-01-01T00:00:00.000"
+      "effective_date": "2024-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "Life Line"
     },
     {
       "recorded_date": "2025-03-18T00:00:00.000",
@@ -3761,7 +3828,9 @@
       "a0429_bls_e": "1654.20",
       "a0427_als1_e": "1964.37",
       "a0425_mileage": "48.51",
-      "effective_date": "2025-05-01T00:00:00.000"
+      "effective_date": "2025-05-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-03-18T00:00:00.000",
@@ -3788,7 +3857,9 @@
       "a0429_bls_e": "1654.20",
       "a0427_als1_e": "1964.37",
       "a0425_mileage": "48.51",
-      "effective_date": "2025-05-01T00:00:00.000"
+      "effective_date": "2025-05-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-05-29T00:00:00.000",
@@ -3832,7 +3903,9 @@
       "a0427_als1_e": "4795.28",
       "a0433_als2": "4795.28",
       "a0425_mileage": "47.72",
-      "effective_date": "2025-07-19T00:00:00.000"
+      "effective_date": "2025-07-19T00:00:00.000",
+      "contracted_ambulance_provider": "1770518490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-06-25T00:00:00.000",
@@ -3848,7 +3921,9 @@
       "a0433_als2": "3916.30",
       "a0434_sct": "3916.30",
       "a0425_mileage": "63.42",
-      "effective_date": "2024-07-01T00:00:00.000"
+      "effective_date": "2024-07-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-03-19T00:00:00.000",
@@ -3951,7 +4026,9 @@
       "a0428_bls_ne": "950",
       "a0429_bls_e": "950",
       "a0425_mileage": "15",
-      "effective_date": "2021-01-01T00:00:00.000"
+      "effective_date": "2021-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TriMed Ambulance"
     },
     {
       "recorded_date": "2025-08-25T00:00:00.000",
@@ -4042,7 +4119,9 @@
       "service_zips": "99033",
       "rate_type": "contract1",
       "a0428_bls_ne": "750",
-      "effective_date": "2025-01-01T00:00:00.000"
+      "effective_date": "2025-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1023214293",
+      "contracted_ambulance_provider_name": "Tekoa Community Ambulance"
     },
     {
       "recorded_date": "2025-08-25T00:00:00.000",
@@ -4167,7 +4246,9 @@
       "a0427_als1_e": "2062.59",
       "a0433_als2": "2062.59",
       "a0425_mileage": "50.94",
-      "effective_date": "2026-06-01T00:00:00.000"
+      "effective_date": "2026-06-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "MEDIX/Metro West"
     },
     {
       "recorded_date": "2025-08-26T00:00:00.000",
@@ -4325,7 +4406,9 @@
       "a0429_bls_e": "1736.91",
       "a0427_als1_e": "2062.59",
       "a0425_mileage": "50.94",
-      "effective_date": "2026-06-01T00:00:00.000"
+      "effective_date": "2026-06-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-09-09T00:00:00.000",
@@ -4636,7 +4719,9 @@
       "a0429_bls_e": "1654.20",
       "a0427_als1_e": "1964.37",
       "a0425_mileage": "48.51",
-      "effective_date": "2025-05-01T00:00:00.000"
+      "effective_date": "2025-05-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-09-22T00:00:00.000",
@@ -4727,7 +4812,9 @@
       "a0433_als2": "2200.00",
       "a0434_sct": "1650.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med"
     },
     {
       "recorded_date": "2025-09-23T00:00:00.000",
@@ -4766,7 +4853,9 @@
       "a0428_bls_ne": "1600",
       "a0429_bls_e": "1600",
       "a0425_mileage": "26",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TRIMED"
     },
     {
       "recorded_date": "2025-09-26T00:00:00.000",
@@ -4834,7 +4923,9 @@
       "a0427_als1_e": "1680",
       "a0433_als2": "2325",
       "a0425_mileage": "21",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1679956064",
+      "contracted_ambulance_provider_name": "LEWIS COUNTY FIRE DISTRICT #15"
     },
     {
       "recorded_date": "2025-10-02T00:00:00.000",
@@ -4942,7 +5033,8 @@
       "a0433_als2": "850",
       "a0434_sct": "850",
       "a0425_mileage": "20",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1548790421"
     },
     {
       "recorded_date": "2025-10-08T00:00:00.000",
@@ -4966,7 +5058,9 @@
       "a0428_bls_ne": "1600",
       "a0429_bls_e": "1600",
       "a0425_mileage": "26",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "TriMed Ambulance LLC"
     },
     {
       "recorded_date": "2025-10-08T00:00:00.000",
@@ -5024,7 +5118,9 @@
       "a0434_sct": "0",
       "a0998_non_tx": "0",
       "a0425_mileage": "49.29",
-      "effective_date": "2025-10-23T00:00:00.000"
+      "effective_date": "2025-10-23T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "American Medical Response Ground Ambulance INC"
     },
     {
       "recorded_date": "2025-10-08T00:00:00.000",
@@ -5051,7 +5147,9 @@
       "a0427_als1_e": "4699.56",
       "a0433_als2": "4699.56",
       "a0425_mileage": "63.43",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-10-09T00:00:00.000",
@@ -5177,7 +5275,9 @@
       "a0433_als2": "5404.49",
       "a0434_sct": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service, Inc"
     },
     {
       "recorded_date": "2025-10-13T00:00:00.000",
@@ -5342,7 +5442,9 @@
       "a0434_sct": "1000",
       "a0998_non_tx": "200",
       "a0425_mileage": "18",
-      "effective_date": "2023-03-01T00:00:00.000"
+      "effective_date": "2023-03-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356797872",
+      "contracted_ambulance_provider_name": "Whitman County Fire District #7"
     },
     {
       "recorded_date": "2025-10-15T00:00:00.000",
@@ -5457,7 +5559,9 @@
       "a0433_als2": "1705.28",
       "a0434_sct": "1876.05",
       "a0425_mileage": "34.38",
-      "effective_date": "2022-01-01T00:00:00.000"
+      "effective_date": "2022-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1912083023",
+      "contracted_ambulance_provider_name": "Olympic Ambulance Service"
     },
     {
       "recorded_date": "2025-10-16T00:00:00.000",
@@ -5624,7 +5728,9 @@
       "a0434_sct": "0",
       "a0998_non_tx": "0",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-10-20T00:00:00.000",
@@ -5691,7 +5797,9 @@
       "a0433_als2": "1867.79",
       "a0998_non_tx": "1867.79",
       "a0425_mileage": "30.77",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285685578",
+      "contracted_ambulance_provider_name": "American Medical Response Northwest, Inc."
     },
     {
       "recorded_date": "2025-10-20T00:00:00.000",
@@ -5766,7 +5874,9 @@
       "a0434_sct": "0",
       "a0998_non_tx": "0",
       "a0425_mileage": "49.29",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service Inc"
     },
     {
       "recorded_date": "2025-10-21T00:00:00.000",
@@ -5810,7 +5920,9 @@
       "a0433_als2": "2200",
       "a0434_sct": "1650",
       "a0425_mileage": "26",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2025-10-22T00:00:00.000",
@@ -5839,7 +5951,9 @@
       "a0434_sct": "1650",
       "a0998_non_tx": "0",
       "a0425_mileage": "26",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2025-10-22T00:00:00.000",
@@ -5909,7 +6023,9 @@
       "a0429_bls_e": "1736.91",
       "a0427_als1_e": "2062.59",
       "a0425_mileage": "50.94",
-      "effective_date": "2026-06-01T00:00:00.000"
+      "effective_date": "2026-06-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-10-24T00:00:00.000",
@@ -6072,7 +6188,9 @@
       "a0427_als1_e": "1859",
       "a0433_als2": "2318",
       "a0425_mileage": "38",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "LifeLine Ambulance"
     },
     {
       "recorded_date": "2025-10-27T00:00:00.000",
@@ -6099,7 +6217,9 @@
       "a0427_als1_e": "5274.81",
       "a0433_als2": "5274.81",
       "a0425_mileage": "52.49",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response, Inc"
     },
     {
       "recorded_date": "2025-10-27T00:00:00.000",
@@ -6111,7 +6231,9 @@
       "a0428_bls_ne": "3805.85",
       "a0429_bls_e": "3805.85",
       "a0425_mileage": "54.45",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Services Inc"
     },
     {
       "recorded_date": "2025-10-28T00:00:00.000",
@@ -6267,7 +6389,9 @@
       "a0434_sct": "0",
       "a0998_non_tx": "0",
       "a0425_mileage": "20.54",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service, Inc"
     },
     {
       "recorded_date": "2025-10-28T00:00:00.000",
@@ -6489,7 +6613,9 @@
       "a0426_als1_ne": "1789",
       "a0427_als1_e": "1859",
       "a0433_als2": "2318",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "LifeLine Ambulance, Inc."
     },
     {
       "recorded_date": "2025-10-29T00:00:00.000",
@@ -6505,7 +6631,9 @@
       "a0433_als2": "2632.50",
       "a0998_non_tx": "250",
       "a0425_mileage": "26.36",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1669479119",
+      "contracted_ambulance_provider_name": "Aero Methow"
     },
     {
       "recorded_date": "2025-10-29T00:00:00.000",
@@ -6521,7 +6649,9 @@
       "a0433_als2": "2318",
       "a0998_non_tx": "260",
       "a0425_mileage": "38",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "LifeLine Ambulance, Inc"
     },
     {
       "recorded_date": "2025-10-30T00:00:00.000",
@@ -6566,7 +6696,9 @@
       "a0433_als2": "2774.49",
       "a0998_non_tx": "2774.49",
       "a0425_mileage": "45.70",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285685578",
+      "contracted_ambulance_provider_name": "American Medical Response Northwest"
     },
     {
       "recorded_date": "2025-10-31T00:00:00.000",
@@ -6598,7 +6730,9 @@
       "a0433_als2": "5404.49",
       "a0998_non_tx": "72.94",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service Inc."
     },
     {
       "recorded_date": "2025-10-31T00:00:00.000",
@@ -6632,7 +6766,9 @@
       "a0434_sct": "3100",
       "a0998_non_tx": "420.62",
       "a0425_mileage": "48.51",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance"
     },
     {
       "recorded_date": "2025-10-31T00:00:00.000",
@@ -6673,7 +6809,9 @@
       "a0429_bls_e": "997",
       "a0434_sct": "2459",
       "a0425_mileage": "21.60",
-      "effective_date": "2024-12-31T00:00:00.000"
+      "effective_date": "2024-12-31T00:00:00.000",
+      "contracted_ambulance_provider": "1679770549",
+      "contracted_ambulance_provider_name": "Northwest Ambulance"
     },
     {
       "recorded_date": "2025-10-31T00:00:00.000",
@@ -6703,7 +6841,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-10-31T00:00:00.000",
@@ -6758,7 +6898,9 @@
       "a0427_als1_e": "5404",
       "a0433_als2": "5404",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-01T00:00:00.000",
@@ -6838,7 +6980,9 @@
       "a0427_als1_e": "2080.44",
       "a0433_als2": "2080.44",
       "a0425_mileage": "41.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1912083023",
+      "contracted_ambulance_provider_name": "Olympic Ambulance"
     },
     {
       "recorded_date": "2025-11-04T00:00:00.000",
@@ -6878,7 +7022,9 @@
       "a0433_als2": "2150",
       "a0434_sct": "2950",
       "a0425_mileage": "25",
-      "effective_date": "2022-12-01T00:00:00.000"
+      "effective_date": "2022-12-01T00:00:00.000",
+      "contracted_ambulance_provider": "1588105670",
+      "contracted_ambulance_provider_name": "Adventure Medics"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6893,7 +7039,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6908,7 +7056,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6923,7 +7073,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6938,7 +7090,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6953,7 +7107,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -6968,7 +7124,9 @@
       "a0427_als1_e": "5404.49",
       "a0433_als2": "5404.49",
       "a0425_mileage": "72.94",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2025-11-08T00:00:00.000",
@@ -7002,7 +7160,9 @@
       "a0434_sct": "1792.22",
       "a0998_non_tx": "1792.22",
       "a0425_mileage": "29.51",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix Ambulance Service Inc"
     },
     {
       "recorded_date": "2025-11-13T00:00:00.000",
@@ -7041,7 +7201,9 @@
       "a0427_als1_e": "1523.97",
       "a0433_als2": "1604.87",
       "a0425_mileage": "23.49",
-      "effective_date": "2026-01-01T00:00:00.000"
+      "effective_date": "2026-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1174676316",
+      "contracted_ambulance_provider_name": "Aero Skagit Emergency Services"
     },
     {
       "recorded_date": "2026-04-17T00:00:00.000",
@@ -7241,7 +7403,9 @@
       "a0429_bls_e": "1823.76",
       "a0427_als1_e": "2137.72",
       "a0425_mileage": "53.49",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "MEDIX"
     },
     {
       "recorded_date": "2026-08-28T00:00:00.000",
@@ -7316,7 +7480,9 @@
       "a0427_als1_e": "1107.94",
       "a0433_als2": "1219.98",
       "a0425_mileage": "24.06",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1679770549",
+      "contracted_ambulance_provider_name": "Northwest Ambulance"
     },
     {
       "recorded_date": "2026-09-17T00:00:00.000",
@@ -7350,7 +7516,9 @@
       "a0434_sct": "1687.00",
       "a0998_non_tx": "372.00",
       "a0425_mileage": "21.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356340624",
+      "contracted_ambulance_provider_name": "City of Sunnyside"
     },
     {
       "recorded_date": "2026-10-01T00:00:00.000",
@@ -7434,7 +7602,9 @@
       "a0428_bls_ne": "1450.00",
       "a0429_bls_e": "1700.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance, LLC"
     },
     {
       "recorded_date": "2026-10-29T00:00:00.000",
@@ -7577,7 +7747,9 @@
       "a0428_bls_ne": "4186.43",
       "a0429_bls_e": "4186.43",
       "a0425_mileage": "59.88",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1689608820",
+      "contracted_ambulance_provider_name": "AMR"
     },
     {
       "recorded_date": "2026-10-02T00:00:00.000",
@@ -7620,7 +7792,9 @@
       "a0433_als2": "2550.00",
       "a0434_sct": "3450.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med"
     },
     {
       "recorded_date": "2026-09-15T00:00:00.000",
@@ -7691,7 +7865,9 @@
       "a0433_als2": "2241.35",
       "a0998_non_tx": "2241.35",
       "a0425_mileage": "36.92",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285685578",
+      "contracted_ambulance_provider_name": "American Medical Response"
     },
     {
       "recorded_date": "2026-10-21T00:00:00.000",
@@ -7720,7 +7896,9 @@
       "a0433_als2": "1705.28",
       "a0434_sct": "1876.05",
       "a0425_mileage": "34.38",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1912083023",
+      "contracted_ambulance_provider_name": "Olympic Ambulance Service"
     },
     {
       "recorded_date": "2026-10-13T00:00:00.000",
@@ -7752,7 +7930,9 @@
       "a0433_als2": "3051.94",
       "a0998_non_tx": "3051.94",
       "a0425_mileage": "50.27",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285685578",
+      "contracted_ambulance_provider_name": "American Medical Response Northwest"
     },
     {
       "recorded_date": "2026-10-31T00:00:00.000",
@@ -7847,7 +8027,9 @@
       "a0427_als1_e": "1680.00",
       "a0433_als2": "2325.00",
       "a0425_mileage": "25.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1679956064",
+      "contracted_ambulance_provider_name": "LEWIS COUNTY FIRE DISTRICT #15"
     },
     {
       "recorded_date": "2026-08-26T00:00:00.000",
@@ -8026,7 +8208,9 @@
       "a0433_als2": "2550.00",
       "a0434_sct": "3450.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2026-10-31T00:00:00.000",
@@ -8141,7 +8325,9 @@
       "a0433_als2": "2052.77",
       "a0434_sct": "3239.50",
       "a0425_mileage": "50.69",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1356446405",
+      "contracted_ambulance_provider_name": "Medix"
     },
     {
       "recorded_date": "2026-10-19T00:00:00.000",
@@ -8214,7 +8400,9 @@
       "a0433_als2": "2318.00",
       "a0998_non_tx": "260.00",
       "a0425_mileage": "38.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1881684132",
+      "contracted_ambulance_provider_name": "LifeLine Ambulance, Inc."
     },
     {
       "recorded_date": "2026-10-19T00:00:00.000",
@@ -8523,7 +8711,9 @@
       "a0433_als2": "2550.00",
       "a0434_sct": "3450.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2026-10-27T00:00:00.000",
@@ -8551,7 +8741,9 @@
       "a0433_als2": "2550.00",
       "a0434_sct": "3450.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2026-09-22T00:00:00.000",
@@ -8758,7 +8950,9 @@
       "a0433_als2": "2550.00",
       "a0434_sct": "3450.00",
       "a0425_mileage": "26.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1699760892",
+      "contracted_ambulance_provider_name": "Tri-Med Ambulance"
     },
     {
       "recorded_date": "2026-10-19T00:00:00.000",
@@ -8892,7 +9086,9 @@
       "a0434_sct": "0.00",
       "a0998_non_tx": "0.00",
       "a0425_mileage": "30.00",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1770618490",
+      "contracted_ambulance_provider_name": "American Medical Response Ambulance Service, Inc"
     },
     {
       "recorded_date": "2026-10-19T00:00:00.000",
@@ -8955,7 +9151,9 @@
       "service_counties": "Spokane, Whitman",
       "service_zips": "99018, 99033, 99130, 99158",
       "rate_type": "contract1",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1023214293",
+      "contracted_ambulance_provider_name": "Tekoa Community Ambulance"
     },
     {
       "recorded_date": "2026-09-01T00:00:00.000",
@@ -9189,7 +9387,9 @@
       "a0427_als1_e": "2575.88",
       "a0433_als2": "2575.88",
       "a0425_mileage": "53.48",
-      "effective_date": "2027-01-01T00:00:00.000"
+      "effective_date": "2027-01-01T00:00:00.000",
+      "contracted_ambulance_provider": "1285669903",
+      "contracted_ambulance_provider_name": "American Medical Response ambulance inc"
     }
   ]
 }

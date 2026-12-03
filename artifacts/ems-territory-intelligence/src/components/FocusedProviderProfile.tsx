@@ -1752,7 +1752,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <NerisProfileStations key={rawAgency.id+':neris-stations'} agency={rawAgency} directory={directoryAgencies}/>
             <UsfaProfileStations key={rawAgency.id+':usfa-stations'} agency={rawAgency} directory={directoryAgencies}/>
             <TexasProfileLocationEvidence key={rawAgency.id+':texas-location-review'} agency={rawAgency} directory={directoryAgencies}/>
-            <NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice'} agency={rawAgency}/>
+            <NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice'} agency={savedBillingAgency}/>
+            {supplementalBillingNpis.map(npi=><NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice:'+npi} sourceNpi={npi} state={rawAgency.stateCode}/>)}
           </>}
           {activeSection === 'operations' && !!publicEvidence?.operations?.length && <section className="pr-panel">
             <h2 className="pr-icon-heading"><Activity size={20} aria-hidden="true" /> Published department operations</h2>

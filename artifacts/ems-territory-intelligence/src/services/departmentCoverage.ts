@@ -128,7 +128,11 @@ export function addOfficialSourceCoverage(count: Coverage, facts: {billingNpis: 
   if ((facts.waContractorRows ?? 0) > 0) count.waContractor++;
 }
 
-export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>};
+export type PhysicianReconciliation = {
+  retainedNpis:number;linkedNpis:number;unlinkedNpis:number;
+  byNpi:Record<string,{status:'linked'|'retained_without_verified_provider_route';rows:{annual:number;procedures:number;measures:number;scores:number};routes:{state:string;route:string;counties:string[]}[]}>;
+};
+export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>;physicianReconciliation?:PhysicianReconciliation;organizationReconciliation?:{retainedNpis:number;linkedNpis:number;unlinkedNpis:number}};
 export async function loadNationalDepartmentCoverage():Promise<NationalDepartmentCoverage> {
   const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-coverage-national.json');
   if(!response.ok)throw Error('National evidence coverage unavailable');

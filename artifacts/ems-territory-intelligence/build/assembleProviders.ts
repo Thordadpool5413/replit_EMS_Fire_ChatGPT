@@ -58,6 +58,8 @@ import { assertRetainedEvidence, observationKey } from '../src/services/reconcil
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { NationalReconciliation, fundingStatus, holdStatus, type Route } from './nationalReconciliation';
 
+import {FieldLineageCatalog} from './fieldLineageCatalog';
+const fieldLineage=new FieldLineageCatalog();
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
 // using the assets being shipped in this build. A broken route fails the build.
@@ -292,6 +294,7 @@ const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilitySt
 const nationalClinicalCoverage=emptyCoverage();
 const stateClinicalCoverage:Record<string,Coverage>={};
 for (const state of Object.keys(manifest.byState).sort()) {
+  fieldLineage.start(state);
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
     loadSourceDirectoryState(state),
@@ -962,6 +965,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       routes.push({state,route:profileRoute,counties:countyKeys});
       organizationClaimRoutes.set(claim.npi,routes);
     }
+    fieldLineage.add(profileRoute,countyKeys,brief);
     clinicalLinkage[profileRoute]={sourceKeys:scopeFactsByProfile[profileRoute].sources.map(source=>source.key),counties:countyKeys,factCounts,physicianCms,organizationClaims,roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
@@ -1063,6 +1067,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   operationsByState[state]=operationSummary;
   await publishSnapshot('operations-reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:operationSummary,profiles:operationProfiles,stationDispositions}));
   assert.equal(Object.keys(clinicalLinkage).length,rows.length);
+  await fieldLineage.finish(publishSnapshot);
   await publishSnapshot('clinical-linkage-'+state+'.json',JSON.stringify(clinicalLinkage));
   stateClinicalCoverage[state]=coverage[state];
   for(const k of Object.keys(nationalClinicalCoverage) as (keyof Coverage)[]) nationalClinicalCoverage[k]+=coverage[state][k];
@@ -1222,6 +1227,7 @@ for(const [state,records] of Object.entries(nfirs))for(const id of Object.keys(r
   reconciliation.add('nfirs-incidents',{id:state+'/'+id,status,reason:status==='linked'?'Exact FDID and rendered incident measures':status==='review_required'?'Verified identity exists but incident measure not rendered':'No unique verified FDID route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
 }
 await reconciliation.publish(publishSnapshot);
+await fieldLineage.publish(publishSnapshot);
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

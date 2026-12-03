@@ -1,3 +1,4 @@
+import {FieldLineageSummary} from './FieldLineageSummary';
 import React,{useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
@@ -49,6 +50,7 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
     {nation.isError||local.isError?<p role="alert">Reconciliation data unavailable. <button type="button" onClick={()=>{void nation.refetch();if(region!=='all')void local.refetch();}}>Retry</button></p>:open&&(!data||(region!=='all'&&!local.data))?<p role="status">Loading reconciliation…</p>:data&&<div>
       <p>{fmt(data.profiles)} canonical directory profiles · {fmt(data.countyCount)} county equivalents · {Object.keys(data.datasets).length} retained data adapters nationally</p>
       {record?<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source</th><th>Linked records</th></tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=><tr key={id}><th scope="row">{m.label}</th><td>{fmt(profileCounts?.[id]??0)}</td></tr>)}</tbody></table></div>:<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Dataset / grain</th><th>Accounted</th>{statusKeys.map(k=><th key={k}>{labels[k]}</th>)}</tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=>{const c=counts?.[id];return <tr key={id}><th scope="row">{m.label}<br/><small>{m.grain}</small></th><td>{fmt(c?.records??0)}</td>{statusKeys.map(k=><td key={k}>{fmt(c?.[k]??0)}</td>)}</tr>})}</tbody></table></div>}
+      {!record&&<FieldLineageSummary state={region} county={county}/>}
       <details><summary>Coverage and scope limitations</summary>{data.limitations.map(t=><p key={t}>{t}</p>)}</details>
       {<div>
         <label>Inspect retained source records <select value={selected} onChange={e=>{setSelected(e.target.value);setLimit(50);setStatus(record?'all':'unresolved');}}><option value="">Select dataset</option>{Object.entries(data.datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}</select></label>

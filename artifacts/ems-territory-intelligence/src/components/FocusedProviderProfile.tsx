@@ -1,3 +1,4 @@
+import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
 import { savedDepartmentRef } from '../services/matchedWorkspaceFacts';
 import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
@@ -1690,7 +1691,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {department && (activeSection==='purchasing' || activeSection==='evidence') && <DepartmentAwardLedger record={department} coverage={activeSection==='evidence'}/>}
           {activeSection === 'decision_makers' && department && <DepartmentContacts record={department}/>}
           {activeSection === 'operations' && department && <StationContactHistory record={department}/>}
-          {activeSection === 'evidence' && department && <DepartmentSourceFields record={department}/>}
+          {activeSection === 'evidence' && department && <><DepartmentSourceFields record={department}/><NationalReconciliationPanel record={department}/></>}
           {activeSection === 'overview' && <ProviderIntelligenceCoverage key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={openProfileSources}/>}
           {activeSection === 'overview' && <ProviderChanges evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderStory key={rawAgency.id} evidence={publicEvidence} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : providerEvidenceNerisId(publicEvidence)} stationDevices={<StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />} />}

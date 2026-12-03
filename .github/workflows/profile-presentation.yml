@@ -4,6 +4,9 @@ on:
     paths:
       - 'DATA_DISPLAY_MAPPING.json'
       - 'DATA_COVERAGE_REPORT.json'
+      - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
+      - 'INTELLIGENCE_ELIGIBILITY_REPORT.json'
+      - 'scripts/data/test_intelligence_eligibility.py'
       - 'SOURCE_REGISTRY.json'
       - 'reports/evidence-cycle-*.json'
       - 'scripts/report-*coverage.py'
@@ -82,6 +85,9 @@ on:
     paths:
       - 'DATA_DISPLAY_MAPPING.json'
       - 'DATA_COVERAGE_REPORT.json'
+      - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
+      - 'INTELLIGENCE_ELIGIBILITY_REPORT.json'
+      - 'scripts/data/test_intelligence_eligibility.py'
       - 'SOURCE_REGISTRY.json'
       - 'reports/evidence-cycle-*.json'
       - 'scripts/report-*coverage.py'
@@ -227,6 +233,7 @@ jobs:
       - name: Reconcile the bounded procurement cycle against built public coverage
         run: |
           python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check
           pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
       - name: Install browser for responsive profile checks
         run: |

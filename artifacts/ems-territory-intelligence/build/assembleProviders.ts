@@ -48,6 +48,7 @@ import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
+import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -683,6 +684,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
   const presenceByProfile: Record<string, string[]> = {};
+  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts>> = {};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.ok(
@@ -756,7 +758,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       nerisDepartmentFacts, serviceCapabilities,
     };
     for (const [category, present] of Object.entries(details)) if (present) presence.add(category);
-    presenceByProfile[row.ref.source + '/' + row.ref.id] = [...presence].sort();
+    const profileRoute = row.ref.source + '/' + row.ref.id;
+    presenceByProfile[profileRoute] = [...presence].sort();
+    const members = byAccount.get(providerProfileHref(row.ref));
+    assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
+    scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
     if (medicare) counts.medicare++;
     if (incidents) counts.nfirs++;
     if (!row.county && !row.otherPlaces?.length) coverage[state].unassigned++;
@@ -767,6 +773,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
+    await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
   generatedFiles.delete('/data/providers/contacts-' + state + '.json');
   counts.states++;

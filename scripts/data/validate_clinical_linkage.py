@@ -36,6 +36,10 @@ def main():
     assert len(states)==51
     national=Counter()
     unique_directors=set()
+    cms_routes={}
+    def row_counts(record):
+        return {"annual":int(record.get("annual") is not None),"procedures":len(record.get("procedures",[])),
+                "measures":len(record.get("measures",[])),"scores":len(record.get("scores",[]))}
     county_count=0
     for state,state_totals in sorted(states.items()):
         rows=read(d/(state+".json"))
@@ -78,6 +82,18 @@ def main():
             places={p["county"] for p in row.get("otherPlaces",[])}
             if row["county"]:places.add(row["county"])
             assert places<=expected_counties
+            assert entry["counties"]==sorted(places),(state,route)
+            assert entry["sourceKeys"]==[source["key"] for source in f["sources"]],(state,route)
+            assert entry["factCounts"].get("identity",0)>0 and all(isinstance(v,int) and v>0 for v in entry["factCounts"].values()),(state,route)
+            expected_physicians={n:row_counts(cms[n]) for n in npis if n in cms}
+            assert entry["physicianCms"]==expected_physicians,(state,route)
+            for n in expected_physicians:
+                cms_routes.setdefault(n,[]).append({"state":state,"route":route,"counties":sorted(places)})
+            claims=entry["organizationClaims"]
+            assert [c["npi"] for c in claims]==f["billingNpis"],(state,route)
+            assert all(isinstance(c[k],int) and c[k]>=0 for c in claims for k in ("medicareRows","medicaidYears")),(state,route)
+            assert {c["npi"] for c in claims if c["medicaidYears"]>0}==set(f["medicaidPublishedNpis"]),(state,route)
+            assert set(f["medicareTransportNpis"])<={c["npi"] for c in claims if c["medicareRows"]>0},(state,route)
             for area in places|{state}:
                 totals[area]["profiles"]+=1
                 for k in categories:totals[area][k]+=1
@@ -88,8 +104,20 @@ def main():
         national.update(totals[state])
     assert county_count==3144
     assert all(national[k]==summary["national"][k] for k in summary['national'] if k!='unassigned')
+    reconciliation=summary["physicianReconciliation"]
+    assert set(reconciliation["byNpi"])==set(cms)
+    assert reconciliation["retainedNpis"]==len(cms)
+    assert reconciliation["linkedNpis"]==len(cms_routes)
+    assert reconciliation["unlinkedNpis"]==len(cms)-len(cms_routes)
+    for npi,record in cms.items():
+        entry=reconciliation["byNpi"][npi]
+        routes=cms_routes.get(npi,[])
+        sort_key=lambda r:(r["state"],r["route"])
+        assert sorted(entry["routes"],key=sort_key)==sorted(routes,key=sort_key),npi
+        assert entry["rows"]==row_counts(record),npi
+        assert entry["status"]==("linked" if routes else "retained_without_verified_provider_route"),npi
     result={"national":dict(national),"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
-            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"physicianCmsYear":first["year"],
+            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)

@@ -466,10 +466,17 @@ for (const state of Object.keys(manifest.byState).sort()) {
     for (const m of members) {
       const sourceKey = profileSourceKey(m.ref),
         info = allContacts.get(sourceKey);
-      if (info && info.state === state) {
-        contacts[sourceKey] = info;
-        hasPhone ||= !!info.phone;
+      if(info&&(info.state===state||sourceKey.startsWith('NPI:'))){
+        contacts[sourceKey]=info;
+        hasPhone ||= info.state===state&&!!info.phone;
       }
+    }
+    // Retain billing-only contact records with their original organization identity.
+    // Do not count them as verified operational headquarters phones.
+    const billingContactNpis=[billingIdentityLinks[key]?.npi,linkedBillingOrganization(key,evidence)].filter((npi):npi is string=>!!npi);
+    for(const npi of billingContactNpis){
+      const sourceKey='NPI:'+npi,info=allContacts.get(sourceKey);
+      if(info)contacts[sourceKey]=info;
     }
     if (hasPhone) counts.withPublishedPhone++;
     const associatedCounties = new Set(
@@ -777,7 +784,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     [[state, state] as const, ...censusCountyState].flatMap(([area, jurisdiction]) =>
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
-  const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}>={};
+  const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];billingContactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}>={};
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
@@ -785,6 +792,18 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const profileCoverageByRoute:Record<string,Coverage>={};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
+    for(const {npi} of brief.payments){
+      const key='NPI:'+npi;
+      const retained=allContacts.get(key);
+      if(!retained)continue;
+      const matches=[...brief.contacts,...brief.billingContacts].filter(contact=>contact.key===key);
+      // The contact is an organization source observation, not an operating
+      // provider headquarters assertion. Exactly one retained record may render.
+      assert.equal(matches.length,1,'Retained NPI contact did not reach provider brief: '+profileSourceKey(row.ref)+' '+key);
+      assert.equal(matches[0].phone,retained.phone);
+      assert.equal(matches[0].agency,retained.agency);
+      if(matches[0].billingOnly)assert.ok(brief.billingContacts.some(c=>c.key===key&&c.phone===retained.phone));
+    }
     for(const {npi} of brief.payments){
       if(!practicesByNpi.has(npi))continue;
       const candidates=billingPracticeCandidates.get(npi)??new Map<string,{ref:ProviderProfileRef;name:string}>();
@@ -880,8 +899,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
     const countyKeys=[...new Set([row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))].sort();
     const contactSourceKeys=[...new Set(brief.contacts.map(contact=>contact.key))].sort();
-    for(const sourceKey of contactSourceKeys)linkedContactKeys.add(sourceKey);
-    operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0};
+    const billingContactSourceKeys=[...new Set(brief.billingContacts.map(contact=>contact.key))].sort();
+    for(const sourceKey of [...contactSourceKeys,...billingContactSourceKeys])linkedContactKeys.add(sourceKey);
+    operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,billingContactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0};
     const factCounts:Record<string,number>={};
     for(const fact of brief.facts)factCounts[fact.kind]=(factCounts[fact.kind]??0)+1;
     const linkedPhysicians=[...new Set((brief.evidence?.medicalOversight??[]).flatMap(role=>role.person.npi&&physicianCmsRecord(role.person.npi)?[role.person.npi]:[]))].sort();
@@ -958,13 +978,14 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
-  const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
+  const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
   for(const entry of stationDispositions){
     const field={linked:'linkedHistoricStationRows',identity_conflict:'identityConflictStationRows',unmatched:'unmatchedStationRows',no_historical_measure:'noHistoricalMeasureRows'}[entry.status];
     operationSummary[field]++;
   }
   for(const entry of Object.values(operationProfiles)){
     if(entry.contactSourceKeys.length)operationSummary.profilesWithContacts++;
+    if(entry.billingContactSourceKeys.length)operationSummary.profilesWithBillingContacts++;
     if(entry.equipmentRows)operationSummary.profilesWithEquipment++;
     if(entry.procurementRows)operationSummary.profilesWithProcurement++;
     if(entry.namedLeadershipRows)operationSummary.profilesWithNamedLeadership++;

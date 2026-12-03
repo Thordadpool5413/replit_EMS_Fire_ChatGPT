@@ -75,10 +75,11 @@ export function DepartmentContacts({
   const query = useDepartmentBrief(record),
     data = query.data;
   if (!data) return null;
-  const offices = data.contacts.filter((c) => c.phone || c.fax || c.website || c.mailing);
-  if (summary && !offices.some((c) => c.phone)) return null;
+  const offices = [...data.contacts,...data.billingContacts].filter((c) => c.phone || c.fax || c.website || c.mailing);
+  const operationalOffices=offices.filter(c=>!c.billingOnly);
+  if (summary && !operationalOffices.some((c) => c.phone)) return null;
   if (summary) {
-    const c = offices.find((c) => c.phone)!;
+    const c = operationalOffices.find((c) => c.phone)!;
     return (
       <aside className="pr-panel db-contact">
         <h2>
@@ -104,8 +105,9 @@ export function DepartmentContacts({
       <div className="pr-source-grid">
         {offices.map((c) => (
           <article className="pr-source-tile" key={c.key}>
-            <h3>{c.key.startsWith('FDID:') ? 'Fire department headquarters' : 'EMS practice location'}</h3>
+            <h3>{c.billingOnly?'Linked billing organization':c.key.startsWith('FDID:') ? 'Fire department headquarters' : 'EMS practice location'}</h3>
             <strong>{c.agency}</strong>
+            {c.billingOnly&&<p>Registry billing relationship only; not a verified operating agency contact.</p>}
             {c.phone && (
               <p>
                 <Telephone value={c.phone} />

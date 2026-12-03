@@ -229,7 +229,7 @@ export async function loadFundingReconciliation(state='all',county?:string):Prom
 }
 
 export type OperationsReconciliation = {
-  profiles:number;profilesWithContacts:number;profilesWithEquipment:number;profilesWithProcurement:number;profilesWithNamedLeadership:number;profilesWithOperations:number;linkedHistoricStationRows:number;
+  profiles:number;profilesWithContacts:number;profilesWithBillingContacts?:number;profilesWithEquipment:number;profilesWithProcurement:number;profilesWithNamedLeadership:number;profilesWithOperations:number;linkedHistoricStationRows:number;
   retainedHistoricStationRows?:number;identityConflictStationRows?:number;unmatchedStationRows?:number;noHistoricalMeasureRows?:number;
 };
 export async function loadOperationsReconciliation(state='all',county?:string):Promise<OperationsReconciliation>{
@@ -245,11 +245,12 @@ export async function loadOperationsReconciliation(state='all',county?:string):P
     return summary;
   }
   if(data.state!==state||!data.profiles||Object.keys(data.profiles).length!==data.summary?.profiles)throw Error('Incomplete county operations reconciliation');
-  const result:OperationsReconciliation={profiles:0,profilesWithContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0,linkedHistoricStationRows:0};
-  for(const row of Object.values(data.profiles) as {counties:string[];contactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}[]){
+  const result:OperationsReconciliation={profiles:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0,linkedHistoricStationRows:0};
+  for(const row of Object.values(data.profiles) as {counties:string[];contactSourceKeys:string[];billingContactSourceKeys?:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}[]){
     if(!row.counties.includes(county))continue;
     result.profiles++;
     if(row.contactSourceKeys.length)result.profilesWithContacts++;
+    if(row.billingContactSourceKeys?.length)result.profilesWithBillingContacts=(result.profilesWithBillingContacts??0)+1;
     if(row.equipmentRows)result.profilesWithEquipment++;
     if(row.procurementRows)result.profilesWithProcurement++;
     if(row.namedLeadershipRows)result.profilesWithNamedLeadership++;

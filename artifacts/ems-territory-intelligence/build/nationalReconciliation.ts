@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;observations?:number};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;observations?:number;label?:string;counties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 const empty=():Counts=>({records:0,observations:0,linked:0,geography_unresolved:0,identity_unresolved:0,ambiguous:0,identity_conflict:0,duplicate:0,excluded:0,review_required:0});
 function bump(c:Counts,r:LedgerRecord){c.records++;c.observations+=r.observations??1;c[r.status]++;}
@@ -59,6 +59,7 @@ export class NationalReconciliation {
           for(const county of this.profiles.get(key)!.counties)countySet.add(county);
           const p=byProvider[route.state][route.route];p[id]=(p[id]??0)+1;
         }
+        row.counties=[...countySet].sort();
         for(const state of stateSet)bump(byState[state][id]??=empty(),row);
         for(const county of countySet)bump(byCounty[county][id]??=empty(),row);
       }

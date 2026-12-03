@@ -151,6 +151,8 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
               <li><UserRound size={13} aria-hidden="true" />{departmentCoverage.directorNpi ?? 'Not loaded'} with resolved medical director NPI</li>
               <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.physicianAnnual ?? 'Not loaded'} with director Medicare utilization</li>
               <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.physicianQuality ?? 'Not loaded'} with physician or group MIPS evidence</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.officialEnrollment ?? 'Not loaded'} with matched CMS enrollment</li>
+              {(departmentCoverage.waRates??0)>0&&<li><Wallet size={13} aria-hidden="true" />{departmentCoverage.waRates} with published local ambulance rates</li>}
             </ul>
           </section>
         )}

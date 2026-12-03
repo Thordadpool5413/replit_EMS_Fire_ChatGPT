@@ -5,7 +5,7 @@ import type { CountyPracticeLocation } from '../src/services/countyPracticeLocat
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
-import { countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
+import { addOfficialSourceCoverage, countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
@@ -53,6 +53,7 @@ import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 import { clinicalCoverageFlags } from '../src/services/physicianCmsEvidence';
+import { assertRetainedEvidence } from '../src/services/reconcileProviderEvidence';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -198,6 +199,7 @@ const counts = {
 const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
+const retainedEvidenceByKey = new Map(providerProfileEvidence.map(entry => [entry.registryKey, entry]));
 const publicAssistanceTotals = {
   sourceRows: 0,
   eligibleAndObligatedRows: 0,
@@ -711,7 +713,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'NERIS department facts failed for ' + profileSourceKey(row.ref),
     );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
-    if (brief.evidenceRegistryKey) attachedEvidence.add(brief.evidenceRegistryKey);
+    if (brief.evidenceRegistryKey) {
+      const retained = retainedEvidenceByKey.get(brief.evidenceRegistryKey);
+      assert.ok(retained && brief.evidence, 'Missing retained provider evidence '+brief.evidenceRegistryKey);
+      assertRetainedEvidence(retained,brief.evidence);
+      attachedEvidence.add(brief.evidenceRegistryKey);
+    }
     assert.ok(
       brief.records.length && brief.facts.some((r) => r.kind === 'identity'),
       'Empty profile ' + row.ref.id,
@@ -809,6 +816,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     for(const [route,facts] of Object.entries(scopeFactsByProfile))facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
     await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit}));
+  }
+  // Enrollment and state-rate evidence is reconciled only after canonical routes are built.
+  // Count it on those exact routes and their existing county associations, not on names or service ZIPs.
+  for (const row of rows) {
+    const route=row.ref.source+'/'+row.ref.id;
+    const facts=scopeFactsByProfile[route];
+    for(const area of new Set([state,row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))) {
+      addOfficialSourceCoverage(coverage[area],facts);
+    }
   }
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));

@@ -24,6 +24,15 @@ export const coverageLabels = {
   incidents: 'NFIRS incident reporting',
   departmentFacts: 'NERIS staffing and registered-unit facts',
   capabilities: 'Reported department capabilities',
+  procurement: 'Documented procurement or contract observation',
+  publishedBilling: 'Published agency billing observation',
+  namedContacts: 'Named agency contact',
+  stationDirectory: 'Published station directory',
+  serviceArea: 'Published agency service-area association',
+  organizationBillingIdentity: 'Established organizational billing NPI',
+  officialEnrollment: 'Matched CMS ambulance enrollment',
+  officialMoCredential: 'Matched Missouri credential record',
+  waRates: 'Matched Washington locally set ambulance rates',
 };
 export type Coverage = Record<keyof typeof coverageLabels, number> & { unassigned: number };
 export function emptyCoverage(): Coverage {
@@ -51,6 +60,15 @@ export function emptyCoverage(): Coverage {
     incidents: 0,
     departmentFacts: 0,
     capabilities: 0,
+    procurement: 0,
+    publishedBilling: 0,
+    namedContacts: 0,
+    stationDirectory: 0,
+    serviceArea: 0,
+    organizationBillingIdentity: 0,
+    officialEnrollment: 0,
+    officialMoCredential: 0,
+    waRates: 0,
   };
 }
 
@@ -74,6 +92,11 @@ export function countDepartment(
     count.inventory++;
   if (evidence?.equipment?.some((r) => r.lastPurchasedOn)) count.purchase++;
   if (evidence?.funding?.length) count.funding++;
+  if (evidence?.procurement?.length) count.procurement++;
+  if (evidence?.billing?.length) count.publishedBilling++;
+  if (evidence?.contacts?.some(row => row.name?.trim())) count.namedContacts++;
+  if (evidence?.stationDirectory?.stations.length || evidence?.stationDirectories?.some(row => row.stations.length)) count.stationDirectory++;
+  if (evidence?.serviceAreas?.length) count.serviceArea++;
   if (evidence?.quality?.length) count.quality++;
   const clinical=clinicalCoverageFlags(evidence);
   for(const key of Object.keys(clinical) as (keyof typeof clinical)[]) if(clinical[key]) count[key]++;
@@ -93,6 +116,13 @@ export async function loadDepartmentCoverage(state: string) {
   const response = await fetch(import.meta.env.BASE_URL + 'data/providers/coverage-' + state + '.json');
   if (!response.ok) throw Error('Coverage unavailable');
   return await response.json() as Record<string, Coverage>;
+}
+
+export function addOfficialSourceCoverage(count: Coverage, facts: {billingNpis: readonly string[]; officialEnrollmentRows?: number; officialMoCredentialRows?: number; waAmbulanceRateRows?: number}) {
+  if (facts.billingNpis.length) count.organizationBillingIdentity++;
+  if ((facts.officialEnrollmentRows ?? 0) > 0) count.officialEnrollment++;
+  if ((facts.officialMoCredentialRows ?? 0) > 0) count.officialMoCredential++;
+  if ((facts.waAmbulanceRateRows ?? 0) > 0) count.waRates++;
 }
 
 export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>};

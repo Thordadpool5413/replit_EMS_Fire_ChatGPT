@@ -35,7 +35,8 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <details><summary>Retained operational and equipment evidence</summary>
       <p className="pr-muted">Provider associations are not station-level inventory or verified current personnel. Historical station counts are source observations; county totals may overlap.</p>
       {operations.isPending?<p role="status">Loading retained operations…</p>:operations.isError?<p role="status">Operations reconciliation unavailable. <button type="button" onClick={()=>void operations.refetch()}>Retry</button></p>:operationsData&&<dl className="pr-metrics">{([
-        ['Profiles with archived contacts',operationsData.profilesWithContacts],
+        ['Profiles with archived operating contacts',operationsData.profilesWithContacts],
+        ['Profiles with linked billing organization contacts',operationsData.profilesWithBillingContacts],
         ['Profiles with named leadership',operationsData.profilesWithNamedLeadership],
         ['Profiles with equipment observations',operationsData.profilesWithEquipment],
         ['Profiles with procurement observations',operationsData.profilesWithProcurement],

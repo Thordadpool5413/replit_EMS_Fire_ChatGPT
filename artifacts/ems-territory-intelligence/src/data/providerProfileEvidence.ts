@@ -19,6 +19,7 @@ import reconciledClinicalEvidence from './providerReconciledClinicalEvidence.jso
 import supplementalPhysicianLinks from './providerSupplementalPhysicianLinks.json';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
+import { municipalMonitorEvidence } from './municipalMonitorEvidence';
 import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
 import { northCarolinaCountyEmsEvidence } from '../services/reviewedMunicipalAmbulance';
 import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
@@ -627,6 +628,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...reviewedDistrictEvidence,
   ...procurementEvidenceCycle,
   ...municipalProcurementDecisions,
+  ...municipalMonitorEvidence,
   durhamCountyEmsEvidence,
   ...northCarolinaCountyEmsEvidence,
   // Keep the pre-existing registry identity authoritative; clinical observations supplement it.

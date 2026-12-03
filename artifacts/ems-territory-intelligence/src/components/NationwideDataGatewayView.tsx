@@ -30,6 +30,7 @@ import {
   executeSafeHarborAnonymization
 } from '../data/procurementAndTelemetryData';
 import { DataLabel } from './DataLabel';
+import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
 
 interface LiveOpenFemaAward {
   id: string;
@@ -175,6 +176,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
 
   return (
     <div className="workspace-view-container min-w-0 w-full">
+      <ClinicalGeographyCoverage/>
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

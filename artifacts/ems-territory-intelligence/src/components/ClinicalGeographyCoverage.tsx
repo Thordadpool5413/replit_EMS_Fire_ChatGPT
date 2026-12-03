@@ -1,0 +1,18 @@
+import { useQuery } from '@tanstack/react-query';
+import { HeartPulse } from 'lucide-react';
+import { coverageLabels,loadNationalDepartmentCoverage,type Coverage } from '../services/departmentCoverage';
+
+const fields=['profiles','medicalDirection','directorNpi','physicianAnnual','physicianProcedures','physicianQuality','agencyOutcomes','agencyClinicalProcess','medicare','medicaid','payerMix','denials'] as const;
+function Counts({counts}:{counts:Coverage}){
+  return <dl className="pr-metrics">{fields.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key].toLocaleString('en-US')}</dd></div>)}</dl>;
+}
+export function ClinicalGeographyCoverage({state='all'}:{state?:string}){
+  const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,staleTime:Infinity});
+  const counts=state==='all'?query.data?.national:query.data?.states[state];
+  return <section className="pr-panel min-w-0" aria-label="Clinical and billing evidence by geography">
+    <h3 className="pr-icon-heading"><HeartPulse size={18} aria-hidden="true"/> Clinical and billing evidence · {state==='all'?'United States':state}</h3>
+    <p className="pr-muted">Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p>
+    {query.isPending?<p role="status">Loading source-linked coverage…</p>:query.isError?<p role="status">Clinical evidence coverage unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>:counts?<Counts counts={counts}/>:<p>Coverage for this jurisdiction is unavailable.</p>}
+    {state==='all'&&query.data&&<details><summary>State and DC evidence coverage</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
+  </section>;
+}

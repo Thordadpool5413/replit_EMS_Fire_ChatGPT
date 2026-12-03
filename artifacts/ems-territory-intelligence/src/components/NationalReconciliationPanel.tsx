@@ -15,7 +15,7 @@ type Status=keyof typeof labels;
 type Counts=Record<Status,number>&{records:number;observations:number};
 type Meta={label:string;grain:string;source:string};
 type Route={state:string;route:string};
-type Row={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;observations?:number};
+type Row={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;observations?:number;label?:string;counties?:string[]};
 type National={datasets:Record<string,Meta>;national:Record<string,Counts>;states:Record<string,Record<string,Counts>>;profiles:number;countyCount:number;limitations:string[]};
 type State={counts:Record<string,Counts>;counties:Record<string,Record<string,Counts>>;providers:Record<string,Record<string,number>>};
 const fmt=(n:number)=>n.toLocaleString('en-US');
@@ -34,13 +34,14 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
   const route=record?record.source+'/'+record.id:undefined;
   const counts=county?local.data?.counties[county]:region==='all'?data?.national:data?.states[region];
   const profileCounts=route?local.data?.providers[route]:undefined;
-  const source=useQuery({queryKey:['national-reconciliation-source',selected],queryFn:()=>get<{records:Row[]}>('reconciliation-source-'+selected+'.json'),enabled:open&&!!selected&&!!data?.datasets[selected]&&!county,staleTime:Infinity});
+  const source=useQuery({queryKey:['national-reconciliation-source',selected],queryFn:()=>get<{records:Row[]}>('reconciliation-source-'+selected+'.json'),enabled:open&&!!selected&&!!data?.datasets[selected],staleTime:Infinity});
   const rows=(source.data?.records??[]).filter(row=>{
+    if(county&&!row.counties?.includes(county))return false;
     if(route&&!row.routes?.some(r=>r.state===region&&r.route===route))return false;
     if(!route&&region!=='all'&&row.sourceState!==region&&!row.routes?.some(r=>r.state===region))return false;
     if(status==='unresolved'&&!['identity_unresolved','geography_unresolved','ambiguous','identity_conflict','review_required'].includes(row.status))return false;
     if(status!=='all'&&status!=='unresolved'&&row.status!==status)return false;
-    return !search||[row.id,row.reason,row.sourceState,...(row.routes??[]).map(r=>r.route),...(row.candidates??[]).map(r=>r.route)].join(' ').toLowerCase().includes(search.toLowerCase());
+    return !search||[row.id,row.label,row.reason,row.sourceState,...(row.routes??[]).map(r=>r.route),...(row.candidates??[]).map(r=>r.route)].join(' ').toLowerCase().includes(search.toLowerCase());
   });
   return <details className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><strong>National Intelligence Reconciliation Engine</strong></summary>
@@ -49,12 +50,12 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
       <p>{fmt(data.profiles)} canonical directory profiles · {fmt(data.countyCount)} county equivalents · {Object.keys(data.datasets).length} retained data adapters nationally</p>
       {record?<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source</th><th>Linked records</th></tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=><tr key={id}><th scope="row">{m.label}</th><td>{fmt(profileCounts?.[id]??0)}</td></tr>)}</tbody></table></div>:<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Dataset / grain</th><th>Accounted</th>{statusKeys.map(k=><th key={k}>{labels[k]}</th>)}</tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=>{const c=counts?.[id];return <tr key={id}><th scope="row">{m.label}<br/><small>{m.grain}</small></th><td>{fmt(c?.records??0)}</td>{statusKeys.map(k=><td key={k}>{fmt(c?.[k]??0)}</td>)}</tr>})}</tbody></table></div>}
       <details><summary>Coverage and scope limitations</summary>{data.limitations.map(t=><p key={t}>{t}</p>)}</details>
-      {!county&&<div>
+      {<div>
         <label>Inspect retained source records <select value={selected} onChange={e=>{setSelected(e.target.value);setLimit(50);setStatus(record?'all':'unresolved');}}><option value="">Select dataset</option>{Object.entries(data.datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}</select></label>
         {selected&&<><label>Status <select value={status} onChange={e=>{setStatus(e.target.value);setLimit(50);}}><option value="unresolved">Unresolved / review</option><option value="all">All statuses</option>{statusKeys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
           <label>Search records <input value={search} onChange={e=>{setSearch(e.target.value);setLimit(50);}} placeholder="Source ID, reason, provider route"/></label>
           <p><a href={base()+'reconciliation-source-'+selected+'.json'}>Open complete national source ledger (JSON)</a></p>
-          {source.isError?<p role="alert">Source ledger unavailable. <button type="button" onClick={()=>void source.refetch()}>Retry</button></p>:source.isPending?<p role="status">Loading source ledger…</p>:<><p>{fmt(rows.length)} matching source records</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source record</th><th>Status and reason</th><th>Provider relationship</th></tr></thead><tbody>{rows.slice(0,limit).map(row=><tr key={row.id}><td>{row.id}</td><td>{labels[row.status]}<br/><small>{row.reason}</small></td><td>{row.routes?.map(r=><p key={r.state+'/'+r.route}><a href={href(r)}>{r.state}/{r.route}</a></p>)}{row.candidates?.map(r=><p key={r.state+'/'+r.route}>Unverified candidate: {r.state}/{r.route}</p>)}</td></tr>)}</tbody></table></div>{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+50)}>Show more records</button>}</>}
+          {source.isError?<p role="alert">Source ledger unavailable. <button type="button" onClick={()=>void source.refetch()}>Retry</button></p>:source.isPending?<p role="status">Loading source ledger…</p>:<><p>{fmt(rows.length)} matching source records</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source record</th><th>Status and reason</th><th>Provider relationship</th></tr></thead><tbody>{rows.slice(0,limit).map(row=><tr key={row.id}><td>{row.id}{row.label&&<p>{row.label}</p>}{!!row.counties?.length&&<small>County FIPS: {row.counties.join(', ')}</small>}</td><td>{labels[row.status]}<br/><small>{row.reason}</small></td><td>{row.routes?.map(r=><p key={r.state+'/'+r.route}><a href={href(r)}>{r.state}/{r.route}</a></p>)}{row.candidates?.map(r=><p key={r.state+'/'+r.route}>Unverified candidate: {r.state}/{r.route}</p>)}</td></tr>)}</tbody></table></div>{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+50)}>Show more records</button>}</>}
         </>}
       </div>}
     </div>}

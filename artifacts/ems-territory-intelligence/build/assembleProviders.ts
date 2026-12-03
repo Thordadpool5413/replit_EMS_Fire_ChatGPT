@@ -13,6 +13,7 @@ import { factSection, loadDepartmentBrief } from '../src/services/departmentBrie
 import { historicSites, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -55,6 +56,7 @@ import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
+import { NationalReconciliation, fundingStatus, holdStatus, type Route } from './nationalReconciliation';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -257,6 +259,35 @@ assert.equal(waRateEdition.count,643);
 assert.equal(waRateEdition.rows.length,waRateEdition.count);
 assert.equal(waRateEdition.observedOn,'2026-12-02');
 assert.equal(waRateEdition.sourceUrl,'https://data.wa.gov/d/r9b2-b8ff');
+const reconciliation=new NationalReconciliation(Object.keys(manifest.byState).sort(),censusCountyState);
+const datasets=[
+  ['provider-geography','Provider geographic placement','Canonical provider route','{state}.json'],
+  ['neris-incidents','NERIS incident summaries','Department source row','registry/neris-incidents/index.json'],
+  ['neris-departments','NERIS department facts','Department source row','registry/neris-department-facts/index.json'],
+  ['nfirs-incidents','NFIRS incident summaries','Department source row','nfirs-{state}.json'],
+  ['provider-identities','Canonical source identities','Source identity association','clinical-linkage-{state}.json'],
+  ['provider-facts','Rendered provider evidence','Provider and fact category','clinical-linkage-{state}.json'],
+  ['physician-cms','Physician CMS','Physician NPI','clinical-coverage-national.json'],
+  ['organization-billing','Medicare and Medicaid','Billing NPI','billing-reconciliation-national.json'],
+  ['nppes-practices','NPPES secondary practices','Source address row','practice-reconciliation-national.json'],
+  ['funding-afg','FEMA firefighter grants','Source award row','funding-reconciliation-{state}.json'],
+  ['funding-pa','FEMA public assistance','Source project row','funding-reconciliation-{state}.json'],
+  ['funding-other','Federal contracts and Texas grants','Source award row','funding-reconciliation-{state}.json'],
+  ['funding-state-ems','State EMS awards','Source award row','funding-reconciliation-{state}.json'],
+  ['historical-stations','Historical stations','Source station row','operations-reconciliation-{state}.json'],
+  ['archive-contacts','Archived provider contacts','Source identity contact','operations-reconciliation-national.json'],
+  ['official-enrollment','Official Medicare enrollment','Enrollment row','official-eligibility-reconciliation.json'],
+  ['official-credential','Missouri credentials','Credential row','official-eligibility-reconciliation.json'],
+  ['wa-rates','Washington ambulance rates','Rate source row','wa-ambulance-rate-reconciliation.json'],
+  ['wa-contractors','Washington contractor links','Contractor relationship','wa-ambulance-rate-reconciliation.json'],
+] as const;
+for(const [id,label,grain,source] of datasets)reconciliation.register(id,label,grain,source);
+const contactRoutes=new Map<string,Route[]>();
+const nativeRoutes=new Map<string,Route[]>();
+const nfirsRendered=new Set<string>();
+const nerisRendered=new Set<string>();
+const sourceRouteKey=(state:string,key:string)=>state+'/'+key;
+const fundIds={afg:'funding-afg',publicAssistance:'funding-pa',other:'funding-other',stateEms:'funding-state-ems'} as const;
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 const nationalClinicalCoverage=emptyCoverage();
 const stateClinicalCoverage:Record<string,Coverage>={};
@@ -761,6 +792,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
     });
     assert.equal(counts.sourceRows,counts.linked+counts.ambiguous+counts.unmatched+counts.outside_eligible_scope+counts.duplicate_observation+counts.review_required);
     stateSummary[source]=counts;
+    ledger.forEach((entry,index)=>{
+      const status=fundingStatus(entry.status);
+      const targets=entry.routes.map(route=>({state,route:route.route}));
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+    });
     return [source,ledger];
   }));
   assert.equal(stateSummary.afg.sourceRows,awards.counters.afg.sourceRows);
@@ -835,6 +871,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'Empty profile ' + row.ref.id,
     );
     assert.equal(brief.facts.filter((fact) => fact.label.startsWith('NFIRS ')).length, brief.publicActivity.length);
+    if(brief.publicActivity.length)nfirsRendered.add(state+'/'+profileSourceKey(row.ref));
+    for(const metric of brief.nerisActivity??[]){const id=/^FD\\d{8}/.exec(metric.context??'')?.[0];if(id)nerisRendered.add(state+'/NERIS:'+id);}
     assert.ok(
       brief.facts.every((f) => f.label && f.value && f.source),
       'Unsourced profile fact ' + row.ref.id,
@@ -958,6 +996,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
       facts.waContractorRows=wa.byContractorProfile[route]?.length??0;
     }
+    for(const [dataset,entries] of [['wa-rates',wa.audit],['wa-contractors',wa.contractorAudit]] as const)
+      for(const entry of entries){
+        const status=holdStatus(entry.disposition),targets=entry.candidates.map(route=>({state,route}));
+        reconciliation.add(dataset,{id:String(entry.sourceRow),status,reason:entry.disposition,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+      }
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
     await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit,contractorAudit:wa.contractorAudit}));
   }
@@ -977,6 +1020,30 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
+  }
+  for(const [route,entry] of Object.entries(clinicalLinkage)){
+    const target={state,route};
+    reconciliation.profile(state,route,{counties:entry.counties,sourceKeys:entry.sourceKeys});
+    reconciliation.add('provider-geography',{id:state+'/'+route,status:entry.counties.length?'linked':'geography_unresolved',reason:entry.counties.length?'Documented county association':'No verified county association',sourceState:state,routes:[target]});
+    for(const key of entry.sourceKeys){
+      reconciliation.add('provider-identities',{id:state+'/'+route+'/'+key,status:'linked',reason:'Verified source identity association',sourceState:state,routes:[target]});
+      const nativeKey=sourceRouteKey(state,key),targets=nativeRoutes.get(nativeKey)??[];targets.push(target);nativeRoutes.set(nativeKey,targets);
+    }
+    for(const [kind,observations] of Object.entries(entry.factCounts))reconciliation.add('provider-facts',{id:state+'/'+route+'/'+kind,status:'linked',reason:'Canonical brief fact category',sourceState:state,routes:[target],observations});
+    const op=operationProfiles[route];
+    for(const key of [...op.contactSourceKeys,...op.billingContactSourceKeys]){
+      const targets=contactRoutes.get(key)??[];targets.push(target);contactRoutes.set(key,targets);
+    }
+  }
+  for(const entry of stationDispositions){
+    const row=entry.providerKey?directoryByKey.get(entry.providerKey):undefined;
+    const target=row?{state,route:row.ref.source+'/'+row.ref.id}:undefined;
+    const status=entry.status==='linked'?'linked':entry.status==='identity_conflict'?'identity_conflict':entry.status==='unmatched'?'identity_unresolved':'excluded';
+    reconciliation.add('historical-stations',{id:state+'/'+entry.sourceId,status,reason:entry.status,sourceState:state,...(status==='linked'&&target?{routes:[target]}:{})});
+  }
+  for(const entry of official.audit){
+    const status=holdStatus(entry.status),targets=entry.candidates.map(route=>({state,route}));
+    reconciliation.add(entry.type==='enrollment'?'official-enrollment':'official-credential',{id:state+'/'+entry.id,status,reason:entry.status,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
   }
   const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
   for(const entry of stationDispositions){
@@ -1116,6 +1183,45 @@ const unlinkedContactKeys=[...allContacts.keys()].filter(key=>!linkedContactKeys
 const outsideStationRows=[...siteArchive].filter(([state])=>!Object.hasOwn(operationsByState,state)).flatMap(([state,sites])=>sites.map(site=>({state,sourceId:site.OBJECTID})));
 assert.equal(nationalOperations.retainedHistoricStationRows+outsideStationRows.length,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
+for(const [npi,entry] of Object.entries(physicianLedger))reconciliation.add('physician-cms',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:Object.values(entry.rows).reduce((a,b)=>a+b,0)});
+for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+for(const entry of practiceLedger){
+  const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
+  const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';
+  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.county,routes});
+}
+for(const [key,contact] of allContacts){
+  const routes=contactRoutes.get(key)??[];
+  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,routes});
+}
+for(const entry of outsideStationRows)reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state});
+for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state}));
+for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id:entry.state+'/'+entry.id,status:'excluded',reason:entry.status,sourceState:entry.state});
+// Resolve additional source-native department records using only existing verified
+// identity keys. An ambiguous key is kept as a candidate, not assigned.
+for(const [folder,dataset,countField] of [['neris-incidents','neris-incidents','departments'],['neris-department-facts','neris-departments','sourceRows']] as const){
+  const index=JSON.parse(await readFile(path.join(root,'registry',folder,'index.json'),'utf8')) as {states:Record<string,{file:string;sha256:string;decodedSha256:string;departments?:number;sourceRows?:number}>};
+  for(const [state,descriptor] of Object.entries(index.states)){
+    assert.match(descriptor.file,/^[A-Z]{2}-[a-f0-9]{12}\\.json\\.gz$/);
+    const bytes=await readFile(path.join(root,'registry',folder,descriptor.file));
+    const decoded=gunzipSync(bytes);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),descriptor.sha256);
+    assert.equal(createHash('sha256').update(decoded).digest('hex'),descriptor.decodedSha256);
+    const retained=JSON.parse(decoded.toString()) as Record<string,unknown>;
+    assert.equal(Object.keys(retained).length,descriptor[countField]);
+    for(const id of Object.keys(retained)){
+      const key=sourceRouteKey(state,'NERIS:'+id),targets=nativeRoutes.get(key)??[];
+      const status=targets.length>1?'ambiguous':targets.length===0?'identity_unresolved':dataset==='neris-incidents'&&!nerisRendered.has(key)?'review_required':'linked';
+      reconciliation.add(dataset,{id:state+'/'+id,status,reason:status==='linked'?'Exact source-native department identity':status==='review_required'?'Verified identity exists but incident metric absent from canonical brief':'No unique verified department route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+    }
+  }
+}
+for(const [state,records] of Object.entries(nfirs))for(const id of Object.keys(records)){
+  const key=sourceRouteKey(state,'FDID:'+state+':'+id),targets=nativeRoutes.get(key)??[];
+  const status=targets.length>1?'ambiguous':targets.length===0?'identity_unresolved':nfirsRendered.has(key)?'linked':'review_required';
+  reconciliation.add('nfirs-incidents',{id:state+'/'+id,status,reason:status==='linked'?'Exact FDID and rendered incident measures':status==='review_required'?'Verified identity exists but incident measure not rendered':'No unique verified FDID route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+}
+await reconciliation.publish(publishSnapshot);
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

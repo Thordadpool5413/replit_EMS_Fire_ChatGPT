@@ -8,7 +8,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.equal(providerCatalogRevisionMatches(null,sha),false);
   const assets=requiredProviderCatalogAssets();
   assert.equal(new Set(assets).size,assets.length);
-  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-','operations-reconciliation-']){
+  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-','operations-reconciliation-','reconciliation-']){
     assert.equal(assets.filter(p=>new RegExp('/'+prefix+'[A-Z]{2}\\.json$').test(p)).length,51);
   }
   for(let digit=0;digit<10;digit++) assert.ok(assets.includes('data/providers/medicare-2024-'+digit+'.json'));
@@ -19,4 +19,6 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.ok(assets.includes('data/providers/funding-reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/operations-reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/practice-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/reconciliation-national.json'));
+  assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,19);
 });

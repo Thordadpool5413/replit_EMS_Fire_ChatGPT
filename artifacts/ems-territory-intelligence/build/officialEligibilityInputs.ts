@@ -58,7 +58,8 @@ export async function loadOfficialEligibilityInputs() {
     assert.ok(row.providerKey&&/^(FDID:MO:|NPI:|NERIS:)/.test(row.providerKey),id);
     const native=direction.sources.filter(s=>s.scope===row.rosterScope).flatMap(s=>s.rows).filter(r=>
       r.service_license_number===row.credential&&r.user_full_name===row.person&&r.service_user_position==='Medical Director');
-    assert.equal(native.length,1,id);
+    assert.ok(native.length,id);
+    assert.equal(new Set(native.map(r=>JSON.stringify(r))).size,1,'Conflicting duplicate source role '+id);
     const n=native[0];
     assert.equal(credential.organization,n.service_name,id);assert.equal(row.agency,n.service_name,id);
     assert.equal(credential.classification,n.service_classification,id);
@@ -67,9 +68,9 @@ export async function loadOfficialEligibilityInputs() {
     assert.equal(credential.zip,n.service_postal_code??'',id);
     assert.equal(credential.county,n.service_county??'',id);
     assert.equal(credential.reportedState,n.service_state,id);
-    assert.ok(!reviewIndex.has(id)||reviewIndex.get(id)===row.providerKey,'Conflicting accepted credential review '+id);
     const k=row.providerKey;
     const route=k.startsWith('FDID:')?'registry/usfa:'+k.slice(5):k.startsWith('NPI:')?'registry/nppes:'+k.slice(4):'neris/'+k.slice(6);
+    assert.ok(!reviewIndex.has(id)||reviewIndex.get(id)===route,'Conflicting accepted credential review '+id);
     reviewIndex.set(id,route);
   }
   assert.equal(accepted.length,86);assert.equal(reviewIndex.size,86);

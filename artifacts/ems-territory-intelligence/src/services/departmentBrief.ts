@@ -153,8 +153,11 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     ),
     Promise.all([...npis].map((npi) => read('Original Medicare billing', loadMedicareSnapshot(npi)))),
   ]);
-  const contactKeys=[...new Set([...keys,...[...npis].map(npi=>'NPI:'+npi)])];
-  const contacts=contactKeys.flatMap(k=>contactsByKey?.[k]?[{key:k,...contactsByKey[k],billingOnly:!keys.includes(k)}]:[]);
+  // Operating contacts and linked billing organization contacts are different
+  // evidence scopes. Keep the existing operational brief population comparable.
+  const contacts=keys.flatMap(k=>contactsByKey?.[k]?.state===ref.state?[{key:k,...contactsByKey[k],billingOnly:false as const}]:[]);
+  const operationalContactKeys=new Set(contacts.map(c=>c.key));
+  const billingContacts=[...npis].map(npi=>'NPI:'+npi).filter(k=>!operationalContactKeys.has(k)).flatMap(k=>contactsByKey?.[k]?[{key:k,...contactsByKey[k],billingOnly:true as const}]:[]);
   const records = profiles.filter((p): p is PublicProviderProfile => !!p);
   const awards=awardEdition?.byProvider[key]??[];
   const activity = incidentEdition?.[key.slice(8)];
@@ -366,7 +369,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     if (c.phone)
       facts.push({
         kind: 'people',
-        label: c.billingOnly?'Linked billing organization practice phone':c.key.startsWith('FDID:') ? 'Headquarters phone' : 'Practice location phone',
+        label: c.key.startsWith('FDID:') ? 'Headquarters phone' : 'Practice location phone',
         value: c.phone,
         note: c.agency,
         source: c.label + ' · ' + c.date,
@@ -381,5 +384,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

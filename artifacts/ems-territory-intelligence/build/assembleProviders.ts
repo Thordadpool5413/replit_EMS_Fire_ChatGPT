@@ -466,9 +466,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     for (const m of members) {
       const sourceKey = profileSourceKey(m.ref),
         info = allContacts.get(sourceKey);
-      if (info && info.state === state) {
-        contacts[sourceKey] = info;
-        hasPhone ||= !!info.phone;
+      if(info&&(info.state===state||sourceKey.startsWith('NPI:'))){
+        contacts[sourceKey]=info;
+        hasPhone ||= info.state===state&&!!info.phone;
       }
     }
     // Retain billing-only contact records with their original organization identity.

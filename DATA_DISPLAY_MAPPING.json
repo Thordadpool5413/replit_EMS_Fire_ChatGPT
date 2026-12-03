@@ -1250,7 +1250,8 @@
       ],
       "fieldLineageGroups": [
         "staffing",
-        "fact-staff"
+        "fact-staff",
+        "usfa-operations"
       ]
     },
     "service": {
@@ -1902,7 +1903,13 @@
           "source.label",
           "source.date",
           "source.url",
-          "source.excerpt"
+          "source.excerpt",
+          "identityReview.recordId",
+          "identityReview.providerKey",
+          "identityReview.providerName",
+          "identityReview.reviewedOn",
+          "identityReview.method",
+          "identityReview.evidenceUrls[]"
         ],
         "storage": "ProviderEvidence.funding / awards-{state}.json",
         "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
@@ -2400,7 +2407,29 @@
           "source.url",
           "source.date",
           "identifier",
-          "registryKey"
+          "registryKey",
+          "identity.sourceName",
+          "identity.identifier",
+          "identity.stateCode",
+          "identity.identifierKind",
+          "identity.sourceAuthority",
+          "identity.serviceLevel",
+          "identity.licenseStatus",
+          "identity.deactivatedAt",
+          "identity.postalCode",
+          "identity.countyName",
+          "identity.name",
+          "identity.city",
+          "identity.countyFips",
+          "identity.address",
+          "identity.sourceCounty",
+          "identity.countyAssignmentBasis",
+          "identity.headquartersState",
+          "identity.licenseIssuedAt",
+          "identity.licenseExpiresAt",
+          "identity.sourceUrl",
+          "identity.sourceDate",
+          "identity.retrievedAt"
         ],
         "storage": "loadPublicProviderProfile; source registries",
         "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
@@ -2435,7 +2464,8 @@
         "fields": [
           "npi",
           "matchBasis",
-          "corroborationUrl"
+          "corroborationUrl",
+          "sourceUrl"
         ],
         "storage": "billing-links-{state}.json",
         "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
@@ -2882,6 +2912,25 @@
         "service": "src/services/providerPhysicianRelationships.ts -> src/services/publicFieldLineage.ts",
         "route": "Canonical public or saved provider Sources/Evidence; clinical and claims physician sections",
         "validation": "src/services/providerPhysicianRelationships.test.ts; scripts/data/validate_provider_relationships.py"
+      },
+      {
+        "id": "usfa-operations",
+        "category": "staff",
+        "root": "ops",
+        "subject": "Archived USFA department type, staffing and station counts; distinct from current staffing or deployment",
+        "fields": [
+          "departmentType",
+          "retrievedAt",
+          "metrics[].label",
+          "metrics[].value"
+        ],
+        "storage": "public/registry/usfa-operations; loadUsfaProfileOperations",
+        "transform": "Exact state-qualified FDID, pinned directory and source checksum; retain reported zero.",
+        "access": "public",
+        "consumer": "src/components/profile/UsfaOperationsEvidence.tsx and ProviderFieldLineage.tsx",
+        "service": "src/services/usfaProfileOperations.ts -> departmentBrief.ts",
+        "route": "Public and saved Operations; Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; existing USFA checksum verification"
       }
     ],
     "unmappedPolicy": "Unknown populated paths are counted without exposing their values. Null, undefined and empty values are not observations. Explicit false and zero are retained.",

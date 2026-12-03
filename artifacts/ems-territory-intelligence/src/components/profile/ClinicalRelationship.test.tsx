@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { physicianCmsSnapshot, clinicalCoverageFlags, physicianCmsRecord } from '../../services/physicianCmsEvidence';
+import {retainedPhysicianRows} from '../../services/providerPhysicianRelationships';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { countDepartment } from '../../services/departmentCoverage';
 const hooks=registerHooks({load(url,context,nextLoad){
@@ -37,4 +38,11 @@ test('missing relationship and unresolved physician are distinct and do not borr
   assert.match(renderToStaticMarkup(<ProviderClinicalRelationship evidence={unresolved}/>),/NPI not independently resolved/);
   assert.doesNotMatch(renderToStaticMarkup(<ProviderClinicalRelationship evidence={unresolved}/>),/Annual physician utilization/);
   assert.equal(clinicalCoverageFlags(unresolved).directorNpi,false);
+});
+
+test('actual clinical markup contains every retained source row once across multiple roles',()=>{
+ const duplicate={...evidence,medicalOversight:[evidence.medicalOversight![0],{...evidence.medicalOversight![0],id:'second-role'}]};
+ const html=renderToStaticMarkup(<ProviderClinicalRelationship evidence={duplicate}/>);
+ for(const row of retainedPhysicianRows(npi))assert.equal(html.split('data-source-row="'+row.sourceId+'"').length-1,1,row.sourceId);
+ assert.match(html,/shown once above/);
 });

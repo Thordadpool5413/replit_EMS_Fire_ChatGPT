@@ -1,3 +1,4 @@
+import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
 import {ProviderFieldLineage} from './ProviderFieldLineage';
 import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
@@ -104,15 +105,7 @@ function Operations({ profile, evidence }: { profile: PublicProviderProfile; evi
     ) : <p className="pr-muted">No local department report on file.</p>}
     {usfaKey && usfa.isPending && <p className="pr-muted" role="status">Loading registry staffing and station figures…</p>}
     {usfaKey && usfa.isError && <p className="pr-muted" role="status">Registry staffing and station figures are unavailable. <button type="button" className="pr-source-link" onClick={() => void usfa.refetch()}>Retry</button></p>}
-    {usfa.data && <section className="pr-reported">
-      <h3>USFA registry figures</h3>
-      <p className="pr-muted">Archived registry retrieved {usfa.data.retrievedAt}. Counts reflect the source listing.</p>
-      {usfa.data.departmentType && <p>Department type · {usfa.data.departmentType}</p>}
-      <dl className="pr-metrics">
-        {usfa.data.metrics.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US')}</dd></div>)}
-      </dl>
-      <ProviderSourceLink source={{ label: 'USFA Fire Department Registry', date: usfa.data.retrievedAt, url: 'https://apps.usfa.fema.gov/registry/download' }} />
-    </section>}
+    <UsfaOperationsEvidence data={usfa.data}/>
     {profile.reportedStationCount != null && <p>{profile.reportedStationCount.toLocaleString('en-US')} stations reported by {profile.stationCountSource}.</p>}
 
   </section>;

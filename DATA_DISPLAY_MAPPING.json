@@ -165,6 +165,45 @@
         "sum of project versions"
       ],
       "verification": "src/services/femaPublicAssistance.test.ts; src/services/fundingEvidenceDisplay.ts; build/assembleProviders.ts; build/departmentAwards.ts; src/components/profile/ProviderFundingEntry; scripts/report-project-coverage.py"
+    },
+    "wa-locally-set-ambulance-rates": {
+      "source": "https://data.wa.gov/d/r9b2-b8ff",
+      "storage": "research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json",
+      "identity": "Unique exact same-state organizational billing NPI; ambiguous, invalid and unmatched rows retained in reconciliation audit; contractor identity is source-reported only",
+      "backend": "build/assembleProviders.ts -> data/providers/wa-ambulance-rates.json",
+      "database": "Read-only public build shard; no private database write",
+      "public": "Existing Claims view -> ProviderWaAmbulanceRates",
+      "saved": "Existing saved Claims view -> ProviderWaAmbulanceRates",
+      "geography": "Existing canonical county associations; source-reported service counties and ZIPs retained separately",
+      "fields": [
+        "gaso_name",
+        "gaso_npi",
+        "rate_type",
+        "effective_date",
+        "recorded_date",
+        "service_counties",
+        "service_zips",
+        "contracted_ambulance_provider",
+        "contracted_ambulance_provider_name",
+        "a0425_mileage",
+        "a0426_als1_ne",
+        "a0427_als1_e",
+        "a0428_bls_ne",
+        "a0429_bls_e",
+        "a0433_als2",
+        "a0434_sct",
+        "a0998_non_tx",
+        "sourceRow"
+      ],
+      "excludedInferences": [
+        "paid claims",
+        "actual reimbursement",
+        "payer mix",
+        "denial rate",
+        "verified contractor identity",
+        "physical headquarters"
+      ],
+      "verification": "src/services/waAmbulanceRates.test.ts; build/assembleProviders.ts; scripts/report-intelligence-coverage.py"
     }
   },
   "publicEvidenceIndexes": {

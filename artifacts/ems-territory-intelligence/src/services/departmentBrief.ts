@@ -44,7 +44,6 @@ export type DepartmentContact = {
   emergencyManagement?: string;
   mailing?: string;
   licenses?: string[];
-  registeredOfficial?: {name:string;role?:string};
 };
 export type RosterContact = {
   sourcePage: number;
@@ -373,10 +372,6 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         source: c.label + ' · ' + c.date,
       });
   }
-  for(const c of contacts)if(c.registeredOfficial)facts.push({
-    kind:'people',label:'NPPES registered organization official',
-    value:c.registeredOfficial.name,note:[c.registeredOfficial.role,c.agency,c.key,'Registry role, not verified agency decision-making authority'].filter(Boolean).join(' · '),source:c.label+' · '+c.date,
-  });
   const primary = records[0];
   if (primary)
     facts.push({

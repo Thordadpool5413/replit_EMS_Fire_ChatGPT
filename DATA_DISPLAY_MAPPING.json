@@ -40,8 +40,26 @@
       "public": "?profile=ID/registry/{provider-key}#equipment -> ProviderEquipmentFunding",
       "saved": "FocusedProviderProfile existing publicEvidence -> equipment and purchasing sections",
       "geography": "Preserves the report's county as an award-table field only; it does not replace provider headquarters, station placement or service area",
-      "fields": ["funding.title", "funding.amount", "funding.awardCycle", "funding.recipient", "funding.reportedCounty", "funding.rowId", "funding.source", "funding.identityReview"],
-      "excludedInferences": ["purchase order", "expenditure", "payment", "delivered vehicle", "manufacturer", "supplier", "current inventory", "clinical outcome"],
+      "fields": [
+        "funding.title",
+        "funding.amount",
+        "funding.awardCycle",
+        "funding.recipient",
+        "funding.reportedCounty",
+        "funding.rowId",
+        "funding.source",
+        "funding.identityReview"
+      ],
+      "excludedInferences": [
+        "purchase order",
+        "expenditure",
+        "payment",
+        "delivered vehicle",
+        "manufacturer",
+        "supplier",
+        "current inventory",
+        "clinical outcome"
+      ],
       "verification": "build/importIdahoEmsaveVehicleAwards.ts; src/services/idahoEmsAwards.test.tsx; scripts/check-idaho-multiyear-award-display.mjs"
     },
     "idaho-emsave-fy2025": {
@@ -53,8 +71,25 @@
       "public": "?profile=ID/registry/usfa:ID:{fdid}#equipment -> ProviderEquipmentFunding",
       "saved": "FocusedProviderProfile existing publicEvidence -> equipment and purchasing sections",
       "geography": "Provider-native ID to existing county associations; never copied to every provider in a recipient's county",
-      "fields": ["funding.title", "funding.amount", "funding.stateAward", "funding.recipient", "funding.awardCycle", "funding.rowId", "funding.documentId", "funding.source", "funding.identityReview"],
-      "excludedInferences": ["current equipment inventory", "delivered quantity", "payment", "supplier", "last vendor", "clinical outcomes"],
+      "fields": [
+        "funding.title",
+        "funding.amount",
+        "funding.stateAward",
+        "funding.recipient",
+        "funding.awardCycle",
+        "funding.rowId",
+        "funding.documentId",
+        "funding.source",
+        "funding.identityReview"
+      ],
+      "excludedInferences": [
+        "current equipment inventory",
+        "delivered quantity",
+        "payment",
+        "supplier",
+        "last vendor",
+        "clinical outcomes"
+      ],
       "verification": "src/services/idahoEmsAwards.test.tsx; build/assembleProviders.ts; scripts/report-project-coverage.py"
     },
     "openfema-afg": {
@@ -66,9 +101,32 @@
       "public": "?profile={state}/registry/{provider-key}#equipment -> ProviderEquipmentFunding and DepartmentAwardLedger",
       "saved": "Existing saved profile public-evidence brief -> equipment and purchasing sections; private workspace history stays separate",
       "geography": "FEMA vendorState is matched against provider state. The dataset supplies no county placement or service-area polygon; provider county relations remain sourced independently.",
-      "fields": ["funding.title", "funding.status", "funding.amount", "funding.fiscalYear", "funding.evidenceType", "funding.evidenceId", "funding.documentId", "funding.awardCode", "funding.rowId", "funding.awardCycle", "funding.recipient", "funding.fundingStatus", "funding.amountBasis", "funding.observedOn", "funding.source"],
+      "fields": [
+        "funding.title",
+        "funding.status",
+        "funding.amount",
+        "funding.fiscalYear",
+        "funding.evidenceType",
+        "funding.evidenceId",
+        "funding.documentId",
+        "funding.awardCode",
+        "funding.rowId",
+        "funding.awardCycle",
+        "funding.recipient",
+        "funding.fundingStatus",
+        "funding.amountBasis",
+        "funding.observedOn",
+        "funding.source"
+      ],
       "selection": "All 56,022 OpenFEMA rows whose programName is exactly Assistance to Firefighters Grants; the retained edition spans FY2005–FY2024. Match each state independently and account for every source row as attached, ambiguous or unmatched.",
-      "excludedInferences": ["specific equipment item or model", "equipment supplier or last vendor", "purchase, payment or expenditure", "delivery, ownership or current inventory", "county service area", "clinical or operational outcome"],
+      "excludedInferences": [
+        "specific equipment item or model",
+        "equipment supplier or last vendor",
+        "purchase, payment or expenditure",
+        "delivery, ownership or current inventory",
+        "county service area",
+        "clinical or operational outcome"
+      ],
       "verification": "src/services/openFemaAfgAwards.test.ts; build/assembleProviders.ts source-count partition assertions; scripts/report-project-coverage.py"
     },
     "fema-public-assistance-category-e": {
@@ -80,9 +138,32 @@
       "public": "?profile={state}/registry/{provider-key}#equipment or #grants -> ProviderEquipmentFunding and DepartmentAwardLedger",
       "saved": "Existing shared public-evidence brief in the provider's saved profile; public source facts remain distinct from private user data",
       "geography": "FEMA's applicant-county field is retained as an applicant jurisdiction label only. Provider county and service area continue to come from their existing source-matched directory records.",
-      "fields": ["funding.evidenceType", "funding.evidenceId", "funding.documentId", "funding.rowId", "funding.awardCycle", "funding.recipient", "funding.reportedCounty", "funding.amount", "funding.status", "funding.fundingStatus", "funding.projectCloseoutStatus", "funding.amountBasis", "funding.source"],
+      "fields": [
+        "funding.evidenceType",
+        "funding.evidenceId",
+        "funding.documentId",
+        "funding.rowId",
+        "funding.awardCycle",
+        "funding.recipient",
+        "funding.reportedCounty",
+        "funding.amount",
+        "funding.status",
+        "funding.fundingStatus",
+        "funding.projectCloseoutStatus",
+        "funding.amountBasis",
+        "funding.source"
+      ],
       "selection": "OpenFEMA category E (Buildings and Equipment); applicant-name searches Fire, EMS, Ambulance and Rescue; only eligible (E), obligated (O) rows are attached. Retain project versions separately, including negative de-obligations.",
-      "excludedInferences": ["current equipment ownership or inventory", "itemized equipment", "purchase completion", "expenditure or payment", "supplier", "delivery", "provider county or service area from applicant jurisdiction", "sum of project versions"],
+      "excludedInferences": [
+        "current equipment ownership or inventory",
+        "itemized equipment",
+        "purchase completion",
+        "expenditure or payment",
+        "supplier",
+        "delivery",
+        "provider county or service area from applicant jurisdiction",
+        "sum of project versions"
+      ],
       "verification": "src/services/femaPublicAssistance.test.ts; src/services/fundingEvidenceDisplay.ts; build/assembleProviders.ts; build/departmentAwards.ts; src/components/profile/ProviderFundingEntry; scripts/report-project-coverage.py"
     }
   },
@@ -94,38 +175,168 @@
       "output": "artifacts/ems-territory-intelligence/public/data/providers/equipment-evidence-priority.json",
       "consumer": "artifacts/ems-territory-intelligence/src/components/PublicEquipmentEvidencePriority.tsx in Reports & intelligence",
       "identity": "The exact canonical profile ref from the nationwide assembler; no name-only, county-only or proximity match",
-      "priority": ["AED", "monitor/defibrillator", "mechanical CPR and ventilator", "accessories and supplies"],
+      "priority": [
+        "AED",
+        "monitor/defibrillator",
+        "mechanical CPR and ventilator",
+        "accessories and supplies"
+      ],
       "makerScope": "All manufacturers; priority is product-category relevance, not existing ZOLL adoption",
-      "fields": ["provider profile route", "state", "directory county", "EMS/fire type", "equipment category", "manufacturer or brand", "model", "quantity", "supplier", "owner", "maintainer", "deployment", "status", "approval/purchase/payment/acquisition/warranty/service/pads/battery dates", "details", "source label", "source date", "source URL"],
-      "excludedInferences": ["current installed stock from proposals, approvals, grants or contracts", "supplier from manufacturer", "service area from directory county", "independent confirmation from source presence"],
+      "fields": [
+        "provider profile route",
+        "state",
+        "directory county",
+        "EMS/fire type",
+        "equipment category",
+        "manufacturer or brand",
+        "model",
+        "quantity",
+        "supplier",
+        "owner",
+        "maintainer",
+        "deployment",
+        "status",
+        "approval/purchase/payment/acquisition/warranty/service/pads/battery dates",
+        "details",
+        "source label",
+        "source date",
+        "source URL"
+      ],
+      "excludedInferences": [
+        "current installed stock from proposals, approvals, grants or contracts",
+        "supplier from manufacturer",
+        "service area from directory county",
+        "independent confirmation from source presence"
+      ],
       "database": "Read-only public source evidence emitted as a Replit-served build asset; no PostgreSQL or private snapshot write",
       "verification": "src/services/portfolioEquipmentPriority.test.ts; src/components/PublicEquipmentEvidencePriority.test.tsx; build assertion covers every assembled profile with equipment evidence"
     }
   },
   "categories": {
     "procurement": {
-      "fields": ["procurement.evidenceId", "procurement.transactionId", "procurement.title", "procurement.status", "procurement.eventDate", "procurement.supplier", "procurement.amount", "procurement.amountBasis", "procurement.startsOn", "procurement.endsOn", "procurement.details", "procurement.retrievedOn"],
+      "fields": [
+        "procurement.evidenceId",
+        "procurement.transactionId",
+        "procurement.title",
+        "procurement.status",
+        "procurement.eventDate",
+        "procurement.supplier",
+        "procurement.amount",
+        "procurement.amountBasis",
+        "procurement.startsOn",
+        "procurement.endsOn",
+        "procurement.details",
+        "procurement.retrievedOn"
+      ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts",
-        "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts"
+        "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts",
+        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
-      "secondarySections": ["overview", "sources"],
+      "secondarySections": [
+        "overview",
+        "sources"
+      ],
       "workspaceTopic": "purchasing",
       "fieldDefinitions": [
-        {"id":"procurement.evidenceId","path":"evidenceId","label":"Evidence reference","type":"string","required":true},
-        {"id":"procurement.transactionId","path":"transactionId","label":"Transaction reference","type":"string","required":true},
-        {"id":"procurement.title","path":"title","label":"Title","type":"string","required":true,"placement":"heading"},
-        {"id":"procurement.status","path":"status","label":"Source event status","type":"enum","required":true,"values":["Approved","Awarded"]},
-        {"id":"procurement.eventDate","path":"eventDate","label":"Event date","type":"date","required":true},
-        {"id":"procurement.supplier","path":"supplier","label":"Named supplier","type":"string","required":false},
-        {"id":"procurement.amount","path":"amount","label":"Published amount","type":"currency","unit":"USD","required":true,"placement":"amount"},
-        {"id":"procurement.amountBasis","path":"amountBasis","label":"Amount basis","type":"enum","required":true,"values":["Authorization","Contract ceiling"]},
-        {"id":"procurement.startsOn","path":"startsOn","label":"Reported contract start","type":"date","required":false},
-        {"id":"procurement.endsOn","path":"endsOn","label":"Reported contract end","type":"date","required":false},
-        {"id":"procurement.details","path":"details","label":"Reporting context","type":"string","required":true,"placement":"context"},
-        {"id":"procurement.retrievedOn","path":"retrievedOn","label":"Source retrieved","type":"date","required":true}
+        {
+          "id": "procurement.evidenceId",
+          "path": "evidenceId",
+          "label": "Evidence reference",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "procurement.transactionId",
+          "path": "transactionId",
+          "label": "Transaction reference",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "procurement.title",
+          "path": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "placement": "heading"
+        },
+        {
+          "id": "procurement.status",
+          "path": "status",
+          "label": "Source event status",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "Approved",
+            "Awarded"
+          ]
+        },
+        {
+          "id": "procurement.eventDate",
+          "path": "eventDate",
+          "label": "Event date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "procurement.supplier",
+          "path": "supplier",
+          "label": "Named supplier",
+          "type": "string",
+          "required": false
+        },
+        {
+          "id": "procurement.amount",
+          "path": "amount",
+          "label": "Published amount",
+          "type": "currency",
+          "unit": "USD",
+          "required": true,
+          "placement": "amount"
+        },
+        {
+          "id": "procurement.amountBasis",
+          "path": "amountBasis",
+          "label": "Amount basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "Authorization",
+            "Contract ceiling"
+          ]
+        },
+        {
+          "id": "procurement.startsOn",
+          "path": "startsOn",
+          "label": "Reported contract start",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "procurement.endsOn",
+          "path": "endsOn",
+          "label": "Reported contract end",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "procurement.details",
+          "path": "details",
+          "label": "Reporting context",
+          "type": "string",
+          "required": true,
+          "placement": "context"
+        },
+        {
+          "id": "procurement.retrievedOn",
+          "path": "retrievedOn",
+          "label": "Source retrieved",
+          "type": "date",
+          "required": true
+        }
       ],
       "fieldContractDefaults": {
         "subjectType": "operating provider; exact state-qualified FDID",
@@ -174,7 +385,8 @@
         "equipment.details"
       ],
       "storage": [
-        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts"
+        "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
+        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
@@ -244,28 +456,209 @@
         "status": "Local Replit build and development asset verified; signed-in display, GitHub CI and production parity not verified"
       },
       "fieldDefinitions": [
-        {"id":"funding.title","path":"title","label":"Source-reported award or project title","type":"string","required":true,"sourceField":"projectTitle"},
-        {"id":"funding.status","path":"status","label":"Funding event status","type":"enum","required":true,"values":["Requested","Approved","Awarded","De-obligation","Reported expenditure"],"sourceRule":"Negative federal-share obligations display as De-obligation; nonnegative eligible obligated rows display as Awarded"},
-        {"id":"funding.amount","path":"amount","label":"Source-reported amount","type":"currency","unit":"USD","required":false,"signed":true,"sourceFields":["federalShareObligated","awardAmount","amount"]},
-        {"id":"funding.fiscalYear","path":"fiscalYear","label":"Fiscal year","type":"integer","required":false},
-        {"id":"funding.reportedCounty","path":"reportedCounty","label":"FEMA applicant jurisdiction","type":"string","required":false,"sourceField":"county","scope":"Applicant jurisdiction only, not provider county or service area"},
-        {"id":"funding.localMatch","path":"localMatch","label":"Local match","type":"currency","unit":"USD","required":false},
-        {"id":"funding.spendBy","path":"spendBy","label":"Spend-by date","type":"date","required":false},
-        {"id":"funding.transactionId","path":"transactionId","label":"Source transaction reference","type":"string","required":false},
-        {"id":"funding.purchasingVehicle","path":"purchasingVehicle","label":"Purchasing vehicle","type":"string","required":false},
-        {"id":"funding.basis","path":"basis","label":"Amount basis and limitations","type":"string","required":true},
-        {"id":"funding.evidenceType","path":"evidenceType","label":"Evidence source type","type":"enum","required":true,"values":["fema-public-assistance","fema-afg"]},
-        {"id":"funding.evidenceId","path":"evidenceId","label":"Stable observation ID","type":"string","required":true},
-        {"id":"funding.documentId","path":"documentId","label":"Source-native record or applicant ID","type":"string","required":true,"sourceFields":["applicantId","id"]},
-        {"id":"funding.awardCode","path":"awardCode","label":"Source award number","type":"string","required":false,"sourceField":"awardNumber"},
-        {"id":"funding.rowId","path":"rowId","label":"Source row, award or project/version identifier","type":"string","required":true,"sourceFields":["awardNumber","disasterNumber","projectWorksheet","versionNumber"]},
-        {"id":"funding.awardCycle","path":"awardCycle","label":"Source award cycle or obligation context","type":"string","required":false,"sourceFields":["fiscalYear","disasterNumber"]},
-        {"id":"funding.recipient","path":"recipient","label":"Source-reported recipient or applicant","type":"string","required":true,"sourceFields":["vendorName","applicantName"]},
-        {"id":"funding.fundingStatus","path":"fundingStatus","label":"Source-reported funding status and limitations","type":"string","required":true,"sourceFields":["eligibilityStatus","fundingStatus","award closure status"]},
-        {"id":"funding.projectCloseoutStatus","path":"projectCloseoutStatus","label":"Project closeout status","type":"string","required":false,"sourceField":"projectCloseoutStatus"},
-        {"id":"funding.amountBasis","path":"amountBasis","label":"Reported amount basis","type":"string","required":true,"sourceSpecific":true},
-        {"id":"funding.observedOn","path":"observedOn","label":"Source edition checked date","type":"date","required":false},
-        {"id":"funding.source","path":"source.url","label":"Original source record","type":"uri","required":true}
+        {
+          "id": "funding.title",
+          "path": "title",
+          "label": "Source-reported award or project title",
+          "type": "string",
+          "required": true,
+          "sourceField": "projectTitle"
+        },
+        {
+          "id": "funding.status",
+          "path": "status",
+          "label": "Funding event status",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "Requested",
+            "Approved",
+            "Awarded",
+            "De-obligation",
+            "Reported expenditure"
+          ],
+          "sourceRule": "Negative federal-share obligations display as De-obligation; nonnegative eligible obligated rows display as Awarded"
+        },
+        {
+          "id": "funding.amount",
+          "path": "amount",
+          "label": "Source-reported amount",
+          "type": "currency",
+          "unit": "USD",
+          "required": false,
+          "signed": true,
+          "sourceFields": [
+            "federalShareObligated",
+            "awardAmount",
+            "amount"
+          ]
+        },
+        {
+          "id": "funding.fiscalYear",
+          "path": "fiscalYear",
+          "label": "Fiscal year",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "id": "funding.reportedCounty",
+          "path": "reportedCounty",
+          "label": "FEMA applicant jurisdiction",
+          "type": "string",
+          "required": false,
+          "sourceField": "county",
+          "scope": "Applicant jurisdiction only, not provider county or service area"
+        },
+        {
+          "id": "funding.localMatch",
+          "path": "localMatch",
+          "label": "Local match",
+          "type": "currency",
+          "unit": "USD",
+          "required": false
+        },
+        {
+          "id": "funding.spendBy",
+          "path": "spendBy",
+          "label": "Spend-by date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "funding.transactionId",
+          "path": "transactionId",
+          "label": "Source transaction reference",
+          "type": "string",
+          "required": false
+        },
+        {
+          "id": "funding.purchasingVehicle",
+          "path": "purchasingVehicle",
+          "label": "Purchasing vehicle",
+          "type": "string",
+          "required": false
+        },
+        {
+          "id": "funding.basis",
+          "path": "basis",
+          "label": "Amount basis and limitations",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "funding.evidenceType",
+          "path": "evidenceType",
+          "label": "Evidence source type",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "fema-public-assistance",
+            "fema-afg"
+          ]
+        },
+        {
+          "id": "funding.evidenceId",
+          "path": "evidenceId",
+          "label": "Stable observation ID",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "funding.documentId",
+          "path": "documentId",
+          "label": "Source-native record or applicant ID",
+          "type": "string",
+          "required": true,
+          "sourceFields": [
+            "applicantId",
+            "id"
+          ]
+        },
+        {
+          "id": "funding.awardCode",
+          "path": "awardCode",
+          "label": "Source award number",
+          "type": "string",
+          "required": false,
+          "sourceField": "awardNumber"
+        },
+        {
+          "id": "funding.rowId",
+          "path": "rowId",
+          "label": "Source row, award or project/version identifier",
+          "type": "string",
+          "required": true,
+          "sourceFields": [
+            "awardNumber",
+            "disasterNumber",
+            "projectWorksheet",
+            "versionNumber"
+          ]
+        },
+        {
+          "id": "funding.awardCycle",
+          "path": "awardCycle",
+          "label": "Source award cycle or obligation context",
+          "type": "string",
+          "required": false,
+          "sourceFields": [
+            "fiscalYear",
+            "disasterNumber"
+          ]
+        },
+        {
+          "id": "funding.recipient",
+          "path": "recipient",
+          "label": "Source-reported recipient or applicant",
+          "type": "string",
+          "required": true,
+          "sourceFields": [
+            "vendorName",
+            "applicantName"
+          ]
+        },
+        {
+          "id": "funding.fundingStatus",
+          "path": "fundingStatus",
+          "label": "Source-reported funding status and limitations",
+          "type": "string",
+          "required": true,
+          "sourceFields": [
+            "eligibilityStatus",
+            "fundingStatus",
+            "award closure status"
+          ]
+        },
+        {
+          "id": "funding.projectCloseoutStatus",
+          "path": "projectCloseoutStatus",
+          "label": "Project closeout status",
+          "type": "string",
+          "required": false,
+          "sourceField": "projectCloseoutStatus"
+        },
+        {
+          "id": "funding.amountBasis",
+          "path": "amountBasis",
+          "label": "Reported amount basis",
+          "type": "string",
+          "required": true,
+          "sourceSpecific": true
+        },
+        {
+          "id": "funding.observedOn",
+          "path": "observedOn",
+          "label": "Source edition checked date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "id": "funding.source",
+          "path": "source.url",
+          "label": "Original source record",
+          "type": "uri",
+          "required": true
+        }
       ],
       "transformation": "USD, award stage and fiscal period when a source reports it. Preserve source-reported applicant geography separately from provider geography; do not treat it as headquarters, station placement or service area. FEMA category-E project worksheets retain the source project version and federal-share obligation as an individual observation; negative adjustments remain signed, versions are not summed, and no purchase, expenditure, supplier, delivery or current inventory is inferred. Use the shared transaction reference only where source records identify the same procurement."
     },
@@ -398,7 +791,11 @@
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
         "artifacts/ems-territory-intelligence/src/data/providerMedicalDirection.ts",
         "artifacts/ems-territory-intelligence/src/data/providerFloridaMqaBatch.json",
-        "artifacts/ems-territory-intelligence/public/registry/state-ems/FL-contacts.json"
+        "artifacts/ems-territory-intelligence/public/registry/state-ems/FL-contacts.json",
+        "artifacts/ems-territory-intelligence/src/data/providerNationalClinicalEvidence.json",
+        "artifacts/ems-territory-intelligence/src/data/providerSupplementalClinicalEvidence.json",
+        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json",
+        "artifacts/ems-territory-intelligence/src/data/providerSupplementalPhysicianLinks.json"
       ],
       "section": "people",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/DepartmentContacts.tsx",
@@ -422,7 +819,9 @@
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
         "artifacts/ems-territory-intelligence/build/data",
-        "artifacts/ems-territory-intelligence/public/data/medicaid"
+        "artifacts/ems-territory-intelligence/public/data/medicaid",
+        "artifacts/ems-territory-intelligence/src/data/providerPhysicianCmsSnapshot.json",
+        "artifacts/ems-territory-intelligence/src/data/providerSupplementalPhysicianCmsSnapshot.json"
       ],
       "section": "claims",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderPublishedBilling.tsx",

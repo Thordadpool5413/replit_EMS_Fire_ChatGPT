@@ -15,6 +15,8 @@ import { publicDepartmentLeadership } from './providerLeadership';
 import { providerMedicalDirection } from './providerMedicalDirection';
 import nationalClinicalEvidence from './providerNationalClinicalEvidence.json';
 import supplementalClinicalEvidence from './providerSupplementalClinicalEvidence.json';
+import reconciledClinicalEvidence from './providerReconciledClinicalEvidence.json';
+import supplementalPhysicianLinks from './providerSupplementalPhysicianLinks.json';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
 import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
@@ -629,7 +631,23 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...northCarolinaCountyEmsEvidence,
   // Keep the pre-existing registry identity authoritative; clinical observations supplement it.
   ...nationalClinicalEvidence as ProviderEvidence[],
-  ...supplementalClinicalEvidence as ProviderEvidence[],
+  ...(supplementalClinicalEvidence as ProviderEvidence[]).map(entry => ({
+    ...entry,
+    ...(entry.medicalOversight ? { medicalOversight: entry.medicalOversight.map(role => {
+      const link = supplementalPhysicianLinks.find(row => row.roleId === role.id);
+      if (!link) return role;
+      if (link.registryKey !== entry.registryKey || link.originalName !== role.person.name || role.person.npi) {
+        throw new Error('Supplemental physician identity changed: ' + role.id);
+      }
+      return {
+        ...role,
+        person: { name: link.fullName, license: link.license, npi: link.npi },
+        scope: role.scope.replace('Physician license, NPI and tenure not independently verified.', 'Individual identity corroborated by NPPES and published Medicare name, practice location and specialty. State board license status and appointment tenure remain unverified.'),
+        corroboration: [...role.corroboration, ...link.corroboration],
+      };
+    }) } : {}),
+  })),
+  ...reconciledClinicalEvidence as ProviderEvidence[],
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

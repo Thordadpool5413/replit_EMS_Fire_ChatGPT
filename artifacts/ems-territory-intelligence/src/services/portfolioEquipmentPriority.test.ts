@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -67,4 +67,12 @@ test('snapshot parsing rejects mismatched totals and preserves deterministic ord
   ]);
   assert.deepEqual(parsePortfolioEquipmentPriority(snapshot).providers.map(row => row.evidenceKey), snapshot.providers.map(row => row.evidenceKey));
   assert.throws(() => parsePortfolioEquipmentPriority({ ...snapshot, providerCount: 9 }), /totals or ordering/);
+});
+
+test('all directory county associations are retained without duplicating equipment evidence',()=>{
+  const input={...provider('10','FL',[equipment('aed','ZOLL')]),associatedCounties:[{fips:'12009',name:'Brevard'},{fips:'12095',name:'Orange'}]};
+  const snapshot=buildPortfolioEquipmentPriority([input]);
+  assert.deepEqual(equipmentDirectoryCounties(snapshot.providers[0]).map(c=>c.fips),['12009','12095']);
+  assert.equal(snapshot.equipmentRecordCount,1);
+  assert.equal(parsePortfolioEquipmentPriority(snapshot).providers[0].associatedCounties?.length,2);
 });

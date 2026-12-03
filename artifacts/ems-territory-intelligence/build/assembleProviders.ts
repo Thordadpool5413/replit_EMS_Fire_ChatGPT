@@ -58,6 +58,7 @@ import { assertRetainedEvidence, observationKey } from '../src/services/reconcil
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { NationalReconciliation, fundingStatus, holdStatus, type Route } from './nationalReconciliation';
 
+import {retainedPhysicianRows,providerPhysicianRows} from '../src/services/providerPhysicianRelationships';
 import {FieldLineageCatalog} from './fieldLineageCatalog';
 const fieldLineage=new FieldLineageCatalog();
 const root = fileURLToPath(new URL('../public/', import.meta.url));
@@ -270,6 +271,10 @@ const datasets=[
   ['provider-identities','Canonical source identities','Source identity association','clinical-linkage-{state}.json'],
   ['provider-facts','Rendered provider evidence','Provider and fact category','clinical-linkage-{state}.json'],
   ['physician-cms','Physician CMS','Physician NPI','clinical-coverage-national.json'],
+  ['physician-annual','Physician annual utilization','Retained physician source row','providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json'],
+  ['physician-procedures','Physician procedures','Retained physician source row','providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json'],
+  ['physician-measures','Physician quality measures','Retained physician source row','providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json'],
+  ['physician-scores','Physician MIPS scores','Retained physician source row','providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json'],
   ['organization-billing','Medicare and Medicaid','Billing NPI','billing-reconciliation-national.json'],
   ['nppes-practices','NPPES secondary practices','Source address row','practice-reconciliation-national.json'],
   ['funding-afg','FEMA firefighter grants','Source award row','funding-reconciliation-{state}.json'],
@@ -965,7 +970,16 @@ for (const state of Object.keys(manifest.byState).sort()) {
       routes.push({state,route:profileRoute,counties:countyKeys});
       organizationClaimRoutes.set(claim.npi,routes);
     }
-    fieldLineage.add(profileRoute,countyKeys,brief);
+    const fieldCounts=fieldLineage.add(profileRoute,countyKeys,brief);
+    const physicianRows=providerPhysicianRows(brief.evidence);
+    for(const kind of ['annual','procedures','measures','scores'] as const){
+      const selected=physicianRows.filter(r=>r.kind===kind);
+      assert.equal(new Set(selected.map(r=>r.sourceId)).size,selected.length);
+      assert.equal(fieldCounts.mapped['physician-'+kind+':sourceId']??0,selected.length,'Physician row lost from field projection '+profileRoute);
+      for(const r of selected){
+        assert.ok(brief.evidence?.medicalOversight?.some(role=>role.person.npi===r.npi&&r.roleIds.includes(role.id)));
+      }
+    }
     clinicalLinkage[profileRoute]={sourceKeys:scopeFactsByProfile[profileRoute].sources.map(source=>source.key),counties:countyKeys,factCounts,physicianCms,organizationClaims,roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
@@ -1189,6 +1203,11 @@ const outsideStationRows=[...siteArchive].filter(([state])=>!Object.hasOwn(opera
 assert.equal(nationalOperations.retainedHistoricStationRows+outsideStationRows.length,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
 for(const [npi,entry] of Object.entries(physicianLedger))reconciliation.add('physician-cms',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:Object.values(entry.rows).reduce((a,b)=>a+b,0)});
+for(const [npi,entry] of Object.entries(physicianLedger)){
+  const rows=retainedPhysicianRows(npi);
+  assert.equal(rows.length,Object.values(entry.rows).reduce((a,b)=>a+b,0),'Retained physician row conservation '+npi);
+  for(const row of rows)reconciliation.add('physician-'+row.kind,{id:row.sourceId,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?'Exact physician NPI and source-reported medical oversight; individual/group scope':'Retained physician row without verified oversight relationship',routes:entry.routes.map(({state,route})=>({state,route})),label:'Reporting year '+row.reportingYear,observations:1});
+}
 for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
 for(const entry of practiceLedger){
   const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];

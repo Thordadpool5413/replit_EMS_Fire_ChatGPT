@@ -5,7 +5,7 @@ import type { CountyPracticeLocation } from '../src/services/countyPracticeLocat
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
-import { addOfficialSourceCoverage, countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
+import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
@@ -701,7 +701,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
-  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>}>={};
+  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>;evidenceCategories:EvidenceCategory[]}>={};
+  const profileCoverageByRoute:Record<string,Coverage>={};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.ok(
@@ -785,7 +786,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
-    clinicalLinkage[profileRoute]={roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence)};
+    clinicalLinkage[profileRoute]={roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
       locations: members.flatMap(({profile:p})=>[{
@@ -795,9 +796,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     });
     if (medicare) counts.medicare++;
     if (incidents) counts.nfirs++;
-    if (!row.county && !row.otherPlaces?.length) coverage[state].unassigned++;
-    for(const area of new Set([state,row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean)))
-      coverage[area]=countDepartment(coverage[area],brief.evidence,medicaid,medicare,incidents);
+    const profileCoverage=countDepartment(undefined,brief.evidence,medicaid,medicare,incidents);
+    if (!row.county && !row.otherPlaces?.length) profileCoverage.unassigned=1;
+    profileCoverageByRoute[profileRoute]=profileCoverage;
     counts.renderableBriefs++;
   }
   const official = buildOfficialEligibilityState(officialEligibility,state,officialCandidates);
@@ -822,8 +823,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
   for (const row of rows) {
     const route=row.ref.source+'/'+row.ref.id;
     const facts=scopeFactsByProfile[route];
+    const profile=profileCoverageByRoute[route];
+    addOfficialSourceCoverage(profile,facts);
+    clinicalLinkage[route].evidenceCategories=profileEvidenceCategories(profile);
     for(const area of new Set([state,row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))) {
-      addOfficialSourceCoverage(coverage[area],facts);
+      accumulateProviderCoverage(coverage[area],profile);
     }
   }
   if (process.argv[2]) {

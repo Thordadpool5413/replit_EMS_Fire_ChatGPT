@@ -70,18 +70,24 @@ def main():
                    "agencyOutcomes":any(m["kind"]=="outcome" for m in measures),
                    "agencyClinicalProcess":any(m["kind"]=="process" for m in measures)}
             assert flags==entry["flags"],(state,route)
+            categories=entry['evidenceCategories']
+            assert len(categories)==len(set(categories)) and set(categories)<=set(state_totals)-{'profiles','unassigned'},(state,route)
+            assert all((k in categories)==v for k,v in flags.items()),(state,route)
+            for k,v in {'organizationBillingIdentity':bool(f['billingNpis']),'officialEnrollment':f.get('officialEnrollmentRows',0)>0,'officialMoCredential':f.get('officialMoCredentialRows',0)>0,'waRates':f.get('waAmbulanceRateRows',0)>0}.items():
+                assert (k in categories)==v,(state,route,k)
             places={p["county"] for p in row.get("otherPlaces",[])}
             if row["county"]:places.add(row["county"])
             assert places<=expected_counties
             for area in places|{state}:
                 totals[area]["profiles"]+=1
-                for k,value in flags.items():totals[area][k]+=int(value)
+                for k in categories:totals[area][k]+=1
+                if not places:totals[area]['unassigned']+=1
         for area,counts in totals.items():
-            assert all(counts[k]==coverage[area][k] for k in ("profiles",*FIELDS)),(state,area)
-        assert all(state_totals[k]==totals[state][k] for k in ("profiles",*FIELDS)),state
+            assert all(counts[k]==coverage[area][k] for k in coverage[area] if k!='unassigned'),(state,area)
+        assert all(state_totals[k]==totals[state][k] for k in state_totals if k!='unassigned'),state
         national.update(totals[state])
     assert county_count==3144
-    assert all(national[k]==summary["national"][k] for k in ("profiles",*FIELDS))
+    assert all(national[k]==summary["national"][k] for k in summary['national'] if k!='unassigned')
     result={"national":dict(national),"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
             "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"physicianCmsYear":first["year"],
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}

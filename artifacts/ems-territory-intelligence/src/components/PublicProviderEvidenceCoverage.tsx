@@ -121,8 +121,7 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
       {!snapshot && !failed ? <p role="status">Loading historical source listing audit…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
       {snapshot&&<CoverageScopeDetails snapshot={snapshot} state={state} county={county}/>}
     </details>
-    {national && snapshot && <>
-      <p className="text-sm">{Object.keys(snapshot.byState).length} states and districts · {Object.keys(snapshot.byCounty).length.toLocaleString()} county areas · snapshot {snapshot.snapshotDate}</p>
+    {national && <>
       <label className="block text-sm my-2">State or district
         <select className="block border rounded px-2 py-1" value={selectedState} onChange={event => setSelectedState(event.target.value)}>
           <option value="">Select a state or D.C.</option>

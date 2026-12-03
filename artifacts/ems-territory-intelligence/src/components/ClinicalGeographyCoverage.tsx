@@ -5,7 +5,7 @@ import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,ty
 
 const fields=Object.keys(coverageLabels) as (keyof typeof coverageLabels)[];
 const clinicalFields=['profiles','directorNpi','agencyOutcomes','medicare'] as const;
-function Counts({counts,keys=fields}:{counts:Coverage;keys:readonly (keyof typeof coverageLabels)[]}){
+function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof typeof coverageLabels)[]}){
   return <dl className="pr-metrics">{keys.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key].toLocaleString('en-US')}</dd></div>)}</dl>;
 }
 export function ClinicalGeographyCoverage({state='all',county}:{state?:string;county?:string}){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addOfficialSourceCoverage, countDepartment } from './departmentCoverage';
+import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, parseDepartmentEvidenceIndex, evidenceCategorySections, emptyCoverage, countDepartment } from './departmentCoverage';
 import { departmentCouncilRecords } from '../data/departmentCouncilRecords';
 import { departmentAwards } from '../../build/departmentAwards';
 import type { DirectoryProvider } from './providerCatalog';
@@ -69,4 +69,18 @@ test('retained enrollment and rate observations count once per matched provider 
   assert.equal(c.medicaid,0);
   assert.equal(c.agencyOutcomes,0);
   assert.equal(c.physicianAnnual,0);
+});
+
+test('exact provider evidence categories are the single source for rollups and directory filters',()=>{
+  const profile=countDepartment(undefined,undefined,false);
+  addOfficialSourceCoverage(profile,{billingNpis:['123'],officialEnrollmentRows:2,waAmbulanceRateRows:1});
+  const categories=profileEvidenceCategories(profile);
+  assert.deepEqual(categories,['organizationBillingIdentity','officialEnrollment','waRates']);
+  assert.equal(evidenceCategorySections.waRates,'claims');
+  assert.deepEqual(parseDepartmentEvidenceIndex({'registry/nppes:123':{evidenceCategories:categories}}),{'registry/nppes:123':categories});
+  assert.throws(()=>parseDepartmentEvidenceIndex({'registry/nppes:123':{evidenceCategories:['invented']}}));
+  assert.throws(()=>parseDepartmentEvidenceIndex({'registry/nppes:123':{evidenceCategories:['waRates','waRates']}}));
+  const state=emptyCoverage(),county=emptyCoverage();
+  accumulateProviderCoverage(state,profile);accumulateProviderCoverage(county,profile);
+  assert.deepEqual(state,county);assert.equal(state.officialEnrollment,1);
 });

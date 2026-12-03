@@ -137,3 +137,42 @@ export async function loadNationalDepartmentCoverage():Promise<NationalDepartmen
   for(const k of Object.keys(coverageLabels) as (keyof Coverage)[])if(data.national[k]!==Object.values(data.states).reduce((n,c)=>n+c[k],0))throw Error('National and state counts differ');
   return data;
 }
+
+export type EvidenceCategory=Exclude<keyof typeof coverageLabels,'profiles'>;
+export const evidenceCategorySections:Record<EvidenceCategory,string>={
+  device:'equipment',aed:'equipment',supplier:'equipment',inventory:'equipment',purchase:'equipment',
+  funding:'grants',quality:'quality',medicalDirection:'quality',directorNpi:'quality',
+  physicianAnnual:'claims',physicianProcedures:'claims',physicianQuality:'quality',
+  agencyOutcomes:'quality',agencyClinicalProcess:'quality',payerMix:'claims',denials:'claims',
+  medicaid:'claims',medicare:'claims',incidents:'operations',departmentFacts:'operations',
+  capabilities:'operations',procurement:'equipment',publishedBilling:'claims',namedContacts:'people',
+  stationDirectory:'stations',serviceArea:'stations',organizationBillingIdentity:'claims',
+  officialEnrollment:'claims',officialMoCredential:'sources',waRates:'claims',
+};
+export const evidenceCategories=Object.keys(evidenceCategorySections) as EvidenceCategory[];
+export function profileEvidenceCategories(count: Coverage):EvidenceCategory[] {
+  if(count.profiles!==1)throw Error('Expected a single canonical provider');
+  return evidenceCategories.filter(category=>count[category]>0);
+}
+export function accumulateProviderCoverage(area:Coverage,profile:Coverage){
+  if(profile.profiles!==1)throw Error('Expected a single canonical provider');
+  for(const key of Object.keys(area) as (keyof Coverage)[])area[key]+=profile[key];
+}
+export function parseDepartmentEvidenceIndex(raw:unknown):Record<string,EvidenceCategory[]>{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid provider evidence index');
+  const entries=Object.entries(raw as Record<string,{evidenceCategories?:unknown}>);
+  const index:Record<string,EvidenceCategory[]>={};
+  const allowed=new Set<string>(evidenceCategories);
+  for(const [route,record] of entries){
+    const categories=record?.evidenceCategories;
+    if(!route.includes('/')||!Array.isArray(categories)||categories.some(k=>typeof k!=='string'||!allowed.has(k))||new Set(categories).size!==categories.length)throw Error('Invalid evidence index route '+route);
+    index[route]=categories as EvidenceCategory[];
+  }
+  return index;
+}
+export async function loadDepartmentEvidenceIndex(state:string){
+  if(!/^[A-Z]{2}$/.test(state))throw Error('Invalid state');
+  const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-linkage-'+state+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Provider evidence index unavailable');
+  return parseDepartmentEvidenceIndex(await response.json());
+}

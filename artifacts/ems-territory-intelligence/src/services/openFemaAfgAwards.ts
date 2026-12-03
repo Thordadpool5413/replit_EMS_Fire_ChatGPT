@@ -31,6 +31,10 @@ export type OpenFemaAfgEdition = {
   records: OpenFemaAfgRow[];
 };
 
+export type FundingDisposition = {
+  sourceId:string; recipient:string; status:'linked'|'ambiguous'|'unmatched'|'outside_eligible_scope'|'duplicate_observation'|'review_required';
+  providerKeys:string[]; evidenceId?:string; sourceCounty?:string; reason?:string;
+};
 export type OpenFemaAfgCounters = {
   sourceRows: number;
   attachedRows: number;
@@ -72,23 +76,28 @@ export function resolveOpenFemaAfgAwards(
     firstFiscalYear: edition.firstFiscalYear,
     lastFiscalYear: edition.lastFiscalYear,
   };
+  const dispositions:FundingDisposition[]=[];
   const profiles = new Set<string>();
   const evidenceIds = new Set<string>();
 
   for (const row of edition.records) {
     if (row.vendorState !== state) continue;
     counters.sourceRows++;
+    const entry={sourceId:row.id,recipient:row.vendorName};
     if (row.programName !== OPENFEMA_AFG_PROGRAM || !row.id || !row.vendorName) {
       counters.unmatchedRows++;
+      dispositions.push({...entry,status:'unmatched',providerKeys:[]});
       continue;
     }
     const owners = names.get(normalizeAwardRecipientName(row.vendorName));
     if (!owners?.size) {
       counters.unmatchedRows++;
+      dispositions.push({...entry,status:'unmatched',providerKeys:[]});
       continue;
     }
     if (owners.size !== 1) {
       counters.ambiguousRows++;
+      dispositions.push({...entry,status:'ambiguous',providerKeys:[...owners].sort()});
       continue;
     }
 
@@ -128,7 +137,8 @@ export function resolveOpenFemaAfgAwards(
     (byProvider[key] ??= []).push(evidence);
     profiles.add(key);
     counters.attachedRows++;
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId});
   }
   counters.profileCount = profiles.size;
-  return { byProvider, counters };
+  return { byProvider, counters, dispositions };
 }

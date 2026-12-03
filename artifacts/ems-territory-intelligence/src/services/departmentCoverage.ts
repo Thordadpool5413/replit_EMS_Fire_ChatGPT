@@ -183,3 +183,47 @@ export async function loadDepartmentEvidenceIndex(state:string){
   if(!response.ok)throw Error('Provider evidence index unavailable');
   return parseDepartmentEvidenceIndex(await response.json());
 }
+
+export const fundingSources={afg:'FEMA Assistance to Firefighters Grants',publicAssistance:'FEMA Public Assistance',other:'Federal contracts and Texas fire grants',stateEms:'State EMS awards'} as const;
+export type FundingSource=keyof typeof fundingSources;
+type FundingStatus='linked'|'ambiguous'|'unmatched'|'outside_eligible_scope'|'duplicate_observation'|'review_required';
+export type FundingCounts=Record<FundingStatus|'sourceRows',number>;
+export type FundingSummary=Record<FundingSource,FundingCounts>;
+type FundingLedgerRow={status:FundingStatus;routes:{route:string;counties:string[]}[]};
+const fundingStatuses:FundingStatus[]=['linked','ambiguous','unmatched','outside_eligible_scope','duplicate_observation','review_required'];
+function assertFundingSummary(summary:FundingSummary){
+  for(const source of Object.keys(fundingSources) as FundingSource[]){
+    const counts=summary?.[source];
+    if(!counts||['sourceRows',...fundingStatuses].some(k=>!Number.isSafeInteger(counts[k as keyof FundingCounts])||counts[k as keyof FundingCounts]<0)||fundingStatuses.reduce((sum,k)=>sum+counts[k],0)!==counts.sourceRows)throw Error('Incomplete funding reconciliation: '+source);
+  }
+}
+export async function loadFundingReconciliation(state='all',county?:string):Promise<FundingSummary>{
+  if(state!=='all'&&!/^[A-Z]{2}$/.test(state))throw Error('Invalid funding geography');
+  const file=county&&state!=='all'?state:'national';
+  const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/funding-reconciliation-'+file+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Retained funding reconciliation unavailable');
+  const data=await response.json();
+  if(data.schemaVersion!==1)throw Error('Invalid funding reconciliation');
+  if(!county||state==='all'){
+    const summary=state==='all'?data.national:data.states?.[state];
+    assertFundingSummary(summary);
+    return summary;
+  }
+  if(data.state!==state)throw Error('Funding geography mismatch');
+  assertFundingSummary(data.summary);
+  const result={} as FundingSummary;
+  for(const source of Object.keys(fundingSources) as FundingSource[]){
+    const rows=data.sources?.[source] as FundingLedgerRow[];
+    if(!Array.isArray(rows)||rows.length!==data.summary[source].sourceRows)throw Error('Incomplete funding source ledger');
+    // An unresolved recipient is not assigned by county name. Only exact linked
+    // routes and separately identified review candidates have geographic scope.
+    const counts:FundingCounts={sourceRows:0,linked:0,ambiguous:0,unmatched:0,outside_eligible_scope:0,duplicate_observation:0,review_required:0};
+    for(const row of rows){
+      if(!fundingStatuses.includes(row.status)||!Array.isArray(row.routes))throw Error('Invalid funding disposition');
+      if(!row.routes.some(route=>route.counties.includes(county)))continue;
+      counts.sourceRows++;counts[row.status]++;
+    }
+    result[source]=counts;
+  }
+  return result;
+}

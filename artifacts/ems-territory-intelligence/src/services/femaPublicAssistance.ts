@@ -1,6 +1,7 @@
 import type { DirectoryProvider } from './providerCatalog';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
 import { normalizeAwardRecipientName } from './awardRecipientName';
+import type { FundingDisposition } from './openFemaAfgAwards';
 import type { ProviderFundingEvidence } from '../data/providerProfileEvidence';
 
 export type FemaPublicAssistanceRow = {
@@ -146,39 +147,49 @@ export function resolveFemaPublicAssistanceAwards(
     unmatchedRows: 0,
     profileCount: 0,
   };
+  const dispositions:FundingDisposition[]=[];
   const attachedProfiles = new Set<string>();
   const attachedEvidenceIds = new Set<string>();
 
   for (const row of edition.records) {
     if (row.stateAbbreviation !== state) continue;
     counters.sourceRows++;
+    const entry={sourceId:row.id,recipient:row.applicantName,...(row.county?{sourceCounty:row.county}:{})};
     if (
       row.damageCategoryCode !== 'E - Buildings and Equipment' ||
       row.eligibilityStatus !== 'E' ||
       row.fundingStatus !== 'O'
-    )
+    ) {
+      dispositions.push({...entry,status:'outside_eligible_scope',providerKeys:[]});
       continue;
+    }
     counters.eligibleAndObligatedRows++;
 
     const owners = names.get(normalizeAwardRecipientName(row.applicantName));
     if (!owners?.size) {
       counters.unmatchedRows++;
+      dispositions.push({...entry,status:'unmatched',providerKeys:[]});
       continue;
     }
     if (owners.size !== 1) {
       counters.ambiguousRows++;
+      dispositions.push({...entry,status:'ambiguous',providerKeys:[...owners].sort()});
       continue;
     }
 
     const [key] = owners;
     const evidence = fundingEvidence(row, edition.retrievedAt);
-    if (attachedEvidenceIds.has(key + '|' + evidence.evidenceId)) continue;
+    if (attachedEvidenceIds.has(key + '|' + evidence.evidenceId)) {
+      dispositions.push({...entry,status:'duplicate_observation',providerKeys:[key],evidenceId:evidence.evidenceId});
+      continue;
+    }
     attachedEvidenceIds.add(key + '|' + evidence.evidenceId);
     (byProvider[key] ??= []).push(evidence);
     attachedProfiles.add(key);
     counters.attachedRows++;
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId:evidence.evidenceId});
   }
 
   counters.profileCount = attachedProfiles.size;
-  return { byProvider, counters };
+  return { byProvider, counters, dispositions };
 }

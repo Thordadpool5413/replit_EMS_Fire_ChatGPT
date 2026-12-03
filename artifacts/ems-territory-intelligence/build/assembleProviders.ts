@@ -53,7 +53,8 @@ import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
-import { assertRetainedEvidence } from '../src/services/reconcileProviderEvidence';
+import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
+import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -219,6 +220,8 @@ const physicianRowCounts = (npi:string) => {
 };
 type PhysicianRowCounts=ReturnType<typeof physicianRowCounts>;
 const retainedEvidenceByKey = new Map(providerProfileEvidence.map(entry => [entry.registryKey, entry]));
+const fundingReconciliationByState:Record<string,Record<string,Record<string,number>>>={};
+let duplicatePublicAssistanceRows=0;
 const publicAssistanceTotals = {
   sourceRows: 0,
   eligibleAndObligatedRows: 0,
@@ -706,8 +709,54 @@ for (const state of Object.keys(manifest.byState).sort()) {
   assert.ok(awards.stateEms.counters.attached <= awards.stateEms.counters.rows);
   assert.ok(!awards.stateEms.candidates.some(candidate => candidate.reason === 'invalid-review'),
     'A reviewed state EMS award identity no longer resolves uniquely in ' + state);
+  const directoryByKey=new Map(rows.map(row=>[profileSourceKey(row.ref),row]));
+  const asRoute=(key:string)=>{
+    const row=directoryByKey.get(key);
+    assert.ok(row,'Funding identity missing canonical provider route: '+state+' '+key);
+    return {route:row.ref.source+'/'+row.ref.id,counties:[...new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)].filter(Boolean))].sort()};
+  };
+  const stateEmsAttached=new Map<string,string>();
+  for(const [key,events] of Object.entries(awards.stateEms.byProvider))
+    for(const event of events)if(event.evidenceId)stateEmsAttached.set(event.evidenceId,key);
+  const stateEmsCandidates=new Map(awards.stateEms.candidates.map(c=>[c.recordId,c]));
+  const stateEmsDuplicates=new Set(awards.stateEms.duplicateRecords.map(c=>c.recordId));
+  const seenStateEms=new Set<string>();
+  const stateEms:FundingDisposition[]=awards.stateEms.records.map(row=>{
+    const sourceId=row.recordId,recipient=row.recipient,entry={sourceId,recipient,...(row.reportedCounty?{sourceCounty:row.reportedCounty}:{})};
+    const candidate=stateEmsCandidates.get(sourceId);
+    const key=stateEmsAttached.get(sourceId);
+    const repeated=seenStateEms.has(sourceId);
+    seenStateEms.add(sourceId);
+    if(candidate?.reason==='conflicting-row')return {...entry,status:'ambiguous',providerKeys:[]};
+    if(repeated||stateEmsDuplicates.has(sourceId))return {...entry,status:'duplicate_observation',providerKeys:key?[key]:[]};
+    if(key)return {...entry,status:'linked',providerKeys:[key],evidenceId:sourceId};
+    return {...entry,status:candidate?.reason==='ambiguous-recipient'?'ambiguous':candidate?.reason==='unmatched-recipient'?'unmatched':'review_required',providerKeys:candidate?.providerKeys??[],reason:candidate?.reason??'unclassified-source-record'};
+  });
+  const sources={...awards.dispositions,stateEms};
+  const stateSummary:Record<string,Record<string,number>>={};
+  const sourceLedger=Object.fromEntries(Object.entries(sources).map(([source,entries])=>{
+    const counts:Record<string,number>={sourceRows:entries.length,linked:0,ambiguous:0,unmatched:0,outside_eligible_scope:0,duplicate_observation:0,review_required:0};
+    const ledger=entries.map(entry=>{
+      counts[entry.status]++;
+      if(entry.status==='linked')assert.equal(entry.providerKeys.length,1);
+      return {...entry,routes:entry.providerKeys.map(asRoute)};
+    });
+    assert.equal(counts.sourceRows,counts.linked+counts.ambiguous+counts.unmatched+counts.outside_eligible_scope+counts.duplicate_observation+counts.review_required);
+    stateSummary[source]=counts;
+    return [source,ledger];
+  }));
+  assert.equal(stateSummary.afg.sourceRows,awards.counters.afg.sourceRows);
+  assert.equal(stateSummary.afg.linked,awards.counters.afg.attachedRows);
+  assert.equal(stateSummary.publicAssistance.sourceRows,awards.counters.publicAssistance.sourceRows);
+  assert.equal(stateSummary.publicAssistance.linked,awards.counters.publicAssistance.attachedRows);
+  assert.equal(stateSummary.other.sourceRows,awards.counters.stateGrantRows+awards.counters.contractRows);
+  assert.equal(stateSummary.stateEms.sourceRows,awards.stateEms.counters.rows);
+  assert.equal(stateSummary.stateEms.linked,awards.stateEms.counters.attached);
+  duplicatePublicAssistanceRows+=stateSummary.publicAssistance.duplicate_observation;
+  fundingReconciliationByState[state]=stateSummary;
+  await publishSnapshot('funding-reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:stateSummary,sources:sourceLedger}));
   const awardFile = 'awards-'+state+'.json';
-  const payload = JSON.stringify(awards);
+  const payload = JSON.stringify({byProvider:awards.byProvider,counters:awards.counters,stateEms:awards.stateEms});
   generatedFiles.set('/data/providers/'+awardFile,payload);
   if(process.argv[2]) await writeFile(path.join(process.argv[2],awardFile),payload);
   console.log('Department award matches',state,JSON.stringify(awards.counters),Object.keys(awards.byProvider).length);
@@ -733,6 +782,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'NERIS department facts failed for ' + profileSourceKey(row.ref),
     );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
+    const retainedAwards=awards.byProvider[profileSourceKey(row.ref)]??[];
+    if(retainedAwards.length){
+      const presented=new Set((brief.evidence?.funding??[]).map(observationKey));
+      for(const award of retainedAwards)assert.ok(presented.has(observationKey(award)),'Retained award absent from canonical brief: '+profileSourceKey(row.ref)+' '+award.title);
+    }
     if (brief.evidenceRegistryKey) {
       const retained = retainedEvidenceByKey.get(brief.evidenceRegistryKey);
       assert.ok(retained && brief.evidence, 'Missing retained provider evidence '+brief.evidenceRegistryKey);
@@ -939,9 +993,9 @@ assert.equal(
 assert.equal(
   publicAssistanceTotals.attachedRows +
     publicAssistanceTotals.ambiguousRows +
-    publicAssistanceTotals.unmatchedRows,
+    publicAssistanceTotals.unmatchedRows + duplicatePublicAssistanceRows,
   publicAssistanceTotals.eligibleAndObligatedRows,
-  'Every eligible FEMA obligation must be attached, ambiguous or unmatched exactly once',
+  'Every eligible FEMA obligation must be attached, ambiguous, unmatched or a duplicate observation exactly once',
 );
 console.log('Validated FEMA Public Assistance profile mapping', JSON.stringify({
   ...publicAssistanceTotals,
@@ -963,6 +1017,14 @@ console.log('Validated OpenFEMA AFG provider mapping', JSON.stringify({
   lastFiscalYear: openFemaAfgEdition.lastFiscalYear,
   outsideDirectoryScope: openFemaAfgEdition.records.length - afgInDirectoryScope.length,
 }));
+const nationalFunding:Record<string,Record<string,number>>={};
+for(const summary of Object.values(fundingReconciliationByState))for(const [source,counts] of Object.entries(summary)){
+  const total=nationalFunding[source]??={};
+  for(const [status,count] of Object.entries(counts))total[status]=(total[status]??0)+count;
+}
+assert.equal(Object.keys(fundingReconciliationByState).length,51);
+const outsideFunding={afg:openFemaAfgEdition.records.filter(row=>!Object.hasOwn(manifest.byState,row.vendorState)).map(row=>({sourceId:row.id,state:row.vendorState})),publicAssistance:femaPublicAssistanceEdition.records.filter(row=>!Object.hasOwn(manifest.byState,row.stateAbbreviation)).map(row=>({sourceId:row.id,state:row.stateAbbreviation}))};
+await publishSnapshot('funding-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalFunding,states:fundingReconciliationByState,outsideDirectory:outsideFunding}));
 const auditRows=Object.values(officialAudit).flat();
 const outsideDirectory=[...officialEligibility.byState].filter(([state])=>!Object.hasOwn(officialAudit,state)).flatMap(([state,rows])=>rows.map(row=>({state,id:row.enrollmentId,status:'outside_state_dc_directory'})));
 assert.equal(auditRows.filter(x=>x.type==='enrollment').length+outsideDirectory.length,officialEligibility.manifest.sourceRows);

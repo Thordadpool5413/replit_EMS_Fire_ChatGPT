@@ -5,7 +5,7 @@ import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
-import { resolveOpenFemaAfgAwards, type OpenFemaAfgEdition } from '../src/services/openFemaAfgAwards';
+import { resolveOpenFemaAfgAwards, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
@@ -80,18 +80,23 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     unmatched: 0,
     contractCoverage: purchases.byState[state]?.status ?? 'unavailable',
   };
-  function accept(owners: Set<string> | undefined, event: ProviderFundingEvidence) {
+  const otherDispositions:FundingDisposition[]=[];
+  function accept(owners: Set<string> | undefined, event: ProviderFundingEvidence, sourceId:string, recipient:string, sourceCounty?:string) {
+    const entry={sourceId,recipient,...(sourceCounty?{sourceCounty}:{})};
     if (!owners?.size) {
       counters.unmatched++;
+      otherDispositions.push({...entry,status:'unmatched',providerKeys:[]});
       return;
     }
     if (owners.size !== 1) {
       counters.ambiguous++;
+      otherDispositions.push({...entry,status:'ambiguous',providerKeys:[...owners].sort()});
       return;
     }
     const key = [...owners][0];
     (byProvider[key] ??= []).push(event);
     counters.matched++;
+    otherDispositions.push({...entry,status:'linked',providerKeys:[key]});
   }
   const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants);
   counters.grantRows = afgAwards.counters.sourceRows;
@@ -113,7 +118,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
         date: r.startDate,
         url: 'https://www.usaspending.gov/award/' + encodeURIComponent(r.id),
       },
-    });
+    },'usaspending:'+r.id,r.recipient);
   }
   if (state === 'TX') {
     const byCountyAndName = new Map<string, Set<string>>();
@@ -142,7 +147,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
             date: edition.date,
             url: edition.url + '#page=' + row.page,
           },
-        });
+        },'texas:'+edition.date+':'+row.index+':'+row.page,row.recipient,row.county);
       }
     }
   }
@@ -168,5 +173,6 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
       publicAssistance: publicAssistance.counters,
     },
     stateEms,
+    dispositions:{afg:afgAwards.dispositions,publicAssistance:publicAssistance.dispositions,other:otherDispositions},
   };
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
-import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,type Coverage } from '../services/departmentCoverage';
+import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,loadFundingReconciliation,fundingSources,type Coverage,type FundingSource } from '../services/departmentCoverage';
 
 const fields=Object.keys(coverageLabels) as (keyof typeof coverageLabels)[];
 const clinicalFields=['profiles','directorNpi','agencyOutcomes','medicare'] as const;
@@ -11,6 +11,8 @@ function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof type
 export function ClinicalGeographyCoverage({state='all',county}:{state?:string;county?:string}){
   const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,staleTime:Infinity});
   const countyQuery=useQuery({queryKey:['department-coverage',state],queryFn:()=>loadDepartmentCoverage(state),enabled:Boolean(county&&state!=='all'),staleTime:Infinity});
+  const funding=useQuery({queryKey:['retained-funding-reconciliation',state,county],queryFn:()=>loadFundingReconciliation(state,county),staleTime:Infinity});
+  const fundingData=funding.data;
   const counts=county?countyQuery.data?.[county]:state==='all'?query.data?.national:query.data?.states[state];
   const active=county?countyQuery:query;
   const reconciliation=query.data?.physicianReconciliation;
@@ -28,6 +30,10 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
       <div><dt>Billing identities linked to provider routes</dt><dd>{query.data.organizationReconciliation.linkedNpis.toLocaleString('en-US')}</dd></div>
       <div><dt>Retained billing identities without a verified provider route</dt><dd>{query.data.organizationReconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div>
     </dl><p className="pr-muted">Distinct NPI identities in the retained billing files, not the number of agencies. Unlinked records are not missing information and require identity reconciliation before agency attribution.</p></details>}
+    <details><summary>Retained funding reconciliation</summary>
+      <p className="pr-muted">{county?'County figures include only mapped provider routes or identified review candidates. Unmatched records remain in the state ledger. County counts overlap.':'Retained source rows, not unique grants or funding dollars. Unresolved recipients are not missing data. Duplicate observations and ineligible source rows are not counted as additional awards.'}</p>
+      {funding.isPending?<p role="status">Loading retained funding reconciliation…</p>:funding.isError?<p role="status">Funding reconciliation unavailable. <button type="button" onClick={()=>void funding.refetch()}>Retry</button></p>:fundingData&&<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source</th><th>Retained rows</th><th>Linked</th><th>Ambiguous</th><th>Unmatched</th><th>Review required</th><th>Excluded</th><th>Duplicates</th></tr></thead><tbody>{(Object.keys(fundingSources) as FundingSource[]).map(source=>{const c=fundingData[source];return <tr key={source}><th scope="row">{fundingSources[source]}</th>{[c.sourceRows,c.linked,c.ambiguous,c.unmatched,c.review_required,c.outside_eligible_scope,c.duplicate_observation].map((count,i)=><td key={i}>{count.toLocaleString('en-US')}</td>)}</tr>})}</tbody></table></div>}
+    </details>
     {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
   </section>;
 }

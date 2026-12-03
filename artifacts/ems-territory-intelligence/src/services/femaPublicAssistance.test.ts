@@ -95,6 +95,7 @@ test('excludes unapproved, ineligible, and non-equipment project rows', () => {
   );
   assert.equal(result.counters.sourceRows, 4);
   assert.equal(result.counters.eligibleAndObligatedRows, 0);
+  assert.ok(result.dispositions.every(r=>r.status==='outside_eligible_scope'));
   assert.equal(result.counters.attachedRows, 0);
 });
 
@@ -128,6 +129,8 @@ test('deduplicates identical project-version observations across query terms', (
     edition([row(), row()]),
   );
   assert.equal(result.counters.attachedRows, 1);
+  assert.deepEqual(result.dispositions.map(r=>r.status),['linked','duplicate_observation']);
+  assert.equal(result.dispositions[0].evidenceId,result.dispositions[1].evidenceId);
 });
 
 test('renders FEMA applicant geography and project scope without state-grant assumptions', () => {

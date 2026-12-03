@@ -45,6 +45,9 @@ test('attaches historical AFG records only to one exact normalized same-state pr
   const events = Object.values(result.byProvider).flat();
   assert.equal(result.counters.sourceRows, 1);
   assert.equal(result.counters.attachedRows, 1);
+  assert.equal(result.dispositions[0].status,'linked');
+  assert.equal(result.dispositions[0].providerKeys.length,1);
+  assert.equal(result.dispositions[0].evidenceId,events[0].evidenceId);
   assert.equal(result.counters.profileCount, 1);
   assert.equal(events.length, 1);
   assert.equal(events[0].evidenceType, 'fema-afg');
@@ -68,6 +71,7 @@ test('withholds ambiguous and unmatched awardees and never moves awards across s
   assert.deepEqual(Object.keys(result.byProvider), []);
   assert.equal(result.counters.sourceRows, 2);
   assert.equal(result.counters.ambiguousRows, 1);
+  assert.deepEqual(result.dispositions.map(r=>[r.status,r.providerKeys.length]),[['ambiguous',2],['unmatched',0]]);
   assert.equal(result.counters.unmatchedRows, 1);
   assert.equal(result.counters.attachedRows, 0);
 });

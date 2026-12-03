@@ -157,9 +157,15 @@ export function requiredProviderCatalogAssets() {
   const stateAssets=STATE_CODES.flatMap(state=>[
     state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
     'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
+    'ambulance-operators-'+state,'stations-'+state,'contacts-'+state,
+    'awards-'+state,'nfirs-'+state,'practices-'+state,
   ]);
+  // The same assembler emits all of these shards. A partial prebuilt directory must
+  // be regenerated rather than quietly hiding previously acquired evidence.
+  const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
   return ['index.html','source-revision.json',...[
-    ...stateAssets,'clinical-coverage-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
+    ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
+    'clinical-coverage-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority',
   ].map(file=>'data/providers/'+file+'.json')];
 }

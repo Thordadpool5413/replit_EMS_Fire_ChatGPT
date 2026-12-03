@@ -51,6 +51,7 @@ import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput }
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
+import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -221,6 +222,11 @@ await publishSnapshot('national-ambulance-reconciliation.json', JSON.stringify({
   states: nationalAmbulance.states,
 }));
 const officialEligibility = await loadOfficialEligibilityInputs();
+const waRateEdition = JSON.parse(await readFile(new URL('../../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json', import.meta.url), 'utf8')) as {observedOn:string;sourceUrl:string;count:number;rows:Omit<WaRate,'sourceRow'>[]};
+assert.equal(waRateEdition.count,643);
+assert.equal(waRateEdition.rows.length,waRateEdition.count);
+assert.equal(waRateEdition.observedOn,'2026-12-02');
+assert.equal(waRateEdition.sourceUrl,'https://data.wa.gov/d/r9b2-b8ff');
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
@@ -688,7 +694,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
   const presenceByProfile: Record<string, string[]> = {};
-  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number}> = {};
+  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
@@ -790,6 +796,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     facts.officialMoCredentialRows=entry?.credentials.length??0;
   }
   await publishSnapshot('official-eligibility-'+state+'.json',JSON.stringify(official.shard));
+  if(state==='WA') {
+    const wa=reconcileWaRates(waRateEdition.rows.map((row,i)=>({...row,sourceRow:i+1})),officialCandidates);
+    const shard:WaRateShard={schemaVersion:1,state:'WA',observedOn:waRateEdition.observedOn,sourceUrl:waRateEdition.sourceUrl,byProfile:wa.byProfile};
+    assert.equal(wa.audit.length,waRateEdition.count);
+    assert.equal(Object.values(wa.byProfile).flat().length,wa.audit.filter(a=>a.disposition==='mapped_exact_gaso_npi').length);
+    for(const [route,facts] of Object.entries(scopeFactsByProfile))facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
+    await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
+    await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit}));
+  }
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));

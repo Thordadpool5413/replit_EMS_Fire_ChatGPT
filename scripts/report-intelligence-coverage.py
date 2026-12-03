@@ -194,7 +194,7 @@ def measure(directory,ledger_dir=None):
         'countyColumns':['profiles',*[s+'.'+k for s in SCOPES for k in STATES],*[m+'.'+c for m in ids for c in COLS]],
         'counties':county_rows,'inputHashes':hashes,
         'detailSources':{'sourceFacts':'/data/providers/eligibility-facts-{state}.json','presence':'/data/providers/evidence-presence-{state}.json','profile':'/data/providers/{state}.json','ledger':'CI artifact, one provider-keyed JSON shard per state'},
-        'interpretation':policy['decision']}
+        'interpretation':policy['certification']['decision']}
 def serialize(r):
     rows=r.pop('counties')
     return json.dumps(r,indent=2,ensure_ascii=False)[:-2]+',\n  "counties": {\n'+',\n'.join('    '+json.dumps(k)+': '+json.dumps(v,separators=(',',':')) for k,v in rows.items())+'\n  }\n}\n'

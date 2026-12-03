@@ -1,3 +1,4 @@
+import React from 'react';
 import { HeartPulse } from 'lucide-react';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { physicianCmsRecord } from '../../services/physicianCmsEvidence';

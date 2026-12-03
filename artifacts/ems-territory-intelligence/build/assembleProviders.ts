@@ -471,6 +471,13 @@ for (const state of Object.keys(manifest.byState).sort()) {
         hasPhone ||= !!info.phone;
       }
     }
+    // Retain billing-only contact records with their original organization identity.
+    // Do not count them as verified operational headquarters phones.
+    const billingContactNpis=[billingIdentityLinks[key]?.npi,linkedBillingOrganization(key,evidence)].filter((npi):npi is string=>!!npi);
+    for(const npi of billingContactNpis){
+      const sourceKey='NPI:'+npi,info=allContacts.get(sourceKey);
+      if(info)contacts[sourceKey]=info;
+    }
     if (hasPhone) counts.withPublishedPhone++;
     const associatedCounties = new Set(
       members.flatMap((m) => (m.profile.countyFips ? [m.profile.countyFips] : [])),

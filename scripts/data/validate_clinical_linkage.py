@@ -146,7 +146,41 @@ def main():
         assert sorted(entry["routes"],key=sort_key)==sorted(routes,key=sort_key),npi
         assert entry["rows"]==record,npi
         assert entry["status"]==("linked" if routes else "retained_without_verified_provider_route"),npi
-    result={"national":dict(national),"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
+    retained_practices={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary"/(str(prefix)+".json"))}
+    practice=read(d/"practice-reconciliation-national.json")
+    assert practice["schemaVersion"]==1 and practice["sourceRows"]==len(retained_practices)==len(practice["rows"])
+    assert {row["sourceKey"] for row in practice["rows"]}==set(retained_practices)
+    practice_by_key={row["sourceKey"]:row for row in practice["rows"]}
+    published_practices={}
+    practice_route_cache={}
+    for state in states:
+        for county,records in read(d/("practices-"+state+".json")).items():
+            assert counties[county]==state
+            for record in records:
+                key=record["key"]
+                assert key not in published_practices
+                published_practices[key]=(county,record)
+    for key,entry in practice_by_key.items():
+        source=retained_practices[key]
+        assert entry["npi"]==source["parentNpi"] and entry["addressState"]==source["address"]["state"]
+        assert entry["status"] in {"linked_operating_identity","linked_billing_identity","ambiguous_billing_identity","no_verified_provider_route"}
+        if entry.get("ref"):
+            ref=entry["ref"]
+            route=ref["source"]+"/"+ref["id"]
+            links=read(d/("clinical-linkage-"+ref["state"]+".json")) if ref["state"] not in practice_route_cache else practice_route_cache[ref["state"]]
+            practice_route_cache[ref["state"]]=links
+            assert route in links,(key,route)
+            if entry["status"]=="linked_billing_identity":
+                assert entry["npi"] in links[route]["organizationBillingNpis"],key
+        if entry.get("county"):
+            county,record=published_practices[key]
+            assert county==entry["county"] and counties[county]==source["address"]["state"]
+            assert record["record"]==entry["ref"] and record["npi"]==entry["npi"]
+            assert (record.get("relationship")=="billing-identity")== (entry["status"]=="linked_billing_identity")
+        else:
+            assert key not in published_practices
+    practice_counts=dict(Counter(row["status"] for row in practice["rows"]))
+    result={"national":dict(national),"practiceReconciliation":practice_counts,"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
             "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:

@@ -44,6 +44,7 @@ export type DepartmentContact = {
   emergencyManagement?: string;
   mailing?: string;
   licenses?: string[];
+  registeredOfficial?: {name:string;role?:string};
 };
 export type RosterContact = {
   sourcePage: number;
@@ -153,7 +154,8 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     ),
     Promise.all([...npis].map((npi) => read('Original Medicare billing', loadMedicareSnapshot(npi)))),
   ]);
-  const contacts = keys.flatMap((k) => (contactsByKey?.[k] ? [{ key: k, ...contactsByKey[k] }] : []));
+  const contactKeys=[...new Set([...keys,...[...npis].map(npi=>'NPI:'+npi)])];
+  const contacts=contactKeys.flatMap(k=>contactsByKey?.[k]?[{key:k,...contactsByKey[k],billingOnly:!keys.includes(k)}]:[]);
   const records = profiles.filter((p): p is PublicProviderProfile => !!p);
   const awards=awardEdition?.byProvider[key]??[];
   const activity = incidentEdition?.[key.slice(8)];
@@ -365,12 +367,16 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     if (c.phone)
       facts.push({
         kind: 'people',
-        label: c.key.startsWith('FDID:') ? 'Headquarters phone' : 'Practice location phone',
+        label: c.billingOnly?'Linked billing organization practice phone':c.key.startsWith('FDID:') ? 'Headquarters phone' : 'Practice location phone',
         value: c.phone,
         note: c.agency,
         source: c.label + ' · ' + c.date,
       });
   }
+  for(const c of contacts)if(c.registeredOfficial)facts.push({
+    kind:'people',label:'NPPES registered organization official',
+    value:c.registeredOfficial.name,note:[c.registeredOfficial.role,c.agency,c.key,'Registry role, not verified agency decision-making authority'].filter(Boolean).join(' · '),source:c.label+' · '+c.date,
+  });
   const primary = records[0];
   if (primary)
     facts.push({

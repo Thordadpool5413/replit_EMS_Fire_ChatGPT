@@ -75,7 +75,7 @@ export function DepartmentContacts({
   const query = useDepartmentBrief(record),
     data = query.data;
   if (!data) return null;
-  const offices = data.contacts.filter((c) => c.phone || c.fax || c.website || c.mailing);
+  const offices = [...data.contacts,...data.billingContacts].filter((c) => c.phone || c.fax || c.website || c.mailing);
   const operationalOffices=offices.filter(c=>!c.billingOnly);
   if (summary && !operationalOffices.some((c) => c.phone)) return null;
   if (summary) {

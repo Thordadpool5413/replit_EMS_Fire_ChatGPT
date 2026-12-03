@@ -2506,7 +2506,8 @@
           "rows[].beneficiaryDayServices",
           "rows[].averageSubmittedCharge",
           "rows[].averageAllowedAmount",
-          "rows[].averageMedicarePayment"
+          "rows[].averageMedicarePayment",
+          "schemaVersion"
         ],
         "storage": "medicare-2024-{digit}.json",
         "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",

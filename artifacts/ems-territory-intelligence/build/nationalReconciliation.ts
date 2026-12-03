@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import mapping from '../../../DATA_DISPLAY_MAPPING.json';
+type Destination={section:string;label:string;scope:string};
+const destinations:Record<string,Destination>=mapping.relationshipDestinations.datasets;
 
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
@@ -38,9 +41,9 @@ export class NationalReconciliation {
     for(const state of this.states){byState[state]={};byProvider[state]={};}
     for(const [county,state] of this.countyState)if(this.states.includes(state))byCounty[county]={};
     for(const key of this.profiles.keys()){const i=key.indexOf('/');byProvider[key.slice(0,i)][key.slice(i+1)]={};}
-    const meta:Record<string,{label:string;grain:string;source:string}>={};
+    const meta:Record<string,{label:string;grain:string;source:string;destination?:Destination}>={};
     for(const [id,d] of this.datasets){
-      meta[id]={label:d.label,grain:d.grain,source:d.source};
+      meta[id]={label:d.label,grain:d.grain,source:d.source,destination:destinations[id]};
       const total=national[id]=empty();
       for(const row of d.rows){
         bump(total,row);

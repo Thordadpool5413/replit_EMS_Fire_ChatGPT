@@ -3,6 +3,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+import {ClinicalGeographyCoverage} from '../components/ClinicalGeographyCoverage';
+import {emptyCoverage} from '../services/departmentCoverage';
 import {MobileBottomNav} from '../components/MobileBottomNav';
 import {ProviderEvidenceStatus} from '../components/PublicProviderEvidenceCoverage';
 import {WorkspaceHub} from '../components/WorkspaceHub';
@@ -26,8 +29,11 @@ test('five mobile destinations have readable labels and the correct selected gro
   assert.equal((html.match(/class="pi-mobile-nav__item(?: |")/g)??[]).length,5);
 });
 test('empty report explains the next step and disables exporting empty work',()=>{
- const html=renderToStaticMarkup(<WorkspaceHub kind="reports" agencies={[]} navigate={()=>{}} pending={0} online={false}/>);
+ const client=new QueryClient();
+ const html=renderToStaticMarkup(<QueryClientProvider client={client}><WorkspaceHub kind="reports" agencies={[]} navigate={()=>{}} pending={0} online={false}/></QueryClientProvider>);
  assert.ok(html.includes('Nationwide public provider evidence'));
+ assert.ok(html.includes('Loading source-linked coverage'));
+ assert.ok(html.includes('Historical source listing audit'));
  assert.ok(html.includes('Save an agency or log your first visit'));
  assert.match(html,/disabled=""/);assert.ok(html.includes('Offline'));
 });
@@ -104,4 +110,15 @@ test('provider evidence gaps are scoped to the audited bundle and do not imply z
  assert.match(html, /Operations<\/strong>: 1 source record attached/);
  assert.match(html, /No matching public record does not mean the fact is absent/);
  assert.doesNotMatch(html, /No activity|zero operations/i);
+});
+
+test('geographic evidence renders the canonical provider counts rather than a legacy listing total',()=>{
+ const client=new QueryClient();
+ const canonical={...emptyCoverage(),profiles:9,directorNpi:3,agencyOutcomes:2,medicare:5,officialEnrollment:4};
+ client.setQueryData(['national-department-clinical-coverage'],{schemaVersion:1,national:canonical,states:{FL:canonical}});
+ const html=renderToStaticMarkup(<QueryClientProvider client={client}><ClinicalGeographyCoverage state="FL"/></QueryClientProvider>);
+ assert.match(html,/Provider intelligence/);
+ assert.match(html,/Medical director with resolved physician NPI<\/dt><dd>3<\/dd>/);
+ assert.match(html,/Provider-specific structured clinical outcomes<\/dt><dd>2<\/dd>/);
+ assert.match(html,/Matched CMS ambulance enrollment<\/dt><dd>4<\/dd>/);
 });

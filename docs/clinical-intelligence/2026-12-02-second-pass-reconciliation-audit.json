@@ -6,7 +6,7 @@
   "originalHeldRows": 268,
   "secondPassCandidateRows": 57,
   "resolvedSourceRows": 29,
-  "remainingSourceRows": 239,
+  "remainingSourceRows": 238,
   "newMedicalOversightProfiles": 29,
   "newMedicalOversightRows": 29,
   "newPhysicianIdentityProfiles": 12,
@@ -5343,5 +5343,7 @@
         "FDID:OH:21121"
       ]
     }
-  ]
+  ],
+  "duplicateSourceRows": 1,
+  "dispositionedSourceRows": 30
 }

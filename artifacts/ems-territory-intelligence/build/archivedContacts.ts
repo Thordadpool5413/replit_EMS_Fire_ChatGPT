@@ -86,15 +86,12 @@ export async function archivedContacts() {
       if (id && !/^(?:n\/?a|none|unknown|<unavail>)$/i.test(id))
         licenses.add([id, state].filter(Boolean).join(' · '));
     }
-    const officialName=[row.native['Authorized Official First Name'],row.native['Authorized Official Middle Name'],row.native['Authorized Official Last Name']].filter(v=>v?.trim()).join(' ').trim();
-    const officialRole=row.native['Authorized Official Title or Position']?.trim();
     result.set(row.key, {
       agency: row.name,
       state: row.primaryAddress.state,
       label: 'CMS NPPES business practice record',
       date: cms.sourceDate,
       phone: row.telephone || undefined,
-      ...(officialName?{registeredOfficial:{name:officialName,role:officialRole||undefined}}:{}),
       licenses: licenses.size ? [...licenses] : undefined,
     });
   }

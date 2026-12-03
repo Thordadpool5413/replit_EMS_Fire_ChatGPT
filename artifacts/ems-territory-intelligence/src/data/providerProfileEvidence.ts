@@ -14,6 +14,7 @@ import { expandedProviderRecords } from './providerSourceExpansion';
 import { publicDepartmentLeadership } from './providerLeadership';
 import { providerMedicalDirection } from './providerMedicalDirection';
 import nationalClinicalEvidence from './providerNationalClinicalEvidence.json';
+import supplementalClinicalEvidence from './providerSupplementalClinicalEvidence.json';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
 import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
@@ -628,6 +629,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...northCarolinaCountyEmsEvidence,
   // Keep the pre-existing registry identity authoritative; clinical observations supplement it.
   ...nationalClinicalEvidence as ProviderEvidence[],
+  ...supplementalClinicalEvidence as ProviderEvidence[],
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

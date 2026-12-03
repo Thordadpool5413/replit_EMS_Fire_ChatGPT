@@ -730,18 +730,18 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if(candidate?.reason==='conflicting-row')return {...entry,status:'ambiguous',providerKeys:[]};
     if(repeated||stateEmsDuplicates.has(sourceId))return {...entry,status:'duplicate_observation',providerKeys:key?[key]:[]};
     if(key)return {...entry,status:'linked',providerKeys:[key],evidenceId:sourceId};
-    return {...entry,status:candidate?.providerKeys.length?'ambiguous':'unmatched',providerKeys:candidate?.providerKeys??[]};
+    return {...entry,status:candidate?.reason==='ambiguous-recipient'?'ambiguous':candidate?.reason==='unmatched-recipient'?'unmatched':'review_required',providerKeys:candidate?.providerKeys??[],reason:candidate?.reason??'unclassified-source-record'};
   });
   const sources={...awards.dispositions,stateEms};
   const stateSummary:Record<string,Record<string,number>>={};
   const sourceLedger=Object.fromEntries(Object.entries(sources).map(([source,entries])=>{
-    const counts:Record<string,number>={sourceRows:entries.length,linked:0,ambiguous:0,unmatched:0,outside_eligible_scope:0,duplicate_observation:0};
+    const counts:Record<string,number>={sourceRows:entries.length,linked:0,ambiguous:0,unmatched:0,outside_eligible_scope:0,duplicate_observation:0,review_required:0};
     const ledger=entries.map(entry=>{
       counts[entry.status]++;
       if(entry.status==='linked')assert.equal(entry.providerKeys.length,1);
       return {...entry,routes:entry.providerKeys.map(asRoute)};
     });
-    assert.equal(counts.sourceRows,counts.linked+counts.ambiguous+counts.unmatched+counts.outside_eligible_scope+counts.duplicate_observation);
+    assert.equal(counts.sourceRows,counts.linked+counts.ambiguous+counts.unmatched+counts.outside_eligible_scope+counts.duplicate_observation+counts.review_required);
     stateSummary[source]=counts;
     return [source,ledger];
   }));

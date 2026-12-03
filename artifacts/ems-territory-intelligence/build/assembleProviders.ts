@@ -228,6 +228,8 @@ assert.equal(waRateEdition.rows.length,waRateEdition.count);
 assert.equal(waRateEdition.observedOn,'2026-12-02');
 assert.equal(waRateEdition.sourceUrl,'https://data.wa.gov/d/r9b2-b8ff');
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
+const nationalClinicalCoverage=emptyCoverage();
+const stateClinicalCoverage:Record<string,Coverage>={};
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
@@ -810,11 +812,16 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
+  stateClinicalCoverage[state]=coverage[state];
+  for(const k of Object.keys(nationalClinicalCoverage) as (keyof Coverage)[]) nationalClinicalCoverage[k]+=coverage[state][k];
   generatedFiles.delete('/data/providers/contacts-' + state + '.json');
   counts.states++;
   counts.sourceRoutes += refs.length;
   counts.profiles += rows.length;
 }
+assert.equal(Object.keys(stateClinicalCoverage).length,51);
+assert.equal(nationalClinicalCoverage.profiles,counts.profiles);
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage}));
 for (const state of Object.keys(manifest.byState)) {
   const locations = Object.fromEntries(
     [...countyPracticeLocations].filter(([county]) => censusCountyState.get(county) === state),

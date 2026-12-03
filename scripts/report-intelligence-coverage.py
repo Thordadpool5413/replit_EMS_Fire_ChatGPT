@@ -97,7 +97,8 @@ def classify(row,facts,presence,as_of):
         'clinicalCohortDenominator':bool(any_cohort),'billingIdentity':bool(facts['billingNpis']),
         'positiveTransport':positive_transport,'sourcedCurrentDevice':facts['sourcedCurrentDeviceRows']>0,
         'datedInventoryObservation':facts['datedInventoryObservationRows']>0,
-        'officialMedicareEnrollment':enrollment,'officialMoCredential':mo_cred}
+        'officialMedicareEnrollment':enrollment,'officialMoCredential':mo_cred,
+        'waLocallySetAmbulanceRates':facts.get('waAmbulanceRateRows',0)>0}
     reasons={'nerisPositive':pos_neris,'nerisNoMedical':no_med,'stateServiceLevel':bool(state_levels),
         'stateCredential':explicit_cred,'credentialTermCurrent':current_cred,'ambulanceTaxonomy':taxonomy,
         'sourceMedicalOversight':bool(roles),'sourceClinicalObservation':bool(quality),

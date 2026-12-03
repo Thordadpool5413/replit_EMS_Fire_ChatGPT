@@ -279,6 +279,12 @@
       "scope": "medical",
       "evidenceField": "officialMoCredential",
       "description": "Distinct Missouri ground ambulance or EMRA source credential matched by exact normalized organization name, native street and ZIP; independent state directory listing, not verified active license or expiration."
+    },
+    {
+      "id": "waLocallySetAmbulanceRates",
+      "scope": "billing",
+      "evidenceField": "waLocallySetAmbulanceRates",
+      "description": "Washington state source-reported locally set or contracted ambulance rate records matched to a unique billing NPI; not a nationwide rate survey, paid claim, or contract validation."
     }
   ],
   "certification": {

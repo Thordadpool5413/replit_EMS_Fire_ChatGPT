@@ -1237,6 +1237,34 @@
       "storage": "research/clinical-intelligence/mo-operating-credentials-2026-12-02.json",
       "limitations": "No current license status or expiration in source; directory address is not a verified physical headquarters.",
       "nextAction": "Verify credential status and term independently; resolve unmatched and air operator scope."
+    },
+    {
+      "id": "wa-ground-ambulance-locally-set-rates-20261202",
+      "owner": "Washington Office of the Insurance Commissioner",
+      "url": "https://data.wa.gov/d/r9b2-b8ff",
+      "access": "Retained public Socrata edition; 643 source records with count and query URLs",
+      "nativeId": "Edition row ordinal and source-reported GASO NPI; not a durable government record ID",
+      "subject": "Locally set ambulance rates",
+      "scope": "Washington source-reported local and contracted rates",
+      "reportingPeriod": "Effective and recorded dates per source row; observed 2026-12-02",
+      "fields": [
+        "GASO name and NPI",
+        "rate type",
+        "effective date",
+        "recorded date",
+        "HCPCS rate fields",
+        "reported service counties and ZIPs",
+        "contracted provider identifiers"
+      ],
+      "attribution": "Unique exact same-state established billing NPI only; contract party is not assigned separately",
+      "retention": "Complete original source edition plus build reconciliation dispositions",
+      "lastSuccessfulRetrieval": "2026-12-02",
+      "acquired": 643,
+      "published": 0,
+      "publicationStatus": "Build verification pending; production publication not established",
+      "storage": "research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json",
+      "limitations": "Not paid claims, actual reimbursements, payer mix, confirmed current contract or headquarters. Zero is source-reported; missing is omitted.",
+      "nextAction": "Resolve unmatched and conflicting GASO and contractor identifiers using official corroboration; seek equivalent authoritative sources in other jurisdictions."
     }
   ]
 }

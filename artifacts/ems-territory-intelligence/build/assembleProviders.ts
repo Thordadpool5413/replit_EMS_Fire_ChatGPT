@@ -83,18 +83,29 @@ const readArchive = async (filename: string) =>
 const nfirs = JSON.parse(await readArchive('nfirs-2024')) as Record<string, Record<string, [number, number]>>;
 const emergencyServiceCodes = new Set(['A0427', 'A0429', 'A0430', 'A0431', 'A0433']);
 const cmsAmbulanceOperators = new Map<string, string[]>();
+const retainedOrganizationClaims=new Map<string,{medicareRows:number;medicaidYears:number}>();
+const retainedClaimCounts=(npi:string)=> {
+  const entry=retainedOrganizationClaims.get(npi)??{medicareRows:0,medicaidYears:0};
+  retainedOrganizationClaims.set(npi,entry);
+  return entry;
+};
 for (let digit = 0; digit < 10; digit++) {
   const name = 'medicare-2024-' + digit;
   const data = await readArchive(name);
   await publishSnapshot(name + '.json', data);
   const edition = JSON.parse(data) as { providers: Record<string, [string, string, string, string, [string, string, number, number | null][]]> };
   for (const [npi, [, , state, providerType, rows]] of Object.entries(edition.providers)) {
+    retainedClaimCounts(npi).medicareRows=rows.length;
     if (providerType !== 'Ambulance Service Provider') continue;
     if (!rows.some(([code, , , units]) => emergencyServiceCodes.has(code) && units !== null && units > 0)) continue;
     const operators = cmsAmbulanceOperators.get(state) ?? [];
     operators.push(npi);
     cmsAmbulanceOperators.set(state, operators);
   }
+}
+for(let prefix=10;prefix<=19;prefix++){
+  const entries=JSON.parse(await readFile(new URL('../public/data/medicaid/'+prefix+'.json',import.meta.url),'utf8')) as Record<string,Record<string,[number,number]>>;
+  for(const [npi,years] of Object.entries(entries))retainedClaimCounts(npi).medicaidYears=Object.keys(years).length;
 }
 const zctaCounty = JSON.parse(await readArchive('single-county-zcta')) as Record<string, string>;
 const censusCounties = JSON.parse(await readFile(new URL('../../../scripts/fixtures/census-2026-county-identities.json', import.meta.url), 'utf8')) as {
@@ -201,6 +212,7 @@ const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
 type PhysicianRoute = {state:string;route:string;counties:string[]};
 const physicianRoutes = new Map<string, PhysicianRoute[]>();
+const organizationClaimRoutes = new Map<string, PhysicianRoute[]>();
 const physicianRowCounts = (npi:string) => {
   const record=physicianCmsRecord(npi);
   return {annual:record?.annual ? 1 : 0,procedures:record?.procedures?.length??0,measures:record?.measures?.length??0,scores:record?.scores?.length??0};
@@ -807,6 +819,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
       npi,medicareRows:brief.medicare.find(edition=>edition?.npi===npi)?.rows.length??0,
       medicaidYears:Object.keys(brief.payments.find(payment=>payment.npi===npi)?.years??{}).length,
     }));
+    for(const claim of organizationClaims){
+      const retained=retainedOrganizationClaims.get(claim.npi);
+      if(!retained)continue;
+      assert.equal(claim.medicareRows,retained.medicareRows,'Medicare evidence lost for '+claim.npi);
+      assert.equal(claim.medicaidYears,retained.medicaidYears,'Medicaid evidence lost for '+claim.npi);
+      const routes=organizationClaimRoutes.get(claim.npi)??[];
+      routes.push({state,route:profileRoute,counties:countyKeys});
+      organizationClaimRoutes.set(claim.npi,routes);
+    }
     clinicalLinkage[profileRoute]={sourceKeys:scopeFactsByProfile[profileRoute].sources.map(source=>source.key),counties:countyKeys,factCounts,physicianCms,organizationClaims,roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
@@ -880,7 +901,14 @@ const physicianLedger=Object.fromEntries(Object.keys(physicianCmsSnapshot.physic
 }));
 const physicianReconciliation={retainedNpis:Object.keys(physicianLedger).length,linkedNpis:physicianRoutes.size,unlinkedNpis:Object.keys(physicianLedger).length-physicianRoutes.size,byNpi:physicianLedger};
 assert.equal(physicianReconciliation.retainedNpis,physicianReconciliation.linkedNpis+physicianReconciliation.unlinkedNpis);
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation}));
+const organizationLedger=Object.fromEntries([...retainedOrganizationClaims.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([npi,rows])=>{
+  const routes=organizationClaimRoutes.get(npi)??[];
+  return [npi,{status:routes.length?'linked':'retained_without_verified_provider_route',rows,routes}];
+}));
+const organizationReconciliation={retainedNpis:retainedOrganizationClaims.size,linkedNpis:organizationClaimRoutes.size,unlinkedNpis:retainedOrganizationClaims.size-organizationClaimRoutes.size};
+assert.equal(organizationReconciliation.retainedNpis,organizationReconciliation.linkedNpis+organizationReconciliation.unlinkedNpis);
+await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,byNpi:organizationLedger}));
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation}));
 for (const state of Object.keys(manifest.byState)) {
   const locations = Object.fromEntries(
     [...countyPracticeLocations].filter(([county]) => censusCountyState.get(county) === state),

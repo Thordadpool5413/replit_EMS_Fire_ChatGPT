@@ -8,11 +8,13 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.equal(providerCatalogRevisionMatches(null,sha),false);
   const assets=requiredProviderCatalogAssets();
   assert.equal(new Set(assets).size,assets.length);
-  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-']){
+  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-']){
     assert.equal(assets.filter(p=>new RegExp('/'+prefix+'[A-Z]{2}\\.json$').test(p)).length,51);
   }
   for(let digit=0;digit<10;digit++) assert.ok(assets.includes('data/providers/medicare-2024-'+digit+'.json'));
   assert.ok(assets.includes('data/providers/national-ambulance-reconciliation.json'));
   assert.ok(assets.includes('data/providers/wa-ambulance-rates.json'));
   assert.ok(assets.includes('data/providers/clinical-coverage-national.json'));
+  assert.ok(assets.includes('data/providers/billing-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/funding-reconciliation-national.json'));
 });

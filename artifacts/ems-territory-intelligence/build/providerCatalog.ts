@@ -165,7 +165,7 @@ export function requiredProviderCatalogAssets() {
   const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
   return ['index.html','source-revision.json',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
-    'clinical-coverage-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
+    'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority',
   ].map(file=>'data/providers/'+file+'.json')];
 }

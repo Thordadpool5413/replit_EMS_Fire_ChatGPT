@@ -1,0 +1,562 @@
+{
+  "profiles": 45580,
+  "mapped": {
+    "enrollmentProfiles": 5248,
+    "credentialProfiles": 42
+  },
+  "dispositions": {
+    "credential:hold_air_operator_base_scope": 12,
+    "credential:hold_multiple_provider_routes": 1,
+    "credential:hold_no_exact_name_street_zip": 224,
+    "credential:hold_non_missouri_or_missing_source_address": 2,
+    "credential:mapped_exact_name_street_zip": 42,
+    "enrollment:hold_multiple_provider_routes": 164,
+    "enrollment:hold_no_same_state_billing_npi": 4724,
+    "enrollment:mapped_same_state_exact_billing_npi": 5257
+  },
+  "outsideDirectory": 334,
+  "states": {
+    "AK": {
+      "enrollmentProfiles": 14,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 35,
+        "enrollment:mapped_same_state_exact_billing_npi": 14
+      }
+    },
+    "AL": {
+      "enrollmentProfiles": 84,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 64,
+        "enrollment:mapped_same_state_exact_billing_npi": 84
+      }
+    },
+    "AR": {
+      "enrollmentProfiles": 39,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 31,
+        "enrollment:mapped_same_state_exact_billing_npi": 39
+      }
+    },
+    "AZ": {
+      "enrollmentProfiles": 75,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 34,
+        "enrollment:mapped_same_state_exact_billing_npi": 75
+      }
+    },
+    "CA": {
+      "enrollmentProfiles": 152,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 4,
+        "enrollment:hold_no_same_state_billing_npi": 116,
+        "enrollment:mapped_same_state_exact_billing_npi": 152
+      }
+    },
+    "CO": {
+      "enrollmentProfiles": 123,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 6,
+        "enrollment:hold_no_same_state_billing_npi": 34,
+        "enrollment:mapped_same_state_exact_billing_npi": 123
+      }
+    },
+    "CT": {
+      "enrollmentProfiles": 113,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 36,
+        "enrollment:mapped_same_state_exact_billing_npi": 113
+      }
+    },
+    "DC": {
+      "enrollmentProfiles": 2,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 12,
+        "enrollment:mapped_same_state_exact_billing_npi": 2
+      }
+    },
+    "DE": {
+      "enrollmentProfiles": 52,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 12,
+        "enrollment:mapped_same_state_exact_billing_npi": 52
+      }
+    },
+    "FL": {
+      "enrollmentProfiles": 63,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 7,
+        "enrollment:hold_no_same_state_billing_npi": 133,
+        "enrollment:mapped_same_state_exact_billing_npi": 64
+      }
+    },
+    "GA": {
+      "enrollmentProfiles": 132,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 175,
+        "enrollment:mapped_same_state_exact_billing_npi": 132
+      }
+    },
+    "HI": {
+      "enrollmentProfiles": 3,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 4,
+        "enrollment:mapped_same_state_exact_billing_npi": 3
+      }
+    },
+    "IA": {
+      "enrollmentProfiles": 108,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 193,
+        "enrollment:mapped_same_state_exact_billing_npi": 108
+      }
+    },
+    "ID": {
+      "enrollmentProfiles": 51,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 35,
+        "enrollment:mapped_same_state_exact_billing_npi": 51
+      }
+    },
+    "IL": {
+      "enrollmentProfiles": 343,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 9,
+        "enrollment:hold_no_same_state_billing_npi": 186,
+        "enrollment:mapped_same_state_exact_billing_npi": 344
+      }
+    },
+    "IN": {
+      "enrollmentProfiles": 105,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 140,
+        "enrollment:mapped_same_state_exact_billing_npi": 105
+      }
+    },
+    "KS": {
+      "enrollmentProfiles": 41,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 87,
+        "enrollment:mapped_same_state_exact_billing_npi": 42
+      }
+    },
+    "KY": {
+      "enrollmentProfiles": 90,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 72,
+        "enrollment:mapped_same_state_exact_billing_npi": 90
+      }
+    },
+    "LA": {
+      "enrollmentProfiles": 33,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 11,
+        "enrollment:mapped_same_state_exact_billing_npi": 33
+      }
+    },
+    "MA": {
+      "enrollmentProfiles": 63,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 11,
+        "enrollment:hold_no_same_state_billing_npi": 209,
+        "enrollment:mapped_same_state_exact_billing_npi": 63
+      }
+    },
+    "MD": {
+      "enrollmentProfiles": 55,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 42,
+        "enrollment:mapped_same_state_exact_billing_npi": 55
+      }
+    },
+    "ME": {
+      "enrollmentProfiles": 40,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 116,
+        "enrollment:mapped_same_state_exact_billing_npi": 40
+      }
+    },
+    "MI": {
+      "enrollmentProfiles": 86,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 163,
+        "enrollment:mapped_same_state_exact_billing_npi": 86
+      }
+    },
+    "MN": {
+      "enrollmentProfiles": 63,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 96,
+        "enrollment:mapped_same_state_exact_billing_npi": 65
+      }
+    },
+    "MO": {
+      "enrollmentProfiles": 138,
+      "credentialProfiles": 42,
+      "dispositions": {
+        "credential:hold_air_operator_base_scope": 12,
+        "credential:hold_multiple_provider_routes": 1,
+        "credential:hold_no_exact_name_street_zip": 224,
+        "credential:hold_non_missouri_or_missing_source_address": 2,
+        "credential:mapped_exact_name_street_zip": 42,
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 50,
+        "enrollment:mapped_same_state_exact_billing_npi": 138
+      }
+    },
+    "MS": {
+      "enrollmentProfiles": 24,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 10,
+        "enrollment:mapped_same_state_exact_billing_npi": 24
+      }
+    },
+    "MT": {
+      "enrollmentProfiles": 58,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 3,
+        "enrollment:hold_no_same_state_billing_npi": 39,
+        "enrollment:mapped_same_state_exact_billing_npi": 58
+      }
+    },
+    "NC": {
+      "enrollmentProfiles": 119,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 84,
+        "enrollment:mapped_same_state_exact_billing_npi": 119
+      }
+    },
+    "ND": {
+      "enrollmentProfiles": 91,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 8,
+        "enrollment:mapped_same_state_exact_billing_npi": 91
+      }
+    },
+    "NE": {
+      "enrollmentProfiles": 145,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 3,
+        "enrollment:hold_no_same_state_billing_npi": 143,
+        "enrollment:mapped_same_state_exact_billing_npi": 145
+      }
+    },
+    "NH": {
+      "enrollmentProfiles": 28,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 103,
+        "enrollment:mapped_same_state_exact_billing_npi": 28
+      }
+    },
+    "NJ": {
+      "enrollmentProfiles": 143,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 150,
+        "enrollment:mapped_same_state_exact_billing_npi": 143
+      }
+    },
+    "NM": {
+      "enrollmentProfiles": 19,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 58,
+        "enrollment:mapped_same_state_exact_billing_npi": 19
+      }
+    },
+    "NV": {
+      "enrollmentProfiles": 26,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 21,
+        "enrollment:mapped_same_state_exact_billing_npi": 26
+      }
+    },
+    "NY": {
+      "enrollmentProfiles": 486,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 10,
+        "enrollment:hold_no_same_state_billing_npi": 175,
+        "enrollment:mapped_same_state_exact_billing_npi": 486
+      }
+    },
+    "OH": {
+      "enrollmentProfiles": 305,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 5,
+        "enrollment:hold_no_same_state_billing_npi": 597,
+        "enrollment:mapped_same_state_exact_billing_npi": 305
+      }
+    },
+    "OK": {
+      "enrollmentProfiles": 55,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 55,
+        "enrollment:mapped_same_state_exact_billing_npi": 55
+      }
+    },
+    "OR": {
+      "enrollmentProfiles": 81,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 5,
+        "enrollment:hold_no_same_state_billing_npi": 28,
+        "enrollment:mapped_same_state_exact_billing_npi": 82
+      }
+    },
+    "PA": {
+      "enrollmentProfiles": 507,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 19,
+        "enrollment:hold_no_same_state_billing_npi": 107,
+        "enrollment:mapped_same_state_exact_billing_npi": 508
+      }
+    },
+    "RI": {
+      "enrollmentProfiles": 21,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 30,
+        "enrollment:mapped_same_state_exact_billing_npi": 21
+      }
+    },
+    "SC": {
+      "enrollmentProfiles": 60,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 63,
+        "enrollment:mapped_same_state_exact_billing_npi": 60
+      }
+    },
+    "SD": {
+      "enrollmentProfiles": 65,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 44,
+        "enrollment:mapped_same_state_exact_billing_npi": 65
+      }
+    },
+    "TN": {
+      "enrollmentProfiles": 69,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 62,
+        "enrollment:mapped_same_state_exact_billing_npi": 69
+      }
+    },
+    "TX": {
+      "enrollmentProfiles": 255,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 57,
+        "enrollment:hold_no_same_state_billing_npi": 344,
+        "enrollment:mapped_same_state_exact_billing_npi": 255
+      }
+    },
+    "UT": {
+      "enrollmentProfiles": 25,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 1,
+        "enrollment:hold_no_same_state_billing_npi": 57,
+        "enrollment:mapped_same_state_exact_billing_npi": 27
+      }
+    },
+    "VA": {
+      "enrollmentProfiles": 150,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 2,
+        "enrollment:hold_no_same_state_billing_npi": 125,
+        "enrollment:mapped_same_state_exact_billing_npi": 150
+      }
+    },
+    "VT": {
+      "enrollmentProfiles": 43,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 20,
+        "enrollment:mapped_same_state_exact_billing_npi": 43
+      }
+    },
+    "WA": {
+      "enrollmentProfiles": 135,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 9,
+        "enrollment:hold_no_same_state_billing_npi": 77,
+        "enrollment:mapped_same_state_exact_billing_npi": 135
+      }
+    },
+    "WI": {
+      "enrollmentProfiles": 166,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 3,
+        "enrollment:hold_no_same_state_billing_npi": 173,
+        "enrollment:mapped_same_state_exact_billing_npi": 166
+      }
+    },
+    "WV": {
+      "enrollmentProfiles": 91,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_multiple_provider_routes": 2,
+        "enrollment:hold_no_same_state_billing_npi": 43,
+        "enrollment:mapped_same_state_exact_billing_npi": 91
+      }
+    },
+    "WY": {
+      "enrollmentProfiles": 13,
+      "credentialProfiles": 0,
+      "dispositions": {
+        "enrollment:hold_no_same_state_billing_npi": 22,
+        "enrollment:mapped_same_state_exact_billing_npi": 13
+      }
+    }
+  },
+  "nationalScopes": {
+    "directory": {
+      "documented": 45580,
+      "provisional": 0,
+      "unknown": 0,
+      "conflict": 0,
+      "sourceReportedOutside": 0
+    },
+    "medical": {
+      "documented": 18563,
+      "provisional": 4770,
+      "unknown": 18732,
+      "conflict": 165,
+      "sourceReportedOutside": 3350
+    },
+    "billing": {
+      "documented": 10191,
+      "provisional": 13307,
+      "unknown": 22082,
+      "conflict": 0,
+      "sourceReportedOutside": 0
+    },
+    "transport": {
+      "documented": 9013,
+      "provisional": 14402,
+      "unknown": 22082,
+      "conflict": 83,
+      "sourceReportedOutside": 0
+    },
+    "namedDirector": {
+      "documented": 1220,
+      "provisional": 0,
+      "unknown": 0,
+      "conflict": 0,
+      "sourceReportedOutside": 44360
+    }
+  },
+  "metrics": {
+    "officialMedicareEnrollment": {
+      "documented": 10191,
+      "provisional": 13307,
+      "unknown": 22082,
+      "conflict": 0,
+      "sourceReportedOutside": 0,
+      "presentDocumented": 5248,
+      "presentProvisional": 0,
+      "presentUnknown": 0,
+      "presentConflict": 0,
+      "presentOutside": 0,
+      "potential": 45580,
+      "presentPotential": 5248,
+      "target95Presence": 43301,
+      "gapTo95Presence": 38053
+    },
+    "officialMoCredential": {
+      "documented": 18563,
+      "provisional": 4770,
+      "unknown": 18732,
+      "conflict": 165,
+      "sourceReportedOutside": 3350,
+      "presentDocumented": 40,
+      "presentProvisional": 0,
+      "presentUnknown": 0,
+      "presentConflict": 2,
+      "presentOutside": 0,
+      "potential": 42230,
+      "presentPotential": 42,
+      "target95Presence": 40119,
+      "gapTo95Presence": 40077
+    },
+    "sourceCredential": {
+      "documented": 18563,
+      "provisional": 4770,
+      "unknown": 18732,
+      "conflict": 165,
+      "sourceReportedOutside": 3350,
+      "presentDocumented": 1809,
+      "presentProvisional": 0,
+      "presentUnknown": 0,
+      "presentConflict": 9,
+      "presentOutside": 0,
+      "potential": 42230,
+      "presentPotential": 1818,
+      "target95Presence": 40119,
+      "gapTo95Presence": 38301
+    },
+    "currentCredentialTerm": {
+      "documented": 18563,
+      "provisional": 4770,
+      "unknown": 18732,
+      "conflict": 165,
+      "sourceReportedOutside": 3350,
+      "presentDocumented": 1696,
+      "presentProvisional": 0,
+      "presentUnknown": 0,
+      "presentConflict": 6,
+      "presentOutside": 0,
+      "potential": 42230,
+      "presentPotential": 1702,
+      "target95Presence": 40119,
+      "gapTo95Presence": 38417
+    }
+  },
+  "limitations": "Enrollment records and state credential listings do not establish current operating eligibility or payment."
+}

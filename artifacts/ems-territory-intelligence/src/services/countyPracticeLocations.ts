@@ -8,6 +8,7 @@ export type CountyPracticeLocation = {
   address: string;
   city: string;
   reportingPeriod: string;
+  relationship?: 'billing-identity';
   countyBasis?: 'Census street-range match' | 'Census 2020 ZIP area';
 };
 

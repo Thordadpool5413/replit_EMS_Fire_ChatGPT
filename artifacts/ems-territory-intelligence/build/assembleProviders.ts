@@ -55,6 +55,7 @@ import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
+import { NationalReconciliation, fundingStatus, holdStatus, type Route } from './nationalReconciliation';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -257,6 +258,27 @@ assert.equal(waRateEdition.count,643);
 assert.equal(waRateEdition.rows.length,waRateEdition.count);
 assert.equal(waRateEdition.observedOn,'2026-12-02');
 assert.equal(waRateEdition.sourceUrl,'https://data.wa.gov/d/r9b2-b8ff');
+const reconciliation=new NationalReconciliation(Object.keys(manifest.byState).sort(),censusCountyState);
+const datasets=[
+  ['provider-identities','Canonical source identities','Source identity association','clinical-linkage-{state}.json'],
+  ['provider-facts','Rendered provider evidence','Provider and fact category','clinical-linkage-{state}.json'],
+  ['physician-cms','Physician CMS','Physician NPI','clinical-coverage-national.json'],
+  ['organization-billing','Medicare and Medicaid','Billing NPI','billing-reconciliation-national.json'],
+  ['nppes-practices','NPPES secondary practices','Source address row','practice-reconciliation-national.json'],
+  ['funding-afg','FEMA firefighter grants','Source award row','funding-reconciliation-{state}.json'],
+  ['funding-pa','FEMA public assistance','Source project row','funding-reconciliation-{state}.json'],
+  ['funding-other','Federal contracts and Texas grants','Source award row','funding-reconciliation-{state}.json'],
+  ['funding-state-ems','State EMS awards','Source award row','funding-reconciliation-{state}.json'],
+  ['historical-stations','Historical stations','Source station row','operations-reconciliation-{state}.json'],
+  ['archive-contacts','Archived provider contacts','Source identity contact','operations-reconciliation-national.json'],
+  ['official-enrollment','Official Medicare enrollment','Enrollment row','official-eligibility-reconciliation.json'],
+  ['official-credential','Missouri credentials','Credential row','official-eligibility-reconciliation.json'],
+  ['wa-rates','Washington ambulance rates','Rate source row','wa-ambulance-rate-reconciliation.json'],
+  ['wa-contractors','Washington contractor links','Contractor relationship','wa-ambulance-rate-reconciliation.json'],
+] as const;
+for(const [id,label,grain,source] of datasets)reconciliation.register(id,label,grain,source);
+const contactRoutes=new Map<string,Route[]>();
+const fundIds={afg:'funding-afg',publicAssistance:'funding-pa',other:'funding-other',stateEms:'funding-state-ems'} as const;
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 const nationalClinicalCoverage=emptyCoverage();
 const stateClinicalCoverage:Record<string,Coverage>={};
@@ -761,6 +783,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
     });
     assert.equal(counts.sourceRows,counts.linked+counts.ambiguous+counts.unmatched+counts.outside_eligible_scope+counts.duplicate_observation+counts.review_required);
     stateSummary[source]=counts;
+    ledger.forEach((entry,index)=>{
+      const status=fundingStatus(entry.status);
+      const targets=entry.routes.map(route=>({state,route:route.route}));
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,sourceState:state,...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+    });
     return [source,ledger];
   }));
   assert.equal(stateSummary.afg.sourceRows,awards.counters.afg.sourceRows);
@@ -958,6 +985,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       facts.waAmbulanceRateRows=wa.byProfile[route]?.length??0;
       facts.waContractorRows=wa.byContractorProfile[route]?.length??0;
     }
+    for(const [dataset,entries] of [['wa-rates',wa.audit],['wa-contractors',wa.contractorAudit]] as const)
+      for(const entry of entries){
+        const status=holdStatus(entry.disposition),targets=entry.candidates.map(route=>({state,route}));
+        reconciliation.add(dataset,{id:String(entry.sourceRow),status,reason:entry.disposition,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+      }
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
     await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit,contractorAudit:wa.contractorAudit}));
   }
@@ -977,6 +1009,26 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
+  }
+  for(const [route,entry] of Object.entries(clinicalLinkage)){
+    const target={state,route};
+    reconciliation.profile(state,route,{counties:entry.counties,sourceKeys:entry.sourceKeys});
+    for(const key of entry.sourceKeys)reconciliation.add('provider-identities',{id:state+'/'+route+'/'+key,status:'linked',reason:'Verified source identity association',sourceState:state,routes:[target]});
+    for(const [kind,observations] of Object.entries(entry.factCounts))reconciliation.add('provider-facts',{id:state+'/'+route+'/'+kind,status:'linked',reason:'Canonical brief fact category',sourceState:state,routes:[target],observations});
+    const op=operationProfiles[route];
+    for(const key of [...op.contactSourceKeys,...op.billingContactSourceKeys]){
+      const targets=contactRoutes.get(key)??[];targets.push(target);contactRoutes.set(key,targets);
+    }
+  }
+  for(const entry of stationDispositions){
+    const row=entry.providerKey?directoryByKey.get(entry.providerKey):undefined;
+    const target=row?{state,route:row.ref.source+'/'+row.ref.id}:undefined;
+    const status=entry.status==='linked'?'linked':entry.status==='identity_conflict'?'identity_conflict':entry.status==='unmatched'?'identity_unresolved':'excluded';
+    reconciliation.add('historical-stations',{id:state+'/'+entry.sourceId,status,reason:entry.status,sourceState:state,...(status==='linked'&&target?{routes:[target]}:{})});
+  }
+  for(const entry of official.audit){
+    const status=holdStatus(entry.status),targets=entry.candidates.map(route=>({state,route}));
+    reconciliation.add(entry.type==='enrollment'?'official-enrollment':'official-credential',{id:state+'/'+entry.id,status,reason:entry.status,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
   }
   const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
   for(const entry of stationDispositions){
@@ -1116,6 +1168,21 @@ const unlinkedContactKeys=[...allContacts.keys()].filter(key=>!linkedContactKeys
 const outsideStationRows=[...siteArchive].filter(([state])=>!Object.hasOwn(operationsByState,state)).flatMap(([state,sites])=>sites.map(site=>({state,sourceId:site.OBJECTID})));
 assert.equal(nationalOperations.retainedHistoricStationRows+outsideStationRows.length,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
+for(const [npi,entry] of Object.entries(physicianLedger))reconciliation.add('physician-cms',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:Object.values(entry.rows).reduce((a,b)=>a+b,0)});
+for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+for(const entry of practiceLedger){
+  const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
+  const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';
+  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.county,routes});
+}
+for(const [key,contact] of allContacts){
+  const routes=contactRoutes.get(key)??[];
+  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',sourceState:contact.state,routes});
+}
+for(const entry of outsideStationRows)reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state});
+for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state}));
+for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id:entry.state+'/'+entry.id,status:'excluded',reason:entry.status,sourceState:entry.state});
+await reconciliation.publish(publishSnapshot);
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

@@ -1,6 +1,8 @@
 import minnesotaGrants from '../data/minnesotaAmbulanceGrants.json';
 import { minnesotaGrantSource } from '../data/interstateProviderEvidence';
 import { MedicaidAmbulanceTotals } from './MedicaidAmbulanceTotals';
+import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
+import { clinicalCoverageFlags } from '../services/physicianCmsEvidence';
 import React, { useEffect, useState } from 'react';
 import { FileSearch, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
 import { EMS_JURISDICTION_SOURCE_COVERAGE } from '../data/stateEmsSourceCoverage';
@@ -114,20 +116,19 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
   const scope = county ? 'this county area' : state ? 'this state' : 'the United States and D.C.';
   const panel = <>
     {requested && <MedicaidAmbulanceTotals area={county || state || selectedState || "US"} />}
-    {!snapshot && !failed ? <p role="status">Loading public evidence coverage…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
+    {requested&&<ClinicalGeographyCoverage state={state??(selectedState||'all')} county={county}/>}
+    <details className="text-sm"><summary>Historical source listing audit (not current canonical profiles)</summary>
+      {!snapshot && !failed ? <p role="status">Loading historical source listing audit…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
+      {snapshot&&<CoverageScopeDetails snapshot={snapshot} state={state} county={county}/>}
+    </details>
     {national && snapshot && <>
       <p className="text-sm">{Object.keys(snapshot.byState).length} states and districts · {Object.keys(snapshot.byCounty).length.toLocaleString()} county areas · snapshot {snapshot.snapshotDate}</p>
-      <CoverageScopeDetails snapshot={snapshot} />
       <label className="block text-sm my-2">State or district
         <select className="block border rounded px-2 py-1" value={selectedState} onChange={event => setSelectedState(event.target.value)}>
           <option value="">Select a state or D.C.</option>
           {stateOptions.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
       </label>
-      {selectedState && <>
-        <EvidenceCounts counts={snapshot.byState[selectedState]} within={jurisdiction?.name ?? selectedState} />
-        <CoverageScopeDetails snapshot={snapshot} state={selectedState} />
-      </>}
     </>}
     {county === '53033' && <KingCountyOutcome />}
     {(state || selectedState) === 'MN' && !county && <details><summary>Minnesota ambulance grant awards ({minnesotaGrants.length})</summary>
@@ -142,7 +143,6 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
       <a className="underline" href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
       {" · "}{source.scope} {source.freshness} {source.appConnection} {source.limitations}
     </p>)}
-    {!national && snapshot && <CoverageScopeDetails snapshot={snapshot} state={state} county={county} />}
     <p className="text-xs">Counts reflect public evidence bundled in the app. One organization may have multiple registry listings. Missing evidence is not zero activity or proof that a fact does not exist. Private agency records are separate from public-source coverage.</p>
   </>;
   return national ? <section className="workspace-export-panel" aria-labelledby="public-evidence-coverage-title">
@@ -160,6 +160,7 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
 
 export function ProviderEvidenceStatus({ evidence }: { evidence?: ProviderEvidence }) {
   const { owned, acquisitions, datedApprovals, payerMix, denials, namedPayers } = publicProviderEvidenceCoverage(evidence);
+  const clinical=clinicalCoverageFlags(evidence);
   const statuses = [
     owned.length ? 'Dated ownership and quantity documented' : 'No dated owned inventory count in audited sources',
     acquisitions.length ? 'Dated purchase, receipt or payment evidence documented' : datedApprovals.length
@@ -176,6 +177,7 @@ export function ProviderEvidenceStatus({ evidence }: { evidence?: ProviderEviden
         <p>{statuses[index]}</p>
       </li>)}
     </ul>
+    <p className="text-sm">Medical direction: {clinical.medicalDirection?(clinical.directorNpi?'Source relationship with resolved physician NPI':'Source relationship; NPI unresolved'):'No matched source relationship'}. {clinical.physicianAnnual?'Physician Medicare evidence on file. ':''}{clinical.physicianQuality?'Physician or group MIPS evidence on file. ':''}{clinical.agencyOutcomes?'Agency clinical outcome evidence on file.':'No structured agency outcome in the retained evidence.'}</p>
     <details className="text-sm mt-3">
       <summary>Other profile evidence categories</summary>
       <ul className="grid grid-cols-1 gap-1 mt-2 sm:grid-cols-2">

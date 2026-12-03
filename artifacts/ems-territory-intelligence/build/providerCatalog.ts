@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,8 @@ import { promisify } from 'node:util';
 export function providerCatalog(root: string): Plugin {
   let directory: Promise<string> | undefined;
   let dev = false;
-  let temporaryDirectory = false;
+  const temporaryDirectories = new Set<string>();
+  let catalogCommit: string | undefined;
   let prebuiltCheck: Promise<string | undefined> | undefined;
   const newestMtime = async (target: string): Promise<number> => {
     let entries;
@@ -27,12 +28,20 @@ export function providerCatalog(root: string): Plugin {
     ));
     return Math.max(0, ...values);
   };
+  const currentCommit = () => execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+  const invalidate = () => { directory=undefined; prebuiltCheck=undefined; };
   const currentPrebuilt = () => (prebuiltCheck ??= (async () => {
     const publicDir = path.join(root, 'dist/public');
     const providersDir = path.join(publicDir, 'data/providers');
-    const required = ['index.html', 'data/providers/FL.json', 'data/providers/billing-links-FL.json', 'data/providers/official-eligibility-FL.json'];
+    const required = requiredProviderCatalogAssets();
+    const revision = catalogCommit ?? currentCommit();
     try {
-      await Promise.all(required.map((file) => stat(path.join(publicDir, file))));
+      const metadata=JSON.parse(await readFile(path.join(publicDir,'source-revision.json'),'utf8'));
+      if(!providerCatalogRevisionMatches(metadata,revision))return undefined;
+      await Promise.all(required.map(async file => {
+        const entry=await stat(path.join(publicDir,file));
+        if(!entry.isFile()||entry.size===0)throw Error('Invalid prebuilt provider asset '+file);
+      }));
     } catch {
       return undefined;
     }
@@ -45,6 +54,8 @@ export function providerCatalog(root: string): Plugin {
       'package.json',
       '../../research/clinical-intelligence/pecos-q4-2026',
       '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+      '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
+      '../../DATA_DISPLAY_MAPPING.json',
     ].map((file) => newestMtime(path.join(root, file)))));
     if ((await stat(path.join(publicDir, 'index.html'))).mtimeMs < latestSource) return undefined;
     return providersDir;
@@ -56,7 +67,7 @@ export function providerCatalog(root: string): Plugin {
         if (prebuilt) return prebuilt;
       }
       const output = await mkdtemp(path.join(tmpdir(), 'ems-provider-directory-'));
-      temporaryDirectory = true;
+      temporaryDirectories.add(output);
       try {
         const workspaceScripts = path.resolve(root, '../../scripts');
         const require = createRequire(path.join(workspaceScripts, 'package.json'));
@@ -69,17 +80,34 @@ export function providerCatalog(root: string): Plugin {
         return output;
       } catch (error) {
         await rm(output, { recursive: true, force: true });
+        temporaryDirectories.delete(output);
         directory = undefined;
         throw error;
       }
     })());
   const cleanup = async () => {
-    if (directory && temporaryDirectory) await rm(await directory, { recursive: true, force: true });
+    if (directory) await directory.catch(()=>undefined);
+    await Promise.all([...temporaryDirectories].map(dir=>rm(dir,{recursive:true,force:true})));
+    temporaryDirectories.clear();
   };
   return {
     name: 'department-profile-directory',
     configureServer(server) {
       dev = true;
+      catalogCommit=currentCommit();
+      // Replit may pull source changes while the Vite process remains alive. A generated
+      // provider shard must never be served from a different repository revision.
+      const dependencies=['src/data','src/services','build','public/registry','public/data',
+        '../../research/clinical-intelligence/pecos-q4-2026',
+        '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+        '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
+        '../../DATA_DISPLAY_MAPPING.json'].map(file=>path.resolve(root,file));
+      server.watcher.add(dependencies.filter(file=>!file.startsWith(root+path.sep)));
+      server.watcher.on('all',(event,file)=>{
+        if(!['add','change','unlink','addDir','unlinkDir'].includes(event))return;
+        const absolute=path.resolve(root,file);
+        if(dependencies.some(dep=>absolute===dep||absolute.startsWith(dep+path.sep)))invalidate();
+      });
       server.httpServer?.once('close', () => {
         void cleanup();
       });
@@ -89,8 +117,12 @@ export function providerCatalog(root: string): Plugin {
         );
         if (!match) return next();
         try {
+          const revision=currentCommit();
+          if(revision!==catalogCommit){catalogCommit=revision;invalidate();}
           const bytes = await readFile(path.join(await generate(), match[1]));
           res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control','no-store');
+          res.setHeader('X-Provider-Catalog-Commit',revision);
           res.end(bytes);
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code === 'ENOENT') return next();
@@ -112,4 +144,20 @@ export function providerCatalog(root: string): Plugin {
       if (!dev) await cleanup();
     },
   };
+}
+
+const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+export function requiredProviderCatalogAssets() {
+  const stateAssets=STATE_CODES.flatMap(state=>[
+    state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
+    'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
+  ]);
+  return ['index.html','source-revision.json',...[
+    ...stateAssets,'clinical-coverage-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
+    'official-eligibility-reconciliation','equipment-evidence-priority',
+  ].map(file=>'data/providers/'+file+'.json')];
+}
+export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {
+  const value=metadata as {schemaVersion?:number;sourceCommitSha?:string}|null;
+  return Boolean(value&&value.schemaVersion===1&&/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(expected)&&value.sourceCommitSha===expected.toLowerCase());
 }

@@ -1,11 +1,12 @@
 import React from 'react';
 import snapshotJson from '../../data/providerPhysicianCmsSnapshot.json';
+import supplementalSnapshot from '../../data/providerSupplementalPhysicianCmsSnapshot.json';
 import { ProviderSourceLink } from './ProviderEquipmentFunding';
 
 type CmsRow = Record<string, string | undefined>;
 type Physician = { annual?: CmsRow; procedures?: CmsRow[]; measures?: CmsRow[]; scores?: CmsRow[] };
 type Source = { url: string; year: number; dataset: string; sha256: string };
-const snapshot = snapshotJson as {year: number; sources: Record<string,Source>; physicians: Record<string,Physician>};
+const snapshot = { ...snapshotJson, physicians: { ...snapshotJson.physicians, ...supplementalSnapshot.physicians } } as {year: number; sources: Record<string,Source>; physicians: Record<string,Physician>};
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
 function number(value?: string, dollars = false) {
   if (value == null || value.trim() === '' || !Number.isFinite(Number(value))) return 'Not reported';

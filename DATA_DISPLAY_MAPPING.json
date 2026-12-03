@@ -231,7 +231,8 @@
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/procurementEvidenceCycle.ts",
         "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts",
-        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json"
+        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json",
+        "artifacts/ems-territory-intelligence/src/data/municipalMonitorEvidence.ts"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
@@ -386,7 +387,8 @@
       ],
       "storage": [
         "artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts",
-        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json"
+        "artifacts/ems-territory-intelligence/src/data/providerReconciledClinicalEvidence.json",
+        "artifacts/ems-territory-intelligence/src/data/municipalMonitorEvidence.ts"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",
@@ -427,7 +429,8 @@
         "artifacts/ems-territory-intelligence/src/services/openFemaAfgAwards.ts",
         "artifacts/ems-territory-intelligence/build/data/department-awards.json.gz",
         "artifacts/ems-territory-intelligence/src/services/femaPublicAssistance.ts",
-        "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz"
+        "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz",
+        "artifacts/ems-territory-intelligence/src/data/municipalMonitorEvidence.ts"
       ],
       "section": "equipment",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderEquipmentFunding.tsx",

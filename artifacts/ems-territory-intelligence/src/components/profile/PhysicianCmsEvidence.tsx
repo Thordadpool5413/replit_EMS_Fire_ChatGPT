@@ -1,12 +1,6 @@
 import React from 'react';
-import snapshotJson from '../../data/providerPhysicianCmsSnapshot.json';
-import supplementalSnapshot from '../../data/providerSupplementalPhysicianCmsSnapshot.json';
+import { physicianCmsRecord, physicianCmsSnapshot as snapshot } from '../../services/physicianCmsEvidence';
 import { ProviderSourceLink } from './ProviderEquipmentFunding';
-
-type CmsRow = Record<string, string | undefined>;
-type Physician = { annual?: CmsRow; procedures?: CmsRow[]; measures?: CmsRow[]; scores?: CmsRow[] };
-type Source = { url: string; year: number; dataset: string; sha256: string };
-const snapshot = { ...snapshotJson, physicians: { ...snapshotJson.physicians, ...supplementalSnapshot.physicians } } as {year: number; sources: Record<string,Source>; physicians: Record<string,Physician>};
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
 function number(value?: string, dollars = false) {
   if (value == null || value.trim() === '' || !Number.isFinite(Number(value))) return 'Not reported';
@@ -15,12 +9,12 @@ function number(value?: string, dollars = false) {
 function source(field: string, label: string) {
   return {label, date: 'Reporting year ' + snapshot.year, url: snapshot.sources[field].url};
 }
-export function PhysicianCmsEvidence({npi}: {npi: string}) {
+export function PhysicianCmsEvidence({npi, expanded = false}: {npi: string; expanded?: boolean}) {
   // Only invoked by the medical oversight component for its own source-matched NPI.
-  if (!/^\d{10}$/.test(npi) || !Object.prototype.hasOwnProperty.call(snapshot.physicians,npi)) return null;
-  const data = snapshot.physicians[npi];
+  const data = physicianCmsRecord(npi);
+  if (!data) return null;
   const annual = data.annual;
-  return <details className="pr-source-disclosure" data-testid="physician-cms-evidence">
+  return <details open={expanded || undefined} className="pr-source-disclosure" data-testid="physician-cms-evidence">
     <summary>Physician Medicare &amp; MIPS evidence ({snapshot.year})</summary>
     <p className="pr-muted">Individual rendering NPI, Original Medicare Part B. These are not this agency's claims, cardiac arrest outcomes, compensation, or a rating of EMS medical direction. Do not add these totals across agencies.</p>
     {annual ? <><h4>Annual physician utilization</h4><dl className="pr-metrics">

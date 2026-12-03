@@ -23,6 +23,11 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
       <div><dt>Distinct physicians linked in this geography</dt><dd>{localPhysicians?.toLocaleString('en-US')}</dd></div>
       {!county&&state==='all'&&<><div><dt>Retained physician identities nationally</dt><dd>{reconciliation.retainedNpis.toLocaleString('en-US')}</dd></div><div><dt>Retained identities without a verified provider route</dt><dd>{reconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div></>}
     </dl><p className="pr-muted">These are distinct physician identities in the retained CMS snapshot, not provider totals. Unlinked identities are acquired evidence awaiting a verified relationship, not unavailable records. County counts overlap.</p></details>}
+    {!county&&state==='all'&&query.data?.organizationReconciliation&&<details><summary>Retained Medicare and Medicaid billing reconciliation</summary><dl className="pr-metrics">
+      <div><dt>Retained billing identities</dt><dd>{query.data.organizationReconciliation.retainedNpis.toLocaleString('en-US')}</dd></div>
+      <div><dt>Billing identities linked to provider routes</dt><dd>{query.data.organizationReconciliation.linkedNpis.toLocaleString('en-US')}</dd></div>
+      <div><dt>Retained billing identities without a verified provider route</dt><dd>{query.data.organizationReconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div>
+    </dl><p className="pr-muted">Distinct NPI identities in the retained billing files, not the number of agencies. Unlinked records are not missing information and require identity reconciliation before agency attribution.</p></details>}
     {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
   </section>;
 }

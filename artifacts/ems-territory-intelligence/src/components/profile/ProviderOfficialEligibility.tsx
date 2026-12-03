@@ -3,6 +3,7 @@ import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {departmentProfile} from '../../services/departmentIdentity';
 import {parseOfficialEligibility} from '../../services/officialEligibilityEvidence';
 import {ProviderSourceLink} from './ProviderEquipmentFunding';
+import {ProviderWaAmbulanceRates} from './ProviderWaAmbulanceRates';
 
 export function ProviderOfficialEligibility({record,kind}:{record?:ProviderProfileRef;kind:'enrollment'|'credential'}){
   const ref=record&&departmentProfile(record);
@@ -22,7 +23,7 @@ export function ProviderOfficialEligibility({record,kind}:{record?:ProviderProfi
   const entry=query.data?.byProfile[ref.source+'/'+ref.id];
   if(kind==='credential'&&ref.state!=='MO')return null;
   const title=kind==='enrollment'?'Medicare enrollment evidence':'Independent Missouri EMS credential evidence';
-  return <section className="pr-panel">
+  return <><section className="pr-panel">
     <h3 className="pr-icon-heading">{title}</h3>
     {query.isPending&&<p role="status">Checking the official source snapshot…</p>}
     {query.isError&&<p role="status">Source snapshot unavailable. Eligibility is unverified.</p>}
@@ -43,5 +44,5 @@ export function ProviderOfficialEligibility({record,kind}:{record?:ProviderProfi
         <ProviderSourceLink source={{label:'Missouri Bureau of EMS directory',date:query.data!.credentialObservedOn,url:c.sourceUrl}}/>
       </li>)}</ul>:<p>No uniquely matched credential in the retained state directory. Operating eligibility remains unresolved.</p>}
     </>}
-  </section>;
+  </section>{kind==='enrollment'&&<ProviderWaAmbulanceRates record={record}/>}</>;
 }

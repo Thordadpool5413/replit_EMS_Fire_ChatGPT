@@ -52,7 +52,7 @@ import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
-import { clinicalCoverageFlags } from '../src/services/physicianCmsEvidence';
+import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence } from '../src/services/reconcileProviderEvidence';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
@@ -199,6 +199,13 @@ const counts = {
 const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
+type PhysicianRoute = {state:string;route:string;counties:string[]};
+const physicianRoutes = new Map<string, PhysicianRoute[]>();
+const physicianRowCounts = (npi:string) => {
+  const record=physicianCmsRecord(npi);
+  return {annual:record?.annual ? 1 : 0,procedures:record?.procedures?.length??0,measures:record?.measures?.length??0,scores:record?.scores?.length??0};
+};
+type PhysicianRowCounts=ReturnType<typeof physicianRowCounts>;
 const retainedEvidenceByKey = new Map(providerProfileEvidence.map(entry => [entry.registryKey, entry]));
 const publicAssistanceTotals = {
   sourceRows: 0,
@@ -701,7 +708,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
-  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>;evidenceCategories:EvidenceCategory[]}>={};
+  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>;evidenceCategories:EvidenceCategory[];sourceKeys:string[];counties:string[];factCounts:Record<string,number>;physicianCms:Record<string,PhysicianRowCounts>;organizationClaims:{npi:string;medicareRows:number;medicaidYears:number}[]}>={};
   const profileCoverageByRoute:Record<string,Coverage>={};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
@@ -786,7 +793,21 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
-    clinicalLinkage[profileRoute]={roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
+    const countyKeys=[...new Set([row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))].sort();
+    const factCounts:Record<string,number>={};
+    for(const fact of brief.facts)factCounts[fact.kind]=(factCounts[fact.kind]??0)+1;
+    const linkedPhysicians=[...new Set((brief.evidence?.medicalOversight??[]).flatMap(role=>role.person.npi&&physicianCmsRecord(role.person.npi)?[role.person.npi]:[]))].sort();
+    const physicianCms=Object.fromEntries(linkedPhysicians.map(npi=>{
+      const routes=physicianRoutes.get(npi)??[];
+      routes.push({state,route:profileRoute,counties:countyKeys});
+      physicianRoutes.set(npi,routes);
+      return [npi,physicianRowCounts(npi)];
+    }));
+    const organizationClaims=scopeFactsByProfile[profileRoute].billingNpis.map(npi=>({
+      npi,medicareRows:brief.medicare.find(edition=>edition?.npi===npi)?.rows.length??0,
+      medicaidYears:Object.keys(brief.payments.find(payment=>payment.npi===npi)?.years??{}).length,
+    }));
+    clinicalLinkage[profileRoute]={sourceKeys:scopeFactsByProfile[profileRoute].sources.map(source=>source.key),counties:countyKeys,factCounts,physicianCms,organizationClaims,roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
       locations: members.flatMap(({profile:p})=>[{
@@ -851,7 +872,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
 }
 assert.equal(Object.keys(stateClinicalCoverage).length,51);
 assert.equal(nationalClinicalCoverage.profiles,counts.profiles);
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage}));
+// Reconcile every retained physician snapshot identity exactly once. An unlinked
+// record remains acquired evidence, never an assumed absence or agency outcome.
+const physicianLedger=Object.fromEntries(Object.keys(physicianCmsSnapshot.physicians).sort().map(npi=>{
+  const routes=physicianRoutes.get(npi)??[];
+  return [npi,{status:routes.length?'linked':'retained_without_verified_provider_route',rows:physicianRowCounts(npi),routes}];
+}));
+const physicianReconciliation={retainedNpis:Object.keys(physicianLedger).length,linkedNpis:physicianRoutes.size,unlinkedNpis:Object.keys(physicianLedger).length-physicianRoutes.size,byNpi:physicianLedger};
+assert.equal(physicianReconciliation.retainedNpis,physicianReconciliation.linkedNpis+physicianReconciliation.unlinkedNpis);
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation}));
 for (const state of Object.keys(manifest.byState)) {
   const locations = Object.fromEntries(
     [...countyPracticeLocations].filter(([county]) => censusCountyState.get(county) === state),

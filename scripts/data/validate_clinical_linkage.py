@@ -73,7 +73,7 @@ def main():
             categories=entry['evidenceCategories']
             assert len(categories)==len(set(categories)) and set(categories)<=set(state_totals)-{'profiles','unassigned'},(state,route)
             assert all((k in categories)==v for k,v in flags.items()),(state,route)
-            for k,v in {'organizationBillingIdentity':bool(f['billingNpis']),'officialEnrollment':f.get('officialEnrollmentRows',0)>0,'officialMoCredential':f.get('officialMoCredentialRows',0)>0,'waRates':f.get('waAmbulanceRateRows',0)>0}.items():
+            for k,v in {'organizationBillingIdentity':bool(f['billingNpis']),'officialEnrollment':f.get('officialEnrollmentRows',0)>0,'officialMoCredential':f.get('officialMoCredentialRows',0)>0,'waRates':f.get('waAmbulanceRateRows',0)>0,'waContractor':f.get('waContractorRows',0)>0}.items():
                 assert (k in categories)==v,(state,route,k)
             places={p["county"] for p in row.get("otherPlaces",[])}
             if row["county"]:places.add(row["county"])

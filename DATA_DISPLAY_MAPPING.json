@@ -169,12 +169,12 @@
     "wa-locally-set-ambulance-rates": {
       "source": "https://data.wa.gov/d/r9b2-b8ff",
       "storage": "research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json",
-      "identity": "Unique exact same-state organizational billing NPI; ambiguous, invalid and unmatched rows retained in reconciliation audit; contractor identity is source-reported only",
+      "identity": "Unique exact same-state organizational billing NPI separately for the rate-setting organization and the source-reported contractor; unresolved, ambiguous, invalid and self-role records explicitly dispositioned",
       "backend": "build/assembleProviders.ts -> data/providers/wa-ambulance-rates.json",
       "database": "Read-only public build shard; no private database write",
       "public": "Existing Claims view -> ProviderWaAmbulanceRates",
       "saved": "Existing saved Claims view -> ProviderWaAmbulanceRates",
-      "geography": "Existing canonical county associations; source-reported service counties and ZIPs retained separately",
+      "geography": "Existing canonical provider county associations for each role; separate source-reported service counties and ZIPs; contractor roles never counted as rate ownership",
       "fields": [
         "gaso_name",
         "gaso_npi",
@@ -200,10 +200,10 @@
         "actual reimbursement",
         "payer mix",
         "denial rate",
-        "verified contractor identity",
+        "independently verified current contract or scope",
         "physical headquarters"
       ],
-      "verification": "src/services/waAmbulanceRates.test.ts; build/assembleProviders.ts; scripts/report-intelligence-coverage.py"
+      "verification": "src/services/waAmbulanceRates.test.ts; build/assembleProviders.ts; scripts/data/validate_wa_contractor_linkage.py"
     },
     "linked-physician-cms-2024": {
       "source": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service",

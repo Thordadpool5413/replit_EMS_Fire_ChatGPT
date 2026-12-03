@@ -19,7 +19,8 @@ export type WaRate = {
   service_counties?: string; service_zips?: string;
   contracted_ambulance_provider?: string; contracted_ambulance_provider_name?: string;
 } & Partial<Record<RateCode, string>>;
-export type WaRateShard = { schemaVersion: 1; state: 'WA'; observedOn: string; sourceUrl: string; byProfile: Record<string, WaRate[]> };
+export type WaContractEvidence = { row: WaRate; rateSettingProfile?: string };
+export type WaRateShard = { schemaVersion: 2; state: 'WA'; observedOn: string; sourceUrl: string; byProfile: Record<string, WaRate[]>; byContractorProfile: Record<string, WaContractEvidence[]> };
 export function validWaRate(row: WaRate) {
   return Number.isSafeInteger(row.sourceRow) && row.sourceRow > 0 &&
     typeof row.gaso_name === 'string' && Boolean(row.gaso_name.trim()) &&
@@ -38,6 +39,8 @@ export function reconcileWaRates(rows: readonly WaRate[], candidates: readonly M
     }
   }
   const byProfile: Record<string,WaRate[]> = {};
+  const byContractorProfile:Record<string,WaContractEvidence[]>={};
+  const contractorAudit:{sourceRow:number;npi:string|null;disposition:string;candidates:string[];rateSettingProfile?:string}[]=[];
   const seen = new Set<number>();
   const audit = rows.map(row=>{
     if (!validWaRate(row)||seen.has(row.sourceRow)) throw Error('Invalid or duplicate Washington rate source row');
@@ -46,19 +49,46 @@ export function reconcileWaRates(rows: readonly WaRate[], candidates: readonly M
     const disposition=!validateNpiCheckDigit(row.gaso_npi).isValid?'hold_invalid_npi':
       matches.length===1?'mapped_exact_gaso_npi':matches.length?'hold_multiple_routes':'hold_no_exact_gaso_npi';
     if(disposition==='mapped_exact_gaso_npi') (byProfile[matches[0]]??=[]).push(row);
-    // Contracted-party identifiers are source-reported context, not a second attribution.
+    // Reuse the exact same established organizational NPI index. The contractor
+    // association is a distinct source role, never a second rate-owner attribution.
+    if(row.rate_type==='contract1'){
+      const npi=row.contracted_ambulance_provider??null;
+      const contractorMatches=Array.from(index.get(npi??'')??[]).sort();
+      const rateSettingProfile=disposition==='mapped_exact_gaso_npi'?matches[0]:undefined;
+      const contractorDisposition=!npi||!validateNpiCheckDigit(npi).isValid?'hold_invalid_contractor_npi':
+        contractorMatches.length>1?'hold_multiple_contractor_routes':
+        !contractorMatches.length?'hold_no_exact_contractor_npi':
+        contractorMatches[0]===rateSettingProfile?'same_rate_setting_profile':
+        'mapped_exact_contractor_npi';
+      if(contractorDisposition==='mapped_exact_contractor_npi')
+        (byContractorProfile[contractorMatches[0]]??=[]).push({row,rateSettingProfile});
+      contractorAudit.push({sourceRow:row.sourceRow,npi,disposition:contractorDisposition,candidates:contractorMatches,rateSettingProfile});
+    }
     return {sourceRow:row.sourceRow,npi:row.gaso_npi,disposition,candidates:matches};
   });
-  return {byProfile,audit};
+  return {byProfile,audit,byContractorProfile,contractorAudit};
 }
 export function parseWaRateShard(value:unknown): WaRateShard {
   const x=value as WaRateShard;
-  if(!x||x.schemaVersion!==1||x.state!=='WA'||x.observedOn!=='2026-12-02'||
-    x.sourceUrl!=='https://data.wa.gov/d/r9b2-b8ff'||!x.byProfile||typeof x.byProfile!=='object'||Array.isArray(x.byProfile)) throw Error('Invalid Washington rate shard');
+  if(!x||x.schemaVersion!==2||x.state!=='WA'||x.observedOn!=='2026-12-02'||
+    x.sourceUrl!=='https://data.wa.gov/d/r9b2-b8ff'||!x.byProfile||typeof x.byProfile!=='object'||Array.isArray(x.byProfile)||!x.byContractorProfile||typeof x.byContractorProfile!=='object'||Array.isArray(x.byContractorProfile)) throw Error('Invalid Washington rate shard');
   const seen=new Set<number>();
   for(const rows of Object.values(x.byProfile)){
     if(!Array.isArray(rows)||!rows.length)throw Error('Invalid Washington rate profile');
     for(const row of rows){if(!validWaRate(row)||seen.has(row.sourceRow)||!validateNpiCheckDigit(row.gaso_npi).isValid)throw Error('Invalid Washington rate association');seen.add(row.sourceRow);}
+  }
+  const contractorSeen=new Set<number>();
+  const rateOwners=new Map(Object.entries(x.byProfile).flatMap(([key,rows])=>rows.map(row=>[row.sourceRow,key] as const)));
+  for(const [key,entries] of Object.entries(x.byContractorProfile)){
+    if(!Array.isArray(entries)||!entries.length)throw Error('Invalid Washington contractor profile');
+    for(const entry of entries){
+      const row=entry?.row;
+      if(!row||!validWaRate(row)||row.rate_type!=='contract1'||!row.contracted_ambulance_provider||
+        !validateNpiCheckDigit(row.contracted_ambulance_provider).isValid||contractorSeen.has(row.sourceRow)||
+        entry.rateSettingProfile===key||entry.rateSettingProfile!==rateOwners.get(row.sourceRow))
+        throw Error('Invalid Washington contractor association');
+      contractorSeen.add(row.sourceRow);
+    }
   }
   return x;
 }

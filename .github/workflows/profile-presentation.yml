@@ -7,6 +7,8 @@ on:
       - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
       - 'INTELLIGENCE_ELIGIBILITY_REPORT.json'
       - 'scripts/data/test_intelligence_eligibility.py'
+      - 'scripts/data/validate_wa_contractor_linkage.py'
+      - 'scripts/data/validate_clinical_linkage.py'
       - 'SOURCE_REGISTRY.json'
       - 'reports/evidence-cycle-*.json'
       - 'scripts/report-*coverage.py'
@@ -88,6 +90,8 @@ on:
       - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
       - 'INTELLIGENCE_ELIGIBILITY_REPORT.json'
       - 'scripts/data/test_intelligence_eligibility.py'
+      - 'scripts/data/validate_wa_contractor_linkage.py'
+      - 'scripts/data/validate_clinical_linkage.py'
       - 'SOURCE_REGISTRY.json'
       - 'reports/evidence-cycle-*.json'
       - 'scripts/report-*coverage.py'
@@ -236,6 +240,7 @@ jobs:
           python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
           python3 scripts/report-provider-gap-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger --output generated-artifacts/provider-intelligence/gaps
           python3 scripts/data/validate_clinical_linkage.py --output generated-artifacts/provider-intelligence/clinical-linkage-validation.json
+          python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json
           pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
       - name: Retain verified state, county and individual provider intelligence gaps
         uses: actions/upload-artifact@v4

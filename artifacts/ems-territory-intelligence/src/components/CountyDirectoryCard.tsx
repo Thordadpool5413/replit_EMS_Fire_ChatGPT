@@ -147,7 +147,10 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
             <ul>
               <li><ClipboardList size={13} aria-hidden="true" />{departmentCoverage.aed ?? 0} with AED records</li>
               <li><Landmark size={13} aria-hidden="true" />{departmentCoverage.funding} with funding</li>
-              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.quality} with clinical measures</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.agencyOutcomes ?? 'Not loaded'} with agency clinical outcomes</li>
+              <li><UserRound size={13} aria-hidden="true" />{departmentCoverage.directorNpi ?? 'Not loaded'} with resolved medical director NPI</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.physicianAnnual ?? 'Not loaded'} with director Medicare utilization</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.physicianQuality ?? 'Not loaded'} with physician or group MIPS evidence</li>
             </ul>
           </section>
         )}

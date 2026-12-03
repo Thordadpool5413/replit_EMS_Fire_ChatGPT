@@ -158,7 +158,7 @@ export function requiredProviderCatalogAssets() {
     state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
     'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
     'ambulance-operators-'+state,'stations-'+state,'contacts-'+state,
-    'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,
+    'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,'operations-reconciliation-'+state,
   ]);
   // The same assembler emits all of these shards. A partial prebuilt directory must
   // be regenerated rather than quietly hiding previously acquired evidence.
@@ -166,7 +166,7 @@ export function requiredProviderCatalogAssets() {
   return ['index.html','source-revision.json',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
-    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national',
+    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national',
   ].map(file=>'data/providers/'+file+'.json')];
 }
 export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {

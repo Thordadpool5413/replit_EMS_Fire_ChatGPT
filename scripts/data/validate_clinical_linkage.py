@@ -31,12 +31,15 @@ def main():
         assert npi not in cms or cms[npi]==record
         cms[npi]=record
     retained_claims={}
+    medicare_identity={}
     def claim_record(npi):
         return retained_claims.setdefault(npi,{"medicareRows":0,"medicaidYears":0})
     for digit in range(10):
         with gzip.open(app/"build/data"/("medicare-2024-"+str(digit)+".json.gz"),"rt") as stream:
             edition=json.load(stream)
         for npi,provider in edition["providers"].items():
+            assert npi not in medicare_identity
+            medicare_identity[npi]={"name":provider[0],"city":provider[1],"state":provider[2],"groundEmergency2024":provider[3]=="Ambulance Service Provider" and any(r[0] in {"A0427","A0429","A0433"} and (r[3] or 0)>0 for r in provider[4])}
             claim_record(npi)["medicareRows"]=len(provider[4])
     for prefix in range(10,20):
         for npi,years in read(app/"public/data/medicaid"/(str(prefix)+".json")).items():
@@ -145,7 +148,17 @@ def main():
         routes=claim_routes.get(npi,[])
         assert sorted(entry["routes"],key=sort_key)==sorted(routes,key=sort_key),npi
         assert entry["rows"]==record,npi
+        assert entry["sourceIdentity"]==medicare_identity.get(npi),npi
         assert entry["status"]==("linked" if routes else "retained_without_verified_provider_route"),npi
+    cohort=billing["groundEmergency2024"]
+    by_state={}
+    for state in summary["states"]:
+        npis=[n for n,v in medicare_identity.items() if v["state"]==state and v["groundEmergency2024"]]
+        linked=sum(bool(claim_routes.get(n)) for n in npis)
+        by_state[state]={"retained":len(npis),"linked":linked,"unresolved":len(npis)-linked}
+    assert cohort["byState"]==by_state
+    assert cohort["retained"]==sum(v["retained"] for v in by_state.values())
+    assert cohort["linked"]==sum(v["linked"] for v in by_state.values())
     retained_practices={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary"/(str(prefix)+".json"))}
     practice=read(d/"practice-reconciliation-national.json")
     assert practice["schemaVersion"]==1 and practice["sourceRows"]==len(retained_practices)==len(practice["rows"])

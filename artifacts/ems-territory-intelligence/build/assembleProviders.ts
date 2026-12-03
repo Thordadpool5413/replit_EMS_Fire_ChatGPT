@@ -52,6 +52,7 @@ import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
+import { clinicalCoverageFlags } from '../src/services/physicianCmsEvidence';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -698,6 +699,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
+  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>}>={};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.ok(
@@ -776,6 +778,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
+    clinicalLinkage[profileRoute]={roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence)};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
       locations: members.flatMap(({profile:p})=>[{
@@ -812,6 +815,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
+  assert.equal(Object.keys(clinicalLinkage).length,rows.length);
+  await publishSnapshot('clinical-linkage-'+state+'.json',JSON.stringify(clinicalLinkage));
   stateClinicalCoverage[state]=coverage[state];
   for(const k of Object.keys(nationalClinicalCoverage) as (keyof Coverage)[]) nationalClinicalCoverage[k]+=coverage[state][k];
   generatedFiles.delete('/data/providers/contacts-' + state + '.json');

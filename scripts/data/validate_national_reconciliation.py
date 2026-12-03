@@ -53,7 +53,31 @@ def validate(d):
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
     expected["provider-geography"]=len(profiles)
-    expected["physician-cms"]=len(read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"])
+    physician_ledger=read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"]
+    expected["physician-cms"]=len(physician_ledger)
+    raw_dir=Path("artifacts/ems-territory-intelligence/src/data")
+    original=read(raw_dir/"providerPhysicianCmsSnapshot.json")
+    extra=read(raw_dir/"providerSupplementalPhysicianCmsSnapshot.json")
+    assert original["sources"]==extra["sources"]
+    raw_physicians=dict(original["physicians"])
+    for npi,value in extra["physicians"].items():
+        assert npi not in raw_physicians or raw_physicians[npi]==value
+        raw_physicians[npi]=value
+    assert set(raw_physicians)==set(physician_ledger)
+    physician_expected={}
+    for kind in ("annual","procedures","measures","scores"):
+        dataset="physician-"+kind
+        expected_rows={}
+        for npi,record in raw_physicians.items():
+            data=record.get(kind)
+            rows=data if isinstance(data,list) else [data] if data is not None else []
+            for i,row in enumerate(rows,1):
+                expected_rows[f"{npi}/{kind}/{i}"]={(r["state"],r["route"]) for r in physician_ledger[npi]["routes"]}
+        expected[dataset]=len(expected_rows)
+        physician_expected[dataset]=expected_rows
+    contract=read(Path("DATA_DISPLAY_MAPPING.json"))["relationshipDestinations"]["datasets"]
+    assert set(contract)==set(index["datasets"])
+    assert all(index["datasets"][k]["destination"]==v for k,v in contract.items())
     expected["organization-billing"]=len(read(d/"billing-reconciliation-national.json")["byNpi"])
     expected["nppes-practices"]=read(d/"practice-reconciliation-national.json")["sourceRows"]
     funding=read(d/"funding-reconciliation-national.json")
@@ -81,6 +105,9 @@ def validate(d):
         if dataset=="nfirs-incidents":assert len(rows)>=expected_count
         else:assert len(rows)==expected_count,(dataset,len(rows),expected_count)
         assert len({row["id"] for row in rows})==len(rows)
+        if dataset in physician_expected:
+            actual={r["id"]:{(t["state"],t["route"]) for t in r.get("routes",[])} for r in rows}
+            assert actual==physician_expected[dataset],dataset
         totals=new_counts()
         state_totals=defaultdict(new_counts)
         county_totals=defaultdict(new_counts)

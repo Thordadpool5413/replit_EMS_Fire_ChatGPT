@@ -24,3 +24,17 @@ test('cross-state and missing-address credentials remain held without aborting t
   assert.deepEqual(result.byProfile,{});
   assert.deepEqual(result.audit.map(x=>x.status),['hold_non_missouri_or_missing_source_address','hold_non_missouri_or_missing_source_address']);
 });
+
+test('previously reviewed source-native credential joins resolve only the exact current route and preserve source context',()=>{
+  const changedName={...base,locations:[{...base.locations[0],name:'Previously reviewed legal alias'}]};
+  const links=new Map([['emra:123',base.key]]);
+  const result=reconcileOfficialEligibility('MO',[changedName],[],[credential],links);
+  assert.equal(result.audit[0].status,'mapped_reviewed_source_native_credential');
+  assert.deepEqual(result.audit[0].candidates,[base.key]);
+  assert.deepEqual(result.byProfile[base.key].credentials,[{...credential,matchBasis:'reviewed_source_native_credential'}]);
+  const other={...base,key:'neris/FD123'};
+  const conflict=reconcileOfficialEligibility('MO',[changedName,other],[],[credential],links);
+  assert.equal(conflict.audit[0].status,'hold_reviewed_credential_identity_conflict');
+  assert.deepEqual(conflict.byProfile,{});
+  assert.equal(reconcileOfficialEligibility('MO',[],[],[credential],links).audit[0].status,'hold_reviewed_route_missing');
+});

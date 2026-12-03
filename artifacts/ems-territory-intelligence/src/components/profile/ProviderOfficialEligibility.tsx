@@ -41,6 +41,7 @@ export function ProviderOfficialEligibility({record,kind}:{record?:ProviderProfi
       {entry?.credentials.length?<ul className="pr-source-grid">{entry.credentials.map(c=><li className="pr-source-tile" key={c.scope+':'+c.credential}>
         <h4>{c.organization}</h4><p>{c.classification} · Credential {c.credential}</p>
         <p>{[c.street,c.city,'MO',c.zip].filter(Boolean).join(', ')}</p>
+        {c.matchBasis==='reviewed_source_native_credential'&&<p className="pr-muted">Matched using the same source-native credential and previously reviewed provider relationship in the retained medical direction directory.</p>}
         <ProviderSourceLink source={{label:'Missouri Bureau of EMS directory',date:query.data!.credentialObservedOn,url:c.sourceUrl}}/>
       </li>)}</ul>:<p>No uniquely matched credential in the retained state directory. Operating eligibility remains unresolved.</p>}
     </>}

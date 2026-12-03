@@ -1228,7 +1228,7 @@
         "zip",
         "county"
       ],
-      "attribution": "Unique exact normalized organization name and native street/ZIP; air scope held",
+      "attribution": "Unique exact normalized organization name and native street/ZIP, or a previously reviewed source-native credential corroborated by identical retained medical direction and credential rows; conflicts and air scope held",
       "retention": "Full distinct directory and row-by-row dispositions",
       "lastSuccessfulRetrieval": "2026-12-02",
       "acquired": 281,

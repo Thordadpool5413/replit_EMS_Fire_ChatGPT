@@ -75,7 +75,7 @@ export function DepartmentContacts({
   const query = useDepartmentBrief(record),
     data = query.data;
   if (!data) return null;
-  const offices = data.contacts.filter((c) => c.phone || c.fax || c.website || c.mailing || c.registeredOfficial);
+  const offices = data.contacts.filter((c) => c.phone || c.fax || c.website || c.mailing);
   const operationalOffices=offices.filter(c=>!c.billingOnly);
   if (summary && !operationalOffices.some((c) => c.phone)) return null;
   if (summary) {
@@ -108,7 +108,6 @@ export function DepartmentContacts({
             <h3>{c.billingOnly?'Linked billing organization':c.key.startsWith('FDID:') ? 'Fire department headquarters' : 'EMS practice location'}</h3>
             <strong>{c.agency}</strong>
             {c.billingOnly&&<p>Registry billing relationship only; not a verified operating agency contact.</p>}
-            {c.registeredOfficial&&<div><p>Retained NPPES registered official</p><strong>{c.registeredOfficial.name}</strong>{c.registeredOfficial.role&&<p>{c.registeredOfficial.role}</p>}<p>Registry role only; purchasing authority is not established.</p></div>}
             {c.phone && (
               <p>
                 <Telephone value={c.phone} />

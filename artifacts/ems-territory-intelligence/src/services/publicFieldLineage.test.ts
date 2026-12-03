@@ -26,3 +26,9 @@ test('links are restricted to HTTP(S) without credentials',()=>{
  assert.equal(safeLineageLink('https://user:password@example.org'),undefined);
  assert.equal(safeLineageLink('https://example.org/a'),'https://example.org/a');
 });
+
+test('retained Medicare response edition metadata is mapped, not an unresolved source field',()=>{
+ const result=projectPublicFields({payments:[],facts:[],medicare:[{schemaVersion:1}]} as unknown as PublicBrief);
+ assert.equal(result.counts.mapped['medicare:schemaVersion'],1);
+ assert.equal(result.counts.unmapped['medicare:schemaVersion'],undefined);
+});

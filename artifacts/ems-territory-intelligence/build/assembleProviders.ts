@@ -872,7 +872,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     );
     assert.equal(brief.facts.filter((fact) => fact.label.startsWith('NFIRS ')).length, brief.publicActivity.length);
     if(brief.publicActivity.length)nfirsRendered.add(state+'/'+profileSourceKey(row.ref));
-    for(const metric of brief.nerisActivity??[]){const id=/^FD\\d{8}/.exec(metric.context??'')?.[0];if(id)nerisRendered.add(state+'/NERIS:'+id);}
+    for(const metric of brief.nerisActivity??[]){const id=/^FD\d{8}/.exec(metric.context??'')?.[0];if(id)nerisRendered.add(state+'/NERIS:'+id);}
     assert.ok(
       brief.facts.every((f) => f.label && f.value && f.source),
       'Unsourced profile fact ' + row.ref.id,
@@ -1202,7 +1202,7 @@ for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id
 for(const [folder,dataset,countField] of [['neris-incidents','neris-incidents','departments'],['neris-department-facts','neris-departments','sourceRows']] as const){
   const index=JSON.parse(await readFile(path.join(root,'registry',folder,'index.json'),'utf8')) as {states:Record<string,{file:string;sha256:string;decodedSha256:string;departments?:number;sourceRows?:number}>};
   for(const [state,descriptor] of Object.entries(index.states)){
-    assert.match(descriptor.file,/^[A-Z]{2}-[a-f0-9]{12}\\.json\\.gz$/);
+    assert.ok(descriptor.file.startsWith(state+'-') && /^[A-Z]{2}-[a-f0-9]{12}[.]json[.]gz$/.test(descriptor.file),'Invalid source shard filename: '+descriptor.file);
     const bytes=await readFile(path.join(root,'registry',folder,descriptor.file));
     const decoded=gunzipSync(bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'),descriptor.sha256);

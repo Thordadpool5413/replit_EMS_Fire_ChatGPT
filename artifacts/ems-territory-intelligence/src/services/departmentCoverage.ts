@@ -1,4 +1,5 @@
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
+import { clinicalCoverageFlags } from './physicianCmsEvidence';
 
 export const coverageLabels = {
   profiles: 'Department profiles',
@@ -8,7 +9,14 @@ export const coverageLabels = {
   inventory: 'Dated equipment count',
   purchase: 'Documented purchase date',
   funding: 'Funding record',
-  quality: 'Clinical measures',
+  quality: 'Any published clinical measures',
+  medicalDirection: 'Sourced medical direction relationship',
+  directorNpi: 'Medical director with resolved physician NPI',
+  physicianAnnual: 'Director with published physician Medicare annual utilization',
+  physicianProcedures: 'Director with published physician procedure rows',
+  physicianQuality: 'Director with published physician or group MIPS evidence',
+  agencyOutcomes: 'Provider-specific structured clinical outcomes',
+  agencyClinicalProcess: 'Provider-specific structured care processes',
   payerMix: 'Published payer mix',
   denials: 'Payer-specific denials',
   medicaid: 'Medicaid billing',
@@ -29,6 +37,13 @@ export function emptyCoverage(): Coverage {
     purchase: 0,
     funding: 0,
     quality: 0,
+    medicalDirection: 0,
+    directorNpi: 0,
+    physicianAnnual: 0,
+    physicianProcedures: 0,
+    physicianQuality: 0,
+    agencyOutcomes: 0,
+    agencyClinicalProcess: 0,
     payerMix: 0,
     denials: 0,
     medicaid: 0,
@@ -60,6 +75,8 @@ export function countDepartment(
   if (evidence?.equipment?.some((r) => r.lastPurchasedOn)) count.purchase++;
   if (evidence?.funding?.length) count.funding++;
   if (evidence?.quality?.length) count.quality++;
+  const clinical=clinicalCoverageFlags(evidence);
+  for(const key of Object.keys(clinical) as (keyof typeof clinical)[]) if(clinical[key]) count[key]++;
   if (evidence?.payerMix?.length) count.payerMix++;
   if (evidence?.billingDenials?.some((r) => r.denialPayer)) count.denials++;
   if (medicaid) count.medicaid++;
@@ -76,4 +93,17 @@ export async function loadDepartmentCoverage(state: string) {
   const response = await fetch(import.meta.env.BASE_URL + 'data/providers/coverage-' + state + '.json');
   if (!response.ok) throw Error('Coverage unavailable');
   return await response.json() as Record<string, Coverage>;
+}
+
+export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>};
+export async function loadNationalDepartmentCoverage():Promise<NationalDepartmentCoverage> {
+  const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-coverage-national.json');
+  if(!response.ok)throw Error('National evidence coverage unavailable');
+  const data=await response.json() as NationalDepartmentCoverage;
+  if(data.schemaVersion!==1||!data.national||!data.states||Object.keys(data.states).length!==51)throw Error('Incomplete national evidence coverage');
+  for(const count of [data.national,...Object.values(data.states)]) {
+    if(Object.keys(coverageLabels).some(k=>!Number.isSafeInteger(count[k as keyof Coverage])||count[k as keyof Coverage]<0||count[k as keyof Coverage]>count.profiles))throw Error('Invalid national evidence count');
+  }
+  for(const k of Object.keys(coverageLabels) as (keyof Coverage)[])if(data.national[k]!==Object.values(data.states).reduce((n,c)=>n+c[k],0))throw Error('National and state counts differ');
+  return data;
 }

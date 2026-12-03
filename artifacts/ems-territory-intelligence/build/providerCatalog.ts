@@ -166,7 +166,7 @@ export function requiredProviderCatalogAssets() {
   return ['index.html','source-revision.json',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
-    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national',
+    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national',
   ].map(file=>'data/providers/'+file+'.json')];
 }
 export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {

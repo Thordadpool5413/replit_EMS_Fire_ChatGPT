@@ -453,7 +453,11 @@
         "test": "artifacts/ems-territory-intelligence/src/services/procurementDisplay.test.ts",
         "status": "Local verification complete; production parity and end-user validation pending"
       },
-      "transformation": "Read-only public observations. Same transaction reference is never added to funding amounts. Authorization and contract ceiling are not expenditures."
+      "transformation": "Read-only public observations. Same transaction reference is never added to funding amounts. Authorization and contract ceiling are not expenditures.",
+      "fieldLineageGroups": [
+        "procurement",
+        "fact-procurement"
+      ]
     },
     "equipment": {
       "fields": [
@@ -488,7 +492,165 @@
         "equipment"
       ],
       "workspaceTopic": "equipment",
-      "transformation": "Manufacturer, model, supplier, dates and quantity as reported. Retain separate lifecycle events."
+      "transformation": "Manufacturer, model, supplier, dates and quantity as reported. Retain separate lifecycle events.",
+      "fieldDefinitions": [
+        {
+          "id": "equipment.category",
+          "path": "equipment.category",
+          "label": "category",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.brand",
+          "path": "equipment.brand",
+          "label": "brand",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.manufacturer",
+          "path": "equipment.manufacturer",
+          "label": "manufacturer",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.model",
+          "path": "equipment.model",
+          "label": "model",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.quantity",
+          "path": "equipment.quantity",
+          "label": "quantity",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.supplier",
+          "path": "equipment.supplier",
+          "label": "supplier",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.status",
+          "path": "equipment.status",
+          "label": "status",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.owner",
+          "path": "equipment.owner",
+          "label": "owner",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.maintainedBy",
+          "path": "equipment.maintainedBy",
+          "label": "maintainedBy",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.deployment",
+          "path": "equipment.deployment",
+          "label": "deployment",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.approvedOn",
+          "path": "equipment.approvedOn",
+          "label": "approvedOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.lastPurchasedOn",
+          "path": "equipment.lastPurchasedOn",
+          "label": "lastPurchasedOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.acquiredOn",
+          "path": "equipment.acquiredOn",
+          "label": "acquiredOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.paidOn",
+          "path": "equipment.paidOn",
+          "label": "paidOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.warrantyEnds",
+          "path": "equipment.warrantyEnds",
+          "label": "warrantyEnds",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.serviceEnds",
+          "path": "equipment.serviceEnds",
+          "label": "serviceEnds",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.padsExpireOn",
+          "path": "equipment.padsExpireOn",
+          "label": "padsExpireOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.batteriesExpireOn",
+          "path": "equipment.batteriesExpireOn",
+          "label": "batteriesExpireOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "equipment.details",
+          "path": "equipment.details",
+          "label": "details",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "equipment",
+        "fact-equipment"
+      ]
     },
     "funding": {
       "fields": [
@@ -755,7 +917,11 @@
           "required": true
         }
       ],
-      "transformation": "USD, award stage and fiscal period when a source reports it. Preserve source-reported applicant geography separately from provider geography; do not treat it as headquarters, station placement or service area. FEMA category-E project worksheets retain the source project version and federal-share obligation as an individual observation; negative adjustments remain signed, versions are not summed, and no purchase, expenditure, supplier, delivery or current inventory is inferred. Use the shared transaction reference only where source records identify the same procurement."
+      "transformation": "USD, award stage and fiscal period when a source reports it. Preserve source-reported applicant geography separately from provider geography; do not treat it as headquarters, station placement or service area. FEMA category-E project worksheets retain the source project version and federal-share obligation as an individual observation; negative adjustments remain signed, versions are not summed, and no purchase, expenditure, supplier, delivery or current inventory is inferred. Use the shared transaction reference only where source records identify the same procurement.",
+      "fieldLineageGroups": [
+        "funding",
+        "fact-funding"
+      ]
     },
     "quality": {
       "fields": [
@@ -781,7 +947,109 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Format as source count, duration or percent. Preserve cohort, denominator and period."
+      "transformation": "Format as source count, duration or percent. Preserve cohort, denominator and period.",
+      "fieldDefinitions": [
+        {
+          "id": "quality.label",
+          "path": "quality.label",
+          "label": "label",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.value",
+          "path": "quality.value",
+          "label": "value",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.format",
+          "path": "quality.format",
+          "label": "format",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.reportingPeriod",
+          "path": "quality.reportingPeriod",
+          "label": "reportingPeriod",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.context",
+          "path": "quality.context",
+          "label": "context",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.measureId",
+          "path": "quality.clinicalObservation.measureId",
+          "label": "measureId",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.scope",
+          "path": "quality.clinicalObservation.scope",
+          "label": "scope",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.kind",
+          "path": "quality.clinicalObservation.kind",
+          "label": "kind",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.reporter",
+          "path": "quality.clinicalObservation.reporter",
+          "label": "reporter",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.cohort",
+          "path": "quality.clinicalObservation.cohort",
+          "label": "cohort",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.numerator",
+          "path": "quality.clinicalObservation.numerator",
+          "label": "numerator",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "quality.clinicalObservation.denominator",
+          "path": "quality.clinicalObservation.denominator",
+          "label": "denominator",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "quality",
+        "fact-quality"
+      ]
     },
     "operations": {
       "fields": [
@@ -804,7 +1072,70 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Source units and reporting period. NFIRS/NERIS incident rows are not complete annual calls. NERIS directory counts retain individual staffing roles and explicit zeros; all-type registered units are not AED inventories."
+      "transformation": "Source units and reporting period. NFIRS/NERIS incident rows are not complete annual calls. NERIS directory counts retain individual staffing roles and explicit zeros; all-type registered units are not AED inventories.",
+      "fieldDefinitions": [
+        {
+          "id": "operations.label",
+          "path": "operations.label",
+          "label": "label",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "operations.value",
+          "path": "operations.value",
+          "label": "value",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "operations.format",
+          "path": "operations.format",
+          "label": "format",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "operations.reportingPeriod",
+          "path": "operations.reportingPeriod",
+          "label": "reportingPeriod",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "operations.context",
+          "path": "operations.context",
+          "label": "context",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "publicActivity",
+          "path": "publicActivity",
+          "label": "publicActivity",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "nerisDepartmentFacts.counts",
+          "path": "nerisDepartmentFacts.counts",
+          "label": "counts",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "operations",
+        "account-context",
+        "fact-operations"
+      ]
     },
     "stations": {
       "fields": [
@@ -826,7 +1157,70 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point."
+      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point.",
+      "fieldDefinitions": [
+        {
+          "id": "reportedStationCount",
+          "path": "reportedStationCount",
+          "label": "reportedStationCount",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.stations",
+          "path": "stationDirectory.stations",
+          "label": "stations",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.visitContact",
+          "path": "stationDirectory.visitContact",
+          "label": "visitContact",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "otherPlaces",
+          "path": "otherPlaces",
+          "label": "otherPlaces",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.stations[].apparatus",
+          "path": "stationDirectory.stations[].apparatus",
+          "label": "apparatus",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.stations[].contact",
+          "path": "stationDirectory.stations[].contact",
+          "label": "contact",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.stations[].activity",
+          "path": "stationDirectory.stations[].activity",
+          "label": "activity",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "stationDirectory",
+        "stationDirectories",
+        "fact-stations"
+      ]
     },
     "staff": {
       "fields": [
@@ -841,7 +1235,21 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Count by career, volunteer and paid-per-call in the registry edition."
+      "transformation": "Count by career, volunteer and paid-per-call in the registry edition.",
+      "fieldDefinitions": [
+        {
+          "id": "ops.metrics.firefighters",
+          "path": "ops.metrics.firefighters",
+          "label": "firefighters",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "staffing",
+        "fact-staff"
+      ]
     },
     "service": {
       "fields": [
@@ -863,7 +1271,70 @@
         "overview"
       ],
       "workspaceTopic": "overview",
-      "transformation": "Decode the reported capability or taxonomy. NERIS capabilities and institutional websites render in both public and saved Operations and Sources/Evidence views. A billing match carries its identity basis."
+      "transformation": "Decode the reported capability or taxonomy. NERIS capabilities and institutional websites render in both public and saved Operations and Sources/Evidence views. A billing match carries its identity basis.",
+      "fieldDefinitions": [
+        {
+          "id": "identity.serviceLevel",
+          "path": "identity.serviceLevel",
+          "label": "serviceLevel",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "registryFields.Registered taxonomies",
+          "path": "registryFields.Registered taxonomies",
+          "label": "Registered taxonomies",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "billingLink.npi",
+          "path": "billingLink.npi",
+          "label": "npi",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "serviceCapabilities.label",
+          "path": "serviceCapabilities.label",
+          "label": "label",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "serviceCapabilities.value",
+          "path": "serviceCapabilities.value",
+          "label": "value",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "serviceCapabilities.url",
+          "path": "serviceCapabilities.url",
+          "label": "url",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "serviceCapabilities.source",
+          "path": "serviceCapabilities.source",
+          "label": "source",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "service-capabilities",
+        "service-areas",
+        "fact-service"
+      ]
     },
     "people": {
       "fields": [
@@ -901,7 +1372,128 @@
       ],
       "workspaceTopic": "decision_makers",
       "medicalOversightRenderer": "ProviderPublicSources.tsx#ProviderPeople and ProviderClinicalRelationship.tsx in public Quality/Claims and saved Clinical/Medicare sections; canonical route through loadDepartmentBrief",
-      "transformation": "Identify the role and organization in the source. A title alone does not establish buying authority."
+      "transformation": "Identify the role and organization in the source. A title alone does not establish buying authority.",
+      "fieldDefinitions": [
+        {
+          "id": "contacts.role",
+          "path": "contacts.role",
+          "label": "role",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "contacts.name",
+          "path": "contacts.name",
+          "label": "name",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "contacts.phone",
+          "path": "contacts.phone",
+          "label": "phone",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "contacts.email",
+          "path": "contacts.email",
+          "label": "email",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.id",
+          "path": "medicalOversight.id",
+          "label": "id",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.person",
+          "path": "medicalOversight.person",
+          "label": "person",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.role",
+          "path": "medicalOversight.role",
+          "label": "role",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.scope",
+          "path": "medicalOversight.scope",
+          "label": "scope",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.observedOn",
+          "path": "medicalOversight.observedOn",
+          "label": "observedOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.reportedEffectiveOn",
+          "path": "medicalOversight.reportedEffectiveOn",
+          "label": "reportedEffectiveOn",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.source",
+          "path": "medicalOversight.source",
+          "label": "source",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicalOversight.corroboration",
+          "path": "medicalOversight.corroboration",
+          "label": "corroboration",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "rosterContact",
+          "path": "rosterContact",
+          "label": "rosterContact",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "stationDirectory.visitContact",
+          "path": "stationDirectory.visitContact",
+          "label": "visitContact",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "people",
+        "medical-oversight",
+        "operating-contacts",
+        "billing-contacts",
+        "fact-people"
+      ]
     },
     "claims": {
       "fields": [
@@ -928,7 +1520,74 @@
         "overview"
       ],
       "workspaceTopic": "medicare",
-      "transformation": "Format payment dollars, units or rates with the payer, period and cohort. Public Claims and saved Financial Intelligence use the billing NPIs returned by the department brief. Exact billing links are separate from operating identity. Preserve suppression and distinguish charges from collections."
+      "transformation": "Format payment dollars, units or rates with the payer, period and cohort. Public Claims and saved Financial Intelligence use the billing NPIs returned by the department brief. Exact billing links are separate from operating identity. Preserve suppression and distinguish charges from collections.",
+      "fieldDefinitions": [
+        {
+          "id": "billing",
+          "path": "billing",
+          "label": "billing",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "payerMix",
+          "path": "payerMix",
+          "label": "payerMix",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "billingDenials",
+          "path": "billingDenials",
+          "label": "billingDenials",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "payments",
+          "path": "payments",
+          "label": "payments",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "medicare",
+          "path": "medicare",
+          "label": "medicare",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "billingLink.npi",
+          "path": "billingLink.npi",
+          "label": "npi",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "billingLink.matchBasis",
+          "path": "billingLink.matchBasis",
+          "label": "matchBasis",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "billing",
+        "billingDenials",
+        "payerMix",
+        "billing-link",
+        "medicare",
+        "medicaid",
+        "fact-claims"
+      ]
     },
     "license": {
       "fields": [
@@ -947,7 +1606,36 @@
         "overview"
       ],
       "workspaceTopic": "overview",
-      "transformation": "Display license and historical reporting dates from the issuing roster."
+      "transformation": "Display license and historical reporting dates from the issuing roster.",
+      "fieldDefinitions": [
+        {
+          "id": "identity.licenseExpiresAt",
+          "path": "identity.licenseExpiresAt",
+          "label": "licenseExpiresAt",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "registryFields.Roster status",
+          "path": "registryFields.Roster status",
+          "label": "Roster status",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "registryFields.License type",
+          "path": "registryFields.License type",
+          "label": "License type",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "fact-license"
+      ]
     },
     "identity": {
       "fields": [
@@ -972,7 +1660,78 @@
         "county directory"
       ],
       "workspaceTopic": "overview",
-      "transformation": "Resolve only confirmed identifiers and display the issuing registry. Reviewed Ohio EMS codes resolve to the canonical profile. Documented county associations support county directory placement. Office addresses remain distinct from mailing addresses and pin coordinates."
+      "transformation": "Resolve only confirmed identifiers and display the issuing registry. Reviewed Ohio EMS codes resolve to the canonical profile. Documented county associations support county directory placement. Office addresses remain distinct from mailing addresses and pin coordinates.",
+      "fieldDefinitions": [
+        {
+          "id": "registryKey",
+          "path": "registryKey",
+          "label": "registryKey",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "identifier",
+          "path": "identifier",
+          "label": "identifier",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "registryName",
+          "path": "registryName",
+          "label": "registryName",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "registryFields",
+          "path": "registryFields",
+          "label": "registryFields",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "identitySources",
+          "path": "identitySources",
+          "label": "identitySources",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "reviewedOhioAgencyLinks[].canonicalKey",
+          "path": "reviewedOhioAgencyLinks[].canonicalKey",
+          "label": "canonicalKey",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "serviceAreas[].countyFips",
+          "path": "serviceAreas[].countyFips",
+          "label": "countyFips",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        },
+        {
+          "id": "offices[].address",
+          "path": "offices[].address",
+          "label": "address",
+          "type": "source-dependent",
+          "required": false,
+          "status": "Existing semantic destination; exact runtime verification in fullStackLineage where adapted"
+        }
+      ],
+      "fieldLineageGroups": [
+        "offices",
+        "registry-records",
+        "fact-identity"
+      ]
     }
   },
   "privateSources": {
@@ -1020,5 +1779,983 @@
       "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/billing",
       "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
     }
+  },
+  "fullStackLineage": {
+    "schemaVersion": 1,
+    "scope": "Allowlisted public canonical brief fields, not a private database dump or complete upstream raw field inventory.",
+    "groups": [
+      {
+        "id": "equipment",
+        "category": "equipment",
+        "root": "evidence.equipment",
+        "subject": "Source-reported equipment observation",
+        "fields": [
+          "category",
+          "model",
+          "manufacturer",
+          "brand",
+          "supplier",
+          "approvedOn",
+          "lastPurchasedOn",
+          "paidOn",
+          "owner",
+          "maintainedBy",
+          "acquiredOn",
+          "warrantyEnds",
+          "serviceEnds",
+          "padsExpireOn",
+          "batteriesExpireOn",
+          "quantity",
+          "status",
+          "deployment",
+          "details",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.equipment",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "procurement",
+        "category": "procurement",
+        "root": "evidence.procurement",
+        "subject": "Procurement event, not installed inventory",
+        "fields": [
+          "evidenceId",
+          "transactionId",
+          "title",
+          "status",
+          "eventDate",
+          "supplier",
+          "amount",
+          "amountBasis",
+          "startsOn",
+          "endsOn",
+          "details",
+          "retrievedOn",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.procurement",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "funding",
+        "category": "funding",
+        "root": "evidence.funding",
+        "subject": "Award observation, not purchase or payment",
+        "fields": [
+          "evidenceType",
+          "evidenceId",
+          "documentId",
+          "rowId",
+          "awardCode",
+          "awardCycle",
+          "recipient",
+          "reportedCounty",
+          "amountBasis",
+          "stateAward",
+          "projectTotal",
+          "matchText",
+          "fundingStatus",
+          "projectCloseoutStatus",
+          "publishedOn",
+          "awardedOn",
+          "observedOn",
+          "supersedes",
+          "supersededBy[]",
+          "previousReports[].amount",
+          "previousReports[].localMatch",
+          "previousReports[].projectTotal",
+          "previousReports[].note",
+          "previousReports[].source.label",
+          "previousReports[].source.date",
+          "previousReports[].source.url",
+          "previousReports[].source.excerpt",
+          "title",
+          "amount",
+          "status",
+          "fiscalYear",
+          "localMatch",
+          "spendBy",
+          "transactionId",
+          "purchasingVehicle",
+          "basis",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.funding / awards-{state}.json",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "quality",
+        "category": "quality",
+        "root": "evidence.quality",
+        "subject": "Source-reported metric; preserve cohort, period and scope",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.quality",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "operations",
+        "category": "operations",
+        "root": "evidence.operations",
+        "subject": "Source-reported metric; preserve cohort, period and scope",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.operations",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "billing",
+        "category": "claims",
+        "root": "evidence.billing",
+        "subject": "Source-reported metric; preserve cohort, period and scope",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.billing",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "billingDenials",
+        "category": "claims",
+        "root": "evidence.billingDenials",
+        "subject": "Source-reported metric; preserve cohort, period and scope",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.billingDenials",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "payerMix",
+        "category": "claims",
+        "root": "evidence.payerMix",
+        "subject": "Source-reported metric; preserve cohort, period and scope",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.payerMix",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "service-capabilities",
+        "category": "service",
+        "root": "evidence.serviceCapabilities",
+        "subject": "Reported capabilities",
+        "fields": [
+          "label",
+          "value",
+          "url",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.serviceCapabilities",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "account-context",
+        "category": "operations",
+        "root": "evidence.accountContext",
+        "subject": "Source-reported workflow and purchasing context",
+        "fields": [
+          "area",
+          "title",
+          "detail",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.accountContext",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "people",
+        "category": "people",
+        "root": "evidence.contacts",
+        "subject": "Reported contact, not proven purchasing authority",
+        "fields": [
+          "role",
+          "name",
+          "phone",
+          "email",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.contacts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "medical-oversight",
+        "category": "people",
+        "root": "evidence.medicalOversight",
+        "subject": "Source-reported medical direction relationship",
+        "fields": [
+          "id",
+          "person.name",
+          "person.license",
+          "person.npi",
+          "role",
+          "scope",
+          "observedOn",
+          "reportedEffectiveOn",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt",
+          "corroboration[].label",
+          "corroboration[].date",
+          "corroboration[].url",
+          "corroboration[].excerpt"
+        ],
+        "storage": "ProviderEvidence.medicalOversight",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "stationDirectory",
+        "category": "stations",
+        "root": "evidence.stationDirectory",
+        "subject": "Reported station directory, not inferred service territory",
+        "fields": [
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt",
+          "visitContact.role",
+          "visitContact.name",
+          "visitContact.phone",
+          "visitContact.email",
+          "visitContact.source.label",
+          "visitContact.source.date",
+          "visitContact.source.url",
+          "visitContact.source.excerpt",
+          "stations[].number",
+          "stations[].name",
+          "stations[].address",
+          "stations[].category",
+          "stations[].apparatus",
+          "stations[].contact.role",
+          "stations[].contact.name",
+          "stations[].contact.phone",
+          "stations[].contact.email",
+          "stations[].contact.source.label",
+          "stations[].contact.source.date",
+          "stations[].contact.source.url",
+          "stations[].contact.source.excerpt",
+          "stations[].activity.period",
+          "stations[].activity.emsCalls",
+          "stations[].activity.primaryCalls",
+          "stations[].activity.responses"
+        ],
+        "storage": "ProviderEvidence.stationDirectory",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "stationDirectories",
+        "category": "stations",
+        "root": "evidence.stationDirectories",
+        "subject": "Reported station directory, not inferred service territory",
+        "fields": [
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt",
+          "visitContact.role",
+          "visitContact.name",
+          "visitContact.phone",
+          "visitContact.email",
+          "visitContact.source.label",
+          "visitContact.source.date",
+          "visitContact.source.url",
+          "visitContact.source.excerpt",
+          "stations[].number",
+          "stations[].name",
+          "stations[].address",
+          "stations[].category",
+          "stations[].apparatus",
+          "stations[].contact.role",
+          "stations[].contact.name",
+          "stations[].contact.phone",
+          "stations[].contact.email",
+          "stations[].contact.source.label",
+          "stations[].contact.source.date",
+          "stations[].contact.source.url",
+          "stations[].contact.source.excerpt",
+          "stations[].activity.period",
+          "stations[].activity.emsCalls",
+          "stations[].activity.primaryCalls",
+          "stations[].activity.responses"
+        ],
+        "storage": "ProviderEvidence.stationDirectories",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "offices",
+        "category": "identity",
+        "root": "evidence.offices",
+        "subject": "Reported office address",
+        "fields": [
+          "name",
+          "address",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.offices",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "service-areas",
+        "category": "service",
+        "root": "evidence.serviceAreas",
+        "subject": "Explicit source-reported service area",
+        "fields": [
+          "countyFips",
+          "city",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "ProviderEvidence.serviceAreas",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "operating-contacts",
+        "category": "people",
+        "root": "contacts",
+        "subject": "Retained operating contact record",
+        "fields": [
+          "key",
+          "agency",
+          "state",
+          "label",
+          "date",
+          "phone",
+          "fax",
+          "website",
+          "organization",
+          "emergencyManagement",
+          "mailing",
+          "licenses[]",
+          "billingOnly"
+        ],
+        "storage": "contacts-{state}.json",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "billing-contacts",
+        "category": "people",
+        "root": "billingContacts",
+        "subject": "Billing organization contact only",
+        "fields": [
+          "key",
+          "agency",
+          "state",
+          "label",
+          "date",
+          "phone",
+          "fax",
+          "website",
+          "organization",
+          "emergencyManagement",
+          "mailing",
+          "licenses[]",
+          "billingOnly"
+        ],
+        "storage": "contacts-{state}.json",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "registry-records",
+        "category": "identity",
+        "root": "records",
+        "subject": "Original registry record, distinct from operating identity",
+        "fields": [
+          "name",
+          "kind",
+          "state",
+          "stateCode",
+          "city",
+          "county",
+          "countyFips",
+          "countyBasis",
+          "locationNote",
+          "withholdGeography",
+          "zip",
+          "registryFields[].label",
+          "registryFields[].value",
+          "reportedStationCount",
+          "stationCountSource",
+          "address",
+          "recordedAddress",
+          "mappedAddress",
+          "addressSource.label",
+          "addressSource.url",
+          "locationLabel",
+          "coordinates.latitude",
+          "coordinates.longitude",
+          "directionsUrl",
+          "source.name",
+          "source.url",
+          "source.date",
+          "identifier",
+          "registryKey"
+        ],
+        "storage": "loadPublicProviderProfile; source registries",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "staffing",
+        "category": "staff",
+        "root": "staffing",
+        "subject": "Source-reported staffing",
+        "fields": [
+          "label",
+          "value"
+        ],
+        "storage": "USFA registry operations",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "billing-link",
+        "category": "claims",
+        "root": "billingLink",
+        "subject": "Verified organizational billing relationship, not agency clinical outcomes",
+        "fields": [
+          "npi",
+          "matchBasis",
+          "corroborationUrl"
+        ],
+        "storage": "billing-links-{state}.json",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "medicare",
+        "category": "claims",
+        "root": "medicare",
+        "subject": "CMS utilization by billing NPI, not agency-specific outcomes",
+        "fields": [
+          "npi",
+          "datasetVersion",
+          "reportingYear",
+          "sourceUrl",
+          "queryUrl",
+          "retrievedAt",
+          "status",
+          "endUserValidationRequired",
+          "operatingRelationshipEstablished",
+          "denialRateAvailable",
+          "totalClaimCountAvailable",
+          "rows[].rowKey",
+          "rows[].npi",
+          "rows[].organizationName",
+          "rows[].city",
+          "rows[].state",
+          "rows[].providerType",
+          "rows[].hcpcs",
+          "rows[].description",
+          "rows[].placeOfService",
+          "rows[].beneficiaries",
+          "rows[].services",
+          "rows[].beneficiaryDayServices",
+          "rows[].averageSubmittedCharge",
+          "rows[].averageAllowedAmount",
+          "rows[].averageMedicarePayment"
+        ],
+        "storage": "medicare-2024-{digit}.json",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "medicaid",
+        "category": "claims",
+        "root": "medicaidRows",
+        "subject": "Published billing NPI, year, claim lines and paid cents",
+        "fields": [
+          "npi",
+          "year",
+          "claimLines",
+          "paidCents"
+        ],
+        "storage": "data/medicaid/{prefix}.json",
+        "transform": "Explode year tuples without summing, preserving integer cents and original NPI.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+      },
+      {
+        "id": "fact-procurement",
+        "category": "procurement",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "procurement"
+      },
+      {
+        "id": "fact-equipment",
+        "category": "equipment",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "equipment"
+      },
+      {
+        "id": "fact-funding",
+        "category": "funding",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "funding"
+      },
+      {
+        "id": "fact-quality",
+        "category": "quality",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "quality"
+      },
+      {
+        "id": "fact-operations",
+        "category": "operations",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "operations"
+      },
+      {
+        "id": "fact-stations",
+        "category": "stations",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "stations"
+      },
+      {
+        "id": "fact-staff",
+        "category": "staff",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "staff"
+      },
+      {
+        "id": "fact-service",
+        "category": "service",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "service"
+      },
+      {
+        "id": "fact-people",
+        "category": "people",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "people"
+      },
+      {
+        "id": "fact-claims",
+        "category": "claims",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "claims"
+      },
+      {
+        "id": "fact-license",
+        "category": "license",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "license"
+      },
+      {
+        "id": "fact-identity",
+        "category": "identity",
+        "root": "facts",
+        "subject": "Formatted canonical brief fact",
+        "fields": [
+          "kind",
+          "label",
+          "value",
+          "note",
+          "source"
+        ],
+        "storage": "loadDepartmentBrief.facts",
+        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
+        "filterKind": "identity"
+      }
+    ],
+    "unmappedPolicy": "Unknown populated paths are counted without exposing their values. Null, undefined and empty values are not observations. Explicit false and zero are retained.",
+    "geography": "Use existing canonical profile route and verified directory county associations; nonadditive geography.",
+    "verification": "Field lineage represents delivery to shared renderer, not proof of live deployment or independent source validity."
   }
 }

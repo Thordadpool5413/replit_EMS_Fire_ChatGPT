@@ -32,8 +32,8 @@ export type OpenFemaAfgEdition = {
 };
 
 export type FundingDisposition = {
-  sourceId:string; recipient:string; status:'linked'|'ambiguous'|'unmatched'|'outside_eligible_scope'|'duplicate_observation';
-  providerKeys:string[]; evidenceId?:string; sourceCounty?:string;
+  sourceId:string; recipient:string; status:'linked'|'ambiguous'|'unmatched'|'outside_eligible_scope'|'duplicate_observation'|'review_required';
+  providerKeys:string[]; evidenceId?:string; sourceCounty?:string; reason?:string;
 };
 export type OpenFemaAfgCounters = {
   sourceRows: number;

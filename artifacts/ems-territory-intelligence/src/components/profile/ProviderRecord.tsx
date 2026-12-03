@@ -1,3 +1,4 @@
+import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { ProviderCapabilities } from './ProviderCapabilities';
@@ -363,7 +364,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
             unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
           {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
-          {section === 'sources' && <>{ref && <DepartmentSourceFields record={ref}/>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
+          {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
         </div>
         <div className="pr-section-rail">

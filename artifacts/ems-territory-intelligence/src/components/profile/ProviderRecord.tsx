@@ -1,5 +1,4 @@
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
-import { reconcileProviderEvidence } from '../../services/reconcileProviderEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { ProviderCapabilities } from './ProviderCapabilities';
 import { DepartmentAwardLedger } from './DepartmentAwardLedger';
@@ -255,7 +254,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});
   const timelineEvidence=brief.data?.evidence;
   const directEvidence = profile ? (findProviderEvidence(profile.registryKey, profile.name) ?? (ref && findProviderEvidenceByConfirmedKeys([profileSourceKey(ref)]))) : undefined;
-  const evidence = reconcileProviderEvidence([directEvidence, timelineEvidence].filter((row): row is ProviderEvidence => !!row));
+  // The assembled brief already resolves the authoritative canonical route and its aliases.
+  // Combining an alias-keyed fallback with a differently keyed canonical record discards both.
+  const evidence = timelineEvidence ?? directEvidence;
   const floridaLicenses = new Set<string>();
   if (profile?.stateCode === 'FL') {
     if (profile.identity?.sourceName === 'State EMS') floridaLicenses.add(profile.identity.identifier);

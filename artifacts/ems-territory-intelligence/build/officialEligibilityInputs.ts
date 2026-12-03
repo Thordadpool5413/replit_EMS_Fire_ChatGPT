@@ -6,6 +6,8 @@ type Manifest={extractDate:string;sourceCsvUrl:string;sourceRows:number;stateRow
 type PackedEnrollment=[string,string,string,string,'Y'|'N'];
 type SourceCredential={service_name:string;service_classification:string;service_street_1?:string;service_city?:string;service_state:string;service_postal_code?:string;service_county?:string;service_license_number?:string;certification_number?:string};
 type MoSource={scope:CredentialRow['scope'];url:string;count:number;identifierField:'service_license_number'|'certification_number';rows:SourceCredential[]};
+type DirectionSource={scope:CredentialRow['scope'];rows:(SourceCredential&{user_full_name:string;service_user_position:string})[]};
+type ReviewedRow={state:string;agency:string;credential:string;rosterScope:CredentialRow['scope'];person:string;providerKey?:string;status:string;secondPassStatus?:string};
 const read=async<T>(p:string):Promise<T>=>JSON.parse(await readFile(new URL(p,base),'utf8')) as T;
 export async function loadOfficialEligibilityInputs() {
   const manifest=await read<Manifest>('pecos-q4-2026/manifest.json');
@@ -36,10 +38,46 @@ export async function loadOfficialEligibilityInputs() {
     }
   }
   assert.equal(credentials.length,281);
-  return {manifest,byState,credentials,credentialObservedOn:mo.observedOn};
+  // Reuse already accepted identity reviews against the original retained role and licensing
+  // editions. Never create a provider relationship from a physician name or county alone.
+  const direction=await read<{observedOn:string;sources:DirectionSource[]}>('mo-medical-direction-2026-12-02.json');
+  const auditRoot=new URL('../../../docs/clinical-intelligence/',import.meta.url);
+  const readReview=async(file:string)=>JSON.parse(await readFile(new URL(file,auditRoot),'utf8')) as {observedOn:string;rows:ReviewedRow[]};
+  const first=await readReview('2026-12-02-provider-enrichment-audit.json');
+  const second=await readReview('2026-12-02-second-pass-reconciliation-audit.json');
+  assert.equal(direction.observedOn,mo.observedOn);
+  assert.equal(first.observedOn,mo.observedOn);assert.equal(second.observedOn,mo.observedOn);
+  const accepted=[...first.rows.filter(r=>r.state==='MO'&&r.status==='mapped_source_reported'),
+    ...second.rows.filter(r=>r.state==='MO'&&r.secondPassStatus==='mapped_source_reported_second_pass')];
+  const credentialIndex=new Map(credentials.map(c=>[c.scope+':'+c.credential,c]));
+  const reviewIndex=new Map<string,string>();
+  for(const row of accepted) {
+    const id=row.rosterScope+':'+row.credential;
+    const credential=credentialIndex.get(id);
+    assert.ok(credential&&credential.reportedState==='MO'&&credential.scope!=='air',id);
+    assert.ok(row.providerKey&&/^(FDID:MO:|NPI:|NERIS:)/.test(row.providerKey),id);
+    const native=direction.sources.filter(s=>s.scope===row.rosterScope).flatMap(s=>s.rows).filter(r=>
+      r.service_license_number===row.credential&&r.user_full_name===row.person&&r.service_user_position==='Medical Director');
+    assert.ok(native.length,id);
+    assert.equal(new Set(native.map(r=>JSON.stringify(r))).size,1,'Conflicting duplicate source role '+id);
+    const n=native[0];
+    assert.equal(credential.organization,n.service_name,id);assert.equal(row.agency,n.service_name,id);
+    assert.equal(credential.classification,n.service_classification,id);
+    assert.equal(credential.street,n.service_street_1??'',id);
+    assert.equal(credential.city,n.service_city??'',id);
+    assert.equal(credential.zip,n.service_postal_code??'',id);
+    assert.equal(credential.county,n.service_county??'',id);
+    assert.equal(credential.reportedState,n.service_state,id);
+    const k=row.providerKey;
+    const route=k.startsWith('FDID:')?'registry/usfa:'+k.slice(5):k.startsWith('NPI:')?'registry/nppes:'+k.slice(4):'neris/'+k.slice(6);
+    assert.ok(!reviewIndex.has(id)||reviewIndex.get(id)===route,'Conflicting accepted credential review '+id);
+    reviewIndex.set(id,route);
+  }
+  assert.equal(accepted.length,86);assert.equal(reviewIndex.size,86);
+  return {manifest,byState,credentials,reviewIndex,credentialObservedOn:mo.observedOn};
 }
 export function buildOfficialEligibilityState(inputs:Awaited<ReturnType<typeof loadOfficialEligibilityInputs>>,state:string,profiles:MatchCandidate[]){
-  const result=reconcileOfficialEligibility(state,profiles,inputs.byState.get(state)??[],state==='MO'?inputs.credentials:[]);
+  const result=reconcileOfficialEligibility(state,profiles,inputs.byState.get(state)??[],state==='MO'?inputs.credentials:[],state==='MO'?inputs.reviewIndex:new Map());
   const shard:OfficialEligibilityShard={schemaVersion:1,state,enrollmentExtractDate:inputs.manifest.extractDate,
     enrollmentSourceUrl:inputs.manifest.sourceCsvUrl,credentialObservedOn:inputs.credentialObservedOn,
     credentialSourceCovered:state==='MO',byProfile:result.byProfile};

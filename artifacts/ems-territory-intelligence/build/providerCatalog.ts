@@ -54,6 +54,9 @@ export function providerCatalog(root: string): Plugin {
       'package.json',
       '../../research/clinical-intelligence/pecos-q4-2026',
       '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+      '../../research/clinical-intelligence/mo-medical-direction-2026-12-02.json',
+      '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
+      '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
       '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
       '../../DATA_DISPLAY_MAPPING.json',
     ].map((file) => newestMtime(path.join(root, file)))));
@@ -100,6 +103,9 @@ export function providerCatalog(root: string): Plugin {
       const dependencies=['src/data','src/services','build','public/registry','public/data',
         '../../research/clinical-intelligence/pecos-q4-2026',
         '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+        '../../research/clinical-intelligence/mo-medical-direction-2026-12-02.json',
+        '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
+        '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
         '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
         '../../DATA_DISPLAY_MAPPING.json'].map(file=>path.resolve(root,file));
       server.watcher.add(dependencies.filter(file=>!file.startsWith(root+path.sep)));

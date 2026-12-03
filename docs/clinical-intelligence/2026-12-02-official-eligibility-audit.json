@@ -2,14 +2,15 @@
   "profiles": 45580,
   "mapped": {
     "enrollmentProfiles": 5248,
-    "credentialProfiles": 42
+    "credentialProfiles": 88
   },
   "dispositions": {
     "credential:hold_air_operator_base_scope": 12,
-    "credential:hold_multiple_provider_routes": 1,
-    "credential:hold_no_exact_name_street_zip": 224,
+    "credential:hold_no_exact_name_street_zip": 176,
     "credential:hold_non_missouri_or_missing_source_address": 2,
-    "credential:mapped_exact_name_street_zip": 42,
+    "credential:hold_reviewed_credential_identity_conflict": 3,
+    "credential:mapped_exact_name_street_zip": 40,
+    "credential:mapped_reviewed_source_native_credential": 48,
     "enrollment:hold_multiple_provider_routes": 164,
     "enrollment:hold_no_same_state_billing_npi": 4724,
     "enrollment:mapped_same_state_exact_billing_npi": 5257
@@ -218,13 +219,14 @@
     },
     "MO": {
       "enrollmentProfiles": 138,
-      "credentialProfiles": 42,
+      "credentialProfiles": 88,
       "dispositions": {
         "credential:hold_air_operator_base_scope": 12,
-        "credential:hold_multiple_provider_routes": 1,
-        "credential:hold_no_exact_name_street_zip": 224,
+        "credential:hold_no_exact_name_street_zip": 176,
         "credential:hold_non_missouri_or_missing_source_address": 2,
-        "credential:mapped_exact_name_street_zip": 42,
+        "credential:hold_reviewed_credential_identity_conflict": 3,
+        "credential:mapped_exact_name_street_zip": 40,
+        "credential:mapped_reviewed_source_native_credential": 48,
         "enrollment:hold_multiple_provider_routes": 1,
         "enrollment:hold_no_same_state_billing_npi": 50,
         "enrollment:mapped_same_state_exact_billing_npi": 138
@@ -464,23 +466,23 @@
       "sourceReportedOutside": 0
     },
     "medical": {
-      "documented": 18563,
+      "documented": 18562,
       "provisional": 4770,
-      "unknown": 18732,
+      "unknown": 18733,
       "conflict": 165,
       "sourceReportedOutside": 3350
     },
     "billing": {
       "documented": 10191,
-      "provisional": 13307,
-      "unknown": 22082,
+      "provisional": 13306,
+      "unknown": 22083,
       "conflict": 0,
       "sourceReportedOutside": 0
     },
     "transport": {
       "documented": 9013,
-      "provisional": 14402,
-      "unknown": 22082,
+      "provisional": 14401,
+      "unknown": 22083,
       "conflict": 83,
       "sourceReportedOutside": 0
     },
@@ -495,8 +497,8 @@
   "metrics": {
     "officialMedicareEnrollment": {
       "documented": 10191,
-      "provisional": 13307,
-      "unknown": 22082,
+      "provisional": 13306,
+      "unknown": 22083,
       "conflict": 0,
       "sourceReportedOutside": 0,
       "presentDocumented": 5248,
@@ -510,41 +512,41 @@
       "gapTo95Presence": 38053
     },
     "officialMoCredential": {
-      "documented": 18563,
+      "documented": 18562,
       "provisional": 4770,
-      "unknown": 18732,
+      "unknown": 18733,
       "conflict": 165,
       "sourceReportedOutside": 3350,
-      "presentDocumented": 40,
+      "presentDocumented": 86,
       "presentProvisional": 0,
       "presentUnknown": 0,
       "presentConflict": 2,
       "presentOutside": 0,
       "potential": 42230,
-      "presentPotential": 42,
+      "presentPotential": 88,
       "target95Presence": 40119,
-      "gapTo95Presence": 40077
+      "gapTo95Presence": 40031
     },
     "sourceCredential": {
-      "documented": 18563,
+      "documented": 18562,
       "provisional": 4770,
-      "unknown": 18732,
+      "unknown": 18733,
       "conflict": 165,
       "sourceReportedOutside": 3350,
-      "presentDocumented": 1809,
+      "presentDocumented": 1855,
       "presentProvisional": 0,
       "presentUnknown": 0,
       "presentConflict": 9,
       "presentOutside": 0,
       "potential": 42230,
-      "presentPotential": 1818,
+      "presentPotential": 1864,
       "target95Presence": 40119,
-      "gapTo95Presence": 38301
+      "gapTo95Presence": 38255
     },
     "currentCredentialTerm": {
-      "documented": 18563,
+      "documented": 18562,
       "provisional": 4770,
-      "unknown": 18732,
+      "unknown": 18733,
       "conflict": 165,
       "sourceReportedOutside": 3350,
       "presentDocumented": 1696,

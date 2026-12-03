@@ -278,7 +278,7 @@
       "id": "officialMoCredential",
       "scope": "medical",
       "evidenceField": "officialMoCredential",
-      "description": "Distinct Missouri ground ambulance or EMRA source credential matched by exact normalized organization name, native street and ZIP; independent state directory listing, not verified active license or expiration."
+      "description": "Distinct Missouri ground ambulance or EMRA source credential matched by exact normalized organization name, native street and ZIP or an already reviewed identical source-native credential and retained medical direction relationship; independent state directory listing, not verified active license or expiration."
     },
     {
       "id": "waLocallySetAmbulanceRates",

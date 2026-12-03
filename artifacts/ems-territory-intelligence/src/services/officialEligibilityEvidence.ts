@@ -8,6 +8,7 @@ export type CredentialRow = {
   credential: string; scope: 'ground' | 'emra' | 'air'; classification: string;
   organization: string; street: string; city: string; zip: string; county: string; reportedState: string;
   sourceUrl: string;
+  matchBasis?: 'reviewed_source_native_credential';
 };
 export type EligibilityRecord = {
   enrollments: EnrollmentRow[]; credentials: CredentialRow[];
@@ -40,6 +41,7 @@ function indexAdd(index:Map<string,Set<string>>,id:string,key:string) {
 }
 export function reconcileOfficialEligibility(
   state:string, profiles:readonly MatchCandidate[], enrollments:readonly EnrollmentRow[], credentials:readonly CredentialRow[],
+  reviewedCredentialLinks:ReadonlyMap<string,string>=new Map(),
 ) {
   const npis=new Map<string,Set<string>>(), locations=new Map<string,Set<string>>();
   const keys=new Set<string>();
@@ -70,12 +72,20 @@ export function reconcileOfficialEligibility(
     if(seen.has(id)||state!=='MO')throw Error('Invalid state credential edition');
     seen.add(id);
     const loc=locationKey(c.organization,c.street,c.zip);
-    const candidates=loc?Array.from(locations.get(loc)??[]).sort():[];
+
+    let candidates=loc?Array.from(locations.get(loc)??[]).sort():[];
+    const reviewed=reviewedCredentialLinks.get(id);
     const status=c.scope==='air'?'hold_air_operator_base_scope':c.reportedState!=='MO'?'hold_non_missouri_or_missing_source_address':
+      reviewed&&!keys.has(reviewed)?'hold_reviewed_route_missing':
+      reviewed&&candidates.some(key=>key!==reviewed)?'hold_reviewed_credential_identity_conflict':
       candidates.length===1?'mapped_exact_name_street_zip':
+      reviewed?'mapped_reviewed_source_native_credential':
       candidates.length>1?'hold_multiple_provider_routes':'hold_no_exact_name_street_zip';
+    if(status==='mapped_reviewed_source_native_credential')candidates=[reviewed!];
+    if(status==='hold_reviewed_credential_identity_conflict')candidates=[...new Set([...candidates,reviewed!])].sort();
     audit.push({type:'credential',id,status,candidates});
     if(status==='mapped_exact_name_street_zip')ensure(candidates[0]).credentials.push(c);
+    if(status==='mapped_reviewed_source_native_credential')ensure(candidates[0]).credentials.push({...c,matchBasis:'reviewed_source_native_credential'});
   }
   return {byProfile,audit};
 }
@@ -90,7 +100,7 @@ export function parseOfficialEligibility(value:unknown,state:string):OfficialEli
     if(row.enrollments.some(e=>e.enrollmentState!==state||!validateNpiCheckDigit(e.npi).isValid||
       !e.enrollmentId||!e.organization))throw Error('Invalid enrollment association');
     if(row.credentials.some(c=>state!=='MO'||c.reportedState!=='MO'||c.scope==='air'||!c.credential||
-      !c.sourceUrl.startsWith('https://data.mo.gov/')||!c.organization))throw Error('Invalid state credential association');
+      !c.sourceUrl.startsWith('https://data.mo.gov/')||!c.organization||(c.matchBasis!==undefined&&c.matchBasis!=='reviewed_source_native_credential')))throw Error('Invalid state credential association');
   }
   return x;
 }

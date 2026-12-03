@@ -167,7 +167,7 @@ export function requiredProviderCatalogAssets() {
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national',
-    ...['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'].map(id=>'reconciliation-source-'+id),
+    ...['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'].map(id=>'reconciliation-source-'+id),
   ].map(file=>'data/providers/'+file+'.json')];
 }
 export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {

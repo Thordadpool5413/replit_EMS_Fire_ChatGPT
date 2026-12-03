@@ -21,5 +21,5 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.ok(assets.includes('data/providers/practice-reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/field-lineage-national.json'));
-  assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,19);
+  assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,23);
 });

@@ -1048,7 +1048,9 @@
       ],
       "fieldLineageGroups": [
         "quality",
-        "fact-quality"
+        "fact-quality",
+        "physician-scores",
+        "physician-measures"
       ]
     },
     "operations": {
@@ -1586,7 +1588,9 @@
         "billing-link",
         "medicare",
         "medicaid",
-        "fact-claims"
+        "fact-claims",
+        "physician-annual",
+        "physician-procedures"
       ]
     },
     "license": {
@@ -2752,10 +2756,257 @@
         "route": "Canonical public or saved provider Sources/Evidence",
         "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts",
         "filterKind": "identity"
+      },
+      {
+        "id": "physician-annual",
+        "category": "claims",
+        "root": "physicianRows.annual",
+        "subject": "Individual physician or source-reported group, not agency outcomes or agency billing",
+        "fields": [
+          "sourceId",
+          "npi",
+          "kind",
+          "sourceRow",
+          "reportingYear",
+          "dataset",
+          "sourceUrl",
+          "sourceSha256",
+          "roleIds[]",
+          "relationship",
+          "values.Rndrng_Prvdr_Type",
+          "values.Tot_Benes",
+          "values.Tot_Mdcr_Alowd_Amt",
+          "values.Tot_Mdcr_Pymt_Amt",
+          "values.Tot_Sbmtd_Chrg",
+          "values.Tot_Srvcs"
+        ],
+        "storage": "providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json",
+        "transform": "Exact validated NPI and documented oversight role; preserve original source values, source row ordinal and reporting year. Never aggregate across agencies.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/providerPhysicianRelationships.ts -> src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence; clinical and claims physician sections",
+        "validation": "src/services/providerPhysicianRelationships.test.ts; scripts/data/validate_provider_relationships.py"
+      },
+      {
+        "id": "physician-procedures",
+        "category": "claims",
+        "root": "physicianRows.procedures",
+        "subject": "Individual physician or source-reported group, not agency outcomes or agency billing",
+        "fields": [
+          "sourceId",
+          "npi",
+          "kind",
+          "sourceRow",
+          "reportingYear",
+          "dataset",
+          "sourceUrl",
+          "sourceSha256",
+          "roleIds[]",
+          "relationship",
+          "values.Avg_Mdcr_Alowd_Amt",
+          "values.Avg_Mdcr_Pymt_Amt",
+          "values.Avg_Sbmtd_Chrg",
+          "values.HCPCS_Cd",
+          "values.HCPCS_Desc",
+          "values.Place_Of_Srvc",
+          "values.Tot_Benes",
+          "values.Tot_Srvcs"
+        ],
+        "storage": "providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json",
+        "transform": "Exact validated NPI and documented oversight role; preserve original source values, source row ordinal and reporting year. Never aggregate across agencies.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/providerPhysicianRelationships.ts -> src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence; clinical and claims physician sections",
+        "validation": "src/services/providerPhysicianRelationships.test.ts; scripts/data/validate_provider_relationships.py"
+      },
+      {
+        "id": "physician-scores",
+        "category": "quality",
+        "root": "physicianRows.scores",
+        "subject": "Individual physician or source-reported group, not agency outcomes or agency billing",
+        "fields": [
+          "sourceId",
+          "npi",
+          "kind",
+          "sourceRow",
+          "reportingYear",
+          "dataset",
+          "sourceUrl",
+          "sourceSha256",
+          "roleIds[]",
+          "relationship",
+          "values.Org_PAC_ID",
+          "values.Quality_category_score",
+          "values.final_MIPS_score",
+          "values.source"
+        ],
+        "storage": "providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json",
+        "transform": "Exact validated NPI and documented oversight role; preserve original source values, source row ordinal and reporting year. Never aggregate across agencies.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/providerPhysicianRelationships.ts -> src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence; clinical and claims physician sections",
+        "validation": "src/services/providerPhysicianRelationships.test.ts; scripts/data/validate_provider_relationships.py"
+      },
+      {
+        "id": "physician-measures",
+        "category": "quality",
+        "root": "physicianRows.measures",
+        "subject": "Individual physician or source-reported group, not agency outcomes or agency billing",
+        "fields": [
+          "sourceId",
+          "npi",
+          "kind",
+          "sourceRow",
+          "reportingYear",
+          "dataset",
+          "sourceUrl",
+          "sourceSha256",
+          "roleIds[]",
+          "relationship",
+          "values.Ind_PAC_ID",
+          "values.attestation_value",
+          "values.collection_type",
+          "values.measure_cd",
+          "values.measure_title",
+          "values.patient_count",
+          "values.prf_rate",
+          "values.star_value"
+        ],
+        "storage": "providerPhysicianCmsSnapshot.json + providerSupplementalPhysicianCmsSnapshot.json",
+        "transform": "Exact validated NPI and documented oversight role; preserve original source values, source row ordinal and reporting year. Never aggregate across agencies.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/providerPhysicianRelationships.ts -> src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence; clinical and claims physician sections",
+        "validation": "src/services/providerPhysicianRelationships.test.ts; scripts/data/validate_provider_relationships.py"
       }
     ],
     "unmappedPolicy": "Unknown populated paths are counted without exposing their values. Null, undefined and empty values are not observations. Explicit false and zero are retained.",
     "geography": "Use existing canonical profile route and verified directory county associations; nonadditive geography.",
     "verification": "Field lineage represents delivery to shared renderer, not proof of live deployment or independent source validity."
+  },
+  "relationshipDestinations": {
+    "schemaVersion": 1,
+    "scope": "Public retained source relationship destinations. A linked directory route is not proof of current equipment, clinical performance or live browser delivery.",
+    "datasets": {
+      "provider-geography": {
+        "section": "sources",
+        "label": "Geographic placement",
+        "scope": "Directory and registry location"
+      },
+      "provider-identities": {
+        "section": "sources",
+        "label": "Registry identity",
+        "scope": "Exact canonical identity association"
+      },
+      "provider-facts": {
+        "section": "sources",
+        "label": "Source field intelligence",
+        "scope": "Canonical brief fact category"
+      },
+      "neris-incidents": {
+        "section": "operations",
+        "label": "Incident reporting",
+        "scope": "Department incident observations"
+      },
+      "neris-departments": {
+        "section": "operations",
+        "label": "Department facts",
+        "scope": "Source department capability and staffing"
+      },
+      "nfirs-incidents": {
+        "section": "operations",
+        "label": "Incident reporting",
+        "scope": "Historical NFIRS reports"
+      },
+      "physician-cms": {
+        "section": "quality",
+        "label": "Medical director & physician evidence",
+        "scope": "Physician NPI association only"
+      },
+      "organization-billing": {
+        "section": "claims",
+        "label": "Published billing",
+        "scope": "Organizational billing identity only"
+      },
+      "nppes-practices": {
+        "section": "sources",
+        "label": "Practice locations",
+        "scope": "Registry location, not service territory"
+      },
+      "funding-afg": {
+        "section": "equipment",
+        "label": "Funding & purchasing",
+        "scope": "Award, not installed inventory"
+      },
+      "funding-pa": {
+        "section": "equipment",
+        "label": "Funding & purchasing",
+        "scope": "Obligation, not payment"
+      },
+      "funding-other": {
+        "section": "equipment",
+        "label": "Funding & purchasing",
+        "scope": "Contract or grant, not delivery"
+      },
+      "funding-state-ems": {
+        "section": "equipment",
+        "label": "Funding & purchasing",
+        "scope": "Award, not installed inventory"
+      },
+      "historical-stations": {
+        "section": "stations",
+        "label": "Station history",
+        "scope": "Historical source site"
+      },
+      "archive-contacts": {
+        "section": "people",
+        "label": "Department contacts",
+        "scope": "Operating or billing contact scope"
+      },
+      "official-enrollment": {
+        "section": "claims",
+        "label": "Official enrollment",
+        "scope": "Billing eligibility"
+      },
+      "official-credential": {
+        "section": "sources",
+        "label": "Operating credentials",
+        "scope": "Source license"
+      },
+      "wa-rates": {
+        "section": "claims",
+        "label": "Ambulance rates",
+        "scope": "Published rates, not paid claims"
+      },
+      "wa-contractors": {
+        "section": "claims",
+        "label": "Ambulance contractor relationship",
+        "scope": "Reported contract relationship"
+      },
+      "physician-annual": {
+        "section": "claims",
+        "label": "Medical director & physician evidence",
+        "scope": "Individual physician or group reporting only"
+      },
+      "physician-procedures": {
+        "section": "claims",
+        "label": "Medical director & physician evidence",
+        "scope": "Individual physician or group reporting only"
+      },
+      "physician-scores": {
+        "section": "quality",
+        "label": "Medical director & physician evidence",
+        "scope": "Individual physician or group reporting only"
+      },
+      "physician-measures": {
+        "section": "quality",
+        "label": "Medical director & physician evidence",
+        "scope": "Individual physician or group reporting only"
+      }
+    }
   }
 }

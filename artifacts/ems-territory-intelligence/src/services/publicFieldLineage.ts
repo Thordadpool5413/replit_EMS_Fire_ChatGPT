@@ -1,4 +1,5 @@
 import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
+import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import type {loadDepartmentBrief} from './departmentBrief';
 
 export type PublicBrief=Awaited<ReturnType<typeof loadDepartmentBrief>>;
@@ -21,7 +22,9 @@ export function projectPublicFields(brief:PublicBrief){
   // Project only data already exposed by the public brief. Never accept an Agency,
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
   const medicaidRows=brief.payments.flatMap(p=>Object.entries(p.years??{}).map(([year,[claimLines,paidCents]])=>({npi:p.npi,year,claimLines,paidCents})));
-  const input={...brief,medicaidRows};
+  const relatedRows=providerPhysicianRows(brief.evidence);
+  const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
+  const input={...brief,medicaidRows,physicianRows};
   const mapped:Record<string,number>={},unmapped:Record<string,number>={};
   const groups:FieldGroup[]=[];
   for(const group of publicFieldGroups){

@@ -1182,6 +1182,61 @@
       "evidence": "docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json",
       "limitations": "Approval is not receipt, payment, or active inventory.",
       "nextAction": "Corroborate purchase order, delivery, payment, and current deployment."
+    },
+    {
+      "id": "cms-pecos-primary-ambulance-2026q4",
+      "owner": "CMS PECOS",
+      "url": "https://data.cms.gov/provider-characteristics/medicare-provider-supplier-enrollment/medicare-fee-for-service-public-provider-enrollment",
+      "access": "Complete paginated primary ambulance supplier enrollment extract (12-59), exact published count",
+      "nativeId": "Enrollment ID, NPI, enrollment state",
+      "subject": "Primary ambulance supplier enrollment",
+      "scope": "10479 records across state and territorial enrollment jurisdictions",
+      "reportingPeriod": "2026-09-29 extract",
+      "fields": [
+        "NPI",
+        "ENRLMT_ID",
+        "PECOS_ASCT_CNTL_ID",
+        "ORG_NAME",
+        "STATE_CD",
+        "MULTIPLE_NPI_FLAG"
+      ],
+      "attribution": "Only unique exact same-state NPI association already established by application billing identity routes. Multiple routes held.",
+      "retention": "All primary enrollment rows and query provenance, build-time reconciliation audit",
+      "lastSuccessfulRetrieval": "2026-12-02",
+      "acquired": 10479,
+      "published": 0,
+      "publicationStatus": "Production verification outstanding; actual build counts in reconciliation artifact",
+      "storage": "research/clinical-intelligence/pecos-q4-2026",
+      "limitations": "Does not establish current operating license, payments, practice location or service area. Secondary specialties and additional NPI subfile not included.",
+      "nextAction": "Acquire additional NPIs and secondary specialties; reconcile unmatched enrollments and operating licenses."
+    },
+    {
+      "id": "mo-ems-operating-directory-20261202",
+      "owner": "Missouri Bureau of EMS",
+      "url": "https://data.mo.gov/resource/e7p8-a69d.json",
+      "access": "Public official distinct organization credential records",
+      "nativeId": "Credential number and ground/EMRA/air scope",
+      "subject": "Independent state source credential observations",
+      "scope": "219 ground, 50 EMRA, 12 air credentials",
+      "reportingPeriod": "Accessed 2026-12-02",
+      "fields": [
+        "credential",
+        "classification",
+        "organization",
+        "street",
+        "city",
+        "zip",
+        "county"
+      ],
+      "attribution": "Unique exact normalized organization name and native street/ZIP; air scope held",
+      "retention": "Full distinct directory and row-by-row dispositions",
+      "lastSuccessfulRetrieval": "2026-12-02",
+      "acquired": 281,
+      "published": 0,
+      "publicationStatus": "Production verification outstanding; actual build counts in reconciliation artifact",
+      "storage": "research/clinical-intelligence/mo-operating-credentials-2026-12-02.json",
+      "limitations": "No current license status or expiration in source; directory address is not a verified physical headquarters.",
+      "nextAction": "Verify credential status and term independently; resolve unmatched and air operator scope."
     }
   ]
 }

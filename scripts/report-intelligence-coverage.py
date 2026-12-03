@@ -51,7 +51,9 @@ def classify(row,facts,presence,as_of):
     tx=[s for s in src if s['key'].startswith(('TX-DSHS:license:','TX-DSHS:registration:'))]
     lic=[s for s in src if s['key'].startswith(('STATE-EMS:FL:license:','STATE-EMS:MA:license:','TX-DSHS:license:','TX-DSHS:registration:'))]
     state_levels=[s for s in src if s['key'].startswith('STATE-EMS:') and normal(s['level']) in LEVELS]
-    explicit_cred=bool(lic)
+    mo_cred=facts.get('officialMoCredentialRows',0)>0
+    enrollment=facts.get('officialEnrollmentRows',0)>0
+    explicit_cred=bool(lic) or mo_cred
     def current_term(s):
         start,end=iso(s['issued']),iso(s['expires'])
         status=normal(s['credentialStatus'])
@@ -94,12 +96,13 @@ def classify(row,facts,presence,as_of):
         'sourceCredential':explicit_cred,'currentCredentialTerm':current_cred,
         'clinicalCohortDenominator':bool(any_cohort),'billingIdentity':bool(facts['billingNpis']),
         'positiveTransport':positive_transport,'sourcedCurrentDevice':facts['sourcedCurrentDeviceRows']>0,
-        'datedInventoryObservation':facts['datedInventoryObservationRows']>0}
+        'datedInventoryObservation':facts['datedInventoryObservationRows']>0,
+        'officialMedicareEnrollment':enrollment,'officialMoCredential':mo_cred}
     reasons={'nerisPositive':pos_neris,'nerisNoMedical':no_med,'stateServiceLevel':bool(state_levels),
         'stateCredential':explicit_cred,'credentialTermCurrent':current_cred,'ambulanceTaxonomy':taxonomy,
         'sourceMedicalOversight':bool(roles),'sourceClinicalObservation':bool(quality),
         'publishedTransport':positive_transport,'billingLookup':bool(facts['billingNpis']),
-        'unrecognizedNerisValue':bool(unknown_values)}
+        'unrecognizedNerisValue':bool(unknown_values),'officialMedicareEnrollment':enrollment,'officialMoCredential':mo_cred}
     return scopes,flags,reasons,unknown_values
 def metric_counts(c,conditional=False):
     vals=[c[s] for s in STATES]+[c['present:'+s] for s in STATES]

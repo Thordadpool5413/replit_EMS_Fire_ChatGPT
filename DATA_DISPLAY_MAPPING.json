@@ -821,7 +821,9 @@
         "artifacts/ems-territory-intelligence/build/data",
         "artifacts/ems-territory-intelligence/public/data/medicaid",
         "artifacts/ems-territory-intelligence/src/data/providerPhysicianCmsSnapshot.json",
-        "artifacts/ems-territory-intelligence/src/data/providerSupplementalPhysicianCmsSnapshot.json"
+        "artifacts/ems-territory-intelligence/src/data/providerSupplementalPhysicianCmsSnapshot.json",
+        "research/clinical-intelligence/pecos-q4-2026",
+        "artifacts/ems-territory-intelligence/src/services/officialEligibilityEvidence.ts"
       ],
       "section": "claims",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ProviderPublishedBilling.tsx",
@@ -838,7 +840,9 @@
         "registryFields.License type"
       ],
       "storage": [
-        "artifacts/ems-territory-intelligence/public/registry/state-ems"
+        "artifacts/ems-territory-intelligence/public/registry/state-ems",
+        "research/clinical-intelligence/mo-operating-credentials-2026-12-02.json",
+        "artifacts/ems-territory-intelligence/src/services/officialEligibilityEvidence.ts"
       ],
       "section": "sources",
       "detailComponent": "artifacts/ems-territory-intelligence/src/components/profile/ServiceBrief.tsx",

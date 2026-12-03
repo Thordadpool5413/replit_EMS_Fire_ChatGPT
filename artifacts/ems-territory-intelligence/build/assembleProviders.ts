@@ -49,6 +49,8 @@ import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, provide
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
+import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
+import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -218,6 +220,8 @@ await publishSnapshot('national-ambulance-reconciliation.json', JSON.stringify({
   medicareYear: nationalAmbulance.medicareYear,
   states: nationalAmbulance.states,
 }));
+const officialEligibility = await loadOfficialEligibilityInputs();
+const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
@@ -684,7 +688,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
   const presenceByProfile: Record<string, string[]> = {};
-  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts>> = {};
+  const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number}> = {};
+  const officialCandidates: MatchCandidate[] = [];
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.ok(
@@ -763,6 +768,13 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
+    officialCandidates.push({
+      key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
+      locations: members.flatMap(({profile:p})=>[{
+        name:p.name, address:p.identity?.address ?? p.recordedAddress ?? p.address ?? '',
+        city:p.city??'', zip:p.zip??p.identity?.postalCode??'',
+      }]),
+    });
     if (medicare) counts.medicare++;
     if (incidents) counts.nfirs++;
     if (!row.county && !row.otherPlaces?.length) coverage[state].unassigned++;
@@ -770,6 +782,14 @@ for (const state of Object.keys(manifest.byState).sort()) {
       coverage[area]=countDepartment(coverage[area],brief.evidence,medicaid,medicare,incidents);
     counts.renderableBriefs++;
   }
+  const official = buildOfficialEligibilityState(officialEligibility,state,officialCandidates);
+  officialAudit[state] = official.audit;
+  for(const [route,facts] of Object.entries(scopeFactsByProfile)){
+    const entry=official.shard.byProfile[route];
+    facts.officialEnrollmentRows=entry?.enrollments.length??0;
+    facts.officialMoCredentialRows=entry?.credentials.length??0;
+  }
+  await publishSnapshot('official-eligibility-'+state+'.json',JSON.stringify(official.shard));
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
@@ -834,6 +854,11 @@ console.log('Validated OpenFEMA AFG provider mapping', JSON.stringify({
   lastFiscalYear: openFemaAfgEdition.lastFiscalYear,
   outsideDirectoryScope: openFemaAfgEdition.records.length - afgInDirectoryScope.length,
 }));
+const auditRows=Object.values(officialAudit).flat();
+const outsideDirectory=[...officialEligibility.byState].filter(([state])=>!Object.hasOwn(officialAudit,state)).flatMap(([state,rows])=>rows.map(row=>({state,id:row.enrollmentId,status:'outside_state_dc_directory'})));
+assert.equal(auditRows.filter(x=>x.type==='enrollment').length+outsideDirectory.length,officialEligibility.manifest.sourceRows);
+assert.equal(auditRows.filter(x=>x.type==='credential').length,officialEligibility.credentials.length);
+await publishSnapshot('official-eligibility-reconciliation.json',JSON.stringify({schemaVersion:1,sourceRows:officialEligibility.manifest.sourceRows,credentialRows:officialEligibility.credentials.length,outsideDirectory,states:officialAudit}));
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

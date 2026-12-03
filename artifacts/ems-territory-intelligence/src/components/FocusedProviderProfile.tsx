@@ -123,6 +123,7 @@ import { AgencyAuthorityEvidence } from './profile/AgencyAuthorityEvidence';
 import { FieldNotesPanel } from './profile/FieldNotesPanel';
 import { StationEquipmentSummary } from './profile/StationEquipmentSummary';
 import { ProviderPublishedBilling } from './profile/ProviderPublishedBilling';
+import { ProviderOfficialEligibility } from './profile/ProviderOfficialEligibility';
 import { MedicareDenialImportPanel } from './MedicareDenialImportPanel';
 import { ProviderPurchasing } from './profile/ProviderPurchasing';
 import { ProcurementTimeline } from './profile/ProcurementTimeline';
@@ -2082,6 +2083,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
                 {activeSection === 'medicare' && <>
+                  <ProviderOfficialEligibility record={department} kind="enrollment"/>
                   <ProviderPublishedBilling evidence={publicEvidence} />
                   {supplementalBillingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
                     matchSourceUrl={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.corroborationUrl : undefined}
@@ -3262,6 +3264,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           </details>
         )}
 
+        {activeSection === 'evidence' && <ProviderOfficialEligibility record={department} kind="credential"/>}
         {(activeSection === 'medicare' || activeSection === 'evidence') && (
         <section
           aria-label="Additional profile details"

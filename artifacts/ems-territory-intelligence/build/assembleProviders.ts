@@ -978,14 +978,14 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
-  const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
+  const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
   for(const entry of stationDispositions){
     const field={linked:'linkedHistoricStationRows',identity_conflict:'identityConflictStationRows',unmatched:'unmatchedStationRows',no_historical_measure:'noHistoricalMeasureRows'}[entry.status];
     operationSummary[field]++;
   }
   for(const entry of Object.values(operationProfiles)){
     if(entry.contactSourceKeys.length)operationSummary.profilesWithContacts++;
-    if(entry.billingContactSourceKeys.length)operationSummary.profilesWithBillingContacts=(operationSummary.profilesWithBillingContacts??0)+1;
+    if(entry.billingContactSourceKeys.length)operationSummary.profilesWithBillingContacts++;
     if(entry.equipmentRows)operationSummary.profilesWithEquipment++;
     if(entry.procurementRows)operationSummary.profilesWithProcurement++;
     if(entry.namedLeadershipRows)operationSummary.profilesWithNamedLeadership++;

@@ -124,6 +124,7 @@ import { FieldNotesPanel } from './profile/FieldNotesPanel';
 import { StationEquipmentSummary } from './profile/StationEquipmentSummary';
 import { ProviderPublishedBilling } from './profile/ProviderPublishedBilling';
 import { ProviderOfficialEligibility } from './profile/ProviderOfficialEligibility';
+import { ProviderClinicalRelationship } from './profile/ProviderClinicalRelationship';
 import { MedicareDenialImportPanel } from './MedicareDenialImportPanel';
 import { ProviderPurchasing } from './profile/ProviderPurchasing';
 import { ProcurementTimeline } from './profile/ProcurementTimeline';
@@ -1874,7 +1875,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
           </ProfileDetail>)}
 
-                {showSection('clinical') && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="clinical" />}
+                {showSection('clinical') && <ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/>}
+                 {showSection('clinical') && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="clinical" />}
                 {showSection('clinical') && publicEvidence?.quality?.length ? (
                   <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
                     <ProviderMetrics metrics={publicEvidence.quality} /></section>
@@ -2083,6 +2085,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
                 {activeSection === 'medicare' && <>
+                  <ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/>
                   <ProviderOfficialEligibility record={department} kind="enrollment"/>
                   <ProviderPublishedBilling evidence={publicEvidence} />
                   {supplementalBillingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad

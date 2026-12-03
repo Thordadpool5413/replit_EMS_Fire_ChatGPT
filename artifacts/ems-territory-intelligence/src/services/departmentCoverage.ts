@@ -1,4 +1,5 @@
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
+import { clinicalCoverageFlags } from './physicianCmsEvidence';
 
 export const coverageLabels = {
   profiles: 'Department profiles',
@@ -8,7 +9,14 @@ export const coverageLabels = {
   inventory: 'Dated equipment count',
   purchase: 'Documented purchase date',
   funding: 'Funding record',
-  quality: 'Clinical measures',
+  quality: 'Any published clinical measures',
+  medicalDirection: 'Sourced medical direction relationship',
+  directorNpi: 'Medical director with resolved physician NPI',
+  physicianAnnual: 'Director with published physician Medicare annual utilization',
+  physicianProcedures: 'Director with published physician procedure rows',
+  physicianQuality: 'Director with published physician or group MIPS evidence',
+  agencyOutcomes: 'Provider-specific structured clinical outcomes',
+  agencyClinicalProcess: 'Provider-specific structured care processes',
   payerMix: 'Published payer mix',
   denials: 'Payer-specific denials',
   medicaid: 'Medicaid billing',
@@ -16,6 +24,15 @@ export const coverageLabels = {
   incidents: 'NFIRS incident reporting',
   departmentFacts: 'NERIS staffing and registered-unit facts',
   capabilities: 'Reported department capabilities',
+  procurement: 'Documented procurement or contract observation',
+  publishedBilling: 'Published agency billing observation',
+  namedContacts: 'Named agency contact',
+  stationDirectory: 'Published station directory',
+  serviceArea: 'Published agency service-area association',
+  organizationBillingIdentity: 'Established organizational billing NPI',
+  officialEnrollment: 'Matched CMS ambulance enrollment',
+  officialMoCredential: 'Matched Missouri credential record',
+  waRates: 'Matched Washington locally set ambulance rates',
 };
 export type Coverage = Record<keyof typeof coverageLabels, number> & { unassigned: number };
 export function emptyCoverage(): Coverage {
@@ -29,6 +46,13 @@ export function emptyCoverage(): Coverage {
     purchase: 0,
     funding: 0,
     quality: 0,
+    medicalDirection: 0,
+    directorNpi: 0,
+    physicianAnnual: 0,
+    physicianProcedures: 0,
+    physicianQuality: 0,
+    agencyOutcomes: 0,
+    agencyClinicalProcess: 0,
     payerMix: 0,
     denials: 0,
     medicaid: 0,
@@ -36,6 +60,15 @@ export function emptyCoverage(): Coverage {
     incidents: 0,
     departmentFacts: 0,
     capabilities: 0,
+    procurement: 0,
+    publishedBilling: 0,
+    namedContacts: 0,
+    stationDirectory: 0,
+    serviceArea: 0,
+    organizationBillingIdentity: 0,
+    officialEnrollment: 0,
+    officialMoCredential: 0,
+    waRates: 0,
   };
 }
 
@@ -59,7 +92,14 @@ export function countDepartment(
     count.inventory++;
   if (evidence?.equipment?.some((r) => r.lastPurchasedOn)) count.purchase++;
   if (evidence?.funding?.length) count.funding++;
+  if (evidence?.procurement?.length) count.procurement++;
+  if (evidence?.billing?.length) count.publishedBilling++;
+  if (evidence?.contacts?.some(row => row.name?.trim())) count.namedContacts++;
+  if (evidence?.stationDirectory?.stations.length || evidence?.stationDirectories?.some(row => row.stations.length)) count.stationDirectory++;
+  if (evidence?.serviceAreas?.length) count.serviceArea++;
   if (evidence?.quality?.length) count.quality++;
+  const clinical=clinicalCoverageFlags(evidence);
+  for(const key of Object.keys(clinical) as (keyof typeof clinical)[]) if(clinical[key]) count[key]++;
   if (evidence?.payerMix?.length) count.payerMix++;
   if (evidence?.billingDenials?.some((r) => r.denialPayer)) count.denials++;
   if (medicaid) count.medicaid++;
@@ -76,4 +116,63 @@ export async function loadDepartmentCoverage(state: string) {
   const response = await fetch(import.meta.env.BASE_URL + 'data/providers/coverage-' + state + '.json');
   if (!response.ok) throw Error('Coverage unavailable');
   return await response.json() as Record<string, Coverage>;
+}
+
+export function addOfficialSourceCoverage(count: Coverage, facts: {billingNpis: readonly string[]; officialEnrollmentRows?: number; officialMoCredentialRows?: number; waAmbulanceRateRows?: number}) {
+  if (facts.billingNpis.length) count.organizationBillingIdentity++;
+  if ((facts.officialEnrollmentRows ?? 0) > 0) count.officialEnrollment++;
+  if ((facts.officialMoCredentialRows ?? 0) > 0) count.officialMoCredential++;
+  if ((facts.waAmbulanceRateRows ?? 0) > 0) count.waRates++;
+}
+
+export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>};
+export async function loadNationalDepartmentCoverage():Promise<NationalDepartmentCoverage> {
+  const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-coverage-national.json');
+  if(!response.ok)throw Error('National evidence coverage unavailable');
+  const data=await response.json() as NationalDepartmentCoverage;
+  if(data.schemaVersion!==1||!data.national||!data.states||Object.keys(data.states).length!==51)throw Error('Incomplete national evidence coverage');
+  for(const count of [data.national,...Object.values(data.states)]) {
+    if(Object.keys(coverageLabels).some(k=>!Number.isSafeInteger(count[k as keyof Coverage])||count[k as keyof Coverage]<0||count[k as keyof Coverage]>count.profiles))throw Error('Invalid national evidence count');
+  }
+  for(const k of Object.keys(coverageLabels) as (keyof Coverage)[])if(data.national[k]!==Object.values(data.states).reduce((n,c)=>n+c[k],0))throw Error('National and state counts differ');
+  return data;
+}
+
+export type EvidenceCategory=Exclude<keyof typeof coverageLabels,'profiles'>;
+export const evidenceCategorySections:Record<EvidenceCategory,string>={
+  device:'equipment',aed:'equipment',supplier:'equipment',inventory:'equipment',purchase:'equipment',
+  funding:'grants',quality:'quality',medicalDirection:'quality',directorNpi:'quality',
+  physicianAnnual:'claims',physicianProcedures:'claims',physicianQuality:'quality',
+  agencyOutcomes:'quality',agencyClinicalProcess:'quality',payerMix:'claims',denials:'claims',
+  medicaid:'claims',medicare:'claims',incidents:'operations',departmentFacts:'operations',
+  capabilities:'operations',procurement:'equipment',publishedBilling:'claims',namedContacts:'people',
+  stationDirectory:'stations',serviceArea:'stations',organizationBillingIdentity:'claims',
+  officialEnrollment:'claims',officialMoCredential:'sources',waRates:'claims',
+};
+export const evidenceCategories=Object.keys(evidenceCategorySections) as EvidenceCategory[];
+export function profileEvidenceCategories(count: Coverage):EvidenceCategory[] {
+  if(count.profiles!==1)throw Error('Expected a single canonical provider');
+  return evidenceCategories.filter(category=>count[category]>0);
+}
+export function accumulateProviderCoverage(area:Coverage,profile:Coverage){
+  if(profile.profiles!==1)throw Error('Expected a single canonical provider');
+  for(const key of Object.keys(area) as (keyof Coverage)[])area[key]+=profile[key];
+}
+export function parseDepartmentEvidenceIndex(raw:unknown):Record<string,EvidenceCategory[]>{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid provider evidence index');
+  const entries=Object.entries(raw as Record<string,{evidenceCategories?:unknown}>);
+  const index:Record<string,EvidenceCategory[]>={};
+  const allowed=new Set<string>(evidenceCategories);
+  for(const [route,record] of entries){
+    const categories=record?.evidenceCategories;
+    if(!route.includes('/')||!Array.isArray(categories)||categories.some(k=>typeof k!=='string'||!allowed.has(k))||new Set(categories).size!==categories.length)throw Error('Invalid evidence index route '+route);
+    index[route]=categories as EvidenceCategory[];
+  }
+  return index;
+}
+export async function loadDepartmentEvidenceIndex(state:string){
+  if(!/^[A-Z]{2}$/.test(state))throw Error('Invalid state');
+  const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-linkage-'+state+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Provider evidence index unavailable');
+  return parseDepartmentEvidenceIndex(await response.json());
 }

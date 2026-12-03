@@ -1,7 +1,7 @@
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -99,6 +99,32 @@ try {
   await waitFor(cdp, 'document.querySelector(".pr-equipment-column .provider-events li")?.innerText.length > 15', 'visible equipment timeline', 60000);
   assert.equal(await ev('document.querySelectorAll(".pr-equipment details.pr-evidence-excerpt").length'), 0, 'Supporting passages stay visible');
   console.log('PASS: department facts, complete station roster and equipment history appear inline');
+  // Use a real provider route from this exact built source edition, not a mock physician.
+  const providerAssets=path.resolve('artifacts/ems-territory-intelligence/dist/public/data/providers');
+  const linkageFiles=(await readdir(providerAssets)).filter(file=>/^clinical-linkage-[A-Z]{2}\.json$/.test(file)).sort();
+  assert.equal(linkageFiles.length,51,'Every state/DC has a provider evidence index');
+  let clinicalCase;
+  for(const file of linkageFiles){
+    const state=file.match(/-([A-Z]{2})\.json$/)[1];
+    const links=JSON.parse(await readFile(path.join(providerAssets,file),'utf8'));
+    const match=Object.entries(links).find(([,entry])=>entry.flags.physicianAnnual&&entry.flags.physicianQuality&&entry.roles.some(role=>role.npi));
+    if(match){clinicalCase={state,route:match[0],entry:match[1]};break;}
+  }
+  assert.ok(clinicalCase,'Expected an actual retained director with clinician CMS evidence');
+  const clinicalUrl=new URL(base);
+  clinicalUrl.searchParams.set('profile',clinicalCase.state+'/'+clinicalCase.route);
+  clinicalUrl.hash='quality';
+  await cdp.send('Page.navigate',{url:clinicalUrl.href});
+  const relationship='document.querySelector(\'[aria-label="Medical director clinical and billing evidence"]\')';
+  await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician annual evidence on Quality',60000);
+  await waitFor(cdp,relationship+'?.innerText.includes("Physician Medicare")','actual provider physician CMS evidence',60000);
+  const clinicalText=await ev(relationship+'.innerText');
+  assert.ok(clinicalCase.entry.roles.some(role=>role.npi&&clinicalText.includes(role.npi)),'Exact source-linked physician NPI is visible');
+  assert.match(clinicalText,/not the EMS agency/i);
+  await ev('location.hash="claims"');
+  await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician billing evidence on Claims',60000);
+  console.log('PASS: exact retained medical director and physician CMS evidence visible on Quality and Claims');
+
   const ouray = new URL('?profile=CO/registry/nppes:1457336489#equipment', base);
   await cdp.send('Page.navigate', { url: ouray.href });
   await waitFor(cdp, 'document.querySelector(".pr-hero h1")?.innerText === "Ouray County Emergency Medical Services"', 'reviewed municipal operating name', 60000);

@@ -5,7 +5,7 @@ import type { CountyPracticeLocation } from '../src/services/countyPracticeLocat
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
-import { countDepartment, emptyCoverage, type Coverage } from '../src/services/departmentCoverage';
+import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
@@ -52,6 +52,8 @@ import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
+import { clinicalCoverageFlags } from '../src/services/physicianCmsEvidence';
+import { assertRetainedEvidence } from '../src/services/reconcileProviderEvidence';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -197,6 +199,7 @@ const counts = {
 const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
+const retainedEvidenceByKey = new Map(providerProfileEvidence.map(entry => [entry.registryKey, entry]));
 const publicAssistanceTotals = {
   sourceRows: 0,
   eligibleAndObligatedRows: 0,
@@ -228,6 +231,8 @@ assert.equal(waRateEdition.rows.length,waRateEdition.count);
 assert.equal(waRateEdition.observedOn,'2026-12-02');
 assert.equal(waRateEdition.sourceUrl,'https://data.wa.gov/d/r9b2-b8ff');
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
+const nationalClinicalCoverage=emptyCoverage();
+const stateClinicalCoverage:Record<string,Coverage>={};
 for (const state of Object.keys(manifest.byState).sort()) {
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
@@ -696,6 +701,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
+  const clinicalLinkage:Record<string,{roles:{id:string;npi:string|null;sourceUrl:string}[];agencyMeasures:{id:string;kind:string}[];organizationBillingNpis:string[];flags:ReturnType<typeof clinicalCoverageFlags>;evidenceCategories:EvidenceCategory[]}>={};
+  const profileCoverageByRoute:Record<string,Coverage>={};
   for (const row of rows) {
     const brief = await loadDepartmentBrief(row.ref);
     assert.ok(
@@ -707,7 +714,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'NERIS department facts failed for ' + profileSourceKey(row.ref),
     );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
-    if (brief.evidenceRegistryKey) attachedEvidence.add(brief.evidenceRegistryKey);
+    if (brief.evidenceRegistryKey) {
+      const retained = retainedEvidenceByKey.get(brief.evidenceRegistryKey);
+      assert.ok(retained && brief.evidence, 'Missing retained provider evidence '+brief.evidenceRegistryKey);
+      assertRetainedEvidence(retained,brief.evidence);
+      attachedEvidence.add(brief.evidenceRegistryKey);
+    }
     assert.ok(
       brief.records.length && brief.facts.some((r) => r.kind === 'identity'),
       'Empty profile ' + row.ref.id,
@@ -774,6 +786,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
+    clinicalLinkage[profileRoute]={roles:(brief.evidence?.medicalOversight??[]).map(r=>({id:r.id,npi:r.person.npi??null,sourceUrl:r.source.url})),agencyMeasures:scopeFactsByProfile[profileRoute].structuredClinicalMeasures.map(m=>({id:m.id,kind:m.kind})),organizationBillingNpis:scopeFactsByProfile[profileRoute].billingNpis,flags:clinicalCoverageFlags(brief.evidence),evidenceCategories:[]};
     officialCandidates.push({
       key: profileRoute, state, billingNpis: scopeFactsByProfile[profileRoute].billingNpis,
       locations: members.flatMap(({profile:p})=>[{
@@ -783,9 +796,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
     });
     if (medicare) counts.medicare++;
     if (incidents) counts.nfirs++;
-    if (!row.county && !row.otherPlaces?.length) coverage[state].unassigned++;
-    for(const area of new Set([state,row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean)))
-      coverage[area]=countDepartment(coverage[area],brief.evidence,medicaid,medicare,incidents);
+    const profileCoverage=countDepartment(undefined,brief.evidence,medicaid,medicare,incidents);
+    if (!row.county && !row.otherPlaces?.length) profileCoverage.unassigned=1;
+    profileCoverageByRoute[profileRoute]=profileCoverage;
     counts.renderableBriefs++;
   }
   const official = buildOfficialEligibilityState(officialEligibility,state,officialCandidates);
@@ -805,16 +818,35 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
     await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit}));
   }
+  // Enrollment and state-rate evidence is reconciled only after canonical routes are built.
+  // Count it on those exact routes and their existing county associations, not on names or service ZIPs.
+  for (const row of rows) {
+    const route=row.ref.source+'/'+row.ref.id;
+    const facts=scopeFactsByProfile[route];
+    const profile=profileCoverageByRoute[route];
+    addOfficialSourceCoverage(profile,facts);
+    clinicalLinkage[route].evidenceCategories=profileEvidenceCategories(profile);
+    for(const area of new Set([state,row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))) {
+      accumulateProviderCoverage(coverage[area],profile);
+    }
+  }
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], 'coverage-' + state + '.json'), JSON.stringify(coverage));
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
+  assert.equal(Object.keys(clinicalLinkage).length,rows.length);
+  await publishSnapshot('clinical-linkage-'+state+'.json',JSON.stringify(clinicalLinkage));
+  stateClinicalCoverage[state]=coverage[state];
+  for(const k of Object.keys(nationalClinicalCoverage) as (keyof Coverage)[]) nationalClinicalCoverage[k]+=coverage[state][k];
   generatedFiles.delete('/data/providers/contacts-' + state + '.json');
   counts.states++;
   counts.sourceRoutes += refs.length;
   counts.profiles += rows.length;
 }
+assert.equal(Object.keys(stateClinicalCoverage).length,51);
+assert.equal(nationalClinicalCoverage.profiles,counts.profiles);
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage}));
 for (const state of Object.keys(manifest.byState)) {
   const locations = Object.fromEntries(
     [...countyPracticeLocations].filter(([county]) => censusCountyState.get(county) === state),

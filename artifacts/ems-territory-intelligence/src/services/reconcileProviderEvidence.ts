@@ -37,3 +37,25 @@ export function reconcileProviderEvidence(rows: readonly ProviderEvidence[]): Pr
   result.reportedNames = uniqueObservations(rows.flatMap(row => row.reportedNames ?? [row.registryName]));
   return result;
 }
+
+/** A successfully joined retained record may gain new rows, but no original observation
+ * may disappear during canonical brief assembly. Exact structural comparison preserves
+ * source, period, amount, scope and identity rather than merely counting nonempty fields. */
+export function assertRetainedEvidence(retained: ProviderEvidence, actual: ProviderEvidence) {
+  if (retained.registryKey !== actual.registryKey) throw Error('Evidence identity changed: '+retained.registryKey);
+  const fields = ['equipment','funding','procurement','operations','quality','billing','billingDenials',
+    'payerMix','accountContext','contacts','medicalOversight','offices','serviceAreas','publicAwardRecipients',
+    'identitySources','serviceCapabilities'] as const;
+  for (const field of fields) {
+    const actualKeys = new Set((actual[field] ?? []).map(observationKey));
+    for (const item of retained[field] ?? []) {
+      if (!actualKeys.has(observationKey(item))) throw Error('Retained observation lost: '+retained.registryKey+' / '+field);
+    }
+  }
+  const dirs = (row: ProviderEvidence) => row.stationDirectories ?? (row.stationDirectory ? [row.stationDirectory] : []);
+  const actualDirs = new Set(dirs(actual).map(observationKey));
+  for (const dir of dirs(retained)) if (!actualDirs.has(observationKey(dir))) throw Error('Retained station directory lost: '+retained.registryKey);
+  if (retained.combinedServices && !actual.combinedServices) throw Error('Combined service identity lost: '+retained.registryKey);
+  const actualNames = new Set(actual.reportedNames ?? [actual.registryName]);
+  for(const name of retained.reportedNames ?? [retained.registryName])if(!actualNames.has(name))throw Error('Retained source name lost: '+retained.registryKey);
+}

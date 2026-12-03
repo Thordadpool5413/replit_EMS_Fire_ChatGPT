@@ -34,6 +34,7 @@ import {
 import type { DirectoryProvider } from '../../services/providerCatalog';
 import type { FloridaEmsLicense } from '../../services/floridaEmsRoster';
 import { safeSourceUrl } from '../../services/factReviewStore';
+import { clinicalCoverageFlags } from '../../services/physicianCmsEvidence';
 
 type Props = {
   workspaceFacts?: BriefFact[];
@@ -198,6 +199,7 @@ export function ServiceBrief({
   const Mark = kind === 'ems' ? Ambulance : kind === 'fire' ? Flame : Building2;
   const label = identityCandidate ? 'NPPES organization listing'
     : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
+  const clinical=clinicalCoverageFlags(data?.evidence);
   const facts = selectFacts([...(data?.facts ?? []), ...workspaceFacts]),
     lead = facts[0],
     Lead = lead ? symbols[lead.kind] : ClipboardList;
@@ -256,6 +258,16 @@ export function ServiceBrief({
         </a>
       )}
       {status}
+      {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
+        <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
+          {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">
+            <HeartPulse size={14} aria-hidden="true"/> {clinical.agencyOutcomes?'Published agency outcomes':clinical.directorNpi?'Medical director NPI linked':'Medical direction evidence'}
+            {clinical.physicianQuality&&' · MIPS'}
+          </a>}
+          {(clinical.physicianAnnual||clinical.physicianProcedures||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&<a href={href+'#claims'} className="db-card-sources">
+            <BadgeDollarSign size={14} aria-hidden="true"/> {clinical.physicianAnnual||clinical.physicianProcedures?'Physician Medicare evidence':'Agency billing evidence'}
+          </a>}
+        </div>}
       {lead && (
         <div className="db-band">
           {story}

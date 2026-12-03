@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reconcileProviderEvidence, observationKey } from './reconcileProviderEvidence';
+import { assertRetainedEvidence, reconcileProviderEvidence, observationKey } from './reconcileProviderEvidence';
 import { findProviderEvidenceByConfirmedKeys, type ProviderEvidence } from '../data/providerProfileEvidence';
 
 const source = { label: 'Isolated test source', date: '2025', url: 'https://example.test/report' };
@@ -123,4 +123,14 @@ test('Durham County EMS retains one package authorization and a separate supplie
   assert.ok(evidence?.identitySources?.some(source => source.label.includes('FDID 03252')));
   assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:NC:03203'])?.procurement?.some(entry =>
     entry.transactionId.startsWith('durham-county-')));
+});
+
+test('retained observation fields must survive the actual canonical brief, not merely have a nonzero count',()=>{
+  const retained:ProviderEvidence={...base,quality:[{label:'ROSC',value:20,reportingPeriod:'2025',source}],
+    billing:[{label:'Published agency amount',value:42,source}],reportedNames:['Test provider','Legal source name']};
+  const actual=reconcileProviderEvidence([retained,{...base,quality:[{label:'ROSC',value:30,reportingPeriod:'2026',source}]}])!;
+  assert.doesNotThrow(()=>assertRetainedEvidence(retained,actual));
+  assert.throws(()=>assertRetainedEvidence(retained,{...actual,quality:[actual.quality![1]]}),/observation lost/);
+  assert.throws(()=>assertRetainedEvidence(retained,{...actual,billing:[]}),/billing/);
+  assert.throws(()=>assertRetainedEvidence(retained,{...actual,registryKey:'other'}),/identity changed/);
 });

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { NerisCatalogDepartment } from '../src/services/nerisStationCatalog';
-import type { ArchivedStation } from '../src/services/stationHistory';
+import { stationHistorySource, type ArchivedStation, type StationSourceObservation } from '../src/services/stationHistory';
 import { departmentProfile, profileSourceKey } from '../src/services/departmentIdentity';
 
 export type HistoricStationSite = {
@@ -187,4 +187,11 @@ export function matchHistoricStations(
     });
   }
   return results;
+}
+
+export function historicStationObservation(row:HistoricStationSite):StationSourceObservation{
+ return {name:row.NAME,street:row.ADDRESS,city:row.CITY,state:row.STATE,zip:row.ZIP,reportedFdid:row.FDID,
+  contactDateAsReported:row.CONTDATE??null,
+  measurements:{NUMTRKS:row.NUMTRKS??null,NUMABUL:row.NUMABUL??null,TOTAL_VEHI:row.TOTAL_VEHI??null,FRST_MBRS:row.FRST_MBRS??null,EMS_MBRS:row.EMS_MBRS??null,TOTALPERS:row.TOTALPERS??null},
+  sourceUrl:stationHistorySource+'/'+row.OBJECTID,archiveCollectionDate:'2026-11-26'};
 }

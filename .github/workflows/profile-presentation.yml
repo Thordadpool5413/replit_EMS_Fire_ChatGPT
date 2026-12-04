@@ -11,6 +11,7 @@ on:
       - 'scripts/data/validate_clinical_linkage.py'
       - 'scripts/data/validate_national_reconciliation.py'
       - 'scripts/data/validate_field_lineage.py'
+      - 'scripts/data/validate_integration_verification.py'
       - 'scripts/full-stack-inventory.mjs'
       - 'lib/api-spec/**'
       - 'SOURCE_REGISTRY.json'
@@ -98,6 +99,7 @@ on:
       - 'scripts/data/validate_clinical_linkage.py'
       - 'scripts/data/validate_national_reconciliation.py'
       - 'scripts/data/validate_field_lineage.py'
+      - 'scripts/data/validate_integration_verification.py'
       - 'scripts/full-stack-inventory.mjs'
       - 'lib/api-spec/**'
       - 'SOURCE_REGISTRY.json'
@@ -250,6 +252,7 @@ jobs:
           python3 scripts/data/validate_clinical_linkage.py --output generated-artifacts/provider-intelligence/clinical-linkage-validation.json
           python3 scripts/data/validate_national_reconciliation.py --output generated-artifacts/provider-intelligence/national-reconciliation-validation.json
           python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_integration_verification.py
           node scripts/full-stack-inventory.mjs
           python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json
           pnpm --dir scripts exec tsx report-evidence-cycle.mts --check

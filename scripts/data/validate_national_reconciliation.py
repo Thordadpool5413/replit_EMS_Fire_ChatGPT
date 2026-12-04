@@ -2,6 +2,8 @@
 import argparse
 from collections import Counter, defaultdict
 import json
+import gzip
+import unicodedata
 import re
 from pathlib import Path
 
@@ -126,7 +128,43 @@ def validate(d):
     assert set(contract)==set(index["datasets"])
     assert all(index["datasets"][k]["destination"]==v for k,v in contract.items())
     expected["organization-billing"]=len(read(d/"billing-reconciliation-national.json")["byNpi"])
-    expected["nppes-practices"]=read(d/"practice-reconciliation-national.json")["sourceRows"]
+    practice_ledger=read(d/"practice-reconciliation-national.json")
+    expected["nppes-practices"]=practice_ledger["sourceRows"]
+    practice_links={row["sourceKey"]:row for row in practice_ledger["rows"]}
+    app=Path("artifacts/ems-territory-intelligence")
+    raw_practices={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary"/(str(prefix)+".json"))}
+    raw_geocodes={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary-geocode"/(str(prefix)+".json"))}
+    assert len(raw_practices)==len(raw_geocodes)==len(practice_links)==expected["nppes-practices"]
+    assert set(raw_practices)==set(raw_geocodes)==set(practice_links)
+    with gzip.open(app/"build/data/single-county-zcta.json.gz","rt",encoding="utf-8") as f:
+        zip_counties=json.load(f)
+    with gzip.open(app/"build/data/provider-locality-counties.json.gz","rt",encoding="utf-8") as f:
+        locality_index=json.load(f)["zipLocalities"]
+    practice_scope_counts=Counter()
+    for key,source in raw_practices.items():
+        geo=raw_geocodes[key]
+        address=source["address"]
+        assert geo["parentNpi"]==source["parentNpi"] and geo["address"]==address
+        city="".join(c for c in unicodedata.normalize("NFKD",address["city"]).lower() if c in "abcdefghijklmnopqrstuvwxyz0123456789")
+        zipcode=address["zip"][:5]
+        street=geo["censusCountyAsReported"]
+        zip_county=zip_counties.get(zipcode)
+        locality=locality_index.get(address["state"]+":"+city+":"+zipcode)
+        county=street if street is not None else zip_county if zip_county is not None else locality
+        basis="Census street-range match" if street is not None else "Census 2020 ZIP area" if zip_county is not None else "USGS and Census locality match"
+        if not county or county_state.get(county)!=address["state"]:county,basis=None,None
+        link=practice_links[key]
+        assert link.get("sourceCounty")==county and link.get("sourceCountyBasis")==basis,key
+        if link.get("ref"):assert link.get("county")==county,key
+        else:
+            assert not link.get("county"),key
+            if county:practice_scope_counts["held_with_source_county"]+=1
+        if county:practice_scope_counts["source_county_total"]+=1
+        candidates=link.get("candidateRefs",[])
+        if link["status"]=="ambiguous_billing_identity":
+            assert len(candidates)>1 and len({(r["state"],r["source"],r["id"]) for r in candidates})==len(candidates)
+            practice_scope_counts["ambiguous_with_candidates"]+=1
+        else:assert not candidates,key
     funding=read(d/"funding-reconciliation-national.json")
     expected["funding-afg"]+=len(funding["outsideDirectory"]["afg"])
     expected["funding-pa"]+=len(funding["outsideDirectory"]["publicAssistance"])
@@ -172,6 +210,12 @@ def validate(d):
                     assert row.get("sourceCountyBasis")=="Exact reported jurisdiction / Census county equivalent"
                     funding_scope_counts[dataset]+=1
                     if row["status"] in ("identity_unresolved","ambiguous","review_required","identity_conflict"):funding_scope_counts[dataset+":held"]+=1
+            if dataset=="nppes-practices":
+                link=practice_links[row["id"]]
+                assert row.get("sourceCounty")==link.get("sourceCounty") and row.get("sourceCountyBasis")==link.get("sourceCountyBasis"),row["id"]
+                expected_candidates={(r["state"],r["source"]+"/"+r["id"]) for r in link.get("candidateRefs",[])}
+                assert expected_candidates=={(r["state"],r["route"]) for r in row.get("candidates",[])},row["id"]
+                if not link.get("ref"):assert not row.get("routes"),row["id"]
             targets={(r["state"],r["route"]) for r in row.get("routes",[])}
             candidates={(r["state"],r["route"]) for r in row.get("candidates",[])}
             assert targets|candidates<=profiles.keys()
@@ -195,6 +239,7 @@ def validate(d):
                 assert dict(county_totals[county])==counts.get(dataset,dict(new_counts())),(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"national":index["national"],"scope":index["scope"]}

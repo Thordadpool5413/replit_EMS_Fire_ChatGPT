@@ -1,7 +1,7 @@
 // Static inventory only. No database connection, credentials, source values or private payloads.
 import ts from 'typescript';
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,dirname,normalize,basename} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]);
 const parse=p=>ts.createSourceFile(p,readFileSync(p,'utf8'),ts.ScriptTarget.Latest,true);
@@ -18,11 +18,14 @@ const sources=files(front).filter(p=>/\.(ts|tsx)$/.test(p)&&!p.includes('.test.'
 const sourceText=new Map(sources.map(p=>[p,readFileSync(p,'utf8')]));
 const endpoints=[],dynamic=[];
 for(const p of files(routeDir).filter(p=>p.endsWith('.ts')&&!p.includes('.test.'))){
- const sf=parse(p);walk(sf,n=>{
+ const sf=parse(p);const localConstants=new Map();
+ for(const statement of sf.statements)if(ts.isVariableStatement(statement)&&statement.declarationList.flags&ts.NodeFlags.Const)for(const declaration of statement.declarationList.declarations)if(ts.isIdentifier(declaration.name)&&declaration.initializer&&ts.isStringLiteralLike(declaration.initializer))localConstants.set(declaration.name.text,declaration.initializer.text);
+ walk(sf,n=>{
  if(!ts.isCallExpression(n)||!ts.isPropertyAccessExpression(n.expression)||!['get','post','put','patch','delete','head','options'].includes(n.expression.name.text))return;
  const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner))return;
- const arg=n.arguments[0];if(!arg||!ts.isStringLiteral(arg)){dynamic.push({path:p,line:line(sf,n),status:'dynamic_route_review'});return;}
- const url=arg.text, prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
+ const arg=n.arguments[0];const url=arg&&ts.isStringLiteralLike(arg)?arg.text:arg&&ts.isIdentifier(arg)?localConstants.get(arg.text):undefined;
+ if(typeof url!=='string'){dynamic.push({path:p,line:line(sf,n),status:'dynamic_route_review'});return;}
+ const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
  endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
  });
 }
@@ -41,7 +44,31 @@ const modules=sources.filter(p=>/\/(services|utils|components|navigation|hooks)\
  return {path:p,exports,status:'inventoried_not_behavior_verified'};
 });
 const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8',maxBuffer:32*1024*1024}).split('\0').filter(Boolean);
-const datasets=tracked.filter(p=>/^(research\/|artifacts\/ems-territory-intelligence\/(public\/(registry|data)\/|build\/data\/|src\/data\/))/.test(p)&&/\.(json|gz|csv|zip|ts|pdf|xlsx|parquet)$/.test(p)).map(path=>({path,status:'retained_path_only'}));
+const datasetPaths=tracked.filter(p=>/^(research\/|artifacts\/ems-territory-intelligence\/(public\/(registry|data)\/|build\/data\/|src\/data\/))/.test(p)&&/\.(json|gz|csv|zip|ts|pdf|xlsx|parquet)$/.test(p));
+const pathSet=new Set(datasetPaths),byBase=new Map(),references=new Map();
+for(const p of datasetPaths){const base=basename(p),paths=byBase.get(base)??[];paths.push(p);byBase.set(base,paths);}
+const code=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&/\.(ts|tsx|mts|mjs|js|py)$/.test(p)&&!p.includes('/evidence/')&&!p.includes('.test.'));
+function record(path,consumer,kind){
+ const refs=references.get(path)??new Map();
+ refs.set(consumer+'|'+kind,{consumer,kind});
+ references.set(path,refs);
+}
+for(const p of code){
+ const content=readFileSync(p,'utf8');
+ // Match only complete literal file references. Variable-built shard paths
+ // remain review items; a reference does not prove runtime consumption.
+ for(const m of content.matchAll(/['"]([^'"\n]{1,400}\.(?:json|gz|csv|zip|pdf|xlsx|parquet))['"]/g)){
+  const value=m[1];if(value.includes('://'))continue;
+  const relative=normalize(join(dirname(p),value)),direct=normalize(value);
+  const exact=pathSet.has(relative)?relative:pathSet.has(direct)?direct:undefined;
+  if(exact)record(exact,p,'exact_static_path');
+  else for(const candidate of byBase.get(basename(value))??[])record(candidate,p,'basename_candidate');
+ }
+}
+const datasets=datasetPaths.map(path=>{
+ const consumers=[...(references.get(path)?.values()??[])];
+ return {path,consumers,status:consumers.some(r=>r.kind==='exact_static_path')?'exact_static_reference_not_runtime_verified':consumers.length?'candidate_reference_review':'no_literal_reference_review_dynamic_or_documentary'};
+});
 const report={schemaVersion:1,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',tables,endpoints,dynamic,schemaFields,modules,datasets};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');

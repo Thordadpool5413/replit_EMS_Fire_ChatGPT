@@ -1,4 +1,5 @@
 import React from 'react';
+import {ClinicalEvidenceDirectory} from './ClinicalEvidenceDirectory';
 import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { useQuery } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
@@ -24,6 +25,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <h3 className="pr-icon-heading"><HeartPulse size={18} aria-hidden="true"/> Provider intelligence · {county?'County '+county:state==='all'?'United States':state}</h3>
     <p className="pr-muted">Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p>
     {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
+    <ClinicalEvidenceDirectory profiles={query.data?.clinicalProfiles} state={state} county={county}/>
     {reconciliation&&<details><summary>Retained physician CMS reconciliation</summary><dl className="pr-metrics">
       <div><dt>Distinct physicians linked in this geography</dt><dd>{localPhysicians?.toLocaleString('en-US')}</dd></div>
       {!county&&state==='all'&&<><div><dt>Retained physician identities nationally</dt><dd>{reconciliation.retainedNpis.toLocaleString('en-US')}</dd></div><div><dt>Retained identities without a verified provider route</dt><dd>{reconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div></>}

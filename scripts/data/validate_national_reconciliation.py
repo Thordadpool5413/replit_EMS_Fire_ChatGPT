@@ -61,6 +61,11 @@ def validate(d):
         f=read(d/("funding-reconciliation-"+st+".json"))
         for a,b in {"afg":"funding-afg","publicAssistance":"funding-pa","other":"funding-other","stateEms":"funding-state-ems"}.items():
             expected[b]+=len(f["sources"][a])
+            for i,row in enumerate(f["sources"][a]):
+                label=row.get("sourceCounty")
+                matches=county_names[(st,county_label(label))] if label else set()
+                county=next(iter(matches)) if len(matches)==1 else None
+                funding_geography[(b,f"{st}/{i}/{row['sourceId']}")]=(label,county)
         ops=read(d/("operations-reconciliation-"+st+".json"))
         expected["historical-stations"]+=len(ops["stationDispositions"])
         historical=read(d/("stations-"+st+".json"))
@@ -138,6 +143,7 @@ def validate(d):
     for dataset,folder,field in [("neris-incidents","neris-incidents","departments"),("neris-departments","neris-department-facts","sourceRows")]:
         expected[dataset]=sum(s[field] for s in read(root/folder/"index.json")["states"].values())
     assert set(expected)==set(index["datasets"])==set(index["national"])
+    assert len(funding_geography)==sum(expected[k] for k in ("funding-afg","funding-pa","funding-other","funding-state-ems"))-len(funding["outsideDirectory"]["afg"])-len(funding["outsideDirectory"]["publicAssistance"])
     provider_counts=defaultdict(Counter)
     for dataset,expected_count in expected.items():
         ledger=read(d/("reconciliation-source-"+dataset+".json"))

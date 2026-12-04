@@ -46,24 +46,51 @@ const stations=new Map<string,ReturnType<typeof loadStationHistory>>();
 function stationIndex(state:string){
  let pending=stations.get(state);if(!pending){pending=loadStationHistory(state).catch(e=>{stations.delete(state);throw e;});stations.set(state,pending);}return pending;
 }
-export async function loadSupplementalPublicEvidence(input:ProviderProfileRef){
+// Runtime failures are isolated by source family. The strict build loader below
+// still fails verification if any required source is unavailable.
+export const supplementalSourceLabels={
+ official:'Official enrollment and credentials',
+ wa:'Washington ambulance rates and contractor relationships',
+ history:'Historical station records',
+ practices:'NPPES secondary practice addresses',
+} as const;
+type Sources={
+ official:ReturnType<typeof officialIndex>;
+ wa:ReturnType<typeof ratesIndex>|Promise<undefined>;
+ history:ReturnType<typeof stationIndex>;
+ practices:ReturnType<typeof practiceIndex>;
+};
+export async function settleSupplementalSources(sources:Sources){
+ const unavailable:(keyof Sources)[]=[];
+ async function read<K extends keyof Sources>(key:K):Promise<Awaited<Sources[K]>|undefined>{
+  try{return await sources[key];}catch{unavailable.push(key);return undefined;}
+ }
+ const [official,wa,history,practice]=await Promise.all([read('official'),read('wa'),read('history'),read('practices')]);
+ return {official,wa,history,practice,unavailable:unavailable.sort()};
+}
+export async function loadSupplementalPublicEvidenceResult(input:ProviderProfileRef){
  const ref=departmentProfile(input);
  if(!/^[A-Z]{2}$/.test(ref.state))throw Error('Invalid provider state');
  const key=ref.source+'/'+ref.id;
- const [official,wa,history,practice]=await Promise.all([
-  officialIndex(ref.state),
-  ref.state==='WA'?ratesIndex():undefined,
-  stationIndex(ref.state),
-  practices??=(practiceIndex().catch(e=>{practices=undefined;throw e;})),
- ]);
- const e=official.byProfile[key];
- return {
-  enrollments:(e?.enrollments??[]).map(r=>({...r,extractDate:official.enrollmentExtractDate,sourceUrl:official.enrollmentSourceUrl})),
-  credentials:(e?.credentials??[]).map(r=>({...r,observedOn:official.credentialObservedOn})),
-  rates:(wa?.byProfile[key]??[]).map(r=>({...r,observedOn:wa!.observedOn,sourceUrl:wa!.sourceUrl})),
-  contractors:(wa?.byContractorProfile[key]??[]).map(r=>({...r,observedOn:wa!.observedOn,sourceUrl:wa!.sourceUrl})),
-  stations:(history[profileSourceKey(ref)]??[]).map(r=>({...r,sourceUrl:stationHistorySource})),
-  practices:practice.get(route(ref))??[],
- };
+ const {official,wa,history,practice,unavailable}=await settleSupplementalSources({
+  official:officialIndex(ref.state),
+  wa:ref.state==='WA'?ratesIndex():Promise.resolve(undefined),
+  history:stationIndex(ref.state),
+  practices:practices??=(practiceIndex().catch(e=>{practices=undefined;throw e;})),
+ });
+ const e=official?.byProfile[key];
+ return {unavailable,evidence:{
+  enrollments:official?(e?.enrollments??[]).map(r=>({...r,extractDate:official.enrollmentExtractDate,sourceUrl:official.enrollmentSourceUrl})):[],
+  credentials:official?(e?.credentials??[]).map(r=>({...r,observedOn:official.credentialObservedOn})):[],
+  rates:wa?(wa.byProfile[key]??[]).map(r=>({...r,observedOn:wa.observedOn,sourceUrl:wa.sourceUrl})):[],
+  contractors:wa?(wa.byContractorProfile[key]??[]).map(r=>({...r,observedOn:wa.observedOn,sourceUrl:wa.sourceUrl})):[],
+  stations:(history?.[profileSourceKey(ref)]??[]).map(r=>({...r,sourceUrl:stationHistorySource})),
+  practices:practice?.get(route(ref))??[],
+ }};
+}
+export async function loadSupplementalPublicEvidence(input:ProviderProfileRef){
+ const result=await loadSupplementalPublicEvidenceResult(input);
+ if(result.unavailable.length)throw Error('Required supplemental source unavailable: '+result.unavailable.join(', '));
+ return result.evidence;
 }
 export type SupplementalEvidence=Awaited<ReturnType<typeof loadSupplementalPublicEvidence>>;

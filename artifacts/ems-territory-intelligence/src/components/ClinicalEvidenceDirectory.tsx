@@ -38,6 +38,7 @@ export function ClinicalEvidenceProfile({entry}:{entry:ClinicalGeographyProfile}
  </article>;
 }
 export function ClinicalEvidenceDirectory({profiles,state,county}:{profiles?:ClinicalGeographyProfile[];state:string;county?:string}){
+ const [open,setOpen]=useState(false);
  const [search,setSearch]=useState('');
  const [mode,setMode]=useState('all');
  const [limit,setLimit]=useState(20);
@@ -49,9 +50,9 @@ export function ClinicalEvidenceDirectory({profiles,state,county}:{profiles?:Cli
   if(mode==='unresolved'&&(!p.roles.length||knownPhysicianNpis({registryKey:clinicalProfileKey(p.ref),registryName:p.name,medicalOversight:p.roles}).length))return false;
   return !search.trim()||[p.name,...p.roles.flatMap(r=>[r.person.name,r.person.npi??'',r.person.license]),...p.quality.map(q=>q.label)].join(' ').toLowerCase().includes(search.trim().toLowerCase());
  }),[scoped,mode,search]);
- return <details className="pr-panel min-w-0"><summary>Medical director directory and actual clinical observations</summary>
+ return <details className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>Medical director directory and actual clinical observations</summary>
   <p className="pr-muted">Source-reported appointments and provider quality observations, not a ranking or proof of appointment tenure. County associations locate provider records; they do not make an agency outcome a county population statistic.</p>
-  {!profiles?<p role="status">Actual clinical evidence projection unavailable in this edition.</p>:<>
+  {open&&(!profiles?<p role="status">Actual clinical evidence projection unavailable in this edition.</p>:<>
   <p>{scoped.length.toLocaleString('en-US')} provider profiles with retained medical direction or quality evidence in this scope.</p>
   <label>Find physician, NPI, agency or measure <input value={search} onChange={e=>{setSearch(e.target.value);setLimit(20);}}/></label>
   <label>Evidence <select value={mode} onChange={e=>{setMode(e.target.value);setLimit(20);}}>
@@ -61,7 +62,7 @@ export function ClinicalEvidenceDirectory({profiles,state,county}:{profiles?:Cli
   <div className="pr-source-grid">{matches.slice(0,limit).map(entry=><ClinicalEvidenceProfile key={clinicalProfileKey(entry.ref)} entry={entry}/>)}</div>
   {!matches.length&&<p>No retained evidence matches this selection. Missing evidence is not zero activity.</p>}
   {matches.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+20)}>Show more records</button>}
-  </>}
+  </>)}
  </details>;
 }
 export function PhysicianNetworkRows({profiles,npi,record}:{profiles:readonly ClinicalGeographyProfile[];npi:string;record?:ProviderProfileRef}){
@@ -76,7 +77,7 @@ export function PhysicianProviderNetwork({evidence,record}:{evidence?:ProviderEv
  const npis=knownPhysicianNpis(evidence);
  const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,enabled:npis.length>0,staleTime:Infinity});
  if(!npis.length)return null;
- return <details className="pr-panel"><summary>Other documented providers under medical oversight</summary>
+ return <details className="pr-panel" data-testid="physician-provider-network"><summary>Other documented providers under medical oversight</summary>
   <p className="pr-muted">Exact individual NPI associations only. Multiple assignments do not establish concurrent appointments, clinical responsibility or shared outcomes.</p>
   {query.isPending?<p role="status">Loading documented relationships…</p>:query.isError?<p role="alert">Relationship network unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>:!query.data?.clinicalProfiles?<p>Relationship projection not available in this edition.</p>:npis.map(npi=><PhysicianNetworkRows key={npi} profiles={query.data.clinicalProfiles!} npi={npi} record={record}/>)}
  </details>;

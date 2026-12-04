@@ -12,7 +12,7 @@ const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]))
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
-import { historicSites, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
+import { historicSites, historicStationObservation, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -191,6 +191,8 @@ const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRe
 const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
 const allContacts = await archivedContacts();
 const siteArchive = await historicSites();
+const historicSiteRows=new Map([...siteArchive].flatMap(([state,sites])=>sites.map(site=>[state+'/'+site.OBJECTID,site] as const)));
+assert.equal(historicSiteRows.size,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 const operationsByState:Record<string,Record<string,number>>={};
 const linkedContactKeys=new Set<string>();
 const counts = {
@@ -1085,7 +1087,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const candidates=(entry.candidateKeys??[]).flatMap(key=>{
       const r=directoryByKey.get(key);return r?[{state,route:r.ref.source+'/'+r.ref.id}]:[];
     });
-    reconciliation.add('historical-stations',{id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
+    const original=historicSiteRows.get(state+'/'+entry.sourceId);
+    assert.ok(original,'Missing native historical station observation');
+    const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
   for(const entry of official.audit){
     const status=holdStatus(entry.status),targets=entry.candidates.map(route=>({state,route}));
@@ -1262,7 +1267,11 @@ for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];
   reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,routes});
 }
-for(const entry of outsideStationRows)reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state});
+for(const entry of outsideStationRows){
+  const original=historicSiteRows.get(entry.state+'/'+entry.sourceId);
+  assert.ok(original);
+  reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,stationObservation:historicStationObservation(original)});
+}
 for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>{
   const afgRow=source==='afg'?retainedAfgRows.get(entry.sourceId):undefined;
   if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===entry.state);

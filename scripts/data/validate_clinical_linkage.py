@@ -51,6 +51,15 @@ def main():
     summary=read(d/"clinical-coverage-national.json")
     states=summary["states"]
     assert len(states)==51
+    clinical_profiles={}
+    for item in summary["clinicalProfiles"]:
+        ref=item["ref"]
+        key=(ref["state"],ref["source"]+"/"+ref["id"])
+        assert key not in clinical_profiles,key
+        assert item["roles"] or item["quality"],key
+        clinical_profiles[key]=item
+    clinical_seen=set()
+    clinical_delivery=Counter()
     national=Counter()
     unique_directors=set()
     cms_routes={}
@@ -100,6 +109,29 @@ def main():
             if row["county"]:places.add(row["county"])
             assert places<=expected_counties
             assert entry["counties"]==sorted(places),(state,route)
+            key=(state,route)
+            expected_clinical=bool(roles) or "quality" in categories
+            assert (key in clinical_profiles)==expected_clinical,key
+            if expected_clinical:
+                item=clinical_profiles[key]
+                clinical_seen.add(key)
+                assert item["ref"]==row["ref"] and item["name"]==row["name"] and item["counties"]==sorted(places),key
+                assert [{"id":r["id"],"npi":r["person"].get("npi"),"sourceUrl":r["source"]["url"]} for r in item["roles"]]==roles,key
+                assert bool(item["quality"])==("quality" in categories),key
+                structured=[]
+                for q in item["quality"]:
+                    assert isinstance(q["value"],(int,float)) and q["label"] and q["source"]["url"] and q["source"]["date"],key
+                    o=q.get("clinicalObservation")
+                    if o and o["scope"]=="provider":
+                        structured.append({"id":o["measureId"],"kind":o["kind"],"numerator":o["numerator"],"denominator":o["denominator"],"reportingPeriod":q.get("reportingPeriod"),"cohort":o["cohort"],"sourceDate":q["source"]["date"],"sourceUrl":q["source"]["url"]})
+                assert structured==f["structuredClinicalMeasures"],key
+                clinical_delivery["profiles"]+=1
+                clinical_delivery["roleObservations"]+=len(item["roles"])
+                clinical_delivery["qualityObservations"]+=len(item["quality"])
+                clinical_delivery["structuredObservations"]+=len(structured)
+                if not roles and item["quality"]:clinical_delivery["qualityProfilesWithoutOversight"]+=1
+                if roles and not npis:clinical_delivery["oversightProfilesWithoutNpi"]+=1
+                if not places:clinical_delivery["profilesWithoutCounty"]+=1
             assert entry["sourceKeys"]==[source["key"] for source in f["sources"]],(state,route)
             assert entry["factCounts"].get("identity",0)>0 and all(isinstance(v,int) and v>0 for v in entry["factCounts"].values()),(state,route)
             expected_physicians={n:row_counts(cms[n]) for n in npis if n in cms}
@@ -125,6 +157,7 @@ def main():
             assert all(counts[k]==coverage[area][k] for k in coverage[area] if k!='unassigned'),(state,area)
         assert all(state_totals[k]==totals[state][k] for k in state_totals if k!='unassigned'),state
         national.update(totals[state])
+    assert clinical_seen==set(clinical_profiles)
     assert county_count==3144
     assert all(national[k]==summary["national"][k] for k in summary['national'] if k!='unassigned')
     reconciliation=summary["physicianReconciliation"]
@@ -203,7 +236,7 @@ def main():
             assert key not in published_practices
     practice_counts=dict(Counter(row["status"] for row in practice["rows"]))
     result={"national":dict(national),"practiceReconciliation":practice_counts,"practiceLocalityCountyRecovery":dict(locality_counts),"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
-            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],
+            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],"clinicalValueDelivery":dict(clinical_delivery),
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)

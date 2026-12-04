@@ -80,7 +80,7 @@ def report(root,out,contract):
                 target.write(json.dumps({
                     "dataset":dataset,"sourceId":row["id"],"source":meta["source"],
                     "grain":meta["grain"],"status":status,"reason":row["reason"],
-                    "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),
+                    "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
                     "verifiedRoutes":row.get("routes",[]),"candidateRoutes":row.get("candidates",[]),
                     "destination":meta.get("destination"),"action":HELD[status],
                 },sort_keys=True)+"\n")

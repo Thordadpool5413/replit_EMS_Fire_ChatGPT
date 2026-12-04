@@ -61,6 +61,8 @@ import { NationalReconciliation, fundingStatus, holdStatus, type Route } from '.
 
 import {retainedPhysicianRows,providerPhysicianRows} from '../src/services/providerPhysicianRelationships';
 import {FieldLineageCatalog} from './fieldLineageCatalog';
+import {verifySupplementalIntegration} from './integrationVerification';
+const integrationEntries:{ref:ProviderProfileRef;counties:string[]}[]=[];
 const fieldLineage=new FieldLineageCatalog();
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
@@ -763,12 +765,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
   }
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], state + '.json'), JSON.stringify(rows));
-    await writeFile(
-      path.join(process.argv[2], 'stations-' + state + '.json'),
-      JSON.stringify(stationHistory),
-    );
+    // Station shard is published below for both build-time and runtime consumers.
     await writeFile(path.join(process.argv[2], 'contacts-' + state + '.json'), JSON.stringify(contacts));
   }
+  await publishSnapshot('stations-'+state+'.json',JSON.stringify(stationHistory));
   const awards = departmentAwards(state,rows,manifest.countyNames);
   for (const key of Object.keys(openFemaAfgTotals) as (keyof typeof openFemaAfgTotals))
     openFemaAfgTotals[key] += awards.counters.afg[key];
@@ -981,6 +981,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       routes.push({state,route:profileRoute,counties:countyKeys});
       organizationClaimRoutes.set(claim.npi,routes);
     }
+    integrationEntries.push({ref:row.ref,counties:countyKeys});
     const fieldCounts=fieldLineage.add(profileRoute,countyKeys,brief);
     const physicianRows=providerPhysicianRows(brief.evidence);
     for(const kind of ['annual','procedures','measures','scores'] as const){
@@ -1268,6 +1269,7 @@ for(const [state,records] of Object.entries(nfirs))for(const id of Object.keys(r
 }
 await reconciliation.publish(publishSnapshot);
 await fieldLineage.publish(publishSnapshot);
+await verifySupplementalIntegration(integrationEntries,publishSnapshot);
 const equipmentEvidencePriority = buildPortfolioEquipmentPriority(equipmentEvidencePriorityInputs);
 assert.equal(
   equipmentEvidencePriority.providerCount,

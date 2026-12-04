@@ -1,3 +1,4 @@
+import {validateWithPublicApiLineage} from './publicApiLineage';
 import type {Agency} from '../types';
 import {canCreateRegistryAccount,registryIdentityKey,registryClaimIndex,type RegistryIdentity} from './registryAccountLink';
 import {loadSourceDirectoryState} from './nationalSourceDirectory';
@@ -180,7 +181,7 @@ export async function researchProviderLocation(a:Agency,directory:Agency[],signa
  let loc=displayedProviderLocation(a,directory);
  if(!loc&&id){
   if(id.sourceName==='NPPES'){
-   const found=validateNpiAddress(await fetchJson('/api/discovery/provider-address?npi='+encodeURIComponent(id.identifier),signal),id.identifier);
+   const found=validateWithPublicApiLineage('provider-address',await fetchJson('/api/discovery/provider-address?npi='+encodeURIComponent(id.identifier),signal),raw=>validateNpiAddress(raw,id.identifier));
    if(found&&found.address.state===id.stateCode&&norm(found.name)===norm(id.name))loc={address:found.address,identityKey:registryIdentityKey(id)!,sourceName:'CMS NPPES',sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/'+id.identifier,sourceDate:found.sourceDate,kind:'registered practice location'};
   }else if(id.sourceName==='USFA NFDR'){
    const rows=await loadSourceDirectoryState(id.stateCode);
@@ -196,7 +197,7 @@ export async function researchProviderLocation(a:Agency,directory:Agency[],signa
  let match=mappedProviderLocation(a,directory);
  if(geocode&&loc.address.zip&&isPhysicalStreet(loc.address.street)&&!match&&loc.kind!=='source-reported address'){
   const params=new URLSearchParams(loc.address);
-  match=validateAddressMatch(await fetchJson('/api/discovery/address-location?'+params,signal),loc.address)??undefined;
+  match=validateWithPublicApiLineage('address-location',await fetchJson('/api/discovery/address-location?'+params,signal),raw=>validateAddressMatch(raw,loc.address))??undefined;
  }
  if(signal.aborted)throw Error('Location research canceled.');
  put(a,{identityKey:loc.identityKey,location:loc,match,checkedAt:Date.now(),binding:bind});

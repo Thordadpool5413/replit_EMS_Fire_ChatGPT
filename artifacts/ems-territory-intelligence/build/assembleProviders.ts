@@ -57,7 +57,7 @@ import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
-import { NationalReconciliation, fundingStatus, holdStatus, type Route } from './nationalReconciliation';
+import { NationalReconciliation, fundingStatus, holdStatus, reportedFundingCountyIndex, type Route } from './nationalReconciliation';
 
 import {retainedPhysicianRows,providerPhysicianRows} from '../src/services/providerPhysicianRelationships';
 import {FieldLineageCatalog} from './fieldLineageCatalog';
@@ -123,10 +123,11 @@ for(let prefix=10;prefix<=19;prefix++){
 }
 const zctaCounty = JSON.parse(await readArchive('single-county-zcta')) as Record<string, string>;
 const censusCounties = JSON.parse(await readFile(new URL('../../../scripts/fixtures/census-2026-county-identities.json', import.meta.url), 'utf8')) as {
-  counties: { GEOID: string; USPS: string }[];
+  counties: { GEOID: string; USPS: string; NAME: string }[];
 };
 const censusCountyState = new Map(censusCounties.counties.map(({ GEOID, USPS }) => [GEOID, USPS]));
 const manifest = await loadSourceDirectoryManifest();
+const fundingCountyLookup=reportedFundingCountyIndex(censusCounties.counties.filter(c=>manifest.countyNames[c.GEOID]));
 const ohioLocalityCounties = JSON.parse(await readFile(
   new URL('./data/ohio-place-counties.json', import.meta.url), 'utf8',
 )).places as Record<string, string>;
@@ -815,7 +816,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     ledger.forEach((entry,index)=>{
       const status=fundingStatus(entry.status);
       const targets=entry.routes.map(route=>({state,route:route.route}));
-      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+      const sourceCounty=entry.sourceCounty?fundingCountyLookup(state,entry.sourceCounty):undefined;
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
     });
     return [source,ledger];
   }));

@@ -4,6 +4,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import type { NerisCatalogDepartment } from '../src/services/nerisStationCatalog';
 import type { ArchivedStation } from '../src/services/stationHistory';
 import { departmentProfile, profileSourceKey } from '../src/services/departmentIdentity';
+import {isPhysicalStreet,parseStreetAddress} from '../src/services/providerLocationContract';
 
 export type HistoricStationSite = {
   OBJECTID: number;
@@ -62,14 +63,17 @@ const streetWords: Record<string, string> = {
   west: 'w',
 };
 function siteKey(street: string | null, city: string | null, zip: string | null) {
-  if (!street || !/^\d/.test(street) || !city || !zip) return;
+  // A five-digit ZIP and either native ZIP+4 representation identify the same
+  // postal area. Never pad malformed ZIPs, accept partial postal values, or
+  // treat a mailbox as a physical station.
+  if (!street || !isPhysicalStreet(street.trim()) || !city || !zip || !/^\d{5}(?:-?\d{4})?$/.test(zip.trim())) return;
   return [
     words(street)
       .split(' ')
       .map((w) => streetWords[w] || w)
       .join(' '),
     words(city),
-    zip.slice(0, 5),
+    zip.trim().slice(0, 5),
   ].join('/');
 }
 function operatorName(s: string) {
@@ -112,7 +116,16 @@ export function matchHistoricStations(
   for (const parent of parents) {
     const key = profileSourceKey(departmentProfile({ state, source: 'neris', id: parent.id }));
     for (const station of parent.stations) {
-      if (station.parentNameConflict || !station.physicalStreetFormat || station.address[3]!==state) continue;
+      if (station.parentNameConflict || station.address[3]!==state) continue;
+      // Retained NERIS's historical physical-format flag used a parser that
+      // excluded compact nine-digit ZIP+4. Independently validate that narrow
+      // representation against the current physical-address contract; leave
+      // the retained flag and original source bytes untouched.
+      const [street,unit,city,addressState,zip]=station.address;
+      const postalOnlyRecovery=typeof zip==='string'&&/^\d{9}$/.test(zip.trim())&&
+        !unit?.trim()&&!!street&&isPhysicalStreet(street.trim())&&
+        !!parseStreetAddress({street,city,state:addressState,zip});
+      if (!station.physicalStreetFormat&&!postalOnlyRecovery) continue;
       const k = siteKey(station.address[0], station.address[2], station.address[4]);
       if (!k) continue;
       const list = sourceSites.get(k) ?? [];
@@ -125,7 +138,7 @@ export function matchHistoricStations(
     const k = siteKey(r.ADDRESS, r.CITY, r.ZIP);
     const matched = k ? sourceSites.get(k) : undefined;
     const site = matched?.length === 1 ? matched[0] : undefined;
-    const claimed = r.FDID.trim() ? 'FDID:' + state + ':' + r.FDID.trim() : undefined;
+    const claimed = r.FDID?.trim() ? 'FDID:' + state + ':' + r.FDID.trim() : undefined;
     const own = claimed && agencyNames.get(claimed);
     const exact = !!own && namesAgree(r.NAME, own);
     const paired = !!site && namesAgree(r.NAME, site.parent) && (!claimed || claimed === site.key);
@@ -145,14 +158,18 @@ export function matchHistoricStations(
       words(r.NAME)===words(site.name)&&aliasAgrees(r.NAME,site.parent)&&
       candidateKeys.length===1&&candidateKeys[0]===site.key;
     const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':undefined;
-    if ((!exact && !paired && !additional && !retiredSite) || ((exact||additional) && site && site.key !== claimed)) {
+    // A conflicting parent anywhere in a shared-address candidate set defeats
+    // an otherwise exact native identifier/name match. Do not hide conflicts
+    // by treating multiple same-address stations as 'no station'.
+    const parentConflict=!!claimed&&!!matched?.some(m=>m.key!==claimed);
+    if ((!exact && !paired && !additional && !retiredSite) || ((exact||additional) && parentConflict)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
     const key = exact||additional ? claimed! : site!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
     const stationId=(paired||stationCorroborated||retiredSite||additional&&site?.key===key)?site?.id:undefined;
-    const digits = r.TELEPHONE.replace(/\D/g, '');
+    const digits = (r.TELEPHONE??'').replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;
     const figures: Record<string, number> = {};
@@ -175,10 +192,7 @@ export function matchHistoricStations(
     (results[key] ??= []).push({
       sourceId: r.OBJECTID,
       name: r.NAME,
-      address: [r.ADDRESS, r.CITY, r.STATE, r.ZIP]
-        .map((v) => v.trim())
-        .filter(Boolean)
-        .join(', '),
+      address: sourceAddress,
       phone,
       date,
       figures,

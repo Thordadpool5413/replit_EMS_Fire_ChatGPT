@@ -11,7 +11,7 @@ export function ProviderTransactionRelationships({evidence}:{evidence?:ProviderE
  return <section className="pr-panel" aria-label="Equipment and transaction relationships">
   <h2>Equipment and transaction relationships</h2>
   <p className="pr-muted">Only exact reported transaction references are joined. Approvals, ceilings, awards and payments remain separate; no amounts are added together. An equipment observation or station directory does not establish installed inventory.</p>
-  {!!context.categories.length&&<p>Evidence priority: {context.categories.filter(c=>c.rank===context.priority).map(c=>c.label).join(' + ')}. This is the existing portfolio category ordering, not a predicted sales probability.</p>}
+  {!!context.categories.length&&<p>Evidence priority: {context.priorityDecision.label}. This is the existing portfolio category ordering, not a predicted sales probability. Supported by {context.priorityDecision.supportingObservations.length} source observations.</p>}
   {!!context.observations.length&&<details><summary>Equipment deployment evidence ({context.observations.length})</summary>
    <p>{context.stations.length} source station directory editions; no station assignment is inferred.</p>
    <ul>{context.observations.map((row,i)=><li key={i}><strong>{[row.manufacturer??row.brand,row.model].filter(Boolean).join(' ')||row.category}</strong> · {row.status}

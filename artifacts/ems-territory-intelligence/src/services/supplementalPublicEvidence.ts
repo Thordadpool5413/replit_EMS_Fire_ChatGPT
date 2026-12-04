@@ -38,6 +38,10 @@ async function practiceIndex(){
  if(ledger.schemaVersion!==1||ledger.sourceRows!==rows.length)throw Error('Invalid secondary practice ledger');
  return reconcilePracticeProjection(rows,ledger.rows);
 }
+const officialCache=new Map<string,Promise<ReturnType<typeof parseOfficialEligibility>>>();
+function officialIndex(state:string){let pending=officialCache.get(state);if(!pending){pending=asset<unknown>('official-eligibility-'+state+'.json').then(v=>parseOfficialEligibility(v,state)).catch(e=>{officialCache.delete(state);throw e;});officialCache.set(state,pending);}return pending;}
+let rateCache:Promise<ReturnType<typeof parseWaRateShard>>|undefined;
+const ratesIndex=()=>rateCache??=(asset<unknown>('wa-ambulance-rates.json').then(parseWaRateShard).catch(e=>{rateCache=undefined;throw e;}));
 const stations=new Map<string,ReturnType<typeof loadStationHistory>>();
 function stationIndex(state:string){
  let pending=stations.get(state);if(!pending){pending=loadStationHistory(state).catch(e=>{stations.delete(state);throw e;});stations.set(state,pending);}return pending;
@@ -47,8 +51,8 @@ export async function loadSupplementalPublicEvidence(input:ProviderProfileRef){
  if(!/^[A-Z]{2}$/.test(ref.state))throw Error('Invalid provider state');
  const key=ref.source+'/'+ref.id;
  const [official,wa,history,practice]=await Promise.all([
-  asset<unknown>('official-eligibility-'+ref.state+'.json').then(v=>parseOfficialEligibility(v,ref.state)),
-  ref.state==='WA'?asset<unknown>('wa-ambulance-rates.json').then(parseWaRateShard):undefined,
+  officialIndex(ref.state),
+  ref.state==='WA'?ratesIndex():undefined,
   stationIndex(ref.state),
   practices??=(practiceIndex().catch(e=>{practices=undefined;throw e;})),
  ]);

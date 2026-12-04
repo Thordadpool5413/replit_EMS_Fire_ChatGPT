@@ -133,7 +133,7 @@ export function matchHistoricStations(
     const stationCorroborated=!!own&&!!site&&site.key===claimed&&!!site.name&&
       !!words(site.name)&&words(r.NAME)===words(site.name);
     const candidateKeys=[...new Set([...(own&&claimed?[claimed]:[]),...(matched??[]).map(m=>m.key).filter(key=>agencyNames.has(key))])].sort();
-    const sourceAddress=[r.ADDRESS,r.CITY,r.STATE,r.ZIP].map(v=>v.trim()).filter(Boolean).join(', ');
+    const sourceAddress=[r.ADDRESS,r.CITY,r.STATE,r.ZIP].map(v=>(v??'').trim()).filter(Boolean).join(', ');
     const sourceContext={sourceId:r.OBJECTID,claimedKey:claimed,candidateKeys,sourceName:r.NAME,sourceAddress};
     // A shared or contradictory station address must not authorize an additional match.
     const additional=(alias||stationCorroborated)&&(!matched?.length||matched.every(m=>m.key===claimed));

@@ -1,4 +1,5 @@
 import React from 'react';
+import { HistoricalStationSourceRecords } from './HistoricalStationSourceRecords';
 import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { useQuery } from '@tanstack/react-query';
 import { HeartPulse } from 'lucide-react';
@@ -53,6 +54,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
       <p className="pr-muted">{county?'County figures include verified source-reported jurisdictions and verified provider routes. Unverified candidates alone do not establish county scope. Each source row is counted once per county; county totals can overlap. These are source observations, not verified agency awards or funding dollars.':'Retained source rows, not unique grants or funding dollars. Unresolved recipients are not missing data. Duplicate observations and ineligible source rows are not counted as additional awards.'}</p>
       {funding.isPending?<p role="status">Loading retained funding reconciliation…</p>:funding.isError?<p role="status">Funding reconciliation unavailable. <button type="button" onClick={()=>void funding.refetch()}>Retry</button></p>:fundingData&&<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source</th><th>Retained rows</th><th>Linked</th><th>Ambiguous</th><th>Unmatched</th><th>Review required</th><th>Excluded</th><th>Duplicates</th></tr></thead><tbody>{(Object.keys(fundingSources) as FundingSource[]).map(source=>{const c=fundingData[source];return <tr key={source}><th scope="row">{fundingSources[source]}</th>{[c.sourceRows,c.linked,c.ambiguous,c.unmatched,c.review_required,c.outside_eligible_scope,c.duplicate_observation].map((count,i)=><td key={i}>{count.toLocaleString('en-US')}</td>)}</tr>})}</tbody></table></div>}
     </details>
+    <HistoricalStationSourceRecords state={state} county={county}/>
     <NationalReconciliationPanel state={state} county={county}/>
     {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
   </section>;

@@ -41,6 +41,7 @@ import { ProviderPurchasing } from './ProviderPurchasing';
 import { ProviderPublishedBilling } from './ProviderPublishedBilling';
 import { ProviderOfficialEligibility } from './ProviderOfficialEligibility';
 import { ProviderClinicalRelationship } from './ProviderClinicalRelationship';
+import {PhysicianProviderNetwork} from '../ClinicalEvidenceDirectory';
 import { ProviderMetrics } from './ProviderMetrics';
 import { ProfileReplitSourceData } from './ProfileReplitSourceData';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './ProviderPublicSources';
@@ -354,9 +355,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
               [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
             } />}
             {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
-          {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
+          {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
             unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
-          {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
+          {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
@@ -379,7 +380,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
       <DepartmentAwardLedger record={ref}/>
       <ProviderOfficialEligibility record={ref} kind="enrollment"/>
       <ProviderOfficialEligibility record={ref} kind="credential"/>
-      <ProviderClinicalRelationship evidence={timelineEvidence} loading={brief.isPending}/>
+      <ProviderClinicalRelationship evidence={timelineEvidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={timelineEvidence} record={ref}/>
       <StationContactHistory record={ref}/>
       <NationalReconciliationPanel record={ref}/>
       <ProviderFieldLineage record={ref}/>

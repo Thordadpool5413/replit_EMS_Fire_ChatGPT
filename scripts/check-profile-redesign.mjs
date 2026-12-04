@@ -121,6 +121,16 @@ try {
   const clinicalText=await ev(relationship+'.innerText');
   assert.ok(clinicalCase.entry.roles.some(role=>role.npi&&clinicalText.includes(role.npi)),'Exact source-linked physician NPI is visible');
   assert.match(clinicalText,/not the EMS agency/i);
+  const networkNpi=clinicalCase.entry.roles.find(role=>role.npi&&clinicalCase.entry.physicianCms[role.npi])?.npi;
+  assert.ok(networkNpi);
+  const nationalClinical=JSON.parse(await readFile(path.join(providerAssets,'clinical-coverage-national.json'),'utf8'));
+  const network=nationalClinical.clinicalProfiles.filter(p=>p.roles.some(r=>r.person.npi===networkNpi));
+  assert.ok(network.some(p=>p.ref.state===clinicalCase.state&&p.ref.source+'/'+p.ref.id===clinicalCase.route));
+  const networkDetails='[data-testid="physician-provider-network"]';
+  await waitFor(cdp,'Boolean(document.querySelector('+JSON.stringify(networkDetails)+'))','reciprocal provider relationship disclosure',60000);
+  await ev('document.querySelector('+JSON.stringify(networkDetails)+').open=true');
+  await waitFor(cdp,'document.querySelector('+JSON.stringify(networkDetails)+')?.innerText.includes('+JSON.stringify('Physician NPI '+networkNpi+' · '+network.length+' documented provider')+')','actual reciprocal medical director provider links',60000);
+  console.log('PASS: exact retained physician network visible on public provider profile');
   await ev('location.hash="claims"');
   await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician billing evidence on Claims',60000);
   console.log('PASS: exact retained medical director and physician CMS evidence visible on Quality and Claims');

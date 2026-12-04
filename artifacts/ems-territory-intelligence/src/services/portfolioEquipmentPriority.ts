@@ -42,6 +42,19 @@ const categoryLabel = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(row => [row.categ
 const categoryRank = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(row => [row.category, row.rank]));
 const categoryNames = PORTFOLIO_EQUIPMENT_PRIORITY.map(row => row.category);
 
+/** One evidence-backed category decision for the directory queue and individual profile. */
+export function equipmentPriorityDecision(rows:readonly ProviderEquipmentEvidence[]){
+  const categories=PORTFOLIO_EQUIPMENT_PRIORITY.filter(c=>rows.some(row=>row.category===c.category));
+  const rank=categories[0]?.rank??null;
+  const selected=categories.filter(c=>c.rank===rank);
+  return {
+    categories,rank,label:selected.map(c=>c.label).join(' + '),
+    supportingObservations:rows.filter(r=>selected.some(c=>c.category===r.category)).map(r=>({
+      category:r.category,status:r.status,sourceUrl:r.source.url,reportingPeriod:r.source.date
+    }))
+  };
+}
+
 export function buildPortfolioEquipmentPriority(
   input: PortfolioEquipmentProviderInput[],
 ): PortfolioEquipmentPrioritySnapshot {
@@ -75,11 +88,9 @@ export function buildPortfolioEquipmentPriority(
 
     for (const category of categories) categoryProviderCounts[category]++;
     equipmentRecordCount += provider.equipment.length;
-    const priorityRank = Math.min(...[...categories].map(category => categoryRank.get(category)!));
-    const priorityLabel = [...categories]
-      .filter(category => categoryRank.get(category) === priorityRank)
-      .map(category => categoryLabel.get(category)!)
-      .join(' + ');
+    const decision=equipmentPriorityDecision(provider.equipment);
+    const priorityRank=decision.rank!;
+    const priorityLabel=decision.label;
     unique.set(key, {
       ...provider,
       associatedCounties:equipmentDirectoryCounties(provider),

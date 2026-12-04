@@ -43,3 +43,16 @@ test('preserve original reporting scope and distinguish rows without historical 
  assert.equal(dispositions[0].providerKey,canonical);
  assert.equal(dispositions[0].sourceAddress,'10 Main Street, Town, FL, 32901');
 });
+
+test('recover exact named site with unresolved historic ID, never rewrite an established conflicting FDID',()=>{
+ const name='Former Township Fire Department Station 2';
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Former Township Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const agencyNames=new Map([...names,['NERIS:FD99999999',parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row({FDID:'99999'}),row({OBJECTID:2,FDID:'54321'}),row({OBJECTID:3,FDID:'99999',NAME:'Station 2'})],[parent],agencyNames,dispositions,aliases);
+ assert.equal(result['NERIS:FD99999999'].length,1);
+ assert.equal(result['NERIS:FD99999999'][0].stationId,'ST99999999');
+ assert.equal(dispositions[0].basis,'native_station_name_address_parent_retired_key');
+ assert.equal(dispositions[0].claimedKey,'FDID:FL:99999');
+ assert.deepEqual(dispositions.map(r=>r.status),['linked','identity_conflict','identity_conflict']);
+});

@@ -3540,10 +3540,14 @@
           "endUserValidationRequired",
           "relationship",
           "county",
-          "sourceUrl"
+          "sourceUrl",
+          "addressLine1AsReported",
+          "addressLine2AsReported",
+          "countryCodeAsReported",
+          "postalCodeAsReported"
         ],
         "storage": "NPPES pinned secondary shards + practice-reconciliation-national.json",
-        "transform": "Preserve original source fields and scope; no additive inference.",
+        "transform": "Preserve original source fields and scope; no additive inference. Original source address lines, country and postal code are preserved separately from normalized street fields; neither establishes station identity.",
         "access": "public",
         "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing stations presentation",
         "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",

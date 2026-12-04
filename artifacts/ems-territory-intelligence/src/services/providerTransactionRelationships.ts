@@ -1,6 +1,6 @@
 import type {ProviderEvidence,ProviderProcurementEvidence,ProviderFundingEvidence,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 import {observationKey,uniqueObservations} from './reconcileProviderEvidence';
-import {PORTFOLIO_EQUIPMENT_PRIORITY} from './portfolioEquipmentPriority';
+import {equipmentPriorityDecision} from './portfolioEquipmentPriority';
 
 export function providerTransactionRelationships(evidence?:ProviderEvidence){
  const rows=new Map<string,{transactionId:string;procurement:ProviderProcurementEvidence[];funding:ProviderFundingEvidence[]}>();
@@ -21,8 +21,8 @@ export function providerTransactionRelationships(evidence?:ProviderEvidence){
 export function equipmentRelationshipContext(evidence?:ProviderEvidence){
  const observations=uniqueObservations(evidence?.equipment??[]);
  const stations=uniqueObservations(evidence?.stationDirectories??(evidence?.stationDirectory?[evidence.stationDirectory]:[]));
- const categories=PORTFOLIO_EQUIPMENT_PRIORITY.filter(c=>observations.some(r=>r.category===c.category));
- return {observations,stations,categories,priority:categories[0]?.rank??null,
+ const decision=equipmentPriorityDecision(observations);
+ return {observations,stations,categories:decision.categories,priority:decision.rank,priorityDecision:decision,
   // Same source document is useful review context, not proof of a transaction
   // or installation relationship. Retain each equipment observation independently.
   sourceContext:observations.map(row=>({observationKey:observationKey(row),category:row.category,

@@ -5,7 +5,7 @@ const url='https://download.cms.gov/nppes/NPPES_Data_Dissemination_November_2026
 const period='2026-11-09 monthly release';
 const artifact='5c9bfebd46b9252e973e53773e9e32889796774dd61cc1a7df93e212d1f11e94';
 const rawHash='c5a34fba9b2e04bcb87358a1e3f9f4bbfc79b49b71fb37b71f9de43570c18713';
-export type MonthlySecondaryRow={sourceKey:string;parentNpi:string;parentName:string;parentState:string;parentSourceDate:string;parentMappingStatus:string;sourceRow:number;address:StreetAddress;crossState:boolean;sharedAddressAcrossNpis:boolean;stationIdentityEstablished:false;publicationEligible:false;endUserValidationRequired:true};
+export type MonthlySecondaryRow={sourceKey:string;parentNpi:string;parentName:string;parentState:string;parentSourceDate:string;parentMappingStatus:string;sourceRow:number;address:StreetAddress;addressLine1AsReported?:string;addressLine2AsReported?:string|null;countryCodeAsReported?:string;postalCodeAsReported?:string;crossState:boolean;sharedAddressAcrossNpis:boolean;stationIdentityEstablished:false;publicationEligible:false;endUserValidationRequired:true};
 type Index={schemaVersion:1;publication:'review-only';reportingPeriod:string;sourceUrl:string;referenceUrl:string;artifactId:number;artifactSha256:string;archiveSha256:string;parentNpiCount:number;newMapped:0;verifiedStations:0;counts:{acceptedSecondary:number;distinctParentNpisWithSecondary:number};chunks:{prefix:string;file:string;count:number;sha256:string}[]};
 function validateIndex(v:unknown):Index{
  const x=v as Index;
@@ -18,6 +18,7 @@ export function validateSecondaryShard(value:unknown,prefix:string,count:number)
  const seen=new Set<string>();
  for(const r of value){
   if(!r||!validNpi(r.parentNpi)||!r.parentNpi.startsWith(prefix)||typeof r.sourceKey!=='string'||!r.sourceKey.startsWith('NPI:'+r.parentNpi+':secondary:')||!digest.test(r.sourceKey.split(':').at(-1)??'')||seen.has(r.sourceKey)||typeof r.parentName!=='string'||!r.parentName.trim()||r.parentName.length>300||!(/^[A-Z]{2}$/.test(r.parentState))||r.parentSourceDate!==period||typeof r.parentMappingStatus!=='string'||!Number.isSafeInteger(r.sourceRow)||r.sourceRow<=0||r.sourceRow>1284848||r.stationIdentityEstablished!==false||r.publicationEligible!==false||r.endUserValidationRequired!==true||typeof r.sharedAddressAcrossNpis!=='boolean'||Object.hasOwn(r,'latitude')||Object.hasOwn(r,'longitude'))throw Error('Invalid secondary source identity');
+  for(const key of ['addressLine1AsReported','addressLine2AsReported','countryCodeAsReported','postalCodeAsReported'])if(r[key]!==undefined&&!(key==='addressLine2AsReported'&&r[key]===null)&&(typeof r[key]!=='string'||r[key].length>500||/[\u0000-\u001f\u007f]/.test(r[key])))throw Error('Invalid source-native practice address field');
   const a=parseStreetAddress(r.address);
   if(!a||!a.zip||!isPhysicalStreet(a.street)||['street','city','state','zip'].some(k=>a[k as keyof StreetAddress]!==r.address[k])||r.crossState!==(a.state!==r.parentState))throw Error('Invalid secondary address');
   seen.add(r.sourceKey);

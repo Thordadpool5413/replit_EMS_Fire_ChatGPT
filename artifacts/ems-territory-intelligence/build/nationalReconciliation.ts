@@ -85,7 +85,7 @@ export function fundingStatus(status:string):Status{
   assert.ok(map[status],'Unknown funding disposition '+status);return map[status];
 }
 export function holdStatus(status:string):Status{
-  if(status.startsWith('mapped_'))return 'linked';
+  if(status.startsWith('mapped_')||status==='same_rate_setting_profile')return 'linked';
   if(/conflict/.test(status))return 'identity_conflict';
   if(/multiple|ambiguous/.test(status))return 'ambiguous';
   if(/no_same|no_exact|unmatched/.test(status))return 'identity_unresolved';

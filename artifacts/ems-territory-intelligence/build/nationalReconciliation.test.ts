@@ -42,6 +42,8 @@ test('source-specific statuses remain distinct',()=>{
  assert.equal(fundingStatus('unmatched'),'identity_unresolved');
  assert.equal(holdStatus('hold_reviewed_credential_identity_conflict'),'identity_conflict');
  assert.equal(holdStatus('mapped_exact_name_street_zip'),'linked');
+ assert.equal(holdStatus('same_rate_setting_profile'),'linked');
+ assert.equal(holdStatus('hold_invalid_contractor_npi'),'review_required');
  assert.throws(()=>fundingStatus('unknown'));
 });
 

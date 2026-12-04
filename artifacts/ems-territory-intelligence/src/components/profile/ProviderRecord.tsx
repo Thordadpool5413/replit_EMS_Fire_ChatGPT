@@ -9,7 +9,7 @@ import { StationContactHistory } from './StationContactHistory';
 import {loadSourceDirectoryManifest} from '../../services/nationalSourceDirectory';
 import { DepartmentContacts } from './DepartmentContacts';
 import { WorkspaceDepartmentFacts } from './WorkspaceDepartmentFacts';
-import { loadProviderCatalog } from '../../services/providerCatalog';
+import { loadProviderCatalog, exactDirectoryProvider } from '../../services/providerCatalog';
 import { departmentKey, profileSourceKey, isNppesIdentityCandidate } from '../../services/departmentIdentity';
 import { ServiceBrief, DepartmentSourceFields } from './ServiceBrief';
 import { departmentAliases, isCombinedDepartment } from '../../services/departmentIdentity';
@@ -238,7 +238,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
     retry: false,
   });
   const catalog = useQuery({queryKey:['profile-directory-state',ref?.state],enabled:!!ref,queryFn:()=>loadProviderCatalog(ref!.state),staleTime:Infinity});
-  const row = ref && catalog.data?.find(p=>p.ref.id===ref.id && p.ref.source===ref.source);
+  const row = exactDirectoryProvider(catalog.data,ref ?? undefined);
   const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || !!row?.otherPlaces?.length || (!!row?.county && !query.data?.county),staleTime:Infinity});
   const profile=useMemo(()=>{
     const p=query.data;
@@ -367,6 +367,22 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           <SourceSummary profile={profile} />
         </div>
       </div>}
+    </main> : ref && row ? <main className="pr-shell" aria-label="Partial provider intelligence">
+      <header className="pr-panel">
+        <h1>{row.name}</h1>
+        <p>Canonical directory record · {ref.state} · {ref.id}</p>
+        <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
+        {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
+      </header>
+      <ServiceBrief record={ref} name={row.name} category={row.kind} overview/>
+      <DepartmentContacts record={ref}/>
+      <DepartmentAwardLedger record={ref}/>
+      <ProviderOfficialEligibility record={ref} kind="enrollment"/>
+      <ProviderOfficialEligibility record={ref} kind="credential"/>
+      <ProviderClinicalRelationship evidence={timelineEvidence} loading={brief.isPending}/>
+      <StationContactHistory record={ref}/>
+      <NationalReconciliationPanel record={ref}/>
+      <ProviderFieldLineage record={ref}/>
     </main> : <main className="pr-empty pr-panel">
       <h1>Provider profile</h1>
       {query.isPending

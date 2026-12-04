@@ -188,7 +188,10 @@ export function ServiceBrief({
   const identityCandidate = isNppesIdentityCandidate(ref);
   const query = useDepartmentBrief(ref),
     data = query.data;
-  if (linkToPublicProfile && !data?.records.length) return null;
+  // A saved account's verified department relationship does not depend on
+  // successfully loading every primary registry detail. Keep independent facts
+  // and retry status visible even when the public record is unavailable.
+  const publicLinkAvailable = Boolean(data?.records.length);
   const kind =
     category ??
     (isCombinedDepartment(key) || data?.evidence?.combinedServices
@@ -207,7 +210,9 @@ export function ServiceBrief({
     .slice(1)
     .filter((f) => f.kind !== 'identity')
     .slice(0, overview ? 5 : 2);
-  const target = (fact: BriefFact) => (overview && !linkToPublicProfile ? '' : href) + '#' + factSection[fact.kind];
+  const target = (fact: BriefFact) => overview && !linkToPublicProfile
+    ? '#' + factSection[fact.kind]
+    : linkToPublicProfile && !publicLinkAvailable ? href + '#sources' : href + '#' + factSection[fact.kind];
   const status = query.isPending ? (
     <p role="status" className="db-loading">
       Loading department records…

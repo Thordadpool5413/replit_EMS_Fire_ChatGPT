@@ -3,7 +3,7 @@ import type { Agency } from '../types';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { departmentProfile, departmentAliases } from './departmentIdentity';
-import { filterProviders, type DirectoryProvider } from './providerCatalog';
+import { filterProviders, exactDirectoryProvider, type DirectoryProvider } from './providerCatalog';
 import { countyViewport, worldPoint } from './countyMapProjection';
 import { createReviewedRegistryAssociation, type RegistryIdentity } from './registryAccountLink';
 
@@ -195,4 +195,14 @@ test('conflicting counties can find the same profile while headquarters stays un
   assert.deepEqual(filterProviders([row], { category: 'all', unassignedOnly: true }), [row]);
   assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17095' }), []);
   assert.equal(row.point, undefined);
+});
+
+test('partial provider evidence requires a unique exact directory route, not a name or alias',()=>{
+  const row:DirectoryProvider={ref:{state:'FL',source:'registry',id:'usfa:FL:19052'},name:'Cocoa Fire',city:'Cocoa',zip:'32922',county:'12009',kind:'combined'};
+  assert.equal(exactDirectoryProvider([row],row.ref),row);
+  assert.equal(exactDirectoryProvider([row,row],row.ref),undefined);
+  assert.equal(exactDirectoryProvider([row],{...row.ref,state:'GA'}),undefined);
+  assert.equal(exactDirectoryProvider([row],{state:'FL',source:'state-ems',id:'518'}),undefined);
+  assert.equal(exactDirectoryProvider(undefined,row.ref),undefined);
+  assert.equal(exactDirectoryProvider([row],undefined),undefined);
 });

@@ -97,3 +97,12 @@ export function filterProviders(
     );
   });
 }
+
+// A failed detail lookup does not invalidate a separately loaded canonical
+// directory entry. Never substitute a name match, alias candidate or another
+// state's entry when rendering a partial public record.
+export function exactDirectoryProvider(rows: readonly DirectoryProvider[]|undefined, ref: ProviderProfileRef|undefined){
+  if(!ref||!rows)return undefined;
+  const matches=rows.filter(row=>row.ref.state===ref.state&&row.ref.source===ref.source&&row.ref.id===ref.id);
+  return matches.length===1?matches[0]:undefined;
+}

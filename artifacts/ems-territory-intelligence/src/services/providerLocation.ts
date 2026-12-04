@@ -196,8 +196,9 @@ export async function researchProviderLocation(a:Agency,directory:Agency[],signa
  if(!loc)return undefined;
  let match=mappedProviderLocation(a,directory);
  if(geocode&&loc.address.zip&&isPhysicalStreet(loc.address.street)&&!match&&loc.kind!=='source-reported address'){
-  const params=new URLSearchParams(loc.address);
-  match=validateWithPublicApiLineage('address-location',await fetchJson('/api/discovery/address-location?'+params,signal),raw=>validateAddressMatch(raw,loc.address))??undefined;
+  const address=loc.address;
+  const params=new URLSearchParams(address);
+  match=validateWithPublicApiLineage('address-location',await fetchJson('/api/discovery/address-location?'+params,signal),raw=>validateAddressMatch(raw,address))??undefined;
  }
  if(signal.aborted)throw Error('Location research canceled.');
  put(a,{identityKey:loc.identityKey,location:loc,match,checkedAt:Date.now(),binding:bind});

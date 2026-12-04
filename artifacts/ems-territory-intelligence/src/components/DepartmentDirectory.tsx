@@ -229,7 +229,7 @@ function CountyPracticeAddresses({ state, county, city, search }: { state: strin
     <details className="dd-archive" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Additional NPPES practice addresses{rows.length ? ' (' + rows.length + ')' : ''}</summary>
       {open && <>
-        <p>CMS-reported addresses with an approximate Census county match. A practice address can belong to an organization based in another state.</p>
+        <p>CMS-reported addresses with a source-labeled Census or USGS locality match. ZIP and locality matches are approximate county associations, not verified physical stations or service territories. A practice address can belong to an organization based in another state.</p>
         {query.isPending && <p role="status">Loading practice addresses…</p>}
         {query.isError && <button type="button" onClick={() => void query.refetch()}>Retry practice addresses</button>}
         {query.isSuccess && !matches.length && <p>No practice addresses match the search.</p>}

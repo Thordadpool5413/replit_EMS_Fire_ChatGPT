@@ -164,6 +164,11 @@ def main():
     assert practice["schemaVersion"]==1 and practice["sourceRows"]==len(retained_practices)==len(practice["rows"])
     assert {row["sourceKey"] for row in practice["rows"]}==set(retained_practices)
     practice_by_key={row["sourceKey"]:row for row in practice["rows"]}
+    import gzip
+    import unicodedata
+    locality_counts=Counter()
+    with gzip.open(app/"build/data/provider-locality-counties.json.gz", "rt", encoding="utf-8") as f:
+        locality_index=json.load(f)["zipLocalities"]
     published_practices={}
     practice_route_cache={}
     for state in states:
@@ -190,10 +195,15 @@ def main():
             assert county==entry["county"] and counties[county]==source["address"]["state"]
             assert record["record"]==entry["ref"] and record["npi"]==entry["npi"]
             assert (record.get("relationship")=="billing-identity")== (entry["status"]=="linked_billing_identity")
+            if record.get("countyBasis")=="USGS and Census locality match":
+                address=source["address"]
+                city="".join(c for c in unicodedata.normalize("NFKD",address["city"]).lower() if c in "abcdefghijklmnopqrstuvwxyz0123456789")
+                assert locality_index[address["state"]+":"+city+":"+address["zip"][:5]]==county
+                locality_counts[entry["status"]]+=1
         else:
             assert key not in published_practices
     practice_counts=dict(Counter(row["status"] for row in practice["rows"]))
-    result={"national":dict(national),"practiceReconciliation":practice_counts,"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
+    result={"national":dict(national),"practiceReconciliation":practice_counts,"practiceLocalityCountyRecovery":dict(locality_counts),"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
             "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:

@@ -1,7 +1,7 @@
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
-import type { CountyPracticeLocation } from '../src/services/countyPracticeLocations';
+import { retainedPracticeCounty, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
@@ -217,6 +217,7 @@ const counts = {
   secondaryPracticeRows: 0,
   secondaryPracticeCountyRows: 0,
   secondaryPracticeCountyFromZcta: 0,
+  secondaryPracticeCountyFromLocality: 0,
   secondaryPracticeProfiles: 0,
   mappedLocations: 0,
   staffing: 0,
@@ -485,17 +486,17 @@ for (const state of Object.keys(manifest.byState).sort()) {
         practiceDisposition.set(row.sourceKey,{status:'linked_operating_identity',ref});
         linkedPractices++;
         const addressCounty = indexedRows.get(row.sourceKey)?.censusCountyAsReported;
-        const zipCounty = zctaCounty[row.address.zip?.slice(0, 5) ?? ''];
-        const county = addressCounty ?? zipCounty;
-        if (!county || !manifest.countyNames[county] || censusCountyState.get(county) !== row.address.state) continue;
-        const countyBasis = addressCounty ? 'Census street-range match' : 'Census 2020 ZIP area';
+        const placement=retainedPracticeCounty(row.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+        if(!placement)continue;
+        const {county,countyBasis}=placement;
         const locations = countyPracticeLocations.get(county) ?? [];
         locations.push({
           key: row.sourceKey, record: ref, name: p.name, npi,
           address: addressText(row.address), city: row.address.city, reportingPeriod: row.parentSourceDate,
           countyBasis,
         });
-        if (!addressCounty) counts.secondaryPracticeCountyFromZcta++;
+        if (countyBasis==='Census 2020 ZIP area') counts.secondaryPracticeCountyFromZcta++;
+        if (countyBasis==='USGS and Census locality match') counts.secondaryPracticeCountyFromLocality++;
         countyPracticeLocations.set(county, locations);
         practiceDisposition.set(row.sourceKey,{status:'linked_operating_identity',ref,county});
         if (row.address.state === state) {
@@ -1139,12 +1140,12 @@ for(const source of secondaryRows){
   // The address belongs to the billing NPI, not necessarily to the operating agency.
   const geocode=joinMonthlyGeocodes(source.parentNpi,practicesByNpi.get(source.parentNpi)??[],coordinatesByNpi.get(source.parentNpi)??[]).find(row=>row.sourceKey===source.sourceKey);
   const addressCounty=geocode?.censusCountyAsReported;
-  const county=addressCounty??zctaCounty[source.address.zip?.slice(0,5)??''];
-  const mappedCounty=county&&manifest.countyNames[county]&&censusCountyState.get(county)===source.address.state?county:undefined;
-  practiceDisposition.set(source.sourceKey,{status:'linked_billing_identity',ref:target.ref,...(mappedCounty?{county:mappedCounty}:{})});
-  if(!mappedCounty)continue;
+  const placement=retainedPracticeCounty(source.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+  practiceDisposition.set(source.sourceKey,{status:'linked_billing_identity',ref:target.ref,...(placement?{county:placement.county}:{})});
+  if(!placement)continue;
+  const mappedCounty=placement.county;
   const locations=countyPracticeLocations.get(mappedCounty)??[];
-  locations.push({key:source.sourceKey,record:target.ref,name:target.name,npi:source.parentNpi,address:addressText(source.address),city:source.address.city,reportingPeriod:source.parentSourceDate,countyBasis:addressCounty?'Census street-range match':'Census 2020 ZIP area',relationship:'billing-identity'});
+  locations.push({key:source.sourceKey,record:target.ref,name:target.name,npi:source.parentNpi,address:addressText(source.address),city:source.address.city,reportingPeriod:source.parentSourceDate,countyBasis:placement.countyBasis,relationship:'billing-identity'});
   countyPracticeLocations.set(mappedCounty,locations);
 }
 assert.equal(practiceDisposition.size,secondaryRows.length,'Every retained NPPES secondary address must be accounted for');

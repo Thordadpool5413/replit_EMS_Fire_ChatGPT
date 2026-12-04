@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, parseDepartmentEvidenceIndex, evidenceCategorySections, emptyCoverage, countDepartment } from './departmentCoverage';
+import { countyFundingSummary, addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, parseDepartmentEvidenceIndex, evidenceCategorySections, emptyCoverage, countDepartment } from './departmentCoverage';
 import { departmentCouncilRecords } from '../data/departmentCouncilRecords';
 import { departmentAwards } from '../../build/departmentAwards';
 import type { DirectoryProvider } from './providerCatalog';
@@ -83,4 +83,20 @@ test('exact provider evidence categories are the single source for rollups and d
   const state=emptyCoverage(),county=emptyCoverage();
   accumulateProviderCoverage(state,profile);accumulateProviderCoverage(county,profile);
   assert.deepEqual(state,county);assert.equal(state.officialEnrollment,1);
+});
+
+test('county funding consumes canonical source geography without requiring a provider or counting candidates',()=>{
+ const counts={records:3,observations:3,linked:1,geography_unresolved:0,identity_unresolved:1,ambiguous:1,identity_conflict:0,duplicate:0,excluded:0,review_required:0};
+ const shard={schemaVersion:1,state:'FL',counties:{'12009':{'funding-pa':counts},'12011':{}}};
+ const summary=countyFundingSummary(shard,'FL','12009');
+ assert.equal(summary.publicAssistance.sourceRows,3);
+ assert.equal(summary.publicAssistance.linked,1);
+ assert.equal(summary.publicAssistance.unmatched,1);
+ assert.equal(summary.publicAssistance.ambiguous,1);
+ assert.equal(summary.afg.sourceRows,0);
+ assert.equal(countyFundingSummary(shard,'FL','12011').publicAssistance.sourceRows,0);
+ assert.throws(()=>countyFundingSummary(shard,'GA','12009'));
+ assert.throws(()=>countyFundingSummary(shard,'FL','12099'));
+ assert.throws(()=>countyFundingSummary({...shard,counties:{'12009':{'funding-pa':{...counts,records:4}}}},'FL','12009'));
+ assert.throws(()=>countyFundingSummary({...shard,counties:{'12009':{'funding-pa':{...counts,geography_unresolved:1}}}},'FL','12009'));
 });

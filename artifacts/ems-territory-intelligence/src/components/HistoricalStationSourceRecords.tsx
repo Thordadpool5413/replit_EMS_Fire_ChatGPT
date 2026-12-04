@@ -6,7 +6,7 @@ export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
  const o=row.stationObservation;
  if(!o)return null;
  const date=o.contactDateAsReported===null?undefined:new Date(o.contactDateAsReported);
- const validDate=date&&Number.isFinite(date.getTime());
+ const validDate=date&&o.contactDateAsReported!==null&&o.contactDateAsReported>0&&Number.isFinite(date.getTime());
  const url=o.sourceUrl.startsWith(stationHistorySource+'/')?o.sourceUrl:undefined;
  return <article className="pr-source-tile" data-source-grain="historical-station">
   <h4>{o.name||'Unnamed archived site'}</h4>
@@ -15,7 +15,7 @@ export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
   {row.sourceCounty&&<p>Approximate source-address county: {row.sourceCounty} · {row.sourceCountyBasis}. Not a verified current site or service territory.</p>}
   <dl className="pr-metrics">{Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{
    const n=o.measurements[key as keyof typeof o.measurements];
-   return <div key={key}><dt>{label} as reported</dt><dd data-source-field={key}>{n===null?'Not reported':n<0?String(n)+' (source sentinel; not a count)':String(n)}</dd></div>;
+   return <div key={key}><dt>{label} as reported</dt><dd data-source-field={key}>{n===null?'Not reported':n<0?String(n)+' (negative source value; not a count)':String(n)}</dd></div>;
   })}</dl>
   <p>Source contact date: {validDate&&date?date.toISOString().slice(0,10):o.contactDateAsReported===null?'Not reported':String(o.contactDateAsReported)+' (raw source value)'}</p>
   <small>Archive collected {o.archiveCollectionDate} · {url&&<a href={url} target="_blank" rel="noreferrer">Original HIFLD record</a>}</small>

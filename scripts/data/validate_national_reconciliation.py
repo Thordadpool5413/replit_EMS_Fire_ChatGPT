@@ -74,6 +74,9 @@ def validate(d):
                 assert entry["claimedKey"]==provider
                 assert provider in entry["candidateKeys"]
                 assert set(entry["candidateKeys"])=={provider}
+            if entry["basis"]=="native_station_name_address_parent_retired_key":
+                assert entry["claimedKey"]!=provider and entry["claimedKey"] not in native_routes
+                assert set(entry["candidateKeys"])=={provider} and site.get("stationId")
             station_bases[entry["basis"]]+=1
             station_routes[st+"/"+str(entry["sourceId"])]=(st,native_routes[provider])
         pa_recovered+=sum(row.get("reason")=="same_applicant_id_jurisdiction_and_exact_name_candidate" and row["status"]=="linked" for row in f["sources"]["publicAssistance"])

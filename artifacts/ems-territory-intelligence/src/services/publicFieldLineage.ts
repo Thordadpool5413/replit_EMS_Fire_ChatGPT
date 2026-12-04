@@ -3,7 +3,7 @@ import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelations
 import type {loadDepartmentBrief} from './departmentBrief';
 
 export type PublicBrief=Awaited<ReturnType<typeof loadDepartmentBrief>>;
-type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
+export type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
 export const publicFieldGroups:Group[]=mapping.fullStackLineage.groups;
 export type FieldValue={field:string;path:string;value:string|number|boolean};
 export type FieldGroup={id:string;category:string;subject:string;storage:string;rows:FieldValue[][]};
@@ -24,10 +24,48 @@ export function projectPublicFields(brief:PublicBrief){
   const medicaidRows=brief.payments.flatMap(p=>Object.entries(p.years??{}).map(([year,[claimLines,paidCents]])=>({npi:p.npi,year,claimLines,paidCents})));
   const relatedRows=providerPhysicianRows(brief.evidence);
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
-  const input={...brief,medicaidRows,physicianRows};
+  const evidenceRoots=new Set(publicFieldGroups.filter(g=>g.root.startsWith('evidence.')).map(g=>g.root.slice(9)));
+  const evidenceMetadata=Object.fromEntries(Object.entries(brief.evidence??{}).filter(([key])=>!evidenceRoots.has(key)));
+  const input={...brief,medicaidRows,physicianRows,evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
+  const result=projectGroups(input,publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')));
+  // Scan the actual object, not just configured roots. Every unclaimed populated
+  // path is withheld and counted. Derived Medicaid rows cover only valid tuples.
+  const accounted=new Set(publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')).map(g=>g.root));
+  const metadataKeys=new Set(['evidenceRegistryKey','unavailable']);
+  const hit=(path:string)=>{result.counts.unmapped['unregistered:'+path]=(result.counts.unmapped['unregistered:'+path]??0)+1;};
+  const scan=(value:unknown,path:string)=>{
+    if(accounted.has(path))return;
+    if(path==='evidence'){return;} // its registered children and metadata are projected separately
+    if(metadataKeys.has(path))return;
+    if(path==='payments'){
+      if(!Array.isArray(value)){leaves(value,path,path,v=>hit(v.field));return;}
+      for(const payment of value){
+        if(!object(payment)){leaves(payment,path+'[]',path,v=>hit(v.field));continue;}
+        for(const [key,v] of Object.entries(payment)){
+          if(key==='npi')continue;
+          if(key==='years'&&object(v)){
+            for(const [year,tuple] of Object.entries(v))if(!/^\\d{4}$/.test(year)||!Array.isArray(tuple)||tuple.length!==2||tuple.some(n=>typeof n!=='number'||!Number.isFinite(n)))leaves(tuple,'payments[].years.invalid','',f=>hit(f.field));
+          }else if(key==='years'&&v==null)continue;
+          else leaves(v,'payments[].'+key,'',f=>hit(f.field));
+        }
+      }
+      return;
+    }
+    if(object(value)){for(const [key,v] of Object.entries(value))scan(v,path?path+'.'+key:key);return;}
+    leaves(value,path,path,f=>hit(f.field));
+  };
+  for(const [key,value] of Object.entries(brief))scan(value,key);
+  const kinds=new Set(publicFieldGroups.filter(g=>g.root==='facts').map(g=>g.filterKind));
+  for(const fact of brief.facts??[])if(!kinds.has(fact.kind))leaves(fact,'facts[].unregisteredKind','',f=>hit(f.field));
+  return result;
+}
+export function projectSupplementalFields(supplemental:unknown){
+  return projectGroups({supplemental},publicFieldGroups.filter(g=>g.root.startsWith('supplemental.')));
+}
+function projectGroups(input:unknown,definitions:Group[]){
   const mapped:Record<string,number>={},unmapped:Record<string,number>={};
   const groups:FieldGroup[]=[];
-  for(const group of publicFieldGroups){
+  for(const group of definitions){
     const allowed=new Set(group.fields);
     const raw=read(input,group.root);
     const rows=(Array.isArray(raw)?raw:raw==null?[]:[raw]).filter(row=>!group.filterKind||object(row)&&row.kind===group.filterKind);

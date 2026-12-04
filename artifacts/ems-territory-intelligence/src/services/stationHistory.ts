@@ -3,6 +3,7 @@ export type ArchivedStation = {
   name: string;
   address: string;
   stationId?: string;
+  identityBasis?: string;
   date?: string;
   phone?: string;
   figures: Record<string, number>;

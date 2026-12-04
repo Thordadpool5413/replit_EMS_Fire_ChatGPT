@@ -33,6 +33,8 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
           <article className="pr-source-tile" key={site.sourceId}>
             <h3>{site.name}</h3>
             <p>{site.address}</p>
+            {site.identityBasis&&<p className="pr-muted">Identity basis: {site.identityBasis==='native_fdid_and_confirmed_alias'?'Exact fire department ID and verified operating name':site.identityBasis==='native_fdid_and_station_name_address'?'Exact fire department ID, station name and address':site.identityBasis==='native_station_address_and_parent'?'Matching station address and reported parent name':'Exact fire department ID and reported name'}</p>}
+            {site.stationId&&<p className="pr-muted">Corroborating NERIS station ID: {site.stationId}</p>}
             {site.phone && (
               <p>
                 <a className="pr-source-link" href={'tel:' + site.phone.replace(/[^\d+]/g, '')}>

@@ -1032,6 +1032,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
     for(const [dataset,entries] of [['wa-rates',wa.audit],['wa-contractors',wa.contractorAudit]] as const)
       for(const entry of entries){
         const status=holdStatus(entry.disposition),targets=entry.candidates.map(route=>({state,route}));
+        if(entry.disposition==='same_rate_setting_profile'){
+          assert.equal(dataset,'wa-contractors');assert.equal(targets.length,1);
+          const ownerRow=wa.byProfile[targets[0].route]?.find(row=>row.sourceRow===entry.sourceRow);
+          assert.ok(ownerRow&&ownerRow.rate_type==='contract1'&&ownerRow.contracted_ambulance_provider===entry.npi,'Same-profile contractor must be delivered in the existing owner row');
+          assert.ok(!wa.byContractorProfile[targets[0].route]?.some(item=>item.row.sourceRow===entry.sourceRow),'Do not duplicate same-profile rate rows');
+        }
         reconciliation.add(dataset,{id:String(entry.sourceRow),status,reason:entry.disposition,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
       }
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));

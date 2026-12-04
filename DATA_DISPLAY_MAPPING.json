@@ -920,7 +920,11 @@
       "transformation": "USD, award stage and fiscal period when a source reports it. Preserve source-reported applicant geography separately from provider geography; do not treat it as headquarters, station placement or service area. FEMA category-E project worksheets retain the source project version and federal-share obligation as an individual observation; negative adjustments remain signed, versions are not summed, and no purchase, expenditure, supplier, delivery or current inventory is inferred. Use the shared transaction reference only where source records identify the same procurement.",
       "fieldLineageGroups": [
         "funding",
-        "fact-funding"
+        "fact-funding",
+        "retained-awards",
+        "award-edition",
+        "public-assistance-edition",
+        "state-ems-edition"
       ]
     },
     "quality": {
@@ -1136,7 +1140,9 @@
       "fieldLineageGroups": [
         "operations",
         "account-context",
-        "fact-operations"
+        "fact-operations",
+        "nfirs-native-metrics",
+        "neris-native-metrics"
       ]
     },
     "stations": {
@@ -1221,7 +1227,8 @@
       "fieldLineageGroups": [
         "stationDirectory",
         "stationDirectories",
-        "fact-stations"
+        "fact-stations",
+        "historical-station-details"
       ]
     },
     "staff": {
@@ -1591,7 +1598,11 @@
         "medicaid",
         "fact-claims",
         "physician-annual",
-        "physician-procedures"
+        "physician-procedures",
+        "official-enrollments",
+        "wa-rate-owner",
+        "wa-contractor",
+        "payment-identity"
       ]
     },
     "license": {
@@ -1639,7 +1650,8 @@
         }
       ],
       "fieldLineageGroups": [
-        "fact-license"
+        "fact-license",
+        "official-credentials"
       ]
     },
     "identity": {
@@ -1735,7 +1747,10 @@
       "fieldLineageGroups": [
         "offices",
         "registry-records",
-        "fact-identity"
+        "fact-identity",
+        "evidence-identity",
+        "brief-status",
+        "secondary-practice-details"
       ]
     }
   },
@@ -1957,7 +1972,7 @@
   },
   "fullStackLineage": {
     "schemaVersion": 1,
-    "scope": "Allowlisted public canonical brief fields, not a private database dump or complete upstream raw field inventory.",
+    "scope": "Canonical public brief plus independently loaded source-native supplemental evidence. Unknown root/leaf paths counted without values; repeated projections are nonadditive. Private and live upstream fields not included.",
     "groups": [
       {
         "id": "equipment",
@@ -3102,6 +3117,455 @@
         "service": "src/services/usfaProfileOperations.ts -> departmentBrief.ts",
         "route": "Public and saved Operations; Sources/Evidence",
         "validation": "src/services/publicFieldLineage.test.ts; existing USFA checksum verification"
+      },
+      {
+        "id": "nfirs-native-metrics",
+        "category": "operations",
+        "root": "publicActivity",
+        "subject": "Historical NFIRS reported measures",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "NFIRS 2024 source shard",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "neris-native-metrics",
+        "category": "operations",
+        "root": "nerisActivity",
+        "subject": "Rolling NERIS public report rows, not unique incidents",
+        "fields": [
+          "label",
+          "value",
+          "format",
+          "context",
+          "reportingPeriod",
+          "comparison",
+          "reportedComparison",
+          "denialPayer",
+          "clinicalObservation.measureId",
+          "clinicalObservation.scope",
+          "clinicalObservation.kind",
+          "clinicalObservation.reporter",
+          "clinicalObservation.cohort",
+          "clinicalObservation.numerator",
+          "clinicalObservation.denominator",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt"
+        ],
+        "storage": "NERIS public incident release",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "retained-awards",
+        "category": "funding",
+        "root": "awards",
+        "subject": "Original award observations before evidence composition; nonadditive with funding group",
+        "fields": [
+          "evidenceType",
+          "evidenceId",
+          "documentId",
+          "rowId",
+          "awardCode",
+          "awardCycle",
+          "recipient",
+          "reportedCounty",
+          "amountBasis",
+          "stateAward",
+          "projectTotal",
+          "matchText",
+          "fundingStatus",
+          "projectCloseoutStatus",
+          "publishedOn",
+          "awardedOn",
+          "observedOn",
+          "supersedes",
+          "supersededBy[]",
+          "previousReports[].amount",
+          "previousReports[].localMatch",
+          "previousReports[].projectTotal",
+          "previousReports[].note",
+          "previousReports[].source.label",
+          "previousReports[].source.date",
+          "previousReports[].source.url",
+          "previousReports[].source.excerpt",
+          "title",
+          "amount",
+          "status",
+          "fiscalYear",
+          "localMatch",
+          "spendBy",
+          "transactionId",
+          "purchasingVehicle",
+          "basis",
+          "source.label",
+          "source.date",
+          "source.url",
+          "source.excerpt",
+          "identityReview.recordId",
+          "identityReview.providerKey",
+          "identityReview.providerName",
+          "identityReview.reviewedOn",
+          "identityReview.method",
+          "identityReview.evidenceUrls[]"
+        ],
+        "storage": "Canonical state awards shard",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "evidence-identity",
+        "category": "identity",
+        "root": "evidenceMetadata",
+        "subject": "Canonical public evidence metadata",
+        "fields": [
+          "registryKey",
+          "registryName",
+          "combinedServices",
+          "publicAwardRecipients[]",
+          "reportedNames[]",
+          "identitySources[].label",
+          "identitySources[].date",
+          "identitySources[].url",
+          "identitySources[].excerpt"
+        ],
+        "storage": "ProviderEvidence metadata",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "brief-status",
+        "category": "identity",
+        "root": "briefMetadata",
+        "subject": "Brief provenance and source load status",
+        "fields": [
+          "evidenceRegistryKey",
+          "unavailable[]"
+        ],
+        "storage": "loadDepartmentBrief",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "award-edition",
+        "category": "funding",
+        "root": "awardCoverage",
+        "subject": "Statewide award edition diagnostics, not provider funding",
+        "fields": [
+          "checked",
+          "grantRows",
+          "firstFiscalYear",
+          "lastFiscalYear",
+          "stateGrantRows",
+          "contractRows",
+          "matched",
+          "ambiguous",
+          "unmatched",
+          "contractCoverage",
+          "afg.sourceRows",
+          "afg.attachedRows",
+          "afg.ambiguousRows",
+          "afg.unmatchedRows",
+          "afg.profileCount",
+          "afg.firstFiscalYear",
+          "afg.lastFiscalYear",
+          "publicAssistance.sourceRows",
+          "publicAssistance.eligibleAndObligatedRows",
+          "publicAssistance.attachedRows",
+          "publicAssistance.ambiguousRows",
+          "publicAssistance.unmatchedRows",
+          "publicAssistance.profileCount"
+        ],
+        "storage": "State award edition metadata",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "public-assistance-edition",
+        "category": "funding",
+        "root": "publicAssistanceCoverage",
+        "subject": "Statewide Public Assistance coverage; nonadditive",
+        "fields": [
+          "sourceRows",
+          "eligibleAndObligatedRows",
+          "attachedRows",
+          "ambiguousRows",
+          "unmatchedRows",
+          "profileCount"
+        ],
+        "storage": "State award edition metadata",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "state-ems-edition",
+        "category": "funding",
+        "root": "stateEmsCoverage",
+        "subject": "Statewide EMS award coverage; nonadditive",
+        "fields": [
+          "rows",
+          "attached",
+          "reviewCandidates",
+          "duplicates"
+        ],
+        "storage": "State award edition metadata",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; scripts/data/validate_field_lineage.py"
+      },
+      {
+        "id": "official-enrollments",
+        "category": "claims",
+        "root": "supplemental.enrollments",
+        "subject": "Source reported enrollment only",
+        "fields": [
+          "npi",
+          "enrollmentId",
+          "pacId",
+          "organization",
+          "enrollmentState",
+          "multipleNpi",
+          "extractDate",
+          "sourceUrl"
+        ],
+        "storage": "official-eligibility-{state}.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing claims presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public claims; saved medicare; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "official-credentials",
+        "category": "license",
+        "root": "supplemental.credentials",
+        "subject": "Source reported state credential; status not inferred",
+        "fields": [
+          "credential",
+          "scope",
+          "classification",
+          "organization",
+          "street",
+          "city",
+          "zip",
+          "county",
+          "reportedState",
+          "sourceUrl",
+          "matchBasis",
+          "observedOn"
+        ],
+        "storage": "official-eligibility-{state}.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing sources presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public sources; saved evidence; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "wa-rate-owner",
+        "category": "claims",
+        "root": "supplemental.rates",
+        "subject": "Rate-setting organization, not actual reimbursement",
+        "fields": [
+          "sourceRow",
+          "gaso_name",
+          "gaso_npi",
+          "rate_type",
+          "effective_date",
+          "recorded_date",
+          "service_counties",
+          "service_zips",
+          "contracted_ambulance_provider",
+          "contracted_ambulance_provider_name",
+          "a0425_mileage",
+          "a0426_als1_ne",
+          "a0427_als1_e",
+          "a0428_bls_ne",
+          "a0429_bls_e",
+          "a0433_als2",
+          "a0434_sct",
+          "a0998_non_tx",
+          "observedOn",
+          "sourceUrl"
+        ],
+        "storage": "wa-ambulance-rates.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing claims presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public claims; saved medicare; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "wa-contractor",
+        "category": "claims",
+        "root": "supplemental.contractors",
+        "subject": "Reported contractor relationship, not provider's own rates",
+        "fields": [
+          "row.sourceRow",
+          "row.gaso_name",
+          "row.gaso_npi",
+          "row.rate_type",
+          "row.effective_date",
+          "row.recorded_date",
+          "row.service_counties",
+          "row.service_zips",
+          "row.contracted_ambulance_provider",
+          "row.contracted_ambulance_provider_name",
+          "row.a0425_mileage",
+          "row.a0426_als1_ne",
+          "row.a0427_als1_e",
+          "row.a0428_bls_ne",
+          "row.a0429_bls_e",
+          "row.a0433_als2",
+          "row.a0434_sct",
+          "row.a0998_non_tx",
+          "rateSettingProfile",
+          "observedOn",
+          "sourceUrl"
+        ],
+        "storage": "wa-ambulance-rates.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing claims presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public claims; saved medicare; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "historical-station-details",
+        "category": "stations",
+        "root": "supplemental.stations",
+        "subject": "Archived station, not current installed inventory",
+        "fields": [
+          "sourceId",
+          "name",
+          "address",
+          "stationId",
+          "date",
+          "phone",
+          "identityBasis",
+          "figures.Trucks",
+          "figures.Ambulances",
+          "figures.Total vehicles",
+          "figures.Fire personnel",
+          "figures.EMS personnel",
+          "figures.Total personnel",
+          "sourceUrl"
+        ],
+        "storage": "stations-{state}.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing stations presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public stations; saved operations; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "secondary-practice-details",
+        "category": "identity",
+        "root": "supplemental.practices",
+        "subject": "NPPES source address; not verified station or operating service territory",
+        "fields": [
+          "sourceKey",
+          "parentNpi",
+          "parentName",
+          "parentState",
+          "parentSourceDate",
+          "parentMappingStatus",
+          "sourceRow",
+          "address.street",
+          "address.city",
+          "address.state",
+          "address.zip",
+          "crossState",
+          "sharedAddressAcrossNpis",
+          "stationIdentityEstablished",
+          "publicationEligible",
+          "endUserValidationRequired",
+          "relationship",
+          "county",
+          "sourceUrl"
+        ],
+        "storage": "NPPES pinned secondary shards + practice-reconciliation-national.json",
+        "transform": "Preserve original source fields and scope; no additive inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing stations presentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public stations; saved operations; Sources/Evidence",
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "payment-identity",
+        "category": "claims",
+        "root": "paymentIdentityRows",
+        "subject": "Billing NPI lookup status; no rows is not proof of no billing",
+        "fields": [
+          "npi",
+          "hasRetainedYears"
+        ],
+        "storage": "data/medicaid/{prefix}.json",
+        "transform": "Keep each billing identity independent of whether annual payment rows exist.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
       }
     ],
     "unmappedPolicy": "Unknown populated paths are counted without exposing their values. Null, undefined and empty values are not observations. Explicit false and zero are retained.",
@@ -3236,5 +3700,31 @@
     "join": "Exact transactionId within one canonical provider; no amount aggregation or installation inference",
     "priority": "Existing portfolio category ordering; not a probability",
     "stationScope": "Source directory editions and explicit equipment deployment text only; no inferred station assignment"
+  },
+  "integrationVerification": {
+    "schemaVersion": 1,
+    "scope": "Existing public retained source projection and destination verification; no private row publication.",
+    "sourceFamilies": [
+      "historical-station-details",
+      "official-enrollments",
+      "official-credentials",
+      "wa-rate-owner",
+      "wa-contractor",
+      "secondary-practice-details"
+    ],
+    "stages": [
+      "retained_source",
+      "canonical_provider",
+      "transformation",
+      "field_projection",
+      "frontend_renderer"
+    ],
+    "remaining": [
+      "unadapted_raw_sources",
+      "live_external_api",
+      "private_database_runtime",
+      "all_business_calculations",
+      "deployed_browser"
+    ]
   }
 }

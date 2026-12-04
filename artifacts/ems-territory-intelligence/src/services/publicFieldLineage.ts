@@ -3,7 +3,7 @@ import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelations
 import type {loadDepartmentBrief} from './departmentBrief';
 
 export type PublicBrief=Awaited<ReturnType<typeof loadDepartmentBrief>>;
-type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
+export type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
 export const publicFieldGroups:Group[]=mapping.fullStackLineage.groups;
 export type FieldValue={field:string;path:string;value:string|number|boolean};
 export type FieldGroup={id:string;category:string;subject:string;storage:string;rows:FieldValue[][]};
@@ -21,13 +21,57 @@ function read(root:unknown,path:string){
 export function projectPublicFields(brief:PublicBrief){
   // Project only data already exposed by the public brief. Never accept an Agency,
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
-  const medicaidRows=brief.payments.flatMap(p=>Object.entries(p.years??{}).map(([year,[claimLines,paidCents]])=>({npi:p.npi,year,claimLines,paidCents})));
+  const validYearTuple=(year:string,tuple:unknown):tuple is [number,number]=>/^[0-9]{4}$/.test(year)&&Array.isArray(tuple)&&tuple.length===2&&tuple.every(n=>typeof n==='number'&&Number.isFinite(n));
+  const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1]}]:[]):[]);
+  const paymentIdentityRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'?[{npi:p.npi,hasRetainedYears:object(p.years)&&Object.entries(p.years).some(([year,tuple])=>validYearTuple(year,tuple))}]:[]);
   const relatedRows=providerPhysicianRows(brief.evidence);
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
-  const input={...brief,medicaidRows,physicianRows};
+  const evidenceRoots=new Set(publicFieldGroups.filter(g=>g.root.startsWith('evidence.')).map(g=>g.root.slice(9)));
+  const evidenceMetadata=Object.fromEntries(Object.entries(brief.evidence??{}).filter(([key])=>!evidenceRoots.has(key)));
+  const input={...brief,medicaidRows,paymentIdentityRows,physicianRows,evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
+  const result=projectGroups(input,publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')));
+  // Scan the actual object, not just configured roots. Every unclaimed populated
+  // path is withheld and counted. Derived Medicaid rows cover only valid tuples.
+  const accounted=new Set(publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')).map(g=>g.root));
+  const metadataKeys=new Set(['evidenceRegistryKey','unavailable']);
+  const hit=(path:string)=>{result.counts.unmapped['unregistered:'+path]=(result.counts.unmapped['unregistered:'+path]??0)+1;};
+  const scan=(value:unknown,path:string)=>{
+    if(accounted.has(path))return;
+    if(path==='evidence'){return;} // its registered children and metadata are projected separately
+    if(metadataKeys.has(path))return;
+    if(path==='payments'){
+      if(!Array.isArray(value)){leaves(value,path,path,v=>hit(v.field));return;}
+      for(const payment of value){
+        if(!object(payment)){leaves(payment,path+'[]',path,v=>hit(v.field));continue;}
+        for(const [key,v] of Object.entries(payment)){
+          if(key==='npi'&&typeof v==='string')continue;
+          if(key==='years'&&object(v)){
+            for(const [year,tuple] of Object.entries(v))if(!validYearTuple(year,tuple))leaves(tuple,'payments[].years.invalid','',f=>hit(f.field));
+          }else if(key==='years'&&v==null)continue;
+          else leaves(v,'payments[].'+key,'',f=>hit(f.field));
+        }
+      }
+      return;
+    }
+    if(object(value)){for(const [key,v] of Object.entries(value))scan(v,path?path+'.'+key:key);return;}
+    leaves(value,path,path,f=>hit(f.field));
+  };
+  for(const [key,value] of Object.entries(brief))scan(value,key);
+  const kinds=new Set(publicFieldGroups.filter(g=>g.root==='facts').map(g=>g.filterKind));
+  for(const fact of brief.facts??[])if(!kinds.has(fact.kind))leaves(fact,'facts[].unregisteredKind','',f=>hit(f.field));
+  return result;
+}
+export function projectSupplementalFields(supplemental:unknown){
+  const defs=publicFieldGroups.filter(g=>g.root.startsWith('supplemental.'));
+  const result=projectGroups({supplemental},defs);
+  const registered=new Set(defs.map(g=>g.root.slice('supplemental.'.length)));
+  if(object(supplemental))for(const [key,value] of Object.entries(supplemental))if(!registered.has(key))leaves(value,key,key,f=>{const path='unregistered:supplemental.'+f.field;result.counts.unmapped[path]=(result.counts.unmapped[path]??0)+1;});
+  return result;
+}
+function projectGroups(input:unknown,definitions:Group[]){
   const mapped:Record<string,number>={},unmapped:Record<string,number>={};
   const groups:FieldGroup[]=[];
-  for(const group of publicFieldGroups){
+  for(const group of definitions){
     const allowed=new Set(group.fields);
     const raw=read(input,group.root);
     const rows=(Array.isArray(raw)?raw:raw==null?[]:[raw]).filter(row=>!group.filterKind||object(row)&&row.kind===group.filterKind);

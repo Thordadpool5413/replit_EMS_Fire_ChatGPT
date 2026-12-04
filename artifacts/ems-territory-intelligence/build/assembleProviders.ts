@@ -186,7 +186,7 @@ const countyPracticeLocations = new Map<string, CountyPracticeLocation[]>();
 const linkedPracticeRows = new Set<string>();
 // Billing identity routes are retained separately from operational county membership.
 const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRef;name:string}>>();
-const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string}>();
+const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
 const allContacts = await archivedContacts();
 const siteArchive = await historicSites();
 const operationsByState:Record<string,Record<string,number>>={};
@@ -1143,7 +1143,7 @@ for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
   const candidates=billingPracticeCandidates.get(source.parentNpi);
   if(!candidates?.size){practiceDisposition.set(source.sourceKey,{status:'no_verified_provider_route'});continue;}
-  if(candidates.size!==1){practiceDisposition.set(source.sourceKey,{status:'ambiguous_billing_identity'});continue;}
+  if(candidates.size!==1){practiceDisposition.set(source.sourceKey,{status:'ambiguous_billing_identity',candidateRefs:[...candidates.values()].map(candidate=>candidate.ref)});continue;}
   const target=[...candidates.values()][0];
   // The address belongs to the billing NPI, not necessarily to the operating agency.
   const geocode=joinMonthlyGeocodes(source.parentNpi,practicesByNpi.get(source.parentNpi)??[],coordinatesByNpi.get(source.parentNpi)??[]).find(row=>row.sourceKey===source.sourceKey);
@@ -1157,7 +1157,15 @@ for(const source of secondaryRows){
   countyPracticeLocations.set(mappedCounty,locations);
 }
 assert.equal(practiceDisposition.size,secondaryRows.length,'Every retained NPPES secondary address must be accounted for');
-const practiceLedger=secondaryRows.map(source=>({sourceKey:source.sourceKey,npi:source.parentNpi,addressState:source.address.state,...practiceDisposition.get(source.sourceKey)}));
+// Source-address geography is independent of a provider relationship. Retain it
+// for review even when no operating or billing route can be established.
+const practiceLedger=secondaryRows.map(source=>{
+  const geocode=joinMonthlyGeocodes(source.parentNpi,practicesByNpi.get(source.parentNpi)??[],coordinatesByNpi.get(source.parentNpi)??[]).find(row=>row.sourceKey===source.sourceKey);
+  const placement=retainedPracticeCounty(source.address,geocode?.censusCountyAsReported??undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+  const disposition=practiceDisposition.get(source.sourceKey)!;
+  if(disposition.ref)assert.equal(disposition.county,placement?.county,'Linked practice county must agree with independent source geography');
+  return {sourceKey:source.sourceKey,npi:source.parentNpi,addressState:source.address.state,...disposition,...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{})};
+});
 await publishSnapshot('practice-reconciliation-national.json',JSON.stringify({schemaVersion:1,sourceRows:secondaryRows.length,rows:practiceLedger}));
 for (const state of Object.keys(manifest.byState)) {
   const locations = Object.fromEntries(
@@ -1243,7 +1251,8 @@ for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('
 for(const entry of practiceLedger){
   const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
   const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';
-  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.county,routes});
+  const candidates=(entry.candidateRefs??[]).map(ref=>({state:ref.state,route:ref.source+'/'+ref.id}));
+  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,routes,...(candidates.length?{candidates}:{})});
 }
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];

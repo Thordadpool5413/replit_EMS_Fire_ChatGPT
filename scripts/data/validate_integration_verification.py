@@ -59,6 +59,7 @@ def validate(root):
         ref=link["ref"]
         by_route[(ref["state"],route(ref))].append(dict(row,relationship=link["status"],county=link.get("county"),sourceUrl=index["sourceUrl"]))
     total=empty()
+    mapped_paths=Counter()
     visited=set()
     assert len(national["states"])==51
     rates=read(root/"wa-ambulance-rates.json")
@@ -88,7 +89,9 @@ def validate(root):
             for group,rows in values.items():
                 for row in rows:
                     for path in leaves(row):
-                        if path in allowed[group]:expected["mapped"]+=1
+                        if path in allowed[group]:
+                            expected["mapped"]+=1
+                            mapped_paths[group+":"+path]+=1
                         else:
                             expected["unmapped"]+=1
                             expected["reviewPaths"][group+":"+path]+=1
@@ -105,7 +108,8 @@ def validate(root):
     reconciliation=read(root/"reconciliation-national.json")["national"]
     for group,dataset in {"official-enrollments":"official-enrollment","official-credentials":"official-credential","wa-rate-owner":"wa-rates","wa-contractor":"wa-contractors","historical-station-details":"historical-stations","secondary-practice-details":"nppes-practices"}.items():
         assert total["rows"][group]==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
-    return total
+    assert sum(mapped_paths.values())==total['mapped']
+    return dict(total,mappedPaths=dict(mapped_paths))
 
 if __name__=="__main__":
     root=Path("artifacts/ems-territory-intelligence/dist/public/data/providers")

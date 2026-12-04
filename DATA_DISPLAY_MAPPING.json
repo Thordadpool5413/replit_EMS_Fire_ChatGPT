@@ -1601,7 +1601,8 @@
         "physician-procedures",
         "official-enrollments",
         "wa-rate-owner",
-        "wa-contractor"
+        "wa-contractor",
+        "payment-identity"
       ]
     },
     "license": {
@@ -3548,6 +3549,23 @@
         "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
         "route": "Public stations; saved operations; Sources/Evidence",
         "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+      },
+      {
+        "id": "payment-identity",
+        "category": "claims",
+        "root": "paymentIdentityRows",
+        "subject": "Billing NPI lookup status; no rows is not proof of no billing",
+        "fields": [
+          "npi",
+          "hasRetainedYears"
+        ],
+        "storage": "data/medicaid/{prefix}.json",
+        "transform": "Keep each billing identity independent of whether annual payment rows exist.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx",
+        "service": "src/services/publicFieldLineage.ts",
+        "route": "Canonical public or saved provider Sources/Evidence",
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
       }
     ],
     "unmappedPolicy": "Unknown populated paths are counted without exposing their values. Null, undefined and empty values are not observations. Explicit false and zero are retained.",

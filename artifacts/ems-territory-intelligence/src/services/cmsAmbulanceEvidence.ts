@@ -1,3 +1,4 @@
+import {validateWithPublicApiLineage} from './publicApiLineage';
 import type {Agency} from '../types';
 import {registryClaims} from './registryAccountLink';
 import {validateNpiCheckDigit} from './npiVerificationService';
@@ -37,7 +38,7 @@ export async function loadCmsServiceEvidence(npi:string,signal?:AbortSignal,year
  if(!validateNpiCheckDigit(npi).isValid)throw Error('Invalid NPI');
  const response=await fetch('/api/discovery/cms-ambulance-services?'+new URLSearchParams(year===2024?{npi}:{npi,year:String(year)}),{credentials:'include',cache:'no-store',signal});
  if(!response.ok)throw Error('CMS evidence unavailable. No claim values inferred.');
- return parseCmsServiceEvidence(await response.json(),npi,year);
+ return validateWithPublicApiLineage('cms-ambulance-services',await response.json(),raw=>parseCmsServiceEvidence(raw,npi,year));
 }
 
 type PackedService = [string, 'F' | 'O', number | null, number | null, number | null, number | null, number | null, number | null];

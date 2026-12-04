@@ -44,7 +44,16 @@ def report(root,out,contract):
     assert sum(supplemental["mappedPaths"].values())==supplemental["mapped"]
     unknown=Counter(field["national"]["unmapped"])
     unknown.update(supplemental["reviewPaths"])
-    fields=[dict(v,key=k,occurrences=mapped[k],status="observed_mapped" if mapped[k] else "declared_not_observed") for k,v in sorted(declared.items())]
+    observed_groups=Counter(declared[k]["group"] for k,n in mapped.items() if n)
+    fields=[dict(v,key=k,occurrences=mapped[k],status="observed_mapped" if mapped[k] else "declared_not_observed",
+                 projectionClassification="observed" if mapped[k] else "field_not_observed_in_populated_group" if observed_groups[v["group"]] else "group_not_observed",
+                 rawSourceAvailability="not_determined_by_projection" if not mapped[k] else "projected_value_observed",
+                 presentationVerification="not_established_by_field_counts") for k,v in sorted(declared.items())]
+    write(out/"unobserved-field-investigation.json",{
+        "scope":"All declared unobserved paths; projection status only, not proof of raw-source absence.",
+        "counts":dict(Counter(v["projectionClassification"] for v in fields if not v["occurrences"])),
+        "paths":[dict(v,action="Trace original source and transformation; determine conditional availability and actual consumer before declaring a defect.") for v in fields if not v["occurrences"]]
+    })
     write(out/"source-destination-field-report.json",{
         "scope":"Built public projection including supplemental sources. Occurrences may repeat original observations; not raw-source or browser completeness.",
         "definedPaths":len(declared),"observedPaths":sum(bool(mapped[k]) for k in declared),
@@ -67,6 +76,13 @@ def report(root,out,contract):
                     target.write(json.dumps({"state":state,"route":route,"fieldPath":path,"occurrences":n,"action":"Map and validate actual source field, or explicitly classify its intentional nonpublication"})+"\n")
     assert observed_unknown==unknown and provider_count==reconciliation["profiles"]
     counts=defaultdict(Counter)
+    scopes=defaultdict(Counter)
+    state_set=set(states)
+    county_state={}
+    for state in states:
+        for county in read(root/("reconciliation-"+state+".json"))["counties"]:
+            assert county not in county_state
+            county_state[county]=state
     with (out/"source-destination-record-exceptions.jsonl").open("w") as target:
         for dataset,meta in sorted(reconciliation["datasets"].items()):
             ledger=read(root/("reconciliation-source-"+dataset+".json"))
@@ -77,21 +93,45 @@ def report(root,out,contract):
                 if status not in HELD:
                     continue
                 counts[dataset][status]+=1
+                source_state=row.get("sourceState")
+                source_county=row.get("sourceCounty")
+                verified_routes=row.get("routes",[])
+                # Scope associations are evidence of routing, not proof of
+                # actual browser rendering or provider ownership.
+                has_state=source_state in state_set or source_county in county_state
+                has_county=source_county in county_state
+                has_provider=bool(verified_routes)
+                scope_key=("provider" if has_provider else "no_provider")+("_county" if has_county else "_state" if has_state else "_no_source_geography")
+                scopes[dataset][scope_key]+=1
                 target.write(json.dumps({
                     "dataset":dataset,"sourceId":row["id"],"source":meta["source"],
                     "grain":meta["grain"],"status":status,"reason":row["reason"],
                     "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
                     "verifiedRoutes":row.get("routes",[]),"candidateRoutes":row.get("candidates",[]),
                     "destination":meta.get("destination"),"action":HELD[status],
+                    "independentDelivery":{"sourceStateSupported":has_state,"sourceCountySupported":has_county,
+                        "verifiedProviderSupported":has_provider,"scopeClassification":scope_key,
+                        "associatedCounties":row.get("counties",[]),
+                        "providerRouteStates":sorted({route["state"] for route in verified_routes}),
+                        "deliveryStage":"reconciliation_projection_only","renderedVerified":False},
                 },sort_keys=True)+"\n")
             for status in HELD:
                 assert counts[dataset][status]==reconciliation["national"][dataset][status],(dataset,status)
     held=sum(sum(v.values()) for v in counts.values())
+    for dataset,totals in counts.items():
+        assert sum(scopes[dataset].values())==sum(totals.values()),dataset
+    scope_totals=Counter()
+    for values in scopes.values():scope_totals.update(values)
+    assert sum(scope_totals.values())==held
+    write(out/"independent-delivery-scope-summary.json",{
+        "schemaVersion":1,"heldRecords":held,"totals":dict(scope_totals),"byDataset":{k:dict(v) for k,v in scopes.items()},
+        "scope":"Non-overlapping classification of held source records by independently supported source geography and verified provider routes; not actual rendered delivery."
+    })
     summary={
         "schemaVersion":1,"profiles":provider_count,"states":len(states),"counties":reconciliation["countyCount"],
         "definedPaths":len(declared),"observedPaths":sum(bool(mapped[k]) for k in declared),
         "mappedOccurrences":sum(mapped.values()),"reviewOccurrences":sum(unknown.values()),
-        "heldSourceRecords":held,"heldByDataset":{k:dict(v) for k,v in counts.items()},
+        "heldSourceRecords":held,"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
         "retainedDatasetInventory":len(inventory["datasets"]),"declaredDatabaseTables":len(inventory["tables"]),
         "staticEndpointDeclarations":len(inventory["endpoints"]),"dynamicDeclarations":len(inventory["dynamic"]),
         "stages":{"public_catalog":"verified by preceding build checks","public_field_projection":"accounted; unknowns explicitly reported",

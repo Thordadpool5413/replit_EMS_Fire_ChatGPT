@@ -23,6 +23,9 @@ def validate(d):
     county_state={}
     state_shards={}
     expected=Counter()
+    station_bases=Counter()
+    pa_recovered=0
+    station_routes={}
     for st in states:
         rows=read(d/(st+".json"))
         state_shards[st]=read(d/("reconciliation-"+st+".json"))
@@ -49,6 +52,31 @@ def validate(d):
             expected[b]+=len(f["sources"][a])
         ops=read(d/("operations-reconciliation-"+st+".json"))
         expected["historical-stations"]+=len(ops["stationDispositions"])
+        historical=read(d/("stations-"+st+".json"))
+        native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
+        emitted={}
+        for provider,sites in historical.items():
+            assert provider in native_routes,(st,provider)
+            for site in sites:
+                assert site["sourceId"] not in emitted
+                emitted[site["sourceId"]]=(provider,site)
+        dispositions=ops["stationDispositions"]
+        assert len({v["sourceId"] for v in dispositions})==len(dispositions)
+        assert set(emitted)=={v["sourceId"] for v in dispositions if v["status"]=="linked"}
+        for entry in dispositions:
+            if entry["status"]!="linked":continue
+            provider,site=emitted[entry["sourceId"]]
+            assert provider==entry["providerKey"]
+            assert site["identityBasis"]==entry["basis"]
+            assert site.get("stationId")==entry.get("stationId")
+            assert site["name"]==entry["sourceName"] and site["address"]==entry["sourceAddress"]
+            if entry["basis"] in ("native_fdid_and_confirmed_alias","native_fdid_and_station_name_address"):
+                assert entry["claimedKey"]==provider
+                assert provider in entry["candidateKeys"]
+                assert set(entry["candidateKeys"])=={provider}
+            station_bases[entry["basis"]]+=1
+            station_routes[st+"/"+str(entry["sourceId"])]=(st,native_routes[provider])
+        pa_recovered+=sum(row.get("reason")=="same_applicant_id_jurisdiction_and_exact_name_candidate" and row["status"]=="linked" for row in f["sources"]["publicAssistance"])
         expected["nfirs-incidents"]+=len(read(d/("nfirs-"+st+".json")))
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
@@ -108,6 +136,9 @@ def validate(d):
         if dataset in physician_expected:
             actual={r["id"]:{(t["state"],t["route"]) for t in r.get("routes",[])} for r in rows}
             assert actual==physician_expected[dataset],dataset
+        if dataset=="historical-stations":
+            actual={r["id"]:(r["routes"][0]["state"],r["routes"][0]["route"]) for r in rows if r["status"]=="linked"}
+            assert actual==station_routes
         totals=new_counts()
         state_totals=defaultdict(new_counts)
         county_totals=defaultdict(new_counts)
@@ -134,6 +165,7 @@ def validate(d):
                 assert dict(county_totals[county])==counts.get(dataset,dict(new_counts())),(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)

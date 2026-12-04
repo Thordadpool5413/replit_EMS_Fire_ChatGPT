@@ -23,18 +23,18 @@ export function projectPublicFields(brief:PublicBrief){
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
   const validYearTuple=(year:string,tuple:unknown):tuple is [number,number]=>/^[0-9]{4}$/.test(year)&&Array.isArray(tuple)&&tuple.length===2&&tuple.every(n=>typeof n==='number'&&Number.isFinite(n));
   const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1]}]:[]):[]);
+  const paymentIdentityRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'?[{npi:p.npi,hasRetainedYears:object(p.years)&&Object.entries(p.years).some(([year,tuple])=>validYearTuple(year,tuple))}]:[]);
   const relatedRows=providerPhysicianRows(brief.evidence);
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
   const evidenceRoots=new Set(publicFieldGroups.filter(g=>g.root.startsWith('evidence.')).map(g=>g.root.slice(9)));
   const evidenceMetadata=Object.fromEntries(Object.entries(brief.evidence??{}).filter(([key])=>!evidenceRoots.has(key)));
-  const input={...brief,medicaidRows,physicianRows,evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
+  const input={...brief,medicaidRows,paymentIdentityRows,physicianRows,evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
   const result=projectGroups(input,publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')));
   // Scan the actual object, not just configured roots. Every unclaimed populated
   // path is withheld and counted. Derived Medicaid rows cover only valid tuples.
   const accounted=new Set(publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')).map(g=>g.root));
   const metadataKeys=new Set(['evidenceRegistryKey','unavailable']);
   const hit=(path:string)=>{result.counts.unmapped['unregistered:'+path]=(result.counts.unmapped['unregistered:'+path]??0)+1;};
-  const returnIdentity=(_payment:Record<string,unknown>,_npi:string)=>{hit('payments[].npi_without_valid_years');};
   const scan=(value:unknown,path:string)=>{
     if(accounted.has(path))return;
     if(path==='evidence'){return;} // its registered children and metadata are projected separately
@@ -44,8 +44,7 @@ export function projectPublicFields(brief:PublicBrief){
       for(const payment of value){
         if(!object(payment)){leaves(payment,path+'[]',path,v=>hit(v.field));continue;}
         for(const [key,v] of Object.entries(payment)){
-          if(key==='npi'&&typeof v==='string'&&object(payment.years)&&Object.entries(payment.years).some(([year,tuple])=>validYearTuple(year,tuple)))continue;
-          if(key==='npi'){if(typeof v==='string')returnIdentity(payment,v);else leaves(v,'payments[].npi','',f=>hit(f.field));continue;}
+          if(key==='npi'&&typeof v==='string')continue;
           if(key==='years'&&object(v)){
             for(const [year,tuple] of Object.entries(v))if(!validYearTuple(year,tuple))leaves(tuple,'payments[].years.invalid','',f=>hit(f.field));
           }else if(key==='years'&&v==null)continue;

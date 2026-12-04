@@ -144,7 +144,7 @@ export function resolveFemaPublicAssistanceAwards(
   // same explicitly reported jurisdiction; conflicting anchors remain unresolved.
   const applicantAnchors=new Map<string,Set<string>>();
   const applicantKey=(row:FemaPublicAssistanceRow)=>{
-    const id=row.applicantId.trim();
+    const id=typeof row.applicantId==='string'?row.applicantId.trim():'';
     const county=normalizeAwardRecipientName(row.county??'');
     return /^[0-9]{3}-[0-9]{5}-[0-9]{2}$/.test(id)&&!/^0+-0+-0+$/.test(id)&&county
       ? row.stateAbbreviation+'|'+id+'|'+county:undefined;
@@ -205,6 +205,7 @@ export function resolveFemaPublicAssistanceAwards(
     }
 
     const evidence = fundingEvidence(row, edition.retrievedAt);
+    if(reason==='same_applicant_id_jurisdiction_and_exact_name_candidate')evidence.basis+=' Applicant identity is corroborated by another retained eligible project row with the same applicant ID and reported jurisdiction, and a uniquely matched provider name.';
     if (attachedEvidenceIds.has(key + '|' + evidence.evidenceId)) {
       dispositions.push({...entry,status:'duplicate_observation',providerKeys:[key],evidenceId:evidence.evidenceId});
       continue;

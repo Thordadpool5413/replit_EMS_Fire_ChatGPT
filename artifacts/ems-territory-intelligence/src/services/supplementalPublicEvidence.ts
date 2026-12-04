@@ -1,0 +1,65 @@
+import {departmentProfile,profileSourceKey} from './departmentIdentity';
+import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
+import {parseOfficialEligibility} from './officialEligibilityEvidence';
+import {parseWaRateShard} from './waAmbulanceRates';
+import {loadStationHistory,stationHistorySource} from './stationHistory';
+import {loadAllMonthlySecondaryRows,type MonthlySecondaryRow} from './nppesMonthlySecondary';
+
+type PracticeLink={sourceKey:string;npi:string;addressState:string;status:string;ref?:ProviderProfileRef;county?:string};
+const base=()=>(import.meta.env?.BASE_URL??'/')+'data/providers/';
+const cache=new Map<string,Promise<unknown>>();
+function asset<T>(name:string):Promise<T>{
+ let pending=cache.get(name);
+ if(!pending){pending=fetch(base()+name,{signal:AbortSignal.timeout(30000)}).then(r=>{
+   if(!r.ok)throw Error('Retained public source unavailable: '+name);
+   return r.json();
+ }).catch(e=>{cache.delete(name);throw e;});cache.set(name,pending);}
+ return pending as Promise<T>;
+}
+const route=(r:ProviderProfileRef)=>r.state+'/'+r.source+'/'+r.id;
+const practiceSource='https://download.cms.gov/nppes/NPPES_Data_Dissemination_November_2026_V2.zip';
+export function reconcilePracticeProjection(rows:MonthlySecondaryRow[],links:PracticeLink[]){
+ const native=new Map(rows.map(r=>[r.sourceKey,r]));
+ if(native.size!==rows.length||links.length!==rows.length||new Set(links.map(l=>l.sourceKey)).size!==links.length)throw Error('Secondary practice row conservation failed');
+ const byRoute=new Map<string,(MonthlySecondaryRow&{relationship:string;county?:string;sourceUrl:string})[]>();
+ for(const l of links){
+  const row=native.get(l.sourceKey);
+  if(!row||row.parentNpi!==l.npi||row.address.state!==l.addressState)throw Error('Secondary practice source identity differs');
+  if(!['linked_operating_identity','linked_billing_identity'].includes(l.status))continue;
+  if(!l.ref||route(l.ref)!==route(departmentProfile(l.ref)))throw Error('Secondary practice lacks canonical provider');
+  const key=route(l.ref),values=byRoute.get(key)??[];
+  values.push({...row,relationship:l.status,county:l.county,sourceUrl:practiceSource});byRoute.set(key,values);
+ }
+ return byRoute;
+}
+let practices:ReturnType<typeof practiceIndex>|undefined;
+async function practiceIndex(){
+ const [rows,ledger]=await Promise.all([loadAllMonthlySecondaryRows(),asset<{schemaVersion:number;sourceRows:number;rows:PracticeLink[]}>('practice-reconciliation-national.json')]);
+ if(ledger.schemaVersion!==1||ledger.sourceRows!==rows.length)throw Error('Invalid secondary practice ledger');
+ return reconcilePracticeProjection(rows,ledger.rows);
+}
+const stations=new Map<string,ReturnType<typeof loadStationHistory>>();
+function stationIndex(state:string){
+ let pending=stations.get(state);if(!pending){pending=loadStationHistory(state).catch(e=>{stations.delete(state);throw e;});stations.set(state,pending);}return pending;
+}
+export async function loadSupplementalPublicEvidence(input:ProviderProfileRef){
+ const ref=departmentProfile(input);
+ if(!/^[A-Z]{2}$/.test(ref.state))throw Error('Invalid provider state');
+ const key=ref.source+'/'+ref.id;
+ const [official,wa,history,practice]=await Promise.all([
+  asset<unknown>('official-eligibility-'+ref.state+'.json').then(v=>parseOfficialEligibility(v,ref.state)),
+  ref.state==='WA'?asset<unknown>('wa-ambulance-rates.json').then(parseWaRateShard):undefined,
+  stationIndex(ref.state),
+  practices??=(practiceIndex().catch(e=>{practices=undefined;throw e;})),
+ ]);
+ const e=official.byProfile[key];
+ return {
+  enrollments:(e?.enrollments??[]).map(r=>({...r,extractDate:official.enrollmentExtractDate,sourceUrl:official.enrollmentSourceUrl})),
+  credentials:(e?.credentials??[]).map(r=>({...r,observedOn:official.credentialObservedOn})),
+  rates:(wa?.byProfile[key]??[]).map(r=>({...r,observedOn:wa!.observedOn,sourceUrl:wa!.sourceUrl})),
+  contractors:(wa?.byContractorProfile[key]??[]).map(r=>({...r,observedOn:wa!.observedOn,sourceUrl:wa!.sourceUrl})),
+  stations:(history[profileSourceKey(ref)]??[]).map(r=>({...r,sourceUrl:stationHistorySource})),
+  practices:practice.get(route(ref))??[],
+ };
+}
+export type SupplementalEvidence=Awaited<ReturnType<typeof loadSupplementalPublicEvidence>>;

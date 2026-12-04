@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -75,4 +75,15 @@ test('all directory county associations are retained without duplicating equipme
   assert.deepEqual(equipmentDirectoryCounties(snapshot.providers[0]).map(c=>c.fips),['12009','12095']);
   assert.equal(snapshot.equipmentRecordCount,1);
   assert.equal(parsePortfolioEquipmentPriority(snapshot).providers[0].associatedCounties?.length,2);
+});
+
+test('individual and national equipment priority share a deterministic source-backed rule',()=>{
+ const rows=[equipment('ventilator'),equipment('cpr'),equipment('supplies')];
+ const decision=equipmentPriorityDecision(rows);
+ const snapshot=buildPortfolioEquipmentPriority([provider('10','FL',rows)]);
+ assert.equal(decision.rank,snapshot.providers[0].priorityRank);
+ assert.equal(decision.label,snapshot.providers[0].priorityLabel);
+ assert.equal(decision.supportingObservations.length,2);
+ assert.ok(decision.supportingObservations.every(x=>x.sourceUrl==='https://example.gov/equipment'));
+ assert.equal(equipmentPriorityDecision([]).rank,null);
 });

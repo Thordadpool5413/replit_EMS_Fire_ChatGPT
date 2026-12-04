@@ -5,7 +5,7 @@ import type { NerisCatalogDepartment } from '../src/services/nerisStationCatalog
 import type { ArchivedStation } from '../src/services/stationHistory';
 import { departmentProfile, profileSourceKey } from '../src/services/departmentIdentity';
 
-type Site = {
+export type HistoricStationSite = {
   OBJECTID: number;
   NAME: string;
   TELEPHONE: string;
@@ -30,10 +30,10 @@ export async function historicSites() {
   if (createHash('sha256').update(bytes).digest('hex') !== manifest.archiveSha256)
     throw Error('Station source archive mismatch');
   const shards = unzipSync(bytes, { filter: (entry) => /^source\/pages\/\d+\.json$/.test(entry.name) });
-  const states = new Map<string, Site[]>();
+  const states = new Map<string, HistoricStationSite[]>();
   let count = 0;
   for (const data of Object.values(shards)) {
-    const records = JSON.parse(strFromU8(data)).features as { attributes: Site }[];
+    const records = JSON.parse(strFromU8(data)).features as { attributes: HistoricStationSite }[];
     for (const { attributes: r } of records) {
       const list = states.get(r.STATE) ?? [];
       list.push(r);
@@ -81,6 +81,15 @@ function operatorName(s: string) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+// Require a meaningful operating name and either exact equality or a specific
+// station suffix. This stricter rule is used only for additional alias recovery.
+function aliasAgrees(site:string,department:string){
+  const full=operatorName(site),name=operatorName(department);
+  if(!/[a-z]/.test(name.replace(/\b(fire|department|rescue|district|volunteer|station|county|ems)\b/g,'')))return false;
+  if(full===name)return true;
+  if(!full.startsWith(name+' '))return false;
+  return /^(?:fire )?(?:station|company|engine|house|headquarters)(?: (?:no|number))?(?: [a-z0-9]+)?$/.test(full.slice(name.length+1));
+}
 function namesAgree(site: string, department: string) {
   const name = operatorName(department),
     full = operatorName(site);
@@ -90,23 +99,24 @@ function namesAgree(site: string, department: string) {
   );
 }
 
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string};
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
-  sites: Site[],
+  sites: HistoricStationSite[],
   parents: NerisCatalogDepartment[],
   agencyNames: Map<string, string>,
   dispositions?:HistoricStationDisposition[],
+  confirmedNames:ReadonlyMap<string,readonly string[]>=new Map(),
 ) {
-  const sourceSites = new Map<string, { key: string; id: string; parent: string }[]>();
+  const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null }[]>();
   for (const parent of parents) {
     const key = profileSourceKey(departmentProfile({ state, source: 'neris', id: parent.id }));
     for (const station of parent.stations) {
-      if (station.parentNameConflict || !station.physicalStreetFormat) continue;
+      if (station.parentNameConflict || !station.physicalStreetFormat || station.address[3]!==state) continue;
       const k = siteKey(station.address[0], station.address[2], station.address[4]);
       if (!k) continue;
       const list = sourceSites.get(k) ?? [];
-      list.push({ key, id: station.id, parent: parent.name });
+      list.push({ key, id: station.id, parent: parent.name, name:station.name });
       sourceSites.set(k, list);
     }
   }
@@ -119,12 +129,22 @@ export function matchHistoricStations(
     const own = claimed && agencyNames.get(claimed);
     const exact = !!own && namesAgree(r.NAME, own);
     const paired = !!site && namesAgree(r.NAME, site.parent) && (!claimed || claimed === site.key);
-    if ((!exact && !paired) || (exact && site && site.key !== claimed)) {
-      dispositions?.push({sourceId:r.OBJECTID,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
+    const alias=!!own&&!!claimed&&(confirmedNames.get(claimed)??[]).some(name=>aliasAgrees(r.NAME,name));
+    const stationCorroborated=!!own&&!!site&&site.key===claimed&&!!site.name&&
+      !!words(site.name)&&words(r.NAME)===words(site.name);
+    const candidateKeys=[...new Set([...(own&&claimed?[claimed]:[]),...(matched??[]).map(m=>m.key).filter(key=>agencyNames.has(key))])].sort();
+    const sourceAddress=[r.ADDRESS,r.CITY,r.STATE,r.ZIP].map(v=>v.trim()).filter(Boolean).join(', ');
+    const sourceContext={sourceId:r.OBJECTID,claimedKey:claimed,candidateKeys,sourceName:r.NAME,sourceAddress};
+    // A shared or contradictory station address must not authorize an additional match.
+    const additional=(alias||stationCorroborated)&&(!matched?.length||matched.every(m=>m.key===claimed));
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):undefined;
+    if ((!exact && !paired && !additional) || ((exact||additional) && site && site.key !== claimed)) {
+      dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
-    const key = exact ? claimed! : site!.key;
-    if (!agencyNames.has(key)) {dispositions?.push({sourceId:r.OBJECTID,status:'unmatched'});continue;}
+    const key = exact||additional ? claimed! : site!.key;
+    if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
+    const stationId=(paired||stationCorroborated||additional&&site?.key===key)?site?.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;
@@ -139,12 +159,12 @@ export function matchHistoricStations(
     })) {
       if (Number.isSafeInteger(value) && value > 0) figures[label] = value;
     }
-    if (!phone && !Object.keys(figures).length) {dispositions?.push({sourceId:r.OBJECTID,status:'no_historical_measure',providerKey:key,stationId:paired?site?.id:undefined});continue;}
+    if (!phone && !Object.keys(figures).length) {dispositions?.push({...sourceContext,status:'no_historical_measure',providerKey:key,stationId,basis});continue;}
     const date =
       r.CONTDATE && Number.isFinite(new Date(r.CONTDATE).getTime())
         ? new Date(r.CONTDATE).toISOString().slice(0, 10)
         : undefined;
-    dispositions?.push({sourceId:r.OBJECTID,status:'linked',providerKey:key,stationId:paired?site?.id:undefined});
+    dispositions?.push({...sourceContext,status:'linked',providerKey:key,stationId,basis});
     (results[key] ??= []).push({
       sourceId: r.OBJECTID,
       name: r.NAME,
@@ -155,7 +175,8 @@ export function matchHistoricStations(
       phone,
       date,
       figures,
-      stationId: paired ? site?.id : undefined,
+      stationId,
+      identityBasis:basis,
     });
   }
   return results;

@@ -1,3 +1,4 @@
+import {PublicApiLineageStatus} from './PublicApiLineageStatus';
 import {useQuery} from '@tanstack/react-query';
 import {useState} from 'react';
 type Totals={profiles:number;rows:Record<string,number>;mapped:number;unmapped:number;reviewPaths:Record<string,number>};
@@ -22,5 +23,6 @@ export function IntegrationVerificationSummary({state,county}:{state:string;coun
   <table className="w-full text-sm"><thead><tr><th>Source family</th><th>Projected rows</th></tr></thead><tbody>{Object.entries(labels).map(([id,label])=><tr key={id}><th scope="row">{label}</th><td>{(summary.rows[id]??0).toLocaleString()}</td></tr>)}</tbody></table>
   {Object.keys(summary.reviewPaths).length>0&&<details><summary>Unregistered source field paths</summary><ul>{Object.entries(summary.reviewPaths).map(([id,n])=><li key={id}>{id} · {n.toLocaleString()}</li>)}</ul></details>}
   </>}
+ <PublicApiLineageStatus/>
  </>}</details>;
 }

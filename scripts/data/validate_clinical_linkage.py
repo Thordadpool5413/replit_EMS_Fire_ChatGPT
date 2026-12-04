@@ -2,6 +2,7 @@
 import argparse
 import json
 import gzip
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -164,8 +165,6 @@ def main():
     assert practice["schemaVersion"]==1 and practice["sourceRows"]==len(retained_practices)==len(practice["rows"])
     assert {row["sourceKey"] for row in practice["rows"]}==set(retained_practices)
     practice_by_key={row["sourceKey"]:row for row in practice["rows"]}
-    import gzip
-    import unicodedata
     locality_counts=Counter()
     with gzip.open(app/"build/data/provider-locality-counties.json.gz", "rt", encoding="utf-8") as f:
         locality_index=json.load(f)["zipLocalities"]

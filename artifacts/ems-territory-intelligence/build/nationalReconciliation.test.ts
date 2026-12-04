@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NationalReconciliation,fundingStatus,holdStatus} from './nationalReconciliation';
+import {NationalReconciliation,fundingStatus,holdStatus,reportedFundingCountyIndex} from './nationalReconciliation';
 const fixture=()=>{
  const engine=new NationalReconciliation(['FL','GA'],new Map([['12009','FL'],['12095','FL'],['13121','GA']]));
  engine.profile('FL','registry/usfa:FL:1',{counties:['12009','12095'],sourceKeys:['FDID:FL:1']});
@@ -61,4 +61,16 @@ test('source county contributes to its state without creating a provider relatio
  assert.deepEqual(files['reconciliation-GA.json'].providers['registry/usfa:GA:2'],{});
  assert.equal(files['reconciliation-FL.json'].providers[fl.route].test,1);
  assert.equal(files['reconciliation-source-test.json'].records[0].routes,undefined);
+});
+
+test('source funding jurisdiction is exact, state scoped and not inferred from provider',()=>{
+ const lookup=reportedFundingCountyIndex([{GEOID:'12009',USPS:'FL',NAME:'Brevard County'},{GEOID:'51059',USPS:'VA',NAME:'Fairfax County'},{GEOID:'51600',USPS:'VA',NAME:'Fairfax city'},{GEOID:'09110',USPS:'CT',NAME:'Capitol Planning Region'}]);
+ assert.equal(lookup('FL',' Brevard '),'12009');
+ assert.equal(lookup('FL','BREVARD COUNTY'),'12009');
+ assert.equal(lookup('GA','Brevard'),undefined);
+ assert.equal(lookup('VA','Fairfax'),undefined);
+ assert.equal(lookup('VA','Fairfax County'),'51059');
+ assert.equal(lookup('VA','Fairfax city'),'51600');
+ assert.equal(lookup('CT','Hartford County'),undefined);
+ assert.equal(lookup('FL','Brevard / Orange'),undefined);
 });

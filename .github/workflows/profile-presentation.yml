@@ -362,5 +362,8 @@ jobs:
       - name: Verify cookie-authenticated application and shared client integration
         run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/tests/shared-client.integration.test.ts
 
+      - name: Verify private database relationship conservation (disposable test database)
+        run: pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/verifyPrivateProviderRelationships.ts
+
       - name: Verify readiness probe failure and timeout handling
         run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/releaseReadiness.test.ts

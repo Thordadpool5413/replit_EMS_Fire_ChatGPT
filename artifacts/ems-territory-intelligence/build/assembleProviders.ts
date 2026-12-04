@@ -5,6 +5,7 @@ import { retainedPracticeCounty, type CountyPracticeLocation } from '../src/serv
 import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
+import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
 import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
@@ -235,6 +236,7 @@ const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
 type PhysicianRoute = {state:string;route:string;counties:string[]};
 const physicianRoutes = new Map<string, PhysicianRoute[]>();
+const clinicalProfiles:ClinicalGeographyProfile[]=[];
 const organizationClaimRoutes = new Map<string, PhysicianRoute[]>();
 const physicianRowCounts = (npi:string) => {
   const record=physicianCmsRecord(npi);
@@ -968,6 +970,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,billingContactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0};
     const factCounts:Record<string,number>={};
     for(const fact of brief.facts)factCounts[fact.kind]=(factCounts[fact.kind]??0)+1;
+    const clinicalProfile=clinicalGeographyProfile(row.ref,row.name,countyKeys,brief.evidence);
+    if(clinicalProfile)clinicalProfiles.push(clinicalProfile);
     const linkedPhysicians=[...new Set((brief.evidence?.medicalOversight??[]).flatMap(role=>role.person.npi&&physicianCmsRecord(role.person.npi)?[role.person.npi]:[]))].sort();
     const physicianCms=Object.fromEntries(linkedPhysicians.map(npi=>{
       const routes=physicianRoutes.get(npi)??[];
@@ -1142,7 +1146,10 @@ const groundEmergency2024={grain:'Distinct billing NPI with positive A0427/A0429
 const organizationReconciliation={retainedNpis:retainedOrganizationClaims.size,linkedNpis:organizationClaimRoutes.size,unlinkedNpis:retainedOrganizationClaims.size-organizationClaimRoutes.size};
 assert.equal(organizationReconciliation.retainedNpis,organizationReconciliation.linkedNpis+organizationReconciliation.unlinkedNpis);
 await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,groundEmergency2024,byNpi:organizationLedger}));
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation}));
+assert.equal(new Set(clinicalProfiles.map(p=>p.ref.state+'/'+p.ref.source+'/'+p.ref.id)).size,clinicalProfiles.length);
+assert.equal(clinicalProfiles.filter(p=>p.roles.length).length,nationalClinicalCoverage.medicalDirection);
+assert.equal(clinicalProfiles.filter(p=>p.quality.some(q=>q.clinicalObservation?.kind==='outcome'&&q.clinicalObservation.scope==='provider')).length,nationalClinicalCoverage.agencyOutcomes);
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles}));
 for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
   const candidates=billingPracticeCandidates.get(source.parentNpi);

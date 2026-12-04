@@ -138,6 +138,25 @@ export function resolveFemaPublicAssistanceAwards(
     }
   }
 
+  // An applicant ID can corroborate an existing exact name candidate. It cannot
+  // create an agency association for an unmatched recipient or parent government.
+  // Use only eligible retained rows with a nonplaceholder applicant ID and the
+  // same explicitly reported jurisdiction; conflicting anchors remain unresolved.
+  const applicantAnchors=new Map<string,Set<string>>();
+  const applicantKey=(row:FemaPublicAssistanceRow)=>{
+    const id=typeof row.applicantId==='string'?row.applicantId.trim():'';
+    const county=normalizeAwardRecipientName(row.county??'');
+    return /^[0-9]{3}-[0-9]{5}-[0-9]{2}$/.test(id)&&!/^0+-0+-0+$/.test(id)&&county
+      ? row.stateAbbreviation+'|'+id+'|'+county:undefined;
+  };
+  for(const row of edition.records){
+    if(row.stateAbbreviation!==state||row.damageCategoryCode!=='E - Buildings and Equipment'||
+      row.eligibilityStatus!=='E'||row.fundingStatus!=='O')continue;
+    const key=applicantKey(row),owners=names.get(normalizeAwardRecipientName(row.applicantName));
+    if(!key||owners?.size!==1)continue;
+    const anchors=applicantAnchors.get(key)??new Set<string>();
+    anchors.add([...owners][0]);applicantAnchors.set(key,anchors);
+  }
   const byProvider: Record<string, ProviderFundingEvidence[]> = {};
   const counters: FemaAwardCounters = {
     sourceRows: 0,
@@ -171,14 +190,22 @@ export function resolveFemaPublicAssistanceAwards(
       dispositions.push({...entry,status:'unmatched',providerKeys:[]});
       continue;
     }
-    if (owners.size !== 1) {
+    let key:string|undefined,reason='exact_normalized_applicant_name';
+    if(owners.size===1)key=[...owners][0];
+    else{
+      const sourceKey=applicantKey(row),anchors=sourceKey?applicantAnchors.get(sourceKey):undefined;
+      if(anchors?.size===1&&owners.has([...anchors][0])){
+        key=[...anchors][0];reason='same_applicant_id_jurisdiction_and_exact_name_candidate';
+      }
+    }
+    if(!key){
       counters.ambiguousRows++;
       dispositions.push({...entry,status:'ambiguous',providerKeys:[...owners].sort()});
       continue;
     }
 
-    const [key] = owners;
     const evidence = fundingEvidence(row, edition.retrievedAt);
+    if(reason==='same_applicant_id_jurisdiction_and_exact_name_candidate')evidence.basis+=' Applicant identity is corroborated by another retained eligible project row with the same applicant ID and reported jurisdiction, and a uniquely matched provider name.';
     if (attachedEvidenceIds.has(key + '|' + evidence.evidenceId)) {
       dispositions.push({...entry,status:'duplicate_observation',providerKeys:[key],evidenceId:evidence.evidenceId});
       continue;
@@ -187,7 +214,7 @@ export function resolveFemaPublicAssistanceAwards(
     (byProvider[key] ??= []).push(evidence);
     attachedProfiles.add(key);
     counters.attachedRows++;
-    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId:evidence.evidenceId});
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId:evidence.evidenceId,reason});
   }
 
   counters.profileCount = attachedProfiles.size;

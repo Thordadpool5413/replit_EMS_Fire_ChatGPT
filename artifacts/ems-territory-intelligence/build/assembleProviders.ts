@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   departmentProfile,
+  departmentAliases,
   isCombinedDepartment,
   profileSourceKey,
 } from '../src/services/departmentIdentity';
@@ -459,6 +460,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     byParent.set(key, places);
   }
   const rows: DirectoryProvider[] = [];
+  const stationOperatingNames=new Map<string,string[]>();
   const contacts: Record<string, NonNullable<ReturnType<typeof allContacts.get>>> = {};
   for (const [url, members] of byAccount) {
     const ref = departmentProfile(members[0].ref);
@@ -507,9 +509,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (linkedPractices) counts.secondaryPracticeProfiles++;
     const evidence = findProviderEvidenceByConfirmedKeys([key]);
     let hasPhone = false;
-    for (const m of members) {
-      const sourceKey = profileSourceKey(m.ref),
-        info = allContacts.get(sourceKey);
+    // A retained alias can be in the verified department crosswalk without
+    // possessing its own current directory row. Reuse that exact relationship.
+    for (const sourceKey of new Set([...members.map(m=>profileSourceKey(m.ref)),...departmentAliases(state,key)])) {
+      const info = allContacts.get(sourceKey);
       if(info&&(info.state===state||sourceKey.startsWith('NPI:'))){
         contacts[sourceKey]=info;
         hasPhone ||= info.state===state&&!!info.phone;
@@ -595,6 +598,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
             ? p
             : members.find((m) => m.profile.coordinates && county && m.profile.countyFips === county)?.profile
           : undefined;
+    const operatingNames=members.filter(m=>m.ref.source!=='registry'||m.ref.id.startsWith('usfa:')).flatMap(m=>[m.profile.name,...(m.profile.registryFields??[]).filter(f=>f.label==='Operating name').map(f=>f.value)]);
+    stationOperatingNames.set(key,[...new Set(operatingNames.filter(Boolean))]);
     const alias = new Set<string>();
     for (const m of members) {
       if (m.profile.name !== p.name) alias.add(m.profile.name);
@@ -681,6 +686,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     neris.departments,
     new Map(rows.map((row) => [profileSourceKey(row.ref), row.name])),
     stationDispositions,
+    stationOperatingNames,
   );
   assert.equal(stationDispositions.length,(siteArchive.get(state)??[]).length);
   assert.equal(stationDispositions.filter(row=>row.status==='linked').length,Object.values(stationHistory).flat().length);
@@ -1062,7 +1068,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const row=entry.providerKey?directoryByKey.get(entry.providerKey):undefined;
     const target=row?{state,route:row.ref.source+'/'+row.ref.id}:undefined;
     const status=entry.status==='linked'?'linked':entry.status==='identity_conflict'?'identity_conflict':entry.status==='unmatched'?'identity_unresolved':'excluded';
-    reconciliation.add('historical-stations',{id:state+'/'+entry.sourceId,status,reason:entry.status,sourceState:state,...(status==='linked'&&target?{routes:[target]}:{})});
+    const candidates=(entry.candidateKeys??[]).flatMap(key=>{
+      const r=directoryByKey.get(key);return r?[{state,route:r.ref.source+'/'+r.ref.id}]:[];
+    });
+    reconciliation.add('historical-stations',{id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
   for(const entry of official.audit){
     const status=holdStatus(entry.status),targets=entry.candidates.map(route=>({state,route}));

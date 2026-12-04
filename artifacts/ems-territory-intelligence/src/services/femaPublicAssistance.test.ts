@@ -159,3 +159,29 @@ test('funding mapping defines and routes every displayed FEMA field', () => {
   assert.match(source.saved, /saved profile/);
   assert.ok(source.verification.includes('src/services/femaPublicAssistance.test.ts'));
 });
+
+test('recovers an ambiguous applicant using an exact retained applicant ID and jurisdiction anchor',()=>{
+ const a=provider('Example Fire Department','usfa:FL:12345');
+ a.aliases=['Shared Fire Department'];
+ const b=provider('Shared Fire Department','usfa:FL:54321');
+ const records=[row({id:'anchor',applicantName:a.name}),row({id:'ambiguous',applicantName:b.name,pwNumber:113})];
+ const result=resolveFemaPublicAssistanceAwards('FL',[a,b],edition(records));
+ assert.equal(result.counters.attachedRows,2);
+ assert.equal(Object.keys(result.byProvider).length,1);
+ assert.equal(result.dispositions[1].reason,'same_applicant_id_jurisdiction_and_exact_name_candidate');
+ assert.match(Object.values(result.byProvider)[0][1].basis,/corroborated by another retained eligible project/);
+});
+test('withholds different jurisdictions, unmatched names and conflicting applicant anchors',()=>{
+ const a=provider('Example Fire Department','usfa:FL:12345');
+ a.aliases=['Shared Fire Department'];
+ const b=provider('Other Fire Department','usfa:FL:54321');
+ b.aliases=['Shared Fire Department'];
+ const anchor=row({id:'anchor',applicantName:a.name});
+ const ambiguous=row({id:'ambiguous',applicantName:'Shared Fire Department',pwNumber:113});
+ const differentCounty={...ambiguous,county:'Other County'};
+ assert.equal(resolveFemaPublicAssistanceAwards('FL',[a,b],edition([anchor,differentCounty])).dispositions[1].status,'ambiguous');
+ const unknown={...ambiguous,applicantName:'City of Example'};
+ assert.equal(resolveFemaPublicAssistanceAwards('FL',[a,b],edition([anchor,unknown])).dispositions[1].status,'unmatched');
+ const competing=row({id:'competing',applicantName:b.name,pwNumber:114});
+ assert.equal(resolveFemaPublicAssistanceAwards('FL',[a,b],edition([anchor,ambiguous,competing])).dispositions[1].status,'ambiguous');
+});

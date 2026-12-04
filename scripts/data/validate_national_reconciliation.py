@@ -29,6 +29,24 @@ def validate(d):
     station_bases=Counter()
     pa_recovered=0
     station_routes={}
+    import zipfile
+    import hashlib
+    station_root=Path("scripts/data/evidence/primary-hifld-fire/2026-11-26")
+    station_manifest=read(station_root/"manifest.json")
+    station_bytes=(station_root/"original.zip").read_bytes()
+    assert hashlib.sha256(station_bytes).hexdigest()==station_manifest["archiveSha256"]
+    station_original={}
+    with zipfile.ZipFile(station_root/"original.zip") as archive:
+        for name in archive.namelist():
+            if not re.fullmatch(r"source/pages/\d+\.json",name):continue
+            for feature in json.loads(archive.read(name))["features"]:
+                record=feature["attributes"]
+                key=record["STATE"]+"/"+str(record["OBJECTID"])
+                assert key not in station_original,key
+                station_original[key]=record
+    assert len(station_original)==station_manifest["sourceCount"]
+    station_seen=set()
+    station_delivery=Counter()
     funding_geography={}
     from urllib.parse import quote
     with gzip.open(Path("artifacts/ems-territory-intelligence/build/data/department-awards.json.gz"),"rt",encoding="utf-8") as f:
@@ -209,6 +227,32 @@ def validate(d):
         county_totals=defaultdict(new_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset=="historical-stations":
+                key=row["id"]
+                original=station_original[key]
+                assert key not in station_seen,key
+                station_seen.add(key)
+                assert row["sourceState"]==original["STATE"]
+                assert row["stationObservation"]=={
+                    "name":original["NAME"],"street":original["ADDRESS"],"city":original["CITY"],"state":original["STATE"],"zip":original["ZIP"],
+                    "reportedFdid":original["FDID"],"contactDateAsReported":original.get("CONTDATE"),
+                    "measurements":{field:original.get(field) for field in ("NUMTRKS","NUMABUL","TOTAL_VEHI","FRST_MBRS","EMS_MBRS","TOTALPERS")},
+                    "sourceUrl":station_manifest["sourceUrl"]+"/"+str(original["OBJECTID"]),
+                    "archiveCollectionDate":station_manifest["collectionDate"],
+                },key
+                city="".join(c for c in unicodedata.normalize("NFKD",original["CITY"] or "").lower() if c in "abcdefghijklmnopqrstuvwxyz0123456789")
+                zipcode=(original["ZIP"] or "")[:5]
+                zip_county=zip_counties.get(zipcode)
+                locality=locality_index.get(original["STATE"]+":"+city+":"+zipcode) if re.fullmatch(r"\d{5}",zipcode) and city else None
+                county=zip_county if zip_county is not None else locality
+                basis="Census 2020 ZIP area" if zip_county is not None else "USGS and Census locality match"
+                if not county or county_state.get(county)!=original["STATE"] or original["STATE"] not in states:county,basis=None,None
+                assert row.get("sourceCounty")==county and row.get("sourceCountyBasis")==basis,key
+                station_delivery[row["status"]]+=1
+                if county:
+                    station_delivery["source_county_total"]+=1
+                    if row["status"] in ("identity_unresolved","identity_conflict","ambiguous"):station_delivery["held_with_source_county"]+=1
+            else:assert "stationObservation" not in row,dataset
             if dataset=="funding-afg":
                 native_id=row["id"].split("/",2)[2]
                 original=afg_original[native_id]
@@ -259,6 +303,8 @@ def validate(d):
                 assert dict(county_totals[county])==counts.get(dataset,dict(new_counts())),(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    assert station_seen==set(station_original)
+    print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
     assert afg_seen==set(afg_original)
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))

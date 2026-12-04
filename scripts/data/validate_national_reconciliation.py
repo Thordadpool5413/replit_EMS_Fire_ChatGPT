@@ -30,6 +30,13 @@ def validate(d):
     pa_recovered=0
     station_routes={}
     funding_geography={}
+    from urllib.parse import quote
+    with gzip.open(Path("artifacts/ems-territory-intelligence/build/data/department-awards.json.gz"),"rt",encoding="utf-8") as f:
+        afg_edition=json.load(f)
+    afg_original={row["id"]:row for row in afg_edition["records"]}
+    assert len(afg_original)==afg_edition["sourceRows"]
+    afg_seen=set()
+    afg_delivery_counts=Counter()
     county_names=defaultdict(set)
     county_fixture=read(Path('scripts/fixtures/census-2026-county-identities.json'))['counties']
     def county_label(value):return ' '.join(value.strip().lower().split())
@@ -202,6 +209,19 @@ def validate(d):
         county_totals=defaultdict(new_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset=="funding-afg":
+                native_id=row["id"].split("/",2)[2]
+                original=afg_original[native_id]
+                assert native_id not in afg_seen,native_id
+                afg_seen.add(native_id)
+                assert row["label"]==original["vendorName"] and row["sourceState"]==original["vendorState"],native_id
+                assert row["fundingObservation"]=={
+                    "awardNumber":original["awardNumber"],"fiscalYear":original["fiscalYear"],"awardAmount":original["awardAmount"],
+                    "programName":original["programName"],"observedOn":afg_edition["checked"],
+                    "sourceUrl":"https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/"+quote(native_id,safe="~()*!.'"),
+                },native_id
+                afg_delivery_counts[row["status"]]+=1
+            else:assert "fundingObservation" not in row,dataset
             if (dataset,row["id"]) in funding_geography:
                 reported,county=funding_geography[(dataset,row["id"])]
                 assert row.get("sourceCountyReported")==reported,(dataset,row["id"])
@@ -239,6 +259,8 @@ def validate(d):
                 assert dict(county_totals[county])==counts.get(dataset,dict(new_counts())),(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    assert afg_seen==set(afg_original)
+    print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))

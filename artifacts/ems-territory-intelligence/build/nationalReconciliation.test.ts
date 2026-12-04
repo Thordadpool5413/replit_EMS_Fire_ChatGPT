@@ -44,3 +44,21 @@ test('source-specific statuses remain distinct',()=>{
  assert.equal(holdStatus('mapped_exact_name_street_zip'),'linked');
  assert.throws(()=>fundingStatus('unknown'));
 });
+
+test('source county contributes to its state without creating a provider relationship',async()=>{
+ const e=fixture();
+ const fl={state:'FL',route:'registry/usfa:FL:1'};
+ e.add('test',{id:'county-only',status:'identity_unresolved',reason:'source jurisdiction only',sourceCounty:'13121'});
+ e.add('test',{id:'different-jurisdictions',status:'geography_unresolved',reason:'source geography distinct from provider',sourceCounty:'13121',sourceState:'GA',routes:[fl]});
+ e.add('test',{id:'candidate-only',status:'ambiguous',reason:'candidate does not establish provider scope',sourceCounty:'13121',candidates:[fl]});
+ const files:Record<string,any>={};
+ await e.publish(async(name,payload)=>{files[name]=JSON.parse(payload);});
+ const n=files['reconciliation-national.json'];
+ assert.equal(n.national.test.records,3);
+ assert.equal(n.states.GA.test.records,3);
+ assert.equal(n.states.FL.test.records,1);
+ assert.equal(files['reconciliation-GA.json'].counties['13121'].test.records,3);
+ assert.deepEqual(files['reconciliation-GA.json'].providers['registry/usfa:GA:2'],{});
+ assert.equal(files['reconciliation-FL.json'].providers[fl.route].test,1);
+ assert.equal(files['reconciliation-source-test.json'].records[0].routes,undefined);
+});

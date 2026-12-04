@@ -155,7 +155,9 @@ def validate(d):
             state_set={s for s,r in targets}
             if row.get("sourceState") in states:state_set.add(row["sourceState"])
             county_set=set().union(*(profiles[r] for r in targets))
-            if row.get("sourceCounty") in county_state:county_set.add(row["sourceCounty"])
+            if row.get("sourceCounty") in county_state:
+                county_set.add(row["sourceCounty"])
+                state_set.add(county_state[row["sourceCounty"]])
             assert sorted(county_set)==row["counties"]
             for st in state_set:add(state_totals[st],row)
             for c in county_set:add(county_totals[c],row)

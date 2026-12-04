@@ -49,7 +49,11 @@ export class NationalReconciliation {
         bump(total,row);
         const stateSet=new Set<string>(),countySet=new Set<string>();
         if(row.sourceState&&byState[row.sourceState])stateSet.add(row.sourceState);
-        if(row.sourceCounty&&byCounty[row.sourceCounty])countySet.add(row.sourceCounty);
+        if(row.sourceCounty&&byCounty[row.sourceCounty]){
+          countySet.add(row.sourceCounty);
+          const countyState=this.countyState.get(row.sourceCounty)!;
+          stateSet.add(countyState);
+        }
         const seen=new Set<string>();
         for(const route of [...(row.routes??[]),...(row.candidates??[])]){
           const key=route.state+'/'+route.route;
@@ -73,7 +77,7 @@ export class NationalReconciliation {
       const counties=Object.fromEntries(Object.entries(byCounty).filter(([c])=>this.countyState.get(c)===state));
       await write('reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,counts:byState[state],counties,providers:byProvider[state]}));
     }
-    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Private database and unadapted raw sources are not certified.']}));
+    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state, source-county jurisdiction and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Private database and unadapted raw sources are not certified.']}));
   }
 }
 export function fundingStatus(status:string):Status{

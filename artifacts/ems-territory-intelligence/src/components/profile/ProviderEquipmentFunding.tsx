@@ -1,3 +1,4 @@
+import {ProviderTransactionRelationships} from './ProviderTransactionRelationships';
 import { useRef, type ReactNode } from 'react';
 import { Activity, ArrowDown, ArrowUpRight, BadgeCheck, BriefcaseMedical, CalendarClock, CircleDollarSign, ClipboardList, Clock3, HeartPulse, Monitor, Package, Receipt, ShieldCheck, Wind } from 'lucide-react';
 import type { EquipmentCategory, EquipmentStatus, ProviderEquipmentEvidence, ProviderEvidence, ProviderEvidenceSource, ProviderFundingEvidence } from '../../data/providerProfileEvidence';
@@ -121,6 +122,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
         <ul>{missing.map(({ key, label, icon: Icon }) => <li key={key}><Icon size={16} aria-hidden="true" />{label}</li>)}</ul>
       </section>}
       <ProviderProcurementEvidence evidence={evidence} />
+      <ProviderTransactionRelationships evidence={evidence}/>
       {equipmentContext}
     </section>
     <div className="pr-equipment-rail">

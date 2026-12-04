@@ -1749,7 +1749,28 @@
       "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
       "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
       "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/inventory",
-      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].asOf",
+        "snapshot.rows[].category",
+        "snapshot.rows[].manufacturer",
+        "snapshot.rows[].model",
+        "snapshot.rows[].owned",
+        "snapshot.rows[].scope",
+        "snapshot.rows[].scopeReference"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "purchases": {
       "section": "equipment",
@@ -1760,7 +1781,30 @@
       "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
       "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
       "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/purchases",
-      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].eventDate",
+        "snapshot.rows[].event",
+        "snapshot.rows[].reference",
+        "snapshot.rows[].category",
+        "snapshot.rows[].manufacturer",
+        "snapshot.rows[].model",
+        "snapshot.rows[].supplier",
+        "snapshot.rows[].quantity",
+        "snapshot.rows[].amount"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "clinical": {
       "section": "quality",
@@ -1771,7 +1815,35 @@
       "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
       "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
       "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/clinical",
-      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].start",
+        "snapshot.rows[].end",
+        "snapshot.rows[].measure",
+        "snapshot.rows[].cohort",
+        "snapshot.rows[].value",
+        "snapshot.rows[].unit",
+        "snapshot.rows[].numerator",
+        "snapshot.rows[].denominator",
+        "snapshot.rows[].geography",
+        "snapshot.rows[].geographyId",
+        "snapshot.rows[].scopeReference",
+        "snapshot.rows[].sourceRecordId"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [
+        "rate = numerator / denominator when positive; display only"
+      ],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "billing": {
       "section": "claims",
@@ -1782,7 +1854,105 @@
       "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
       "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
       "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/billing",
-      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable"
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].start",
+        "snapshot.rows[].end",
+        "snapshot.rows[].payer",
+        "snapshot.rows[].payerName",
+        "snapshot.rows[].claims",
+        "snapshot.rows[].adjudicated",
+        "snapshot.rows[].initial",
+        "snapshot.rows[].final",
+        "snapshot.rows[].billed",
+        "snapshot.rows[].paid"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [
+        "initial / adjudicated and final / adjudicated when positive; display only"
+      ],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
+    },
+    "operations": {
+      "section": "operations",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/operations",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].start",
+        "snapshot.rows[].end",
+        "snapshot.rows[].measure",
+        "snapshot.rows[].value",
+        "snapshot.rows[].unit",
+        "snapshot.rows[].numerator",
+        "snapshot.rows[].denominator",
+        "snapshot.rows[].geography",
+        "snapshot.rows[].geographyId",
+        "snapshot.rows[].scopeReference",
+        "snapshot.rows[].sourceRecordId"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
+    },
+    "funding": {
+      "section": "equipment",
+      "subject": "Authorized agency workspace",
+      "api": "artifacts/api-server/src/routes/provider-sources.ts",
+      "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
+      "access": "Workspace viewer/editor enforced by API. Public coverage excludes private records.",
+      "test": "artifacts/api-server/src/routes/provider-sources.integration.test.ts",
+      "storage": "PostgreSQL provider_source_snapshots, keyed by agency, identity binding, source kind and revision",
+      "endpoint": "GET /api/agencies/{agencyId}/source-snapshots/funding",
+      "schema": "lib/db/src/schema/index.ts#providerSourceSnapshotsTable",
+      "responseFields": [
+        "registryKey",
+        "binding",
+        "canWrite",
+        "snapshot.revision",
+        "snapshot.savedAt",
+        "snapshot.source",
+        "snapshot.sourceUrl",
+        "snapshot.cohort",
+        "snapshot.definition",
+        "snapshot.rows[].eventDate",
+        "snapshot.rows[].program",
+        "snapshot.rows[].awardNumber",
+        "snapshot.rows[].status",
+        "snapshot.rows[].amount",
+        "snapshot.rows[].localMatch",
+        "snapshot.rows[].spendBy",
+        "snapshot.rows[].relationship",
+        "snapshot.rows[].geographyId",
+        "snapshot.rows[].scopeReference",
+        "snapshot.rows[].sourceRecordId"
+      ],
+      "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
+      "derivedFields": [],
+      "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     }
   },
   "fullStackLineage": {
@@ -2506,7 +2676,8 @@
           "rows[].beneficiaryDayServices",
           "rows[].averageSubmittedCharge",
           "rows[].averageAllowedAmount",
-          "rows[].averageMedicarePayment"
+          "rows[].averageMedicarePayment",
+          "schemaVersion"
         ],
         "storage": "medicare-2024-{digit}.json",
         "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
@@ -3057,5 +3228,13 @@
         "scope": "Individual physician or group reporting only"
       }
     }
+  },
+  "transactionRelationships": {
+    "schemaVersion": 1,
+    "service": "src/services/providerTransactionRelationships.ts",
+    "consumer": "src/components/profile/ProviderTransactionRelationships.tsx",
+    "join": "Exact transactionId within one canonical provider; no amount aggregation or installation inference",
+    "priority": "Existing portfolio category ordering; not a probability",
+    "stationScope": "Source directory editions and explicit equipment deployment text only; no inferred station assignment"
   }
 }

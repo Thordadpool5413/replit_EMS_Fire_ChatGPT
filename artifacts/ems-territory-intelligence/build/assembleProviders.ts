@@ -90,6 +90,9 @@ const nfirs = JSON.parse(await readArchive('nfirs-2024')) as Record<string, Reco
 const emergencyServiceCodes = new Set(['A0427', 'A0429', 'A0430', 'A0431', 'A0433']);
 const cmsAmbulanceOperators = new Map<string, string[]>();
 const retainedOrganizationClaims=new Map<string,{medicareRows:number;medicaidYears:number}>();
+// CMS address state is source geography, not an operating county or service area.
+const retainedMedicareIdentity=new Map<string,{name:string;city:string;state:string;groundEmergency2024:boolean}>();
+const groundEmergencyCodes=new Set(['A0427','A0429','A0433']);
 const retainedClaimCounts=(npi:string)=> {
   const entry=retainedOrganizationClaims.get(npi)??{medicareRows:0,medicaidYears:0};
   retainedOrganizationClaims.set(npi,entry);
@@ -100,7 +103,9 @@ for (let digit = 0; digit < 10; digit++) {
   const data = await readArchive(name);
   await publishSnapshot(name + '.json', data);
   const edition = JSON.parse(data) as { providers: Record<string, [string, string, string, string, [string, string, number, number | null][]]> };
-  for (const [npi, [, , state, providerType, rows]] of Object.entries(edition.providers)) {
+  for (const [npi, [name, city, state, providerType, rows]] of Object.entries(edition.providers)) {
+    assert.ok(!retainedMedicareIdentity.has(npi),'Duplicate retained Medicare NPI '+npi);
+    retainedMedicareIdentity.set(npi,{name,city,state,groundEmergency2024:providerType==='Ambulance Service Provider'&&rows.some(([code,,,units])=>groundEmergencyCodes.has(code)&&units!==null&&units>0)});
     retainedClaimCounts(npi).medicareRows=rows.length;
     if (providerType !== 'Ambulance Service Provider') continue;
     if (!rows.some(([code, , , units]) => emergencyServiceCodes.has(code) && units !== null && units > 0)) continue;
@@ -1102,11 +1107,18 @@ const physicianReconciliation={retainedNpis:Object.keys(physicianLedger).length,
 assert.equal(physicianReconciliation.retainedNpis,physicianReconciliation.linkedNpis+physicianReconciliation.unlinkedNpis);
 const organizationLedger=Object.fromEntries([...retainedOrganizationClaims.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([npi,rows])=>{
   const routes=organizationClaimRoutes.get(npi)??[];
-  return [npi,{status:routes.length?'linked':'retained_without_verified_provider_route',rows,routes}];
+  return [npi,{status:routes.length?'linked':'retained_without_verified_provider_route',rows,routes,sourceIdentity:retainedMedicareIdentity.get(npi)??null}];
 }));
+const groundCohort=Object.entries(organizationLedger).filter(([,entry])=>entry.sourceIdentity?.groundEmergency2024&&Object.hasOwn(manifest.byState,entry.sourceIdentity.state));
+const groundCohortByState=Object.fromEntries(Object.keys(manifest.byState).map(state=>{
+  const cohort=groundCohort.filter(([,entry])=>entry.sourceIdentity?.state===state);
+  const linked=cohort.filter(([,entry])=>entry.routes.length).length;
+  return [state,{retained:cohort.length,linked,unresolved:cohort.length-linked}];
+}));
+const groundEmergency2024={grain:'Distinct billing NPI with positive A0427/A0429/A0433 units; source address state, not provider operating geography',retained:groundCohort.length,linked:groundCohort.filter(([,entry])=>entry.routes.length).length,byState:groundCohortByState};
 const organizationReconciliation={retainedNpis:retainedOrganizationClaims.size,linkedNpis:organizationClaimRoutes.size,unlinkedNpis:retainedOrganizationClaims.size-organizationClaimRoutes.size};
 assert.equal(organizationReconciliation.retainedNpis,organizationReconciliation.linkedNpis+organizationReconciliation.unlinkedNpis);
-await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,byNpi:organizationLedger}));
+await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,groundEmergency2024,byNpi:organizationLedger}));
 await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation}));
 for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
@@ -1208,7 +1220,7 @@ for(const [npi,entry] of Object.entries(physicianLedger)){
   assert.equal(rows.length,Object.values(entry.rows).reduce((a,b)=>a+b,0),'Retained physician row conservation '+npi);
   for(const row of rows)reconciliation.add('physician-'+row.kind,{id:row.sourceId,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?'Exact physician NPI and source-reported medical oversight; individual/group scope':'Retained physician row without verified oversight relationship',routes:entry.routes.map(({state,route})=>({state,route})),label:'Reporting year '+row.reportingYear,observations:1});
 }
-for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?entry.status:entry.sourceIdentity?.groundEmergency2024?'Retained ground emergency billing NPI without verified provider route':entry.status,sourceState:entry.sourceIdentity?.state,label:entry.sourceIdentity?.name,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
 for(const entry of practiceLedger){
   const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
   const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';

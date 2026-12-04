@@ -1,3 +1,4 @@
+import {privateProviderSourceColumns} from '../../services/privateProviderSourceDisplay';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@workspace/replit-auth-web';
 import { Activity, ClipboardList, CircleDollarSign, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
@@ -184,27 +185,7 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
 }
 
 function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: ProviderSourceRow[]; label: string }) {
-  const columns = kind === 'billing' ? [
-    ['start', 'Period start'], ['end', 'Period end'], ['payer', 'Payer category'], ['payerName', 'Payer or plan name'], ['claims', 'Claims'], ['adjudicated', 'Adjudicated'],
-    ['initial', 'Initial denials'], ['final', 'Final denials'], ['billed', 'Billed'], ['paid', 'Paid'],
-  ] : kind === 'clinical' ? [
-    ['start', 'Period start'], ['end', 'Period end'], ['measure', 'Measure'], ['cohort', 'Reported cohort'],
-    ['value', 'Value'], ['unit', 'Unit'], ['numerator', 'Achieved'], ['denominator', 'Eligible cases'], ['rate', 'Reported rate'],
-    ['geography', 'Geography level'], ['geographyId', 'Geography ID'], ['scopeReference', 'Scope reference'], ['sourceRecordId', 'Source record'],
-  ] : kind === 'inventory' ? [
-    ['asOf', 'As of'], ['category', 'Category'], ['manufacturer', 'Make'], ['model', 'Model'], ['owned', 'Owned units'], ['scope', 'Scope'], ['scopeReference', 'Scope reference'],
-  ] : kind === 'purchases' ? [
-    ['eventDate', 'Event date'], ['event', 'Status'], ['reference', 'Source record'], ['category', 'Category'], ['manufacturer', 'Make'],
-    ['model', 'Model'], ['supplier', 'Supplier'], ['quantity', 'Units'], ['amount', 'Source amount'],
-  ] : kind === 'funding' ? [
-    ['eventDate', 'Event date'], ['program', 'Program'], ['awardNumber', 'Award number'], ['status', 'Status'],
-    ['amount', 'Amount'], ['localMatch', 'Local match'], ['spendBy', 'Spend by'], ['relationship', 'Recipient relationship'],
-    ['geographyId', 'Geography ID'], ['scopeReference', 'Scope reference'], ['sourceRecordId', 'Source record'],
-  ] : [
-    ['start', 'Period start'], ['end', 'Period end'], ['measure', 'Measure'], ['value', 'Value'], ['unit', 'Unit'],
-    ['numerator', 'Numerator'], ['denominator', 'Denominator'], ['geography', 'Geography level'],
-    ['geographyId', 'Geography ID'], ['scopeReference', 'Scope reference'], ['sourceRecordId', 'Source record'],
-  ];
+  const columns=privateProviderSourceColumns(kind);
 
   function value(key: string, row: ProviderSourceRow) {
     if (key === 'rate' && typeof row.numerator === 'number' && typeof row.denominator === 'number' && row.denominator > 0)
@@ -212,6 +193,8 @@ function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: Pr
     const cell = row[key];
     if (cell === null || cell === '') return '—';
     if (typeof cell !== 'number') return cell;
+    // Preserve published scoped decimals instead of rounding with integer display formatting.
+    if (key === 'value') return String(cell);
     if (['billed', 'paid', 'amount', 'localMatch'].includes(key)) return money.format(cell / 100);
     return integer.format(cell) + (['initial', 'final'].includes(key) && typeof row.adjudicated === 'number' && row.adjudicated > 0
       ? ' (' + percent.format(cell / row.adjudicated) + ')' : '');

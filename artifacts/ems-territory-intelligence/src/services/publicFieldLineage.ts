@@ -21,7 +21,8 @@ function read(root:unknown,path:string){
 export function projectPublicFields(brief:PublicBrief){
   // Project only data already exposed by the public brief. Never accept an Agency,
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
-  const medicaidRows=brief.payments.flatMap(p=>Object.entries(p.years??{}).map(([year,[claimLines,paidCents]])=>({npi:p.npi,year,claimLines,paidCents})));
+  const validYearTuple=(year:string,tuple:unknown):tuple is [number,number]=>/^[0-9]{4}$/.test(year)&&Array.isArray(tuple)&&tuple.length===2&&tuple.every(n=>typeof n==='number'&&Number.isFinite(n));
+  const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1]}]:[]):[]);
   const relatedRows=providerPhysicianRows(brief.evidence);
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
   const evidenceRoots=new Set(publicFieldGroups.filter(g=>g.root.startsWith('evidence.')).map(g=>g.root.slice(9)));
@@ -33,6 +34,7 @@ export function projectPublicFields(brief:PublicBrief){
   const accounted=new Set(publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')).map(g=>g.root));
   const metadataKeys=new Set(['evidenceRegistryKey','unavailable']);
   const hit=(path:string)=>{result.counts.unmapped['unregistered:'+path]=(result.counts.unmapped['unregistered:'+path]??0)+1;};
+  const returnIdentity=(_payment:Record<string,unknown>,_npi:string)=>{hit('payments[].npi_without_valid_years');};
   const scan=(value:unknown,path:string)=>{
     if(accounted.has(path))return;
     if(path==='evidence'){return;} // its registered children and metadata are projected separately
@@ -42,9 +44,10 @@ export function projectPublicFields(brief:PublicBrief){
       for(const payment of value){
         if(!object(payment)){leaves(payment,path+'[]',path,v=>hit(v.field));continue;}
         for(const [key,v] of Object.entries(payment)){
-          if(key==='npi')continue;
+          if(key==='npi'&&typeof v==='string'&&object(payment.years)&&Object.entries(payment.years).some(([year,tuple])=>validYearTuple(year,tuple)))continue;
+          if(key==='npi'){if(typeof v==='string')returnIdentity(payment,v);else leaves(v,'payments[].npi','',f=>hit(f.field));continue;}
           if(key==='years'&&object(v)){
-            for(const [year,tuple] of Object.entries(v))if(!/^\\d{4}$/.test(year)||!Array.isArray(tuple)||tuple.length!==2||tuple.some(n=>typeof n!=='number'||!Number.isFinite(n)))leaves(tuple,'payments[].years.invalid','',f=>hit(f.field));
+            for(const [year,tuple] of Object.entries(v))if(!validYearTuple(year,tuple))leaves(tuple,'payments[].years.invalid','',f=>hit(f.field));
           }else if(key==='years'&&v==null)continue;
           else leaves(v,'payments[].'+key,'',f=>hit(f.field));
         }
@@ -60,7 +63,11 @@ export function projectPublicFields(brief:PublicBrief){
   return result;
 }
 export function projectSupplementalFields(supplemental:unknown){
-  return projectGroups({supplemental},publicFieldGroups.filter(g=>g.root.startsWith('supplemental.')));
+  const defs=publicFieldGroups.filter(g=>g.root.startsWith('supplemental.'));
+  const result=projectGroups({supplemental},defs);
+  const registered=new Set(defs.map(g=>g.root.slice('supplemental.'.length)));
+  if(object(supplemental))for(const [key,value] of Object.entries(supplemental))if(!registered.has(key))leaves(value,key,key,f=>{const path='unregistered:supplemental.'+f.field;result.counts.unmapped[path]=(result.counts.unmapped[path]??0)+1;});
+  return result;
 }
 function projectGroups(input:unknown,definitions:Group[]){
   const mapped:Record<string,number>={},unmapped:Record<string,number>={};

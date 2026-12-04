@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {reconcilePracticeProjection} from './supplementalPublicEvidence';
+import {reconcilePracticeProjection,settleSupplementalSources} from './supplementalPublicEvidence';
 import type {MonthlySecondaryRow} from './nppesMonthlySecondary';
 import {projectSupplementalFields,projectPublicFields,type PublicBrief} from './publicFieldLineage';
 
@@ -32,4 +32,33 @@ test('unregistered brief roots, evidence fields and fact kinds cannot disappear 
  assert.equal(result.counts.unmapped['unregistered:facts[].unregisteredKind.value'],1);
  assert.equal(result.counts.mapped['medicaid:claimLines'],1);
  assert.equal(JSON.stringify(result.groups).includes('do not publish'),false);
+});
+
+test('one unavailable source cannot erase other independently validated evidence',async()=>{
+ const practice=reconcilePracticeProjection([row],[link]);
+ const result=await settleSupplementalSources({
+  official:Promise.reject(Error('official source failed')),
+  wa:Promise.resolve(undefined),
+  history:Promise.resolve({}),
+  practices:Promise.resolve(practice),
+ });
+ assert.deepEqual(result.unavailable,['official']);
+ assert.equal(result.official,undefined);
+ assert.deepEqual(result.history,{});
+ assert.equal(result.practice,practice);
+ assert.equal(result.practice?.get('FL/registry/nppes:1234567893')?.[0].sourceKey,row.sourceKey);
+ const projected=projectSupplementalFields({practices:result.practice?.get('FL/registry/nppes:1234567893')??[]});
+ assert.equal(projected.groups.find(g=>g.id==='secondary-practice-details')?.rows.length,1);
+});
+test('independent failures are reported without inventing data or marking inapplicable WA as failed',async()=>{
+ const result=await settleSupplementalSources({
+  official:Promise.reject(Error('unavailable')),
+  wa:Promise.resolve(undefined),
+  history:Promise.reject(Error('unavailable')),
+  practices:Promise.reject(Error('unavailable')),
+ });
+ assert.deepEqual(result.unavailable,['history','official','practices']);
+ assert.equal(result.practice,undefined);
+ assert.equal(result.history,undefined);
+ assert.equal(result.wa,undefined);
 });

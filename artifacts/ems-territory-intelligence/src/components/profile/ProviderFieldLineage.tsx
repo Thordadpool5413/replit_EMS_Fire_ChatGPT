@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {loadSupplementalPublicEvidence} from '../../services/supplementalPublicEvidence';
+import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from '../../services/supplementalPublicEvidence';
 import {useDepartmentBrief} from './ServiceBrief';
 import {projectPublicFields,projectSupplementalFields,safeLineageLink,type FieldGroup} from '../../services/publicFieldLineage';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
@@ -11,21 +11,22 @@ export function ProviderFieldLineage({record}:{record:ProviderProfileRef}){
 }
 function Fields({record}:{record:ProviderProfileRef}){
  const q=useDepartmentBrief(record);
- const extra=useQuery({queryKey:['supplemental-public-evidence',record.state,record.source,record.id],queryFn:()=>loadSupplementalPublicEvidence(record),retry:false,staleTime:Infinity});
+ const extra=useQuery({queryKey:['supplemental-public-evidence',record.state,record.source,record.id],queryFn:()=>loadSupplementalPublicEvidenceResult(record),retry:false,staleTime:Infinity});
  const [group,setGroup]=useState('');
  const [limit,setLimit]=useState(25);
- if(q.isPending)return <p role="status">Loading public source fields…</p>;
- if(q.isError||!q.data)return <p role="alert">Source fields unavailable. <button onClick={()=>void q.refetch()}>Retry</button></p>;
- const projection=projectPublicFields(q.data);
- const supplementary=extra.data?projectSupplementalFields(extra.data):undefined;
- const groups=[...projection.groups,...(supplementary?.groups??[])];
+ const projection=q.data?projectPublicFields(q.data):undefined;
+ const supplementary=extra.data?projectSupplementalFields(extra.data.evidence):undefined;
+ const groups=[...(projection?.groups??[]),...(supplementary?.groups??[])];
  const selected=groups.find(g=>g.id===group)??groups[0];
  return <div><p>Source-reported observations, not independently verified current inventory or clinical outcomes. Billing identities and operating providers remain distinct.</p>
- {!!q.data.unavailable.length&&<p role="status">Some source editions could not be loaded.</p>}
+ {q.isPending&&<p role="status">Loading public source fields…</p>}
+ {q.isError&&<p role="alert">Public brief unavailable. <button onClick={()=>void q.refetch()}>Retry</button></p>}
+ {!!q.data?.unavailable.length&&<p role="status">Some source editions could not be loaded.</p>}
  {extra.isPending&&<p role="status">Checking separately loaded retained evidence…</p>}
  {extra.isError&&<p role="alert">Supplemental source editions unavailable. <button onClick={()=>void extra.refetch()}>Retry</button></p>}
- <p>{Object.keys(projection.counts.unmapped).length+Object.keys(supplementary?.counts.unmapped??{}).length} populated field paths require mapping review. Unreviewed values are withheld. Repeated views of the same source observation are not additive.</p>
- {!selected?<p>No mapped source fields in this brief.</p>:<>
+ {!!extra.data?.unavailable.length&&<p role="alert">Unavailable source editions: {extra.data.unavailable.map(key=>supplementalSourceLabels[key]).join('; ')}. Other available evidence remains visible. <button onClick={()=>void extra.refetch()}>Retry unavailable sources</button></p>}
+ <p>{Object.keys(projection?.counts.unmapped??{}).length+Object.keys(supplementary?.counts.unmapped??{}).length} populated field paths require mapping review. Unreviewed values are withheld. Repeated views of the same source observation are not additive.</p>
+ {!selected?<p>{q.isPending||extra.isPending?'Checking available evidence…':q.isError||extra.isError||q.data?.unavailable.length||extra.data?.unavailable.length?'No mapped fields from available sources. Some sources remain unverified.':'No mapped source fields in this brief.'}</p>:<>
  <label>Evidence group <select value={selected.id} onChange={e=>{setGroup(e.target.value);setLimit(25);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.id} ({g.rows.length})</option>)}</select></label>
  <p>{selected.subject}. Source: {selected.storage}</p>
  <FieldGroupRows group={selected} limit={limit}/>

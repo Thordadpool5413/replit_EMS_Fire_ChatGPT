@@ -6,7 +6,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;observations?:number;label?:string;counties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;observations?:number;label?:string;counties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 const empty=():Counts=>({records:0,observations:0,linked:0,geography_unresolved:0,identity_unresolved:0,ambiguous:0,identity_conflict:0,duplicate:0,excluded:0,review_required:0});
 function bump(c:Counts,r:LedgerRecord){c.records++;c.observations+=r.observations??1;c[r.status]++;}
@@ -90,4 +90,23 @@ export function holdStatus(status:string):Status{
   if(/multiple|ambiguous/.test(status))return 'ambiguous';
   if(/no_same|no_exact|unmatched/.test(status))return 'identity_unresolved';
   return 'review_required';
+}
+
+// Map explicitly reported county labels only. Bare names must be unique among
+// current county equivalents, including independent cities. Never infer from a provider.
+export function reportedFundingCountyIndex(counties: readonly {GEOID:string;USPS:string;NAME:string}[]){
+  const index=new Map<string,Set<string>>();
+  const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ');
+  for(const {GEOID,USPS,NAME} of counties){
+    const full=normalize(NAME);
+    const bare=full.replace(/ (county|parish|city|borough|census area|municipality|planning region)$/,'');
+    for(const name of new Set([full,bare])){
+      const key=USPS+'|'+name, matches=index.get(key)??new Set<string>();
+      matches.add(GEOID);index.set(key,matches);
+    }
+  }
+  return (state:string,label:string)=>{
+    const matches=index.get(state+'|'+normalize(label));
+    return matches?.size===1?[...matches][0]:undefined;
+  };
 }

@@ -106,10 +106,27 @@ def validate(root):
     assert set(by_route)<=visited
     assert total==national["national"]
     reconciliation=read(root/"reconciliation-national.json")["national"]
+    owner_rows={(route,row["sourceRow"]):row for route,rows in rates["byProfile"].items() for row in rows}
+    contractor_rows={(route,item["row"]["sourceRow"]) for route,rows in rates["byContractorProfile"].items() for item in rows}
+    contractor_ledger=read(root/"reconciliation-source-wa-contractors.json")["records"]
+    audit={str(row["sourceRow"]):row for row in read(root/"wa-ambulance-rate-reconciliation.json")["contractorAudit"]}
+    same_profile=0
+    for row in contractor_ledger:
+        if row["reason"]!="same_rate_setting_profile":continue
+        entry=audit[row["id"]]
+        assert entry["disposition"]==row["reason"] and len(entry["candidates"])==1
+        key=entry["candidates"][0]
+        assert entry["rateSettingProfile"]==key and row["status"]=="linked" and row["routes"]==[{"state":"WA","route":key}]
+        source_key=(key,int(row["id"]))
+        assert owner_rows[source_key]["rate_type"]=="contract1" and owner_rows[source_key]["contracted_ambulance_provider"]==entry["npi"]
+        assert source_key not in contractor_rows
+        same_profile+=1
+    assert same_profile==sum(row["disposition"]=="same_rate_setting_profile" for row in audit.values())
     for group,dataset in {"official-enrollments":"official-enrollment","official-credentials":"official-credential","wa-rate-owner":"wa-rates","wa-contractor":"wa-contractors","historical-station-details":"historical-stations","secondary-practice-details":"nppes-practices"}.items():
-        assert total["rows"][group]==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
+        covered=same_profile if group=="wa-contractor" else 0
+        assert total["rows"][group]+covered==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
     assert sum(mapped_paths.values())==total['mapped']
-    return dict(total,mappedPaths=dict(mapped_paths))
+    return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile)
 
 if __name__=="__main__":
     root=Path("artifacts/ems-territory-intelligence/dist/public/data/providers")

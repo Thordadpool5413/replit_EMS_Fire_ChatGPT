@@ -23,7 +23,7 @@ export function ProviderWaAmbulanceRates({record}:{record?:ProviderProfileRef}){
   const contractorRows=query.data?.byContractorProfile[route]??[];
   return <section className="pr-panel" aria-label="Washington locally set ambulance rates">
     <h3 className="pr-icon-heading">Washington locally set ambulance rates</h3>
-    <p className="pr-muted">Source-reported local or contracted rates, not actual payments, payer mix, denial rates or current contract verification. Contractor relationships are matched separately by exact organizational NPI and remain source-reported, not independent proof of a current contract. Service counties and ZIP codes are not headquarters locations.</p>
+    <p className="pr-muted">Source-reported local or contracted rates, not actual payments, payer mix, denial rates or current contract verification. Contractor relationships are matched separately by exact organizational NPI and remain source-reported, not independent proof of a current contract. When the rate-setting and contractor roles resolve to the same provider, the contractor is displayed on the original rate record rather than duplicating the schedule. Service counties and ZIP codes are not headquarters locations.</p>
     {query.isPending&&<p role="status">Checking the official rate snapshot…</p>}
     {query.isError&&<p role="status">Rate snapshot unavailable. Rates remain unverified.</p>}
     {query.data&&<>

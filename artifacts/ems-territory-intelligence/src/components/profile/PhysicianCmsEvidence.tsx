@@ -1,7 +1,7 @@
 import React from 'react';
 import { physicianCmsSnapshot as snapshot } from '../../services/physicianCmsEvidence';
 import {retainedPhysicianRows} from '../../services/providerPhysicianRelationships';
-import { ProviderSourceLink } from './ProviderEquipmentFunding';
+import { ProviderSourceLink } from './ProviderSourceLink';
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
 function number(value?: string, dollars = false) {
   if (value == null || value.trim() === '' || !Number.isFinite(Number(value))) return 'Not reported';

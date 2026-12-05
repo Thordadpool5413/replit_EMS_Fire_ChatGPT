@@ -57,7 +57,7 @@ def validate(root,receipt_check=None):
         assert row["parentNpi"]==link["npi"] and row["address"]["state"]==link["addressState"]
         if link["status"] not in ("linked_operating_identity","linked_billing_identity"):continue
         ref=link["ref"]
-        by_route[(ref["state"],route(ref))].append(dict(row,relationship=link["status"],county=link.get("county"),sourceUrl=index["sourceUrl"]))
+        by_route[(ref["state"],route(ref))].append(dict(row,relationship=link["status"],county=link.get("county"),sourceUrl=index["sourceUrl"],**({"countyEvidence":link["sourceCountyEvidence"]} if "sourceCountyEvidence" in link else {})))
     total=empty()
     mapped_paths=Counter()
     visited=set()

@@ -239,6 +239,7 @@ function CountyPracticeAddresses({ state, county, city, search }: { state: strin
             <p>{row.address}</p>
             {row.relationship==='billing-identity'&&<p>Linked billing organization address, not a verified agency station or service territory.</p>}
             <small>CMS NPPES · NPI {row.npi} · {row.reportingPeriod}{row.countyBasis ? ' · ' + row.countyBasis : ''}{row.record.state !== state ? ' · Parent profile in ' + row.record.state : ''}</small>
+            {row.countyEvidence&&<p className="text-xs"><a className="pr-source-link" href={row.countyEvidence.url} target="_blank" rel="noreferrer">{row.countyEvidence.label}</a> · {row.countyEvidence.limitation}</p>}
           </li>)}
         </ul>
       </>}

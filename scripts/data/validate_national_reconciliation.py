@@ -161,10 +161,14 @@ def validate(d):
     expected["nppes-practices"]=practice_ledger["sourceRows"]
     practice_links={row["sourceKey"]:row for row in practice_ledger["rows"]}
     app=Path("artifacts/ems-territory-intelligence")
+    reviewed_practices=read(app/"src/data/reviewedPracticeCountyEvidence.json")
+    assert reviewed_practices
+    reviewed_seen=set()
     raw_practices={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary"/(str(prefix)+".json"))}
     raw_geocodes={row["sourceKey"]:row for prefix in range(10,20) for row in read(app/"public/registry/nppes-secondary-geocode"/(str(prefix)+".json"))}
     assert len(raw_practices)==len(raw_geocodes)==len(practice_links)==expected["nppes-practices"]
     assert set(raw_practices)==set(raw_geocodes)==set(practice_links)
+    assert set(reviewed_practices)<=set(raw_practices)
     with gzip.open(app/"build/data/single-county-zcta.json.gz","rt",encoding="utf-8") as f:
         zip_counties=json.load(f)
     with gzip.open(app/"build/data/provider-locality-counties.json.gz","rt",encoding="utf-8") as f:
@@ -181,8 +185,19 @@ def validate(d):
         locality=locality_index.get(address["state"]+":"+city+":"+zipcode)
         county=street if street is not None else zip_county if zip_county is not None else locality
         basis="Census street-range match" if street is not None else "Census 2020 ZIP area" if zip_county is not None else "USGS and Census locality match"
+        reviewed_evidence=None
+        if county is None and key in reviewed_practices:
+            reviewed=reviewed_practices[key]
+            assert reviewed["address"]==address and reviewed["sourceRow"]==raw_practices[key]["sourceRow"],key
+            county=reviewed["county"]
+            assert county_state.get(county)==address["state"],key
+            basis="Reviewed authoritative base address"
+            reviewed_evidence=reviewed["evidence"]
+            assert reviewed_evidence["url"].startswith("https://") and reviewed_evidence["limitation"],key
+            reviewed_seen.add(key)
         if not county or county_state.get(county)!=address["state"]:county,basis=None,None
         link=practice_links[key]
+        assert link.get("sourceCountyEvidence")==reviewed_evidence,key
         assert link.get("sourceCounty")==county and link.get("sourceCountyBasis")==basis,key
         if link.get("ref"):assert link.get("county")==county,key
         else:

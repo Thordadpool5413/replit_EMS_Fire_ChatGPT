@@ -58,8 +58,8 @@ try {
     for (let i = 0; i < 100; i++) { if (await ev(`Boolean(${expression})`)) return; await pause(300); }
     throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
   };
-  const sourceReceipt = () => ev(`(() => {
-    const panel=document.querySelector('[aria-label="Provider source context"]');
+  const sourceReceipt = (selector='[aria-label="Provider source context"]') => ev(`(() => {
+    const panel=document.querySelector(${JSON.stringify(selector)});
     return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
       id:row.dataset.sourceContextItem,sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,
       revisionId:row.dataset.revisionId,text:row.innerText,
@@ -163,10 +163,16 @@ try {
     }
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Visit plan'))).click()`);
     await wait('document.querySelector(\'[data-testid="provider-precall-planner"]\')', 'saved preparation');
-    await wait('document.querySelector(\'[data-testid="provider-precall-planner"] [aria-label="Provider source context"]\')', 'saved source context');
-    await ev(`([...document.querySelectorAll('[data-testid="provider-precall-planner"] details')].find(row=>row.querySelector('summary')?.innerText==='Published provider context')).open=true`);
-    const receipt=await sourceReceipt();
+    const savedPanel='[data-testid="provider-precall-planner"] [aria-label="Provider source context"]';
     const expected=publicContextReceipts.get(item.profile+'/'+width);
+    assert(expected?.items.length,'Public comparison receipt is missing');
+    await wait(`document.querySelector(${JSON.stringify(savedPanel)})`, 'saved source context');
+    await ev(`([...document.querySelectorAll('[data-testid="provider-precall-planner"] details')].find(row=>row.querySelector('summary')?.innerText==='Published provider context')).open=true`);
+    // A mounted panel is not a completed asynchronous query. Wait for the actual
+    // canonical context link or an explicit load error, then compare every value.
+    await wait(`(() => {const p=document.querySelector(${JSON.stringify(savedPanel)});return p&&(p.querySelector('a[href$="#sources"]')||p.querySelector('[role="alert"]'));})()`, 'saved source context settled '+item.profile);
+    const receipt=await sourceReceipt(savedPanel);
+    assert(receipt.items.length>0,'Saved provider source context failed or has no observations: '+await ev(`document.querySelector(${JSON.stringify(savedPanel)}).innerText.slice(0,1200)`));
     assert.deepEqual(receipt.items,expected.items,'Public profile and saved preparation must use the same observations, values, source dates and revisions');
     assert.equal(receipt.detailLink,expected.detailLink,'Saved preparation must link to the same canonical provider');
     assert(!receipt.overflow,'Saved source context overflow');

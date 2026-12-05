@@ -49,6 +49,49 @@ def main():
     census=read(Path("scripts/fixtures/census-2026-county-identities.json"))
     counties={x["GEOID"]:x["USPS"] for x in census["counties"]}
     summary=read(d/"clinical-coverage-national.json")
+    # Compare original roster rows independently of the TypeScript builder.
+    roster_root=Path("research/clinical-intelligence")
+    audit=read(Path("docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json"))
+    mo=read(roster_root/"mo-medical-direction-2026-12-02.json")
+    oh=read(roster_root/"ohiohealth-medical-direction-2026-12-02.json")
+    assert audit["observedOn"]==mo["observedOn"]==oh["observedOn"]
+    held=[r for r in audit["rows"] if r["secondPassStatus"].startswith("hold")]
+    published=summary["heldClinicalRoster"]
+    assert len(held)==len(published)==audit["remainingSourceRows"]
+    assert len({r["id"] for r in published})==len(published)
+    import re
+    def normalize_county(s):
+        return re.sub(r"\s+"," ",s.strip().lower())
+    county_index={}
+    for c in census["counties"]:
+        if c["GEOID"] not in counties:continue
+        name=normalize_county(c["NAME"])
+        for label in {name,re.sub(r" (county|parish|city|borough|census area|municipality|planning region)$","",name)}:
+            county_index.setdefault((c["USPS"],label),set()).add(c["GEOID"])
+    held_delivery=Counter()
+    for r,p in zip(held,published):
+        expected={"state":r["state"],"agency":r["agency"],"person":r["person"],"sourceUrl":r["source"],"observedOn":audit["observedOn"],"disposition":r["secondPassStatus"]}
+        if r["state"]=="MO":
+            found=[v for src in mo["sources"] if src["scope"]==r.get("rosterScope") and src["url"]==r["source"] for v in src["rows"] if v["service_name"]==r["agency"] and v["user_full_name"]==r["person"] and v.get("service_license_number",v.get("certification_number"))==r.get("credential")]
+            assert len(found)==1,r
+            original=found[0]
+            expected["role"]=original["service_user_position"]
+            if "rosterScope" in r:expected["rosterScope"]=r["rosterScope"]
+            if "service_license_number" in original or "certification_number" in original:expected["credential"]=original.get("service_license_number",original.get("certification_number"))
+            for dest,src in {"classification":"service_classification","street":"service_street_1","city":"service_city","zip":"service_postal_code","reportedState":"service_state","reportedCounty":"service_county"}.items():
+                if src in original:expected[dest]=original[src]
+            if original.get("service_state")=="MO" and original.get("service_county"):
+                candidates=county_index.get(("MO",normalize_county(original["service_county"])),set())
+                if len(candidates)==1:expected["sourceCounty"]=next(iter(candidates))
+        else:
+            assert r["state"]=="OH"
+            found=[v for v in oh["rows"] if all(v.get(k)==r.get(k) for k in ("state","agency","person","source","city","role"))]
+            assert len(found)==1,r
+            expected.update(role=found[0]["role"],city=found[0]["city"])
+        assert {k:v for k,v in p.items() if k!="id"}==expected,(r,p,expected)
+        held_delivery[r["state"]]+=1
+        if p.get("sourceCounty"):held_delivery["sourceCounty"]+=1
+    print("Retained held clinical roster value delivery: "+json.dumps(dict(held_delivery)))
     states=summary["states"]
     assert len(states)==51
     clinical_profiles={}

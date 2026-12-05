@@ -381,4 +381,7 @@ if __name__=="__main__":
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(result,indent=2)+"\n")
+        # Retain the exact build receipt only after the independent value comparisons pass.
+        receipt=Path("artifacts/ems-territory-intelligence/dist/public/data/providers/reviewed-geography-delivery-national.json")
+        (args.output.parent/"reviewed-geography-delivery-national.json").write_bytes(receipt.read_bytes())
     print(json.dumps(result,indent=2))

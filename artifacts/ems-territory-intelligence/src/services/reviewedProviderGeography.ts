@@ -19,6 +19,6 @@ export function reviewedProviderGeography(ref:ProviderProfileRef){
  return candidates.filter(row=>sameProvider(refFor(row.sourceId),ref));
 }
 export function geographyReviewForArea<T extends {ref:ProviderProfileRef}>(rows:readonly T[],state:string,county:string){
- return rows.filter(row=>row.ref.state===state).flatMap(row=>reviewedProviderGeography(row.ref).filter(e=>!county||e.candidateCountyFips.includes(county)).map(e=>({row,evidence:e})));
+ return rows.filter(row=>row.ref.state===state).flatMap(row=>reviewedProviderGeography(row.ref).filter(e=>!county||(e.candidateCountyFips as readonly string[]).includes(county)).map(e=>({row,evidence:e})));
 }
 export const reviewedGeographySourceIds=candidates.map(row=>row.sourceId);

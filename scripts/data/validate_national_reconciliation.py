@@ -17,6 +17,48 @@ def add(c,row):
     c["observations"]+=row.get("observations",1)
     c[row["status"]]+=1
 
+def validate_reviewed_geography(d, profiles, county_state):
+    raw=read(Path("artifacts/ems-territory-intelligence/src/data/reviewedProviderGeographyCandidates.json"))
+    receipt=read(d/"reviewed-geography-delivery-national.json")
+    assert receipt["schemaVersion"]==1
+    assert "no county assignments or exception closures" in receipt["scope"]
+    group=next(g for g in read(Path("DATA_DISPLAY_MAPPING.json"))["fullStackLineage"]["groups"] if g["id"]=="reviewed-provider-geography")
+    def leaves(v, field="", path=""):
+        if v is None or v=="": return []
+        if isinstance(v,list):
+            return [x for i,item in enumerate(v,1) for x in leaves(item,field+"[]",path+"["+str(i)+"]")]
+        if isinstance(v,dict):
+            return [x for k,item in v.items() for x in leaves(item,field+"."+k if field else k,path+"."+k if path else k)]
+        assert field in group["fields"], field
+        return [{"field":field,"path":path,"value":v}]
+    def norm(route):
+        state,source,id=route.split("/")
+        return state+"/"+source+"/"+(id.upper() if source=="registry" and id.startswith("usfa:"+state+":") else id)
+    expected={norm(row["sourceId"]):row for row in raw}
+    assert len(expected)==len(raw)==14
+    assert len(receipt["rows"])==14
+    seen=set()
+    for result in receipt["rows"]:
+        route=result["route"]
+        key=norm(route)
+        assert key in expected and key not in seen,key
+        seen.add(key)
+        source=expected[key]
+        assert source["sourceId"]==source["verifiedProviderRoute"]
+        assert source["status"]=="candidate_pending_reconciliation"
+        assert all(source[k] is False for k in ("exceptionClosed","productionVerified","countyAssignmentChanged"))
+        st,tail=route.split("/",1)
+        assert st==source["sourceState"] and (st,tail) in profiles
+        assert all(county_state.get(c)==st for c in source["candidateCountyFips"])
+        encode=lambda x:json.dumps(x,sort_keys=True,ensure_ascii=False)
+        assert sorted(map(encode,result["fields"]))==sorted(map(encode,leaves(source))),key
+        lineage=read(d/("field-lineage-"+st+".json"))["providers"][tail]
+        counts=Counter("reviewed-provider-geography:"+v["field"] for v in result["fields"])
+        assert {k:v for k,v in lineage["mapped"].items() if k.startswith("reviewed-provider-geography:")}==dict(counts),key
+        assert not any(k.startswith("reviewed-provider-geography:") for k in lineage["unmapped"]),key
+    assert seen==set(expected)
+    return {"retained":len(raw),"delivered":len(seen),"countyAssignmentsAuthorized":0,"exceptionClosuresAuthorized":0,"scope":receipt["scope"]}
+
 def validate(d):
     index=read(d/"reconciliation-national.json")
     assert index["schemaVersion"]==1
@@ -126,6 +168,7 @@ def validate(d):
         expected["nfirs-incidents"]+=len(read(d/("nfirs-"+st+".json")))
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
+    geography_review=validate_reviewed_geography(d, profiles, county_state)
     expected["provider-geography"]=len(profiles)
     physician_ledger=read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"]
     expected["physician-cms"]=len(physician_ledger)
@@ -329,7 +372,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

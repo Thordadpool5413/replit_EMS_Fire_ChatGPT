@@ -8,27 +8,27 @@
       "resolved": 9
     },
     "clinicalValueDelivery": {
-      "oversightProfilesWithoutNpi": 155,
+      "oversightProfilesWithoutNpi": 133,
       "profiles": 1238,
       "profilesWithoutCounty": 8,
-      "qualityObservations": 46,
+      "qualityObservations": 70,
       "qualityProfilesWithoutOversight": 9,
       "roleObservations": 1236,
-      "structuredObservations": 12
+      "structuredObservations": 27
     },
     "counties": 3144,
-    "distinctLinkedPhysicianNpis": 330,
+    "distinctLinkedPhysicianNpis": 334,
     "limitations": "Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification.",
     "linkedNpisWithCmsRecord": 330,
     "national": {
       "aed": 31,
       "agencyClinicalProcess": 3,
-      "agencyOutcomes": 6,
+      "agencyOutcomes": 8,
       "capabilities": 17156,
       "denials": 3,
       "departmentFacts": 28376,
       "device": 41,
-      "directorNpi": 1074,
+      "directorNpi": 1096,
       "funding": 8457,
       "incidents": 18711,
       "inventory": 11,

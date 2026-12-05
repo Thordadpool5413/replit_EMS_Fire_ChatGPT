@@ -246,6 +246,14 @@ const coralReport = {
   label: 'Coral Springs–Parkland Fire Department annual report', date: 'FY2025',
   url: 'https://www.coralsprings.gov/files/content/public/v/81/government/departments/fire-department/fd-annual-report-2025-final__20260114.pdf',
 };
+// Original values from the retained FY2025 annual report, cardiac arrest and ROSC chart.
+// No derived patient-level counts or mortality estimates.
+const coralMonthlyCardiacArrest = [
+ ['2024-10',15,27],['2024-11',11,9],['2024-12',11,64],
+ ['2025-01',6,0],['2025-02',12,33],['2025-03',5,0],
+ ['2025-04',6,17],['2025-05',8,50],['2025-06',6,33],
+ ['2025-07',9,11],['2025-08',8,63],['2025-09',3,33],
+] as const;
 const newportAgenda = {
   label: 'Newport Beach City Council agenda, file 26-1985', date: '2026-03-24',
   url: 'https://newportbeach.legistar.com/LegislationDetail.aspx?G=40777422-16DC-4CA0-B6D7-28AC6D96FE42&GUID=27FD4F66-67B1-4751-B0BD-C8239A618588&ID=7954308&Options=&Search=',
@@ -490,8 +498,10 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     quality: [
       { label: 'Cardiac arrests', value: 100, reportingPeriod: 'FY2025', source: coralReport },
       { label: 'Cardiac arrests', value: 73, reportingPeriod: 'FY2024', source: coralPriorReport },
-      { label: 'Return of spontaneous circulation (ROSC)', value: 30, format: 'percent', reportingPeriod: 'FY2025', context: 'Reported alongside 100 cardiac arrests. ROSC and survival to hospital discharge are different measures.', source: coralReport },
-      { label: 'Return of spontaneous circulation (ROSC)', value: 34, format: 'percent', reportingPeriod: 'FY2024', context: 'Reported alongside 73 cardiac arrests.', source: coralPriorReport },
+      { label: 'Return of spontaneous circulation (ROSC)', value: 30, format: 'percent', reportingPeriod: 'FY2025', clinicalObservation: { measureId: 'coral-springs-fy2025-rosc', scope: 'provider', kind: 'outcome', reporter: 'Coral Springs-Parkland Fire Department', cohort: 'Department-reported cardiac arrest and ROSC statistics; eligibility definition not separately reported', numerator: null, denominator: null }, context: 'Reported alongside 100 cardiac arrests. ROSC and survival to hospital discharge are different measures.', source: coralReport },
+      { label: 'Return of spontaneous circulation (ROSC)', value: 34, format: 'percent', reportingPeriod: 'FY2024', clinicalObservation: { measureId: 'coral-springs-fy2024-rosc', scope: 'provider', kind: 'outcome', reporter: 'Coral Springs-Parkland Fire Department', cohort: 'Department-reported cardiac arrest and ROSC statistics; eligibility definition not separately reported', numerator: null, denominator: null }, context: 'Reported alongside 73 cardiac arrests.', source: coralPriorReport },
+      ...coralMonthlyCardiacArrest.map(([period,count,rosc]): DepartmentMetric => ({ label: 'Monthly reported ROSC rate', value: rosc, format: 'percent', reportingPeriod: period, clinicalObservation: { measureId: 'coral-springs-monthly-rosc-'+period, scope: 'provider', kind: 'outcome', reporter: 'Coral Springs-Parkland Fire Department', cohort: 'Department annual report monthly cardiac arrest and ROSC chart; exact eligible denominator not separately specified', numerator: null, denominator: null }, context: 'The same source chart reports '+count+' cardiac arrests for this month. The reported rate is preserved without deriving a numerator or denominator.', source: coralReport })),
+      ...coralMonthlyCardiacArrest.map(([period,count]): DepartmentMetric => ({ label: 'Monthly reported cardiac arrests', value: count, reportingPeriod: period, context: 'Original monthly count from the department annual report; not a separately verified ROSC denominator.', source: coralReport })),
       { label: 'Mean EMS response time', value: 311, format: 'duration', source: coralReport },
       { label: 'Emergency EMS responses within 8 minutes', value: 96.7, format: 'percent', source: coralReport },
       { label: 'Continuous quality improvement reviews', value: 910, source: coralReport },

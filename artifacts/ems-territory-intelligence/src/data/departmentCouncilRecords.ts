@@ -144,6 +144,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         value: 20,
         format: 'percent',
         reportingPeriod: '2024',
+        clinicalObservation: { measureId: 'gainesville-2024-field-rosc-to-ed', scope: 'provider', kind: 'outcome', reporter: 'Gainesville Fire Rescue', cohort: 'Cardiac arrests reported by the department; field ROSC to emergency department', numerator: 16, denominator: 79 },
         context: '16 of 79 cardiac arrests. The department reported 20% after rounding.',
         source: gainesville,
       },

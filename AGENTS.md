@@ -19,3 +19,7 @@ Mark an atomic requirement complete only after the applicable source, identity, 
 ## Medical direction and clinical intelligence
 
 Apply [the clinical implementation contract](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) and [the additive clinical instructions](docs/clinical-intelligence/AGENTS_APPENDIX.md). Resume the next executable item in [the clinical execution queue](docs/clinical-intelligence/EXECUTION_QUEUE.json) using the latest recorded checkpoint.
+
+## Repository integration and release gate
+
+Follow [the repository integration and release gate](docs/repository-integration-release-gate.md). Validate the exact final head and current main; do not merge while a report-generating workflow is still modifying the branch. Review the branch inventory without destructive cleanup. Preserve the separate Replit deployment and database recovery gates.

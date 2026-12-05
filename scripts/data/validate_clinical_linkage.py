@@ -53,6 +53,89 @@ def main():
     census=read(Path("scripts/fixtures/census-2026-county-identities.json"))
     counties={x["GEOID"]:x["USPS"] for x in census["counties"]}
     summary=read(d/"clinical-coverage-national.json")
+    # Compare original roster rows independently of the TypeScript builder.
+    roster_root=Path("research/clinical-intelligence")
+    audit=read(Path("docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json"))
+    mo=read(roster_root/"mo-medical-direction-2026-12-02.json")
+    oh=read(roster_root/"ohiohealth-medical-direction-2026-12-02.json")
+    assert audit["observedOn"]==mo["observedOn"]==oh["observedOn"]
+    held=[r for r in audit["rows"] if r["secondPassStatus"].startswith("hold")]
+    import hashlib
+    resolved=summary["resolvedClinicalRoster"]
+    published=summary["heldClinicalRoster"]+resolved
+    assert len(held)==len(published)==audit["remainingSourceRows"]
+    assert len({r["id"] for r in published})==len(published)
+    published_by_id={p["id"]:p for p in published}
+    reviewed_links=read(app/"src/data/providerReviewedMoRosterLinks.json")["records"]
+    reviewed_by_key={(r["rosterScope"],r["credential"],r["person"],r["sourceUrl"]):r for r in reviewed_links}
+    assert len(reviewed_by_key)==len(reviewed_links)==len(resolved)
+    resolved_ids={r["id"] for r in resolved}
+    expected_resolved=set()
+    review_roles={}
+    import re
+    def normalize_county(s):
+        return re.sub(r"\s+"," ",s.strip().lower())
+    county_index={}
+    for c in census["counties"]:
+        if c["GEOID"] not in counties:continue
+        name=normalize_county(c["NAME"])
+        for label in {name,re.sub(r" (county|parish|city|borough|census area|municipality|planning region)$","",name)}:
+            county_index.setdefault((c["USPS"],label),set()).add(c["GEOID"])
+    held_delivery=Counter()
+    for index,r in enumerate(audit["rows"]):
+        if not r["secondPassStatus"].startswith("hold"):continue
+        native=[audit["observedOn"],index,r["state"],r["source"],r.get("credential"),r["agency"],r["person"]]
+        source_id=hashlib.sha256(json.dumps(native,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+        p=published_by_id[source_id]
+        expected={"state":r["state"],"agency":r["agency"],"person":r["person"],"sourceUrl":r["source"],"observedOn":audit["observedOn"],"disposition":r["secondPassStatus"]}
+        if r["state"]=="MO":
+            found=[v for src in mo["sources"] if src["scope"]==r.get("rosterScope") and src["url"]==r["source"] for v in src["rows"] if v["service_name"]==r["agency"] and v["user_full_name"]==r["person"] and v.get("service_license_number",v.get("certification_number"))==r.get("credential")]
+            assert len(found)==1,r
+            original=found[0]
+            expected["role"]=original["service_user_position"]
+            if "rosterScope" in r:expected["rosterScope"]=r["rosterScope"]
+            if "service_license_number" in original or "certification_number" in original:expected["credential"]=original.get("service_license_number",original.get("certification_number"))
+            for dest,src in {"classification":"service_classification","street":"service_street_1","city":"service_city","zip":"service_postal_code","reportedState":"service_state","reportedCounty":"service_county"}.items():
+                if src in original:expected[dest]=original[src]
+            if original.get("service_state")=="MO" and original.get("service_county"):
+                candidates=county_index.get(("MO",normalize_county(original["service_county"])),set())
+                if len(candidates)==1:expected["sourceCounty"]=next(iter(candidates))
+        else:
+            assert r["state"]=="OH"
+            found=[v for v in oh["rows"] if all(v.get(k)==r.get(k) for k in ("state","agency","person","source","city","role"))]
+            assert len(found)==1,r
+            expected.update(role=found[0]["role"],city=found[0]["city"])
+        review=reviewed_by_key.get((r.get("rosterScope"),r.get("credential"),r["person"],r["source"]))
+        if review:
+            assert r["state"]=="MO" and r["rosterScope"]=="ground"
+            assert r["candidates"]==[review["registryKey"]]
+            assert review["agency"]==r["agency"] and review["sourceObservedOn"]==audit["observedOn"]
+            assert review["sourceLocation"]=={"street":original["service_street_1"],"city":original["service_city"],"state":original["service_state"],"zip":original["service_postal_code"],"county":original["service_county"]}
+            n=review["nppes"]
+            assert valid_npi(n["npi"]) and review["registryKey"]=="NPI:"+n["npi"]
+            assert n["status"]=="A" and n["enumerationType"]=="organization" and n["taxonomy"].startswith("3416")
+            assert n["practiceState"]=="MO" and n["practiceZip"][:5]==original["service_postal_code"]
+            assert n["sourceUrl"]=="https://npiregistry.cms.hhs.gov/provider-view/"+n["npi"]
+            def tokens(value,kind):
+                words={"DIST":"DISTRICT"} if kind=="org" else {"ST":"SAINT"} if kind=="city" else {"NORTH":"N","SOUTH":"S","EAST":"E","WEST":"W","STREET":"ST","AVENUE":"AVE","ROAD":"RD","DRIVE":"DR","BOULEVARD":"BLVD","PLACE":"PL","FIFTH":"5TH","SAINT":"ST"}
+                return [words.get(w,w) for w in re.findall(r"[A-Z0-9]+",value.upper().replace("'","").replace("’",""))]
+            assert tokens(review["agency"],"org")==tokens(n["organizationName"],"org")
+            assert tokens(original["service_city"],"city")==tokens(n["practiceCity"],"city")
+            a,b=tokens(original["service_street_1"],"street"),tokens(n["practiceStreet"],"street")
+            suffix={"ST","AVE","RD","DR","BLVD","PL"}
+            assert len(a)>=2 and len(b)>=2 and a[0].isdigit() and b[0].isdigit()
+            assert a==b or (a[-1] in suffix and b[-1] not in suffix and a[:-1]==b) or (b[-1] in suffix and a[-1] not in suffix and a==b[:-1])
+            ref={"state":"MO","source":"registry","id":"nppes:"+n["npi"]}
+            role_id="reviewed-mo-roster:ground:"+r["credential"]+":"+n["npi"]
+            expected.update(providerRef=ref,roleId=role_id,reviewBasis="reviewed_organization_npi_name_city_zip_street")
+            expected_resolved.add(source_id)
+            review_roles[role_id]=(ref,r,n)
+        assert {k:v for k,v in p.items() if k!="id"}==expected,(r,p,expected)
+        held_delivery[r["state"]]+=1
+        if p.get("sourceCounty"):held_delivery["sourceCounty"]+=1
+    assert expected_resolved==resolved_ids
+    assert len(resolved)==9 and len(summary["heldClinicalRoster"])==229
+    print("Retained medical roster reconciliation: "+json.dumps({"sourceRows":len(published),"resolved":len(resolved),"held":len(summary["heldClinicalRoster"]),"sourceGeography":dict(held_delivery)}))
     states=summary["states"]
     assert len(states)==51
     clinical_profiles={}
@@ -62,6 +145,12 @@ def main():
         assert key not in clinical_profiles,key
         assert item["roles"] or item["quality"],key
         clinical_profiles[key]=item
+    for role_id,(ref,r,n) in review_roles.items():
+        matches=[(p,role) for p in clinical_profiles.values() for role in p["roles"] if role["id"]==role_id]
+        assert len(matches)==1,role_id
+        p,role=matches[0]
+        assert p["ref"]==ref and role["person"]["name"]==r["person"] and not role["person"].get("npi")
+        assert role["source"]["url"]==r["source"] and any(src["url"]==n["sourceUrl"] for src in role["corroboration"])
     clinical_seen=set()
     clinical_delivery=Counter()
     national=Counter()
@@ -240,7 +329,7 @@ def main():
             assert key not in published_practices
     practice_counts=dict(Counter(row["status"] for row in practice["rows"]))
     result={"national":dict(national),"practiceReconciliation":practice_counts,"practiceLocalityCountyRecovery":dict(locality_counts),"organizationReconciliation":billing_summary,"states":len(states),"counties":county_count,"distinctLinkedPhysicianNpis":len(unique_directors),
-            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],"clinicalValueDelivery":dict(clinical_delivery),
+            "linkedNpisWithCmsRecord":len(unique_directors&set(cms)),"retainedCmsNpis":len(cms),"unlinkedRetainedCmsNpis":len(cms)-len(cms_routes),"physicianCmsYear":first["year"],"clinicalValueDelivery":dict(clinical_delivery),"clinicalRosterRecovery":{"resolved":len(resolved),"held":len(summary["heldClinicalRoster"])},
             "limitations":"Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification."}
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True)

@@ -6,6 +6,7 @@ import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySeconda
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
 import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
+import {buildHeldClinicalRoster} from './clinicalRosterEvidence';
 import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
@@ -1154,7 +1155,8 @@ await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({sch
 assert.equal(new Set(clinicalProfiles.map(p=>p.ref.state+'/'+p.ref.source+'/'+p.ref.id)).size,clinicalProfiles.length);
 assert.equal(clinicalProfiles.filter(p=>p.roles.length).length,nationalClinicalCoverage.medicalDirection);
 assert.equal(clinicalProfiles.filter(p=>p.quality.some(q=>q.clinicalObservation?.kind==='outcome'&&q.clinicalObservation.scope==='provider')).length,nationalClinicalCoverage.agencyOutcomes);
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles}));
+const rosterDelivery=await buildHeldClinicalRoster(fundingCountyLookup,clinicalProfiles);
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles,heldClinicalRoster:rosterDelivery.held,resolvedClinicalRoster:rosterDelivery.resolved}));
 for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
   const candidates=billingPracticeCandidates.get(source.parentNpi);

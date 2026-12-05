@@ -58,13 +58,16 @@ jobs:
           assert old['geography']==new['geography'] and old['countyColumns']==new['countyColumns']
           delta={k:v-old['national'][k] for k,v in new['national'].items() if v!=old['national'][k]}
           assert all(v>=0 for v in delta.values()),delta
-          assert delta.get('resolvedOversightPhysician')==22,delta
-          assert delta.get('providerClinicalObservation')==2,delta
+          assert delta.get('resolvedOversightPhysician',0)==0,delta
+          assert delta.get('providerClinicalObservation',0)==0,delta
           assert delta.get('medicalOversight',0)==0,delta
           assert all(v>=old['states'][st][k] for st,r in new['states'].items() for k,v in r.items())
           assert all(a>=b for f,v in new['counties'].items() for a,b in zip(v,old['counties'][f]))
           summary=read(pathlib.Path(os.environ['RUNNER_TEMP'])/'physician-cms-api'/'clinical-linkage.json')
           assert summary['national']['agencyOutcomes']==8
+          assert summary['clinicalRosterRecovery']=={'resolved':9,'held':229}
+          assert summary['national']['medicalDirection']==1229
+          assert summary['national']['directorNpi']==1096
           assert summary['distinctLinkedPhysicianNpis']==334
           assert summary['retainedCmsNpis']==333
           assert summary['linkedNpisWithCmsRecord']==333

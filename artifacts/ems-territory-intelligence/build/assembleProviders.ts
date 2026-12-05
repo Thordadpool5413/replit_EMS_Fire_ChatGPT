@@ -494,7 +494,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         practiceDisposition.set(row.sourceKey,{status:'linked_operating_identity',ref});
         linkedPractices++;
         const addressCounty = indexedRows.get(row.sourceKey)?.censusCountyAsReported;
-        const placement=retainedPracticeCounty(row.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+        const placement=retainedPracticeCounty(row.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames,row.sourceKey,row.sourceRow);
         if(!placement)continue;
         const {county,countyBasis}=placement;
         const locations = countyPracticeLocations.get(county) ?? [];
@@ -502,6 +502,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
           key: row.sourceKey, record: ref, name: p.name, npi,
           address: addressText(row.address), city: row.address.city, reportingPeriod: row.parentSourceDate,
           countyBasis,
+          ...(placement.countyEvidence?{countyEvidence:placement.countyEvidence}:{}),
         });
         if (countyBasis==='Census 2020 ZIP area') counts.secondaryPracticeCountyFromZcta++;
         if (countyBasis==='USGS and Census locality match') counts.secondaryPracticeCountyFromLocality++;
@@ -1166,12 +1167,12 @@ for(const source of secondaryRows){
   // The address belongs to the billing NPI, not necessarily to the operating agency.
   const geocode=joinMonthlyGeocodes(source.parentNpi,practicesByNpi.get(source.parentNpi)??[],coordinatesByNpi.get(source.parentNpi)??[]).find(row=>row.sourceKey===source.sourceKey);
   const addressCounty=geocode?.censusCountyAsReported;
-  const placement=retainedPracticeCounty(source.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+  const placement=retainedPracticeCounty(source.address,addressCounty,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames,source.sourceKey,source.sourceRow);
   practiceDisposition.set(source.sourceKey,{status:'linked_billing_identity',ref:target.ref,...(placement?{county:placement.county}:{})});
   if(!placement)continue;
   const mappedCounty=placement.county;
   const locations=countyPracticeLocations.get(mappedCounty)??[];
-  locations.push({key:source.sourceKey,record:target.ref,name:target.name,npi:source.parentNpi,address:addressText(source.address),city:source.address.city,reportingPeriod:source.parentSourceDate,countyBasis:placement.countyBasis,relationship:'billing-identity'});
+  locations.push({key:source.sourceKey,record:target.ref,name:target.name,npi:source.parentNpi,address:addressText(source.address),city:source.address.city,reportingPeriod:source.parentSourceDate,countyBasis:placement.countyBasis,...(placement.countyEvidence?{countyEvidence:placement.countyEvidence}:{}),relationship:'billing-identity'});
   countyPracticeLocations.set(mappedCounty,locations);
 }
 assert.equal(practiceDisposition.size,secondaryRows.length,'Every retained NPPES secondary address must be accounted for');
@@ -1179,10 +1180,10 @@ assert.equal(practiceDisposition.size,secondaryRows.length,'Every retained NPPES
 // for review even when no operating or billing route can be established.
 const practiceLedger=secondaryRows.map(source=>{
   const geocode=joinMonthlyGeocodes(source.parentNpi,practicesByNpi.get(source.parentNpi)??[],coordinatesByNpi.get(source.parentNpi)??[]).find(row=>row.sourceKey===source.sourceKey);
-  const placement=retainedPracticeCounty(source.address,geocode?.censusCountyAsReported??undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+  const placement=retainedPracticeCounty(source.address,geocode?.censusCountyAsReported??undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames,source.sourceKey,source.sourceRow);
   const disposition=practiceDisposition.get(source.sourceKey)!;
   if(disposition.ref)assert.equal(disposition.county,placement?.county,'Linked practice county must agree with independent source geography');
-  return {sourceKey:source.sourceKey,npi:source.parentNpi,addressState:source.address.state,...disposition,...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{})};
+  return {sourceKey:source.sourceKey,npi:source.parentNpi,addressState:source.address.state,...disposition,...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis,...(placement.countyEvidence?{sourceCountyEvidence:placement.countyEvidence}:{})}:{})};
 });
 await publishSnapshot('practice-reconciliation-national.json',JSON.stringify({schemaVersion:1,sourceRows:secondaryRows.length,rows:practiceLedger}));
 for (const state of Object.keys(manifest.byState)) {

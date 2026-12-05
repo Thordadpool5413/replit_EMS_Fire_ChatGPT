@@ -5,7 +5,9 @@ import {parseWaRateShard} from './waAmbulanceRates';
 import {loadStationHistory,stationHistorySource} from './stationHistory';
 import {loadAllMonthlySecondaryRows,type MonthlySecondaryRow} from './nppesMonthlySecondary';
 
-type PracticeLink={sourceKey:string;npi:string;addressState:string;status:string;ref?:ProviderProfileRef;county?:string};
+import type {ReviewedPracticeCountyEvidence} from './countyPracticeLocations';
+
+type PracticeLink={sourceKey:string;npi:string;addressState:string;status:string;ref?:ProviderProfileRef;county?:string;sourceCountyEvidence?:ReviewedPracticeCountyEvidence};
 const base=()=>(import.meta.env?.BASE_URL??'/')+'data/providers/';
 const cache=new Map<string,Promise<unknown>>();
 function asset<T>(name:string):Promise<T>{
@@ -21,14 +23,14 @@ const practiceSource='https://download.cms.gov/nppes/NPPES_Data_Dissemination_No
 export function reconcilePracticeProjection(rows:MonthlySecondaryRow[],links:PracticeLink[]){
  const native=new Map(rows.map(r=>[r.sourceKey,r]));
  if(native.size!==rows.length||links.length!==rows.length||new Set(links.map(l=>l.sourceKey)).size!==links.length)throw Error('Secondary practice row conservation failed');
- const byRoute=new Map<string,(MonthlySecondaryRow&{relationship:string;county?:string;sourceUrl:string})[]>();
+ const byRoute=new Map<string,(MonthlySecondaryRow&{relationship:string;county?:string;sourceUrl:string;countyEvidence?:ReviewedPracticeCountyEvidence})[]>();
  for(const l of links){
   const row=native.get(l.sourceKey);
   if(!row||row.parentNpi!==l.npi||row.address.state!==l.addressState)throw Error('Secondary practice source identity differs');
   if(!['linked_operating_identity','linked_billing_identity'].includes(l.status))continue;
   if(!l.ref||route(l.ref)!==route(departmentProfile(l.ref)))throw Error('Secondary practice lacks canonical provider');
   const key=route(l.ref),values=byRoute.get(key)??[];
-  values.push({...row,relationship:l.status,county:l.county,sourceUrl:practiceSource});byRoute.set(key,values);
+  values.push({...row,relationship:l.status,county:l.county,...(l.sourceCountyEvidence?{countyEvidence:l.sourceCountyEvidence}:{}),sourceUrl:practiceSource});byRoute.set(key,values);
  }
  return byRoute;
 }

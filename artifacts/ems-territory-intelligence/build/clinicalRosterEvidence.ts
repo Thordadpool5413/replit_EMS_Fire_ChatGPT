@@ -22,7 +22,7 @@ export async function buildHeldClinicalRoster(countyLookup:(state:string,label:s
    assert.equal(matches.length,1,'Held MO source record '+index);
    const r=matches[0];
    const sourceCounty=r.service_state==='MO'&&r.service_county?countyLookup('MO',r.service_county):undefined;
-   result.push({...shared,state:'MO',role:r.service_user_position,credential:r.service_license_number??r.certification_number,rosterScope:row.rosterScope,classification:r.service_classification,street:r.service_street_1,city:r.service_city,zip:r.service_postal_code,reportedCounty:r.service_county,...(sourceCounty?{sourceCounty}:{})});
+   result.push({...shared,state:'MO',role:r.service_user_position,credential:r.service_license_number??r.certification_number,rosterScope:row.rosterScope,classification:r.service_classification,street:r.service_street_1,city:r.service_city,zip:r.service_postal_code,reportedState:r.service_state,reportedCounty:r.service_county,...(sourceCounty?{sourceCounty}:{})});
   }else{
    assert.equal(row.state,'OH');
    const matches=oh.rows.filter(r=>r.state==='OH'&&r.agency===row.agency&&r.person===row.person&&r.source===row.source&&r.city===row.city&&r.role===row.role);

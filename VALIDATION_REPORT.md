@@ -1,5 +1,9 @@
 # Validation report
 
+## December 5 saved source readiness correction
+
+GitHub PR #243, exact head `eb622fe962da2eb3686a71275303dd5ba98e0b47`: Profile presentation run 47562043456 and integration gate 47562043428 passed. The full unit and data suites, typecheck, both production builds, nationwide reconciliation, independent original-value verification, mobile and read-only profile checks, and public/saved evidence parity passed. The public and isolated saved Brevard and Chicago contexts matched at phone and desktop widths; Discovery preserved source IDs and original fields. Zero attempted background writes or external requests were recorded. Nationwide build: 45,580 profiles, 51 jurisdictions, 3,144 county equivalents; 20,650 supplemental rows and 174,315 original typed values independently compared. This is build and representative browser verification, not production or complete upstream source certification. Historical failure 47563361896 was a late draft-status event after merge, not evidence of a new application failure. The main push run 47563370154 must be separately verified. Production recovery remains gated.
+
 ## December 5 retained source delivery
 
 Before the coding environment disconnected, the local implementation passed **838 unit tests with zero failures, cancellations or skips**, workspace TypeScript and the production build. The final frontend/catalog build completed in **4 minutes 41 seconds**. The first build caught West Mason Fire's retained `23d16` versus normalized `23D16` comparison. The corrected guard reuses existing native identity rules while retaining source spelling and rejecting different providers, states and namespaces.

@@ -1,29 +1,9 @@
 name: Project continuity
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    paths: &continuity
-      - ATLAS_MASTER_DIRECTIVE.md
-      - MASTER_DEVELOPMENT_DIRECTIVE.md
-      - docs/development-directive-fingerprints.json
-      - docs/history/**
-      - SOURCE_REGISTRY.json
-      - ARCHITECTURE_MAP.md
-      - DEPLOYMENT_RUNBOOK.md
-      - CHANGELOG.md
-      - EXECUTION_ROADMAP.md
-      - REQUIREMENTS_MATRIX.md
-      - DATA_COVERAGE_REPORT.json
-      - INTELLIGENCE_ELIGIBILITY_POLICY.json
-      - INTELLIGENCE_ELIGIBILITY_REPORT.json
-      - DATA_DISPLAY_MAPPING.json
-      - RESEARCH_BACKLOG.md
-      - VALIDATION_REPORT.md
-      - AGENTS.md
-      - scripts/check-project-continuity.py
-      - .github/workflows/project-continuity.yml
-  pull_request:
-    paths: *continuity
 permissions:
   contents: read
 jobs:
@@ -32,3 +12,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check-project-continuity.py
+      - run: python3 -m unittest scripts.test_verify_main_checks scripts.test_release_workflow_contract -v

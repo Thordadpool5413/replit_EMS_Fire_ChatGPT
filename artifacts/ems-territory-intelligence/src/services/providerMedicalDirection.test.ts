@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import floridaMqaBatch from '../data/providerFloridaMqaBatch.json';
 import floridaNpiCorroboration from '../data/providerFloridaNpiCorroboration.json';
 import {reviewedFloridaNpi} from '../data/providerMedicalDirection';
@@ -111,4 +112,25 @@ test('exact Florida state license corroboration resolves four individual identit
   assert.throws(()=>reviewedFloridaNpi({name:row.boardName,license:'FL '+row.boardLicense,npi:'0000000000'}));
  }
  assert.equal(reviewedFloridaNpi({name:'James Jerome Augustine, MD',license:'FL ME111185'}),undefined);
+});
+
+test('retained monthly cardiac arrest counts and ROSC rates reach the exact Coral Springs provider without derived mortality',()=>{
+ const raw=readFileSync(new URL('../../../../research/sources/followup-coral.md',import.meta.url),'utf8');
+ const chart=raw.split('**2024 - 2025 CARDIAC ARREST & ROSC RATES**')[1].split('---')[0];
+ const expected=[...chart.matchAll(/\|\s*([A-Za-z]{3}) (\d{4})\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/g)].map(m=>{
+   const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1])+1;
+   return [m[2]+'-'+String(month).padStart(2,'0'),Number(m[3]),Number(m[4])];
+ });
+ assert.equal(expected.length,12);
+ const metrics=findProviderEvidenceByConfirmedKeys(['FDID:FL:10151'])?.quality??[];
+ const monthly=metrics.filter(m=>m.label==='Monthly reported ROSC rate');
+ const counts=metrics.filter(m=>m.label==='Monthly reported cardiac arrests');
+ assert.deepEqual(monthly.map(m=>[m.reportingPeriod,counts.find(c=>c.reportingPeriod===m.reportingPeriod)?.value,m.value]),expected);
+ assert.ok(monthly.every(m=>m.clinicalObservation?.scope==='provider'&&m.clinicalObservation.kind==='outcome'&&m.clinicalObservation.numerator===null&&m.clinicalObservation.denominator===null));
+ assert.equal(counts.reduce((n,m)=>n+m.value,0),100);
+ assert.equal(monthly.filter(m=>m.value===0).length,2);
+ const gainesville=findProviderEvidenceByConfirmedKeys(['FDID:FL:11012'])?.quality?.find(m=>m.clinicalObservation?.measureId==='gainesville-2024-field-rosc-to-ed');
+ assert.equal(gainesville?.value,20);
+ assert.equal(gainesville?.clinicalObservation?.numerator,16);
+ assert.equal(gainesville?.clinicalObservation?.denominator,79);
 });

@@ -1,16 +1,17 @@
 {
-  "nationalDelta": {
-    "resolvedOversightPhysician": 22,
-    "providerClinicalObservation": 2
-  },
+  "nationalDelta": {},
   "clinicalLinkage": {
+    "clinicalRosterRecovery": {
+      "held": 229,
+      "resolved": 9
+    },
     "clinicalValueDelivery": {
-      "oversightProfilesWithoutNpi": 124,
-      "profiles": 1229,
+      "oversightProfilesWithoutNpi": 133,
+      "profiles": 1238,
       "profilesWithoutCounty": 8,
       "qualityObservations": 70,
       "qualityProfilesWithoutOversight": 9,
-      "roleObservations": 1227,
+      "roleObservations": 1236,
       "structuredObservations": 27
     },
     "counties": 3144,
@@ -30,7 +31,7 @@
       "incidents": 18711,
       "inventory": 11,
       "medicaid": 4496,
-      "medicalDirection": 1220,
+      "medicalDirection": 1229,
       "medicare": 5447,
       "namedContacts": 11,
       "officialEnrollment": 5248,

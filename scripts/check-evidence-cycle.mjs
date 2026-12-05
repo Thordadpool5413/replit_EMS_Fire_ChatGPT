@@ -90,9 +90,10 @@ try {
     { profile: 'IL/registry/usfa:IL:CS931', name: 'Chicago Fire Department',
       terms: ['$10,000,000', 'Contract ceiling', 'ZOLL MEDICAL CORP', '2023-12-20', '2028-12-19'], id: 'CS931', state: 'IL' },
   ];
+  const geography={profile:'IA/registry/usfa:IA:85010',name:'Nevada Fire Department',id:'85010',state:'IA',terms:['19169','19095','1209 6th St','candidate_pending_reconciliation']};
   // The isolated saved-account fixtures exist only in this temporary browser; no server writes.
   const fixture = JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json', import.meta.url)))[0];
-  const entries = cases.map(item => {
+  const entries = [...cases,geography].map(item => {
     const record = structuredClone(fixture);
     Object.assign(record, { id: 'qa-evidence-' + item.id, name: item.name, stateCode: item.state, fdid: item.id,
       registryIdentity: { sourceName: 'USFA NFDR', stateCode: item.state, identifier: item.id, name: item.name,
@@ -142,9 +143,31 @@ try {
       await verifyDiscovery(item,width,'public-discovery-source-context');
     }
   }
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    const url=new URL(base);url.searchParams.set('profile',geography.profile);url.hash='sources';
+    await send('Page.navigate',{url:url.href});
+    await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
+    await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
+    await wait('document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
+    await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
+    await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
+    const original=await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').innerText`);
+    for(const term of geography.terms)assert(original.includes(term),'Geography original missing '+term);
+    assert(original.includes('Not an assigned provider county'),'Candidate limitation is missing');
+    await wait('document.querySelector(\'[data-geography-review="candidate"]\')','shared candidate preparation');
+    const receipt=await sourceReceipt();
+    assert(!receipt.overflow,'Geography context overflow');
+    publicContextReceipts.set(geography.profile+'/'+width,receipt);
+    procurementReceipts.set(geography.profile+'/'+width,await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');return {sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))};})()`));
+    results.push({kind:'public-geography-original-context',profile:geography.profile,width,passed:true});
+    url.hash='discovery';await send('Page.navigate',{url:url.href});
+    await verifyDiscovery(geography,width,'public-discovery-geography');
+  }
   await send('Page.addScriptToEvaluateOnNewDocument', { source:
     `if(location.origin===${JSON.stringify(new URL(base).origin)})localStorage.setItem("zoll_pulseiq_custom_agencies_v8",${JSON.stringify(JSON.stringify(entries))});` });
-  for (const width of [390, 1440]) for (const item of cases) {
+  for (const width of [390, 1440]) for (const item of [...cases,geography]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 700 });
     await send('Page.navigate', { url: base });
     await wait('Boolean(document.querySelector("main"))', 'workspace');
@@ -152,6 +175,7 @@ try {
     await wait(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].some(e=>e.innerText.includes(${JSON.stringify(item.name)})))`, 'saved fixture');
     await ev(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].find(e=>e.innerText.includes(${JSON.stringify(item.name)}))).click()`);
     await wait('Boolean(document.querySelector(".profile-redesign .acp-header"))', 'saved profile');
+    if(item!==geography){
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Purchasing'))).click()`);
     await wait(`document.querySelector('[aria-label="Documented procurement"]')?.innerText.includes(${JSON.stringify(item.terms[0])})`, 'saved procurement');
     for (const dark of [false, true]) {
@@ -160,6 +184,7 @@ try {
       for (const term of item.terms) assert(data.text.includes(term), 'Saved profile missing ' + term);
       assert(!data.overflow, 'Saved procurement overflow');
       results.push({ kind: 'isolated-saved-fixture', profile: item.profile, width, dark, passed: true });
+    }
     }
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Visit plan'))).click()`);
     await wait('document.querySelector(\'[data-testid="provider-precall-planner"]\')', 'saved preparation');

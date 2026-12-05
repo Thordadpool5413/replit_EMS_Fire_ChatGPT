@@ -62,6 +62,10 @@ jobs:
           assert all(a>=b for f,v in new['counties'].items() for a,b in zip(v,old['counties'][f]))
           summary=read(pathlib.Path(os.environ['RUNNER_TEMP'])/'mo-roster-recovery'/'clinical-linkage.json')
           assert summary['clinicalRosterRecovery']=={'resolved':9,'held':229}
+          assert summary['national']['directorNpi']==old['national']['resolvedOversightPhysician']
+          assert summary['national']['agencyOutcomes']==8
+          assert summary['distinctLinkedPhysicianNpis']==334
+          assert summary['retainedCmsNpis']==330
           result={'nationalDelta':delta,'clinicalLinkage':summary,'limits':'Verified build artifacts only; live production not tested.'}
           pathlib.Path('docs/clinical-intelligence/2026-12-04-mo-roster-recovery-built-audit.json').write_text(json.dumps(result,indent=2)+'\n')
           print(json.dumps(delta))

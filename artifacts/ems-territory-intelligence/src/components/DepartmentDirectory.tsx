@@ -1,3 +1,4 @@
+import { geographyReviewForArea } from '../services/reviewedProviderGeography';
 import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {coverageLabels,loadDepartmentCoverage,loadDepartmentEvidenceIndex,evidenceCategories,evidenceCategorySections,type Coverage,type EvidenceCategory} from '../services/departmentCoverage';
@@ -247,6 +248,22 @@ function CountyPracticeAddresses({ state, county, city, search }: { state: strin
   );
 }
 
+function AreaGeographyReview({state,county}:{state:string;county:string}){
+ const query=useQuery({queryKey:['geography-review-directory',state],queryFn:()=>loadProviderCatalog(state),staleTime:Infinity});
+ const rows=geographyReviewForArea(query.data??[],state,county);
+ if(query.isPending)return null;
+ if(query.isError)return <p role="status">Geography review context unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>;
+ if(!rows.length)return null;
+ return <details className="dd-archive" data-testid="area-geography-review"><summary>Provider geography research awaiting verification ({rows.length})</summary>
+ <p>Separate review context, not confirmed county membership, station locations, service coverage or additional department counts. County selection shows only explicitly researched candidate FIPS codes.</p>
+ <ul>{rows.map(({row,evidence:e})=><li key={e.sourceId} className="pr-source-tile">
+ <a className="pr-source-link" href={providerProfileHref(row.ref)+'#sources'}>{row.name}</a>
+ <p>{e.scope.replace(/_/g,' ')} · {e.candidateCountyFips.length?e.candidateCountyFips.join(', '):'County unresolved'}</p>
+ {e.corroboratedAddress&&<p>{e.corroboratedAddress}</p>}
+ <p>{e.limitations}</p><a href={e.source.url} target="_blank" rel="noreferrer">Research source</a>
+ </li>)}</ul></details>;
+}
+
 export function AreaDepartmentDirectory({
   state,
   county,
@@ -291,6 +308,7 @@ export function AreaDepartmentDirectory({
         </label>
       </header>
       <CoverageDetails state={state} county={county}/>
+      {!city&&<AreaGeographyReview state={state} county={county}/>}
       {selected!=='stations'&&<label className="dd-unassigned">Evidence category <select aria-label="Filter departments by mapped evidence" value={evidenceCategory} onChange={e=>setEvidenceCategory(e.target.value as EvidenceCategory|'')}><option value="">All provider records</option>{evidenceCategories.map(key=><option key={key} value={key}>{coverageLabels[key]}</option>)}</select></label>}
       {!county && <label className="dd-unassigned">
         <input type="checkbox" checked={unassignedOnly} onChange={(e) => setUnassignedOnly(e.target.checked)} />

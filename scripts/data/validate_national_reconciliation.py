@@ -137,6 +137,10 @@ def validate(d):
     for npi,value in extra["physicians"].items():
         assert npi not in raw_physicians or raw_physicians[npi]==value
         raw_physicians[npi]=value
+    from physician_api_edition import reviewed_physician_api
+    api_records=reviewed_physician_api(raw_dir,original)
+    assert not set(api_records)&set(raw_physicians)
+    raw_physicians.update(api_records)
     assert set(raw_physicians)==set(physician_ledger)
     physician_expected={}
     for kind in ("annual","procedures","measures","scores"):

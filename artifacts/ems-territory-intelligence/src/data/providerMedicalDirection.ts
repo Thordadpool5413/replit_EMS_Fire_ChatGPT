@@ -1,4 +1,6 @@
 import floridaMqaBatch from './providerFloridaMqaBatch.json';
+import floridaNpiCorroboration from './providerFloridaNpiCorroboration.json';
+import {validateNpiCheckDigit} from '../services/npiVerificationService';
 import type { ProviderEvidence, ProviderEvidenceSource, ProviderMedicalOversight } from './providerProfileEvidence';
 
 const floridaDirectors = (page: number, observedOn: string): ProviderEvidenceSource => ({
@@ -22,6 +24,27 @@ const austinOffice: ProviderEvidenceSource = {
 const mqaMcPherson = floridaBoard(49633);
 const mcPherson = { name: 'John Ramey McPherson, MD', license: 'FL ME58708', npi: '1437260791' };
 
+// Keep the original board/roster observation unchanged; supplement only an
+// exact state license and compatible professional identity. Leading zeros and
+// punctuation are presentation differences within the same ME/OS namespace.
+function floridaLicenseKey(value:string){
+  const match=/^(?:FL\s+)?(ME|OS)\s*0*(\d+)\.?$/i.exec(value.trim());
+  return match?match[1].toUpperCase()+match[2]:undefined;
+}
+function professionalName(value:string){return value.toUpperCase().match(/[A-Z]+/g)??[];}
+export function reviewedFloridaNpi(person:ProviderMedicalOversight['person']){
+  const key=floridaLicenseKey(person.license);
+  const matches=floridaNpiCorroboration.records.filter(r=>key&&r.boardLicense===key&&r.boardName===person.name);
+  if(!matches.length)return undefined;
+  if(matches.length!==1)throw Error('Conflicting Florida physician identity');
+  const row=matches[0],tokens=professionalName(person.name);
+  if(row.enumerationType!=='individual'||row.nppesStatus!=='A'||row.licenseState!=='FL'||
+    floridaLicenseKey(row.reportedLicense)!==key||!validateNpiCheckDigit(row.npi).isValid||
+    ![...professionalName(row.firstName),...professionalName(row.lastName)].every(token=>tokens.includes(token))||
+    row.sourceUrl!=='https://npiregistry.cms.hhs.gov/provider-view/'+row.npi||
+    (person.npi&&person.npi!==row.npi))throw Error('Invalid reviewed Florida NPI '+key);
+  return row;
+}
 const floridaOversight = (
   id: string,
   person: ProviderMedicalOversight['person'],
@@ -29,16 +52,23 @@ const floridaOversight = (
   medicalBoard: ProviderEvidenceSource,
   reportedEffectiveOn: string,
   observedOn = '2026-11-30',
-): ProviderMedicalOversight => ({
-  id: 'FL-MQA:EMS:' + id + ':' + person.license,
-  person,
-  role: 'EMS medical director',
-  scope: 'Provider license ' + id,
-  observedOn,
-  reportedEffectiveOn,
-  source: floridaDirectors(page, observedOn),
-  corroboration: [medicalBoard],
-});
+): ProviderMedicalOversight => {
+  const reviewed=reviewedFloridaNpi(person);
+  return {
+    id: 'FL-MQA:EMS:' + id + ':' + person.license,
+    person: reviewed?{...person,npi:reviewed.npi}:person,
+    role: 'EMS medical director',
+    scope: 'Provider license ' + id,
+    observedOn,
+    reportedEffectiveOn,
+    source: floridaDirectors(page, observedOn),
+    corroboration: [medicalBoard,...(reviewed?[{
+      label:'Official NPPES individual identity: matching Florida license '+reviewed.reportedLicense,
+      date:'Accessed '+floridaNpiCorroboration.observedOn+'; NPPES last updated '+reviewed.lastUpdated,
+      url:reviewed.sourceUrl,
+    }]:[])],
+  };
+};
 
 const verifiedFloridaBatch: ProviderEvidence[] = floridaMqaBatch.records.map(row => ({
   registryKey: row.registryKey,

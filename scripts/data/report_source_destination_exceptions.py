@@ -23,7 +23,113 @@ def read(path):
 def write(path,value):
     path.write_text(json.dumps(value,indent=2,sort_keys=True)+"\n")
 
-def report(root,out,contract):
+REGISTRY=Path("artifacts/ems-territory-intelligence/public/registry")
+
+class RetainedGeographyEvidence:
+    """Review exact source-native evidence without promoting a county assignment.
+
+    Source jurisdiction, mailing location, address point and operating area are
+    separate. The result supplements the existing held-record disposition.
+    """
+    def __init__(self,root,states,county_state):
+        self.root=root
+        self.states=set(states)
+        self.county_state=county_state
+        self.cache={}
+
+    def load(self,relative):
+        if relative not in self.cache:
+            try:
+                self.cache[relative]=read(self.root/relative)
+            except FileNotFoundError:
+                self.cache[relative]=None
+        return self.cache[relative]
+
+    @staticmethod
+    def unique(rows,key,value):
+        if rows is None:
+            return None
+        matches=[r for r in rows if r.get(key)==value]
+        assert len(matches)<=1,('Duplicate retained geography key',key,value)
+        return matches[0] if matches else None
+
+    def assess(self,dataset,row):
+        routes=row.get('routes',[])
+        if row.get('status')!='geography_unresolved' or not routes:
+            return None
+        if dataset not in ('provider-geography','nppes-practices'):
+            return None
+        def result(code,action,paths,**extra):
+            return dict(classification=code,action=action,sourceFiles=paths,
+                        countyAssignmentChanged=False,**extra)
+        if len(routes)!=1:
+            return result('multiple_provider_routes','Review all verified provider relationships independently',[])
+        route=routes[0]; state=route['state']; key=route['route']
+        assert state in self.states and '/' in key
+        kind,identifier=key.split('/',1)
+        if dataset=='nppes-practices':
+            source_id=row['id']; parts=source_id.split(':')
+            assert len(parts)==4 and parts[0]=='NPI' and parts[1].isdigit() and len(parts[1])==10 and parts[2]=='secondary'
+            prefix=parts[1][:2]; paths=['nppes-secondary/'+prefix+'.json','nppes-secondary-geocode/'+prefix+'.json']
+            source=self.unique(self.load(paths[0]),'sourceKey',source_id)
+            geocode=self.unique(self.load(paths[1]),'sourceKey',source_id)
+            if source is None or geocode is None:
+                return result('practice_source_unavailable','Recover the exact retained practice and geocode rows',paths)
+            assert source['parentNpi']==geocode['parentNpi']==parts[1]
+            assert source['address']==geocode['address'] and source['address']['state']==row.get('sourceState')
+            county=geocode.get('censusCountyAsReported')
+            if county and self.county_state.get(county)==source['address']['state']:
+                return result('practice_county_candidate','Verify geocode and county transformation; do not use provider headquarters',paths,sourceAddressState=source['address']['state'],candidateCounty=county,geocodeStatus=geocode['geocodeStatus'])
+            return result('practice_no_supported_county','Seek an independently supported exact practice address county; preserve the operating or billing relationship',paths,sourceAddressState=source['address']['state'],geocodeStatus=geocode['geocodeStatus'],reportedCounty=county)
+        if kind=='registry' and identifier.startswith(('nppes:','usfa:')):
+            native='NPI:'+identifier[6:] if identifier.startswith('nppes:') else 'FDID:'+identifier[5:]
+            path='locations/'+state+'.json'
+            entry=self.unique(self.load(path),'key',native)
+            if entry is None:
+                return result('registry_location_missing','Recover the source-native location or establish why it is not in the retained location edition',[path,'national/'+state+'.json'],nativeKey=native)
+            assert entry['state']==state
+            source_county=entry.get('sourceCounty') or None; located=entry.get('countyFips') or None
+            status=entry['status']; details=dict(nativeKey=native,locationStatus=status,registryCounty=source_county,locatedCounty=located)
+            if status=='mapped' and source_county and located and source_county!=located:
+                return result('conflicting_county_evidence','Corroborate the exact physical address independently; keep registry and street-match counties distinct',[path],**details)
+            if status=='mapped' and located and self.county_state.get(located)==state:
+                return result('registry_county_candidate','Trace the county into canonical geography and verify its evidence before promotion',[path],**details)
+            if status=='historical':
+                return result('historical_location','Confirm current operating status and effective-period geography; do not promote historical information',[path],**details)
+            if status=='not-eligible':
+                return result('location_not_eligible','Review source address eligibility before any geographic assignment',[path],**details)
+            return result('registry_no_supported_county','Seek exact authoritative address or county evidence; do not infer from ZIP or nearby provider',[path],**details)
+        if kind=='regional-ems' and state=='TX' and identifier.startswith('TX-DSHS:license:'):
+            path='state-ems-review/TX-review.json'; catalog=self.load(path)
+            entry=self.unique(catalog['records'] if catalog else None,'sourceKey',identifier)
+            if entry is None:
+                return result('roster_source_unavailable','Recover the exact Texas license record',[path])
+            address_state=entry.get('state'); details=dict(nativeKey=identifier,licensingState=state,mailingState=address_state,mailingCounty=entry.get('mailingCounty'))
+            if address_state in self.states and address_state!=state:
+                return result('out_of_jurisdiction_mailing','Preserve Texas license and out-of-state mailing context separately; seek Texas operating sites rather than assigning a Texas county',[path],**details)
+            return result('texas_mailing_county_unresolved','Find independently supported mailing geography and operating locations; do not infer one from the other',[path],**details)
+        if kind=='state-ems' and state in ('OH','MA'):
+            path='state-ems/'+state+'.json'; catalog=self.load(path)
+            entry=self.unique(catalog['records'] if catalog else None,'identifier',identifier)
+            if entry is None:
+                return result('roster_source_unavailable','Recover the exact state roster record',[path])
+            code='city_only_roster' if state=='OH' else 'retained_street_address_without_county'
+            return result(code,'Corroborate the source-native roster location using authoritative physical address evidence; do not infer county from roster code or city alone',[path],nativeKey=identifier)
+        if kind=='neris':
+            paths=['neris-stations/'+state+'.json','neris-station-map/'+state+'.json']
+            entry=self.unique(self.load(paths[0]),'id',identifier); station_map=self.load(paths[1])
+            if entry is None or station_map is None:
+                return result('neris_source_unavailable','Recover the exact department and station-map source',[*paths],nativeKey=identifier)
+            stations=[s for s in station_map if s.get('parentId')==identifier and not s.get('parentNameConflict')]
+            if stations and all(s.get('countyBasis')=='outside-reported-state-boundaries' for s in stations):
+                return result('outside_reported_jurisdiction','Preserve source jurisdiction and out-of-boundary station evidence; do not assign a domestic county',[*paths],nativeKey=identifier,stationRecords=len(stations))
+            address=entry.get('address') or []; street=address[0] if address else None
+            if not street or street.strip().isdigit():
+                return result('incomplete_primary_address','Recover a verified physical street address; source ZIP or generalized point does not establish the location',[*paths],nativeKey=identifier)
+            return result('neris_county_unresolved','Review source department and station evidence separately',[*paths],nativeKey=identifier)
+        return result('unsupported_geography_source','Trace this source-native geography pathway without guessing',[])
+
+def report(root,out,contract,registry=REGISTRY):
     out.mkdir(parents=True,exist_ok=True)
     field=read(root/"field-lineage-national.json")
     supplemental=read(out/"integration-verification.json")
@@ -83,6 +189,9 @@ def report(root,out,contract):
         for county in read(root/("reconciliation-"+state+".json"))["counties"]:
             assert county not in county_state
             county_state[county]=state
+    geography=RetainedGeographyEvidence(registry,state_set,county_state)
+    geography_counts=Counter()
+    geography_reviewed=0
     with (out/"source-destination-record-exceptions.jsonl").open("w") as target:
         for dataset,meta in sorted(reconciliation["datasets"].items()):
             ledger=read(root/("reconciliation-source-"+dataset+".json"))
@@ -103,12 +212,17 @@ def report(root,out,contract):
                 has_provider=bool(verified_routes)
                 scope_key=("provider" if has_provider else "no_provider")+("_county" if has_county else "_state" if has_state else "_no_source_geography")
                 scopes[dataset][scope_key]+=1
+                geographic_review=geography.assess(dataset,row)
+                if geographic_review is not None:
+                    geography_counts[geographic_review["classification"]]+=1
+                    geography_reviewed+=1
                 target.write(json.dumps({
                     "dataset":dataset,"sourceId":row["id"],"source":meta["source"],
                     "grain":meta["grain"],"status":status,"reason":row["reason"],
                     "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
                     "verifiedRoutes":row.get("routes",[]),"candidateRoutes":row.get("candidates",[]),
-                    "destination":meta.get("destination"),"action":HELD[status],
+                    "destination":meta.get("destination"),"action":geographic_review["action"] if geographic_review else HELD[status],
+                    **({"retainedGeographyEvidence":geographic_review} if geographic_review else {}),
                     "independentDelivery":{"sourceStateSupported":has_state,"sourceCountySupported":has_county,
                         "verifiedProviderSupported":has_provider,"scopeClassification":scope_key,
                         "associatedCounties":row.get("counties",[]),
@@ -117,6 +231,7 @@ def report(root,out,contract):
                 },sort_keys=True)+"\n")
             for status in HELD:
                 assert counts[dataset][status]==reconciliation["national"][dataset][status],(dataset,status)
+    assert geography_reviewed==sum(geography_counts.values())
     held=sum(sum(v.values()) for v in counts.values())
     for dataset,totals in counts.items():
         assert sum(scopes[dataset].values())==sum(totals.values()),dataset
@@ -132,6 +247,7 @@ def report(root,out,contract):
         "definedPaths":len(declared),"observedPaths":sum(bool(mapped[k]) for k in declared),
         "mappedOccurrences":sum(mapped.values()),"reviewOccurrences":sum(unknown.values()),
         "heldSourceRecords":held,"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
+        "providerLinkedGeographyReview":{"records":geography_reviewed,"byClassification":dict(geography_counts),"scope":"Retained exact-source assessment; not a county assignment or exception closure"},
         "retainedDatasetInventory":len(inventory["datasets"]),"declaredDatabaseTables":len(inventory["tables"]),
         "staticEndpointDeclarations":len(inventory["endpoints"]),"dynamicDeclarations":len(inventory["dynamic"]),
         "stages":{"public_catalog":"verified by preceding build checks","public_field_projection":"accounted; unknowns explicitly reported",

@@ -44,6 +44,11 @@ def check_values(expected,actual,allowed):
     assert expected_rows==actual_rows,'Missing, changed, extra or duplicate typed source row'
     assert all(len(r['fields']) and all(f['field'] in allowed[r['groupId']] for f in r['fields']) for r in actual),'Unregistered delivered field'
     for r in actual:
+        if r['groupId']=='secondary-practice-details':
+            fields={f['field']:f['value'] for f in r['fields']}
+            # Scope is verified independently of the implementation's classifier.
+            expected_scope={'linked_operating_identity':'geography','linked_billing_identity':'billing-organization'}.get(fields.get('relationship'))
+            assert expected_scope is not None and r.get('scope')==expected_scope, 'Incorrect secondary practice relationship scope'
         for key,prefix in [('sourceRecordId','src:'),('associationId','assoc:'),('observationId','obs:'),('revisionId','rev:')]:
             v=r[key]; assert v.startswith(prefix) and len(v)==len(prefix)+64 and all(c in '0123456789abcdef' for c in v[len(prefix):]),key
     return {'rows':len(actual),'values':sum(len(r['fields']) for r in actual)}

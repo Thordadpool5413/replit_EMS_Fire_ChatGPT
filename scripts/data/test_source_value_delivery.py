@@ -25,4 +25,15 @@ class OriginalValues(unittest.TestCase):
     def test_unknown_field(self):
         self.receipt[0]['fields'].append({'field':'withheld','path':'withheld','value':'not public'})
         with self.assertRaises(AssertionError):self.check()
+class PracticeScope(unittest.TestCase):
+    def test_operating_and_billing_scope_checked_independently(self):
+        group='secondary-practice-details'
+        allowed={group:{'relationship','parentSourceDate'}}
+        for relationship,scope in [('linked_operating_identity','geography'),('linked_billing_identity','billing-organization')]:
+            source={group:[{'relationship':relationship,'parentSourceDate':'2026-11-09 monthly release'}]}
+            receipt={'groupId':group,'fields':list(leaves(source[group][0])),'scope':scope,'sourceRecordId':'src:'+'a'*64,'associationId':'assoc:'+'b'*64,'observationId':'obs:'+'c'*64,'revisionId':'rev:'+'d'*64}
+            self.assertEqual(check_values(source,[receipt],allowed),{'rows':1,'values':2})
+            receipt['scope']='provider'
+            with self.assertRaisesRegex(AssertionError,'Incorrect secondary practice relationship scope'):
+                check_values(source,[receipt],allowed)
 if __name__=='__main__':unittest.main()

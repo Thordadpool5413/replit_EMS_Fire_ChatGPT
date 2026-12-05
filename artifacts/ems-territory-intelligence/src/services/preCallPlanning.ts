@@ -1,4 +1,5 @@
 import type {Agency} from '../types';
+import {formatSourceContext,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
 import {utcDay} from './documentedIntelligence';
@@ -170,9 +171,9 @@ export function buildPreCallPlan(agency:Agency,directory:Agency[],focus:CallFocu
  if(selected==='recommended'&&needsReview)return {...base,topic:'Source verification',status:'evidence-review',context:'No eligible priority signal is available and local evidence requires review.',points:review,preparation:'Resolve the source disagreements in Sources before relying on the records.',reviewNote};
  return {...base,topic:'General account discovery',status:'discovery',context:'No document-led claim is selected. Questions are exploratory; no purchase intent, installed fleet or decision maker is assumed.',points:discovery,preparation:'Confirm organization, roles and operating priorities before discussing a specific product.',reviewNote};
 }
-export function formatPreCallPlan(plan:CallPlan):string{
+export function formatPreCallPlan(plan:CallPlan,publicContext?:SourceContext):string{
  const p=plan.points,e=plan.source;
- return ['ATLAS | Pre-call research brief',plan.accountName+' · '+plan.stateCode,'Prepared '+plan.asOf+' UTC | '+plan.topic,plan.context,'Internal preparation only. Local records are not independently verified; validate before use.','Objective: '+p.objective,'Before contact: '+plan.preparation,'Suggested opening: '+p.opening,'Three qualifying questions:',...p.questions.map((q,i)=>(i+1)+'. '+q),'Roles to confirm: '+p.role,'Possible objection (hypothetical): '+p.objection,'Suggested response: '+p.response,'Proposed commitment: '+p.commitment,...(plan.reviewNote?[plan.reviewNote]:[]),...(e?['Original source: '+e.sourceName+' · '+e.sourceRecordId+' · '+e.documentDate,e.sourceUrl]:[])].join('\n');
+ return ['ATLAS | Pre-call research brief',plan.accountName+' · '+plan.stateCode,'Prepared '+plan.asOf+' UTC | '+plan.topic,plan.context,'Internal preparation only. Local records are not independently verified; validate before use.','Objective: '+p.objective,'Before contact: '+plan.preparation,'Suggested opening: '+p.opening,'Three qualifying questions:',...p.questions.map((q,i)=>(i+1)+'. '+q),'Roles to confirm: '+p.role,'Possible objection (hypothetical): '+p.objection,'Suggested response: '+p.response,'Proposed commitment: '+p.commitment,...(plan.reviewNote?[plan.reviewNote]:[]),...(e?['Original source: '+e.sourceName+' · '+e.sourceRecordId+' · '+e.documentDate,e.sourceUrl]:[])].join('\n')+(publicContext?'\n\n'+formatSourceContext(publicContext):'');
 }
 
 /** Shared coaching templates, without importing local document claims into a reviewed brief. */

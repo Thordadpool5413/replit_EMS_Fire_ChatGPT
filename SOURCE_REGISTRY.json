@@ -1280,7 +1280,7 @@
       "historical stations",
       "NPPES secondary practices"
     ],
-    "status": "Local nationwide original value checks passed. The recovered candidate requires exact revision CI and browser verification recorded with its pull request.",
+    "status": "Reconstructed after loss of the original local candidate. Prior counts are historical only. Exact revision build, nationwide original value checks and browser verification are pending.",
     "limitations": "The shared context preserves source scope. Billing and related physician records are not individual EMS agency outcomes; awards are not purchases."
   }
 }

@@ -1,0 +1,148 @@
+/** Canonical, public-only context for already projected source rows. No acquisition or identity matching here. */
+export type Scalar=string|number|boolean;
+export type FieldValue={field:string;path:string;value:Scalar};
+export type FieldGroup={id:string;category:string;subject:string;storage:string;rows:FieldValue[][]};
+export type Projection={groups:FieldGroup[];counts:{mapped:Record<string,number>;unmapped:Record<string,number>}};
+export type ProviderRef={state:string;source:'registry'|'neris'|'state-ems'|'regional-ems';id:string};
+export type Scope='provider'|'billing-organization'|'physician'|'station'|'geography'|'source-edition'|'unresolved';
+export type Kind='observation'|'summary'|'metadata';
+export type SourceObservation={groupId:string;category:string;subject:string;scope:Scope;kind:Kind;sourceRecordId:string;associationId:string;observationId:string;revisionId:string;identityBasis:'native'|'content';source:{label:string;date:string;url:string};fields:FieldValue[];detail:string;limitation:string;question:string};
+export type SourceContext={provider:{ref:ProviderRef;key:string;route:string};groups:FieldGroup[];observations:SourceObservation[];preparation:SourceObservation[];unavailable:string[];counts:{mapped:Record<string,number>;unmapped:Record<string,number>}};
+
+// Synchronous, browser-compatible SHA-256 for deterministic content IDs; not for authentication.
+const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const rot=(x:number,n:number)=>(x>>>n)|(x<<(32-n));
+export function sha256(text:string){
+ const bytes=new TextEncoder().encode(text), padded=new Uint8Array(Math.ceil((bytes.length+9)/64)*64);padded.set(bytes);padded[bytes.length]=128;
+ const view=new DataView(padded.buffer);view.setUint32(padded.length-8,Math.floor(bytes.length/0x20000000));view.setUint32(padded.length-4,(bytes.length*8)>>>0);
+ const h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64);
+ for(let off=0;off<padded.length;off+=64){for(let i=0;i<16;i++)w[i]=view.getUint32(off+4*i);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(rot(a,7)^rot(a,18)^(a>>>3))+w[i-7]+(rot(b,17)^rot(b,19)^(b>>>10)))>>>0;}
+  let [a,b,c,d,e,f,g,z]=h;for(let i=0;i<64;i++){const t1=(z+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c)))>>>0;z=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}[a,b,c,d,e,f,g,z].forEach((v,i)=>h[i]=(h[i]+v)>>>0);
+ }return h.map(n=>n.toString(16).padStart(8,'0')).join('');
+}
+const digest=(value:unknown)=>sha256(JSON.stringify(value));
+const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
+const typed=(v:Scalar)=>[typeof v,v];
+export function canonicalFields(fields:readonly FieldValue[]){return fields.map(v=>[v.field,v.path,...typed(v.value)]).sort((a,b)=>cmp(JSON.stringify(a),JSON.stringify(b)));}
+export function normalizedSourceKey(key:string){
+ if(/^FDID:[A-Z]{2}:[-A-Za-z0-9]+$/.test(key))return key.toUpperCase();
+ if(/^NERIS:[-A-Za-z0-9]+$/.test(key))return key.toUpperCase();
+ return key;
+}
+export function routeKey(ref:ProviderRef){return ref.state+'/'+ref.source+'/'+ref.id;}
+export function sameProvider(a:ProviderRef,b:ProviderRef){
+ if(a.state!==b.state||a.source!==b.source)return false;
+ if(a.id===b.id)return true;
+ return a.source==='registry'&&a.id.startsWith('usfa:'+a.state+':')&&b.id.startsWith('usfa:'+b.state+':')&&normalizedSourceKey(a.id.replace(/^usfa:/,'FDID:'))===normalizedSourceKey(b.id.replace(/^usfa:/,'FDID:'));
+}
+export function uniqueProvider<T extends {ref:ProviderRef}>(rows:readonly T[],ref:ProviderRef){const found=rows.filter(r=>sameProvider(r.ref,ref));if(found.length!==1)throw Error('No unique canonical provider directory match');return found[0].ref;}
+export function publicSourceUrl(value:string){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:undefined;}catch{return undefined;}}
+const get=(row:FieldValue[],...names:string[])=>{for(const n of names){const v=row.find(f=>f.field===n&&f.value!==''&&f.value!==undefined);if(v)return String(v.value);}return '';};
+const kinds=(g:FieldGroup):Kind=>g.id.startsWith('fact-')?'summary':['brief-status','evidence-identity','payment-identity','award-edition','public-assistance-edition','state-ems-edition'].includes(g.id)?'metadata':'observation';
+function scope(g:FieldGroup,fields:FieldValue[]):Scope{
+ if(g.id.startsWith('physician-'))return 'physician';
+ const explicit=get(fields,'clinicalObservation.scope');
+ if(explicit){if(/physician|individual|group/i.test(explicit))return 'physician';if(/county|state|regional|national|system|geograph/i.test(explicit))return 'geography';if(/^(agency|provider|department)$/i.test(explicit))return 'provider';if(/billing/i.test(explicit))return 'billing-organization';return 'unresolved';}
+ if(['award-edition','public-assistance-edition','state-ems-edition','brief-status'].includes(g.id))return 'source-edition';
+ if(['billing-link','billing-contacts','medicare','medicaid','payment-identity','official-enrollments','wa-rate-owner','wa-contractor','secondary-practice-details','billing','billingDenials','payerMix'].includes(g.id))return 'billing-organization';
+ if(g.category==='stations')return 'station';
+ if(g.id==='service-areas')return 'geography';
+ if(g.id.startsWith('fact-')||g.id==='evidence-identity')return 'unresolved';
+ return 'provider';
+}
+function qualification(g:FieldGroup,s:Scope){
+ if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
+ if(g.id==='wa-rate-owner')return 'Published rate schedule, not actual payment or reimbursement.';
+ if(g.id==='secondary-practice-details')return 'NPPES reported secondary address, not a verified station or service territory.';
+ if(s==='physician')return 'Physician or source-reported group measures, not agency clinical outcomes or agency billing.';
+ if(s==='billing-organization')return 'Billing organization or source-reported billing scope, not operating-agency clinical outcomes, revenue or reimbursement beyond the reported measure.';
+ if(s==='station')return 'Reported station or directory information; historical records do not establish current staffing, fleet or service territory.';
+ if(s==='source-edition'||s==='geography')return 'Source edition or geographic context. Do not attribute aggregate figures to the provider.';
+ if(s==='unresolved')return 'Formatted or unresolved scope. Use original evidence before attributing a claim.';
+ if(g.category==='equipment'||g.category==='procurement'||g.category==='funding')return 'Source-reported event or status only. Proposal, authorization, award, purchase, payment, delivery and current installed inventory are distinct. No buying intent inferred.';
+ if(g.category==='people')return 'Reported contact or relationship only; current tenure and purchasing authority require confirmation.';
+ return g.subject+'. Verify reporting period, subject and current applicability before use.';
+}
+function question(g:FieldGroup,s:Scope){
+ if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
+ if(s==='billing-organization')return 'Which legal entity, reporting period and billing scope does this record cover?';
+ if(s==='station')return 'Is this still a physical operating station, and which assets and responsibilities are current?';
+ if(s==='geography'||s==='source-edition'||s==='unresolved')return 'Which part of this context applies to this exact provider, and what direct evidence supports that?';
+ if(g.category==='procurement'||g.category==='funding')return 'What is the current status, authorized scope and next permissible milestone of this documented event?';
+ if(g.category==='equipment')return 'Which reported devices are in service today, and what has changed since this source?';
+ if(g.category==='people')return 'Who currently owns this decision or workflow, and how can their role be verified?';
+ return 'What current operational priority or evidence gap does this documented record help clarify?';
+}
+function sourceFor(g:FieldGroup,row:FieldValue[]){
+ const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
+ const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date');
+ const label=get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
+ return {url:publicSourceUrl(url)??'',date:date||'Source date unreported',label};
+}
+// Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.
+function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
+ const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
+ let native:string[]=[],namespace=family;
+ switch(family){
+ case 'funding':{const a=id('rowId','evidenceId','transactionId');if(a)native=[id('documentId','source.url'),a];break;}
+ case 'procurement':{const a=id('evidenceId');if(a)native=[id('source.url'),a];break;}
+ case 'official-enrollments':if(id('npi')&&id('enrollmentId'))native=[id('npi'),id('enrollmentId')];break;
+ case 'official-credentials':if(id('reportedState')&&id('scope')&&id('credential'))native=[id('reportedState'),id('scope'),id('credential')];break;
+ case 'wa-rate-owner':case 'wa-contractor':namespace='wa-rate-source';if(id('sourceRow','row.sourceRow'))native=[id('observedOn'),id('sourceRow','row.sourceRow')];break;
+ case 'historical-station-details':if(id('sourceId'))native=[id('sourceUrl'),id('sourceId')];break;
+ case 'secondary-practice-details':if(id('sourceKey'))native=[id('sourceUrl'),id('sourceKey')];break;
+ case 'medical-oversight':if(id('id'))native=[id('source.url'),id('id')];break;
+ case 'medicaid':if(id('npi')&&id('year'))native=[id('npi'),id('year')];break;
+ case 'medicare':if(id('npi')&&id('reportingYear')&&id('sourceUrl'))native=[id('npi'),id('reportingYear'),id('sourceUrl')];break;
+ case 'registry-records':if(id('registryKey'))native=[ref.state,id('registryKey')];break;
+ default:if(family.startsWith('physician-')&&id('npi')&&id('nativeRecordId','sourceId'))native=[id('npi'),id('dataset'),id('reportingYear'),id('nativeRecordId','sourceId')];
+ }
+ // A missing source namespace or edition is an explicit fallback, not a shared native observation.
+ if(native.length&&native.every(Boolean))return {basis:'native' as const,value:[namespace,...native]};
+ return {basis:'content' as const,value:[namespace,routeKey(ref),canonicalFields(row)]};
+}
+function revisionFields(g:FieldGroup,row:FieldValue[]){
+ // Association-specific data is preserved in the observation fields, but does not create a new source revision.
+ const fields=row.filter(v=>!/^roleIds\[\]|^identityReview\.(providerKey|providerName)$/.test(v.field)&&!(g.id==='wa-contractor'&&v.field==='rateSettingProfile'));
+ return canonicalFields(g.id==='wa-contractor'?fields.map(v=>({...v,field:v.field.replace(/^row\./,''),path:v.path.replace(/^row\./,'')})):fields);
+}
+const priority:Record<string,number>={procurement:0,equipment:1,funding:2,quality:3,operations:4,people:5,claims:6,stations:7,service:8,license:9,identity:10,staff:11};
+const important=(f:FieldValue)=>/^(title|label|name|model|manufacturer|category|status|quantity|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
+export function displayDetail(fields:FieldValue[]){
+ const selected=[...fields.filter(important),...fields.filter(f=>!important(f)&&!/^(source\.|sourceUrl|row\.sourceUrl|corroboration|identityReview)/.test(f.field))];
+ // Bound the summary, not the original values. Retain complete individual typed fields in the detail view.
+ const parts:string[]=[];let length=0;for(const f of selected){const part=f.path+': '+String(f.value);if(part.length>400||length+part.length+3>950)continue;parts.push(part);length+=part.length+3;}return parts.join(' | ')||'See retained source values.';
+}
+export function makeContext(ref:ProviderRef,route:string,projections:readonly Projection[],unavailable:readonly string[]=[]):SourceContext{
+ if(!/^[A-Z]{2}$/.test(ref.state)||!ref.id||!route.startsWith('?profile=')||new URLSearchParams(route.slice(1)).get('profile')!==routeKey(ref))throw Error('Invalid canonical source context route');
+ const groups=projections.flatMap(p=>p.groups),observations:SourceObservation[]=[];
+ const counts={mapped:{} as Record<string,number>,unmapped:{} as Record<string,number>};
+ const seenGroups=new Set<string>();
+ for(const p of projections)for(const type of ['mapped','unmapped'] as const)for(const [k,n] of Object.entries(p.counts[type]))counts[type][k]=(counts[type][k]??0)+n;
+ for(const g of groups){if(seenGroups.has(g.id))throw Error('Duplicate source group '+g.id);seenGroups.add(g.id);
+  for(const original of g.rows){const fields=original.map(v=>({...v}));if(!fields.length)throw Error('Empty projected row');const kind=kinds(g),s=scope(g,fields),l=locator(g,fields,ref),source=sourceFor(g,fields);
+   const sourceRecordId='src:'+digest([kind,l.value]),revisionId='rev:'+digest([sourceRecordId,revisionFields(g,fields)]),associationId='assoc:'+digest([sourceRecordId,routeKey(ref),g.id,s]);
+   const observationId='obs:'+digest([associationId,revisionId,canonicalFields(fields)]);
+   observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s),question:question(g,s)});
+  }
+ }
+ const candidates=observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').sort((a,b)=>(priority[a.category]??99)-(priority[b.category]??99)||cmp(b.source.date,a.source.date)||cmp(a.observationId,b.observationId));
+ const used=new Set<string>(),preparation:SourceObservation[]=[];
+ // One per record/revision/scope. Prioritize breadth, then remaining observations.
+ const select=(o:SourceObservation)=>{const key=o.revisionId+'/'+o.scope;if(used.has(key))return;used.add(key);preparation.push({...o,source:{...o.source},fields:o.fields.map(f=>({...f}))});};
+ const cats=new Set<string>();for(const o of candidates){if(preparation.length>=12)break;if(cats.has(o.category))continue;cats.add(o.category);select(o);}for(const o of candidates){if(preparation.length>=12)break;select(o);}
+ return {provider:{ref,key:routeKey(ref),route},groups,observations,preparation,unavailable:[...new Set(unavailable)].sort(),counts};
+}
+export function assertProjectionDelivery(context:SourceContext,projections:readonly Projection[]){
+ // Independent multiset comparison against every registered projection row, including duplicates.
+ const bag=(rows:{groupId:string;fields:FieldValue[]}[])=>{const m=new Map<string,number>();for(const r of rows){const k=JSON.stringify([r.groupId,canonicalFields(r.fields)]);m.set(k,(m.get(k)??0)+1);}return [...m].sort((a,b)=>cmp(a[0],b[0]));};
+ const expected=projections.flatMap(p=>p.groups.flatMap(g=>g.rows.map(fields=>({groupId:g.id,fields}))));
+ if(JSON.stringify(bag(expected))!==JSON.stringify(bag(context.observations)))throw Error('Changed, missing, extra or duplicated original projection row');
+ for(const item of context.preparation){const match=context.observations.find(o=>o.observationId===item.observationId);if(!match||JSON.stringify(match)!==JSON.stringify(item))throw Error('Preparation item differs from its supporting observation');}
+ if(new Set(context.preparation.map(o=>o.revisionId+'/'+o.scope)).size!==context.preparation.length)throw Error('Duplicate preparation evidence');
+}
+export function sourceContextSummary(c:SourceContext){
+ const count=(kind:Kind)=>c.observations.filter(o=>o.kind===kind).length;
+ return {projectionRows:c.observations.length,sourceRows:count('observation'),summaryRows:count('summary'),metadataRows:count('metadata'),preparationItems:c.preparation.length,registeredFields:c.observations.reduce((n,o)=>n+o.fields.length,0),unmappedFields:Object.values(c.counts.unmapped).reduce((a,b)=>a+b,0),sourceRevisions:new Set(c.observations.filter(o=>o.kind==='observation').map(o=>o.revisionId)).size,contentFallbackRows:c.observations.filter(o=>o.kind==='observation'&&o.identityBasis==='content').length,unavailable:c.unavailable.length};
+}
+export function formatSourceContext(c:SourceContext|undefined){if(!c)return '';return ['','Published provider context (research only; verify original scope and status)',...c.preparation.map(o=>`${o.category}: ${o.detail}\n${o.source.label} | ${o.source.date} | ${o.source.url||'Source locator unreported'}\n${o.sourceRecordId} | ${o.observationId} | ${o.revisionId}\n${o.limitation}\nQuestion: ${o.question}`),c.unavailable.length?'Unavailable sources: '+c.unavailable.join('; '):'',`Complete original observations: ${c.provider.route}#sources`].filter(Boolean).join('\n\n');}

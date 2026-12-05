@@ -3804,8 +3804,10 @@
       }
     ],
     "reports": {
-      "provider": "/data/providers/source-delivery-{state}.json",
-      "national": "/data/providers/source-delivery-national.json"
+      "publicProvider": "/data/providers/source-delivery-public-{state}.json",
+      "publicNational": "/data/providers/source-delivery-public-national.json",
+      "supplementalProvider": "/data/providers/source-delivery-supplemental-{state}.json",
+      "supplementalNational": "/data/providers/source-delivery-supplemental-national.json"
     },
     "validation": [
       "build/providerSourceDelivery.ts",
@@ -3814,7 +3816,7 @@
     ],
     "limits": [
       "A populated projection is not proof of source accuracy or complete research.",
-      "Original supplemental value receipts verify six retained source families; other upstream originals remain separately accountable.",
+      "Original supplemental value receipts target six retained source families; native enrollment and credential values have separate checks. Fresh repository validation is required; other upstream originals remain separately accountable.",
       "Browser checks are representative; nationwide counts certify build paths only.",
       "Private database records and live external APIs are excluded.",
       "Financial amounts and clinical rates are not summed by this adapter."

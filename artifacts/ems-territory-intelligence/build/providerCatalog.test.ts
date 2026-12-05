@@ -8,7 +8,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.equal(providerCatalogRevisionMatches(null,sha),false);
   const assets=requiredProviderCatalogAssets();
   assert.equal(new Set(assets).size,assets.length);
-  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-','operations-reconciliation-','reconciliation-','field-lineage-','integration-verification-']){
+  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-','operations-reconciliation-','reconciliation-','field-lineage-','integration-verification-','source-delivery-public-','source-delivery-supplemental-']){
     assert.equal(assets.filter(p=>new RegExp('/'+prefix+'[A-Z]{2}\\.json$').test(p)).length,51);
   }
   for(let digit=0;digit<10;digit++) assert.ok(assets.includes('data/providers/medicare-2024-'+digit+'.json'));
@@ -22,5 +22,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.ok(assets.includes('data/providers/reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/field-lineage-national.json'));
   assert.ok(assets.includes('data/providers/integration-verification-national.json'));
+  assert.ok(assets.includes('data/providers/source-delivery-public-national.json'));
+  assert.ok(assets.includes('data/providers/source-delivery-supplemental-national.json'));
   assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,23);
 });

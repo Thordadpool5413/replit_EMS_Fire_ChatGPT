@@ -1,0 +1,24 @@
+import {sameProvider,publicSourceUrl,type SourceContext,type SourceObservation,type FieldValue,type ProviderRef} from './providerSourceContextCore';
+export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string}};
+export type DiscoveryContextFact=DiscoveryFact&{sourceContext?:SourceObservation;fields?:FieldValue[]};
+const topics:Record<string,string>={equipment:'Equipment',procurement:'Procurement',funding:'Funding',quality:'Quality',operations:'Operations',people:'People',stations:'Stations',claims:'Billing',identity:'Registry',license:'Registry',staff:'Operations',service:'Operations'};
+export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:ProviderRef|undefined,c:SourceContext|undefined):DiscoveryContextFact[]{
+ const retained:DiscoveryContextFact[]=c&&ref&&sameProvider(c.provider.ref,ref)?c.observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').map(o=>({topic:topics[o.category]??'Registry',detail:o.detail,source:o.source,sourceContext:o,fields:o.fields})):[];
+ // Do not discard an independently loaded dynamic record solely because its source URL matches a retained row.
+ const seen=new Set<string>();return [...retained,...existing].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});
+}
+const hints:Record<string,string[]>={Equipment:['device','equipment','monitor','aed','defibrillator','ventilator'],Procurement:['purchase','procurement','contract','price','vendor','bid','award','authorization'],Funding:['funding','grant','award','budget'],Quality:['clinical','quality','outcome','physician','medical director'],Billing:['medicare','medicaid','billing','reimbursement','npi','rate','payment'],Stations:['station','fleet','apparatus'],People:['chief','contact','director','authority','stakeholder'],Operations:['operations','response','staffing','calls'],Registry:['identity','license','registry']};
+export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],message:string):string[]{
+ const query=message.toLowerCase();const score=(f:DiscoveryContextFact)=>(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext);
+ return facts.map((f,i)=>({f,i})).sort((a,b)=>score(b.f)-score(a.f)||a.i-b.i).slice(0,12).map(({f})=>{
+  const o=f.sourceContext;const safe=(s:string,n:number)=>s.replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
+  const url=publicSourceUrl(f.source.url)??'Source URL unreported';
+  // The identity, limitations and date are prioritized, and truncation never silently clips a numeric field.
+  const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',260)].join(' | ');
+  let out=prefix;
+  if(o){const fields=[...o.fields.filter(v=>/^(amount|quantity|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field)),...o.fields.filter(v=>!/^(amount|quantity|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
+   if(out.length+48<=1800)out+=' | See full retained values in Sources.';
+  }else out+=' | '+safe(f.detail,Math.max(0,1800-out.length-3));
+  return out.slice(0,1800);
+ });
+}

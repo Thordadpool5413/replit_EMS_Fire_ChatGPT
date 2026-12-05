@@ -1,5 +1,9 @@
 # Research backlog
 
+## December 5 retained evidence delivery
+
+The shared context connects retained public evidence to preparation and coaching. No source acquisition or broad completeness claim is added. Six supplemental families have independent local value receipts; other upstream originals, original API responses, private workspace relationships and business calculations still need verification. Identity-held records remain held. Directory coverage and field occurrence counts do not establish equipment inventories or clinical completeness. See [the checkpoint](docs/intelligence-source-context-2026-12-05.md).
+
 ## Nationwide ambulance source gaps · December 1, 2026
 
 The federal reconciliation leaves 3,497 cohort records unresolved across source, identity, locality and ambiguity categories. Their state dispositions are retained in the [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md). Resolve role and address conflicts before linking a billing entity to an operating department. Continue acquisition of equipment, clinical measures and decision authority in all jurisdictions.

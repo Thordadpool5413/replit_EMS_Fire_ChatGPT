@@ -1,5 +1,9 @@
 # Material changes
 
+## December 5, 2026 · retained evidence delivery
+
+Connected retained public evidence to Sources, saved Visit plan, field coaching and Discovery. Preserved canonical provider identity, original values, source records, revisions and scope. Added independent supplemental value receipts, source to screen comparisons, a West Mason native FDID case regression and a unique main check verifier job name. [The checkpoint](docs/intelligence-source-context-2026-12-05.md) records validation and the separate production recovery boundary.
+
 ## 2026-11-30 — Idaho multi-year EMSAVE vehicle awards
 
 - Parsed 35 official FY2022–FY2026 report rows, cross-checked and excluded its six duplicate FY2025 rows, and retained 29 unique source observations.

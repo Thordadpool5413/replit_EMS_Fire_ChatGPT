@@ -8,27 +8,28 @@ import { useDiscoverySources } from '../../services/useDiscoverySources';
 import { linkedBillingOrganization, providerEvidenceNerisId } from '../../data/providerProfileEvidence';
 import type { RegistryIdentity } from '../../services/registryAccountLink';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
-import { discoveryFacts, type DiscoveryFact } from '../../services/discoveryEvidence';
+import { discoveryFacts } from '../../services/discoveryEvidence';
+import {discoveryContextRef,mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,type DiscoveryContextFact} from '../../services/discoverySourceContext';
+import {useProviderSourceContext} from './useProviderSourceContext';
+import {safeLineageLink} from '../../services/publicFieldLineage';
+import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import { ZOLL_PRODUCTS } from '../../data/zollProducts';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MessagesSquare, FileSearch, Scale, Quote, Send, Headphones, UserRound } from 'lucide-react';
 import { discoveryLibrary } from '../../data/discoveryLibrary';
 
 type Turn = {role:'user'|'assistant'; content:string};
 type Mode = 'ask' | 'practice' | 'coach';
-function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:DiscoveryFact[];agency:string;stakeholder:string;topic:string;objection:string;mode:Mode}) {
+function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:DiscoveryContextFact[];agency:string;stakeholder:string;topic:string;objection:string;mode:Mode}) {
   const [history,setHistory]=useState<Turn[]>([]);
   const [input,setInput]=useState(''), [busy,setBusy]=useState(false), [error,setError]=useState('');
   async function send(message:string) {
     if (!message.trim() || busy) return;
     const turns:Turn[]=[...history,{role:'user',content:message.trim()}];
-    const words=message.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
-    const score=(f:DiscoveryFact)=>words.filter(w=>(f.topic+' '+f.detail).toLowerCase().includes(w)).length;
-    const ranked=[...facts].sort((a,b)=>score(b)-score(a));
     setBusy(true);setError('');
     try {
       const response=await fetch('/api/discovery/coach',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({facts:ranked.slice(0,12).map(f=>[f.topic,f.detail,f.source.label,f.source.date].join(' · ').slice(0,1800)),agency,stakeholder,topic,objection,mode,history:turns.slice(-15)})});
+        body:JSON.stringify({facts:serializeDiscoveryCoachFacts(facts,message),agency,stakeholder,topic,objection,mode,history:turns.slice(-15)})});
       const data=await response.json();
       if (!response.ok || !data.text) throw Error(data.error || 'Coaching unavailable.');
       setHistory([...turns,{role:'assistant',content:data.text}]);setInput('');
@@ -42,28 +43,42 @@ function Session({facts,agency, stakeholder, topic, objection, mode}: {facts:Dis
     {error && <p role="alert">{error}</p>}
   </div>;
 }
-export function DiscoveryCoach({agency,evidence,identity,billingNpi}:{agency:string;billingNpi?:string|null;evidence?:ProviderEvidence;identity?:RegistryIdentity}) {
+export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}:{agency:string;billingNpi?:string|null;evidence?:ProviderEvidence;identity?:RegistryIdentity;providerRef?:ProviderProfileRef}) {
   const [index,setIndex]=useState(0),[role,setRole]=useState('Training captain'),[mode,setMode]=useState<Mode>('ask');
   const key=identity && registryIdentityKey(identity);
   const npi=billingNpi === undefined ? (identity?.sourceName==='NPPES' ? identity.identifier : linkedBillingOrganization(key,evidence)) : billingNpi;
   const sources=useDiscoverySources(npi || undefined,evidence?.registryKey ?? key,identity?.sourceName==='NERIS'?identity.identifier:providerEvidenceNerisId(evidence));
-  const allFacts=[...discoveryFacts(evidence,identity),...sources.facts].sort((a,b)=>(b.source.date.match(/\d{4}(?:-\d{2}){0,2}/)?.[0]??'').localeCompare(a.source.date.match(/\d{4}(?:-\d{2}){0,2}/)?.[0]??''));
+  const ref=discoveryContextRef(providerRef,identity,evidence);
+  const sourceContext=useProviderSourceContext(ref);
+  const allFacts=mergeDiscoverySourceContext([...discoveryFacts(evidence,identity),...sources.facts],ref,sourceContext.data);
   const [category,setCategory]=useState('');
-  const facts=factsInCategory(allFacts,category);
+  const facts=factsInCategory(allFacts,category) as DiscoveryContextFact[];
   const artwork=evidence?.combinedServices?stationArt:identity?.sourceName==='NERIS'||identity?.sourceName==='USFA NFDR'?fireArt:identity?.sourceName==='NPPES'?emsArt:stationArt;
-  const factKey=(f:DiscoveryFact)=>JSON.stringify([f.topic,f.source.url,f.source.date,f.detail]);
+  const factKey=(f:DiscoveryContextFact)=>f.sourceContext?.observationId??JSON.stringify([f.topic,f.source.url,f.source.date,f.detail]);
 
   const [selected,setSelected]=useState('all');
+  useEffect(()=>{if(selected!=='all'&&!facts.some(f=>factKey(f)===selected))setSelected('all');},[facts,selected]);
   const [device,setDevice]=useState(''),[product,setProduct]=useState(''),[task,setTask]=useState('');
   const [topic,question,objection,more,empathy]=discoveryLibrary[index];
   return <section className="pr-panel space-y-3 discovery-room"><header className="discovery-banner"><div><MessagesSquare size={28} aria-hidden="true"/><h2>Discovery</h2><p>{agency}</p></div><img src={artwork} alt="" /></header>
     <h3 className="discovery-heading"><FileSearch aria-hidden="true"/>Ask this profile</h3>
     <DiscoveryEvidenceChart facts={allFacts} category={category} select={value=>{setCategory(value);setSelected('all');}}/>
     {sources.loading && <p role="status">Loading matched sources…</p>}
+    {ref&&sourceContext.isPending&&<p role="status">Loading the provider's retained source evidence…</p>}
+    {ref&&sourceContext.isError&&<p role="status">Retained provider evidence could not be loaded. <button onClick={()=>void sourceContext.refetch()}>Retry</button></p>}
+    {!!sourceContext.data?.unavailable.length&&<p role="status">Some retained sources could not be loaded: {sourceContext.data.unavailable.join('; ')}.</p>}
     {sources.unavailable && <p role="status">Sources currently unavailable: {sources.unavailable}.</p>}
     {sources.partial && <p>Partial purchasing results.</p>}
     <label className="block">Public evidence <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">{category || 'All available records'} ({facts.length})</option>{facts.map((f,i)=><option key={i} value={factKey(f)}>{f.topic} · {f.detail.slice(0,70)} · {f.source.date}</option>)}</select></label>
-    {facts.length ? <details key={selected} open={selected!=='all'}><summary>{selected==='all'?'Latest dated evidence':'Selected record'}</summary>{(selected==='all'?facts.slice(0,5):facts.filter(f=>factKey(f)===selected)).filter(Boolean).map((f,i)=><p key={i}>{f.detail}<br/><small>{f.source.label} · {f.source.date}</small></p>)}</details>:<p>No matched public evidence is loaded for this assistant.</p>}
+    {facts.length ? <details key={selected} open={selected!=='all'}><summary>{selected==='all'?'Latest dated evidence':'Selected record'}</summary>{(selected==='all'?facts.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
+      const link=safeLineageLink(f.source.url),context=f.sourceContext;
+      return <div key={factKey(f)+':'+i} className="space-y-1 break-words" data-discovery-source-record={context?.sourceRecordId} data-observation-id={context?.observationId} data-revision-id={context?.revisionId}>
+        <p>{f.detail}</p><small>{f.source.label} · {f.source.date}{link&&<> · <a href={link} target="_blank" rel="noreferrer">Original source</a></>}</small>
+        {context&&<p className="text-xs">{context.limitation}</p>}
+        {selected!=='all'&&!!f.fields?.length&&<details><summary>Retained source values</summary><dl>{f.fields.map(field=><div key={field.path} data-source-field={field.field}><dt>{field.path}</dt><dd className="break-all">{String(field.value)}</dd></div>)}</dl></details>}
+      </div>;
+    })}</details>:<p>No matched public evidence is loaded for this assistant.</p>}
+    {ref&&sourceContext.data&&<p><a href={sourceContext.data.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
     <details className="discovery-fold"><summary><Scale aria-hidden="true"/>Compare equipment for a crew evaluation</summary>
     <label className="block">Documented equipment <select value={device} onChange={e=>setDevice(e.target.value)}><option value="">Select equipment</option>{allFacts.filter(f=>f.topic==='Equipment').map((f,i)=><option key={i} value={f.detail}>{f.detail.slice(0,90)}</option>)}</select></label>
     <label className="block">ZOLL model to evaluate <select value={product} onChange={e=>setProduct(e.target.value)}><option value="">Select model</option>{Object.values(ZOLL_PRODUCTS).map(p=><option key={p.id}>{p.name}</option>)}</select></label>

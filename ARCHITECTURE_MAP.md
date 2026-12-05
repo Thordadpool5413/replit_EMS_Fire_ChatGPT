@@ -1,5 +1,9 @@
 # Architecture and authoritative paths
 
+## Shared public source context · December 5, 2026
+
+`departmentBrief` and `supplementalPublicEvidence` feed the existing `publicFieldLineage` registry through `providerSourceContext`. Public Sources, linked saved preparation, selected account coaching and Discovery share canonical source context with original source, revision and association identity. The extended integration verifier emits typed supplemental receipts; the independent Python validator reconstructs their original values. `DATA_DISPLAY_MAPPING.json` records actual services, consumers, scopes and verification paths. Private records retain their authorized workspace pathway.
+
 ## Existing application
 - Runtime: Replit managed web and API services; source control: Thordadpool5413/replit_EMS_Fire_ChatGPT. No new backend or database is introduced.
 - Frontend: `artifacts/ems-territory-intelligence`, React/Vite/TypeScript. Public profile route: `?profile={state}/{source}/{id}#{section}`.

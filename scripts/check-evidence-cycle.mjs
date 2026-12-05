@@ -16,6 +16,8 @@ const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-d
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let socket;
 const results = [];
+const publicContextReceipts = new Map();
+const procurementReceipts = new Map();
 let blockedExternal = 0, blockedWrites = 0;
 try {
   let port;
@@ -56,6 +58,30 @@ try {
     for (let i = 0; i < 100; i++) { if (await ev(`Boolean(${expression})`)) return; await pause(300); }
     throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
   };
+  const sourceReceipt = () => ev(`(() => {
+    const panel=document.querySelector('[aria-label="Provider source context"]');
+    return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
+      id:row.dataset.sourceContextItem,sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,
+      revisionId:row.dataset.revisionId,text:row.innerText,
+      sources:[...row.querySelectorAll('a')].map(link=>link.href)
+    })),detailLink:[...panel.querySelectorAll('a')].find(link=>link.innerText==='Open all provider source observations')?.getAttribute('href'),
+      overflow:panel.scrollWidth>panel.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};
+  })()`);
+  const verifyDiscovery = async (item, width, kind) => {
+    const expected=procurementReceipts.get(item.profile+'/'+width);
+    await wait(`document.querySelector('.discovery-room option[value=${JSON.stringify(expected.observationId)}]')`, 'discovery source association');
+    await ev(`(() => {const option=document.querySelector('.discovery-room option[value=${JSON.stringify(expected.observationId)}]');const select=option.parentElement;select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(`document.querySelector('[data-discovery-source-record][data-observation-id=${JSON.stringify(expected.observationId)}]')`, 'selected discovery source');
+    await ev(`document.querySelectorAll('[data-discovery-source-record] details').forEach(row=>{row.open=true;})`);
+    const actual=await ev(`(() => {const row=document.querySelector('[data-discovery-source-record][data-observation-id=${JSON.stringify(expected.observationId)}]');return {
+      sourceRecordId:row.dataset.discoverySourceRecord,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,
+      fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText})),
+      overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2
+    };})()`);
+    assert.deepEqual({...actual,overflow:undefined},{...expected,overflow:undefined},'Discovery must retain the exact source association, revision and every original procurement field');
+    assert(!actual.overflow,'Discovery source values overflow');
+    results.push({kind,profile:item.profile,width,sourceFields:actual.fields.length,parityVerified:true,passed:true});
+  };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
   const cases = [
@@ -91,6 +117,29 @@ try {
       await ev(`document.querySelector('[aria-label="Documented procurement"]').scrollIntoView({block:'start',behavior:'instant'})`);
       const shot = await send('Page.captureScreenshot', { format: 'png' });
       await writeFile(path.join(output, `${item.state}-${width}.png`), Buffer.from(shot.data, 'base64'));
+      url.hash='sources';
+      await send('Page.navigate',{url:url.href});
+      await wait('document.querySelector(\'[aria-label="Provider source observations"]\')', 'public source observations');
+      await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
+      await wait('document.querySelector(\'[aria-label="Provider source context"] [data-source-context-item]\')', 'public source context');
+      await ev(`(() => {const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='procurement';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait('document.querySelector(\'[data-field-group="procurement"]\')', 'original procurement values');
+      await ev(`document.querySelectorAll('[data-field-group="procurement"]').forEach(row=>{row.open=true;})`);
+      const originalValues=await ev(`[...document.querySelectorAll('[data-field-group="procurement"]')].map(row=>row.innerText).join('\\n')`);
+      for(const term of item.terms.filter(term=>!term.startsWith('$')))assert(originalValues.includes(term),'Original source field missing '+item.profile+' '+term);
+      assert(originalValues.includes(item.state==='FL'?'397667.78':'10000000'),'Original amount must survive field projection');
+      const receipt=await sourceReceipt();
+      assert(receipt.items.length>0&&receipt.items.every(row=>row.id&&row.sourceRecordId&&row.observationId&&row.revisionId),'Source context requires observation and revision identities');
+      assert(!receipt.overflow,'Public source context overflow');
+      publicContextReceipts.set(item.profile+'/'+width,receipt);
+      procurementReceipts.set(item.profile+'/'+width,await ev(`(() => {const row=document.querySelector('[data-field-group="procurement"]');return {
+        sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,
+        fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))
+      };})()`));
+      results.push({kind:'public-source-context',profile:item.profile,width,observations:receipt.items.length,originalValuesVerified:true,passed:true});
+      url.hash='discovery';
+      await send('Page.navigate',{url:url.href});
+      await verifyDiscovery(item,width,'public-discovery-source-context');
     }
   }
   await send('Page.addScriptToEvaluateOnNewDocument', { source:
@@ -112,6 +161,18 @@ try {
       assert(!data.overflow, 'Saved procurement overflow');
       results.push({ kind: 'isolated-saved-fixture', profile: item.profile, width, dark, passed: true });
     }
+    await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Visit plan'))).click()`);
+    await wait('document.querySelector(\'[data-testid="provider-precall-planner"]\')', 'saved preparation');
+    await wait('document.querySelector(\'[data-testid="provider-precall-planner"] [aria-label="Provider source context"]\')', 'saved source context');
+    await ev(`([...document.querySelectorAll('[data-testid="provider-precall-planner"] details')].find(row=>row.querySelector('summary')?.innerText==='Published provider context')).open=true`);
+    const receipt=await sourceReceipt();
+    const expected=publicContextReceipts.get(item.profile+'/'+width);
+    assert.deepEqual(receipt.items,expected.items,'Public profile and saved preparation must use the same observations, values, source dates and revisions');
+    assert.equal(receipt.detailLink,expected.detailLink,'Saved preparation must link to the same canonical provider');
+    assert(!receipt.overflow,'Saved source context overflow');
+    results.push({kind:'saved-source-context',profile:item.profile,width,observations:receipt.items.length,parityVerified:true,passed:true});
+    await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Discovery'))).click()`);
+    await verifyDiscovery(item,width,'saved-discovery-source-context');
   }
   assert.equal(blockedWrites, 0, 'UI must not attempt background writes');
   const report = { results, blockedExternal, blockedWrites, screenshots: output };

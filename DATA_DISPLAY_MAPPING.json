@@ -3753,6 +3753,71 @@
       "private_database_runtime",
       "all_business_calculations",
       "deployed_browser"
+    ],
+    "originalValueVerification": "scripts/data/validate_source_value_delivery.py independently reconstructs registered typed supplemental source values, source row counts and canonical destinations from shipped original shards."
+  },
+  "sourceContextDelivery": {
+    "schemaVersion": 1,
+    "service": "src/services/providerSourceContext.ts",
+    "inputLoaders": [
+      "src/services/departmentBrief.ts#loadDepartmentBrief",
+      "src/services/supplementalPublicEvidence.ts#loadSupplementalPublicEvidenceResult"
+    ],
+    "projectionContract": "fullStackLineage.groups",
+    "identity": "Canonical provider association, source record identity and registered value revision are distinct. Native identifiers take precedence; content addressed fallbacks remain labeled.",
+    "scopes": [
+      "provider",
+      "billing-organization",
+      "physician",
+      "station",
+      "geography",
+      "source-edition",
+      "unresolved"
+    ],
+    "consumers": [
+      {
+        "id": "profile-sources",
+        "module": "src/components/profile/ProviderFieldLineage.tsx",
+        "route": "Canonical public Sources and linked saved Evidence",
+        "delivery": "All registered groups and scalar values with progressive disclosure; bounded preparation summary"
+      },
+      {
+        "id": "saved-call-preparation",
+        "module": "src/components/profile/PreCallPlanner.tsx",
+        "service": "src/services/preCallPlanning.ts",
+        "route": "Linked saved provider Visit plan",
+        "delivery": "Same canonical source context, bounded cited preparation summary and copyable brief; link to complete observations"
+      },
+      {
+        "id": "field-coaching",
+        "module": "src/components/FieldCoachingPanel.tsx",
+        "service": "src/services/fieldCoaching.ts",
+        "route": "Selected eligible saved account in field coaching",
+        "delivery": "Same scoped context for preparation without changing reviewed opportunity status or creating customer claims"
+      },
+      {
+        "id": "discovery-coach",
+        "module": "src/components/profile/DiscoveryCoach.tsx",
+        "service": "src/services/discoverySourceContext.ts",
+        "route": "Canonical public Discovery and linked saved Discovery",
+        "delivery": "Same scoped retained evidence alongside existing dynamic sources, original values on demand and attribution-preserving bounded facts only after an existing user-triggered AI request"
+      }
+    ],
+    "reports": {
+      "provider": "/data/providers/source-delivery-{state}.json",
+      "national": "/data/providers/source-delivery-national.json"
+    },
+    "validation": [
+      "build/providerSourceDelivery.ts",
+      "scripts/data/validate_source_value_delivery.py",
+      "scripts/check-evidence-cycle.mjs"
+    ],
+    "limits": [
+      "A populated projection is not proof of source accuracy or complete research.",
+      "Original supplemental value receipts verify six retained source families; other upstream originals remain separately accountable.",
+      "Browser checks are representative; nationwide counts certify build paths only.",
+      "Private database records and live external APIs are excluded.",
+      "Financial amounts and clinical rates are not summed by this adapter."
     ]
   }
 }

@@ -1,3 +1,4 @@
+import {reviewedProviderGeography} from './reviewedProviderGeography';
 import displayMapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
@@ -384,5 +385,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { geographyCandidates: reviewedProviderGeography(ref), facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

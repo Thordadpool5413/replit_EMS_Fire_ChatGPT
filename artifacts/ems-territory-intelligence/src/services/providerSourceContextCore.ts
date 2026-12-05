@@ -40,6 +40,7 @@ export function publicSourceUrl(value:string){try{const u=new URL(value);return 
 const get=(row:FieldValue[],...names:string[])=>{for(const n of names){const v=row.find(f=>f.field===n&&f.value!==''&&f.value!==undefined);if(v)return String(v.value);}return '';};
 const kinds=(g:FieldGroup):Kind=>g.id.startsWith('fact-')?'summary':['brief-status','evidence-identity','payment-identity','award-edition','public-assistance-edition','state-ems-edition'].includes(g.id)?'metadata':'observation';
 function scope(g:FieldGroup,fields:FieldValue[]):Scope{
+ if(g.id==='reviewed-provider-geography')return 'geography';
  if(g.id.startsWith('physician-'))return 'physician';
  const explicit=get(fields,'clinicalObservation.scope');
  if(explicit){if(/physician|individual|group/i.test(explicit))return 'physician';if(/county|state|regional|national|system|geograph/i.test(explicit))return 'geography';if(/^(agency|provider|department)$/i.test(explicit))return 'provider';if(/billing/i.test(explicit))return 'billing-organization';return 'unresolved';}
@@ -57,6 +58,7 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
  return 'provider';
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
  if(g.id==='wa-rate-owner')return 'Published rate schedule, not actual payment or reimbursement.';
  if(g.id==='secondary-practice-details'){
@@ -75,6 +77,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope){
+ if(g.id==='reviewed-provider-geography')return 'Can the exact source address, entity relationship and geographic scope be independently confirmed before changing placement?';
  if(g.id==='secondary-practice-details')return 'Which current practice address and operating or billing relationship can be confirmed independently of headquarters, station identity and service territory?';
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
  if(s==='billing-organization')return 'Which legal entity, reporting period and billing scope does this record cover?';
@@ -102,6 +105,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  case 'official-credentials':if(id('reportedState')&&id('scope')&&id('credential'))native=[id('reportedState'),id('scope'),id('credential')];break;
  case 'wa-rate-owner':case 'wa-contractor':namespace='wa-rate-source';if(id('sourceRow','row.sourceRow'))native=[id('observedOn'),id('sourceRow','row.sourceRow')];break;
  case 'historical-station-details':if(id('sourceId'))native=[id('sourceUrl'),id('sourceId')];break;
+ case 'reviewed-provider-geography':if(id('sourceId')&&id('source.url'))native=[id('source.url'),id('sourceId')];break;
  case 'secondary-practice-details':if(id('sourceKey'))native=[id('sourceUrl'),id('sourceKey')];break;
  case 'medical-oversight':if(id('id'))native=[id('source.url'),id('id')];break;
  case 'medicaid':if(id('npi')&&id('year'))native=[id('npi'),id('year')];break;

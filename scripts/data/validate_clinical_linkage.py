@@ -31,6 +31,10 @@ def main():
     for npi,record in second["physicians"].items():
         assert npi not in cms or cms[npi]==record
         cms[npi]=record
+    from physician_api_edition import reviewed_physician_api
+    api_records=reviewed_physician_api(app/"src/data",first)
+    assert not set(api_records)&set(cms)
+    cms.update(api_records)
     retained_claims={}
     medicare_identity={}
     def claim_record(npi):

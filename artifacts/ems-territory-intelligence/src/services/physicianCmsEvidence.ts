@@ -1,5 +1,7 @@
 import base from '../data/providerPhysicianCmsSnapshot.json';
 import supplemental from '../data/providerSupplementalPhysicianCmsSnapshot.json';
+import apiEdition from '../data/providerReviewedPhysicianCmsApi.json';
+import reviewedIdentities from '../data/providerFloridaNpiCorroboration.json';
 import { validateNpiCheckDigit } from './npiVerificationService';
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
 
@@ -15,6 +17,38 @@ for(const [npi,record] of Object.entries(extra.physicians)) {
   const prior=merged[npi];
   if(prior&&JSON.stringify(prior)!==JSON.stringify(record)) throw Error('Conflicting physician snapshot: '+npi);
   merged[npi]=record;
+}
+type ApiRow={recordId:string;sourceUrl:string;values:CmsRow};
+type ApiQuery={datasetId:string;datasetVersion:string;reportingYear:number;queryUrl:string;matchedRows:number;publicationDate:string;reportingPeriod:string;rows:ApiRow[]};
+type ApiEdition={observedOn:string;year:number;providers:Record<string,{annual:ApiQuery;procedures:ApiQuery}>};
+const api=apiEdition as unknown as ApiEdition;
+if(api.year!==original.year)throw Error('Incompatible physician API reporting year');
+const apiRecordIds=new Set<string>();
+for(const [npi,queries] of Object.entries(api.providers)){
+ const identity=reviewedIdentities.records.find(r=>r.npi===npi);
+ if(!identity||!validateNpiCheckDigit(npi).isValid||Object.hasOwn(merged,npi))throw Error('Unexpected reviewed physician API identity '+npi);
+ const record:PhysicianCmsRecord={};
+ for(const kind of ['annual','procedures'] as const){
+  const q=queries[kind],source=original.sources[kind];
+  if(q.datasetId!==source.dataset||q.datasetVersion!==source.dataset||q.reportingYear!==original.year||q.matchedRows!==q.rows.length||
+     !q.queryUrl.startsWith('https://data.cms.gov/data-api/v1/dataset/'+source.dataset+'/data?')||
+     (kind==='annual'&&q.rows.length>1))throw Error('Incompatible physician API query '+npi+' '+kind);
+  for(const row of q.rows){
+   const v=row.values;
+   const nativeId=source.dataset+':'+npi+(kind==='procedures'?':'+v.HCPCS_Cd+':'+v.Place_Of_Srvc:'');
+   if(v.Rndrng_NPI!==npi||v.Rndrng_Prvdr_First_Name?.toUpperCase()!==identity.firstName.toUpperCase()||
+      v.Rndrng_Prvdr_Last_Org_Name?.toUpperCase()!==identity.lastName.toUpperCase()||
+      row.recordId!==nativeId||row.sourceUrl!==q.queryUrl||apiRecordIds.has(nativeId))throw Error('Unexpected physician API row '+nativeId);
+   apiRecordIds.add(nativeId);
+  }
+  if(kind==='annual'&&q.rows.length)record.annual=q.rows[0].values;
+  if(kind==='procedures'&&q.rows.length)record.procedures=q.rows.map(r=>r.values);
+ }
+ // An empty published query is retained as acquisition evidence, not a zero-valued clinician record.
+ if(record.annual||record.procedures?.length)merged[npi]=record;
+}
+export function reviewedPhysicianApiQuery(npi:string,kind:'annual'|'procedures'){
+ return api.providers[npi]?.[kind];
 }
 export const physicianCmsSnapshot:Snapshot={...original,physicians:merged};
 export function physicianCmsRecord(npi?:string) {

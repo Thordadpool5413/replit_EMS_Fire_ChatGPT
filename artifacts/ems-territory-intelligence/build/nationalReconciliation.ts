@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
 import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
+import type {StationSourceObservation} from '../src/services/stationHistory';
 type Destination={section:string;label:string;scope:string};
 const destinations:Record<string,Destination>=mapping.relationshipDestinations.datasets;
 
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;observations?:number;label?:string;counties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;stationObservation?:StationSourceObservation;observations?:number;label?:string;counties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 const empty=():Counts=>({records:0,observations:0,linked:0,geography_unresolved:0,identity_unresolved:0,ambiguous:0,identity_conflict:0,duplicate:0,excluded:0,review_required:0});
 function bump(c:Counts,r:LedgerRecord){c.records++;c.observations+=r.observations??1;c[r.status]++;}

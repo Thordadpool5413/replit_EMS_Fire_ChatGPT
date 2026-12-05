@@ -4,7 +4,7 @@ export type HeldClinicalRosterRecord={
  id:string; state:'MO'|'OH'; agency:string; person:string; role:string;
  sourceUrl:string; observedOn:string; disposition:string;
  credential?:string; rosterScope?:string; classification?:string;
- street?:string; city?:string; zip?:string; reportedCounty?:string;
+ street?:string; city?:string; zip?:string; reportedState?:string; reportedCounty?:string;
  sourceCounty?:string;
 };
 export function scopedHeldClinicalRoster(rows:readonly HeldClinicalRosterRecord[],state='all',county?:string){

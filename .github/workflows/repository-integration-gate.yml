@@ -1,0 +1,53 @@
+name: Repository integration gate
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [fix/repository-integration-release-gate]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13 * * 1'
+permissions:
+  contents: read
+jobs:
+  integration-base:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Verify exact PR head includes fetched main
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          main="$(git rev-parse refs/remotes/origin/main)"
+          echo "Fetched main: $main"
+          echo "PR head: $PR_HEAD"
+          test "$main" = "$PR_BASE"
+          git merge-base --is-ancestor "$main" "$PR_HEAD"
+      - run: python3 -m unittest scripts.test_audit_repository_branches -v
+  branch-audit:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - run: python3 -m unittest scripts.test_audit_repository_branches -v
+      - run: python3 scripts/audit_repository_branches.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repository-branch-inventory
+          path: generated-artifacts/repository-integration/branch-inventory.json
+          if-no-files-found: error
+          retention-days: 30

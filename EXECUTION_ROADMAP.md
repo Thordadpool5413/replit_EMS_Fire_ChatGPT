@@ -1,5 +1,9 @@
 # Execution roadmap
 
+## Repository integration and release gate · December 4, 2026
+
+PR #239 restored the generated coverage reports after PR #238; PR #240 recovered the physician CMS integration. The [integration and release gate](docs/repository-integration-release-gate.md) adds branch inventory and current-main validation. Historical branch content review, enforced GitHub protection, exact integrated checks and Replit runtime verification remain open until independently confirmed.
+
 ## Nationwide ambulance reconciliation · December 1, 2026
 
 The federal NPPES and Original Medicare reconciliation resolves 307 additional provider or billing associations across all 50 states and DC. The [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md) records the evidence, profile delivery and outstanding source decisions for every jurisdiction. County scope remains independent from procurement, equipment, clinical and operational evidence depth.

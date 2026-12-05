@@ -5,8 +5,10 @@ import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from './s
 import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './publicFieldLineage';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
+import {reviewedProviderGeography} from './reviewedProviderGeography';
 export * from './providerSourceContextCore';
 export function assertBriefBinding(ref:ProviderProfileRef,brief:PublicBrief){
+ if(brief.geographyCandidates!==undefined&&JSON.stringify(brief.geographyCandidates)!==JSON.stringify(reviewedProviderGeography(ref)))throw Error('Reviewed geography evidence differs from canonical provider');
  const key=profileSourceKey(ref),allowed=new Set([key,...departmentAliases(ref.state,key)].map(normalizedSourceKey));
  for(const candidate of [brief.evidence?.registryKey,brief.evidenceRegistryKey,...(brief.records??[]).map(r=>r.registryKey)]){
   if(candidate&&!allowed.has(normalizedSourceKey(candidate)))throw Error('Public brief identity differs from the canonical provider: '+candidate);

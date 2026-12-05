@@ -1,16 +1,23 @@
-import {physicianCmsSnapshot,physicianCmsRecord,type CmsRow} from './physicianCmsEvidence';
+import {physicianCmsSnapshot,physicianCmsRecord,reviewedPhysicianApiQuery,type CmsRow} from './physicianCmsEvidence';
 import type {ProviderEvidence} from '../data/providerProfileEvidence';
 
 export const physicianKinds=['annual','procedures','measures','scores'] as const;
 export type PhysicianKind=typeof physicianKinds[number];
-export type PhysicianSourceRow={sourceId:string;npi:string;kind:PhysicianKind;sourceRow:number;reportingYear:number;dataset:string;sourceUrl:string;sourceSha256:string;values:CmsRow};
+export type PhysicianSourceRow={sourceId:string;npi:string;kind:PhysicianKind;sourceRow:number;reportingYear:number;dataset:string;sourceUrl:string;sourceSha256:string;nativeRecordId?:string;sourceAcquisition?:'official-api';reportingPeriod?:string;publicationDate?:string;values:CmsRow};
 export function retainedPhysicianRows(npi:string):PhysicianSourceRow[]{
  const record=physicianCmsRecord(npi);
  if(!record)return [];
  return physicianKinds.flatMap(kind=>{
   const raw=record[kind],rows=Array.isArray(raw)?raw:raw?[raw]:[];
   const edition=physicianCmsSnapshot.sources[kind];
-  return rows.map((values,index)=>({sourceId:npi+'/'+kind+'/'+(index+1),npi,kind,sourceRow:index+1,reportingYear:edition.year,dataset:edition.dataset,sourceUrl:edition.url,sourceSha256:edition.sha256,values}));
+  const api=kind==='annual'||kind==='procedures'?reviewedPhysicianApiQuery(npi,kind):undefined;
+  return rows.map((values,index)=>({
+   sourceId:npi+'/'+kind+'/'+(index+1),npi,kind,sourceRow:index+1,reportingYear:edition.year,dataset:edition.dataset,
+   sourceUrl:api?.rows[index]?.sourceUrl??edition.url,
+   // This is the checksum of the pinned bulk source edition, not an API response digest.
+   sourceSha256:edition.sha256,
+   ...(api?{nativeRecordId:api.rows[index].recordId,sourceAcquisition:'official-api' as const,reportingPeriod:api.reportingPeriod,publicationDate:api.publicationDate}:{}),values
+  }));
  });
 }
 export function providerPhysicianRows(evidence?:ProviderEvidence){

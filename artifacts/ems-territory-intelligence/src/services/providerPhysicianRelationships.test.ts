@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {physicianCmsSnapshot} from './physicianCmsEvidence';
+import {physicianCmsSnapshot,reviewedPhysicianApiQuery,physicianCmsRecord} from './physicianCmsEvidence';
+import apiEdition from '../data/providerReviewedPhysicianCmsApi.json';
 import {retainedPhysicianRows,providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import {projectPublicFields,type PublicBrief} from './publicFieldLineage';
 import type {ProviderEvidence} from '../data/providerProfileEvidence';
@@ -43,4 +44,38 @@ test('all populated physician source values survive actual public field projecti
   }
  }
  assert.equal(Object.keys(projected.counts.unmapped).filter(k=>k.startsWith('physician-')).length,0);
+});
+
+test('all twelve exact API rows preserve native values and provenance through the canonical field projection',()=>{
+ let total=0;
+ for(const [number,queries] of Object.entries(apiEdition.providers)){
+  const rows=retainedPhysicianRows(number);
+  assert.equal(rows.length,queries.annual.matchedRows+queries.procedures.matchedRows);
+  total+=rows.length;
+  for(const kind of ['annual','procedures'] as const){
+   const q=reviewedPhysicianApiQuery(number,kind)!;
+   assert.equal(q.matchedRows,queries[kind].matchedRows);
+   const actual=rows.filter(r=>r.kind===kind);
+   assert.equal(actual.length,q.rows.length);
+   actual.forEach((row,i)=>{
+    assert.equal(row.nativeRecordId,q.rows[i].recordId);
+    assert.equal(row.sourceUrl,q.rows[i].sourceUrl);
+    assert.equal(row.sourceAcquisition,'official-api');
+    assert.deepEqual(row.values,q.rows[i].values);
+   });
+  }
+  const brief={payments:[],facts:[],evidence:{...evidence,medicalOversight:[role('reviewed',number)]}} as unknown as PublicBrief;
+  const projected=projectPublicFields(brief);
+  assert.deepEqual(projected.counts.unmapped,{});
+  for(const row of rows){
+   const group=projected.groups.find(g=>g.id==='physician-'+row.kind)!;
+   const projectedRow=group.rows.find(r=>r.some(v=>v.field==='nativeRecordId'&&v.value===row.nativeRecordId))!;
+   assert.ok(projectedRow);
+   for(const [k,v] of Object.entries(row.values))if(v!==undefined&&v!=='')assert.ok(projectedRow.some(x=>x.field==='values.'+k&&x.value===v));
+  }
+ }
+ assert.equal(total,12);
+ assert.equal(physicianCmsRecord('1043245699'),undefined);
+ assert.equal(reviewedPhysicianApiQuery('1043245699','annual')?.matchedRows,0);
+ assert.equal(reviewedPhysicianApiQuery('1043245699','procedures')?.matchedRows,0);
 });

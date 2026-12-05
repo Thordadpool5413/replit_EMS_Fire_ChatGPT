@@ -1,7 +1,7 @@
 import React from 'react';
 import { HeartPulse } from 'lucide-react';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
-import { physicianCmsRecord } from '../../services/physicianCmsEvidence';
+import { physicianCmsRecord, reviewedPhysicianApiQuery } from '../../services/physicianCmsEvidence';
 import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
 import { ProviderSourceLink } from './ProviderEquipmentFunding';
 
@@ -19,7 +19,7 @@ export function ProviderClinicalRelationship({evidence,loading=false}:{evidence?
         {row.corroboration.map((source,i)=><ProviderSourceLink key={source.url+':'+i} source={source}/>)}
         {row.person.npi?<><p>Physician NPI: {row.person.npi}</p>
           <ProviderSourceLink source={{label:'CMS NPI Registry',date:row.observedOn,url:'https://npiregistry.cms.hhs.gov/provider-view/'+row.person.npi}}/>
-          {physicianCmsRecord(row.person.npi)?(roles.slice(0,index).some(previous=>previous.person.npi===row.person.npi)?<p>Physician source observations are shown once above for this NPI.</p>:<PhysicianCmsEvidence npi={row.person.npi} expanded/>):
+          {(physicianCmsRecord(row.person.npi)||reviewedPhysicianApiQuery(row.person.npi,'annual'))?(roles.slice(0,index).some(previous=>previous.person.npi===row.person.npi)?<p>Physician source observations are shown once above for this NPI.</p>:<PhysicianCmsEvidence npi={row.person.npi} expanded/>):
             <p>No matched physician CMS record in the retained edition. This is not zero billing or a quality rating.</p>}
         </>:<p>Physician NPI not independently resolved; no clinician billing or quality record attributed.</p>}
       </li>)}

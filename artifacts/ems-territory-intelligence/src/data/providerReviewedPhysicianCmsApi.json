@@ -1,0 +1,356 @@
+{
+  "observedOn": "2026-12-04",
+  "year": 2024,
+  "providers": {
+    "1043245699": {
+      "annual": {
+        "datasetId": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "datasetVersion": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1043245699",
+        "matchedRows": 0,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": []
+      },
+      "procedures": {
+        "datasetId": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "datasetVersion": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1043245699",
+        "matchedRows": 0,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": []
+      }
+    },
+    "1073990941": {
+      "annual": {
+        "datasetId": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "datasetVersion": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1073990941",
+        "matchedRows": 1,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "4d0b2df0-1e99-4db7-a574-a571d99217f1:1073990941",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1073990941",
+            "values": {
+              "Rndrng_NPI": "1073990941",
+              "Rndrng_Prvdr_Last_Org_Name": "Daly",
+              "Rndrng_Prvdr_First_Name": "Jessica",
+              "Rndrng_Prvdr_City": "Daytona Beach",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "Tot_HCPCS_Cds": "8",
+              "Tot_Benes": "88",
+              "Tot_Srvcs": "93",
+              "Tot_Sbmtd_Chrg": "53263",
+              "Tot_Mdcr_Alowd_Amt": "14863.62",
+              "Tot_Mdcr_Pymt_Amt": "11666.05",
+              "Tot_Mdcr_Stdzd_Amt": "11387.08"
+            }
+          }
+        ]
+      },
+      "procedures": {
+        "datasetId": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "datasetVersion": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1073990941",
+        "matchedRows": 2,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1073990941:99284:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1073990941",
+            "values": {
+              "Rndrng_NPI": "1073990941",
+              "Rndrng_Prvdr_Last_Org_Name": "Daly",
+              "Rndrng_Prvdr_First_Name": "Jessica",
+              "Rndrng_Prvdr_City": "Daytona Beach",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99284",
+              "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "20",
+              "Tot_Srvcs": "20",
+              "Tot_Bene_Day_Srvcs": "20",
+              "Avg_Sbmtd_Chrg": "400",
+              "Avg_Mdcr_Alowd_Amt": "118.5965",
+              "Avg_Mdcr_Pymt_Amt": "90.47",
+              "Avg_Mdcr_Stdzd_Amt": "90.0235"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1073990941:99285:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1073990941",
+            "values": {
+              "Rndrng_NPI": "1073990941",
+              "Rndrng_Prvdr_Last_Org_Name": "Daly",
+              "Rndrng_Prvdr_First_Name": "Jessica",
+              "Rndrng_Prvdr_City": "Daytona Beach",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99285",
+              "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "63",
+              "Tot_Srvcs": "64",
+              "Tot_Bene_Day_Srvcs": "64",
+              "Avg_Sbmtd_Chrg": "650",
+              "Avg_Mdcr_Alowd_Amt": "174.71390625",
+              "Avg_Mdcr_Pymt_Amt": "137.70171875",
+              "Avg_Mdcr_Stdzd_Amt": "133.81484375"
+            }
+          }
+        ]
+      }
+    },
+    "1194843367": {
+      "annual": {
+        "datasetId": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "datasetVersion": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1194843367",
+        "matchedRows": 1,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "4d0b2df0-1e99-4db7-a574-a571d99217f1:1194843367",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1194843367",
+            "values": {
+              "Rndrng_NPI": "1194843367",
+              "Rndrng_Prvdr_Last_Org_Name": "Zuver",
+              "Rndrng_Prvdr_First_Name": "Christian",
+              "Rndrng_Prvdr_City": "Madison",
+              "Rndrng_Prvdr_State_Abrvtn": "WI",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "Tot_HCPCS_Cds": "15",
+              "Tot_Benes": "148",
+              "Tot_Srvcs": "202",
+              "Tot_Sbmtd_Chrg": "266245",
+              "Tot_Mdcr_Alowd_Amt": "27060.74",
+              "Tot_Mdcr_Pymt_Amt": "21180.33",
+              "Tot_Mdcr_Stdzd_Amt": "20312.54"
+            }
+          }
+        ]
+      },
+      "procedures": {
+        "datasetId": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "datasetVersion": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1194843367",
+        "matchedRows": 4,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1194843367:93010:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1194843367",
+            "values": {
+              "Rndrng_NPI": "1194843367",
+              "Rndrng_Prvdr_Last_Org_Name": "Zuver",
+              "Rndrng_Prvdr_First_Name": "Christian",
+              "Rndrng_Prvdr_City": "Madison",
+              "Rndrng_Prvdr_State_Abrvtn": "WI",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "93010",
+              "HCPCS_Desc": "Routine electrocardiogram (ecg) using at least 12 leads with interpretation and report only",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "39",
+              "Tot_Srvcs": "40",
+              "Tot_Bene_Day_Srvcs": "39",
+              "Avg_Sbmtd_Chrg": "151",
+              "Avg_Mdcr_Alowd_Amt": "7.97775",
+              "Avg_Mdcr_Pymt_Amt": "6.222",
+              "Avg_Mdcr_Stdzd_Amt": "6.105"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1194843367:99284:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1194843367",
+            "values": {
+              "Rndrng_NPI": "1194843367",
+              "Rndrng_Prvdr_Last_Org_Name": "Zuver",
+              "Rndrng_Prvdr_First_Name": "Christian",
+              "Rndrng_Prvdr_City": "Madison",
+              "Rndrng_Prvdr_State_Abrvtn": "WI",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99284",
+              "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "24",
+              "Tot_Srvcs": "24",
+              "Tot_Bene_Day_Srvcs": "24",
+              "Avg_Sbmtd_Chrg": "1160",
+              "Avg_Mdcr_Alowd_Amt": "122.08",
+              "Avg_Mdcr_Pymt_Amt": "97.566666667",
+              "Avg_Mdcr_Stdzd_Amt": "93.435"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1194843367:99285:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1194843367",
+            "values": {
+              "Rndrng_NPI": "1194843367",
+              "Rndrng_Prvdr_Last_Org_Name": "Zuver",
+              "Rndrng_Prvdr_First_Name": "Christian",
+              "Rndrng_Prvdr_City": "Madison",
+              "Rndrng_Prvdr_State_Abrvtn": "WI",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99285",
+              "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "112",
+              "Tot_Srvcs": "113",
+              "Tot_Bene_Day_Srvcs": "113",
+              "Avg_Sbmtd_Chrg": "1688",
+              "Avg_Mdcr_Alowd_Amt": "177.02265487",
+              "Avg_Mdcr_Pymt_Amt": "137.57752212",
+              "Avg_Mdcr_Stdzd_Amt": "131.68495575"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1194843367:99291:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1194843367",
+            "values": {
+              "Rndrng_NPI": "1194843367",
+              "Rndrng_Prvdr_Last_Org_Name": "Zuver",
+              "Rndrng_Prvdr_First_Name": "Christian",
+              "Rndrng_Prvdr_City": "Madison",
+              "Rndrng_Prvdr_State_Abrvtn": "WI",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99291",
+              "HCPCS_Desc": "Critical care, first 30-74 minutes",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "12",
+              "Tot_Srvcs": "12",
+              "Tot_Bene_Day_Srvcs": "12",
+              "Avg_Sbmtd_Chrg": "2151",
+              "Avg_Mdcr_Alowd_Amt": "212.98",
+              "Avg_Mdcr_Pymt_Amt": "170.22",
+              "Avg_Mdcr_Stdzd_Amt": "164.67"
+            }
+          }
+        ]
+      }
+    },
+    "1902848203": {
+      "annual": {
+        "datasetId": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "datasetVersion": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1902848203",
+        "matchedRows": 1,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "4d0b2df0-1e99-4db7-a574-a571d99217f1:1902848203",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/4d0b2df0-1e99-4db7-a574-a571d99217f1/data?size=100&offset=0&sort=Rndrng_NPI&filter%5BRndrng_NPI%5D=1902848203",
+            "values": {
+              "Rndrng_NPI": "1902848203",
+              "Rndrng_Prvdr_Last_Org_Name": "Sasson",
+              "Rndrng_Prvdr_First_Name": "Victor",
+              "Rndrng_Prvdr_City": "Atlantis",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "Tot_HCPCS_Cds": "9",
+              "Tot_Benes": "164",
+              "Tot_Srvcs": "170",
+              "Tot_Sbmtd_Chrg": "156542",
+              "Tot_Mdcr_Alowd_Amt": "29406.18",
+              "Tot_Mdcr_Pymt_Amt": "22534.21",
+              "Tot_Mdcr_Stdzd_Amt": "20255.45"
+            }
+          }
+        ]
+      },
+      "procedures": {
+        "datasetId": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "datasetVersion": "335e5f35-eca6-482d-87b3-f99883e213e3",
+        "reportingYear": 2024,
+        "queryUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1902848203",
+        "matchedRows": 3,
+        "publicationDate": "2026-05-21",
+        "reportingPeriod": "2024-01-01/2024-12-31",
+        "rows": [
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1902848203:99284:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1902848203",
+            "values": {
+              "Rndrng_NPI": "1902848203",
+              "Rndrng_Prvdr_Last_Org_Name": "Sasson",
+              "Rndrng_Prvdr_First_Name": "Victor",
+              "Rndrng_Prvdr_City": "Atlantis",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99284",
+              "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "38",
+              "Tot_Srvcs": "38",
+              "Tot_Bene_Day_Srvcs": "38",
+              "Avg_Sbmtd_Chrg": "678",
+              "Avg_Mdcr_Alowd_Amt": "128.13657895",
+              "Avg_Mdcr_Pymt_Amt": "98.668157895",
+              "Avg_Mdcr_Stdzd_Amt": "88.563684211"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1902848203:99285:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1902848203",
+            "values": {
+              "Rndrng_NPI": "1902848203",
+              "Rndrng_Prvdr_Last_Org_Name": "Sasson",
+              "Rndrng_Prvdr_First_Name": "Victor",
+              "Rndrng_Prvdr_City": "Atlantis",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99285",
+              "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "108",
+              "Tot_Srvcs": "108",
+              "Tot_Bene_Day_Srvcs": "108",
+              "Avg_Sbmtd_Chrg": "984",
+              "Avg_Mdcr_Alowd_Amt": "185.72175926",
+              "Avg_Mdcr_Pymt_Amt": "142.95259259",
+              "Avg_Mdcr_Stdzd_Amt": "128.29601852"
+            }
+          },
+          {
+            "recordId": "335e5f35-eca6-482d-87b3-f99883e213e3:1902848203:99291:F",
+            "sourceUrl": "https://data.cms.gov/data-api/v1/dataset/335e5f35-eca6-482d-87b3-f99883e213e3/data?size=100&offset=0&sort=Rndrng_NPI%2CHCPCS_Cd%2CPlace_Of_Srvc&filter%5BRndrng_NPI%5D=1902848203",
+            "values": {
+              "Rndrng_NPI": "1902848203",
+              "Rndrng_Prvdr_Last_Org_Name": "Sasson",
+              "Rndrng_Prvdr_First_Name": "Victor",
+              "Rndrng_Prvdr_City": "Atlantis",
+              "Rndrng_Prvdr_State_Abrvtn": "FL",
+              "Rndrng_Prvdr_Type": "Emergency Medicine",
+              "HCPCS_Cd": "99291",
+              "HCPCS_Desc": "Critical care, first 30-74 minutes",
+              "Place_Of_Srvc": "F",
+              "Tot_Benes": "13",
+              "Tot_Srvcs": "13",
+              "Tot_Bene_Day_Srvcs": "13",
+              "Avg_Sbmtd_Chrg": "1217",
+              "Avg_Mdcr_Alowd_Amt": "221.95153846",
+              "Avg_Mdcr_Pymt_Amt": "165.18615385",
+              "Avg_Mdcr_Stdzd_Amt": "149.87307692"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "suppression": "Public CMS data suppresses small beneficiary counts. No published record is not proof of no clinical activity. Individual physician records are not EMS agency claims or outcomes."
+}

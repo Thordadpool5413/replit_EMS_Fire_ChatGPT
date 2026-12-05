@@ -1,0 +1,77 @@
+{
+  "nationalDelta": {
+    "medicalOversight": 9
+  },
+  "clinicalLinkage": {
+    "clinicalRosterRecovery": {
+      "held": 229,
+      "resolved": 9
+    },
+    "clinicalValueDelivery": {
+      "oversightProfilesWithoutNpi": 155,
+      "profiles": 1238,
+      "profilesWithoutCounty": 8,
+      "qualityObservations": 46,
+      "qualityProfilesWithoutOversight": 9,
+      "roleObservations": 1236,
+      "structuredObservations": 12
+    },
+    "counties": 3144,
+    "distinctLinkedPhysicianNpis": 330,
+    "limitations": "Evidence presence only. No inference of physician-specific agency claims or outcomes, and no live production verification.",
+    "linkedNpisWithCmsRecord": 330,
+    "national": {
+      "aed": 31,
+      "agencyClinicalProcess": 3,
+      "agencyOutcomes": 6,
+      "capabilities": 17156,
+      "denials": 3,
+      "departmentFacts": 28376,
+      "device": 41,
+      "directorNpi": 1074,
+      "funding": 8457,
+      "incidents": 18711,
+      "inventory": 11,
+      "medicaid": 4496,
+      "medicalDirection": 1229,
+      "medicare": 5447,
+      "namedContacts": 11,
+      "officialEnrollment": 5248,
+      "officialMoCredential": 88,
+      "organizationBillingIdentity": 10179,
+      "payerMix": 10,
+      "physicianAnnual": 862,
+      "physicianProcedures": 849,
+      "physicianQuality": 228,
+      "procurement": 15,
+      "profiles": 45580,
+      "publishedBilling": 10,
+      "purchase": 5,
+      "quality": 17,
+      "serviceArea": 5,
+      "stationDirectory": 9,
+      "supplier": 35,
+      "unassigned": 269,
+      "waContractor": 10,
+      "waRates": 114
+    },
+    "organizationReconciliation": {
+      "linkedNpis": 5806,
+      "retainedNpis": 10562,
+      "unlinkedNpis": 4756
+    },
+    "physicianCmsYear": 2024,
+    "practiceLocalityCountyRecovery": {
+      "linked_operating_identity": 26
+    },
+    "practiceReconciliation": {
+      "linked_billing_identity": 12,
+      "linked_operating_identity": 402,
+      "no_verified_provider_route": 430
+    },
+    "retainedCmsNpis": 330,
+    "states": 51,
+    "unlinkedRetainedCmsNpis": 0
+  },
+  "limits": "Verified build artifacts only; live production not tested."
+}

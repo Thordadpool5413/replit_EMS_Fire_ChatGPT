@@ -116,7 +116,7 @@ test('exact Florida state license corroboration resolves four individual identit
 
 test('retained monthly cardiac arrest counts and ROSC rates reach the exact Coral Springs provider without derived mortality',()=>{
  const raw=readFileSync(new URL('../../../../research/sources/followup-coral.md',import.meta.url),'utf8');
- const chart=raw.split('**2024 - 2025 CARDIAC ARREST & ROSC RATES**')[1].split('---')[0];
+ const chart=raw.split('**2024 - 2025 CARDIAC ARREST & ROSC RATES**')[1].split(/\r?\n---\s*\r?\n/)[0];
  const expected=[...chart.matchAll(/\|\s*([A-Za-z]{3}) (\d{4})\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|/g)].map(m=>{
    const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(m[1])+1;
    return [m[2]+'-'+String(month).padStart(2,'0'),Number(m[3]),Number(m[4])];

@@ -1,0 +1,281 @@
+[
+  {
+    "sourceId": "IA/registry/usfa:IA:85010",
+    "classification": "conflicting_county_evidence",
+    "scope": "administrative_office",
+    "candidateCountyFips": [
+      "19169"
+    ],
+    "corroboratedAddress": "1209 6th St, Nevada, IA 50201",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://cityofnevadaiowa.org/departments/fire-department/"
+    },
+    "limitations": "Fire chief office distinct from station at 935 Lincoln Highway; corroborated street county, no station claim.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "ID/registry/usfa:ID:49370",
+    "classification": "conflicting_county_evidence",
+    "scope": "official_directory_address",
+    "candidateCountyFips": [
+      "16049"
+    ],
+    "corroboratedAddress": "105 Secesh Cementary Road, McCall, ID 83638",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://doi.idaho.gov/state-fire-marshal/fire-department-directory/"
+    },
+    "limitations": "Official fire directory reports a different location than retained Star address. Do not overwrite original or infer station status.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "IL/registry/usfa:IL:KB163",
+    "classification": "conflicting_county_evidence",
+    "scope": "district_jurisdiction",
+    "candidateCountyFips": [
+      "17053",
+      "17075",
+      "17091",
+      "17105"
+    ],
+    "corroboratedAddress": null,
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://fordcounty.illinois.gov/countywide-directory/fire-protection-districts/"
+    },
+    "limitations": "Ford, Iroquois, Kankakee (home), Livingston; district membership, not entire county service or station location.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "IL/registry/usfa:IL:GC199",
+    "classification": "conflicting_county_evidence",
+    "scope": "facility_address",
+    "candidateCountyFips": [
+      "17063"
+    ],
+    "corroboratedAddress": "8805 North Tabler Rd, Morris, IL 60450",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://webapps.sfm.illinois.gov/ustsearch/Facility.aspx?ID=2003100"
+    },
+    "limitations": "Facility record supports plant county; not fire station, operating status or coverage.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/15-E004",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [
+      "39029"
+    ],
+    "corroboratedAddress": "28 W Friend St, Columbiana, OH 44408",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://columbianaohio.gov/"
+    },
+    "limitations": "Municipal EMS office; same address county in retained FDID OH:15005; no identity merge or station inference.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/23-E130",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [],
+    "corroboratedAddress": "8891 Basil Western Rd NW, Canal Winchester, OH 43110",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://safer.fmcsa.dot.gov/query.asp?query_param=USDOT&query_string=4262975&query_type=queryCarrierSnapshot&searchtype=ANY"
+    },
+    "limitations": "Physical carrier address; retained NPI 1922647494 base address lacks NW; independently verify county before mapping.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/83-E002",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [
+      "39165"
+    ],
+    "corroboratedAddress": "495 Central Ave, Carlisle, OH 45005",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.jems15.org/"
+    },
+    "limitations": "Provider headquarters corroborated by retained NPI 1447251236; no identity merge.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/25-E308",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [
+      "39049"
+    ],
+    "corroboratedAddress": "2827 W Dublin Granville Rd, Columbus, OH 43235",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.medflight.com/locations/"
+    },
+    "limitations": "Provider headquarters/base address, corroborated by retained NPI 1497789333; no identity merge.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/25-E730",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [],
+    "corroboratedAddress": "431 S 18th St, Columbus, OH 43205",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.nationwidechildrens.org/specialties/transport"
+    },
+    "limitations": "Transport team address; independent county relationship not established.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "OH/state-ems/63-E015",
+    "classification": "city_only_roster",
+    "scope": "official_provider_address",
+    "candidateCountyFips": [
+      "39125"
+    ],
+    "corroboratedAddress": "201 N Sixth St, Oakwood, OH",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.boe.ohio.gov/paulding/"
+    },
+    "limitations": "County election authority identifies station; distinguish from Village of Oakwood FD address.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "TX/regional-ems/TX-DSHS:license:999996",
+    "classification": "out_of_jurisdiction_mailing",
+    "scope": "operating_base_county",
+    "candidateCountyFips": [
+      "48225"
+    ],
+    "corroboratedAddress": null,
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.lifeteam.net/affiliates"
+    },
+    "limitations": "Operator identifies Houston County Air Rescue in Crockett, TX; no physical base address or entire county service coverage asserted. Missouri mailing record remains distinct.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "UT/registry/usfa:UT:05013",
+    "classification": "conflicting_county_evidence",
+    "scope": "station_address",
+    "candidateCountyFips": [
+      "49005"
+    ],
+    "corroboratedAddress": "2005 N 1200 E, North Logan, UT 84341",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://storymaps.arcgis.com/stories/4b0f00edf47a4665992fb12bb5835fde"
+    },
+    "limitations": "County plan lists station; retain competing registry observation.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "VA/registry/usfa:VA:16544",
+    "classification": "conflicting_county_evidence",
+    "scope": "current_operating_station",
+    "candidateCountyFips": [
+      "51165"
+    ],
+    "corroboratedAddress": "2654 Port Republic Rd, Rockingham County, VA",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.hosecompany4.com/our-mission.html"
+    },
+    "limitations": "Current station differs from retained Harrisonburg address; separately verify official street and county before assigning primary location.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  },
+  {
+    "sourceId": "WA/registry/usfa:WA:21D17",
+    "classification": "conflicting_county_evidence",
+    "scope": "owned_station_address",
+    "candidateCountyFips": [
+      "53041"
+    ],
+    "corroboratedAddress": "136 Osborn Rd, Ashford, WA 98304",
+    "source": {
+      "label": "Retained authoritative geography research candidate",
+      "date": "Observed 2026-12-05",
+      "url": "https://www.pcfd23.org/station88.php"
+    },
+    "limitations": "Owned by Lewis County FD17; operation by another district under contract; do not infer sole operator.",
+    "baselineArtifactId": 15951635101,
+    "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+    "status": "candidate_pending_reconciliation",
+    "exceptionClosed": false,
+    "productionVerified": false
+  }
+]

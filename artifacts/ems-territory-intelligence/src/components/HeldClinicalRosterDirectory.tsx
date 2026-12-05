@@ -5,7 +5,7 @@ export function HeldClinicalRosterFields({row}:{row:HeldClinicalRosterRecord}){
  return <article className="pr-source-tile" data-source-row={row.id}>
   <h4>{row.agency||'Agency not reported'}</h4>
   <p><strong>{row.person||'Physician not reported'}</strong> · {row.role||'Role not reported'}</p>
-  <p>{[row.street,row.city,row.state,row.zip].filter(Boolean).join(', ')}</p>
+  <p>{[row.street,row.city,row.reportedState??(row.state==='OH'?'OH':undefined),row.zip].filter(Boolean).join(', ')}</p>
   {row.credential&&<p>Source credential: {row.credential} · {row.classification??row.rosterScope}</p>}
   {row.reportedCounty&&<p>Source-listed county: {row.reportedCounty}{row.sourceCounty?' · County FIPS '+row.sourceCounty:' · County association unresolved'}</p>}
   <p>Source observed: {row.observedOn} · {row.disposition.replaceAll('_',' ')}</p>

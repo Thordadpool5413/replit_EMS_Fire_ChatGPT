@@ -3848,18 +3848,28 @@
         "service": "src/services/discoverySourceContext.ts",
         "route": "Canonical public Discovery and linked saved Discovery",
         "delivery": "Same scoped retained evidence alongside existing dynamic sources, original values on demand and attribution-preserving bounded facts only after an existing user-triggered AI request"
+      },
+      {
+        "id": "total-provider-selling",
+        "module": "src/components/profile/DealDiscoveryWorkspace.tsx",
+        "service": "src/services/providerSourceContext.ts",
+        "route": "Saved provider Visit plan / working discovery plan",
+        "delivery": "Shared provider evidence on the existing stakeholder and authority plan; unique canonical saved account binding; role questions only, never inferred purchasing authority or automatic pipeline changes"
       }
     ],
     "reports": {
       "publicProvider": "/data/providers/source-delivery-public-{state}.json",
       "publicNational": "/data/providers/source-delivery-public-national.json",
       "supplementalProvider": "/data/providers/source-delivery-supplemental-{state}.json",
-      "supplementalNational": "/data/providers/source-delivery-supplemental-national.json"
+      "supplementalNational": "/data/providers/source-delivery-supplemental-national.json",
+      "reviewedGeographyNational": "/data/providers/reviewed-geography-delivery-national.json"
     },
     "validation": [
       "build/providerSourceDelivery.ts",
       "scripts/data/validate_source_value_delivery.py",
-      "scripts/check-evidence-cycle.mjs"
+      "scripts/check-evidence-cycle.mjs",
+      "src/components/profile/SharedSalesContext.test.tsx",
+      "src/services/fieldCoaching.test.ts"
     ],
     "limits": [
       "A populated projection is not proof of source accuracy or complete research.",

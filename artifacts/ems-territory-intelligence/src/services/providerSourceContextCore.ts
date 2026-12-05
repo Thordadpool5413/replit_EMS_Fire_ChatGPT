@@ -44,16 +44,27 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
  const explicit=get(fields,'clinicalObservation.scope');
  if(explicit){if(/physician|individual|group/i.test(explicit))return 'physician';if(/county|state|regional|national|system|geograph/i.test(explicit))return 'geography';if(/^(agency|provider|department)$/i.test(explicit))return 'provider';if(/billing/i.test(explicit))return 'billing-organization';return 'unresolved';}
  if(['award-edition','public-assistance-edition','state-ems-edition','brief-status'].includes(g.id))return 'source-edition';
- if(['billing-link','billing-contacts','medicare','medicaid','payment-identity','official-enrollments','wa-rate-owner','wa-contractor','secondary-practice-details','billing','billingDenials','payerMix'].includes(g.id))return 'billing-organization';
+ if(g.id==='secondary-practice-details'){
+  const relationship=get(fields,'relationship');
+  if(relationship==='linked_operating_identity')return 'geography';
+  if(relationship==='linked_billing_identity')return 'billing-organization';
+  return 'unresolved';
+ }
+ if(['billing-link','billing-contacts','medicare','medicaid','payment-identity','official-enrollments','wa-rate-owner','wa-contractor','billing','billingDenials','payerMix'].includes(g.id))return 'billing-organization';
  if(g.category==='stations')return 'station';
  if(g.id==='service-areas')return 'geography';
  if(g.id.startsWith('fact-')||g.id==='evidence-identity')return 'unresolved';
  return 'provider';
 }
-function qualification(g:FieldGroup,s:Scope){
+function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
  if(g.id==='wa-rate-owner')return 'Published rate schedule, not actual payment or reimbursement.';
- if(g.id==='secondary-practice-details')return 'NPPES reported secondary address, not a verified station or service territory.';
+ if(g.id==='secondary-practice-details'){
+  const relation=s==='geography'?'Operating provider relationship established.':s==='billing-organization'?'Billing organization relationship established.':'Provider relationship unresolved.';
+  const county=get(fields,'county');
+  const placement=/^\d{5}$/.test(county)?'Source address county FIPS '+county+' recorded in reconciliation; not a headquarters or service-area assignment.':'Source address county unresolved; do not substitute provider headquarters or service county.';
+  return 'NPPES reported secondary practice address. '+relation+' '+placement+' Not a verified station or operating service territory.';
+ }
  if(s==='physician')return 'Physician or source-reported group measures, not agency clinical outcomes or agency billing.';
  if(s==='billing-organization')return 'Billing organization or source-reported billing scope, not operating-agency clinical outcomes, revenue or reimbursement beyond the reported measure.';
  if(s==='station')return 'Reported station or directory information; historical records do not establish current staffing, fleet or service territory.';
@@ -64,6 +75,7 @@ function qualification(g:FieldGroup,s:Scope){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope){
+ if(g.id==='secondary-practice-details')return 'Which current practice address and operating or billing relationship can be confirmed independently of headquarters, station identity and service territory?';
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
  if(s==='billing-organization')return 'Which legal entity, reporting period and billing scope does this record cover?';
  if(s==='station')return 'Is this still a physical operating station, and which assets and responsibilities are current?';
@@ -75,7 +87,7 @@ function question(g:FieldGroup,s:Scope){
 }
 function sourceFor(g:FieldGroup,row:FieldValue[]){
  const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
- const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date');
+ const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate');
  const label=get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
  return {url:publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
@@ -123,7 +135,7 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
   for(const original of g.rows){const fields=original.map(v=>({...v}));if(!fields.length)throw Error('Empty projected row');const kind=kinds(g),s=scope(g,fields),l=locator(g,fields,ref),source=sourceFor(g,fields);
    const sourceRecordId='src:'+digest([kind,l.value]),revisionId='rev:'+digest([sourceRecordId,revisionFields(g,fields)]),associationId='assoc:'+digest([sourceRecordId,routeKey(ref),g.id,s]);
    const observationId='obs:'+digest([associationId,revisionId,canonicalFields(fields)]);
-   observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s),question:question(g,s)});
+   observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s,fields),question:question(g,s)});
   }
  }
  const candidates=observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').sort((a,b)=>(priority[a.category]??99)-(priority[b.category]??99)||cmp(b.source.date,a.source.date)||cmp(a.observationId,b.observationId));

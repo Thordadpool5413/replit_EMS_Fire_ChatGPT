@@ -3571,12 +3571,12 @@
           "postalCodeAsReported"
         ],
         "storage": "NPPES pinned secondary shards + practice-reconciliation-national.json",
-        "transform": "Preserve original source fields and scope; no additive inference. Original source address lines, country and postal code are preserved separately from normalized street fields; neither establishes station identity.",
+        "transform": "Preserve original source fields and scope; no additive inference. Original source address lines, country and postal code are preserved separately from normalized street fields; neither establishes station identity. Distinguish operating-linked address geography from billing-linked address evidence; preserve the source edition and explicitly label unresolved source address county without substituting provider geography.",
         "access": "public",
-        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing stations presentation",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing stations presentation; shared provider source context for preparation, Discovery and field coaching",
         "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
         "route": "Public stations; saved operations; Sources/Evidence",
-        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts; scripts/data/validate_source_value_delivery.py; src/services/providerSourceContextCore.test.ts; src/components/profile/ProviderFieldLineage.test.tsx"
       },
       {
         "id": "payment-identity",

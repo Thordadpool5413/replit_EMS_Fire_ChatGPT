@@ -20,3 +20,38 @@ test('no unsafe URLs, secrets in credentials, or automatic attribution',()=>{for
 test('corruption, omitted rows, extra rows and altered preparation are detected',()=>{const p=project(procurement());for(const mutate of [(c:ReturnType<typeof build>)=>{c.observations[0].fields[0].value='bad';},(c:ReturnType<typeof build>)=>{c.observations=[];},(c:ReturnType<typeof build>)=>{c.observations.push(c.observations[0]);},(c:ReturnType<typeof build>)=>{c.preparation=[{...c.preparation[0],limitation:'Invented claim'}];}]){const c=structuredClone(build(p));mutate(c);assert.throws(()=>assertProjectionDelivery(c,[p]));}});
 test('source failures are retained and do not drop available evidence',()=>{const p=project(procurement());const c=makeContext(ref,route(ref),[p],['CMS unavailable','CMS unavailable']);assert.deepEqual(c.unavailable,['CMS unavailable']);assert.equal(c.observations.length,1);assert.match(formatSourceContext(c),/CMS unavailable/);});
 test('duplicate source projections remain countable while preparation avoids repeated revisions',()=>{const p=project(group('procurement','procurement',[{evidenceId:'p1','source.url':'https://example.gov/a',quantity:22},{evidenceId:'p1','source.url':'https://example.gov/a',quantity:22}]));const c=build(p);assert.equal(c.observations.length,2);assert.equal(c.preparation.length,1);assertProjectionDelivery(c,[p]);});
+
+const practice=(relationship:string,county?:string,date='2026-11-09 monthly release')=>group('secondary-practice-details','identity',[{sourceKey:'NPI:1234567893:secondary:fixture',sourceUrl:'https://example.gov/nppes.zip',parentSourceDate:date,'address.state':'GA',relationship,...(county?{county}:{}),stationIdentityEstablished:false}]);
+test('operating practice is geographic evidence with original edition and unresolved county',()=>{
+ const p=project(practice('linked_operating_identity')),c=build(p),o=c.observations[0];
+ assert.equal(o.scope,'geography');assert.equal(o.source.date,'2026-11-09 monthly release');
+ assert.match(o.limitation,/Operating provider relationship established/);
+ assert.match(o.limitation,/Source address county unresolved/);
+ assert.match(o.limitation,/Not a verified station/);
+ assert.match(o.question,/practice address/);
+ assert.match(formatSourceContext(c),/2026-11-09 monthly release/);
+ assert.match(formatSourceContext(c),/county unresolved/);
+ assert.equal(c.preparation.length,1);assertProjectionDelivery(c,[p]);
+});
+test('billing practice retains billing scope and records only source address county',()=>{
+ const c=build(project(practice('linked_billing_identity','13001'))),o=c.observations[0];
+ assert.equal(o.scope,'billing-organization');assert.match(o.limitation,/Billing organization relationship established/);
+ assert.match(o.limitation,/FIPS 13001 recorded in reconciliation/);assert.match(o.limitation,/not a headquarters or service-area assignment/);
+ assert.equal(o.fields.find(f=>f.field==='address.state')?.value,'GA');
+});
+test('unknown, absent, and malformed practice relationships are not used for preparation',()=>{
+ for(const relationship of ['unrecognized','', 'linked_operating_identity ']){
+  const c=build(project(practice(relationship)));assert.equal(c.observations[0].scope,'unresolved');assert.equal(c.preparation.length,0);
+  assert.match(c.observations[0].limitation,/Provider relationship unresolved/);
+ }
+});
+test('source record identity stays stable across scope correction; no county inferred from the profile state',()=>{
+ const a=build(project(practice('linked_operating_identity'))).observations[0];
+ const b=build(project(practice('linked_billing_identity'))).observations[0];
+ assert.equal(a.sourceRecordId,b.sourceRecordId);assert.notEqual(a.associationId,b.associationId);
+ assert.equal(a.fields.some(f=>f.field==='county'),false);
+});
+test('missing source edition and malformed county are explicitly unreported',()=>{
+ const o=build(project(practice('linked_operating_identity','invalid',''))).observations[0];
+ assert.equal(o.source.date,'Source date unreported');assert.match(o.limitation,/county unresolved/);
+});

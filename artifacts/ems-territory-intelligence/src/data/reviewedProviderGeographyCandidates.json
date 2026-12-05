@@ -17,7 +17,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "IA",
+    "verifiedProviderRoute": "IA/registry/usfa:IA:85010",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/IA.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "19169",
+    "registryCounty": "19095"
   },
   {
     "sourceId": "ID/registry/usfa:ID:49370",
@@ -37,7 +49,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "ID",
+    "verifiedProviderRoute": "ID/registry/usfa:ID:49370",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/ID.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "16027",
+    "registryCounty": "16049"
   },
   {
     "sourceId": "IL/registry/usfa:IL:KB163",
@@ -60,7 +84,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "IL",
+    "verifiedProviderRoute": "IL/registry/usfa:IL:KB163",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/IL.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "17053",
+    "registryCounty": "17091"
   },
   {
     "sourceId": "IL/registry/usfa:IL:GC199",
@@ -80,7 +116,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "IL",
+    "verifiedProviderRoute": "IL/registry/usfa:IL:GC199",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/IL.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "17063",
+    "registryCounty": "17197"
   },
   {
     "sourceId": "OH/state-ems/15-E004",
@@ -100,7 +148,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/15-E004",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "OH/state-ems/23-E130",
@@ -118,7 +175,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/23-E130",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "OH/state-ems/83-E002",
@@ -138,7 +204,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/83-E002",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "OH/state-ems/25-E308",
@@ -158,7 +233,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/25-E308",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "OH/state-ems/25-E730",
@@ -176,7 +260,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/25-E730",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "OH/state-ems/63-E015",
@@ -196,7 +289,16 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "OH",
+    "verifiedProviderRoute": "OH/state-ems/63-E015",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+    "countyAssignmentChanged": false
   },
   {
     "sourceId": "TX/regional-ems/TX-DSHS:license:999996",
@@ -216,7 +318,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "TX",
+    "verifiedProviderRoute": "TX/regional-ems/TX-DSHS:license:999996",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Preserve distinct license and mailing jurisdiction; verify operating location independently.",
+    "countyAssignmentChanged": false,
+    "licensingState": "TX",
+    "mailingState": "MO",
+    "mailingCounty": "OUT OF STATE/UNKNOWN"
   },
   {
     "sourceId": "UT/registry/usfa:UT:05013",
@@ -236,7 +350,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "UT",
+    "verifiedProviderRoute": "UT/registry/usfa:UT:05013",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/UT.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "49005",
+    "registryCounty": "49049"
   },
   {
     "sourceId": "VA/registry/usfa:VA:16544",
@@ -256,7 +382,19 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "VA",
+    "verifiedProviderRoute": "VA/registry/usfa:VA:16544",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/VA.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "51660",
+    "registryCounty": "51165"
   },
   {
     "sourceId": "WA/registry/usfa:WA:21D17",
@@ -276,6 +414,18 @@
     "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
     "status": "candidate_pending_reconciliation",
     "exceptionClosed": false,
-    "productionVerified": false
+    "productionVerified": false,
+    "sourceState": "WA",
+    "verifiedProviderRoute": "WA/registry/usfa:WA:21D17",
+    "sourceFiles": [
+      "artifacts/ems-territory-intelligence/public/registry/locations/WA.json"
+    ],
+    "reviewDate": "2026-12-05",
+    "existingDisposition": "geography_unresolved",
+    "action": "Corroborate the physical address independently; keep both county observations.",
+    "countyAssignmentChanged": false,
+    "locationStatus": "mapped",
+    "locatedCounty": "53041",
+    "registryCounty": "53053"
   }
 ]

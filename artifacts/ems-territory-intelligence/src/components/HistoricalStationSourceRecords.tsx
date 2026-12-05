@@ -1,0 +1,46 @@
+import React,{useMemo,useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {filterStationSourceRecords,loadStationSourceRecords,stationHistorySource,stationSourceMeasurementLabels,type StationSourceRecord} from '../services/stationHistory';
+
+export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
+ const o=row.stationObservation;
+ if(!o)return null;
+ const date=o.contactDateAsReported===null?undefined:new Date(o.contactDateAsReported);
+ const validDate=date&&o.contactDateAsReported!==null&&o.contactDateAsReported>0&&Number.isFinite(date.getTime());
+ const url=o.sourceUrl.startsWith(stationHistorySource+'/')?o.sourceUrl:undefined;
+ return <article className="pr-source-tile" data-source-grain="historical-station">
+  <h4>{o.name||'Unnamed archived site'}</h4>
+  <p>{[o.street,o.city,o.state,o.zip].filter(Boolean).join(', ')}</p>
+  <p>Reported FDID: {o.reportedFdid||'Not reported'} · {row.status.replaceAll('_',' ')}</p>
+  {row.sourceCounty&&<p>Approximate source-address county: {row.sourceCounty} · {row.sourceCountyBasis}. Not a verified current site or service territory.</p>}
+  <dl className="pr-metrics">{Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{
+   const n=o.measurements[key as keyof typeof o.measurements];
+   return <div key={key}><dt>{label} as reported</dt><dd data-source-field={key}>{n===null?'Not reported':n<0?String(n)+' (negative source value; not a count)':String(n)}</dd></div>;
+  })}</dl>
+  <p>Source contact date: {validDate&&date?date.toISOString().slice(0,10):o.contactDateAsReported===null?'Not reported':String(o.contactDateAsReported)+' (raw source value)'}</p>
+  <small>Archive collected {o.archiveCollectionDate} · {url&&<a href={url} target="_blank" rel="noreferrer">Original HIFLD record</a>}</small>
+  <p className="pr-muted">Historical source observations, not current fleet or staff totals. Do not attribute to a provider without a verified relationship.</p>
+ </article>;
+}
+export function HistoricalStationSourceRecords({state='all',county}:{state?:string;county?:string}){
+ const [open,setOpen]=useState(false);
+ const [search,setSearch]=useState('');
+ const [limit,setLimit]=useState(25);
+ const query=useQuery({queryKey:['historical-station-source-records'],queryFn:loadStationSourceRecords,enabled:open,staleTime:Infinity});
+ const scoped=useMemo(()=>filterStationSourceRecords(query.data??[],state,county),[query.data,state,county]);
+ const matches=useMemo(()=>scoped.filter(r=>{
+  const o=r.stationObservation!;
+  return !search||[r.id,o.name,o.street,o.city,o.zip,o.reportedFdid].join(' ').toLowerCase().includes(search.trim().toLowerCase());
+ }),[scoped,search]);
+ return <details className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
+  <summary>Historical station operations and apparatus observations</summary>
+  <p className="pr-muted">Independent source observations at their reported geographic scope, including sites whose operator relationship is unresolved. County associations use retained locality evidence, not a verified current station location. Counts are source rows, not unique operating stations.</p>
+  {open&&(query.isError?<p role="alert">Historical station observations unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>:query.isPending?<p role="status">Loading retained observations…</p>:<>
+   <p>{scoped.length.toLocaleString('en-US')} source rows · {scoped.filter(r=>r.status==='identity_conflict'||r.status==='identity_unresolved'||r.status==='ambiguous').length.toLocaleString('en-US')} unresolved operator relationships</p>
+   <label>Find an archived site <input value={search} onChange={e=>{setSearch(e.target.value);setLimit(25);}}/></label>
+   <div className="pr-source-grid">{matches.slice(0,limit).map(row=><HistoricalStationSourceFields key={row.id} row={row}/>)}</div>
+   {!matches.length&&<p>No retained observations match this source geography and search.</p>}
+   {matches.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show more records</button>}
+  </>)}
+ </details>;
+}

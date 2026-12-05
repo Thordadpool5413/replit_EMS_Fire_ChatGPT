@@ -16,6 +16,7 @@ import { providerMedicalDirection } from './providerMedicalDirection';
 import nationalClinicalEvidence from './providerNationalClinicalEvidence.json';
 import supplementalClinicalEvidence from './providerSupplementalClinicalEvidence.json';
 import reconciledClinicalEvidence from './providerReconciledClinicalEvidence.json';
+import {reviewedMoRosterEvidence} from '../services/reviewedMoRosterLinks';
 import supplementalPhysicianLinks from './providerSupplementalPhysicianLinks.json';
 import { procurementEvidenceCycle } from './procurementEvidenceCycle';
 import { municipalProcurementDecisions } from './municipalProcurementDecisions';
@@ -650,6 +651,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     }) } : {}),
   })),
   ...reconciledClinicalEvidence as ProviderEvidence[],
+  ...reviewedMoRosterEvidence,
 ] satisfies ProviderEvidence[];
 
 // Preserve independently acquired observations; expose one reconciled row per canonical identity.

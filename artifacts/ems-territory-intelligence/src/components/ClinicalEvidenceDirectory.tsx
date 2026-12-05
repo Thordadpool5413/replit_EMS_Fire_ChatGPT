@@ -6,7 +6,7 @@ import {loadNationalDepartmentCoverage} from '../services/departmentCoverage';
 import {clinicalProfileKey,knownPhysicianNpis,physicianProviderNetwork,scopedClinicalProfiles,type ClinicalGeographyProfile} from '../services/clinicalGeographyEvidence';
 import {formatProviderMetric} from '../services/providerCardIntelligence';
 import {PhysicianCmsEvidence} from './profile/PhysicianCmsEvidence';
-import {ProviderSourceLink} from './profile/ProviderEquipmentFunding';
+import {ProviderSourceLink} from './profile/ProviderSourceLink';
 
 export function ClinicalObservationValue({metric}:{metric:DepartmentMetric}){
  const observation=metric.clinicalObservation;

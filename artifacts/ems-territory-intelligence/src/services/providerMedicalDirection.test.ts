@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import floridaMqaBatch from '../data/providerFloridaMqaBatch.json';
+import floridaNpiCorroboration from '../data/providerFloridaNpiCorroboration.json';
+import {reviewedFloridaNpi} from '../data/providerMedicalDirection';
 import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
 import { departmentAliases, profileSourceKey } from './departmentIdentity';
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
@@ -47,7 +49,7 @@ test('Florida expansion preserves operating routes and allows state license corr
     ['FDID:FL:18022', '3611', '1255354973'],
     ['STATE-EMS:FL:license:803', '803', '1376565606'],
     ['STATE-EMS:FL:license:10021', '10021', '1629166137'],
-    ['FDID:FL:07072', '4803', undefined],
+    ['FDID:FL:07072', '4803', '1194843367'],
   ] as const) {
     const credential = 'STATE-EMS:FL:license:' + id;
     const aliases = departmentAliases('FL', key);
@@ -71,7 +73,9 @@ test('the Florida MQA batch binds every qualified service credential to one exis
     const relationship = evidence.medicalOversight?.find(item => item.scope === 'Provider license ' + row.providerLicense);
     assert.ok(relationship);
     assert.equal(relationship.person.license, 'FL ' + row.physicianLicense);
-    assert.equal(relationship.person.npi, row.npi ?? undefined);
+    const reviewed=floridaNpiCorroboration.records.find(r=>r.boardLicense===row.physicianLicense&&r.boardName===row.physicianName);
+    assert.equal(relationship.person.npi, reviewed?.npi??row.npi??undefined);
+    if(reviewed)assert.ok(relationship.corroboration.some(source=>source.url===reviewed.sourceUrl));
     assert.equal(relationship.reportedEffectiveOn, row.reportedEffectiveOn);
     const board = new URL(relationship.corroboration[0].url);
     assert.equal(board.searchParams.get('LicInd'), String(row.boardRecord));
@@ -95,4 +99,16 @@ test('DC clinical measures retain provider scope and actual values without impor
     assert.equal(row.clinicalObservation?.scope, 'provider');
     assert.equal(row.clinicalObservation?.denominator, null);
   }
+});
+
+test('exact Florida state license corroboration resolves four individual identities while preserving original appointment evidence',()=>{
+ assert.equal(floridaNpiCorroboration.records.length,4);
+ assert.equal(floridaMqaBatch.records.filter(row=>!row.npi&&floridaNpiCorroboration.records.some(r=>r.boardLicense===row.physicianLicense&&r.boardName===row.physicianName)).length,21);
+ for(const row of floridaNpiCorroboration.records){
+  assert.equal(reviewedFloridaNpi({name:row.boardName,license:'FL '+row.boardLicense})?.npi,row.npi);
+  assert.equal(reviewedFloridaNpi({name:row.boardName,license:'WI '+row.boardLicense}),undefined);
+  assert.equal(reviewedFloridaNpi({name:'Unrelated physician',license:'FL '+row.boardLicense}),undefined);
+  assert.throws(()=>reviewedFloridaNpi({name:row.boardName,license:'FL '+row.boardLicense,npi:'0000000000'}));
+ }
+ assert.equal(reviewedFloridaNpi({name:'James Jerome Augustine, MD',license:'FL ME111185'}),undefined);
 });

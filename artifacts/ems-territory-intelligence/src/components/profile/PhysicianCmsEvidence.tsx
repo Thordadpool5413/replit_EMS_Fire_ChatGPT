@@ -1,5 +1,5 @@
 import React from 'react';
-import { physicianCmsSnapshot as snapshot } from '../../services/physicianCmsEvidence';
+import { physicianCmsSnapshot as snapshot, reviewedPhysicianApiQuery } from '../../services/physicianCmsEvidence';
 import {retainedPhysicianRows} from '../../services/providerPhysicianRelationships';
 import { ProviderSourceLink } from './ProviderSourceLink';
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
@@ -13,7 +13,8 @@ function source(field: string, label: string) {
 export function PhysicianCmsEvidence({npi, expanded = false}: {npi: string; expanded?: boolean}) {
   // Only invoked by the medical oversight component for its own source-matched NPI.
   const rows=retainedPhysicianRows(npi);
-  if (!rows.length) return null;
+  const annualQuery=reviewedPhysicianApiQuery(npi,'annual'),procedureQuery=reviewedPhysicianApiQuery(npi,'procedures');
+  if (!rows.length) return annualQuery&&procedureQuery?<div className="pr-muted">The official CY2024 Medicare provider and service queries returned no published rows for this individual NPI. This is not evidence of zero clinical activity or a quality rating. <ProviderSourceLink source={{label:'CMS provider query',date:'CY2024',url:annualQuery.queryUrl}}/> <ProviderSourceLink source={{label:'CMS procedure query',date:'CY2024',url:procedureQuery.queryUrl}}/></div>:null;
   const data={annual:rows.find(r=>r.kind==='annual'),procedures:rows.filter(r=>r.kind==='procedures'),scores:rows.filter(r=>r.kind==='scores'),measures:rows.filter(r=>r.kind==='measures')};
   const annual=data.annual?.values;
   return <details open={expanded || undefined} className="pr-source-disclosure" data-testid="physician-cms-evidence">
@@ -26,16 +27,18 @@ export function PhysicianCmsEvidence({npi, expanded = false}: {npi: string; expa
       <div><dt>Medicare payments</dt><dd>{number(annual.Tot_Mdcr_Pymt_Amt,true)}</dd></div>
       <div><dt>Medicare allowed amount</dt><dd>{number(annual.Tot_Mdcr_Alowd_Amt,true)}</dd></div>
       <div><dt>Submitted charges</dt><dd>{number(annual.Tot_Sbmtd_Chrg,true)}</dd></div>
-    </dl><ProviderSourceLink source={source('annual','CMS physician provider utilization')} /></> :
+      {annualQuery&&<><div><dt>Reported practice location</dt><dd>{annual.Rndrng_Prvdr_City}, {annual.Rndrng_Prvdr_State_Abrvtn}</dd></div><div><dt>Reported HCPCS codes</dt><dd>{number(annual.Tot_HCPCS_Cds)}</dd></div><div><dt>Standardized Medicare amount</dt><dd>{number(annual.Tot_Mdcr_Stdzd_Amt,true)}</dd></div></>}
+    </dl><ProviderSourceLink source={annualQuery?{label:'CMS exact physician provider query',date:annualQuery.reportingPeriod,url:annualQuery.queryUrl}:source('annual','CMS physician provider utilization')} /></> :
       <p className="pr-muted">No published annual aggregate in the retained dataset. Missing is not zero.</p>}
-    {!!data.procedures?.length && <><h4>Published procedure rows</h4><p className="pr-muted">Selected clinical HCPCS from the retained extract, not a complete claims history. Beneficiaries cannot be summed across codes.</p>
+    {!!data.procedures?.length && <><h4>Published procedure rows</h4><p className="pr-muted">{procedureQuery?'All published rows returned by the exact NPI query; small beneficiary cells are suppressed.':'Selected clinical HCPCS from the retained extract, not a complete claims history.'} Beneficiaries cannot be summed across codes.</p>
       <ul className="pr-source-grid">{data.procedures.map(({values:r,sourceId})=><li key={sourceId} data-source-row={sourceId} className="pr-source-tile">
         <h5>{r.HCPCS_Cd} · {r.HCPCS_Desc}</h5><p>{r.Place_Of_Srvc === 'F' ? 'Facility' : r.Place_Of_Srvc === 'O' ? 'Nonfacility' : 'Place of service '+r.Place_Of_Srvc}</p>
         <p>{number(r.Tot_Srvcs)} service units · {number(r.Tot_Benes)} beneficiaries</p>
         <p>Average submitted charge per service: {number(r.Avg_Sbmtd_Chrg,true)}</p>
         <p>Average Medicare allowed amount per service: {number(r.Avg_Mdcr_Alowd_Amt,true)}</p>
         <p>Average Medicare payment per service: {number(r.Avg_Mdcr_Pymt_Amt,true)}</p>
-      </li>)}</ul><ProviderSourceLink source={source('procedures','CMS physician provider and service')} /></>}
+        {procedureQuery&&<p>Beneficiary day services: {number(r.Tot_Bene_Day_Srvcs)} · Average standardized payment: {number(r.Avg_Mdcr_Stdzd_Amt,true)}</p>}
+      </li>)}</ul><ProviderSourceLink source={procedureQuery?{label:'CMS exact physician procedure query',date:procedureQuery.reportingPeriod,url:procedureQuery.queryUrl}:source('procedures','CMS physician provider and service')} /></>}
     {!!data.scores?.length && <><h4>MIPS reported performance scores</h4><p className="pr-muted">Scores may be individual, group or APM scores; each context remains separate. Not agency clinical outcomes.</p>
       <ul>{data.scores.map(({values:r,sourceId})=><li key={sourceId} data-source-row={sourceId}>{r.source ?? 'Source context not reported'}{r.Org_PAC_ID && ' · Group '+r.Org_PAC_ID}: final score {number(r.final_MIPS_score)}; quality category {number(r.Quality_category_score)}</li>)}</ul>
       <ProviderSourceLink source={source('scores','CMS clinician public reporting scores')} /></>}

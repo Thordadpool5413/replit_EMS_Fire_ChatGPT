@@ -2,7 +2,9 @@ name: Repository integration gate
 on:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+    # Drafts are checked on open and every new head. Changing draft status
+    # alone must not launch a redundant check that can race a completed merge.
+    types: [opened, reopened, synchronize]
   push:
     branches: [fix/repository-integration-release-gate]
   workflow_dispatch:

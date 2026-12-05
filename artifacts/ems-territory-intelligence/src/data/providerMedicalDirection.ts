@@ -31,7 +31,7 @@ function floridaLicenseKey(value:string){
   const match=/^(?:FL\s+)?(ME|OS)\s*0*(\d+)\.?$/i.exec(value.trim());
   return match?match[1].toUpperCase()+match[2]:undefined;
 }
-function professionalName(value:string){return value.toUpperCase().match(/[A-Z]+/g)??[];}
+function professionalName(value:string):string[]{return value.toUpperCase().match(/[A-Z]+/g)??[];}
 export function reviewedFloridaNpi(person:ProviderMedicalOversight['person']){
   const key=floridaLicenseKey(person.license);
   const matches=floridaNpiCorroboration.records.filter(r=>key&&r.boardLicense===key&&r.boardName===person.name);

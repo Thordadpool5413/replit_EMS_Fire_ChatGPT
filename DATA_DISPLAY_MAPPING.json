@@ -216,7 +216,7 @@
       "database": "Read-only public evidence and build shards; no private PostgreSQL write",
       "public": "ProviderRecord.tsx Quality and Claims -> ProviderClinicalRelationship; ProviderPeople and ServiceBrief",
       "saved": "FocusedProviderProfile.tsx Clinical and Medicare -> ProviderClinicalRelationship",
-      "geography": "National distinct provider counts, state totals and existing nonadditive county associations; counts never aggregate physician dollars or clinical outcomes across agencies",
+      "geography": "ClinicalEvidenceDirectory consumes the canonical clinicalProfiles projection in clinical-coverage-national.json for national, state and county views; PhysicianProviderNetwork renders reciprocal exact NPI associations on public and saved profiles. Original reported agency quality observations remain at provider grain, not a county population rate or physician outcome; no physician dollars or outcomes are aggregated across agencies.",
       "fields": [
         "medicalOversight.id",
         "medicalOversight.person.npi",

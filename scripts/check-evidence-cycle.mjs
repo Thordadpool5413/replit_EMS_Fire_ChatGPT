@@ -202,6 +202,15 @@ try {
     assert.equal(receipt.detailLink,expected.detailLink,'Saved preparation must link to the same canonical provider');
     assert(!receipt.overflow,'Saved source context overflow');
     results.push({kind:'saved-source-context',profile:item.profile,width,observations:receipt.items.length,parityVerified:true,passed:true});
+    const tpsPanel='[data-testid="tps-source-context"] [aria-label="Provider source context"]';
+    await wait('document.querySelector(\'[data-testid="tps-source-context"] details\')','TPS working plan');
+    await ev('document.querySelector(\'[data-testid="tps-source-context"] details\').open=true');
+    await wait(`(()=>{const p=document.querySelector(${JSON.stringify(tpsPanel)});return p&&(p.querySelector('a[href$="#sources"]')||p.querySelector('[role="alert"]'));})()`,'TPS shared evidence settled');
+    const tps=await sourceReceipt(tpsPanel);
+    assert.deepEqual(tps.items,expected.items,'TPS must preserve exactly the original provider evidence and revision');
+    assert.equal(tps.detailLink,expected.detailLink,'TPS must link to the same canonical provider');
+    assert(!tps.overflow,'TPS source context overflow');
+    results.push({kind:'saved-tps-source-context',profile:item.profile,width,observations:tps.items.length,parityVerified:true,passed:true});
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Discovery'))).click()`);
     await verifyDiscovery(item,width,'saved-discovery-source-context');
   }

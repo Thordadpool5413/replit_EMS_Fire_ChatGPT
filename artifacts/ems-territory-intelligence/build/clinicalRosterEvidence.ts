@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import type {HeldClinicalRosterRecord} from '../src/services/clinicalRosterEvidence';
+import type {ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
+import {reviewedMoRosterLinks,reviewedMoRosterRoleId} from '../src/services/reviewedMoRosterLinks';
 const root=new URL('../../../',import.meta.url);
 type AuditRow={state:string;agency:string;person:string;source:string;secondPassStatus:string;rosterScope?:string;credential?:string;city?:string;role?:string};
 type MoRole={service_name:string;user_full_name:string;service_user_position:string;service_state?:string;service_license_number?:string;certification_number?:string;service_classification?:string;service_street_1?:string;service_city?:string;service_postal_code?:string;service_county?:string};
 type OhioRole={state:string;agency:string;person:string;source:string;city:string;role:string};
 const read=async<T>(file:string)=>JSON.parse(await readFile(new URL(file,root),'utf8')) as T;
-export async function buildHeldClinicalRoster(countyLookup:(state:string,label:string)=>string|undefined){
+export async function buildHeldClinicalRoster(countyLookup:(state:string,label:string)=>string|undefined,profiles:readonly ClinicalGeographyProfile[]){
  const audit=await read<{observedOn:string;remainingSourceRows:number;rows:AuditRow[]}>('docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json');
  const mo=await read<{observedOn:string;sources:{scope:string;url:string;rows:MoRole[]}[]}>('research/clinical-intelligence/mo-medical-direction-2026-12-02.json');
  const oh=await read<{observedOn:string;rows:OhioRole[]}>('research/clinical-intelligence/ohiohealth-medical-direction-2026-12-02.json');
@@ -32,5 +34,32 @@ export async function buildHeldClinicalRoster(countyLookup:(state:string,label:s
  }
  assert.equal(result.length,audit.remainingSourceRows);
  assert.equal(new Set(result.map(r=>r.id)).size,result.length);
- return result;
+ const resolved=reviewedMoRosterLinks.map(link=>{
+  const matches=result.filter(row=>row.state==='MO'&&row.rosterScope===link.rosterScope&&row.credential===link.credential&&row.person===link.person&&row.sourceUrl===link.sourceUrl);
+  assert.equal(matches.length,1,link.registryKey);
+  const row=matches[0];
+  assert.equal(row.agency,link.agency);
+  assert.equal(row.street,link.sourceLocation.street);
+  assert.equal(row.city,link.sourceLocation.city);
+  assert.equal(row.zip,link.sourceLocation.zip);
+  assert.equal(row.reportedState,link.sourceLocation.state);
+  assert.equal(row.reportedCounty,link.sourceLocation.county);
+  assert.equal(row.observedOn,link.sourceObservedOn);
+  const roleId=reviewedMoRosterRoleId(link);
+  const recipients=profiles.filter(p=>p.roles.some(role=>role.id===roleId));
+  assert.equal(recipients.length,1,link.registryKey);
+  const profile=recipients[0];
+  assert.deepEqual(profile.ref,{state:'MO',source:'registry',id:'nppes:'+link.nppes.npi});
+  const role=profile.roles.find(r=>r.id===roleId)!;
+  assert.equal(role.person.name,row.person);
+  assert.equal(role.source.url,row.sourceUrl);
+  assert.equal(role.person.npi,undefined);
+  assert.ok(role.corroboration.some(source=>source.url===link.nppes.sourceUrl));
+  return {...row,providerRef:profile.ref,roleId,reviewBasis:'reviewed_organization_npi_name_city_zip_street'};
+ });
+ const resolvedIds=new Set(resolved.map(row=>row.id));
+ assert.equal(resolvedIds.size,reviewedMoRosterLinks.length);
+ const held=result.filter(row=>!resolvedIds.has(row.id));
+ assert.equal(held.length+resolved.length,audit.remainingSourceRows);
+ return {held,resolved};
 }

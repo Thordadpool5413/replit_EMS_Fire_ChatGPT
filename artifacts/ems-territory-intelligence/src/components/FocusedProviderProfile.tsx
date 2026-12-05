@@ -2,7 +2,7 @@ import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
 import {ProviderFieldLineage} from './profile/ProviderFieldLineage';
 import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
-import { savedDepartmentRef } from '../services/matchedWorkspaceFacts';
+import { savedDepartmentRef, matchedWorkspaceAgency } from '../services/matchedWorkspaceFacts';
 import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
 import { ServiceBrief, DepartmentSourceFields, useDepartmentBrief } from './profile/ServiceBrief';
 import { DepartmentContacts } from './profile/DepartmentContacts';
@@ -1739,7 +1739,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <div className="profile-deal-workspace" data-testid="profile-deal-story">
               <PreCallPlanner key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onOpenSources={openProfileSources}/>
               <ReviewedPreCallPlanner key={'reviewed:'+rawAgency.id} agency={rawAgency} directory={directoryAgencies} onOpenSources={openProfileSources} onCreateTask={onCreateFollowUp}/>
-              <DealDiscoveryWorkspace agency={agency} onCreateTask={onCreateFollowUp}/>
+              <DealDiscoveryWorkspace key={rawAgency.id} agency={agency} sourceRecord={department&&matchedWorkspaceAgency(department,directoryAgencies)?.id===rawAgency.id?department:undefined} onCreateTask={onCreateFollowUp}/>
               <DealStoryBriefingView key={agency.id} agency={agency} variant="full" onOpenDossier={() => setShowDossierModal(true)} />
             </div>
           )}

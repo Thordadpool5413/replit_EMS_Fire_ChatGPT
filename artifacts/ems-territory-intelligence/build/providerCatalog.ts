@@ -158,7 +158,7 @@ export function requiredProviderCatalogAssets() {
     state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
     'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
     'ambulance-operators-'+state,'stations-'+state,'contacts-'+state,
-    'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,'operations-reconciliation-'+state,'reconciliation-'+state,'field-lineage-'+state,'integration-verification-'+state,
+    'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,'operations-reconciliation-'+state,'reconciliation-'+state,'field-lineage-'+state,'integration-verification-'+state,'source-delivery-public-'+state,'source-delivery-supplemental-'+state,
   ]);
   // The same assembler emits all of these shards. A partial prebuilt directory must
   // be regenerated rather than quietly hiding previously acquired evidence.
@@ -166,7 +166,7 @@ export function requiredProviderCatalogAssets() {
   return ['index.html','source-revision.json',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
-    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national',
+    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
     ...['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'].map(id=>'reconciliation-source-'+id),
   ].map(file=>'data/providers/'+file+'.json')];
 }

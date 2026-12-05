@@ -1,0 +1,134 @@
+"""Independent retained-source receipt audit. No API calls or database writes.
+
+The original six-family integration validator supplies expected records from its
+independent canonical bindings. This module checks typed leaf values and actual
+array positions, not merely matching field names or source row IDs. The native
+PECOS and Missouri records are separately compared with the generated shards.
+"""
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+APP=Path('artifacts/ems-territory-intelligence/dist/public/data/providers')
+OUT=Path('generated-artifacts/provider-intelligence/source-value-delivery-validation.json')
+ROOT=Path('research/clinical-intelligence')
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def leaves(value,field='',path=''):
+    if value is None or value=='': return
+    if isinstance(value,list):
+        for i,v in enumerate(value,1):
+            yield from leaves(v,field+'[]',path+'['+str(i)+']')
+    elif isinstance(value,dict):
+        for key,v in value.items():
+            yield from leaves(v,field+'.'+key if field else key,path+'.'+key if path else key)
+    elif type(value) in (str,int,float,bool):
+        yield {'field':field,'path':path,'value':value}
+    else: raise AssertionError('Unsupported scalar type')
+
+def scalar(value):
+    # JSON has one number type; bool is separate even though Python bool subclasses int.
+    if type(value) is bool: return ('boolean',value)
+    if type(value) is str: return ('string',value)
+    if type(value) in (int,float): return ('number',value)
+    raise AssertionError('Invalid projected scalar')
+
+def row_key(fields):
+    return tuple(sorted((f['field'],f['path'],*scalar(f['value'])) for f in fields))
+
+def check_values(expected,actual,allowed):
+    expected_rows=Counter((group,row_key([f for f in leaves(row) if f['field'] in allowed[group]])) for group,rows in expected.items() for row in rows)
+    actual_rows=Counter((r['groupId'],row_key(r['fields'])) for r in actual)
+    assert expected_rows==actual_rows,'Missing, changed, extra or duplicate typed source row'
+    assert all(len(r['fields']) and all(f['field'] in allowed[r['groupId']] for f in r['fields']) for r in actual),'Unregistered delivered field'
+    for r in actual:
+        for key,prefix in [('sourceRecordId','src:'),('associationId','assoc:'),('observationId','obs:'),('revisionId','rev:')]:
+            v=r[key]; assert v.startswith(prefix) and len(v)==len(prefix)+64 and all(c in '0123456789abcdef' for c in v[len(prefix):]),key
+    return {'rows':len(actual),'values':sum(len(r['fields']) for r in actual)}
+
+def native_eligibility(root):
+    manifest=read(ROOT/'pecos-q4-2026/manifest.json')
+    native={}
+    for state,count in manifest['stateRows'].items():
+        rows=read(ROOT/('pecos-q4-2026/'+state+'.json'));assert len(rows)==count
+        for npi,eid,pac,organization,flag in rows:
+            assert eid not in native and flag in ('Y','N')
+            native[eid]={'npi':npi,'enrollmentId':eid,'pacId':pac,'organization':organization,'enrollmentState':state,'multipleNpi':flag=='Y'}
+    assert len(native)==manifest['sourceRows']
+    mo=read(ROOT/'mo-operating-credentials-2026-12-02.json');credentials={}
+    for source in mo['sources']:
+        assert len(source['rows'])==source['count']
+        for r in source['rows']:
+            key=(source['scope'],r[source['identifierField']]);assert key not in credentials
+            credentials[key]={'credential':key[1],'scope':key[0],'classification':r['service_classification'],'organization':r['service_name'],'street':r.get('service_street_1') or '', 'city':r.get('service_city') or '', 'zip':r.get('service_postal_code') or '', 'county':r.get('service_county') or '', 'reportedState':r.get('service_state') or '', 'sourceUrl':source['url']}
+    enroll_count=cred_count=0;seen_enroll=set();seen_cred=set()
+    states=read(root/'reconciliation-national.json')['states']
+    for state in states:
+        shard=read(root/('official-eligibility-'+state+'.json'))
+        assert shard['enrollmentExtractDate']==manifest['extractDate'] and shard['enrollmentSourceUrl']==manifest['sourceCsvUrl']
+        assert shard['credentialObservedOn']==mo['observedOn']
+        for profile in shard['byProfile'].values():
+            for r in profile['enrollments']:
+                eid=r['enrollmentId'];assert eid not in seen_enroll and r==native[eid] and r['enrollmentState']==state,(state,eid)
+                seen_enroll.add(eid);enroll_count+=1
+            for r in profile['credentials']:
+                key=(r['scope'],r['credential']);assert key not in seen_cred and state=='MO'
+                assert {k:v for k,v in r.items() if k!='matchBasis'}==credentials[key],key
+                assert r.get('matchBasis') in (None,'reviewed_source_native_credential')
+                seen_cred.add(key);cred_count+=1
+    return {'nativeEnrollmentRows':enroll_count,'nativeCredentialRows':cred_count,'nativeEnrollmentUniverse':len(native),'nativeCredentialUniverse':len(credentials)}
+
+class ReceiptAudit:
+    def __init__(self,root):
+        self.root=root;self.state=None;self.shard=None;self.visited=set();self.total=Counter();self.families=Counter()
+    def __call__(self,state,route,expected,allowed):
+        if self.state!=state:
+            self.finish_state();self.state=state;self.visited=set();self.shard=read(self.root/('source-delivery-supplemental-'+state+'.json'))
+            assert self.shard['state']==state and self.shard['scope']=='supplemental'
+        assert route not in self.visited;self.visited.add(route)
+        receipt=self.shard['providers'][route];actual=receipt['rows']
+        counts=check_values(expected,actual,allowed);self.total.update(counts)
+        assert receipt['counts']['registeredFields']==counts['values']
+        assert receipt['counts']['projectionRows']==counts['rows']
+        self.families.update(r['groupId'] for r in actual)
+    def finish_state(self):
+        if self.shard is not None:assert self.visited==set(self.shard['providers']),self.state
+
+COUNT_KEYS=('profiles','projectionRows','sourceRows','summaryRows','metadataRows','preparationItems','registeredFields','unmappedFields','sourceRevisions','contentFallbackRows','unavailable')
+
+def verify_delivery_population(root,family):
+    n=read(root/('source-delivery-'+family+'-national.json'));assert n['scope']==family and len(n['states'])==51
+    grand=Counter();counties_all=set()
+    for state,state_total in n['states'].items():
+        s=read(root/('source-delivery-'+family+'-'+state+'.json'))
+        bindings=read(root/('clinical-linkage-'+state+'.json'))
+        baseline=read(root/(('field-lineage-' if family=='public' else 'integration-verification-')+state+'.json'))['providers']
+        assert s['state']==state and s['scope']==family and set(s['providers'])==set(bindings)==set(baseline)
+        totals=Counter();counties=defaultdict(Counter)
+        for route,r in s['providers'].items():
+            c=r['counts'];assert set(c)==set(COUNT_KEYS)-{'profiles'}
+            assert all(type(v) is int and v>=0 for v in c.values())
+            assert c['projectionRows']==c['sourceRows']+c['summaryRows']+c['metadataRows']==sum(r['groupRows'].values())
+            assert c['preparationItems']<=min(c['sourceRows'],12) and c['sourceRevisions']<=c['sourceRows']
+            assert len(r['valueDigest'])==64
+            b=baseline[route];mapped=sum(b['mapped'].values()) if family=='public' else b['mapped'];unknown=sum(b['unmapped'].values()) if family=='public' else b['unmapped']
+            assert c['registeredFields']==mapped and c['unmappedFields']==unknown,(state,route)
+            totals.update(dict(c,profiles=1))
+            for county in set(bindings[route]['counties']):counties[county].update(dict(c,profiles=1))
+        assert dict(totals)==state_total==s['summary']
+        assert {k:dict(v) for k,v in counties.items()}==s['counties']
+        counties_all.update(counties);grand.update(totals)
+    assert dict(grand)==n['national'] and grand['profiles']==read(root/'reconciliation-national.json')['profiles']
+    return {'profileAssociations':dict(grand),'states':len(n['states']),'countiesWithAssociatedProfiles':len(counties_all),'uniqueSourceRecordsWithinFamily':n['uniqueSourceRecordsWithinFamily'],'uniqueSourceRevisionsWithinFamily':n['uniqueSourceRevisionsWithinFamily']}
+
+def main():
+    # Reuse the existing independent source reconstruction and identity validation.
+    from validate_integration_verification import validate
+    audit=ReceiptAudit(APP);baseline=validate(APP,receipt_check=audit);audit.finish_state()
+    assert audit.total['values']==baseline['mapped']
+    assert audit.families==Counter(baseline['rows'])
+    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
+    OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+if __name__=='__main__':main()

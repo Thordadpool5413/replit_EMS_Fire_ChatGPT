@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {SourceDeliveryCatalog} from './providerSourceDelivery';
 import {loadSupplementalPublicEvidence} from '../src/services/supplementalPublicEvidence';
 import {projectSupplementalFields,fieldCountTotal} from '../src/services/publicFieldLineage';
 import type {ProviderProfileRef} from '../src/navigation/providerProfileUrl';
@@ -15,14 +16,17 @@ function add(t:Totals,p:Projected){
 const groups=[['official-enrollments','enrollments','enrollmentId'],['official-credentials','credentials','credential'],['wa-rate-owner','rates','sourceRow'],['wa-contractor','contractors','row.sourceRow'],['historical-station-details','stations','sourceId'],['secondary-practice-details','practices','sourceKey']] as const;
 export async function verifySupplementalIntegration(entries:Entry[],write:(name:string,payload:string)=>Promise<void>){
  const national=empty(),states:Record<string,Totals>={};
+ const delivery=new SourceDeliveryCatalog('supplemental');
  const routes=new Set<string>();
  for(const state of [...new Set(entries.map(e=>e.ref.state))].sort()){
+  delivery.start(state);
   const stateTotal=states[state]=empty(),counties:Record<string,Totals>={},providers:Record<string,Projected>={};
   for(const {ref,counties:places} of entries.filter(e=>e.ref.state===state)){
    const route=ref.source+'/'+ref.id;
    assert.ok(!routes.has(state+'/'+route));routes.add(state+'/'+route);
    const evidence=await loadSupplementalPublicEvidence(ref);
    const projected=projectSupplementalFields(evidence);
+   delivery.add(ref,places,projected);
    const rowCounts:Record<string,number>={};
    for(const [id,key,field] of groups){
     const records=evidence[key],display=projected.groups.find(g=>g.id===id)?.rows??[];
@@ -37,9 +41,11 @@ export async function verifySupplementalIntegration(entries:Entry[],write:(name:
    providers[route]=counts;add(national,counts);add(stateTotal,counts);
    for(const county of new Set(places))add(counties[county]??=empty(),counts);
   }
+  await delivery.finish(write);
   await write('integration-verification-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:stateTotal,counties,providers}));
  }
  assert.equal(national.profiles,entries.length);
+ await delivery.publish(write);
  await write('integration-verification-national.json',JSON.stringify({schemaVersion:1,scope:'Retained supplemental public sources; canonical loader and field projection verified at build. Deployed browser, private database, live APIs and unadapted source families not verified.',national,states}));
  console.log('Supplemental integration verification '+JSON.stringify(national));
 }

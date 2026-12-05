@@ -1,5 +1,21 @@
 # Validation report
 
+## December 5 retained source delivery
+
+Before the coding environment disconnected, the local implementation passed **838 unit tests with zero failures, cancellations or skips**, workspace TypeScript and the production build. The final frontend/catalog build completed in **4 minutes 41 seconds**. The first build caught West Mason Fire's retained `23d16` versus normalized `23D16` comparison. The corrected guard reuses existing native identity rules while retaining source spelling and rejecting different providers, states and namespaces.
+
+The three source validators passed for **45,580 canonical profiles**, **51 state/DC jurisdictions** and **3,144 county equivalents**. Independent reconstruction matched **20,650 original supplemental rows and 174,315 typed scalar values across six families with zero mismatches**. The shared build counted **500,003 source observation associations**, **494,075 distinct source observation revisions**, **555,030 formatted summary associations**, **181,129 metadata associations** and **10,740,373 projected field occurrences**. Summaries and metadata are not extra original records. These registered public projections reported zero unknown populated values and zero unavailable source families during that build.
+
+The six families contain 5,257 enrollment rows, 14,505 historical station rows, 414 secondary practice rows, 88 credential rows, 337 Washington rate rows and 49 Washington contractor relationship rows. Independent value proof covers these six families, not every upstream document or live API.
+
+The environment disconnected before browser verification or a completed GitHub save, then returned with an older filesystem snapshot. The candidate was recovered from retained source text and patches; small missing wiring/test portions were reconstructed. It is **not asserted byte-identical to the unavailable local commit**. Full unit/type/build checks, original value reconciliation and responsive browser checks must therefore certify the recovered revision. Final results are attached to its pull request and merged revision.
+
+The enhanced browser cycle compares original procurement fields and source identities across public Sources, public Discovery and isolated saved Discovery, and compares compact context with saved Visit plan at 390 and 1440 pixels. The main check verifier job was renamed to avoid collision with the required build check named `verify`; all nine verifier tests and configuration assertions passed before disconnection.
+
+Read-only production inspection found source revision `560c603912477290bbd2d26ca04816254b33363c` and readiness HTTP 503. Replit reports the same six missing workspace tables covered by the existing reviewed additive migration. A usable production recovery point and a successful staging restore remain unverified. No production database mutation is included.
+
+Details: [retained intelligence checkpoint](docs/intelligence-source-context-2026-12-05.md).
+
 ## December 1 required-check verification
 
 - Added a reusable, manually runnable or callable GitHub Actions workflow that records the full 40-character `main` SHA, queries check runs plus legacy commit statuses only for that exact SHA, then rechecks that `main` has not moved. It does not write repository content, trigger builds, publish or deploy.

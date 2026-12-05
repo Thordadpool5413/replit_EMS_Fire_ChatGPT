@@ -1266,5 +1266,21 @@
       "limitations": "Not paid claims, actual reimbursements, payer mix, confirmed current contract or headquarters. Zero is source-reported; missing is omitted.",
       "nextAction": "Resolve unmatched and conflicting GASO and contractor identifiers using official corroboration; seek equivalent authoritative sources in other jurisdictions."
     }
-  ]
+  ],
+  "retainedValueDelivery": {
+    "date": "2026-12-05",
+    "acquisition": "No new source acquisition in this cycle; retained public evidence is reused.",
+    "service": "artifacts/ems-territory-intelligence/src/services/providerSourceContext.ts",
+    "originalValueAudit": "scripts/data/validate_source_value_delivery.py",
+    "receiptSources": [
+      "official enrollment",
+      "state credentials",
+      "Washington rate owners",
+      "Washington contractor relationships",
+      "historical stations",
+      "NPPES secondary practices"
+    ],
+    "status": "Reconstructed after loss of the original local candidate. Prior counts are historical only. Exact revision build, nationwide original value checks and browser verification are pending.",
+    "limitations": "The shared context preserves source scope. Billing and related physician records are not individual EMS agency outcomes; awards are not purchases."
+  }
 }

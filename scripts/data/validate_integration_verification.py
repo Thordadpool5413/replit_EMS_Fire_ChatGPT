@@ -41,7 +41,7 @@ def native_key(ref):
         return "STATE-EMS:"+ref["state"]+":"+("license" if ref["state"] in ("FL","MA") else "agency-code")+":"+identifier
     return identifier
 
-def validate(root):
+def validate(root,receipt_check=None):
     national=read(root/"integration-verification-national.json")
     contract=read(Path("DATA_DISPLAY_MAPPING.json"))
     allowed={g["id"]:set(g["fields"]) for g in contract["fullStackLineage"]["groups"] if g["root"].startswith("supplemental.")}
@@ -84,6 +84,7 @@ def validate(root):
                 "historical-station-details":[dict(r,sourceUrl="https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Critical_Infrastructure_Map_Service/FeatureServer/12") for r in stations.get(native_key(ref),[])],
                 "secondary-practice-details":by_route.get((state,key),[]),
             }
+            if receipt_check is not None:receipt_check(state,key,values,allowed)
             visited.add((state,key))
             expected={"rows":{k:len(v) for k,v in values.items() if v},"mapped":0,"unmapped":0,"reviewPaths":Counter()}
             for group,rows in values.items():

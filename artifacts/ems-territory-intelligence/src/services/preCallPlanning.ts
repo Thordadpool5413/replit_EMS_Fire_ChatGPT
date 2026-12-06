@@ -1,5 +1,5 @@
 import type {Agency} from '../types';
-import {formatSourceContext,type SourceContext} from './providerSourceContextCore';
+import {formatSourceContext,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
 import {utcDay} from './documentedIntelligence';
@@ -170,6 +170,33 @@ export function buildPreCallPlan(agency:Agency,directory:Agency[],focus:CallFocu
  }
  if(selected==='recommended'&&needsReview)return {...base,topic:'Source verification',status:'evidence-review',context:'No eligible priority signal is available and local evidence requires review.',points:review,preparation:'Resolve the source disagreements in Sources before relying on the records.',reviewNote};
  return {...base,topic:'General account discovery',status:'discovery',context:'No document-led claim is selected. Questions are exploratory; no purchase intent, installed fleet or decision maker is assumed.',points:discovery,preparation:'Confirm organization, roles and operating priorities before discussing a specific product.',reviewNote};
+}
+const operationalFocus:Record<CallFocus,readonly OperationalDimension[]>={
+ recommended:['activity','staffing','services','fleet','stations'],
+ discovery:['activity','staffing','services','fleet','stations'],
+ 'installed-monitor':['fleet','staffing','services'],
+ 'installed-cpr':['services','staffing','fleet'],
+ 'installed-ventilator':['services','fleet','staffing'],
+ 'installed-epcr':['activity','services','staffing'],
+ 'installed-cad':['activity','stations','fleet'],
+ 'installed-billing':['activity','services'],
+};
+/** Only adapt exploratory questions. Do not change evidence, priority, commercial
+ * status, procurement communication rules or the user's selected product focus. */
+export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|undefined,expected:ProviderRef|undefined):CallPlan{
+ if(plan.status!=='discovery'||!context||!expected||plan.stateCode!==expected.state||!sameProvider(context.provider.ref,expected))return plan;
+ for(const dimension of operationalFocus[plan.focus]??[]){
+  const o=context.preparation.find(candidate=>operationalDimension(candidate)===dimension);
+  if(!o)continue;
+  const label=o.fields.find(f=>f.field==='label')?.value;
+  const value=o.fields.find(f=>f.field==='value')?.value;
+  const period=o.fields.find(f=>f.field==='reportingPeriod')?.value??o.source.date;
+  const reported=typeof value==='number'?String(label)+': '+value:String(label);
+  return {...plan,context:plan.context+' Published operational research: '+reported+' ('+period+'). '+o.limitation+' Source: '+o.source.label+' · '+o.sourceRecordId+'.',
+   points:{...plan.points,questions:[plan.points.questions[0],o.question,plan.points.questions[2]]},
+   preparation:plan.preparation+' Review the dated operational observation and confirm it with the relevant role before relying on it.'};
+ }
+ return plan;
 }
 export function formatPreCallPlan(plan:CallPlan,publicContext?:SourceContext):string{
  const p=plan.points,e=plan.source;

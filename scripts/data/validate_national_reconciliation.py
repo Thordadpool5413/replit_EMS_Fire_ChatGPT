@@ -17,6 +17,13 @@ def add(c,row):
     c["observations"]+=row.get("observations",1)
     c[row["status"]]+=1
 
+def scope_counts():
+    return dict.fromkeys(('sourceOnly','routeOnly','both','neither'),0)
+
+def bump_scope(counts, source, route):
+    key='both' if source and route else 'sourceOnly' if source else 'routeOnly' if route else 'neither'
+    counts[key]+=1
+
 def validate_reviewed_geography(d, profiles, county_state):
     raw=read(Path("artifacts/ems-territory-intelligence/src/data/reviewedProviderGeographyCandidates.json"))
     receipt=read(d/"reviewed-geography-delivery-national.json")
@@ -287,6 +294,9 @@ def validate(d):
         totals=new_counts()
         state_totals=defaultdict(new_counts)
         county_totals=defaultdict(new_counts)
+        scope_national=scope_counts()
+        scope_state=defaultdict(scope_counts)
+        scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
             if dataset=="historical-stations":
@@ -353,16 +363,33 @@ def validate(d):
             if row.get("sourceCounty") in county_state:
                 county_set.add(row["sourceCounty"])
                 state_set.add(county_state[row["sourceCounty"]])
+            # Reconstruct independent scopes from native source geography and verified canonical routes, not the emitted scope arrays.
+            route_states={s for s,r in targets}
+            route_counties=set().union(*(profiles[r] for r in targets))
+            source_counties={row['sourceCounty']} if row.get('sourceCounty') in county_state else set()
+            source_states={row['sourceState']} if row.get('sourceState') in states else set()
+            source_states.update(county_state[c] for c in source_counties)
+            assert row['sourceScopeStates']==sorted(source_states),(dataset,row['id'])
+            assert row['verifiedRouteCounties']==sorted(route_counties),(dataset,row['id'])
+            bump_scope(scope_national,bool(source_states or source_counties),bool(targets))
+            for st in state_set:bump_scope(scope_state[st],st in source_states,st in route_states)
+            for c in county_set:bump_scope(scope_county[c],c in source_counties,c in route_counties)
             assert sorted(county_set)==row["counties"]
             for st in state_set:add(state_totals[st],row)
             for c in county_set:add(county_totals[c],row)
             for target in targets:provider_counts[target][dataset]+=1
         assert dict(totals)==index["national"][dataset],dataset
+        assert scope_national==index['geographyScope']['national'][dataset],dataset
+        assert sum(scope_national.values())==totals['records'],dataset
         for st,shard in state_shards.items():
             assert shard["counts"].get(dataset,{})==states[st].get(dataset,{})
             assert dict(state_totals[st])==shard["counts"].get(dataset,dict(new_counts())),(st,dataset)
+            assert scope_state[st]==shard['geographyScope']['state'].get(dataset,scope_counts())==index['geographyScope']['states'][st].get(dataset,scope_counts()),(st,dataset)
+            assert sum(scope_state[st].values())==state_totals[st]['records'],(st,dataset)
             for county,counts in shard["counties"].items():
                 assert dict(county_totals[county])==counts.get(dataset,dict(new_counts())),(county,dataset)
+                assert scope_county[county]==shard['geographyScope']['counties'][county].get(dataset,scope_counts()),(county,dataset)
+                assert sum(scope_county[county].values())==county_totals[county]['records'],(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
     assert station_seen==set(station_original)
@@ -372,7 +399,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

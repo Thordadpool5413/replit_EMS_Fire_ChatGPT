@@ -68,3 +68,16 @@ test('equipment queue is explicit that historical and planned records do not pro
   assert.match(html, /Not named in this source/);
   assert.match(html, /Not stated in this source/);
 });
+
+test('equipment coverage renders all four families even for a provider without evidence',()=>{
+ const snapshot=buildPortfolioEquipmentPriority([{
+   ref:{state:'FL',source:'registry',id:'usfa:FL:12345'},name:'Unknown Equipment Department',city:'Example',countyFips:'12009',countyName:'Brevard',kind:'fire',equipment:[]
+ }]);
+ const html=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ assert.match(html,/1 unique directory profiles/);
+ assert.match(html,/4 provider and primary equipment category combinations/);
+ for(const category of ['aed','monitor','cpr','ventilator'])assert.ok(html.includes('data-testid="equipment-coverage-'+category+'"'));
+ assert.match(html,/No public evidence/);
+ assert.match(html,/not complete owned inventory/);
+ assert.match(html,/Inspect missing evidence/);
+});

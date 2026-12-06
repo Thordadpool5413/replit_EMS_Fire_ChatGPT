@@ -953,7 +953,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (nerisDepartmentFacts) counts.nerisDepartmentFactProfiles++;
     if (serviceCapabilities) counts.nerisCapabilityProfiles++;
     const equipment = brief.evidence?.equipment ?? [];
-    if (equipment.length) {
+    {
       equipmentEvidencePriorityInputs.push({
         ref: row.ref,
         name: row.name,
@@ -1383,6 +1383,7 @@ assert.equal(
   counts.equipment,
   'Portfolio equipment queue must cover every public profile with equipment evidence',
 );
+assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
 assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');

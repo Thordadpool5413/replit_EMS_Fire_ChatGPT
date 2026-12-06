@@ -24,6 +24,33 @@ export type PortfolioEquipmentProviderInput = {
 export function equipmentDirectoryCounties(provider:PortfolioEquipmentProviderInput){
   return [...new Map([...(provider.countyFips?[{fips:provider.countyFips,name:provider.countyName??'FIPS '+provider.countyFips}]:[]),...(provider.associatedCounties??[])].map(c=>[c.fips,c])).values()].sort((a,b)=>a.fips.localeCompare(b.fips));
 }
+/** The population is independent of evidence availability. Directory county associations
+ * are not device locations or service territories. */
+export type PortfolioDirectoryProvider = Omit<PortfolioEquipmentProviderInput,'equipment'>;
+export const PRIMARY_EQUIPMENT_CATEGORIES=['aed','monitor','cpr','ventilator'] as const;
+export type PrimaryEquipmentCategory=typeof PRIMARY_EQUIPMENT_CATEGORIES[number];
+export type EquipmentCategoryCoverage={withEvidence:number;withoutEvidence:number;inServiceReported:number;inServiceQuantity:number;namedInServiceManufacturer:number;otherLifecycleOnly:number};
+export function portfolioProviderKey(ref:ProviderProfileRef){return ref.state+'/'+ref.source+'/'+ref.id;}
+export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySnapshot,state='all',county='all'){
+  // An older evidence-only snapshot cannot establish the denominator.
+  if(!snapshot.population)return undefined;
+  const selected=snapshot.population.filter(p=>(state==='all'||p.ref.state===state)&&
+    (county==='all'||equipmentDirectoryCounties({...p,equipment:[]}).some(c=>p.ref.state+'/'+c.fips===county)));
+  const evidence=new Map(snapshot.providers.map(p=>[p.evidenceKey,p.equipment]));
+  const categories=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withEvidence:0,withoutEvidence:0,inServiceReported:0,inServiceQuantity:0,namedInServiceManufacturer:0,otherLifecycleOnly:0}])) as Record<PrimaryEquipmentCategory,EquipmentCategoryCoverage>;
+  for(const p of selected){
+    const rows=evidence.get(portfolioProviderKey(p.ref))??[];
+    for(const category of PRIMARY_EQUIPMENT_CATEGORIES){
+      const c=categories[category],facts=rows.filter(r=>r.category===category),active=facts.filter(r=>r.status==='In service reported');
+      if(facts.length)c.withEvidence++;else c.withoutEvidence++;
+      if(active.length)c.inServiceReported++;
+      if(active.some(r=>Number.isSafeInteger(r.quantity)&&r.quantity!>=0))c.inServiceQuantity++;
+      if(active.some(r=>Boolean(r.manufacturer?.trim()||r.brand?.trim())))c.namedInServiceManufacturer++;
+      if(facts.length&&!active.length)c.otherLifecycleOnly++;
+    }
+  }
+  return {providerCount:selected.length,evaluationCount:selected.length*PRIMARY_EQUIPMENT_CATEGORIES.length,categories,providers:selected};
+}
 export type PortfolioEquipmentProvider = PortfolioEquipmentProviderInput & {
   evidenceKey: string;
   priorityRank: number;
@@ -36,6 +63,7 @@ export type PortfolioEquipmentPrioritySnapshot = {
   equipmentRecordCount: number;
   categoryProviderCounts: Record<(typeof PORTFOLIO_EQUIPMENT_PRIORITY)[number]['category'], number>;
   providers: PortfolioEquipmentProvider[];
+  population?: PortfolioDirectoryProvider[];
 };
 
 const categoryLabel = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(row => [row.category, row.label]));
@@ -63,6 +91,7 @@ export function buildPortfolioEquipmentPriority(
     categoryNames.map(category => [category, 0]),
   ) as PortfolioEquipmentPrioritySnapshot['categoryProviderCounts'];
   let equipmentRecordCount = 0;
+  const population = new Map<string,PortfolioDirectoryProvider>();
 
   for (const provider of input) {
     const canonicalRef = parseProviderProfileRef(`${provider.ref.state}/${provider.ref.source}/${provider.ref.id}`);
@@ -72,9 +101,12 @@ export function buildPortfolioEquipmentPriority(
         canonicalRef.id !== provider.ref.id) {
       throw new Error('Equipment priority rows require a named provider and state-qualified profile route.');
     }
-    if (!provider.equipment.length) continue;
-    const key = `${provider.ref.state}/${provider.ref.source}/${provider.ref.id}`;
-    if (unique.has(key)) throw new Error('Equipment priority contains a duplicate provider profile: ' + key);
+    const key=portfolioProviderKey(provider.ref);
+    if(population.has(key))throw new Error('Equipment priority contains a duplicate provider profile: '+key);
+    if(!['ems','fire','combined'].includes(provider.kind)||equipmentDirectoryCounties(provider).some(c=>!/^\d{5}$/.test(c.fips)))throw new Error('Invalid equipment directory scope: '+key);
+    const {equipment,...directory}=provider;
+    population.set(key,{...directory,associatedCounties:equipmentDirectoryCounties(provider)});
+    if(!equipment.length)continue;
 
     const categories = new Set(provider.equipment.map(row => row.category));
     if ([...categories].some(category => !categoryLabel.has(category))) {
@@ -113,7 +145,7 @@ export function buildPortfolioEquipmentPriority(
     a.name.localeCompare(b.name) ||
     a.evidenceKey.localeCompare(b.evidenceKey),
   );
-  return { schemaVersion: 1, providerCount: providers.length, equipmentRecordCount, categoryProviderCounts, providers };
+  return { schemaVersion: 1, providerCount: providers.length, equipmentRecordCount, categoryProviderCounts, providers, population:[...population.values()] };
 }
 
 export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipmentPrioritySnapshot {
@@ -124,7 +156,21 @@ export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipm
       !snapshot.categoryProviderCounts) {
     throw new Error('Unexpected equipment evidence priority format.');
   }
-  const rebuilt = buildPortfolioEquipmentPriority(snapshot.providers);
+  let rebuilt:PortfolioEquipmentPrioritySnapshot;
+  if(snapshot.population!==undefined){
+    if(!Array.isArray(snapshot.population))throw Error('Invalid equipment coverage population');
+    const byKey=new Map(snapshot.providers.map(p=>[portfolioProviderKey(p.ref),p]));
+    if(byKey.size!==snapshot.providers.length)throw Error('Duplicate equipment evidence route');
+    rebuilt=buildPortfolioEquipmentPriority(snapshot.population.map(p=>{
+      const row=byKey.get(portfolioProviderKey(p.ref));
+      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||
+        JSON.stringify(equipmentDirectoryCounties(row))!==JSON.stringify(equipmentDirectoryCounties({...p,equipment:[]}))))throw Error('Equipment evidence and directory scope disagree');
+      return {...p,equipment:row?.equipment??[]};
+    }));
+  }else{
+    rebuilt=buildPortfolioEquipmentPriority(snapshot.providers);
+    delete rebuilt.population; // Legacy snapshots did not include unknown providers.
+  }
   if (rebuilt.providerCount !== snapshot.providerCount ||
       rebuilt.equipmentRecordCount !== snapshot.equipmentRecordCount ||
       PORTFOLIO_EQUIPMENT_PRIORITY.some(({ category }) =>

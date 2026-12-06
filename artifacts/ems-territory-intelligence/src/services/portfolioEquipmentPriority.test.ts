@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -86,4 +86,28 @@ test('individual and national equipment priority share a deterministic source-ba
  assert.equal(decision.supportingObservations.length,2);
  assert.ok(decision.supportingObservations.every(x=>x.sourceUrl==='https://example.gov/equipment'));
  assert.equal(equipmentPriorityDecision([]).rank,null);
+});
+
+test('full population includes unknown categories independently, without duplicating associated counties or installed counts',()=>{
+ const inService={...equipment('aed','Philips'),status:'In service reported' as const,quantity:4};
+ const a={...provider('10','FL',[inService,{...equipment('monitor','ZOLL'),quantity:20}]),associatedCounties:[{fips:'12009',name:'Brevard'},{fips:'12095',name:'Orange'}]};
+ const b=provider('20','FL',[]);
+ const c={...provider('30','FL',[equipment('cpr'),equipment('ventilator')]),countyFips:'12095',countyName:'Orange'};
+ const snapshot=buildPortfolioEquipmentPriority([a,b,c]);
+ assert.equal(snapshot.providerCount,2);
+ assert.equal(snapshot.population?.length,3);
+ assert.equal(snapshot.equipmentRecordCount,4);
+ const national=portfolioEquipmentCoverage(parsePortfolioEquipmentPriority(snapshot))!;
+ assert.equal(national.evaluationCount,12);
+ assert.deepEqual(national.categories.aed,{withEvidence:1,withoutEvidence:2,inServiceReported:1,inServiceQuantity:1,namedInServiceManufacturer:1,otherLifecycleOnly:0});
+ assert.equal(national.categories.monitor.inServiceReported,0);
+ assert.equal(national.categories.monitor.otherLifecycleOnly,1);
+ assert.equal(national.categories.ventilator.withoutEvidence,2);
+ assert.equal(portfolioEquipmentCoverage(snapshot,'FL','FL/12009')?.providerCount,2);
+ assert.equal(portfolioEquipmentCoverage(snapshot,'FL','FL/12095')?.providerCount,2);
+ assert.equal(portfolioEquipmentCoverage(snapshot,'GA')?.providerCount,0);
+ assert.throws(()=>buildPortfolioEquipmentPriority([b,b]),/duplicate provider profile/);
+ assert.throws(()=>parsePortfolioEquipmentPriority({...snapshot,population:[b,c].map(({equipment,...p})=>p)}),/totals or ordering/);
+ const legacy={...snapshot};delete legacy.population;
+ assert.equal(portfolioEquipmentCoverage(parsePortfolioEquipmentPriority(legacy)),undefined);
 });

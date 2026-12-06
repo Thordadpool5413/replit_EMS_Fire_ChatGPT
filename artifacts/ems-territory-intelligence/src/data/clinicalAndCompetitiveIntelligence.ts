@@ -55,8 +55,8 @@ export interface HcpcsProcedureLine {
 }
 
 export interface AgencyGadcsAssessment {
-  cohortWave: 'Cohort 1 (Mandatory)' | 'Cohort 2 (Mandatory)' | 'Cohort 3 (Active Reporting)';
-  reportingReadinessStatus: 'High Audit Exposure' | 'Partial Cost Segregation' | 'Audit Ready';
+  cohortWave: 'Cohort 1 (Mandatory)' | 'Cohort 2 (Mandatory)' | 'Cohort 3 (Active Reporting)' | 'Not verified';
+  reportingReadinessStatus: 'High Audit Exposure' | 'Partial Cost Segregation' | 'Audit Ready' | 'Not verified';
   estimatedMedicareAnnualRevenue: number;
   gadcs10PctPenaltyExposure: number;
   keyComplianceGap: string;
@@ -70,7 +70,7 @@ export interface RegionalProtocolMandate {
   clinicalTargetMetric: string;
   incumbentHardwareGap: string;
   zollEnablingTechnology: string;
-  agencyComplianceStatus: 'Protocol Gap Identified' | 'Partial Alignment' | 'Standardized';
+  agencyComplianceStatus: 'Protocol Gap Identified' | 'Partial Alignment' | 'Standardized' | 'Not verified';
 }
 
 export interface AgencyTcoComparison {
@@ -370,8 +370,8 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
   if (
     annualTransports == null ||
     medicarePayerPct == null ||
-    !Number.isFinite(annualTransports) ||
-    !Number.isFinite(medicarePayerPct)
+    !Number.isSafeInteger(annualTransports) || annualTransports < 0 ||
+    !Number.isFinite(medicarePayerPct) || medicarePayerPct < 0 || medicarePayerPct > 100
   ) {
     return null;
   }
@@ -379,9 +379,13 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
   const transports = annualTransports;
   const medicarePct = medicarePayerPct / 100;
 
-  const als1Count = Math.round(transports * 0.52);
-  const blsCount = Math.round(transports * 0.34);
-  const als2Count = Math.round(transports * 0.14);
+  // Largest remainder allocation: modeled service mix must conserve transport count.
+  const portions=[52,34,14].map((pct,i)=>({i,raw:transports*pct/100}));
+  const counts=portions.map(p=>Math.floor(p.raw));
+  const order=[...portions].sort((a,b)=>(b.raw-Math.floor(b.raw))-(a.raw-Math.floor(a.raw))||a.i-b.i);
+  const remainder=transports-counts.reduce((sum,n)=>sum+n,0);
+  for(let i=0;i<remainder;i++)counts[order[i].i]++;
+  const [als1Count,blsCount,als2Count]=counts;
   const loadedMilesCount = Math.round(transports * 7.8);
 
   const procedures: HcpcsProcedureLine[] = [
@@ -435,19 +439,14 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
   const estimatedMedicareAnnualRevenue = Math.round(totalGrossMedicareAndAlsBilling * medicarePct);
   const gadcs10PctPenaltyExposure = Math.round(estimatedMedicareAnnualRevenue * 0.10);
 
-  const isZollBilling = (agency.installedFleet?.billingSoftware || '').toLowerCase().includes('zoll');
-
+  // Neither population nor software proves CMS selection or compliance.
   const gadcs: AgencyGadcsAssessment = {
-    cohortWave: agency.populationServed > 100000 ? 'Cohort 1 (Mandatory)' : 'Cohort 2 (Mandatory)',
-    reportingReadinessStatus: isZollBilling
-      ? 'Audit Ready'
-      : 'Partial Cost Segregation',
+    cohortWave: 'Not verified',
+    reportingReadinessStatus: 'Not verified',
     estimatedMedicareAnnualRevenue,
     gadcs10PctPenaltyExposure,
-    keyComplianceGap: isZollBilling
-      ? 'Shared Fire/EMS labor & station depreciation automatically segregated via ZOLL GADCS ledger.'
-      : 'Shared Fire suppression vs. EMS transport labor hours, biomedical maintenance, and station capital depreciation lack automated CMS GADCS cost-center segregation.',
-    remediationPath: 'Deploy ZOLL RescueNet Billing & GADCS Cost-Collection Compliance Module to protect against the statutory 10% Medicare Part B Ambulance Fee Schedule reduction.'
+    keyComplianceGap: 'Actual CMS selection, submission status, exceptions and penalty applicability are not established by these inputs.',
+    remediationPath: 'Verify the billing organization, reporting cycle and applicable CMS requirements with authorized compliance personnel.'
   };
 
   return {
@@ -459,7 +458,7 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
       annualTransports,
       medicarePayerPct,
       method:
-        'Estimated from reported annual transports, the 52% ALS1 / 34% BLS / 14% ALS2 claim mix, 7.8 loaded miles per transport, published example HCPCS rates, reported denial rate, and Medicare payer share.'
+        'Illustrative scenario using annual transports, assumed 52% ALS1 / 34% BLS / 14% ALS2 mix, assumed 7.8 loaded miles per transport, library example rates, and Medicare payer share. Not observed claims, actual payments, denial rates or an assessed penalty.'
     }
   };
 }
@@ -473,53 +472,49 @@ export function getAgencyClinicalProtocolAlignment(agency: Agency): {
   stemiDoorToBalloonTarget: string;
   protocols: RegionalProtocolMandate[];
 } {
-  const isZollMonitor = (agency.installedFleet?.defibBrand || '').toLowerCase().includes('zoll');
-  const isZollCpr = (agency.installedFleet?.mechanicalCPR || '').toLowerCase().includes('autopulse');
-
+  // Equipment names cannot establish protocols, performance or receiving networks.
   return {
     receivingHospitalNetwork:
       agency.gisData?.primaryReceivingHospital ||
-      `${agency.city} Regional Level 1 Trauma & Primary PCI STEMI Center`,
-    cathLabTransmissionStandard: isZollMonitor
-      ? 'Direct 5G/Wi-Fi RescueNet CaseReview to ED & Interventional Cardiology (<12 sec transmission)'
-      : 'Legacy cellular modem / Bluetooth relay requiring manual ECG print-and-fax fallback in dead zones',
-    stemiDoorToBalloonTarget: 'First Medical Contact-to-Device (FMC2B) ≤ 90 Minutes (AHA Mission: Lifeline Gold Standard)',
+      'Not reported',
+    cathLabTransmissionStandard: 'Provider workflow not verified',
+    stemiDoorToBalloonTarget: 'Local target not verified',
     protocols: [
       {
         id: 'proto-epic-tbi',
         protocolName: 'EPIC Traumatic Brain Injury (TBI) Pre-Hospital Bundle',
-        governingStandard: `${agency.stateCode} State EMS Bureau & NEMSQA Trauma-04`,
-        clinicalTargetMetric: 'Prevent single episode of Hypoxia (SpO2 <90%), Hypotension (SBP <90 mmHg), & Hyperventilation (Target EtCO2 35–45 mmHg)',
-        incumbentHardwareGap: 'Incumbent monitors display EtCO2 waveform only, without breath-by-breath delivered tidal volume (mL) or dedicated 3-target TBI countdown dashboard.',
-        zollEnablingTechnology: 'ZOLL X Series Advanced EPIC TBI Dashboard + Real BVM Help (displays exact delivered mL tidal volume and ventilation rate directly on screen).',
-        agencyComplianceStatus: isZollMonitor ? 'Standardized' : 'Protocol Gap Identified'
+        governingStandard: 'Verify current local medical direction protocol',
+        clinicalTargetMetric: 'Confirm the provider’s applicable protocol, definitions and performance measures.',
+        incumbentHardwareGap: 'Not verified; obtain current equipment and workflow evidence.',
+        zollEnablingTechnology: 'Discuss relevant capabilities after confirming the clinical and operational requirements.',
+        agencyComplianceStatus: 'Not verified'
       },
       {
         id: 'proto-hpcpr',
         protocolName: 'High-Performance CPR & Peri-Shock Pause Minimization',
-        governingStandard: 'AHA 2025/2026 Resuscitation Guidelines & CARES Registry',
-        clinicalTargetMetric: 'Chest Compression Fraction (CCF) ≥ 80%, Compression Depth 2.0–2.4 in, Rate 100–120/min, Peri-Shock Pause < 3 Seconds',
-        incumbentHardwareGap: 'Requires halting chest compressions for 8–12 seconds to analyze underlying VF/VT rhythm on legacy monitors.',
-        zollEnablingTechnology: 'ZOLL Real CPR Help + See-Thru CPR (filters compression artifact so paramedics visualize organized rhythm during active compressions).',
-        agencyComplianceStatus: isZollMonitor ? 'Standardized' : 'Partial Alignment'
+        governingStandard: 'Verify current resuscitation guideline and local protocol',
+        clinicalTargetMetric: 'Confirm the provider’s applicable protocol, definitions and performance measures.',
+        incumbentHardwareGap: 'Not verified; obtain current equipment and workflow evidence.',
+        zollEnablingTechnology: 'Discuss relevant capabilities after confirming the clinical and operational requirements.',
+        agencyComplianceStatus: 'Not verified'
       },
       {
         id: 'proto-stemi-bypass',
         protocolName: 'Regional 12-Lead STEMI Direct-to-Cath-Lab ED Bypass',
-        governingStandard: `${agency.county} Regional STEMI Advisory Council`,
-        clinicalTargetMetric: '12-Lead ECG Acquisition ≤ 5 Min of Patient Contact & Pre-Arrival Cath Lab Activation ≥ 15 Min Prior to ED Arrival',
-        incumbentHardwareGap: 'Proprietary single-carrier cellular modems fail in rural/subterranean zones and require recurring annual per-vehicle gateway subscriptions.',
-        zollEnablingTechnology: 'Integrated multi-carrier 5G/Wi-Fi cellular telemetry with automatic hospital cath-lab acknowledgment and historical ECG overlay.',
-        agencyComplianceStatus: isZollMonitor ? 'Standardized' : 'Partial Alignment'
+        governingStandard: 'Verify current regional STEMI routing protocol',
+        clinicalTargetMetric: 'Confirm the provider’s applicable protocol, definitions and performance measures.',
+        incumbentHardwareGap: 'Not verified; obtain current equipment and workflow evidence.',
+        zollEnablingTechnology: 'Discuss relevant capabilities after confirming the clinical and operational requirements.',
+        agencyComplianceStatus: 'Not verified'
       },
       {
         id: 'proto-mech-cpr-transport',
         protocolName: 'Continuous Mechanical CPR During Stair Extrication & Transport',
-        governingStandard: 'NAEMSP & IAFF Crew Transport Safety Mandate',
-        clinicalTargetMetric: 'Zero unbuckled provider standing CPR in moving ambulances; uninterrupted compressions down multi-story residential stairs',
-        incumbentHardwareGap: 'Piston-based devices concentrate force on a single sternal point and frequently slip laterally when tilted >45° on narrow stairwells.',
-        zollEnablingTechnology: 'ZOLL AutoPulse NXT Circumferential Load-Distributing Band (LDB) with low-profile quick-carry soft stretcher.',
-        agencyComplianceStatus: isZollCpr ? 'Standardized' : 'Protocol Gap Identified'
+        governingStandard: 'Verify current transport safety and medical direction requirements',
+        clinicalTargetMetric: 'Confirm the provider’s applicable protocol, definitions and performance measures.',
+        incumbentHardwareGap: 'Not verified; obtain current equipment and workflow evidence.',
+        zollEnablingTechnology: 'Discuss relevant capabilities after confirming the clinical and operational requirements.',
+        agencyComplianceStatus: 'Not verified'
       }
     ]
   };

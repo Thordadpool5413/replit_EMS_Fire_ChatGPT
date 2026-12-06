@@ -4,6 +4,9 @@ import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {
   parsePortfolioEquipmentPriority,
   equipmentDirectoryCounties,
+  portfolioEquipmentCoverage,
+  portfolioProviderKey,
+  PRIMARY_EQUIPMENT_CATEGORIES,
   PORTFOLIO_EQUIPMENT_PRIORITY,
   type PortfolioEquipmentPrioritySnapshot,
 } from '../services/portfolioEquipmentPriority';
@@ -24,6 +27,8 @@ export function PublicEquipmentEvidencePriority({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
+  const [missingCategory,setMissingCategory]=useState<(typeof PRIMARY_EQUIPMENT_CATEGORIES)[number] | ''>('');
+  const [missingPage,setMissingPage]=useState(1);
 
   useEffect(() => {
     if (initialSnapshot) return;
@@ -46,12 +51,12 @@ export function PublicEquipmentEvidencePriority({
   }, [initialSnapshot, retry]);
 
   const states = useMemo(
-    () => [...new Set((snapshot?.providers ?? []).map(row => row.ref.state))].sort(),
+    () => [...new Set((snapshot?.population ?? snapshot?.providers ?? []).map(row => row.ref.state))].sort(),
     [snapshot],
   );
   const counties = useMemo(() => {
-    const rows = (snapshot?.providers ?? []).filter(row => state === 'all' || row.ref.state === state);
-    return [...new Map(rows.flatMap(row => equipmentDirectoryCounties(row).map(place => [
+    const rows = (snapshot?.population ?? snapshot?.providers ?? []).filter(row => state === 'all' || row.ref.state === state);
+    return [...new Map(rows.flatMap(row => equipmentDirectoryCounties({...row,equipment:[]}).map(place => [
       `${row.ref.state}/${place.fips}`,
       { key: `${row.ref.state}/${place.fips}`, label: `${place.name} · ${row.ref.state}` },
     ] as const))).values()].sort((a, b) => a.label.localeCompare(b.label));
@@ -70,6 +75,14 @@ export function PublicEquipmentEvidencePriority({
       return terms.every(term => searchable.includes(term));
     });
   }, [snapshot, state, county, category, query]);
+  const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county):undefined,[snapshot,state,county]);
+  const missing=useMemo(()=>{
+    if(!coverage||!snapshot||!missingCategory)return [];
+    const known=new Set(snapshot.providers.filter(p=>p.equipment.some(r=>r.category===missingCategory)).map(p=>p.evidenceKey));
+    return coverage.providers.filter(p=>!known.has(portfolioProviderKey(p.ref))).sort((a,b)=>a.name.localeCompare(b.name)||portfolioProviderKey(a.ref).localeCompare(portfolioProviderKey(b.ref)));
+  },[coverage,snapshot,missingCategory]);
+  const missingPages=Math.max(1,Math.ceil(missing.length/8));
+  const missingCurrentPage=Math.min(missingPage,missingPages);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 8));
   const currentPage = Math.min(page, pageCount);
 
@@ -114,13 +127,13 @@ export function PublicEquipmentEvidencePriority({
       </dl>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <label className="text-sm">State
-          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={state} onChange={event => { setState(event.target.value); setCounty('all'); setPage(1); }} data-testid="select-equipment-evidence-state">
+          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={state} onChange={event => { setState(event.target.value); setCounty('all'); setPage(1); setMissingPage(1); }} data-testid="select-equipment-evidence-state">
             <option value="all">All states</option>
             {states.map(code => <option key={code} value={code}>{code}</option>)}
           </select>
         </label>
         <label className="text-sm">Directory county
-          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={county} onChange={event => { setCounty(event.target.value); setPage(1); }} data-testid="select-equipment-evidence-county">
+          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={county} onChange={event => { setCounty(event.target.value); setPage(1); setMissingPage(1); }} data-testid="select-equipment-evidence-county">
             <option value="all">All directory counties</option>
             {counties.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
           </select>
@@ -136,6 +149,24 @@ export function PublicEquipmentEvidencePriority({
           <input className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} placeholder="Provider, city, model, or supplier" data-testid="input-equipment-evidence-search" />
         </label>
       </div>
+      {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
+        <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
+        <p className="text-sm">{coverage.providerCount.toLocaleString()} unique directory profiles · {coverage.evaluationCount.toLocaleString()} provider and primary equipment category combinations.</p>
+        <p className="text-xs">Coverage measures retained public documentary evidence, not complete owned inventory or current operating eligibility. County associations may overlap; they do not locate devices. In-service observations are dated, not live confirmation.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {PRIMARY_EQUIPMENT_CATEGORIES.map(key=>{const c=coverage.categories[key];return <div key={key} className="rounded border p-2 min-w-0" data-testid={'equipment-coverage-'+key}>
+          <h4 className="font-semibold">{categoryLabels.get(key)}</h4>
+          <dl className="text-sm"><dt>Any evidence</dt><dd>{c.withEvidence.toLocaleString()}</dd><dt>No public evidence</dt><dd>{c.withoutEvidence.toLocaleString()}</dd><dt>Dated in-service report</dt><dd>{c.inServiceReported.toLocaleString()}</dd><dt>In-service quantity reported</dt><dd>{c.inServiceQuantity.toLocaleString()}</dd><dt>Named manufacturer in service</dt><dd>{c.namedInServiceManufacturer.toLocaleString()}</dd><dt>Other lifecycle evidence only</dt><dd>{c.otherLifecycleOnly.toLocaleString()}</dd></dl>
+          <button type="button" className="workspace-button" onClick={()=>{setMissingCategory(key);setMissingPage(1);}}>Inspect missing evidence</button>
+        </div>})}
+        </div>
+        {missingCategory&&<div className="space-y-2" data-testid="equipment-missing-providers">
+          <h4 className="font-semibold">{categoryLabels.get(missingCategory)}: {missing.length.toLocaleString()} providers without retained public evidence</h4>
+          <p className="text-xs">Unknown inventory, not confirmed absence. Open the exact provider to investigate.</p>
+          <ul>{missing.slice((missingCurrentPage-1)*8,missingCurrentPage*8).map(p=><li key={portfolioProviderKey(p.ref)}><a className="pr-source-link" href={providerProfileHref(p.ref)+'#equipment'}>{p.name} · {p.ref.state}{p.city?' · '+p.city:''}</a></li>)}</ul>
+          <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={missingCurrentPage===1} onClick={()=>setMissingPage(missingCurrentPage-1)}>Previous</button><span>{missingCurrentPage} / {missingPages}</span><button type="button" disabled={missingCurrentPage>=missingPages} onClick={()=>setMissingPage(missingCurrentPage+1)}>Next</button><button type="button" onClick={()=>setMissingCategory('')}>Close</button></div>
+        </div>}
+      </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
       <p role="status" className="text-sm" data-testid="text-equipment-evidence-result-count">
         {filtered.length.toLocaleString()} matching provider profiles · {filtered.reduce((count, row) =>
           count + row.equipment.filter(item => category === 'all' || item.category === category).length, 0,

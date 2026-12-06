@@ -2,7 +2,7 @@ import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
 import { retainedPracticeCounty, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
-import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
+import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
 import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
@@ -1267,11 +1267,14 @@ for(const [npi,entry] of Object.entries(physicianLedger)){
   for(const row of rows)reconciliation.add('physician-'+row.kind,{id:row.sourceId,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?'Exact physician NPI and source-reported medical oversight; individual/group scope':'Retained physician row without verified oversight relationship',routes:entry.routes.map(({state,route})=>({state,route})),label:'Reporting year '+row.reportingYear,observations:1});
 }
 for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?entry.status:entry.sourceIdentity?.groundEmergency2024?'Retained ground emergency billing NPI without verified provider route':entry.status,sourceState:entry.sourceIdentity?.state,label:entry.sourceIdentity?.name,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+const originalPracticeRows=new Map(secondaryRows.map(row=>[row.sourceKey,row]));
+assert.equal(originalPracticeRows.size,secondaryRows.length);
 for(const entry of practiceLedger){
+  const original=originalPracticeRows.get(entry.sourceKey);assert.ok(original,'Missing retained practice source '+entry.sourceKey);
   const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
   const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';
   const candidates=(entry.candidateRefs??[]).map(ref=>({state:ref.state,route:ref.source+'/'+ref.id}));
-  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,routes,...(candidates.length?{candidates}:{})});
+  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,practiceObservation:practiceSourceObservation(original),routes,...(candidates.length?{candidates}:{})});
 }
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];

@@ -364,6 +364,50 @@ def validate(d):
     official=read(d/"official-eligibility-reconciliation.json")
     expected["official-enrollment"]=official["sourceRows"]
     expected["official-credential"]=official["credentialRows"]
+    # Reconstruct the original eligibility values from the retained source files,
+    # not from the emitted provider projections or eligibility association ledger.
+    eligibility_root=Path("research/clinical-intelligence")
+    pecos_root=eligibility_root/"pecos-q4-2026"
+    pecos_manifest=read(pecos_root/"manifest.json")
+    native_enrollment={}
+    for state,n in pecos_manifest["stateRows"].items():
+        original_rows=read(pecos_root/(state+".json"))
+        assert len(original_rows)==n
+        for fields in original_rows:
+            assert len(fields)==len(pecos_manifest["columns"])
+            values=dict(zip(pecos_manifest["columns"],fields))
+            assert values["MULTIPLE_NPI_FLAG"] in ("Y","N")
+            key=state+"/"+values["ENRLMT_ID"]
+            assert key not in native_enrollment
+            native_enrollment[key]={"kind":"enrollment","state":state,"extractDate":pecos_manifest["extractDate"],
+                "sourceUrl":pecos_manifest["sourceCsvUrl"],"values":values}
+    mo=read(eligibility_root/"mo-operating-credentials-2026-12-02.json")
+    native_credentials={}
+    for source in mo["sources"]:
+        assert len(source["rows"])==source["count"]
+        field=source["identifierField"]
+        for values in source["rows"]:
+            key="MO/"+source["scope"]+":"+values[field]
+            assert key not in native_credentials
+            native_credentials[key]={"kind":"credential","scope":source["scope"],"observedOn":mo["observedOn"],
+                "sourceUrl":source["url"],"identifierField":field,"values":values}
+    assert len(native_enrollment)==pecos_manifest["sourceRows"]==official["sourceRows"]
+    assert len(native_credentials)==official["credentialRows"]
+    eligibility_original={"official-enrollment":native_enrollment,"official-credential":native_credentials}
+    eligibility_seen=defaultdict(set)
+    eligibility_counts=Counter()
+    eligibility_dispositions={}
+    for state,entries in official["states"].items():
+        for entry in entries:
+            dataset="official-enrollment" if entry["type"]=="enrollment" else "official-credential"
+            key=(dataset,state+"/"+entry["id"])
+            assert key not in eligibility_dispositions
+            eligibility_dispositions[key]=entry
+    for entry in official["outsideDirectory"]:
+        key=("official-enrollment",entry["state"]+"/"+entry["id"])
+        assert key not in eligibility_dispositions
+        eligibility_dispositions[key]=dict(entry,candidates=[])
+    assert len(eligibility_dispositions)==len(native_enrollment)+len(native_credentials)
     wa=read(d/"wa-ambulance-rate-reconciliation.json")
     expected["wa-rates"]=len(wa["audit"])
     expected["wa-contractors"]=len(wa["contractorAudit"])
@@ -396,6 +440,44 @@ def validate(d):
         scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset in eligibility_original:
+                key=row["id"]
+                original=eligibility_original[dataset][key]
+                assert key not in eligibility_seen[dataset],key
+                eligibility_seen[dataset].add(key)
+                assert row["eligibilityObservation"]==original,(dataset,key)
+                edition_state=original["state"] if dataset=="official-enrollment" else "MO"
+                assert row["sourceState"]==edition_state,key
+                assert row["reason"]==eligibility_dispositions[(dataset,key)]["status"],key
+                disposition=eligibility_dispositions[(dataset,key)]
+                expected_routes={(edition_state,r) for r in disposition["candidates"]}
+                if disposition["status"].startswith("mapped_"):
+                    assert {(r["state"],r["route"]) for r in row.get("routes",[])}==expected_routes,key
+                    assert not row.get("candidates"),key
+                else:
+                    assert not row.get("routes"),key
+                    assert {(r["state"],r["route"]) for r in row.get("candidates",[])}==expected_routes,key
+                if dataset=="official-credential":
+                    values=original["values"]
+                    assert row["label"]==values["service_name"],key
+                    label=values.get("service_county") or None
+                    assert row.get("sourceCountyReported")==label,key
+                    matches=county_names[("MO",county_label(label))] if label and values.get("service_state")=="MO" else set()
+                    county=next(iter(matches)) if len(matches)==1 else None
+                    assert row.get("sourceCounty")==county,key
+                    if county:
+                        assert county_state.get(county)=="MO",key
+                        assert row.get("sourceCountyBasis")=="Missouri directory reported credential address county; unique Census county equivalent",key
+                        eligibility_counts["credential_source_counties"]+=1
+                        if not row.get("routes"):eligibility_counts["credential_held_source_counties"]+=1
+                    if original["scope"]=="air":assert not row.get("routes"),key
+                else:
+                    assert row["label"]==original["values"]["ORG_NAME"],key
+                    assert not row.get("sourceCounty") and not row.get("sourceCountyReported"),key
+                    if edition_state not in states:assert row["status"]=="excluded" and not row.get("routes"),key
+                eligibility_counts[dataset]+=1
+                if not row.get("routes"):eligibility_counts[dataset+":without_provider_route"]+=1
+            else:assert "eligibilityObservation" not in row,dataset
             if dataset=="organization-billing":
                 npi=row["id"]
                 assert npi not in billing_seen
@@ -559,6 +641,8 @@ def validate(d):
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
     assert sum(physician_values_verified.values())==len(physician_original)
     print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
+    for dataset,original in eligibility_original.items():assert eligibility_seen[dataset]==set(original),dataset
+    print('Retained official eligibility original values: '+json.dumps(dict(eligibility_counts)))
     assert clinical_facts_seen==set(clinical_facts_expected)
     print('Retained canonical clinical fact categories: '+str(len(clinical_facts_seen)))
     from validate_operational_delivery import validate_operational_delivery
@@ -579,7 +663,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

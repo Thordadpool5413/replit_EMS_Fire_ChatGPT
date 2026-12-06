@@ -277,6 +277,7 @@ def validate(d):
     assert set(expected)==set(index["datasets"])==set(index["national"])
     assert len(funding_geography)==sum(expected[k] for k in ("funding-afg","funding-pa","funding-other","funding-state-ems"))-len(funding["outsideDirectory"]["afg"])-len(funding["outsideDirectory"]["publicAssistance"])
     provider_counts=defaultdict(Counter)
+    practice_original_seen=set()
     for dataset,expected_count in expected.items():
         ledger=read(d/("reconciliation-source-"+dataset+".json"))
         assert ledger["dataset"]==dataset and ledger["schemaVersion"]==1
@@ -347,11 +348,20 @@ def validate(d):
                     funding_scope_counts[dataset]+=1
                     if row["status"] in ("identity_unresolved","ambiguous","review_required","identity_conflict"):funding_scope_counts[dataset+":held"]+=1
             if dataset=="nppes-practices":
+                native=raw_practices[row["id"]]
+                fields=("sourceKey","parentNpi","parentName","parentState","parentSourceDate","parentMappingStatus","sourceRow","address","addressLine1AsReported","addressLine2AsReported","countryCodeAsReported","postalCodeAsReported","crossState","sharedAddressAcrossNpis","stationIdentityEstablished","publicationEligible","endUserValidationRequired")
+                original={k:native[k] for k in fields if k in native}
+                original["sourceUrl"]="https://download.cms.gov/nppes/NPPES_Data_Dissemination_November_2026_V2.zip"
+                assert original==row["practiceObservation"],row["id"]
+                assert original["stationIdentityEstablished"] is False and original["publicationEligible"] is False and original["endUserValidationRequired"] is True
+                assert row["id"] not in practice_original_seen
+                practice_original_seen.add(row["id"])
                 link=practice_links[row["id"]]
                 assert row.get("sourceCounty")==link.get("sourceCounty") and row.get("sourceCountyBasis")==link.get("sourceCountyBasis"),row["id"]
                 expected_candidates={(r["state"],r["source"]+"/"+r["id"]) for r in link.get("candidateRefs",[])}
                 assert expected_candidates=={(r["state"],r["route"]) for r in row.get("candidates",[])},row["id"]
                 if not link.get("ref"):assert not row.get("routes"),row["id"]
+            else:assert "practiceObservation" not in row,dataset
             targets={(r["state"],r["route"]) for r in row.get("routes",[])}
             candidates={(r["state"],r["route"]) for r in row.get("candidates",[])}
             assert targets|candidates<=profiles.keys()
@@ -392,6 +402,7 @@ def validate(d):
                 assert sum(scope_county[county].values())==county_totals[county]['records'],(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    assert practice_original_seen==set(raw_practices)
     assert station_seen==set(station_original)
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
     assert afg_seen==set(afg_original)
@@ -399,7 +410,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

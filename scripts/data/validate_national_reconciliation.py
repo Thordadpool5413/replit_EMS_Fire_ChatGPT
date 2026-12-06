@@ -119,6 +119,29 @@ def validate(d):
         bare=re.sub(r' (county|parish|city|borough|census area|municipality|planning region)$', '', full)
         for label in {full,bare}:county_names[(item['USPS'],label)].add(item['GEOID'])
     funding_scope_counts=Counter()
+    app_root=Path("artifacts/ems-territory-intelligence")
+    state_ems_native=defaultdict(list)
+    for filename in ("stateEmsAwardRecords.json","idahoEmsAwardRecords.json","idahoEmsaveVehicleAwardRecords.json"):
+        for native in read(app_root/"src/data"/filename):
+            assert native["state"] in states
+            state_ems_native[native["state"]].append(native)
+    federal=read(app_root/"public/data/national-aed-procurement.json")
+    assert set(federal["byState"])==set(states)
+    with gzip.open(app_root/"build/data/texas-fire-grants.json.gz","rt",encoding="utf-8") as f:
+        texas=json.load(f)
+    original_other={}
+    original_state_ems={}
+    for st in states:
+        other=[({"kind":"federal-contract","state":st,"snapshotThroughDate":federal["throughDate"],"snapshotFromYear":federal["fromYear"],"coverageStatus":federal["byState"][st]["status"],"record":r},"usaspending:"+r["id"]) for r in federal["byState"][st]["awards"]]
+        if st=="TX":
+            other.extend(({"kind":"texas-fire-grant","state":"TX","editionDate":e["date"],"editionUrl":e["url"],"record":r},"texas:"+e["date"]+":"+str(r["index"])+":"+str(r["page"])) for e in texas for r in e["rows"])
+        for i,(native,source_id) in enumerate(other):
+            original_other[f"{st}/{i}/{source_id}"]=native
+        for i,native in enumerate(state_ems_native[st]):
+            original_state_ems[f"{st}/{i}/{native['recordId']}"]=native
+    other_seen=set()
+    state_ems_seen=set()
+    funding_original_counts=Counter()
     for st in states:
         rows=read(d/(st+".json"))
         state_shards[st]=read(d/("reconciliation-"+st+".json"))
@@ -147,7 +170,16 @@ def validate(d):
                 label=row.get("sourceCounty")
                 matches=county_names[(st,county_label(label))] if label else set()
                 county=next(iter(matches)) if len(matches)==1 else None
-                funding_geography[(b,f"{st}/{i}/{row['sourceId']}")]=(label,county)
+                record_key=f"{st}/{i}/{row['sourceId']}"
+                basis="Exact reported jurisdiction / Census county equivalent" if county else None
+                if b=="funding-other":
+                    original=original_other[record_key]
+                    if original["kind"]=="federal-contract":
+                        assert label is None
+                        fips=original["record"]["county"]
+                        county=fips if fips in shard["counties"] else None
+                        basis="USAspending recipient-address county FIPS" if county else None
+                funding_geography[(b,record_key)]=(label,county,basis)
         ops=read(d/("operations-reconciliation-"+st+".json"))
         expected["historical-stations"]+=len(ops["stationDispositions"])
         historical=read(d/("stations-"+st+".json"))
@@ -361,12 +393,28 @@ def validate(d):
                 if row["status"]=="linked":assert original["damageCategoryCode"]=="E - Buildings and Equipment" and original["eligibilityStatus"]=="E" and original["fundingStatus"]=="O",native_id
                 pa_delivery_counts[row["status"]]+=1
             else:assert "paObservation" not in row,dataset
+            if dataset=="funding-other":
+                native=original_other[row["id"]]
+                assert row["id"] not in other_seen
+                other_seen.add(row["id"])
+                assert row["otherFundingObservation"]==native,row["id"]
+                assert row["sourceState"]==native["state"] and row["label"]==native["record"]["recipient"],row["id"]
+                funding_original_counts[native["kind"]]+=1
+            else:assert "otherFundingObservation" not in row,dataset
+            if dataset=="funding-state-ems":
+                native=original_state_ems[row["id"]]
+                assert row["id"] not in state_ems_seen
+                state_ems_seen.add(row["id"])
+                assert row["stateEmsObservation"]==native,row["id"]
+                assert row["sourceState"]==native["state"] and row["label"]==native["recipient"],row["id"]
+                funding_original_counts["state-ems"]+=1
+            else:assert "stateEmsObservation" not in row,dataset
             if (dataset,row["id"]) in funding_geography:
-                reported,county=funding_geography[(dataset,row["id"])]
+                reported,county,basis=funding_geography[(dataset,row["id"])]
                 assert row.get("sourceCountyReported")==reported,(dataset,row["id"])
                 assert row.get("sourceCounty")==county,(dataset,row["id"],county)
                 if county:
-                    assert row.get("sourceCountyBasis")=="Exact reported jurisdiction / Census county equivalent"
+                    assert row.get("sourceCountyBasis")==basis,(dataset,row["id"])
                     funding_scope_counts[dataset]+=1
                     if row["status"] in ("identity_unresolved","ambiguous","review_required","identity_conflict"):funding_scope_counts[dataset+":held"]+=1
             if dataset=="nppes-practices":
@@ -424,6 +472,9 @@ def validate(d):
                 assert sum(scope_county[county].values())==county_totals[county]['records'],(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    assert other_seen==set(original_other)
+    assert state_ems_seen==set(original_state_ems)
+    print('Retained state EMS, Texas and federal original value delivery: '+json.dumps(dict(funding_original_counts)))
     assert practice_original_seen==set(raw_practices)
     assert station_seen==set(station_original)
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
@@ -434,7 +485,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

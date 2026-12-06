@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import { MapPin, Warehouse } from 'lucide-react';
 import type {Agency} from '../../types';
+import {NerisStationSourceDetails} from '../NerisStationSourceDetails';
 import {UsfaNerisParentComparisons} from './UsfaLegacyStations';
 import {loadNerisDepartment,nerisAddressText,nerisCatalogDate,nerisObjectUrl,profileNerisId,type NerisCatalogDepartment} from '../../services/nerisStationCatalog';
 export function NerisDepartmentStations({id, autoLoad = false}:{id:string; autoLoad?: boolean}){
@@ -21,6 +22,7 @@ export function NerisDepartmentStations({id, autoLoad = false}:{id:string; autoL
  {s.address[3]!==d.state&&<p>Cross-state station address.</p>}
  {s.parentNameConflict&&<p>Parent name discrepancy; validate relationship.</p>}
  {s.coordinates?<><p>Source coordinates: {s.coordinates[0].toFixed(5)}, {s.coordinates[1].toFixed(5)}{s.sharedPoint?' · Shared source point':''}</p><a className="underline" target="_blank" rel="noreferrer" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.coordinates.join(','))}>Open source location map</a></>:<p>Coordinates not supplied.</p>}
+ <NerisStationSourceDetails station={s} parentState={d.state}/>
  <p><a className="underline text-xs" href={nerisObjectUrl(1,s.oid)} target="_blank" rel="noreferrer">Original station GIS record</a></p></li>)}</ul>
  {!autoLoad&&d.stations.length>8&&<div className="flex flex-wrap items-center gap-2"><button type="button" className="workspace-button" disabled={!page} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page+1} of {Math.ceil(d.stations.length/8)}</span><button type="button" className="workspace-button" disabled={(page+1)*8>=d.stations.length} onClick={()=>setPage(n=>n+1)}>Next</button></div>}
  <p className="text-xs">Addresses and points are government-source claims, not confirmed operating locations. No saved account address or station assignment is changed.</p></>}

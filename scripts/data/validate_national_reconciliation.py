@@ -561,6 +561,9 @@ def validate(d):
     print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
     assert clinical_facts_seen==set(clinical_facts_expected)
     print('Retained canonical clinical fact categories: '+str(len(clinical_facts_seen)))
+    from validate_operational_delivery import validate_operational_delivery
+    operational_delivery=validate_operational_delivery(d,states,county_state)
+    print('Retained operational source and station delivery: '+json.dumps(operational_delivery))
     assert billing_seen==set(billing_refs)
     print('Retained organization billing original value delivery: '+json.dumps(dict(billing_original_counts)))
     assert other_seen==set(original_other)
@@ -576,7 +579,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

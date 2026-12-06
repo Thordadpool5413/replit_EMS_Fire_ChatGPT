@@ -3,6 +3,7 @@ import {AdvancedMarker,InfoWindow} from '@vis.gl/react-google-maps';
 import type {Agency} from '../types';
 import {nerisObjectUrl} from '../services/nerisStationCatalog';
 import {linkedNerisAccount,type NerisMapGroup,type NerisMapRow} from '../services/nerisStationMap';
+import {NerisStationSourceDetails} from './NerisStationSourceDetails';
 import {NerisDepartmentStations} from './profile/NerisDepartmentStations';
 export function NerisMapStationDetails({station:s,countyNames,agencies,onOpen}:{station:NerisMapRow;countyNames:Record<string,string>;agencies:Agency[];onOpen:(a:Agency)=>void}){
  const account=linkedNerisAccount(s.parentId,agencies);
@@ -15,6 +16,7 @@ export function NerisMapStationDetails({station:s,countyNames,agencies,onOpen}:{
   {s.coordinates&&<a className="underline block" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.coordinates.join(','))} target="_blank" rel="noreferrer">Open source location</a>}
   <a className="underline block" href={nerisObjectUrl(1,s.oid)} target="_blank" rel="noreferrer">Original station GIS record</a>
   {account&&<button className="workspace-button min-h-11" type="button" onClick={()=>onOpen(account)}>Open linked parent account</button>}
+  <NerisStationSourceDetails station={s} parentState={s.parentState}/>
   <NerisDepartmentStations key={s.parentId} id={s.parentId}/>
  </div>;
 }

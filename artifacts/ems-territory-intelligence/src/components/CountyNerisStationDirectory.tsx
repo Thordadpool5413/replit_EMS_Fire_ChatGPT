@@ -2,6 +2,7 @@ import { useStationParentKinds, stationProfileKey } from '../hooks/useStationPar
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Agency } from '../types';
 import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
+import {NerisStationSourceDetails} from './NerisStationSourceDetails';
 import { nerisObjectUrl } from '../services/nerisStationCatalog';
 import { nerisParentDepartmentIdentity } from '../services/nerisStationMap';
 import { RegistryAccountReview } from './RegistryAccountReview';
@@ -224,6 +225,7 @@ export function CountyNerisStationDirectory({
                       {station.exportDate !== null && (
                         <p className="text-xs text-slate-600 dark:text-slate-300">Source record date: {new Date(station.exportDate).toISOString().slice(0, 10)}</p>
                       )}
+                      <NerisStationSourceDetails station={station} parentState={station.parentState}/>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                         <a className="font-medium text-blue-700 underline dark:text-blue-300" href={nerisObjectUrl(1, station.oid)} target="_blank" rel="noreferrer">
                           Open original station record

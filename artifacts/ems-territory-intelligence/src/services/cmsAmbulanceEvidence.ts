@@ -41,8 +41,8 @@ export async function loadCmsServiceEvidence(npi:string,signal?:AbortSignal,year
  return validateWithPublicApiLineage('cms-ambulance-services',await response.json(),raw=>parseCmsServiceEvidence(raw,npi,year));
 }
 
-type PackedService = [string, 'F' | 'O', number | null, number | null, number | null, number | null, number | null, number | null];
-type MedicareEdition = {
+export type PackedService = [string, 'F' | 'O', number | null, number | null, number | null, number | null, number | null, number | null];
+export type MedicareEdition = {
   checked: string;
   dataset: string;
   codes: Record<string, string>;
@@ -51,7 +51,7 @@ type MedicareEdition = {
 
 const editions = new Map<string, Promise<MedicareEdition>>();
 
-export async function loadMedicareSnapshot(npi: string) {
+export async function loadRetainedMedicareSnapshot(npi: string) {
   if (!validateNpiCheckDigit(npi).isValid) return undefined;
   const prefix = npi[1];
   let pending = editions.get(prefix);
@@ -72,9 +72,16 @@ export async function loadMedicareSnapshot(npi: string) {
     editions.set(prefix, pending);
   }
 
-  const { checked, codes, providers } = await pending;
+  const { checked, dataset, codes, providers } = await pending;
   const provider = providers[npi];
   if (!provider) return undefined;
+  return {checked,dataset,codes,provider};
+}
+
+export async function loadMedicareSnapshot(npi:string) {
+  const retained=await loadRetainedMedicareSnapshot(npi);
+  if(!retained)return undefined;
+  const {checked,codes,provider}=retained;
   const [organizationName, city, state, providerType, values] = provider;
   const search = new URLSearchParams({ 'filter[Rndrng_NPI]': npi });
   return parseCmsServiceEvidence({

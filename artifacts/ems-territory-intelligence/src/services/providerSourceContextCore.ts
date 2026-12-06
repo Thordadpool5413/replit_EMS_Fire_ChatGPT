@@ -57,6 +57,15 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
  if(g.id.startsWith('fact-')||g.id==='evidence-identity')return 'unresolved';
  return 'provider';
 }
+// Recognize only the exact retained operational source families and their existing
+// registered observation groups; a generic operations metric is not NERIS or NFIRS.
+function operationalSource(g:FieldGroup,fields:FieldValue[]){
+ const label=get(fields,'source.label');
+ if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID /.test(label))return 'nfirs';
+ if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label))return 'neris-incidents';
+ if(['operations','service-capabilities'].includes(g.id)&&/^NERIS department directory · FD\d{8}$/.test(label))return 'neris-departments';
+ return undefined;
+}
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
@@ -74,9 +83,13 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(s==='unresolved')return 'Formatted or unresolved scope. Use original evidence before attributing a claim.';
  if(g.category==='equipment'||g.category==='procurement'||g.category==='funding')return 'Source-reported event or status only. Proposal, authorization, award, purchase, payment, delivery and current installed inventory are distinct. No buying intent inferred.';
  if(g.category==='people')return 'Reported contact or relationship only; current tenure and purchasing authority require confirmation.';
+ const operational=s==='provider'?operationalSource(g,fields):undefined;
+ if(operational==='nfirs')return 'CY2024 submitted NFIRS primary reports; rescue/EMS (300 series) is a subset, not an additional total. Participation varies. Not complete calls, transports, station activity, response time, or a comparable NERIS trend.';
+ if(operational==='neris-incidents')return 'Rolling NERIS department report rows, not unique incidents, complete annual calls, response times, station activity, clinical outcomes or a comparable NFIRS trend. Verify the reported interval and reporting completeness.';
+ if(operational==='neris-departments')return 'Source-reported department snapshot and capabilities. Counts are not individual apparatus, installed equipment or station staffing. Do not infer current inventory, operating authority, service area or buying intent.';
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
-function question(g:FieldGroup,s:Scope){
+function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.id==='reviewed-provider-geography')return 'Can the exact source address, entity relationship and geographic scope be independently confirmed before changing placement?';
  if(g.id==='secondary-practice-details')return 'Which current practice address and operating or billing relationship can be confirmed independently of headquarters, station identity and service territory?';
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
@@ -86,6 +99,10 @@ function question(g:FieldGroup,s:Scope){
  if(g.category==='procurement'||g.category==='funding')return 'What is the current status, authorized scope and next permissible milestone of this documented event?';
  if(g.category==='equipment')return 'Which reported devices are in service today, and what has changed since this source?';
  if(g.category==='people')return 'Who currently owns this decision or workflow, and how can their role be verified?';
+ const operational=s==='provider'?operationalSource(g,fields):undefined;
+ if(operational==='nfirs')return 'What were the verified 2024 incident and rescue/EMS totals, and how does current reporting coverage differ?';
+ if(operational==='neris-incidents')return 'Which reporting period and incident definitions apply, and what is the current verified annual response volume?';
+ if(operational==='neris-departments')return 'Which reported personnel, registered units and service capabilities are current, and how are resources actually assigned across stations?';
  return 'What current operational priority or evidence gap does this documented record help clarify?';
 }
 function sourceFor(g:FieldGroup,row:FieldValue[]){
@@ -139,7 +156,7 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
   for(const original of g.rows){const fields=original.map(v=>({...v}));if(!fields.length)throw Error('Empty projected row');const kind=kinds(g),s=scope(g,fields),l=locator(g,fields,ref),source=sourceFor(g,fields);
    const sourceRecordId='src:'+digest([kind,l.value]),revisionId='rev:'+digest([sourceRecordId,revisionFields(g,fields)]),associationId='assoc:'+digest([sourceRecordId,routeKey(ref),g.id,s]);
    const observationId='obs:'+digest([associationId,revisionId,canonicalFields(fields)]);
-   observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s,fields),question:question(g,s)});
+   observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s,fields),question:question(g,s,fields)});
   }
  }
  const candidates=observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').sort((a,b)=>(priority[a.category]??99)-(priority[b.category]??99)||cmp(b.source.date,a.source.date)||cmp(a.observationId,b.observationId));

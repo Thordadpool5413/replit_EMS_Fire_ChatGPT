@@ -47,6 +47,20 @@ type FemaAwardCounters = {
 const SOURCE =
   'https://www.fema.gov/api/open/v2/PublicAssistanceGrantAwardActivities';
 
+// Exact retained public project fields; independent of applicant-to-provider resolution.
+// Preserve nullable and signed values. The edition-native ID is not a persistent cross-edition key.
+export type PaSourceObservation=FemaPublicAssistanceRow&{
+  retrievedAt:string;datasetFieldsLastRefresh:string;sourceUrl:string;
+};
+export function paSourceObservation(row:FemaPublicAssistanceRow,edition:Pick<FemaPublicAssistanceEdition,'retrievedAt'|'datasetFieldsLastRefresh'>):PaSourceObservation{
+  return {id:row.id,applicantId:row.applicantId,applicantName:row.applicantName,stateAbbreviation:row.stateAbbreviation,
+    county:row.county,projectTitle:row.projectTitle,damageCategoryCode:row.damageCategoryCode,disasterNumber:row.disasterNumber,
+    pwNumber:row.pwNumber,versionNumber:row.versionNumber,dateObligated:row.dateObligated,federalShareObligated:row.federalShareObligated,
+    fundingStatus:row.fundingStatus,eligibilityStatus:row.eligibilityStatus,paCloseoutStatus:row.paCloseoutStatus,
+    retrievedAt:edition.retrievedAt,datasetFieldsLastRefresh:edition.datasetFieldsLastRefresh,
+    sourceUrl:'https://www.fema.gov/openfema-data-page/public-assistance-grant-award-activities-v2'};
+}
+
 function sourceUrl(row: FemaPublicAssistanceRow, version: number) {
   const applicantId = row.applicantId.replace(/'/g, "''");
   const filter =

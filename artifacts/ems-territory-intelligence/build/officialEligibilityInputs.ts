@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {reconcileOfficialEligibility,type CredentialRow,type EnrollmentRow,type MatchCandidate,type OfficialEligibilityShard} from '../src/services/officialEligibilityEvidence';
+import {reconcileOfficialEligibility,type CredentialRow,type EnrollmentRow,type MatchCandidate,type OfficialEligibilityShard,type OfficialEligibilityObservation,type CredentialNativeValues} from '../src/services/officialEligibilityEvidence';
 const base=new URL('../../../research/clinical-intelligence/',import.meta.url);
 type Manifest={extractDate:string;sourceCsvUrl:string;sourceRows:number;stateRows:Record<string,number>};
 type PackedEnrollment=[string,string,string,string,'Y'|'N'];
-type SourceCredential={service_name:string;service_classification:string;service_street_1?:string;service_city?:string;service_state:string;service_postal_code?:string;service_county?:string;service_license_number?:string;certification_number?:string};
+type SourceCredential=CredentialNativeValues;
 type MoSource={scope:CredentialRow['scope'];url:string;count:number;identifierField:'service_license_number'|'certification_number';rows:SourceCredential[]};
 type DirectionSource={scope:CredentialRow['scope'];rows:(SourceCredential&{user_full_name:string;service_user_position:string})[]};
 type ReviewedRow={state:string;agency:string;credential:string;rosterScope:CredentialRow['scope'];person:string;providerKey?:string;status:string;secondPassStatus?:string};
@@ -27,17 +27,24 @@ export async function loadOfficialEligibilityInputs() {
   assert.equal(ids.size,manifest.sourceRows);
   const mo=await read<{observedOn:string;sources:MoSource[]}>('mo-operating-credentials-2026-12-02.json');
   const credentials:CredentialRow[]=[];
+  const credentialOriginal=new Map<string,Extract<OfficialEligibilityObservation,{kind:'credential'}>>();
   for(const s of mo.sources){
     assert.equal(s.rows.length,s.count);
     assert.equal(new Set(s.rows.map(r=>r[s.identifierField])).size,s.count);
     for(const r of s.rows){
       assert.ok(r[s.identifierField]&&r.service_name);
+      const nativeKey=s.scope+':'+r[s.identifierField];
+      assert.ok(!credentialOriginal.has(nativeKey),'Duplicate credential native identity '+nativeKey);
+      const nativeFields=new Set(['service_name','service_classification','service_street_1','service_city','service_state','service_postal_code','service_county',s.identifierField]);
+      assert.ok(Object.entries(r).every(([key,value])=>nativeFields.has(key)&&typeof value==='string'),'Unexpected source credential field '+nativeKey);
+      credentialOriginal.set(nativeKey,{kind:'credential',scope:s.scope,observedOn:mo.observedOn,sourceUrl:s.url,identifierField:s.identifierField,values:{...r}});
       credentials.push({credential:r[s.identifierField]!,scope:s.scope,classification:r.service_classification,
         organization:r.service_name,street:r.service_street_1??'',city:r.service_city??'',zip:r.service_postal_code??'',
         county:r.service_county??'',reportedState:r.service_state??'',sourceUrl:s.url});
     }
   }
   assert.equal(credentials.length,281);
+  assert.equal(credentialOriginal.size,credentials.length);
   // Reuse already accepted identity reviews against the original retained role and licensing
   // editions. Never create a provider relationship from a physician name or county alone.
   const direction=await read<{observedOn:string;sources:DirectionSource[]}>('mo-medical-direction-2026-12-02.json');
@@ -74,7 +81,7 @@ export async function loadOfficialEligibilityInputs() {
     reviewIndex.set(id,route);
   }
   assert.equal(accepted.length,86);assert.equal(reviewIndex.size,86);
-  return {manifest,byState,credentials,reviewIndex,credentialObservedOn:mo.observedOn};
+  return {manifest,byState,credentials,credentialOriginal,reviewIndex,credentialObservedOn:mo.observedOn};
 }
 export function buildOfficialEligibilityState(inputs:Awaited<ReturnType<typeof loadOfficialEligibilityInputs>>,state:string,profiles:MatchCandidate[]){
   const result=reconcileOfficialEligibility(state,profiles,inputs.byState.get(state)??[],state==='MO'?inputs.credentials:[],state==='MO'?inputs.reviewIndex:new Map());

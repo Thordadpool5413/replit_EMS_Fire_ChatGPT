@@ -8,8 +8,12 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;stationObservation?:StationSourceObservation;observations?:number;label?:string;counties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;stationObservation?:StationSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
+export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
+type GeographyScopeCounts=Record<GeographyScopeKind,number>;
+const emptyScope=():GeographyScopeCounts=>({sourceOnly:0,routeOnly:0,both:0,neither:0});
+function scopeKind(source:boolean,route:boolean):GeographyScopeKind{return source?(route?'both':'sourceOnly'):(route?'routeOnly':'neither');}
 const empty=():Counts=>({records:0,observations:0,linked:0,geography_unresolved:0,identity_unresolved:0,ambiguous:0,identity_conflict:0,duplicate:0,excluded:0,review_required:0});
 function bump(c:Counts,r:LedgerRecord){c.records++;c.observations+=r.observations??1;c[r.status]++;}
 type Profile={counties:string[];sourceKeys:string[]};
@@ -40,13 +44,14 @@ export class NationalReconciliation {
   async publish(write:(name:string,payload:string)=>Promise<void>){
     const national:Record<string,Counts>={},byState:Record<string,Record<string,Counts>>={},byCounty:Record<string,Record<string,Counts>>={};
     const byProvider:Record<string,Record<string,Record<string,number>>>={};
-    for(const state of this.states){byState[state]={};byProvider[state]={};}
-    for(const [county,state] of this.countyState)if(this.states.includes(state))byCounty[county]={};
+    const scopeNational:Record<string,GeographyScopeCounts>={},scopeStates:Record<string,Record<string,GeographyScopeCounts>>={},scopeCounties:Record<string,Record<string,GeographyScopeCounts>>={};
+    for(const state of this.states){byState[state]={};byProvider[state]={};scopeStates[state]={};}
+    for(const [county,state] of this.countyState)if(this.states.includes(state)){byCounty[county]={};scopeCounties[county]={};}
     for(const key of this.profiles.keys()){const i=key.indexOf('/');byProvider[key.slice(0,i)][key.slice(i+1)]={};}
     const meta:Record<string,{label:string;grain:string;source:string;destination?:Destination}>={};
     for(const [id,d] of this.datasets){
       meta[id]={label:d.label,grain:d.grain,source:d.source,destination:destinations[id]};
-      const total=national[id]=empty();
+      const total=national[id]=empty(),nationalScope=scopeNational[id]=emptyScope();
       for(const row of d.rows){
         bump(total,row);
         const stateSet=new Set<string>(),countySet=new Set<string>();
@@ -56,6 +61,7 @@ export class NationalReconciliation {
           const countyState=this.countyState.get(row.sourceCounty)!;
           stateSet.add(countyState);
         }
+        const sourceStates=new Set(stateSet),sourceCounties=new Set(countySet),routeStates=new Set<string>(),routeCounties=new Set<string>();
         const seen=new Set<string>();
         for(const route of [...(row.routes??[]),...(row.candidates??[])]){
           const key=route.state+'/'+route.route;
@@ -64,22 +70,25 @@ export class NationalReconciliation {
         for(const route of row.routes??[]){
           const key=route.state+'/'+route.route;
           if(seen.has(key))continue;seen.add(key);
-          stateSet.add(route.state);
-          for(const county of this.profiles.get(key)!.counties)countySet.add(county);
+          stateSet.add(route.state);routeStates.add(route.state);
+          for(const county of this.profiles.get(key)!.counties){countySet.add(county);routeCounties.add(county);}
           const p=byProvider[route.state][route.route];p[id]=(p[id]??0)+1;
         }
         row.counties=[...countySet].sort();
-        for(const state of stateSet)bump(byState[state][id]??=empty(),row);
-        for(const county of countySet)bump(byCounty[county][id]??=empty(),row);
+        row.sourceScopeStates=[...sourceStates].sort();
+        row.verifiedRouteCounties=[...routeCounties].sort();
+        nationalScope[scopeKind(sourceStates.size>0||sourceCounties.size>0,routeStates.size>0)]++;
+        for(const state of stateSet){bump(byState[state][id]??=empty(),row);(scopeStates[state][id]??=emptyScope())[scopeKind(sourceStates.has(state),routeStates.has(state))]++;}
+        for(const county of countySet){bump(byCounty[county][id]??=empty(),row);(scopeCounties[county][id]??=emptyScope())[scopeKind(sourceCounties.has(county),routeCounties.has(county))]++;}
       }
       assert.equal(total.records,statuses.reduce((n,s)=>n+total[s],0));
       await write('reconciliation-source-'+id+'.json',JSON.stringify({schemaVersion:1,dataset:id,records:d.rows}));
     }
     for(const state of this.states){
       const counties=Object.fromEntries(Object.entries(byCounty).filter(([c])=>this.countyState.get(c)===state));
-      await write('reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,counts:byState[state],counties,providers:byProvider[state]}));
+      await write('reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,counts:byState[state],counties,providers:byProvider[state],geographyScope:{state:scopeStates[state],counties:Object.fromEntries(Object.keys(counties).map(c=>[c,scopeCounties[c]]))}}));
     }
-    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state, source-county jurisdiction and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Private database and unadapted raw sources are not certified.']}));
+    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,geographyScope:{national:scopeNational,states:scopeStates},profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state, source-county jurisdiction and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Independent geography scope partitions each dataset at each destination into source-only, verified-route-only, both or neither; candidate routes never establish scope. These are not provider service areas or additive counts across geographies.','Private database and unadapted raw sources are not certified.']}));
   }
 }
 export function fundingStatus(status:string):Status{

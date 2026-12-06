@@ -277,36 +277,32 @@ export const COOPERATIVE_CONTRACTS: CooperativeContractVehicle[] = [
  * Matches an agency's installed defibrillator / CPR / ventilator brand to our competitive intelligence dataset
  * and computes a deterministic 5-year (or custom horizon) Total Cost of Ownership (TCO) comparison.
  */
+/** Manufacturer alone or multiple different benchmark models is not a model match. */
+export function getAgencyMonitorBenchmarkId(agency: Agency): string | null {
+  const t=(agency.installedFleet?.defibBrand??'').toLowerCase().replace(/[\s-]+/g,' ');
+  const models=[
+    [/\b(lifepak|lp) ?35\b/,'lp35-intel'],
+    [/\b(lifepak|lp) ?15\b/,'lp15-intel'],
+    [/\bmrx\b|\btempus\b/,'philips-mrx-tempus'],
+  ] as const;
+  const matches=models.filter(([pattern])=>pattern.test(t)).map(([,id])=>id);
+  return matches.length===1?matches[0]:null;
+}
+
 export function calculateAgencyFleetTco(
   agency: Agency,
   years: number = 5,
   customUnitCount?: number,
   overrideIntelId?: string
 ): AgencyTcoComparison {
-  // Use the agency's reported count when available. Ambulance count is an
-  // explicit proxy estimate; do not invent a fleet size when both are absent.
-  const defaultUnits =
-    agency.installedFleet?.defibUnitsCount ??
-    agency.totalAmbulances ??
-    0;
-  const unitCount = customUnitCount ?? defaultUnits;
-
-  let matchedIntel = COMPETITOR_HARDWARE_INTEL[0];
-  if (overrideIntelId) {
-    matchedIntel = COMPETITOR_HARDWARE_INTEL.find(i => i.id === overrideIntelId) || COMPETITOR_HARDWARE_INTEL[0];
-  } else {
-    const defibLower = (agency.installedFleet?.defibBrand || '').toLowerCase();
-    if (defibLower.includes('35')) {
-      matchedIntel = COMPETITOR_HARDWARE_INTEL[1];
-    } else if (defibLower.includes('philips') || defibLower.includes('mrx') || defibLower.includes('tempus')) {
-      matchedIntel = COMPETITOR_HARDWARE_INTEL[2];
-    } else if (defibLower.includes('stryker') || defibLower.includes('lifepak')) {
-      matchedIntel = COMPETITOR_HARDWARE_INTEL[0];
-    } else {
-      matchedIntel = COMPETITOR_HARDWARE_INTEL[0];
-    }
-  }
-
+  // An explicit scenario may use assumed units/model. A provider-derived
+  // scenario requires a positive whole monitor quantity and an exact model match.
+  const benchmarkId=overrideIntelId??getAgencyMonitorBenchmarkId(agency);
+  const benchmark=COMPETITOR_HARDWARE_INTEL.find(i=>i.id===benchmarkId);
+  const matchedIntel=benchmark??COMPETITOR_HARDWARE_INTEL[0];
+  const requestedUnits=customUnitCount??agency.installedFleet?.defibUnitsCount;
+  const unitCount=benchmark&&typeof requestedUnits==='number'&&Number.isSafeInteger(requestedUnits)&&requestedUnits>=0?requestedUnits:0;
+  years=Number.isFinite(years)&&years>0&&years<=30?years:5;
   const yearRatio = years / 5;
 
   const incumbentServiceTotal = Math.round(unitCount * matchedIntel.incumbentAnnualServicePerUnit * years);
@@ -322,10 +318,12 @@ export function calculateAgencyFleetTco(
 
   const incumbentOperatingTotal = incumbentServiceTotal + incumbentBatteryTotal + incumbentConsumablesTotal;
   const zollOperatingRaw = zollServiceTotal + zollBatteryTotal + zollConsumablesTotal;
-  const zollNetOperatingTotal = Math.max(0, zollOperatingRaw - totalTradeInCredit);
+  // Operating cost never incorporates a capital credit. The separate combined
+  // scenario is an arithmetic variance, not an actual net purchase cost.
+  const zollNetOperatingTotal = zollOperatingRaw;
 
   const fiveYearOperatingSavings = incumbentOperatingTotal - zollOperatingRaw;
-  const totalSavingsIncludingTradeIn = incumbentOperatingTotal - zollNetOperatingTotal;
+  const totalSavingsIncludingTradeIn = fiveYearOperatingSavings + totalTradeInCredit;
 
   return {
     unitCount,
@@ -398,7 +396,7 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
       grossAnnualBilling: Math.round(als1Count * 518.40),
       denialRiskPct: null,
       annualRevenueAtRisk: null,
-      zollDocumentationMitigation: 'Auto-imports timestamped 12-Lead ECG & EtCO2 waveform trends into NEMSIS v3.5 ePCR to eliminate CO-16 medical necessity denials.'
+      zollDocumentationMitigation: 'Auto-imports timestamped 12-Lead ECG & EtCO2 waveform trends into NEMSIS v3.5 ePCR for review; no denial reduction is established.'
     },
     {
       code: 'A0429',
@@ -420,7 +418,7 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
       grossAnnualBilling: Math.round(als2Count * 750.30),
       denialRiskPct: null,
       annualRevenueAtRisk: null,
-      zollDocumentationMitigation: 'Automatically captures X Series shock delivery joules, AutoPulse NXT compression logs, and Real BVM Help airway metrics to substantiate higher $750.30 ALS2 reimbursement.'
+      zollDocumentationMitigation: 'Automatically captures X Series shock delivery joules, AutoPulse NXT compression logs, and Real BVM Help airway metrics for review; coding and reimbursement require independent documentation.'
     },
     {
       code: 'A0425',
@@ -431,7 +429,7 @@ export function calculateAgencyHcpcsBreakdown(agency: Agency): {
       grossAnnualBilling: Math.round(loadedMilesCount * 9.12),
       denialRiskPct: null,
       annualRevenueAtRisk: null,
-      zollDocumentationMitigation: 'Syncs CAD/AVL GPS odometer telemetry directly to billing claim lines to prevent fractional mileage audits.'
+      zollDocumentationMitigation: 'Syncs CAD/AVL GPS odometer telemetry directly to billing claim lines for review; mileage coding and audit outcomes are not established.'
     }
   ];
 

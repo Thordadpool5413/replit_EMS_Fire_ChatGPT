@@ -356,6 +356,9 @@ export interface Agency {
 
   // Installed Equipment Fleet (Competitive Intel)
   installedFleet: {
+    /** Independent AED inventory; optional until sourced, never copied from the monitor fleet. */
+    aedBrand?: string;
+    aedUnitsCount?: number;
     defibBrand: string; // 'Stryker LIFEPAK 15', 'Philips MRx', 'ZOLL X Series', etc.
     defibUnitsCount: number;
     defibAgeYears: number;
@@ -556,6 +559,7 @@ export type AgencyFactEvidenceKey =
   | 'annualEmergencyVolume'
   | 'apparatusBreakdown'
   | 'receivingHospitalStemi'
+  | 'aedFleet'
   | 'defibrillatorBiomedicalFleet'
   | 'maintenanceContracts'
   | 'communicationsSystems'

@@ -58,6 +58,27 @@ try {
     for (let i = 0; i < 100; i++) { if (await ev(`Boolean(${expression})`)) return; await pause(300); }
     throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
   };
+  const openUntil = async (panelSelector, expression, label) => {
+    for (let i = 0; i < 100; i++) {
+      if (await ev(`Boolean(${expression})`)) return;
+      await ev(`(()=>{const panel=document.querySelector(${JSON.stringify(panelSelector)});const summary=panel?.querySelector('summary');if(summary&&!panel.open)summary.click();})()`);
+      await pause(300);
+    }
+    throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
+  };
+  const dismissOpeningSplash = async () => {
+    for (let i = 0; i < 100; i++) {
+      const state = await ev(`(()=>{const splash=document.querySelector('.opening-splash');const skip=splash?.querySelector('.opening-splash__skip');if(skip&&skip.getBoundingClientRect().height>0){skip.click();return 'dismissed';}if(splash)return 'waiting';return document.readyState==='complete'&&document.querySelector('main')?'ready':'waiting';})()`);
+      if (state === 'dismissed') {
+        await wait('!document.querySelector(".opening-splash")', 'opening splash dismissal');
+        await wait('Boolean(document.querySelector("main"))', 'workspace after opening splash');
+        return;
+      }
+      if (state === 'ready') return;
+      await pause(300);
+    }
+    throw Error('Opening splash did not settle ' + await ev('document.body.innerText.slice(-500)'));
+  };
   const sourceReceipt = (selector='[aria-label="Provider source context"]') => ev(`(() => {
     const panel=document.querySelector(${JSON.stringify(selector)});
     return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
@@ -105,6 +126,7 @@ try {
     for (const item of cases) {
       const url = new URL(base); url.searchParams.set('profile', item.profile); url.hash = 'equipment';
       await send('Page.navigate', { url: url.href });
+      await dismissOpeningSplash();
       await wait('document.querySelector(\'[aria-label="Documented procurement"]\')', item.profile);
       await ev('document.fonts.ready.then(()=>true)');
       for (const dark of [false, true]) {
@@ -120,6 +142,7 @@ try {
       await writeFile(path.join(output, `${item.state}-${width}.png`), Buffer.from(shot.data, 'base64'));
       url.hash='sources';
       await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
       await wait('document.querySelector(\'[aria-label="Provider source observations"]\')', 'public source observations');
       await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
       await wait('document.querySelector(\'[aria-label="Provider source context"] [data-source-context-item]\')', 'public source context');
@@ -140,37 +163,63 @@ try {
       results.push({kind:'public-source-context',profile:item.profile,width,observations:receipt.items.length,originalValuesVerified:true,passed:true});
       url.hash='discovery';
       await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
       await verifyDiscovery(item,width,'public-discovery-source-context');
     }
   }
+  const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
+  assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
+  assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');
+  const geographyRows=geographyDelivery.payload.rows;
+  assert.equal(geographyRows.length,14,'All reviewed geography records must be delivered');
+  assert.equal(new Set(geographyRows.map(row=>row.route)).size,14,'Reviewed geography provider routes must be unique');
+  const geographySourceIds=geographyRows.map(row=>row.fields.find(field=>field.field==='sourceId')?.value);
+  assert.equal(new Set(geographySourceIds).size,14,'Reviewed geography source identities must be unique');
   for(const width of [390,1440]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
-    const url=new URL(base);url.searchParams.set('profile',geography.profile);url.hash='sources';
-    await send('Page.navigate',{url:url.href});
-    await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
-    await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
-    await wait('document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
-    await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-    await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
-    await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
-    const original=await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').innerText`);
-    for(const term of geography.terms)assert(original.includes(term),'Geography original missing '+term);
-    assert(original.includes('Not an assigned provider county'),'Candidate limitation is missing');
-    await wait('document.querySelector(\'[data-geography-review="candidate"]\')','shared candidate preparation');
-    const receipt=await sourceReceipt();
-    assert(!receipt.overflow,'Geography context overflow');
-    publicContextReceipts.set(geography.profile+'/'+width,receipt);
-    procurementReceipts.set(geography.profile+'/'+width,await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');return {sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))};})()`));
-    results.push({kind:'public-geography-original-context',profile:geography.profile,width,passed:true});
-    url.hash='discovery';await send('Page.navigate',{url:url.href});
-    await verifyDiscovery(geography,width,'public-discovery-geography');
+    for(const candidate of geographyRows){
+      const profile=candidate.route;
+      const sourceId=candidate.fields.find(field=>field.field==='sourceId')?.value;
+      assert.equal(sourceId,profile,'Each geography record must use its exact provider route');
+      const packagedFields=new Map(candidate.fields.map(field=>[field.field,field.value]));
+      assert.equal(packagedFields.get('exceptionClosed'),false,'Geography exceptions remain open');
+      assert.equal(packagedFields.get('countyAssignmentChanged'),false,'Candidate evidence must not assign a county');
+      assert.equal(packagedFields.get('productionVerified'),false,'Local candidates are not production-verified');
+      const url=new URL(base);url.searchParams.set('profile',profile);url.hash='sources';
+      await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
+      await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
+      await ev('navigator.serviceWorker?.ready?.then(()=>true)??Promise.resolve(true)');
+      await openUntil('[aria-label="Provider source observations"]','document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
+      await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
+      await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
+      const rendered=await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');const fields=[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}));return {text:row.innerText,fields,overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};})()`);
+      assert.deepEqual(rendered.fields,candidate.fields.map(field=>({field:field.field,path:field.path,value:String(field.value)})),'Rendered geography fields must exactly match the compiled evidence');
+      assert(rendered.fields.some(field=>field.field==='sourceId'&&field.value===sourceId),'Rendered geography source ID must match its exact record');
+      for(const requiredField of ['exceptionClosed','countyAssignmentChanged','productionVerified'])assert(rendered.fields.some(field=>field.field===requiredField),'Missing geography status field '+requiredField);
+      assert(rendered.text.includes('Not an assigned provider county'),'Candidate limitation is missing');
+      if(sourceId===geography.profile)for(const term of geography.terms)assert(rendered.text.includes(term),'Geography original missing '+term);
+      assert(!rendered.overflow,'Geography context overflow');
+      await wait('document.querySelector(\'[data-geography-review="candidate"]\')','shared candidate preparation');
+      const receipt=await sourceReceipt();
+      assert(receipt.items.length>0&&receipt.items.every(row=>row.id&&row.sourceRecordId&&row.observationId&&row.revisionId),'Geography source context requires observation and revision identities');
+      assert(!receipt.overflow,'Geography source context overflow');
+      publicContextReceipts.set(profile+'/'+width,receipt);
+      procurementReceipts.set(profile+'/'+width,await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');return {sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))};})()`));
+      results.push({kind:'public-geography-original-context',profile,width,passed:true});
+      url.hash='discovery';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      await verifyDiscovery({profile},width,'public-discovery-geography');
+    }
   }
   await send('Page.addScriptToEvaluateOnNewDocument', { source:
     `if(location.origin===${JSON.stringify(new URL(base).origin)})localStorage.setItem("zoll_pulseiq_custom_agencies_v8",${JSON.stringify(JSON.stringify(entries))});` });
   for (const width of [390, 1440]) for (const item of [...cases,geography]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 700 });
     await send('Page.navigate', { url: base });
+    await dismissOpeningSplash();
     await wait('Boolean(document.querySelector("main"))', 'workspace');
+    await wait(`([...document.querySelectorAll('button')].some(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies' && b.getBoundingClientRect().height>0))`, 'visible Agencies navigation');
     await ev(`([...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies' && b.getBoundingClientRect().height>0)).click()`);
     await wait(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].some(e=>e.innerText.includes(${JSON.stringify(item.name)})))`, 'saved fixture');
     await ev(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].find(e=>e.innerText.includes(${JSON.stringify(item.name)}))).click()`);

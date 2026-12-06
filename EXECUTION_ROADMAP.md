@@ -4,6 +4,8 @@
 
 The existing public source pipeline now feeds Sources, saved preparation, field coaching and Discovery through one scoped adapter. The initial local nationwide and six family original value checks passed. The recovered candidate requires exact revision CI and representative browser checks before integration. [The checkpoint](docs/intelligence-source-context-2026-12-05.md) records measured scope. Continue retained identity exceptions, original API value receipts, private workspace relationships and supported calculations separately. Production recovery still requires a verified recovery point and staging restore.
 
+The December 5 browser-harness correction now renders all 14 retained geography candidate routes at 390px and 1440px and checks their source and Discovery associations; 98 local browser checks passed against application revision `89fcb09a53482b48e56b900ea40165d20f1fb1db`. The 103,846-exception baseline remains unchanged: no county assignment, exception closure or production verification was authorized. Exact-head GitHub CI and integration remain pending, and production recovery remains a separate release gate.
+
 ## Repository integration and release gate · December 4, 2026
 
 PR #239 restored the generated coverage reports after PR #238; PR #240 recovered the physician CMS integration. The [integration and release gate](docs/repository-integration-release-gate.md) adds branch inventory and current-main validation. Historical branch content review, enforced GitHub protection, exact integrated checks and Replit runtime verification remain open until independently confirmed.

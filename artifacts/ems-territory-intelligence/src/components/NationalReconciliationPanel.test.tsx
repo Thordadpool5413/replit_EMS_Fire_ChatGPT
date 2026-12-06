@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -34,4 +34,11 @@ test('geographic delivery never converts a source-only county into a provider as
  assert.match(html,/Verified provider association only/);
  assert.match(html,/<td>7<\/td><td>3<\/td><td>1<\/td><td>0<\/td>/);
  assert.match(html,/not unique providers/);
+});
+
+import {practiceSourceObservation} from '../services/nppesMonthlySecondary';
+test('retained NPPES address renders independently of a provider association, without promoting review evidence',()=>{
+ const row=practiceSourceObservation({sourceKey:'NPI:1234567890:secondary:fixture',parentNpi:'1234567890',parentName:'Source organization',parentState:'FL',parentSourceDate:'2026-11-09 monthly release',parentMappingStatus:'unresolved',sourceRow:2,address:{street:'100 Main St',city:'Example',state:'GA',zip:'12345'},addressLine1AsReported:'100 MAIN ST',addressLine2AsReported:null,postalCodeAsReported:'12345',crossState:true,sharedAddressAcrossNpis:false,stationIdentityEstablished:false,publicationEligible:false,endUserValidationRequired:true});
+ const html=renderToStaticMarkup(<PracticeSourceFields observation={row}/>);
+ assert.match(html,/100 Main St, Example, GA 12345/);assert.match(html,/100 MAIN ST/);assert.match(html,/Not reported/);assert.match(html,/Not retained/);assert.match(html,/Review-only source address/);assert.match(html,/not eligible for verified location publication/);assert.match(html,/End user validation required/);
 });

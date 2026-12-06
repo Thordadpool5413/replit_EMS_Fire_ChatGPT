@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
+import { CLINICAL_SERVICE_LEVELS, TRANSPORT_SERVICE_LEVELS, matchesProviderService } from '../services/providerServiceClassification';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {
   parsePortfolioEquipmentPriority,
@@ -24,6 +25,8 @@ export function PublicEquipmentEvidencePriority({
   const [state, setState] = useState('all');
   const [county, setCounty] = useState('all');
   const [category, setCategory] = useState('all');
+  const [clinical,setClinical]=useState('all');
+  const [transport,setTransport]=useState('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -66,6 +69,7 @@ export function PublicEquipmentEvidencePriority({
     return (snapshot?.providers ?? []).filter(row => {
       if (state !== 'all' && row.ref.state !== state) return false;
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
+      if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
       const searchable = [
         row.name, row.city, ...equipmentDirectoryCounties(row).map(place=>place.name), row.ref.state, row.equipment.map(item =>
@@ -74,8 +78,8 @@ export function PublicEquipmentEvidencePriority({
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-  }, [snapshot, state, county, category, query]);
-  const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county):undefined,[snapshot,state,county]);
+  }, [snapshot, state, county, category, query,clinical,transport]);
+  const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
     const known=new Set(snapshot.providers.filter(p=>p.equipment.some(r=>r.category===missingCategory)).map(p=>p.evidenceKey));
@@ -149,6 +153,8 @@ export function PublicEquipmentEvidencePriority({
           <input className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} placeholder="Provider, city, model, or supplier" data-testid="input-equipment-evidence-search" />
         </label>
       </div>
+      <div className="grid gap-2 sm:grid-cols-2"><label className="text-sm">Reported clinical service level<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Clinical service level" value={clinical} onChange={e=>{setClinical(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All levels</option><option value="unknown">Unknown</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label><label className="text-sm">Reported transport capability<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Transport capability" value={transport} onChange={e=>{setTransport(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All transport statuses</option><option value="unknown">Unknown</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label></div>
+      <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
       {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
         <p className="text-sm">{coverage.providerCount.toLocaleString()} unique directory profiles · {coverage.evaluationCount.toLocaleString()} provider and primary equipment category combinations.</p>
@@ -181,6 +187,7 @@ export function PublicEquipmentEvidencePriority({
               <div className="min-w-0">
                 <strong>{row.name}</strong>
                 <p className="text-sm">{[row.city, row.countyName ?? (row.countyFips ? `County FIPS ${row.countyFips}` : undefined), row.ref.state].filter(Boolean).join(' · ') || row.ref.state} · {row.kind === 'combined' ? 'EMS + fire' : row.kind === 'ems' ? 'EMS' : 'Fire'}</p>
+                {row.serviceClassification&&<p className="text-sm">Clinical: {row.serviceClassification.clinical.join(' / ')||'Unknown'} · Transport: {row.serviceClassification.transport.join(' / ')||'Unknown'}{row.serviceClassification.conflictingMedicalScope?' · Conflicting medical scope':''}</p>}
                 <p className="text-xs">Profile directory location; not a service-area claim.</p>
               </div>
               <a className="workspace-button inline-flex items-center gap-1" href={providerProfileHref(row.ref)} data-testid={`link-equipment-provider-${row.ref.state}-${row.ref.id}`}>

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {equipmentTextMentions,recoverEquipmentReferences} from './equipmentSourceRecovery';
+test('extract four independent categories, literal counts, exact source text and normalized model names',()=>{
+ const source='Approved request for 3 Philips HeartStart FRx, 2 LIFEPAK 15, 1 LUCAS 3 and 4 HAMILTON-T1';
+ const hits=equipmentTextMentions(source);
+ assert.deepEqual(hits.map(h=>[h.family,h.quantity,h.model]),[['aed',3,'HeartStart FRx'],['monitor',2,'LIFEPAK 15'],['cpr',1,'LUCAS 3'],['ventilator',4,'HAMILTON-T1']]);
+ for(const h of hits)assert.equal(source.slice(h.start,h.end),h.matchedText);
+ assert.equal(recoverEquipmentReferences('purpose',source)?.sourceField,'purpose');
+});
+test('accessory and maintenance context is not a capital count; no device inferred from award amounts or ambiguous words',()=>{
+ const hits=equipmentTextMentions('20 AED pads, maintenance for LIFEPAK 15; $900 AEDs; 2026 AEDs; Lucas County');
+ assert.equal(hits.length,4);
+ assert.equal(hits[0].context,'accessory, service or program reference');
+ assert.equal(hits[1].context,'accessory, service or program reference');
+ assert.ok(hits.every(h=>h.quantity===undefined));
+ assert.deepEqual(equipmentTextMentions('Assistance to Firefighters Grants $10000; defibrillator; Lucas County'),[]);
+});
+test('model aliases do not collapse standalone AEDs into monitors',()=>{
+ const hits=equipmentTextMentions('LIFEPAK 1000 and LIFEPAK 15 and Philips HeartStart MRx and HeartStart FRx');
+ assert.deepEqual(hits.map(h=>h.family),['aed','monitor','monitor','aed']);
+});

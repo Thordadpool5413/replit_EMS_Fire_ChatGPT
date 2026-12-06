@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
+import {recoverEquipmentReferences,type RetainedEquipmentReferences} from '../src/services/equipmentSourceRecovery';
 import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
 import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
 import type {ClinicalFactObservation} from '../src/services/clinicalGeographyEvidence';
@@ -17,7 +18,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;
@@ -48,6 +49,14 @@ export class NationalReconciliation {
     assert.ok(!row.sourceCounty||this.countyState.has(row.sourceCounty),'Unknown source county');
     const linked=row.status==='linked'||row.status==='geography_unresolved';
     assert.equal(Boolean(row.routes?.length),linked,'Verified route/status mismatch '+dataset+'/'+row.id);
+    // Preserve the source family and its existing verified/held routes. These
+    // are textual references, never newly created inventory or identity matches.
+    const o=row.otherFundingObservation;
+    const extracted=row.stateEmsObservation?recoverEquipmentReferences('stateEmsObservation.purpose',row.stateEmsObservation.purpose):
+      row.paObservation?recoverEquipmentReferences('paObservation.projectTitle',row.paObservation.projectTitle):
+      o?.kind==='federal-contract'?recoverEquipmentReferences('otherFundingObservation.record.description',o.record.description):
+      o?.kind==='texas-fire-grant'?recoverEquipmentReferences('otherFundingObservation.record.purpose',o.record.purpose):undefined;
+    if(extracted)row.equipmentReferences=extracted;
     d.ids.add(row.id);d.rows.push(row);
   }
   async publish(write:(name:string,payload:string)=>Promise<void>){

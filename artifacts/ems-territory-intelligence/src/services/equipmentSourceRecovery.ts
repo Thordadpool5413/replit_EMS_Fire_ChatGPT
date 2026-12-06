@@ -1,0 +1,68 @@
+/** Recover only explicit equipment references from retained text.
+ * A text reference is never a purchase, installed inventory or a device allocation. */
+export type EquipmentReferenceFamily='aed'|'monitor'|'cpr'|'ventilator';
+type Rule={family:EquipmentReferenceFamily;model?:string;manufacturer?:string;pattern:RegExp};
+const rules:Rule[]=[
+ {family:'aed',manufacturer:'ZOLL',model:'AED Plus',pattern:/\b(?:ZOLL\s+)?AED\s+Plus\b/gi},
+ {family:'aed',manufacturer:'ZOLL',model:'AED Pro',pattern:/\b(?:ZOLL\s+)?AED\s+Pro\b/gi},
+ {family:'aed',manufacturer:'ZOLL',model:'AED 3',pattern:/\bZOLL\s+AED\s*3\b/gi},
+ {family:'aed',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 1000',pattern:/\bLIFEPAK[\s-]*1000\b/gi},
+ {family:'aed',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK CR2',pattern:/\bLIFEPAK[\s-]*CR2\b/gi},
+ {family:'aed',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK CR Plus',pattern:/\bLIFEPAK[\s-]*CR\s+Plus\b/gi},
+ {family:'aed',manufacturer:'Philips',model:'HeartStart FRx',pattern:/\b(?:Philips\s+)?HeartStart\s+FRx\b/gi},
+ {family:'aed',manufacturer:'Philips',model:'HeartStart FR3',pattern:/\b(?:Philips\s+)?HeartStart\s+FR3\b/gi},
+ {family:'aed',manufacturer:'Philips',model:'HeartStart OnSite',pattern:/\b(?:Philips\s+)?HeartStart\s+OnSite\b/gi},
+ {family:'aed',manufacturer:'Cardiac Science',model:'Powerheart G5',pattern:/\bPowerheart\s+G5\b/gi},
+ {family:'aed',manufacturer:'Cardiac Science',model:'Powerheart G3',pattern:/\bPowerheart\s+G3\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',model:'X Series Advanced',pattern:/\bZOLL\s+X\s+Series\s+Advanced\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',model:'X Series',pattern:/\bZOLL\s+X\s+Series\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',model:'R Series',pattern:/\bZOLL\s+R\s+Series\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',model:'Zenix',pattern:/\bZOLL\s+Zenix\b/gi},
+ {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 15',pattern:/\bLIFEPAK[\s-]*15\b/gi},
+ {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 35',pattern:/\bLIFEPAK[\s-]*35\b/gi},
+ {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 12',pattern:/\bLIFEPAK[\s-]*12\b/gi},
+ {family:'monitor',manufacturer:'Philips',model:'HeartStart MRx',pattern:/\b(?:Philips\s+)?HeartStart\s+MRx\b/gi},
+ {family:'monitor',manufacturer:'Philips',model:'Tempus Pro',pattern:/\b(?:Philips\s+)?Tempus\s+Pro\b/gi},
+ {family:'cpr',manufacturer:'ZOLL',model:'AutoPulse NXT',pattern:/\b(?:ZOLL\s+)?AutoPulse\s+NXT\b/gi},
+ {family:'cpr',manufacturer:'ZOLL',model:'AutoPulse',pattern:/\b(?:ZOLL\s+)?AutoPulse\b/gi},
+ {family:'cpr',manufacturer:'Stryker',model:'LUCAS 3',pattern:/\bLUCAS[\s-]*3\b/gi},
+ {family:'cpr',manufacturer:'Stryker',model:'LUCAS 2',pattern:/\bLUCAS[\s-]*2\b/gi},
+ {family:'ventilator',manufacturer:'ZOLL',model:'Z Vent',pattern:/\b(?:ZOLL\s+)?Z[\s-]+Vent\b/gi},
+ {family:'ventilator',manufacturer:'Hamilton Medical',model:'HAMILTON-T1',pattern:/\bHamilton[\s-]*T1\b/gi},
+ {family:'ventilator',manufacturer:'Dräger',model:'Oxylog',pattern:/\b(?:Dr[aä]ger\s+)?Oxylog\b/gi},
+ {family:'ventilator',manufacturer:'WEINMANN',model:'MEDUMAT',pattern:/\b(?:WEINMANN\s+)?MEDUMAT\b/gi},
+ {family:'aed',pattern:/\b(?:automated external defibrillators?|automatic external defibrillators?|AEDs?)\b/gi},
+ {family:'monitor',pattern:/\b(?:cardiac monitors?(?:\s*[/ -]\s*defibrillators?)?|monitor[\s/-]+defibrillators?|manual defibrillators?)\b/gi},
+ {family:'cpr',pattern:/\b(?:mechanical CPR(?:\s+devices?)?|mechanical chest compression(?:\s+devices?)?)\b/gi},
+ {family:'ventilator',pattern:/\b(?:transport\s+)?ventilators?\b/gi},
+];
+export type EquipmentTextMention={
+ family:EquipmentReferenceFamily;matchedText:string;start:number;end:number;
+ manufacturer?:string;model?:string;context:'equipment reference'|'accessory, service or program reference';
+ quantity?:number;quantityText?:string;
+};
+export function equipmentTextMentions(value:string|null|undefined):EquipmentTextMention[]{
+ const text=value??'',hits:EquipmentTextMention[]=[];
+ for(const rule of rules){
+  for(const m of text.matchAll(rule.pattern)){
+   const start=m.index!,end=start+m[0].length;
+   if(hits.some(h=>start<h.end&&end>h.start))continue;
+   const before=text.slice(Math.max(0,start-60),start),after=text.slice(end,end+55);
+   const ancillary=/\b(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\s+(?:for\s+)?(?:the\s+)?$/i.test(before)||
+    /^\s*(?:['’]s\s*)?(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\b/i.test(after);
+   // A narrow literal count directly before the named item. No amounts,
+   // model numbers, inferred fleet counts, or sums across text fields.
+   const q=ancillary?null:before.match(/(?:^|[\s(])([1-9]\d{0,2})\s+(?:x\s+)?$/i);
+   hits.push({family:rule.family,matchedText:m[0],start,end,
+    ...(rule.manufacturer?{manufacturer:rule.manufacturer}:{}),...(rule.model?{model:rule.model}:{}),
+    context:ancillary?'accessory, service or program reference':'equipment reference',
+    ...(q?{quantity:Number(q[1]),quantityText:q[1]}:{})});
+  }
+ }
+ return hits.sort((a,b)=>a.start-b.start||a.end-b.end);
+}
+export type RetainedEquipmentReferences={sourceField:string;mentions:EquipmentTextMention[]};
+export function recoverEquipmentReferences(sourceField:string,value:string|null|undefined):RetainedEquipmentReferences|undefined{
+ const mentions=equipmentTextMentions(value);
+ return mentions.length?{sourceField,mentions}:undefined;
+}

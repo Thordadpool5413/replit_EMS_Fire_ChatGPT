@@ -177,7 +177,7 @@ try {
   const award=stateFunding.body.records.find(r=>r.stateEmsObservation&&r.status==='linked'&&r.routes?.length);
   const contract=otherFunding.body.records.find(r=>r.otherFundingObservation?.kind==='federal-contract'&&r.sourceState==='FL'&&r.sourceCounty==='12031'&&!r.routes?.length);
   assert(award,'A verified state grant provider route is required');assert(contract,'A retained recipient-only Duval federal record is required');
-  const inspectFunding=async(selector,dataset,row,grain,expected)=>{
+  const inspectFunding=async(selector,dataset,row,grain,expected,openSourceDetails=false)=>{
     const select=selector+' select[aria-label="Retained source dataset"]';
     await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','funding reconciliation controls');
     const changeSelect=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
@@ -189,7 +189,8 @@ try {
     await ev('(()=>{const e=document.querySelector('+JSON.stringify(search)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(row.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
     const rowSelector=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
     const dl=rowSelector+' [data-source-grain='+JSON.stringify(grain)+']';
-    await wait('document.querySelector('+JSON.stringify(dl)+')','original funding source '+row.id);
+    if(openSourceDetails)await openUntil(rowSelector+' details[data-operational-record]','document.querySelector('+JSON.stringify(rowSelector+' details[data-operational-record][open]')+')','original operational details '+row.id);
+    await wait('document.querySelector('+JSON.stringify(dl)+')','original retained source '+row.id);
     const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(dl)+');const tr=d.closest("tr");return {fields:Object.fromEntries([...d.querySelectorAll("dt")].map(t=>[t.innerText,t.nextElementSibling.innerText])),text:tr.innerText,providerLinks:tr.lastElementChild.querySelectorAll("a").length};})()');
     for(const [label,value] of Object.entries(expected))assert.equal(rendered.fields[label],value,'Original funding field '+label);
     if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held funding may not create a provider link');
@@ -298,6 +299,47 @@ try {
   const nationalBillingSelector='[data-testid="national-reconciliation"][data-reconciliation-state="all"][data-reconciliation-county=""][data-reconciliation-route=""]';
   const nationalBillingRows=await billingSelect(nationalBillingSelector,heldMedicaid);
   results.push({kind:'retained-organization-billing-national-held-original-values',rows:nationalBillingRows,passed:true});
+
+  // Retained source values at all four geographic/provider levels; no synthetic rows.
+  const incidents=await fundingLedger('neris-incidents');
+  const departments=await fundingLedger('neris-departments');
+  const historical=await fundingLedger('nfirs-incidents');
+  for(const result of [incidents,departments,historical]){assert.equal(result.status,200);assert.match(result.type,/application\/json/);}
+  const opsRow=departments.body.records.find(r=>r.operationalObservation?.kind==='neris-departments'&&r.routes?.some(t=>t.state==='FL')&&r.verifiedRouteCounties?.includes('12031')&&Object.keys(r.operationalObservation.row.counts).length>0);
+  const reportRow=incidents.body.records.find(r=>r.operationalObservation?.kind==='neris-incidents'&&r.sourceState==='FL');
+  const historicRow=historical.body.records.find(r=>r.operationalObservation?.kind==='nfirs-incidents'&&r.sourceState==='FL');
+  assert(opsRow&&reportRow&&historicRow,'Actual retained operational source fixtures required');
+  const origValue=v=>v==null||v===''?'Not reported':String(v);
+  const stamp=v=>v===null?'Not reported':new Date(v).toISOString()+' (epoch ms '+v+')';
+  const deptNames={station_count:'NERIS reported stations',unit_count:'NERIS registered units (all types)',ems_only_career_ft:'Full-time EMS-only personnel',ems_only_career_pt:'Part-time EMS-only personnel',ems_only_volunteer:'Volunteer EMS-only personnel',firefighters_career_ft:'Full-time firefighters',firefighters_career_pt:'Part-time firefighters',firefighters_volunteer:'Volunteer firefighters',civilians_career_ft:'Full-time civilian personnel',civilians_career_pt:'Part-time civilian personnel',civilians_volunteer:'Volunteer civilian personnel',ems_services:'NERIS reported EMS capabilities',fire_services:'NERIS reported fire capabilities'};
+  const operationalFields=o=>({
+   ...(o.kind==='nfirs-incidents'?{'State FDID':o.nativeId}:{'NERIS department ID':o.nativeId}),
+   'Source department state':o.state,
+   ...(o.kind==='neris-incidents'?{'Public report rows':String(o.row[0]),'First call timestamp':stamp(o.row[1]),'Last call timestamp':stamp(o.row[2])}:o.kind==='nfirs-incidents'?{'Reporting year':'2024','Primary incident report rows':String(o.row[0]),'Rescue and EMS report rows (300 series)':String(o.row[1])}:{
+     ...Object.fromEntries(Object.entries(deptNames).map(([k,label])=>[label+' ('+k+')',origValue(o.row.counts[k]??o.row.capabilities[k])])),
+     'Source-reported website':origValue(o.row.website),'Department export timestamp':stamp(o.row.exportDate)
+   })
+  });
+  const opRoute=opsRow.routes.find(t=>t.state==='FL'),opUrl=new URL(base);
+  opUrl.searchParams.set('profile',opRoute.state+'/'+opRoute.route);opUrl.hash='sources';
+  await send('Page.navigate',{url:opUrl.href});await dismissOpeningSplash();
+  const opSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(opRoute.route)+']';
+  const providerOps=await inspectFunding(opSelector,'neris-departments',opsRow,'operational-source-row',operationalFields(opsRow.operationalObservation),true);
+  assert.match(providerOps.text,/not validated current inventory/);
+  results.push({kind:'retained-neris-department-provider-original-values',profile:opRoute.state+'/'+opRoute.route,passed:true});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county operational evidence coverage');
+  const countyOps=await inspectFunding(countySelector,'neris-departments',opsRow,'operational-source-row',operationalFields(opsRow.operationalObservation),true);
+  assert.match(countyOps.text,/not incident locations or a service area/);
+  results.push({kind:'retained-neris-department-county-original-values',county:'12031',passed:true});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
+  const stateOps=await inspectFunding(stateSelector,'neris-incidents',reportRow,'operational-source-row',operationalFields(reportRow.operationalObservation),true);
+  assert.match(stateOps.text,/not unique incidents/);
+  results.push({kind:'retained-neris-incident-state-original-values',state:'FL',passed:true});
+  await send('Page.navigate',{url:base});await dismissOpeningSplash();
+  const nationalOps=await inspectFunding(nationalBillingSelector,'nfirs-incidents',historicRow,'operational-source-row',operationalFields(historicRow.operationalObservation),true);
+  assert.match(nationalOps.text,/not an additional total/);
+  results.push({kind:'retained-nfirs-national-original-values',passed:true});
   const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');

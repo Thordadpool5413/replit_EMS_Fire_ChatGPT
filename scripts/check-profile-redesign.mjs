@@ -90,6 +90,25 @@ try {
   const stations = 'document.querySelector(".pr-detail [data-testid=neris-station-catalog]")';
   await waitFor(cdp, stations + '?.querySelectorAll(".pr-source-grid > li").length > 8', 'all retained Brevard NERIS station rows', 60000);
   assert.equal(await ev(stations + '.tagName'), 'SECTION', 'Federal roster is directly visible on the Stations tab');
+  const stationReceipt=await ev(`(async()=>{
+   const panel=${stations};
+   const detail=panel.querySelector('details[data-station-source-record]');
+   detail.querySelector('summary').click();
+   const id=detail.dataset.stationSourceRecord;
+   const fields=Object.fromEntries([...detail.querySelectorAll('dt')].map(t=>[t.innerText,t.nextElementSibling.innerText]));
+   const catalog=await fetch('/registry/neris-stations/FL.json').then(r=>r.json());
+   const parent=catalog.find(d=>d.stations.some(s=>s.id===id));
+   const row=parent.stations.find(s=>s.id===id);
+   return {fields,row,parentState:parent.state,open:detail.open};
+  })()`);
+  assert.equal(stationReceipt.open,true);
+  assert.equal(stationReceipt.fields['Native station ID'],stationReceipt.row.id);
+  assert.equal(stationReceipt.fields['Native parent ID'],stationReceipt.row.parentId);
+  assert.equal(stationReceipt.fields['Parent department state'],stationReceipt.parentState);
+  assert.equal(stationReceipt.fields['Reported station state'],stationReceipt.row.address[3]);
+  assert.equal(stationReceipt.fields['Source object ID'],String(stationReceipt.row.oid));
+  assert.equal(stationReceipt.fields['Source latitude'],stationReceipt.row.coordinates?String(stationReceipt.row.coordinates[0]):'Not reported');
+  assert.equal(stationReceipt.fields['Source longitude'],stationReceipt.row.coordinates?String(stationReceipt.row.coordinates[1]):'Not reported');
   await ev('location.hash="overview"');
   await waitFor(cdp, 'document.querySelector(".db-overview .db-lead")?.innerText.includes("Stryker LIFEPAK 15")', 'recorded equipment leads older proposals', 60000);
 

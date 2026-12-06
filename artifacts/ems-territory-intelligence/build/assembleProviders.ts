@@ -18,6 +18,7 @@ const retainedPaRows=new Map(femaPublicAssistanceEdition.records.map(row=>[row.i
 assert.equal(retainedPaRows.size,femaPublicAssistanceEdition.uniqueSourceRows,'Duplicate or missing retained FEMA PA source IDs');
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import {medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
+import {retainedNerisObservation,retainedNfirsObservation} from '../src/services/retainedOperationalEvidence';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
 import { historicSites, historicStationObservation, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
@@ -98,7 +99,9 @@ async function publishSnapshot(name: string, payload: string) {
 }
 const readArchive = async (filename: string) =>
   gunzipSync(await readFile(new URL('./data/' + filename + '.json.gz', import.meta.url))).toString();
-const nfirs = JSON.parse(await readArchive('nfirs-2024')) as Record<string, Record<string, [number, number]>>;
+const nfirsArchive=await readFile(new URL('./data/nfirs-2024.json.gz',import.meta.url));
+const nfirsArchiveSha256=createHash('sha256').update(nfirsArchive).digest('hex');
+const nfirs = JSON.parse(gunzipSync(nfirsArchive).toString()) as Record<string, Record<string, [number, number]>>;
 const emergencyServiceCodes = new Set(['A0427', 'A0429', 'A0430', 'A0431', 'A0433']);
 const cmsAmbulanceOperators = new Map<string, string[]>();
 const retainedOrganizationClaims=new Map<string,{medicareRows:number;medicaidYears:number}>();
@@ -1330,7 +1333,7 @@ for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id
 // Resolve additional source-native department records using only existing verified
 // identity keys. An ambiguous key is kept as a candidate, not assigned.
 for(const [folder,dataset,countField] of [['neris-incidents','neris-incidents','departments'],['neris-department-facts','neris-departments','sourceRows']] as const){
-  const index=JSON.parse(await readFile(path.join(root,'registry',folder,'index.json'),'utf8')) as {states:Record<string,{file:string;sha256:string;decodedSha256:string;departments?:number;sourceRows?:number}>};
+  const index=JSON.parse(await readFile(path.join(root,'registry',folder,'index.json'),'utf8')) as {sourceUrl:string;referenceUrl:string;retrievedAt:string;sourceModifiedAt:string;states:Record<string,{file:string;sha256:string;decodedSha256:string;directorySha256:string;departments?:number;sourceRows?:number}>};
   for(const [state,descriptor] of Object.entries(index.states)){
     assert.ok(descriptor.file.startsWith(state+'-') && /^[A-Z]{2}-[a-f0-9]{12}[.]json[.]gz$/.test(descriptor.file),'Invalid source shard filename: '+descriptor.file);
     const bytes=await readFile(path.join(root,'registry',folder,descriptor.file));
@@ -1342,14 +1345,14 @@ for(const [folder,dataset,countField] of [['neris-incidents','neris-incidents','
     for(const id of Object.keys(retained)){
       const key=sourceRouteKey(state,'NERIS:'+id),targets=nativeRoutes.get(key)??[];
       const status=targets.length>1?'ambiguous':targets.length===0?'identity_unresolved':dataset==='neris-incidents'&&!nerisRendered.has(key)?'review_required':'linked';
-      reconciliation.add(dataset,{id:state+'/'+id,status,reason:status==='linked'?'Exact source-native department identity':status==='review_required'?'Verified identity exists but incident metric absent from canonical brief':'No unique verified department route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+      reconciliation.add(dataset,{id:state+'/'+id,operationalObservation:retainedNerisObservation(dataset,state,id,retained[id],index,descriptor),status,reason:status==='linked'?'Exact source-native department identity':status==='review_required'?'Verified identity exists but incident metric absent from canonical brief':'No unique verified department route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
     }
   }
 }
 for(const [state,records] of Object.entries(nfirs))for(const id of Object.keys(records)){
   const key=sourceRouteKey(state,'FDID:'+state+':'+id),targets=nativeRoutes.get(key)??[];
   const status=targets.length>1?'ambiguous':targets.length===0?'identity_unresolved':nfirsRendered.has(key)?'linked':'review_required';
-  reconciliation.add('nfirs-incidents',{id:state+'/'+id,status,reason:status==='linked'?'Exact FDID and rendered incident measures':status==='review_required'?'Verified identity exists but incident measure not rendered':'No unique verified FDID route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+  reconciliation.add('nfirs-incidents',{id:state+'/'+id,operationalObservation:retainedNfirsObservation(state,id,records[id],nfirsArchiveSha256),status,reason:status==='linked'?'Exact FDID and rendered incident measures':status==='review_required'?'Verified identity exists but incident measure not rendered':'No unique verified FDID route',sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
 }
 await reconciliation.publish(publishSnapshot);
 await fieldLineage.publish(publishSnapshot);

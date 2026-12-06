@@ -177,6 +177,13 @@ The prior clinical PR #254 and integrated main revision 35c0e269d9a2b0619214ce56
 
 Next: verify the new source-value pathway in CI, independently audit the remaining billing calculations and operational consumer bindings, then extend retained NERIS/NFIRS original-value delivery and official eligibility evidence. Preserve the separate clinical outcome and identity reconciliation work.
 
+
+## December 6 retained NERIS and NFIRS operational intelligence delivery
+
+Prior billing PR #255 is merged at main 9412b0c9c64650dbe44f69f8da21920f03ab3c4b; repository integration and continuity passed, profile presentation still in progress at inspection. The two November 29 NERIS source manifests identify 19,008 incident-report aggregates and 30,672 department fact records across 51 jurisdictions. The retained station catalog contains 65,970 native station records, of which 65,967 have coordinates and 64,831 have a derived generalized-boundary county. The coverage report counts 18,711 profiles with NFIRS evidence, not the source row count. Extend the existing three operational ledgers with exact retained rows, period and source provenance; retain current identity dispositions. Shared station details expose original parent/child IDs, fields, coordinates, dates, flags and supported county basis in the existing provider, county/locality and map views. Independent source and published asset parity, route checks, station field comparisons and representative browser checks are added. Exact-head validation is pending; do not certify completeness or change the last verified exception count.
+
+Next: verify source conservation and rendered routes, then reconcile original state credentials/operating authority and the remaining business calculations and operational consumer bindings. Missing individual incident classes, response times, apparatus-level inventories, longitudinal trends and municipal boundaries remain explicit research gaps. Preserve prior public and private safeguards.
+
 ## Next execution order
 
 1. Reconcile source-specific station and headquarters location evidence for providers with no county candidate. Prioritize states using the noCountyCandidate totals in DATA_COVERAGE_REPORT.json, including ties. Keep disputed geography separate.

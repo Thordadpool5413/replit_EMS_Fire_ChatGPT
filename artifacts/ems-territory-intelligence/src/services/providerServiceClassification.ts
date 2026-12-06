@@ -61,3 +61,15 @@ export function classifyProviderServices(records:readonly PublicProviderProfile[
  const noMedicalReported=unique.some(o=>o.noMedical);
  return {clinical,transport,communityParamedicine,noMedicalReported,conflictingMedicalScope:noMedicalReported&&(clinical.length>0||transport.length>0||communityParamedicine),observations:unique};
 }
+
+/** Combined positive selections require a single observation establishing the
+ * pairing; ALS nontransport plus BLS transport cannot become ALS transport. */
+export function matchesProviderService(service:ProviderServiceClassification|undefined,clinical='all',transport='all'){
+ const clinicalMatch=clinical==='all'||(clinical==='unknown'?!service?.clinical.length:service?.clinical.some(x=>x===clinical));
+ const transportMatch=transport==='all'||(transport==='unknown'?!service?.transport.length:service?.transport.some(x=>x===transport));
+ if(!clinicalMatch||!transportMatch)return false;
+ if(!['all','unknown'].includes(clinical)&&!['all','unknown'].includes(transport)){
+  return Boolean(service?.observations.some(o=>o.clinical?.some(x=>x===clinical)&&o.transport?.some(x=>x===transport)));
+ }
+ return true;
+}

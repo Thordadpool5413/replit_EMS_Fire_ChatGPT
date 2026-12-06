@@ -3766,6 +3766,25 @@
         "label": "Medical director & physician evidence",
         "scope": "Individual physician or group reporting only"
       }
+    },
+    "geographyScope": {
+      "scope": "Every retained ledger record is partitioned independently for national, state and county destinations; candidate routes never count as verified geography. Original source values and verified provider associations retain separate meaning.",
+      "recordFields": [
+        "sourceScopeStates",
+        "sourceCounty",
+        "verifiedRouteCounties",
+        "routes"
+      ],
+      "build": "artifacts/ems-territory-intelligence/build/nationalReconciliation.ts",
+      "consumer": "artifacts/ems-territory-intelligence/src/components/NationalReconciliationPanel.tsx",
+      "validation": "scripts/data/validate_national_reconciliation.py",
+      "categories": [
+        "sourceOnly",
+        "routeOnly",
+        "both",
+        "neither"
+      ],
+      "limits": "Counts are source records, not providers or service areas; regions may overlap. Public retained evidence only; private runtime not certified."
     }
   },
   "transactionRelationships": {

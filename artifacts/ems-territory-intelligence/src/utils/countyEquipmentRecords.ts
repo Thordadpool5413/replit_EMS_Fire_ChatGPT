@@ -105,6 +105,7 @@ export function withConfirmedCountyAssignment(
 }
 
 const EQUIPMENT_FAMILIES: Exclude<EquipmentFamily, 'all'>[] = [
+  'aed',
   'monitors',
   'cpr',
   'ventilators',
@@ -114,6 +115,7 @@ const SOURCE_FACT_CATEGORIES: Partial<Record<AgencyFactEvidenceKey, {
   family: EquipmentRecordFamily;
   category: string;
 }>> = {
+  aedFleet: { family: 'aed', category: 'AED source fact' },
   defibrillatorBiomedicalFleet: { family: 'monitors', category: 'Monitor / defibrillator' },
   equipmentSuppliers: { family: 'other', category: 'Equipment / supplier source fact' },
   verifiedHardware: { family: 'other', category: 'Hardware evidence source fact' },

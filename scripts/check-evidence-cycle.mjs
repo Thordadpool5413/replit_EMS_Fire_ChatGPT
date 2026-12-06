@@ -295,8 +295,20 @@ try {
   await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
   const stateBillingRows=await billingSelect(stateSelector,heldBilling);
   results.push({kind:'retained-organization-billing-state-held-original-values',state:'FL',rows:stateBillingRows,passed:true});
-  await send('Page.navigate',{url:base});await dismissOpeningSplash();
   const nationalBillingSelector='[data-testid="national-reconciliation"][data-reconciliation-state="all"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  // Home is intentionally map-only. Enter the actual national evidence route,
+  // independent of whether the authenticated saved-agency directory is available.
+  const openNationalIntelligence=async()=>{
+    await send('Page.navigate',{url:base});await dismissOpeningSplash();
+    const entry='[data-testid="button-national-intelligence"]';
+    await wait('document.querySelector('+JSON.stringify(entry)+')','national intelligence navigation entry');
+    await ev('(()=>{const button=document.querySelector('+JSON.stringify(entry)+');if(!button.getClientRects().length){const browse=document.querySelector(".home-map-browse-toggle");if(browse&&browse.getAttribute("aria-expanded")!=="true")browse.click();}})()');
+    await wait('document.querySelector('+JSON.stringify(entry)+')?.getClientRects().length>0','visible national intelligence entry');
+    await ev('document.querySelector('+JSON.stringify(entry)+').click()');
+    await wait('document.querySelector('+JSON.stringify(nationalBillingSelector)+')','national reconciliation route');
+    assert.equal(await ev('document.querySelectorAll('+JSON.stringify(nationalBillingSelector)+').length'),1,'Exactly one national reconciliation panel is required');
+  };
+  await openNationalIntelligence();
   const nationalBillingRows=await billingSelect(nationalBillingSelector,heldMedicaid);
   results.push({kind:'retained-organization-billing-national-held-original-values',rows:nationalBillingRows,passed:true});
 
@@ -336,7 +348,7 @@ try {
   const stateOps=await inspectFunding(stateSelector,'neris-incidents',reportRow,'operational-source-row',operationalFields(reportRow.operationalObservation),true);
   assert.match(stateOps.text,/not unique incidents/);
   results.push({kind:'retained-neris-incident-state-original-values',state:'FL',passed:true});
-  await send('Page.navigate',{url:base});await dismissOpeningSplash();
+  await openNationalIntelligence();
   const nationalOps=await inspectFunding(nationalBillingSelector,'nfirs-incidents',historicRow,'operational-source-row',operationalFields(historicRow.operationalObservation),true);
   assert.match(nationalOps.text,/not an additional total/);
   results.push({kind:'retained-nfirs-national-original-values',passed:true});

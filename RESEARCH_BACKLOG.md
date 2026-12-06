@@ -133,3 +133,7 @@ Retained source delivery, not new acquisition. Confirm independent source-to-des
 ## December 6 retained physician and clinical original-value delivery
 
 Complete independent verification of the original-value clinical delivery, including exact reporting context and no-published-row receipts. Continue held medical-director identity review and independent agency-outcome report verification. The 333 retained clinician NPIs do not measure nationwide director coverage; do not infer county or provider performance from clinician practice geography. Organization-level billing source-value delivery is a separate pending vertical slice. Preserve the 103,846 last-established exception baseline until verified reconciliation.
+
+## December 6 retained organizational Medicare and Medicaid delivery
+
+Complete original retained billing value delivery verification, then audit billing-derived calculations, geographic summaries and operational consumers. Source-grain Medicare averages and Medicaid claim lines do not establish actual claims, trip counts, paid agency revenue, denials or outcomes. No annual Medicaid address is retained. Hold unsupported relationships; do not add exceptions or close them merely because the original value is rendered. Continue NERIS/NFIRS, credentials and clinical-report mapping independently.

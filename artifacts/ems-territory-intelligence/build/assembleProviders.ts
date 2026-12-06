@@ -103,7 +103,7 @@ const emergencyServiceCodes = new Set(['A0427', 'A0429', 'A0430', 'A0431', 'A043
 const cmsAmbulanceOperators = new Map<string, string[]>();
 const retainedOrganizationClaims=new Map<string,{medicareRows:number;medicaidYears:number}>();
 const retainedBillingReferences=new Map<string,OrganizationBillingReference>();
-function billingReference(npi:string){const ref=retainedBillingReferences.get(npi)??{npi};retainedBillingReferences.set(npi,ref);return ref;}
+function billingReference(npi:string):OrganizationBillingReference{const ref=retainedBillingReferences.get(npi)??{npi};retainedBillingReferences.set(npi,ref);return ref;}
 // CMS address state is source geography, not an operating county or service area.
 const retainedMedicareIdentity=new Map<string,{name:string;city:string;state:string;groundEmergency2024:boolean}>();
 const groundEmergencyCodes=new Set(['A0427','A0429','A0433']);

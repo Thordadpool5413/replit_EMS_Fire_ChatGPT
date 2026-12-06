@@ -175,3 +175,7 @@ The existing FUNDING, DISPLAY, COVERAGE, IDENTITY and verification requirements 
 ## December 6 retained physician and clinical original-value delivery
 
 Bounded clinical, identity, display, coverage and verification implementation remains in progress. Retained physician rows, query receipts, provider quality and oversight fact delivery are extended in the existing reconciliation engine; exact-head validation and operational consumer integration remain open. Physician/group performance is not provider performance. No parent requirement is closed.
+
+## December 6 retained organizational Medicare and Medicaid delivery
+
+Billing, identity, display, coverage and validation requirements remain in progress. Original public billing records are referenced in the existing reconciliation engine and resolved through source loaders; no duplicate source count or operating relationship is established. Source, exact-head runtime, operational and live deployment gates remain separate.

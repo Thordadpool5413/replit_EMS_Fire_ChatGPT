@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields} from './NationalReconciliationPanel';
+import {AfgSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -16,4 +16,22 @@ test('retained award values render without a provider association and preserve z
  const missing=renderToStaticMarkup(<AfgSourceFields observation={afgSourceObservation({...row,awardAmount:null},'2026-12-01')}/>);
  assert.match(missing,/Not reported/);
  assert.doesNotMatch(missing,/\$0\.00/);
+});
+
+test('geographic delivery never converts a source-only county into a provider association',()=>{
+ const a={sourceScopeStates:['GA'],sourceCounty:'13121',verifiedRouteCounties:['12009','12095'],routes:[{state:'FL',route:'registry/usfa:FL:1'}]};
+ assert.equal(independentRowScope(a),'both');
+ assert.equal(independentRowScope(a,'GA'),'sourceOnly');
+ assert.equal(independentRowScope(a,'FL'),'routeOnly');
+ assert.equal(independentRowScope(a,'GA','13121'),'sourceOnly');
+ assert.equal(independentRowScope(a,'FL','12009'),'routeOnly');
+ assert.equal(independentRowScope({...a,sourceCounty:'12009'},'FL','12009'),'both');
+ assert.equal(independentRowScope({sourceScopeStates:[],verifiedRouteCounties:[]}),'neither');
+ assert.equal(independentRowScope({sourceCounty:'13121'}),undefined);
+ const html=renderToStaticMarkup(<IndependentGeographyCounts datasets={{test:{label:'Original source',grain:'observation',source:'fixture'}}} counts={{test:{sourceOnly:7,routeOnly:3,both:1,neither:0}}}/>);
+ assert.match(html,/Independent geographic evidence delivery/);
+ assert.match(html,/Source geography only/);
+ assert.match(html,/Verified provider association only/);
+ assert.match(html,/<td>7<\/td><td>3<\/td><td>1<\/td><td>0<\/td>/);
+ assert.match(html,/not unique providers/);
 });

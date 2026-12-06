@@ -59,6 +59,7 @@ import {
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
+import { classifyProviderServices } from '../src/services/providerServiceClassification';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
@@ -961,6 +962,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         ...(row.county ? { countyFips: row.county, countyName: manifest.countyNames[row.county] } : {}),
         associatedCounties:[...new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)].filter(Boolean))].sort().map(fips=>({fips,name:manifest.countyNames[fips]??'FIPS '+fips})),
         kind: row.kind,
+        serviceClassification:classifyProviderServices(brief.records,brief.evidence),
         equipment,
       });
     }

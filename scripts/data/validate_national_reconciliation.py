@@ -237,6 +237,59 @@ def validate(d):
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
     geography_review=validate_reviewed_geography(d, profiles, county_state)
+    # Verify the complete public directory denominator independently of the equipment index.
+    equipment_index=read(d/"equipment-evidence-priority.json")
+    equipment_population={}
+    equipment_rows={}
+    for p in equipment_index["population"]:
+        ref=p["ref"]
+        key=(ref["state"],ref["source"]+"/"+ref["id"])
+        assert key not in equipment_population and key in profiles,key
+        assert {c["fips"] for c in p["associatedCounties"]}==profiles[key],key
+        assert all(county_state[c]==key[0] for c in profiles[key]),key
+        equipment_population[key]=p
+    assert set(equipment_population)==set(profiles)
+    for p in equipment_index["providers"]:
+        ref=p["ref"]
+        key=(ref["state"],ref["source"]+"/"+ref["id"])
+        assert key not in equipment_rows and key in equipment_population and p["equipment"],key
+        assert p["serviceClassification"]==equipment_population[key]["serviceClassification"],key
+        equipment_rows[key]=p["equipment"]
+    equipment_counts=Counter()
+    category_counts=Counter()
+    class_counts=Counter()
+    for st in states:
+        directory=read(d/(st+".json"))
+        ops=read(d/("operations-reconciliation-"+st+".json"))["profiles"]
+        for row in directory:
+            route=row["ref"]["source"]+"/"+row["ref"]["id"]
+            key=(st,route)
+            p=equipment_population[key]
+            assert p["name"]==row["name"] and p["kind"]==row["kind"] and p["city"]==row["city"],key
+            assert p.get("countyFips")== (row["county"] or None),key
+            observations=equipment_rows.get(key,[])
+            assert len(observations)==ops[route]["equipmentRows"],key
+            for c in {r["category"] for r in observations}:category_counts[c]+=1
+            for c in ("aed","monitor","cpr","ventilator"):
+                selected=[r for r in observations if r["category"]==c]
+                equipment_counts[c+":evaluated"]+=1
+                equipment_counts[c+(":withEvidence" if selected else ":withoutEvidence")]+=1
+                if any(r["status"]=="In service reported" for r in selected):equipment_counts[c+":inServiceReported"]+=1
+            svc=p["serviceClassification"]
+            obs=svc["observations"]
+            assert set(svc["clinical"])=={v for o in obs for v in o.get("clinical",[])},key
+            assert set(svc["transport"])=={v for o in obs for v in o.get("transport",[])},key
+            assert svc["noMedicalReported"]==any(o.get("noMedical",False) for o in obs),key
+            assert svc["conflictingMedicalScope"]==(svc["noMedicalReported"] and bool(svc["clinical"] or svc["transport"] or svc["communityParamedicine"])),key
+            for level in svc["clinical"]:class_counts["clinical:"+level]+=1
+            for level in svc["transport"]:class_counts["transport:"+level]+=1
+            if not svc["clinical"]:class_counts["clinical:unknown"]+=1
+            if not svc["transport"]:class_counts["transport:unknown"]+=1
+    assert equipment_index["providerCount"]==len(equipment_rows)
+    assert equipment_index["equipmentRecordCount"]==sum(map(len,equipment_rows.values()))
+    assert equipment_index["categoryProviderCounts"]=={c:category_counts[c] for c in ("aed","monitor","cpr","ventilator","supplies")}
+    equipment_population_verification={"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
+    print("National canonical equipment population and service segmentation: "+json.dumps(equipment_population_verification))
     expected["provider-geography"]=len(profiles)
     physician_ledger=read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"]
     expected["physician-cms"]=len(physician_ledger)
@@ -755,7 +808,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

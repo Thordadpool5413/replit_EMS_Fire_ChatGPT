@@ -4,6 +4,7 @@ import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
 import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
 import type {ClinicalFactObservation} from '../src/services/clinicalGeographyEvidence';
 import type {OperationalObservation} from '../src/services/retainedOperationalEvidence';
+import type {OfficialEligibilityObservation} from '../src/services/officialEligibilityEvidence';
 import type {OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
 import type {PhysicianSourceRow} from '../src/services/providerPhysicianRelationships';
 import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
@@ -15,7 +16,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;

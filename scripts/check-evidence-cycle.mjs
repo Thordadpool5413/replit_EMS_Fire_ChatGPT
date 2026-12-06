@@ -352,6 +352,45 @@ try {
   const nationalOps=await inspectFunding(nationalBillingSelector,'nfirs-incidents',historicRow,'operational-source-row',operationalFields(historicRow.operationalObservation),true);
   assert.match(nationalOps.text,/not an additional total/);
   results.push({kind:'retained-nfirs-national-original-values',passed:true});
+
+  // Inspect exact retained enrollment and credential values. The independent
+  // Python verifier reconstructs the ledger payload from original source files.
+  const enrollmentLedger=await fundingLedger('official-enrollment'),credentialLedger=await fundingLedger('official-credential');
+  for(const result of [enrollmentLedger,credentialLedger]){assert.equal(result.status,200);assert.match(result.type,/application\/json/);}
+  const heldEnrollment=enrollmentLedger.body.records.find(r=>r.eligibilityObservation?.kind==='enrollment'&&r.sourceState==='FL'&&!r.routes?.length);
+  const linkedCredential=credentialLedger.body.records.find(r=>r.eligibilityObservation?.kind==='credential'&&r.routes?.some(t=>t.state==='MO'));
+  const heldCredential=credentialLedger.body.records.find(r=>r.eligibilityObservation?.kind==='credential'&&r.eligibilityObservation.scope==='air'&&r.sourceCounty==='29097'&&!r.routes?.length);
+  assert(heldEnrollment&&linkedCredential&&heldCredential,'Actual retained enrollment and Missouri credential source fixtures required');
+  const eligibilityFields=o=>({
+    ...(o.kind==='enrollment'?{'Enrollment state':o.state,'CMS extract date':o.extractDate}:{'Credential directory scope':o.scope,'Directory observation date':o.observedOn}),
+    ...Object.fromEntries((o.kind==='enrollment'?['NPI','ENRLMT_ID','PECOS_ASCT_CNTL_ID','ORG_NAME','MULTIPLE_NPI_FLAG']:[o.identifierField,'service_classification','service_name','service_street_1','service_city','service_state','service_postal_code','service_county']).map(k=>[k,o.values[k]===undefined?'Not retained':o.values[k]===''?'Not reported':o.values[k]]))
+  });
+  await openNationalIntelligence();
+  const enrollmentReceipt=await inspectFunding(nationalBillingSelector,'official-enrollment',heldEnrollment,'official-eligibility-source-row',eligibilityFields(heldEnrollment.eligibilityObservation));
+  assert.match(enrollmentReceipt.text,/not a state operating license/);
+  results.push({kind:'retained-official-enrollment-national-held-original-values',passed:true});
+  const moState=new URL(base);moState.search=new URLSearchParams({state:'MO'});
+  await send('Page.navigate',{url:moState.href});await dismissOpeningSplash();
+  const moStateSelector='[data-testid="national-reconciliation"][data-reconciliation-state="MO"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  const credentialStateReceipt=await inspectFunding(moStateSelector,'official-credential',heldCredential,'official-eligibility-source-row',eligibilityFields(heldCredential.eligibilityObservation));
+  assert.match(credentialStateReceipt.text,/active status and expiration are not reported/);
+  results.push({kind:'retained-official-credential-state-held-original-values',passed:true});
+  const jasperUrl=new URL(base);jasperUrl.search=new URLSearchParams({state:'MO',county:'Jasper County'});
+  await send('Page.navigate',{url:jasperUrl.href});await dismissOpeningSplash();
+  const jasperSelector='[data-testid="national-reconciliation"][data-reconciliation-county="29097"]';
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(jasperSelector)+')','independent credential county evidence');
+  const credentialCountyReceipt=await inspectFunding(jasperSelector,'official-credential',heldCredential,'official-eligibility-source-row',eligibilityFields(heldCredential.eligibilityObservation));
+  assert.match(credentialCountyReceipt.text,/Source geography only/);
+  assert.match(credentialCountyReceipt.text,/not a provider service area/);
+  results.push({kind:'retained-official-credential-county-held-original-values',county:'29097',passed:true});
+  const credentialRoute=linkedCredential.routes.find(t=>t.state==='MO'),credentialUrl=new URL(base);
+  credentialUrl.searchParams.set('profile',credentialRoute.state+'/'+credentialRoute.route);credentialUrl.hash='sources';
+  await send('Page.navigate',{url:credentialUrl.href});await dismissOpeningSplash();
+  const credentialProviderSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(credentialRoute.route)+']';
+  const credentialProviderReceipt=await inspectFunding(credentialProviderSelector,'official-credential',linkedCredential,'official-eligibility-source-row',eligibilityFields(linkedCredential.eligibilityObservation));
+  assert.match(credentialProviderReceipt.text,/does not establish present operating authority/);
+  results.push({kind:'retained-official-credential-provider-original-values',profile:credentialRoute.state+'/'+credentialRoute.route,passed:true});
+
   const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');

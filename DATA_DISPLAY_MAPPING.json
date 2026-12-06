@@ -3785,6 +3785,14 @@
         "neither"
       ],
       "limits": "Counts are source records, not providers or service areas; regions may overlap. Public retained evidence only; private runtime not certified."
+    },
+    "practiceOriginalValueDelivery": {
+      "dataset": "nppes-practices",
+      "scope": "Already retained public review-only NPPES practice source rows are delivered at independent supported source geography, national and exact verified provider association. No station, operating status or service territory attribution is created.",
+      "source": "registry/nppes-secondary/*.json",
+      "ledger": "data/providers/reconciliation-source-nppes-practices.json#records[].practiceObservation",
+      "consumer": "NationalReconciliationPanel.tsx / PracticeSourceFields",
+      "validation": "validate_national_reconciliation.py compares all retained source rows and exact source fields"
     }
   },
   "transactionRelationships": {

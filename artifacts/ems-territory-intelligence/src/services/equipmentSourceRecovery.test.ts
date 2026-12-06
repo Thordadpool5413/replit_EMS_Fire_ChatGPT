@@ -40,3 +40,10 @@ test('provider-linked grant and procurement mentions remain separate from struct
  assert.equal(evidence.equipment.length,1);
  assert.equal(evidence.equipment[0].category,'monitor');
 });
+
+test('retained grant and federal descriptions preserve explicit maker without inventing a model and flag modified battery descriptions',()=>{
+ const vent=equipmentTextMentions('LifePak 35, Hamilton Ventilator')[1];
+ assert.equal(vent.family,'ventilator');assert.equal(vent.manufacturer,'Hamilton Medical');assert.equal(vent.model,undefined);
+ const battery=equipmentTextMentions('3 LIFEPAK CR2 LITHIUM 4-YEAR BATTERY, PN: 11141-000165')[0];
+ assert.equal(battery.context,'accessory, service or program reference');assert.equal(battery.quantity,undefined);
+});

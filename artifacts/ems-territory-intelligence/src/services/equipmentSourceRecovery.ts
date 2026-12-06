@@ -31,6 +31,12 @@ const rules:Rule[]=[
  {family:'ventilator',manufacturer:'Hamilton Medical',model:'HAMILTON-T1',pattern:/\bHamilton[\s-]*T1\b/gi},
  {family:'ventilator',manufacturer:'Dräger',model:'Oxylog',pattern:/\b(?:Dr[aä]ger\s+)?Oxylog\b/gi},
  {family:'ventilator',manufacturer:'WEINMANN',model:'MEDUMAT',pattern:/\b(?:WEINMANN\s+)?MEDUMAT\b/gi},
+ {family:'ventilator',manufacturer:'Hamilton Medical',pattern:/\bHamilton(?:\s+Medical)?\s+(?:transport\s+)?ventilators?\b/gi},
+ {family:'ventilator',manufacturer:'ZOLL',pattern:/\bZOLL\s+(?:transport\s+)?ventilators?\b/gi},
+ {family:'aed',manufacturer:'ZOLL',pattern:/\bZOLL\s+AEDs?\b/gi},
+ {family:'aed',manufacturer:'Philips',pattern:/\bPhilips\s+AEDs?\b/gi},
+ {family:'aed',manufacturer:'Stryker',pattern:/\bStryker\s+AEDs?\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',pattern:/\bZOLL\s+(?:cardiac\s+)?monitors?(?:\s*[/ -]\s*defibrillators?)?\b/gi},
  {family:'aed',pattern:/\b(?:automated external defibrillators?|automatic external defibrillators?|AEDs?)\b/gi},
  {family:'monitor',pattern:/\b(?:cardiac monitors?(?:\s*[/ -]\s*defibrillators?)?|monitor[\s/-]+defibrillators?|manual defibrillators?)\b/gi},
  {family:'cpr',pattern:/\b(?:mechanical CPR(?:\s+devices?)?|mechanical chest compression(?:\s+devices?)?)\b/gi},
@@ -51,7 +57,8 @@ export function equipmentTextMentions(value:string|null|undefined):EquipmentText
    if(/^AEDs?$/i.test(m[0])&&hits.some(h=>h.family==='aed'&&/defibrillator/i.test(h.matchedText)&&/^\s*\(\s*$/.test(text.slice(h.end,start))&&/^\s*\)/.test(text.slice(end))))continue;
    const before=text.slice(Math.max(0,start-60),start),after=text.slice(end,end+55);
    const ancillary=/\b(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\s+(?:for\s+)?(?:the\s+)?$/i.test(before)||
-    /^\s*(?:\(\s*AEDs?\s*\)\s*)?(?:['’]s\s*)?(?:management\s+program|pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\b/i.test(after);
+    /^\s*(?:\(\s*AEDs?\s*\)\s*)?(?:['’]s\s*)?(?:management\s+program|pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\b/i.test(after)||
+    /^\s+(?:(?:lithium|rechargeable|non-rechargeable|disposable|replacement|spare|adult|pediatric|\d{1,2}[- ]year)\s+){1,4}(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|parts)\b/i.test(after);
    // A narrow literal count directly before the named item. No amounts,
    // model numbers, inferred fleet counts, or sums across text fields.
    const q=ancillary?null:before.match(/(?:^|\s)(?:\(([1-9]\d{0,2})\)|([1-9]\d{0,2}))\s+(?:x\s+)?$/i);

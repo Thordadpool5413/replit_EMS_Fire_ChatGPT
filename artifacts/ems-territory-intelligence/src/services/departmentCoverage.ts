@@ -1,6 +1,7 @@
 import type {ClinicalGeographyProfile} from './clinicalGeographyEvidence';
 import type {HeldClinicalRosterRecord,ResolvedClinicalRosterRecord} from './clinicalRosterEvidence';
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
+import type {PhysicianApiReceipt} from './physicianCmsEvidence';
 import { clinicalCoverageFlags } from './physicianCmsEvidence';
 
 export const coverageLabels = {
@@ -134,7 +135,7 @@ export type PhysicianReconciliation = {
   retainedNpis:number;linkedNpis:number;unlinkedNpis:number;
   byNpi:Record<string,{status:'linked'|'retained_without_verified_provider_route';rows:{annual:number;procedures:number;measures:number;scores:number};routes:{state:string;route:string;counties:string[]}[]}>;
 };
-export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>;physicianReconciliation?:PhysicianReconciliation;clinicalProfiles?:ClinicalGeographyProfile[];heldClinicalRoster?:HeldClinicalRosterRecord[];resolvedClinicalRoster?:ResolvedClinicalRosterRecord[];organizationReconciliation?:{retainedNpis:number;linkedNpis:number;unlinkedNpis:number}};
+export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>;physicianReconciliation?:PhysicianReconciliation;clinicalProfiles?:ClinicalGeographyProfile[];physicianApiQueries?:PhysicianApiReceipt[];heldClinicalRoster?:HeldClinicalRosterRecord[];resolvedClinicalRoster?:ResolvedClinicalRosterRecord[];organizationReconciliation?:{retainedNpis:number;linkedNpis:number;unlinkedNpis:number}};
 export async function loadNationalDepartmentCoverage():Promise<NationalDepartmentCoverage> {
   const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-coverage-national.json');
   if(!response.ok)throw Error('National evidence coverage unavailable');

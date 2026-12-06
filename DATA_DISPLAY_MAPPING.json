@@ -3916,6 +3916,23 @@
       "consumer": "NationalReconciliationPanel.tsx / PhysicianOriginalSourceFields; national, explicit source-state and verified provider-route views",
       "geography": "Only explicitly retained rendering clinician state; no county or service territory inferred. Provider-route counties are separately supported.",
       "verification": "validate_national_reconciliation.py independently reconstructs all exact source rows and provenance, including native API records. No clinician-to-agency claims or outcome attribution."
+    },
+    "providerClinicalFactDelivery": {
+      "dataset": "provider-facts",
+      "ledger": "reconciliation-source-provider-facts.json#records[].clinicalFact",
+      "scope": "Existing canonical quality and people fact categories; exact source-reported medical roles and provider quality observations, without adding duplicate records or requiring a physician NPI.",
+      "consumers": [
+        "ClinicalEvidenceDirectory",
+        "NationalReconciliationPanel / ClinicalFactSourceFields",
+        "NationalGeographicExplorer"
+      ],
+      "verification": "National reconciliation compares complete canonical clinical projection; clinical linkage independently checks role source and structured outcome cohort metadata. Not an independent re-extraction of every original agency report."
+    },
+    "physicianApiQueryReceipts": {
+      "asset": "clinical-coverage-national.json#physicianApiQueries",
+      "scope": "Eight retained exact official CMS queries, including two with no published rows; no new physician records or zero-activity inference.",
+      "consumer": "ClinicalGeographyCoverage.tsx / PhysicianApiQueryReceipts",
+      "validation": "validate_clinical_linkage.py reconstructs the receipts from the pinned API edition."
     }
   },
   "transactionRelationships": {

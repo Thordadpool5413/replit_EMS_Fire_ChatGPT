@@ -50,6 +50,13 @@ for(const [npi,queries] of Object.entries(api.providers)){
 export function reviewedPhysicianApiQuery(npi:string,kind:'annual'|'procedures'){
  return api.providers[npi]?.[kind];
 }
+export type PhysicianApiReceipt={npi:string;kind:'annual'|'procedures';datasetId:string;datasetVersion:string;reportingYear:number;queryUrl:string;matchedRows:number;publicationDate:string;reportingPeriod:string;observedOn:string};
+export function retainedPhysicianApiReceipts():PhysicianApiReceipt[]{
+ return Object.keys(api.providers).sort().flatMap(npi=>(['annual','procedures'] as const).map(kind=>{
+  const q=api.providers[npi][kind];
+  return {npi,kind,datasetId:q.datasetId,datasetVersion:q.datasetVersion,reportingYear:q.reportingYear,queryUrl:q.queryUrl,matchedRows:q.matchedRows,publicationDate:q.publicationDate,reportingPeriod:q.reportingPeriod,observedOn:api.observedOn};
+ }));
+}
 export const physicianCmsSnapshot:Snapshot={...original,physicians:merged};
 export function physicianCmsRecord(npi?:string) {
   if(!npi||!validateNpiCheckDigit(npi).isValid||!Object.hasOwn(merged,npi))return undefined;

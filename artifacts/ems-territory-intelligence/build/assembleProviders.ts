@@ -62,7 +62,7 @@ import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
-import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot } from '../src/services/physicianCmsEvidence';
+import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot, retainedPhysicianApiReceipts } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { NationalReconciliation, fundingStatus, holdStatus, reportedFundingCountyIndex, type Route } from './nationalReconciliation';
@@ -1087,6 +1087,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     await writeFile(path.join(process.argv[2], 'evidence-presence-' + state + '.json'), JSON.stringify(presenceByProfile));
     await writeFile(path.join(process.argv[2], 'eligibility-facts-' + state + '.json'), JSON.stringify(scopeFactsByProfile));
   }
+  const clinicalFactsByRoute=new Map(clinicalProfiles.filter(p=>p.ref.state===state).map(p=>[p.ref.source+'/'+p.ref.id,p]));
   for(const [route,entry] of Object.entries(clinicalLinkage)){
     const target={state,route};
     reconciliation.profile(state,route,{counties:entry.counties,sourceKeys:entry.sourceKeys});
@@ -1095,7 +1096,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
       reconciliation.add('provider-identities',{id:state+'/'+route+'/'+key,status:'linked',reason:'Verified source identity association',sourceState:state,routes:[target]});
       const nativeKey=sourceRouteKey(state,key),targets=nativeRoutes.get(nativeKey)??[];targets.push(target);nativeRoutes.set(nativeKey,targets);
     }
-    for(const [kind,observations] of Object.entries(entry.factCounts))reconciliation.add('provider-facts',{id:state+'/'+route+'/'+kind,status:'linked',reason:'Canonical brief fact category',sourceState:state,routes:[target],observations});
+    const clinical=clinicalFactsByRoute.get(route);
+    for(const [kind,observations] of Object.entries(entry.factCounts)){
+      const clinicalFact=kind==='quality'&&clinical?.quality.length?{kind:'quality' as const,metrics:clinical.quality}:kind==='people'&&clinical?.roles.length?{kind:'medical-oversight' as const,roles:clinical.roles}:undefined;
+      if(clinicalFact?.kind==='quality')assert.equal(clinicalFact.metrics.length,observations,'Clinical quality fact conservation '+route);
+      reconciliation.add('provider-facts',{id:state+'/'+route+'/'+kind,status:'linked',reason:'Canonical brief fact category',sourceState:state,routes:[target],observations,...(clinicalFact?{clinicalFact}:{})});
+    }
     const op=operationProfiles[route];
     for(const key of [...op.contactSourceKeys,...op.billingContactSourceKeys]){
       const targets=contactRoutes.get(key)??[];targets.push(target);contactRoutes.set(key,targets);
@@ -1172,7 +1178,7 @@ assert.equal(new Set(clinicalProfiles.map(p=>p.ref.state+'/'+p.ref.source+'/'+p.
 assert.equal(clinicalProfiles.filter(p=>p.roles.length).length,nationalClinicalCoverage.medicalDirection);
 assert.equal(clinicalProfiles.filter(p=>p.quality.some(q=>q.clinicalObservation?.kind==='outcome'&&q.clinicalObservation.scope==='provider')).length,nationalClinicalCoverage.agencyOutcomes);
 const rosterDelivery=await buildHeldClinicalRoster(fundingCountyLookup,clinicalProfiles);
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles,heldClinicalRoster:rosterDelivery.held,resolvedClinicalRoster:rosterDelivery.resolved}));
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles,physicianApiQueries:retainedPhysicianApiReceipts(),heldClinicalRoster:rosterDelivery.held,resolvedClinicalRoster:rosterDelivery.resolved}));
 for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
   const candidates=billingPracticeCandidates.get(source.parentNpi);

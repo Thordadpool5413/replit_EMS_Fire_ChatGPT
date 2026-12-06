@@ -53,6 +53,12 @@ def main():
     census=read(Path("scripts/fixtures/census-2026-county-identities.json"))
     counties={x["GEOID"]:x["USPS"] for x in census["counties"]}
     summary=read(d/"clinical-coverage-national.json")
+    api_edition=read(app/"src/data/providerReviewedPhysicianCmsApi.json")
+    query_fields=("datasetId","datasetVersion","reportingYear","queryUrl","matchedRows","publicationDate","reportingPeriod")
+    receipts=[{"npi":npi,"kind":kind,"observedOn":api_edition["observedOn"],**{k:q[k] for k in query_fields}} for npi,queries in sorted(api_edition["providers"].items()) for kind in ("annual","procedures") for q in [queries[kind]]]
+    assert summary["physicianApiQueries"]==receipts
+    assert len(receipts)==8 and sum(q["matchedRows"]==0 for q in receipts)==2
+    print("Retained physician API query receipts: "+json.dumps({"queries":len(receipts),"noPublishedRows":sum(q["matchedRows"]==0 for q in receipts)}))
     # Compare original roster rows independently of the TypeScript builder.
     roster_root=Path("research/clinical-intelligence")
     audit=read(Path("docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json"))

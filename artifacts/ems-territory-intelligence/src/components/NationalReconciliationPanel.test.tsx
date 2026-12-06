@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -101,4 +101,9 @@ test('original physician fields preserve native strings and independent source s
  assert.match(html,/not agency claims/);assert.match(html,/not provider headquarters/);
  const mips=renderToStaticMarkup(<PhysicianOriginalSourceFields observation={{...row,kind:'scores',values:{source:'group',Org_PAC_ID:'123',final_MIPS_score:'0'}}}/>);
  assert.match(mips,/not an EMS provider outcome/);assert.match(mips,/data-physician-native-field="final_MIPS_score">0<\/dd>/);
+});
+
+test('provider quality source values do not depend on a physician NPI',()=>{
+ const html=renderToStaticMarkup(<ClinicalFactSourceFields observation={{kind:'quality',metrics:[{label:'ROSC',value:0,format:'percent',reportingPeriod:'2025',clinicalObservation:{measureId:'test',scope:'provider',kind:'outcome',reporter:'Example EMS',cohort:'Reported cohort',numerator:0,denominator:10},source:{label:'Official agency report',date:'2025',url:'https://example.org/report'}}]}}/>);
+ assert.match(html,/Original numeric value: 0/);assert.match(html,/Numerator: 0/);assert.match(html,/Denominator: 10/);assert.doesNotMatch(html,/Physician NPI/);
 });

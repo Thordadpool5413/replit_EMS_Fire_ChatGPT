@@ -162,6 +162,9 @@ export default function App() {
   // Agency synchronization uses the Replit API with local recovery for offline edits.
   const {
     agencies,
+    savedIdentityClaims,
+    savedDirectoryIdentityClaimCount,
+    savedDirectoryIdentityClaimsComplete,
     directoryStatus,
     nationalDirectoryStatus,
     retryNationalDirectory,
@@ -1307,7 +1310,7 @@ export default function App() {
         <React.Suspense fallback={<WorkspaceLoadingState />}>
         <ErrorBoundary key={activeTab} onReset={handleGoHome}>
         {/* Executive Home & Guided Onboarding Hub */}
-        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} directoryStatus={nationalDirectoryStatus} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
+        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} identityClaims={savedIdentityClaims} directoryIdentityClaimCount={savedDirectoryIdentityClaimCount} directoryIdentityClaimsComplete={savedDirectoryIdentityClaimsComplete} directoryStatus={nationalDirectoryStatus} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
         {activeTab === 'home' && (
           <div className="workspace-view-container min-w-0 w-full">
             <ErrorBoundary fallback={<HomeMapFailureFallback onBrowseDirectory={() => handleNavigateTab('states_directory')} />}>

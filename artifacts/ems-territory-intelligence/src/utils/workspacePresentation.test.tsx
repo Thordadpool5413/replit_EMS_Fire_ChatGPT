@@ -30,7 +30,7 @@ test('five mobile destinations have readable labels and the correct selected gro
 });
 test('empty report explains the next step and disables exporting empty work',()=>{
  const client=new QueryClient();
- const html=renderToStaticMarkup(<QueryClientProvider client={client}><WorkspaceHub kind="reports" agencies={[]} navigate={()=>{}} pending={0} online={false}/></QueryClientProvider>);
+   const html=renderToStaticMarkup(<QueryClientProvider client={client}><WorkspaceHub kind="reports" agencies={[]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={0} online={false}/></QueryClientProvider>);
  assert.ok(html.includes('Nationwide public provider evidence'));
  assert.ok(html.includes('Loading source-linked coverage'));
  assert.ok(html.includes('Historical source listing audit'));
@@ -38,7 +38,7 @@ test('empty report explains the next step and disables exporting empty work',()=
  assert.match(html,/disabled=""/);assert.ok(html.includes('Offline'));
 });
 test('settings retains source, import, status, and recovery destinations',()=>{
- const html=renderToStaticMarkup(<WorkspaceHub kind="settings" agencies={[agency]} navigate={()=>{}} pending={2} online/>);
+   const html=renderToStaticMarkup(<WorkspaceHub kind="settings" agencies={[agency]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={2} online/>);
  for(const title of ['Backup &amp; restore','Data status &amp; sync','Public data &amp; imports','Source directory']) assert.ok(html.includes(title));
  assert.ok(html.includes('2 changes waiting'));
   assert.ok(html.includes('Running source commit'));

@@ -13,6 +13,18 @@ export interface RegistryIdentity {
   headquartersState?:string;licenseIssuedAt?:string;licenseExpiresAt?:string;
   sourceUrl:string; sourceDate?:string|null; retrievedAt:string;
 }
+/** Identity-only snapshot for saved rows that are excluded from the visible Agency projection. */
+export interface SavedRegistryIdentityClaim {
+  id: string;
+  stateCode: string;
+  name: string;
+  city: string;
+  identityKeys: string[];
+  hasUnresolvedIdentity: boolean;
+  npiNumber?: string;
+  fdid?: string;
+  stateLicenseNumber?: string;
+}
 /** Keep the source's county evidence, but do not attach a derived county when location review conflicts. */
 export function withholdReviewedRegistryCounty(identity:RegistryIdentity,withhold:boolean):RegistryIdentity {
   return withhold?{...identity,countyFips:undefined,countyName:undefined}:identity;
@@ -44,6 +56,21 @@ export function registryClaims(a:Agency){
  const groups=new Map<string,string[]>();
  for(const key of keys){const family=key.split(':')[0],rows=groups.get(family)??[];rows.push(key);groups.set(family,rows);}
  return {keys:[...keys],invalid,conflicts:[...groups.values()].filter(rows=>rows.length>1)};
+}
+/** Retains only duplicate-prevention identity fields, never workspace notes or private evidence. */
+export function snapshotSavedRegistryIdentityClaim(a: Agency): SavedRegistryIdentityClaim {
+ const found = registryClaims(a);
+ return {
+  id: a.id,
+  stateCode: a.stateCode?.toUpperCase() ?? '',
+  name: a.name ?? '',
+  city: a.city ?? '',
+  identityKeys: found.keys,
+  hasUnresolvedIdentity: !found.keys.length || found.invalid.length > 0 || found.conflicts.length > 0,
+  ...(a.npiNumber ? {npiNumber: a.npiNumber} : {}),
+  ...(a.fdid ? {fdid: a.fdid} : {}),
+  ...(a.stateLicenseNumber ? {stateLicenseNumber: a.stateLicenseNumber} : {}),
+ };
 }
 export function hasConfirmedRegistryClaim(a:Agency,key:string):boolean{
  const projection = readPublicRegistryLinks(a);

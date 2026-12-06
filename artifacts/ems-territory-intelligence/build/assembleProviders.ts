@@ -62,7 +62,7 @@ import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
-import type { MatchCandidate } from '../src/services/officialEligibilityEvidence';
+import { enrollmentSourceObservation, type MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot, retainedPhysicianApiReceipts } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
@@ -1130,9 +1130,25 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
     reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
+  const enrollmentNative=new Map((officialEligibility.byState.get(state)??[]).map(row=>[row.enrollmentId,row]));
   for(const entry of official.audit){
     const status=holdStatus(entry.status),targets=entry.candidates.map(route=>({state,route}));
-    reconciliation.add(entry.type==='enrollment'?'official-enrollment':'official-credential',{id:state+'/'+entry.id,status,reason:entry.status,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+    const base={id:state+'/'+entry.id,status,reason:entry.status,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})};
+    if(entry.type==='enrollment'){
+      const original=enrollmentNative.get(entry.id);
+      assert.ok(original,'Missing original CMS enrollment '+entry.id);
+      reconciliation.add('official-enrollment',{...base,label:original.organization,eligibilityObservation:enrollmentSourceObservation(original,officialEligibility.manifest)});
+    }else{
+      const original=officialEligibility.credentialOriginal.get(entry.id);
+      assert.ok(original,'Missing original state credential '+entry.id);
+      const v=original.values;
+      const reportedCounty=v.service_county;
+      // Directory jurisdiction is distinct from a source address, which is distinct from service territory.
+      const sourceCounty=v.service_state===state&&reportedCounty?fundingCountyLookup(state,reportedCounty):undefined;
+      reconciliation.add('official-credential',{...base,label:v.service_name,eligibilityObservation:original,
+        ...(reportedCounty?{sourceCountyReported:reportedCounty}:{}),
+        ...(sourceCounty?{sourceCounty,sourceCountyBasis:'Missouri directory reported credential address county; unique Census county equivalent'}:{})});
+    }
   }
   const operationSummary:Record<string,number>={profiles:rows.length,retainedHistoricStationRows:stationDispositions.length,linkedHistoricStationRows:0,identityConflictStationRows:0,unmatchedStationRows:0,noHistoricalMeasureRows:0,profilesWithContacts:0,profilesWithBillingContacts:0,profilesWithEquipment:0,profilesWithProcurement:0,profilesWithNamedLeadership:0,profilesWithOperations:0};
   for(const entry of stationDispositions){
@@ -1329,7 +1345,11 @@ for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((en
   if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===entry.state,'Outside PA source identity mismatch');
   reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(afgRow?{label:afgRow.vendorName,fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),...(paRow?{label:paRow.applicantName,paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{})});
 });
-for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id:entry.state+'/'+entry.id,status:'excluded',reason:entry.status,sourceState:entry.state});
+for(const entry of outsideDirectory){
+  const original=officialEligibility.byState.get(entry.state)?.find(row=>row.enrollmentId===entry.id);
+  assert.ok(original,'Missing outside-directory original enrollment '+entry.id);
+  reconciliation.add('official-enrollment',{id:entry.state+'/'+entry.id,status:'excluded',reason:entry.status,sourceState:entry.state,label:original.organization,eligibilityObservation:enrollmentSourceObservation(original,officialEligibility.manifest)});
+}
 // Resolve additional source-native department records using only existing verified
 // identity keys. An ambiguous key is kept as a candidate, not assigned.
 for(const [folder,dataset,countField] of [['neris-incidents','neris-incidents','departments'],['neris-department-facts','neris-departments','sourceRows']] as const){

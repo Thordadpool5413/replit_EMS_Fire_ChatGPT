@@ -1,5 +1,9 @@
 # Validation report
 
+## December 6 retained state EMS and federal procurement delivery increment
+
+Repository-source inspection only: three pinned state EMS JSON files contain 173, 50 and 29 rows (252 total); the 51-jurisdiction USAspending snapshot contains 377 records and is marked partial in every jurisdiction. All 377 recipient county FIPS independently matched the same-state 2026 Census county identity fixture (65 distinct counties). The Texas acquisition code declares two approval editions with 879 and 708 expected rows; actual retained gzip counts are not certified by source inspection. The implementation adds original-value unit tests, independent source conservation validation and loopback rendered checks for a linked grant provider and held federal recipient county/state. New branch unit, typecheck, build, national reconciliation and browser results remain pending; record the actual exact-head receipts before claiming success. No production mutation, import or deployment. No new exception count is asserted.
+
 ## December 5 geography browser and production release-gate check
 
 - Diagnosed the missing reviewed geography option as a browser-test setup race, not a missing source record, route, or compiled asset. The fresh local build served `source-revision.json` at `89fcb09a53482b48e56b900ea40165d20f1fb1db`; `data/providers/reviewed-geography-delivery-national.json` returned **200 application/json**, contained **14** rows, and included the tested Iowa source route. The separate reconciliation source asset also returned **200 application/json**.

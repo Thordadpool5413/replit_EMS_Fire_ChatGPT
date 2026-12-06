@@ -116,7 +116,7 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
     if(status!=='all'&&status!=='unresolved'&&row.status!==status)return false;
     return !search||[row.id,row.label,row.reason,row.sourceState,row.sourceCountyReported,row.sourceCounty,...(row.routes??[]).map(r=>r.route),...(row.candidates??[]).map(r=>r.route)].join(' ').toLowerCase().includes(search.toLowerCase());
   });
-  return <details data-testid="national-reconciliation" className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
+  return <details data-testid="national-reconciliation" data-reconciliation-state={region} data-reconciliation-county={county??''} data-reconciliation-route={route??''} className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><strong>National Intelligence Reconciliation Engine</strong></summary>
     <p className="pr-muted">Retained public evidence, classified at its original reporting grain. A linked record has a verified directory route, not necessarily a confirmed current operating relationship. Geography unresolved can retain a verified provider route. Source-reported geography is not proof of service area. Unresolved is not unavailable.</p>
     {nation.isError||local.isError?<p role="alert">Reconciliation data unavailable. <button type="button" onClick={()=>{void nation.refetch();if(region!=='all')void local.refetch();}}>Retry</button></p>:open&&(!data||(region!=='all'&&!local.data))?<p role="status">Loading reconciliation…</p>:data&&<div>

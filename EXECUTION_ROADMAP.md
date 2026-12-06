@@ -158,6 +158,11 @@ Next coverage cycle: start with the 58 Ohio and 46 Texas profiles with no county
 | 9 · Nationwide verification | In progress. Production assembly validates every public profile. Browser testing is representative. | Expand rendered fixtures for air medical, tribal, shared purchasing and cross-state operations. Compare the deployed release. |
 | 10 · Continuous operations | In progress. Existing refresh workflows and new post-build checks provide repeatable inputs. | Measure source freshness and changes independently from user validation. |
 
+
+## December 6 retained state EMS and federal procurement delivery increment
+
+Implemented on the development branch, pending exact-head build, independent national reconciliation and browser verification. Preserve the 252 pinned state EMS award observations, 377 partial USAspending recipient records and the two retained Texas fire grant approval editions in the existing reconciliation engine. The Texas refresh contract expects 879 and 708 rows; the actual retained gzip must be checked during the build. Source county and provider identity remain independent. All 377 federal source county FIPS match the same-state Census fixture across 65 distinct county equivalents; this is source-recipient geography only, not purchase location. Existing identity dispositions, funding eligibility, authorization and production data are unchanged. Next: confirm the generated artifacts and rendered public/provider/county views, then work the retained clinical, billing and operational source families. Do not mark the phase complete until each acceptance gate passes.
+
 ## Next execution order
 
 1. Reconcile source-specific station and headquarters location evidence for providers with no county candidate. Prioritize states using the noCountyCandidate totals in DATA_COVERAGE_REPORT.json, including ties. Keep disputed geography separate.

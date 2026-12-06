@@ -81,6 +81,8 @@ export interface RegistryImportProgress {
   completedStates: number;
   totalStates: number;
   stateCode: string;
+  status?: 'loading' | 'retrying' | 'complete';
+  retrySource?: string;
 }
 
 export interface RegistryImportResult {

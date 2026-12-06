@@ -1,6 +1,8 @@
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
 
+declare const __APP_SOURCE_COMMIT__: string;
+
 export type DirectoryProvider = {
   ref: ProviderProfileRef;
   name: string;
@@ -28,10 +30,19 @@ export function loadProviderCatalog(state: string, refresh = false) {
   if (!task) {
     task = fetch((import.meta.env?.BASE_URL ?? '/') + 'data/providers/' + state + '.json', {
       signal: AbortSignal.timeout(30000),
-      cache: refresh ? 'no-store' : 'default',
+      cache: 'no-store',
     })
       .then(async (response) => {
-        if (!response.ok) throw Error('Department directory unavailable for ' + state);
+        if (!response.ok) {
+          const error = new Error(`Department directory unavailable for ${state} (HTTP ${response.status})`) as Error & { status: number };
+          error.status = response.status;
+          throw error;
+        }
+        const catalogCommit = response.headers.get('X-Provider-Catalog-Commit');
+        const expectedCommit = typeof __APP_SOURCE_COMMIT__ === 'string' ? __APP_SOURCE_COMMIT__.toLowerCase() : '';
+        if (catalogCommit && expectedCommit && catalogCommit.toLowerCase() !== expectedCommit) {
+          throw Error('Provider directory and running app revisions do not match. Reload the latest app before reviewing imports.');
+        }
         const rows = (await response.json()) as DirectoryProvider[];
         if (!Array.isArray(rows) || rows.some((row) => row.ref?.state !== state || !row.name))
           throw Error('Invalid department directory');

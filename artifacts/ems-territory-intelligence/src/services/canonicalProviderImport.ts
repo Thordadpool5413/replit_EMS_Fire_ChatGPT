@@ -8,6 +8,96 @@ import {
   type RegistryImportProgress, type RegistryImportCandidate,
 } from './nationalRegistryImport';
 import type { SourceDirectoryManifest } from './nationalSourceDirectory';
+import type { SavedRegistryIdentityClaim } from './registryAccountLink';
+
+declare const __APP_SOURCE_COMMIT__: string;
+
+export function sourceRevisionMatches(value: unknown, expected: string): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const marker = value as { schemaVersion?: unknown; sourceCommitSha?: unknown };
+  return marker.schemaVersion === 1 &&
+    typeof marker.sourceCommitSha === 'string' &&
+    /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(expected) &&
+    marker.sourceCommitSha === expected.toLowerCase();
+}
+
+export async function verifyRuntimeSourceRevision(
+  fetcher: typeof fetch = fetch,
+  expectedCommit?: string,
+): Promise<void> {
+  const expected = expectedCommit ??
+    (typeof __APP_SOURCE_COMMIT__ === 'string' ? __APP_SOURCE_COMMIT__ : '');
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(expected)) {
+    throw new Error('The running application revision cannot be verified. Reload the app before reviewing registry sources.');
+  }
+  const base = import.meta.env?.BASE_URL ?? '/';
+  let response: Response;
+  try {
+    response = await fetcher(`${base}source-revision.json`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === 'TimeoutError' || /signal timed out/i.test(error.message));
+    throw new Error(`The current release marker could not be checked${timedOut ? ' because the request timed out' : ' because the network request failed'}. Retry after the app connection recovers.`);
+  }
+  if (!response.ok) {
+    throw new Error(`The current release marker could not be checked (HTTP ${response.status}). Reload the app before reviewing registry sources.`);
+  }
+  if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+    throw new Error('The release marker returned a non-JSON response. This app shell may be stale or pointed at the wrong preview; reload before reviewing registry sources.');
+  }
+  let marker: unknown;
+  try {
+    marker = await response.json();
+  } catch {
+    throw new Error('The release marker is invalid JSON. Reload the app before reviewing registry sources.');
+  }
+  if (!sourceRevisionMatches(marker, expected)) {
+    throw new Error('This app shell and its release marker do not match. Reload the latest app before reviewing registry sources.');
+  }
+}
+
+export function isTransientProviderReadError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  if (!(error instanceof Error)) return false;
+  const status = (error as Error & { status?: unknown }).status;
+  if (typeof status === 'number' && [408, 425, 429].includes(status)) return true;
+  if (typeof status === 'number' && status >= 500 && status <= 599) return true;
+  return error.name === 'TimeoutError' || error.name === 'AbortError' ||
+    /signal timed out|network request failed|failed to fetch/i.test(error.message);
+}
+
+function sourceFailureLabel(error: unknown): string {
+  if (error instanceof Error && (error.name === 'TimeoutError' || /signal timed out/i.test(error.message))) return 'request timed out';
+  const status = error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
+  if (typeof status === 'number') return `HTTP ${status}`;
+  if (error instanceof TypeError) return 'network request failed';
+  return error instanceof Error ? error.message.slice(0, 180) : 'unexpected source read failure';
+}
+
+export async function withBoundedProviderRetry<T>(
+  load: () => Promise<T>,
+  context: string,
+  onRetry?: () => void,
+  pause: (milliseconds: number) => Promise<void> = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
+): Promise<T> {
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await load();
+    } catch (error) {
+      if (!isTransientProviderReadError(error) || attempt === maxAttempts) {
+        throw new Error(`${context} failed after ${attempt} ${attempt === 1 ? 'attempt' : 'attempts'}: ${sourceFailureLabel(error)}. No partial review was accepted; retry the scan after the source or connection recovers.`);
+      }
+      onRetry?.();
+      await pause(200 * attempt);
+    }
+  }
+  throw new Error(`${context} could not be loaded after retries.`);
+}
 
 const counts = (): RegistryImportCounts => ({ total: 0, eligible: 0, excluded: 0, duplicate: 0, ambiguous: 0, unassigned: 0 });
 // Census state identities; county membership is checked against the shipped county manifest.
@@ -17,12 +107,13 @@ const stateFips = Object.fromEntries(
 
 export function canonicalImportPreview(
   state: string, observations: ProviderImportObservation[], agencies: Agency[], countyNames: Record<string, string>,
+  identityClaims: SavedRegistryIdentityClaim[] = [],
 ): RegistryImportStatePreview {
   if (!stateFips[state] || observations.some(x => x.row.ref.state !== state)) throw Error('Source state mismatch. Refresh the import review.');
   const counties: CountyIdentityMap = Object.fromEntries(Object.entries(countyNames)
     .filter(([fips]) => /^\d{5}$/.test(fips) && fips.startsWith(stateFips[state]))
     .map(([fips, name]) => [fips, { state, name }]));
-  const plans = prepareProviderImport(observations, agencies, counties);
+  const plans = prepareProviderImport(observations, agencies, counties, identityClaims);
   const bySource = Object.fromEntries(registryImportSources.map(source => [source, counts()])) as Record<RegistryImportSource, RegistryImportCounts>;
   const result: RegistryImportStatePreview = { stateCode: state, bySource, totals: counts(), candidates: [], countyTotals: {}, locationSnapshotUnavailable: false };
   plans.forEach((plan, i) => {
@@ -30,7 +121,7 @@ export function canonicalImportPreview(
     const source: RegistryImportSource = row.ref.source === 'regional-ems' ? 'Regional EMS' : row.ref.source === 'neris' ? 'NERIS'
       : row.ref.source === 'state-ems' ? 'State EMS' : row.ref.id.startsWith('nppes:') ? 'NPPES' : 'USFA';
     const disposition = plan.disposition === 'propose' ? 'eligible' : plan.disposition === 'duplicate' ? 'duplicate'
-      : /county|address|ZIP/i.test(plan.reason) ? 'unassigned' : /existing|Multiple|Repeated|occupied/i.test(plan.reason) ? 'ambiguous' : 'excluded';
+      : /county|address|ZIP/i.test(plan.reason) ? 'unassigned' : /existing|Multiple|Repeated|occupied|conflict/i.test(plan.reason) ? 'ambiguous' : 'excluded';
     const candidate: RegistryImportCandidate = {
       id: [row.ref.state, row.ref.source, row.ref.id].join('/'), source, name: row.name,
       stateCode: state, city: row.city, postalCode: row.zip, address: row.address ?? '',
@@ -51,31 +142,56 @@ export function canonicalImportPreview(
 
 /** Uses the very same canonical catalog and native profile loaders as county discovery. No writes. */
 export async function loadCanonicalStatePreview(input: {
-  stateCode: string; manifest: SourceDirectoryManifest; agencies: Agency[]; refreshCatalog?: boolean;
+  stateCode: string; manifest: SourceDirectoryManifest; agencies: Agency[];
+  identityClaims?: SavedRegistryIdentityClaim[]; refreshCatalog?: boolean; onRetry?: (source: string) => void;
 }) {
-  const rows = await loadProviderCatalog(input.stateCode, input.refreshCatalog);
+  await verifyRuntimeSourceRevision();
+  const rows = await withBoundedProviderRetry(
+    () => loadProviderCatalog(input.stateCode, input.refreshCatalog),
+    `${input.stateCode} provider directory`,
+    () => input.onRetry?.(`${input.stateCode} provider directory`),
+  );
   const observations: ProviderImportObservation[] = new Array(rows.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(6, rows.length) }, async () => {
     while (next < rows.length) {
       const i = next++, row = rows[i];
       // A failed source must fail this review, not silently turn eligible records into exclusions.
-      const profile = await loadPublicProviderProfile(row.ref);
+      const sourceLabel = row.ref.source === 'neris' ? 'NERIS' : row.ref.source === 'state-ems' ? 'State EMS'
+        : row.ref.source === 'regional-ems' ? 'Regional EMS' : row.ref.id.startsWith('nppes:') ? 'NPPES' : 'USFA';
+      const profile = await withBoundedProviderRetry(
+        () => loadPublicProviderProfile(row.ref),
+        `${input.stateCode} ${sourceLabel} provider evidence`,
+        () => input.onRetry?.(`${sourceLabel} evidence`),
+      );
       observations[i] = { row, profile: profile ?? undefined };
     }
   }));
-  return canonicalImportPreview(input.stateCode, observations, input.agencies, input.manifest.countyNames);
+  return canonicalImportPreview(input.stateCode, observations, input.agencies, input.manifest.countyNames, input.identityClaims);
 }
 
 export async function loadCanonicalNationalPreview(input: {
-  manifest: SourceDirectoryManifest; agencies: Agency[]; onProgress?: (p: RegistryImportProgress) => void;
+  manifest: SourceDirectoryManifest; agencies: Agency[]; identityClaims?: SavedRegistryIdentityClaim[];
+  onProgress?: (p: RegistryImportProgress) => void;
 }) {
   const states = Object.keys(input.manifest.stateNames).sort(), previews: RegistryImportStatePreview[] = [];
   for (const stateCode of states) {
-    const preview = await loadCanonicalStatePreview({ ...input, stateCode });
+    input.onProgress?.({ completedStates: previews.length, totalStates: states.length, stateCode, status: 'loading' });
+    const preview = await loadCanonicalStatePreview({
+      ...input,
+      stateCode,
+      refreshCatalog: true,
+      onRetry: (retrySource) => input.onProgress?.({
+        completedStates: previews.length,
+        totalStates: states.length,
+        stateCode,
+        status: 'retrying',
+        retrySource,
+      }),
+    });
     // Keep nationwide summaries bounded; reload the selected state's candidates on demand.
     previews.push({ ...preview, candidates: [] });
-    input.onProgress?.({ completedStates: previews.length, totalStates: states.length, stateCode });
+    input.onProgress?.({ completedStates: previews.length, totalStates: states.length, stateCode, status: 'complete' });
   }
   return aggregateRegistryNationalPreview(previews, input.manifest);
 }

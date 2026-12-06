@@ -2,7 +2,7 @@ import type { Agency } from '../types';
 import type { DirectoryProvider } from './providerCatalog';
 import type { PublicProviderProfile } from './publicProviderProfile';
 import { departmentKey, departmentProfile, profileSourceKey } from './departmentIdentity';
-import { canCreateRegistryAccount, registryAccountId, registryClaims, registryIdentityKey, type RegistryIdentity } from './registryAccountLink';
+import { canCreateRegistryAccount, registryAccountId, registryClaims, registryIdentityKey, type RegistryIdentity, type SavedRegistryIdentityClaim } from './registryAccountLink';
 import { isAgencyOperator } from './providerServiceName';
 
 export type ImportDisposition = 'propose' | 'duplicate' | 'hold';
@@ -30,20 +30,41 @@ export function prepareProviderImport(
   observations: ProviderImportObservation[],
   existing: Agency[],
   counties: CountyIdentityMap,
+  additionalIdentityClaims: SavedRegistryIdentityClaim[] = [],
 ): ProviderImportProposal[] {
   const existingIds = new Set<string>();
   const claims = new Map<string, Set<string>>();
   const possible = new Set<string>();
+  const unresolvedIds = new Set<string>();
   let unresolvedExisting = false;
   for (const agency of existing) {
     existingIds.add(agency.id);
     const found = registryClaims(agency);
-    if (!found.keys.length || found.invalid.length || found.conflicts.length) unresolvedExisting = true;
+    if (!found.keys.length || found.invalid.length || found.conflicts.length) {
+      unresolvedExisting = true;
+      unresolvedIds.add(agency.id);
+    }
     for (const key of found.keys) {
       const k = canonical(agency.stateCode, key), ids = claims.get(k) ?? new Set();
       ids.add(agency.id); claims.set(k, ids);
     }
     possible.add(agency.stateCode + '|' + normalized(agency.name) + '|' + normalized(agency.city));
+  }
+  for (const claim of additionalIdentityClaims) {
+    if (existingIds.has(claim.id)) continue;
+    existingIds.add(claim.id);
+    if (!claim.identityKeys.length || claim.hasUnresolvedIdentity) {
+      unresolvedExisting = true;
+      unresolvedIds.add(claim.id);
+    }
+    for (const key of claim.identityKeys) {
+      const k = canonical(claim.stateCode, key), ids = claims.get(k) ?? new Set<string>();
+      ids.add(claim.id); claims.set(k, ids);
+    }
+    possible.add(claim.stateCode + '|' + normalized(claim.name) + '|' + normalized(claim.city));
+    if (claim.npiNumber) possible.add('NPPES|' + claim.npiNumber.toUpperCase());
+    if (claim.fdid) possible.add('USFA NFDR|' + claim.stateCode + ':' + claim.fdid.toUpperCase());
+    if (claim.stateLicenseNumber) possible.add('State EMS|' + claim.stateCode + ':' + claim.stateLicenseNumber.toUpperCase());
   }
   const results = observations.map(({ row, profile }): ProviderImportProposal => {
     const state = row.ref.state;
@@ -67,8 +88,22 @@ export function prepareProviderImport(
     result.plannedAccountId = accountId;
     const existingMatches = claims.get(key);
     if ((existingMatches?.size ?? 0) > 1) return hold('Multiple saved accounts claim this source identity.');
-    if (existingMatches?.size === 1) return { ...result, disposition: 'duplicate', reason: 'An existing account already claims this canonical identity.' };
+    if (existingMatches?.size === 1) {
+      const existingId = [...existingMatches][0];
+      if (unresolvedIds.has(existingId)) return hold('The matching saved account has conflicting identity claims; review it before resolving this listing.');
+      return { ...result, disposition: 'duplicate', reason: 'An existing account already claims this canonical identity.' };
+    }
     if (existingIds.has(accountId)) return hold('Planned account ID is occupied; preserve the existing record.');
+    if (native.sourceName === 'NPPES' && possible.has('NPPES|' + native.identifier.toUpperCase())) {
+      return hold('Possible existing NPI match; no name-based merge is permitted.');
+    }
+    if (native.sourceName === 'USFA NFDR' && possible.has('USFA NFDR|' + state + ':' + native.identifier.toUpperCase())) {
+      return hold('Possible existing FDID match; no name-based merge is permitted.');
+    }
+    if (native.sourceName === 'State EMS' && native.identifierKind === 'license' &&
+        possible.has('State EMS|' + state + ':' + native.identifier.toUpperCase())) {
+      return hold('Possible existing state-license match; no name-based merge is permitted.');
+    }
     if (unresolvedExisting) return hold('Existing accounts have unresolved identity claims; duplicate clearance requires review.');
     if (possible.has(state + '|' + normalized(native.name) + '|' + normalized(native.city))) {
       return hold('Possible existing name/city match; no name-based merge is permitted.');

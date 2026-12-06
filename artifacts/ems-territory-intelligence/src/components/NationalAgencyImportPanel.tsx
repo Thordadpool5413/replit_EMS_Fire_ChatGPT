@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowUpRight, Check, ChevronLeft, ChevronRight, Database, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { Agency } from '../types';
+import type { SavedRegistryIdentityClaim } from '../services/registryAccountLink';
 import {
   registryImportSources,
   MAX_REGISTRY_IMPORT_SELECTION,
@@ -19,6 +20,9 @@ import { loadSourceDirectoryManifest } from '../services/nationalSourceDirectory
 
 type Props = {
   agencies: Agency[];
+  identityClaims: SavedRegistryIdentityClaim[];
+  directoryIdentityClaimCount: number;
+  directoryIdentityClaimsComplete: boolean;
   directoryStatus?: { status: 'loading' | 'ready' | 'unavailable'; loaded: number };
   online: boolean;
   onImportProfiles?: (
@@ -62,6 +66,9 @@ function countyBasisLabel(value?: string) {
 
 export function NationalAgencyImportPanel({
   agencies,
+  identityClaims,
+  directoryIdentityClaimCount,
+  directoryIdentityClaimsComplete,
   directoryStatus,
   online,
   onImportProfiles,
@@ -76,6 +83,7 @@ export function NationalAgencyImportPanel({
   const [stateProgress, setStateProgress] = useState<RegistryImportProgress>();
   const [scanError, setScanError] = useState('');
   const [stateError, setStateError] = useState('');
+  const [stateRetrySource, setStateRetrySource] = useState('');
   const [scanning, setScanning] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<'all' | RegistryImportSource>('all');
   const [dispositionFilter, setDispositionFilter] = useState<RegistryImportDisposition | 'all'>('all');
@@ -102,7 +110,10 @@ export function NationalAgencyImportPanel({
     return () => { active = false; };
   }, []);
 
-  const directoryReady = directoryStatus?.status === 'ready';
+  const directoryReady = directoryStatus?.status === 'ready' &&
+    typeof directoryStatus.loaded === 'number' &&
+    directoryIdentityClaimsComplete &&
+    directoryIdentityClaimCount === directoryStatus.loaded;
   const filteredCandidates = useMemo(() => (statePreview?.candidates ?? []).filter((candidate) =>
     (sourceFilter === 'all' || candidate.source === sourceFilter) &&
     (dispositionFilter === 'all' || candidate.disposition === dispositionFilter),
@@ -133,11 +144,14 @@ export function NationalAgencyImportPanel({
     }
     let active = true;
     setLoadingState(true);
+    setStateRetrySource('');
     setStateError('');
     void loadCanonicalStatePreview({
       stateCode: selectedState,
       manifest,
       agencies,
+      identityClaims,
+      onRetry: setStateRetrySource,
     }).then((result) => {
       if (active) setStatePreview(result);
     }).catch((error) => {
@@ -146,7 +160,7 @@ export function NationalAgencyImportPanel({
       if (active) setLoadingState(false);
     });
     return () => { active = false; };
-  }, [preview, manifest, selectedState, agencies]);
+  }, [preview, manifest, selectedState, agencies, identityClaims]);
 
   const runScan = async () => {
     if (!directoryReady || scanning) return;
@@ -165,6 +179,7 @@ export function NationalAgencyImportPanel({
       const result = await loadCanonicalNationalPreview({
         manifest: loadedManifest,
         agencies,
+        identityClaims,
         onProgress: setStateProgress,
       });
       setPreview(result);
@@ -212,12 +227,12 @@ export function NationalAgencyImportPanel({
     setWriteResult(undefined);
     setWriteProgress({ processed: 0, created: 0, alreadyPresent: 0, total: selectedEligible.length });
     try {
-      if (!manifest || !directoryReady) throw new Error('Refresh the saved directory before creating profiles.');
+      if (!manifest || !directoryReady) throw new Error('The complete saved-directory identity review is not ready. Refresh all pages before creating profiles.');
       // Re-run the same canonical and geography checks immediately before any write.
       // A source or duplicate change requires review rather than silently applying an old proposal.
       const refreshed = new Map<string, RegistryImportCandidate>();
       for (const stateCode of new Set(selectedEligible.map(candidate => candidate.stateCode))) {
-        const review = await loadCanonicalStatePreview({ stateCode, manifest, agencies, refreshCatalog: true });
+        const review = await loadCanonicalStatePreview({ stateCode, manifest, agencies, identityClaims, refreshCatalog: true });
         for (const candidate of review.candidates) refreshed.set(candidate.id, candidate);
       }
       for (const candidate of selectedEligible) {
@@ -257,6 +272,8 @@ export function NationalAgencyImportPanel({
 
   const stateName = selectedState ? manifest?.stateNames[selectedState] ?? selectedState : '';
   const sourceTotals = preview?.bySource;
+  const loadedDirectoryRows = directoryStatus?.loaded ?? 0;
+  const identityChecksCovered = Math.min(directoryIdentityClaimCount, loadedDirectoryRows);
 
   return (
     <section className="nri-panel" aria-labelledby="nri-title" data-testid="panel-national-agency-import">
@@ -281,11 +298,13 @@ export function NationalAgencyImportPanel({
         <div>
           <h3 id="nri-readiness-title">Saved directory readiness</h3>
           <p data-testid="status-saved-directory">
-            {directoryStatus?.status === 'ready'
-              ? `Complete paginated directory ready · ${count(directoryStatus.loaded)} records loaded`
+            {directoryStatus?.status === 'ready' && directoryReady
+              ? `Complete directory ready · ${count(directoryStatus.loaded)} of ${count(directoryStatus.loaded)} identity checks covered`
+              : directoryStatus?.status === 'ready'
+                ? `Directory loaded · ${count(identityChecksCovered)} of ${count(loadedDirectoryRows)} identity checks covered`
               : directoryStatus?.status === 'unavailable'
-                ? `Saved directory unavailable · ${count(directoryStatus.loaded)} records loaded`
-                : `Loading all saved records · ${count(directoryStatus?.loaded ?? 0)} loaded`}
+                ? `Saved directory unavailable · ${count(directoryStatus.loaded)} rows loaded`
+                : `Loading all saved records · ${count(loadedDirectoryRows)} loaded · ${count(identityChecksCovered)} identity checks covered`}
           </p>
         </div>
         <button
@@ -299,13 +318,21 @@ export function NationalAgencyImportPanel({
           {scanning ? 'Scanning snapshots' : preview ? 'Rescan snapshots' : 'Scan static snapshots'}
         </button>
       </section>
-      {!directoryReady && <p className="nri-inline-status" role="status" data-testid="status-scan-blocked">A complete saved-agency directory is required before scanning, so exact and possible matches are checked against all saved records.</p>}
+      {!directoryReady && <p className="nri-inline-status" role="status" data-testid="status-scan-blocked">
+        {directoryStatus?.status === 'ready'
+          ? 'The import review stays locked until identity claims cover every paginated saved-directory row. No incomplete scan can authorize a profile.'
+          : 'A complete saved-agency directory is required before scanning, so exact and possible matches are checked against all saved records.'}
+      </p>}
 
       {scanning && (
         <div className="nri-progress" role="status" data-testid="status-national-scan-progress">
           <div className="nri-progress-top"><span>Reviewing state snapshots</span><span>{stateProgress ? `${stateProgress.completedStates} / ${stateProgress.totalStates}` : 'Preparing index'}</span></div>
           <div className="nri-progress-track"><span style={{ width: stateProgress ? `${(stateProgress.completedStates / stateProgress.totalStates) * 100}%` : '8%' }} /></div>
-          <small>{stateProgress ? `Last completed: ${stateProgress.stateCode}` : 'Loading the source index…'}</small>
+          <small>{stateProgress?.status === 'retrying'
+            ? `Retrying ${stateProgress.retrySource ?? 'a temporary source failure'} for ${stateProgress.stateCode}…`
+            : stateProgress?.status === 'loading'
+              ? `Reviewing ${stateProgress.stateCode} source listings…`
+              : stateProgress ? `Last completed: ${stateProgress.stateCode}` : 'Loading the source index…'}</small>
         </div>
       )}
       {scanError && <div className="nri-error" role="alert" data-testid="alert-scan-error"><AlertCircle size={17} /> <span>{scanError}</span><button type="button" onClick={() => void runScan()} disabled={!directoryReady || scanning} data-testid="button-retry-scan">Retry scan</button></div>}
@@ -426,7 +453,7 @@ export function NationalAgencyImportPanel({
             {selectedStateSummary?.locationSnapshotUnavailable && <p className="nri-inline-status" role="note" data-testid="notice-location-snapshot-unavailable">Location snapshot unavailable. County totals and eligibility require exact supported FIPS; no county is inferred from city or ZIP.</p>}
 
             {stateError && <div className="nri-error" role="alert" data-testid="alert-state-review-error"><AlertCircle size={17} /><span>{stateError}</span><button type="button" onClick={() => { setPreview({ ...preview }); }} data-testid="button-retry-state-review">Retry state review</button></div>}
-            {loadingState ? <div className="nri-skeleton" role="status" data-testid="status-state-review-loading"><span /><span /><span />Loading {stateName} candidate review…</div> : (
+            {loadingState ? <div className="nri-skeleton" role="status" data-testid="status-state-review-loading"><span /><span /><span />{stateRetrySource ? `Retrying ${stateRetrySource} for ${stateName}…` : `Loading ${stateName} candidate review…`}</div> : (
               <>
                 <div className="nri-review-toolbar">
                   <p data-testid="text-candidate-result-count">{count(filteredCandidates.length)} {filteredCandidates.length === 1 ? 'record' : 'records'} · page {page} of {pageCount}</p>

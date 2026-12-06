@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canonicalImportPreview } from './canonicalProviderImport';
+import { canonicalImportPreview, isTransientProviderReadError, sourceRevisionMatches, withBoundedProviderRetry } from './canonicalProviderImport';
 import type { ProviderImportObservation } from './providerImportDryRun';
 import { assertAgencyImportIdentities } from '../../../api-server/src/lib/agencyImportIdentity';
 import type { Agency } from '../types';
@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DepartmentResults } from '../components/DepartmentDirectory';
 import { createSourceNativeAgency } from './sourceNativeAgency';
+import { snapshotSavedRegistryIdentityClaim } from './registryAccountLink';
 
 const observation = (): ProviderImportObservation => ({
   row: { ref: { state: 'FL', source: 'neris', id: 'FD12009171' }, name: 'Synthetic Fire', city: 'Synthetic City', zip: '32901', county: '12009', kind: 'fire' },
@@ -67,6 +68,77 @@ test('public projections cannot forge server identity and existing confirmed lin
   assert.throws(() => assertAgencyImportIdentities([{ ...saved, id: 'new' }], [{
     id: 'hidden', stateCode: 'FL', registryIdentity: native, dataProvenanceTier: 'generated_prospect',
   }]), /another saved record/);
+});
+test('identity-only saved claims from filtered rows still block duplicate national candidates', () => {
+  const item = observation(), native = item.profile!.identity!;
+  const filtered = snapshotSavedRegistryIdentityClaim({
+    id: 'filtered-row', name: native.name, city: 'Synthetic City', stateCode: 'FL', registryIdentity: native,
+  } as Agency);
+  const duplicate = canonicalImportPreview('FL', [item], [], { '12009': 'Brevard' }, [filtered]);
+  assert.equal(duplicate.totals.duplicate, 1);
+  assert.equal(duplicate.totals.eligible, 0);
+
+  const conflicting = canonicalImportPreview('FL', [item], [], { '12009': 'Brevard' }, [
+    filtered, { ...filtered, id: 'second-filtered-row' },
+  ]);
+  assert.equal(conflicting.totals.ambiguous, 1);
+  assert.equal(conflicting.totals.eligible, 0);
+
+  const disputed = snapshotSavedRegistryIdentityClaim({
+    id: 'disputed-filtered-row',
+    name: native.name,
+    city: 'Synthetic City',
+    stateCode: 'FL',
+    registryIdentity: native,
+    sourceRecordAssociations: [{
+      id: 'neris-conflict',
+      sourceName: 'NERIS',
+      sourceRecordId: 'FD12009172',
+      sourceUrl: 'https://services5.arcgis.com/',
+      decision: 'confirmed',
+      matchBasis: 'review fixture',
+      sourceDate: '2026-11-30',
+      retrievedAt: '2026-11-30T00:00:00Z',
+      decidedAt: '2026-11-30T00:00:00Z',
+      sourceFields: { stateCode: 'FL', nerisId: 'FD12009172' },
+    }],
+  } as unknown as Agency);
+  assert.equal(disputed.hasUnresolvedIdentity, true);
+  const held = canonicalImportPreview('FL', [item], [], { '12009': 'Brevard' }, [disputed]);
+  assert.equal(held.totals.ambiguous, 1);
+  assert.equal(held.totals.eligible, 0);
+});
+test('stale or malformed release markers fail closed', () => {
+  const current = 'a'.repeat(40);
+  assert.equal(sourceRevisionMatches({ schemaVersion: 1, sourceCommitSha: current }, current), true);
+  assert.equal(sourceRevisionMatches({ schemaVersion: 1, sourceCommitSha: 'b'.repeat(40) }, current), false);
+  assert.equal(sourceRevisionMatches({ schemaVersion: 1, sourceCommitSha: 'short' }, current), false);
+});
+test('bounded source retries recover transient reads but never retry identity or content errors', async () => {
+  let attempts = 0, retrySignals = 0;
+  const recovered = await withBoundedProviderRetry(async () => {
+    attempts++;
+    if (attempts === 1) throw Object.assign(new Error('signal timed out'), { name: 'TimeoutError' });
+    return 'complete';
+  }, 'FL NERIS evidence', () => { retrySignals++; }, async () => {});
+  assert.equal(recovered, 'complete');
+  assert.equal(attempts, 2);
+  assert.equal(retrySignals, 1);
+
+  attempts = 0;
+  await assert.rejects(withBoundedProviderRetry(async () => {
+    attempts++;
+    throw new Error('Invalid department directory');
+  }, 'FL provider directory', () => { retrySignals++; }, async () => {}), /failed after 1 attempt/);
+  assert.equal(attempts, 1);
+
+  attempts = 0;
+  await assert.rejects(withBoundedProviderRetry(async () => {
+    attempts++;
+    throw Object.assign(new Error('signal timed out'), { name: 'TimeoutError' });
+  }, 'FL NERIS evidence', () => { retrySignals++; }, async () => {}), /failed after 2 attempts.*No partial review was accepted/);
+  assert.equal(attempts, 2);
+  assert.equal(isTransientProviderReadError(Object.assign(new Error('bad identity'), { name: 'IdentityError' })), false);
 });
 test('import authorization rejects anonymous and cross-origin requests before any write handler', () => {
   for (const [headers, expected] of [

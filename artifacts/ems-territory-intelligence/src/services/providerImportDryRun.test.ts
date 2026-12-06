@@ -4,6 +4,7 @@ import type { Agency } from '../types';
 import type { ProviderImportObservation } from './providerImportDryRun';
 import { prepareProviderImport } from './providerImportDryRun';
 import { publicAgencyProfilePayload } from '../../../api-server/src/lib/publicAgencyProfile';
+import { snapshotSavedRegistryIdentityClaim } from './registryAccountLink';
 
 const counties = { '12009': { state: 'FL', name: 'Brevard County' } };
 function fixture(): ProviderImportObservation {
@@ -62,4 +63,25 @@ test('exact public links suppress duplicates; multiple owners, occupied IDs and 
   assert.match(prepareProviderImport([item], [{ id: 'legacy', stateCode: 'FL', name: 'Unknown' } as Agency], counties)[0].reason, /unresolved/);
   const repeated = prepareProviderImport([item, fixture()], [], counties);
   assert.ok(repeated.every(row => row.disposition === 'hold'));
+});
+
+test('identity-only snapshots preserve duplicate and conflict holds for rows removed from the visible workspace list', () => {
+  const item = fixture(), native = item.profile!.identity!;
+  const hiddenDuplicate = snapshotSavedRegistryIdentityClaim({
+    id: 'filtered-row', name: native.name, city: 'Synthetic City', stateCode: 'FL',
+    registryIdentity: native,
+  } as Agency);
+  const duplicate = prepareProviderImport([item], [], counties, [hiddenDuplicate])[0];
+  assert.equal(duplicate.disposition, 'duplicate');
+  assert.match(duplicate.reason, /already claims/);
+
+  const conflictingOwner = { ...hiddenDuplicate, id: 'second-filtered-row' };
+  const conflict = prepareProviderImport([item], [], counties, [hiddenDuplicate, conflictingOwner])[0];
+  assert.equal(conflict.disposition, 'hold');
+  assert.match(conflict.reason, /Multiple saved accounts/);
+
+  const unresolved = { ...hiddenDuplicate, id: 'unresolved-filtered-row', identityKeys: [], hasUnresolvedIdentity: true };
+  const unresolvedHold = prepareProviderImport([item], [], counties, [unresolved])[0];
+  assert.equal(unresolvedHold.disposition, 'hold');
+  assert.match(unresolvedHold.reason, /unresolved identity/);
 });

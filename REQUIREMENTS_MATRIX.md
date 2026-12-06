@@ -171,3 +171,7 @@ These stable IDs extend the 71 master clauses. The full acceptance conditions an
 ## December 6 retained state EMS and federal procurement delivery increment
 
 The existing FUNDING, DISPLAY, COVERAGE, IDENTITY and verification requirements remain in progress. The bounded implementation adds source-grain state EMS, Texas grant and federal recipient observations to the current national reconciliation ledgers and geographic renderer. Exact original-field conservation and representative rendered checks have been added, not yet certified on the new revision. No requirement is closed and no new provider or production data is asserted.
+
+## December 6 retained physician and clinical original-value delivery
+
+Bounded clinical, identity, display, coverage and verification implementation remains in progress. Retained physician rows, query receipts, provider quality and oversight fact delivery are extended in the existing reconciliation engine; exact-head validation and operational consumer integration remain open. Physician/group performance is not provider performance. No parent requirement is closed.

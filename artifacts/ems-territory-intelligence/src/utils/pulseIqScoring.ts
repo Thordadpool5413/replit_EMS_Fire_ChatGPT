@@ -197,7 +197,6 @@ export function evaluatePulseIqFactors(
     if (requiresAgencyFieldEvidence(agency)) {
       for (const input of factor.inputs) if (!hasMappedFactSource(agency.factEvidence?.[input.sourceKey])) { input.usedDefault=true; input.valueUsed='Agency-specific source required'; }
     }
-    for (const input of factor.inputs) if(input.usedDefault && input.valueUsed!=='Agency-specific source required') input.valueUsed='Missing or invalid input';
     if (factor.inputs.some(input => input.usedDefault)) factor.baseScore = 0;
   }
   return factors.map((factor) => ({

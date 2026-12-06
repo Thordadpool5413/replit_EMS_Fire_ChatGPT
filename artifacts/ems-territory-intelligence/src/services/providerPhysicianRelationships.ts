@@ -20,6 +20,11 @@ export function retainedPhysicianRows(npi:string):PhysicianSourceRow[]{
   }));
  });
 }
+/** Only explicit rendering clinician address state, never agency location. */
+export function physicianSourceState(row:PhysicianSourceRow,states:ReadonlySet<string>):string|undefined{
+ const value=row.values.Rndrng_Prvdr_State_Abrvtn;
+ return typeof value==='string'&&states.has(value)?value:undefined;
+}
 export function providerPhysicianRows(evidence?:ProviderEvidence){
  // Multiple documented appointments for one NPI do not multiply CMS observations.
  // The association is to the physician, never to agency-level clinical performance.

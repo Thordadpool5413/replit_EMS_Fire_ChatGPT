@@ -3898,6 +3898,24 @@
       "consumer": "NationalReconciliationPanel.tsx / StateEmsSourceFields / OtherFundingSourceFields; national, state, county and verified provider-route views",
       "validation": "validate_national_reconciliation.py reconstructs all observations from retained source editions; unit tests preserve missing and zero values, revisions, exact county jurisdiction and recipient scope.",
       "limits": "Partial federal search; award and recipient evidence are not verified payments, purchases, installed equipment or service territory. Existing identity dispositions unchanged."
+    },
+    "physicianOriginalValueDelivery": {
+      "datasets": [
+        "physician-annual",
+        "physician-procedures",
+        "physician-measures",
+        "physician-scores"
+      ],
+      "sources": [
+        "src/data/providerPhysicianCmsSnapshot.json",
+        "src/data/providerSupplementalPhysicianCmsSnapshot.json",
+        "src/data/providerReviewedPhysicianCmsApi.json"
+      ],
+      "ledger": "reconciliation-source-physician-{kind}.json#records[].physicianObservation",
+      "fields": "Every retained PhysicianSourceRow metadata field and native values.* key",
+      "consumer": "NationalReconciliationPanel.tsx / PhysicianOriginalSourceFields; national, explicit source-state and verified provider-route views",
+      "geography": "Only explicitly retained rendering clinician state; no county or service territory inferred. Provider-route counties are separately supported.",
+      "verification": "validate_national_reconciliation.py independently reconstructs all exact source rows and provenance, including native API records. No clinician-to-agency claims or outcome attribution."
     }
   },
   "transactionRelationships": {

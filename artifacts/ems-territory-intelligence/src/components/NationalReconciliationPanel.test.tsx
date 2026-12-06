@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -86,4 +86,19 @@ test('federal county is recipient-only, requires an exact same-state known FIPS,
  assert.equal(retainedFederalRecipientCounty(g,'TX',c,n),undefined);
  const tx=renderToStaticMarkup(<OtherFundingSourceFields observation={g}/>);
  assert.match(tx,/Travis/);assert.match(tx,/Training/);assert.match(tx,/\$2,500\.00/);assert.match(tx,/grant authorization only/);
+});
+
+import {physicianSourceState,type PhysicianSourceRow} from '../services/providerPhysicianRelationships';
+test('original physician fields preserve native strings and independent source state without agency attribution',()=>{
+ const row:PhysicianSourceRow={sourceId:'1003175233/annual/1',npi:'1003175233',kind:'annual',sourceRow:1,reportingYear:2024,dataset:'fixture',sourceUrl:'https://data.cms.gov/example',sourceSha256:'fixture-hash',values:{Rndrng_Prvdr_State_Abrvtn:'WI',Tot_Srvcs:'0',Tot_Mdcr_Pymt_Amt:'12.3400',Tot_Benes:''}};
+ assert.equal(physicianSourceState(row,new Set(['WI','FL'])),'WI');
+ assert.equal(physicianSourceState(row,new Set(['FL'])),undefined);
+ assert.equal(physicianSourceState({...row,values:{}},new Set(['FL'])),undefined);
+ const html=renderToStaticMarkup(<PhysicianOriginalSourceFields observation={row}/>);
+ assert.match(html,/data-physician-native-field="Tot_Srvcs">0<\/dd>/);
+ assert.match(html,/data-physician-native-field="Tot_Mdcr_Pymt_Amt">12\.3400<\/dd>/);
+ assert.match(html,/data-physician-native-field="Tot_Benes">Not reported<\/dd>/);
+ assert.match(html,/not agency claims/);assert.match(html,/not provider headquarters/);
+ const mips=renderToStaticMarkup(<PhysicianOriginalSourceFields observation={{...row,kind:'scores',values:{source:'group',Org_PAC_ID:'123',final_MIPS_score:'0'}}}/>);
+ assert.match(mips,/not an EMS provider outcome/);assert.match(mips,/data-physician-native-field="final_MIPS_score">0<\/dd>/);
 });

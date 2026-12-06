@@ -1,7 +1,7 @@
 import {DAY_MS,validIsoDay,normalizedValue} from './documentedIntelligence';
 import {buildLifecycleTimeline,type LifecycleSample,type LifecycleObservation} from './lifecycleTimeline';
 import type {ReviewedSignal,ReviewedEquipmentObservation} from './sharedOpportunityRadar';
-export const FAMILIES=['monitors','cpr','ventilators','software'] as const;
+export const FAMILIES=['aed','monitors','cpr','ventilators','software'] as const;
 export type Family=typeof FAMILIES[number];
 const competitors=new Set(['stryker','philips','hamilton','weinmann','draeger','medtronic','mindray','schiller','nihon-kohden','eso','imagetrend']);
 export type ConversionStatus='verify-date'|'confirm-equipment'|'mixed-evidence';

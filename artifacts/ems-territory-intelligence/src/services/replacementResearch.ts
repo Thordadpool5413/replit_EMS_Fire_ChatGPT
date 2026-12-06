@@ -6,7 +6,7 @@ import {DAY_MS,validIsoDay,utcDay,normalizedValue} from './documentedIntelligenc
 import {reviewedCallPoints} from './preCallPlanning';
 export const REPLACEMENT_WINDOWS=[30,90,180,365] as const;
 export type ReplacementWindow=typeof REPLACEMENT_WINDOWS[number];
-export const REPLACEMENT_FAMILIES=['monitors','cpr','ventilators','software'] as const;
+export const REPLACEMENT_FAMILIES=['aed','monitors','cpr','ventilators','software'] as const;
 export type ReplacementFamily=typeof REPLACEMENT_FAMILIES[number];
 export type ReplacementStatus='verify-upcoming'|'verify-past'|'reconcile'|'date-gap'|'later';
 const makers=new Set(['zoll','stryker','philips','hamilton','weinmann','draeger','medtronic','mindray','schiller','nihon-kohden','eso','imagetrend','other','unknown']);
@@ -37,7 +37,7 @@ export function acceptedLifecycleSample(agency:Agency,directory:Agency[],sample:
  return sample;
 }
 const groupKey=(o:LifecycleObservation)=>JSON.stringify([o.stationId,o.family,o.maker,normalizedValue(o.model),normalizedValue(o.apparatus)]);
-const focus:Partial<Record<ReplacementFamily,ProviderEquipmentKind>>={monitors:'installed-monitor',cpr:'installed-cpr',ventilators:'installed-ventilator'};
+const focus:Partial<Record<ReplacementFamily,ProviderEquipmentKind>>={aed:'installed-aed',monitors:'installed-monitor',cpr:'installed-cpr',ventilators:'installed-ventilator'};
 export type ReplacementRow={key:string;stationId:string;stationName:string;family:ReplacementFamily;maker:string;model:string;apparatus:string;latest:string;status:ReplacementStatus;observations:LifecycleObservation[];events:LifecycleEvent[];nextDate?:string;preparation:ReturnType<typeof reviewedCallPoints>};
 /** A group is a research scope, not a unique asset. Dates never become expected replacement dates. */
 export function buildReplacementResearch(agency:Agency,directory:Agency[],sample:LifecycleSample|undefined,started:number,window:ReplacementWindow,now=Date.now()){

@@ -47,16 +47,19 @@ export function equipmentTextMentions(value:string|null|undefined):EquipmentText
   for(const m of text.matchAll(rule.pattern)){
    const start=m.index!,end=start+m[0].length;
    if(hits.some(h=>start<h.end&&end>h.start))continue;
+   // Long designation followed by its parenthesized abbreviation is one mention.
+   if(/^AEDs?$/i.test(m[0])&&hits.some(h=>h.family==='aed'&&/defibrillator/i.test(h.matchedText)&&/^\s*\(\s*$/.test(text.slice(h.end,start))&&/^\s*\)/.test(text.slice(end))))continue;
    const before=text.slice(Math.max(0,start-60),start),after=text.slice(end,end+55);
    const ancillary=/\b(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\s+(?:for\s+)?(?:the\s+)?$/i.test(before)||
-    /^\s*(?:['’]s\s*)?(?:pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\b/i.test(after);
+    /^\s*(?:\(\s*AEDs?\s*\)\s*)?(?:['’]s\s*)?(?:management\s+program|pads?|electrodes?|batter(?:y|ies)|cabinets?|cases?|cables?|accessor(?:y|ies)|trainers?|training|maintenance|service|repair|warranty|program|supplies|consumables|parts)\b/i.test(after);
    // A narrow literal count directly before the named item. No amounts,
    // model numbers, inferred fleet counts, or sums across text fields.
-   const q=ancillary?null:before.match(/(?:^|[\s(])([1-9]\d{0,2})\s+(?:x\s+)?$/i);
+   const q=ancillary?null:before.match(/(?:^|\s)(?:\(([1-9]\d{0,2})\)|([1-9]\d{0,2}))\s+(?:x\s+)?$/i);
+   const quantityText=q?.[1]??q?.[2];
    hits.push({family:rule.family,matchedText:m[0],start,end,
     ...(rule.manufacturer?{manufacturer:rule.manufacturer}:{}),...(rule.model?{model:rule.model}:{}),
     context:ancillary?'accessory, service or program reference':'equipment reference',
-    ...(q?{quantity:Number(q[1]),quantityText:q[1]}:{})});
+    ...(quantityText?{quantity:Number(quantityText),quantityText}:{})});
   }
  }
  return hits.sort((a,b)=>a.start-b.start||a.end-b.end);
@@ -65,4 +68,20 @@ export type RetainedEquipmentReferences={sourceField:string;mentions:EquipmentTe
 export function recoverEquipmentReferences(sourceField:string,value:string|null|undefined):RetainedEquipmentReferences|undefined{
  const mentions=equipmentTextMentions(value);
  return mentions.length?{sourceField,mentions}:undefined;
+}
+
+/** Already reconciled document text, never a projected installed asset. */
+export function providerEquipmentTextReferences(evidence:import('../data/providerProfileEvidence').ProviderEvidence|undefined){
+ const entries:{key:string;title:string;status:string;source:import('../data/providerProfileEvidence').ProviderEvidenceSource;reference:RetainedEquipmentReferences}[]=[];
+ for(const [i,row] of (evidence?.funding??[]).entries()){
+  const ref=recoverEquipmentReferences('funding.title',row.title);
+  if(ref)entries.push({key:'funding:'+i,title:row.title,status:row.status,source:row.source,reference:ref});
+ }
+ for(const [i,row] of (evidence?.procurement??[]).entries()){
+  for(const [field,value] of [['title',row.title],['details',row.details]] as const){
+   const ref=recoverEquipmentReferences('procurement.'+field,value);
+   if(ref)entries.push({key:'procurement:'+i+':'+field,title:row.title,status:row.status,source:row.source,reference:ref});
+  }
+ }
+ return entries;
 }

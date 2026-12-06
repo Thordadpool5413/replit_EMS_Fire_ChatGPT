@@ -20,3 +20,11 @@ test('model aliases do not collapse standalone AEDs into monitors',()=>{
  const hits=equipmentTextMentions('LIFEPAK 1000 and LIFEPAK 15 and Philips HeartStart MRx and HeartStart FRx');
  assert.deepEqual(hits.map(h=>h.family),['aed','monitor','monitor','aed']);
 });
+
+test('literal parenthesized count and repeated AED abbreviation in retained federal descriptions',()=>{
+ const hits=equipmentTextMentions('THIS BPA CALL IS FOR THREE (3) AUTOMATIC EXTERNAL DEFIBRILLATOR (AED)');
+ assert.equal(hits.length,1);assert.equal(hits[0].quantity,3);
+ assert.equal(hits[0].matchedText,'AUTOMATIC EXTERNAL DEFIBRILLATOR');
+ const program=equipmentTextMentions('AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM');
+ assert.equal(program.length,1);assert.equal(program[0].context,'accessory, service or program reference');
+});

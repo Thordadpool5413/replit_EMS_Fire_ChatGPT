@@ -59,12 +59,39 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
 }
 // Recognize only the exact retained operational source families and their existing
 // registered observation groups; a generic operations metric is not NERIS or NFIRS.
-function operationalSource(g:FieldGroup,fields:FieldValue[]){
- const label=get(fields,'source.label');
- if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID /.test(label))return 'nfirs';
- if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label))return 'neris-incidents';
- if(['operations','service-capabilities'].includes(g.id)&&/^NERIS department directory · FD\d{8}$/.test(label))return 'neris-departments';
+function operationalSource(g:Pick<FieldGroup,'id'>,fields:FieldValue[]){
+ const label=get(fields,'source.label'),url=get(fields,'source.url');
+ if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID [A-Z]{2}:[A-Za-z0-9]{5}$/.test(label)&&url==='https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae36377218229d8')return 'nfirs';
+ if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label)&&url==='https://hub.arcgis.com/datasets/241c7985c3b14da39ae67d2925a677e0_0/about')return 'neris-incidents';
+ const match=/^NERIS department directory · (FD\d{8})$/.exec(label);
+ if(['operations','service-capabilities'].includes(g.id)&&match&&url.startsWith('https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?')){
+  try{if(new URL(url).searchParams.get('where')==="neris_id = '"+match[1]+"'")return 'neris-departments';}catch{/* Unknown source locator: no operational use inferred. */}
+ }
  return undefined;
+}
+export type OperationalDimension='fleet'|'staffing'|'services'|'activity'|'stations';
+const operationalDimensions:readonly OperationalDimension[]=['fleet','staffing','services','activity','stations'];
+function operationalDimensionFor(groupId:string,scope:Scope,fields:FieldValue[]):OperationalDimension|undefined{
+ if(scope!=='provider')return;
+ const family=operationalSource({id:groupId},fields);
+ const label=get(fields,'label');
+ const value=fields.find(f=>f.field==='value')?.value;
+ const count=typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
+ if(family==='nfirs'&&count&&['NFIRS primary incident reports','NFIRS rescue and EMS incident reports'].includes(label))return 'activity';
+ if(family==='neris-incidents'&&count&&label==='NERIS public incident report rows')return 'activity';
+ if(family!=='neris-departments')return;
+ if(count&&label==='NERIS registered units (all types)')return 'fleet';
+ if(count&&label==='NERIS reported stations')return 'stations';
+ if(count&&/^(Full-time|Part-time|Volunteer) (EMS-only personnel|firefighters|civilian personnel)$/.test(label))return 'staffing';
+ if(typeof value==='string'&&value.trim()&&['NERIS reported EMS capabilities','NERIS reported fire capabilities'].includes(label))return 'services';
+}
+/** Use only canonical, source-scoped observations. Missing values never become zero. */
+export function operationalDimension(o:SourceObservation):OperationalDimension|undefined{
+ return o.kind==='observation'?operationalDimensionFor(o.groupId,o.scope,o.fields):undefined;
+}
+/** Deduplicate only identical operational projections for working preparation, not the retained source ledger. */
+export function operationalPreparationKey(o:SourceObservation):string|undefined{
+ return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
@@ -100,9 +127,14 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.category==='equipment')return 'Which reported devices are in service today, and what has changed since this source?';
  if(g.category==='people')return 'Who currently owns this decision or workflow, and how can their role be verified?';
  const operational=s==='provider'?operationalSource(g,fields):undefined;
- if(operational==='nfirs')return 'What were the verified 2024 incident and rescue/EMS totals, and how does current reporting coverage differ?';
- if(operational==='neris-incidents')return 'Which reporting period and incident definitions apply, and what is the current verified annual response volume?';
- if(operational==='neris-departments')return 'Which reported personnel, registered units and service capabilities are current, and how are resources actually assigned across stations?';
+ if(operational==='nfirs')return 'Ask reporting or operations leadership: what were the verified 2024 incident and rescue/EMS totals, and how does current reporting coverage differ?';
+ if(operational==='neris-incidents')return 'Ask operations or dispatch leadership: which reporting period and incident definitions apply, what is the current verified response volume and mix, and which workflows need further investigation?';
+ const dimension=operationalDimensionFor(g.id,s,fields);
+ if(dimension==='fleet')return 'Ask fleet or EMS operations leadership: which registered units are active, what types and configurations are deployed, and what dated inventory confirms actual equipment and spares?';
+ if(dimension==='staffing')return 'Ask the training officer and operations lead: is this reported personnel category current, how are shifts and volunteers organized, and what competency, onboarding or refresher training needs have crews identified?';
+ if(dimension==='services')return 'Ask clinical or operations leadership: which reported capabilities are currently authorized and delivered, what protocols and equipment support them, and where do crews identify workflow or training needs?';
+ if(dimension==='stations')return 'Ask operations or logistics leadership: which reported stations are active, how are crews and units assigned, and who owns equipment and training at each location?';
+ if(operational==='neris-departments')return 'Which reported department information is current, and who can independently confirm it?';
  return 'What current operational priority or evidence gap does this documented record help clarify?';
 }
 function sourceFor(g:FieldGroup,row:FieldValue[]){
@@ -160,10 +192,18 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
   }
  }
  const candidates=observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').sort((a,b)=>(priority[a.category]??99)-(priority[b.category]??99)||cmp(b.source.date,a.source.date)||cmp(a.observationId,b.observationId));
- const used=new Set<string>(),preparation:SourceObservation[]=[];
- // One per record/revision/scope. Prioritize breadth, then remaining observations.
- const select=(o:SourceObservation)=>{const key=o.revisionId+'/'+o.scope;if(used.has(key))return;used.add(key);preparation.push({...o,source:{...o.source},fields:o.fields.map(f=>({...f}))});};
- const cats=new Set<string>();for(const o of candidates){if(preparation.length>=12)break;if(cats.has(o.category))continue;cats.add(o.category);select(o);}for(const o of candidates){if(preparation.length>=12)break;select(o);}
+ const used=new Set<string>(),usedOperational=new Set<string>(),preparation:SourceObservation[]=[];
+ // Preserve high-priority source breadth and reserve room for independent
+ // operational uses. A bounded working brief does not remove original observations.
+ const select=(o:SourceObservation)=>{const key=o.revisionId+'/'+o.scope,op=operationalPreparationKey(o);if(used.has(key)||(op&&usedOperational.has(op)))return false;used.add(key);if(op)usedOperational.add(op);preparation.push({...o,source:{...o.source},fields:o.fields.map(f=>({...f}))});return true;};
+ const byDimension=new Map<OperationalDimension,SourceObservation>();
+ for(const o of candidates){const d=operationalDimension(o);if(d&&!byDimension.has(d))byDimension.set(d,o);}
+ const cats=new Set<string>();
+ const breadthLimit=12-byDimension.size;
+ for(const o of candidates){if(preparation.length>=breadthLimit)break;if(cats.has(o.category))continue;if(select(o))cats.add(o.category);}
+ for(const d of operationalDimensions){if(preparation.length>=12)break;if(preparation.some(o=>operationalDimension(o)===d))continue;const o=byDimension.get(d);if(o&&select(o))cats.add(o.category);}
+ for(const o of candidates){if(preparation.length>=12)break;if(!cats.has(o.category)&&select(o))cats.add(o.category);}
+ for(const o of candidates){if(preparation.length>=12)break;select(o);}
  return {provider:{ref,key:routeKey(ref),route},groups,observations,preparation,unavailable:[...new Set(unavailable)].sort(),counts};
 }
 export function assertProjectionDelivery(context:SourceContext,projections:readonly Projection[]){
@@ -173,6 +213,11 @@ export function assertProjectionDelivery(context:SourceContext,projections:reado
  if(JSON.stringify(bag(expected))!==JSON.stringify(bag(context.observations)))throw Error('Changed, missing, extra or duplicated original projection row');
  for(const item of context.preparation){const match=context.observations.find(o=>o.observationId===item.observationId);if(!match||JSON.stringify(match)!==JSON.stringify(item))throw Error('Preparation item differs from its supporting observation');}
  if(new Set(context.preparation.map(o=>o.revisionId+'/'+o.scope)).size!==context.preparation.length)throw Error('Duplicate preparation evidence');
+ const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});
+ if(new Set(opKeys).size!==opKeys.length)throw Error('Duplicate operational preparation evidence');
+ const expectedDimensions=new Set(context.observations.map(operationalDimension).filter(Boolean));
+ const deliveredDimensions=new Set(context.preparation.map(operationalDimension).filter(Boolean));
+ for(const dimension of expectedDimensions)if(!deliveredDimensions.has(dimension))throw Error('Operational preparation dimension missing: '+dimension);
 }
 export function sourceContextSummary(c:SourceContext){
  const count=(kind:Kind)=>c.observations.filter(o=>o.kind===kind).length;

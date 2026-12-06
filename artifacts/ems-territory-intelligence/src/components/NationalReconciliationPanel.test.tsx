@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -106,4 +106,24 @@ test('original physician fields preserve native strings and independent source s
 test('provider quality source values do not depend on a physician NPI',()=>{
  const html=renderToStaticMarkup(<ClinicalFactSourceFields observation={{kind:'quality',metrics:[{label:'ROSC',value:0,format:'percent',reportingPeriod:'2025',clinicalObservation:{measureId:'test',scope:'provider',kind:'outcome',reporter:'Example EMS',cohort:'Reported cohort',numerator:0,denominator:10},source:{label:'Official agency report',date:'2025',url:'https://example.org/report'}}]}}/>);
  assert.match(html,/Original numeric value: 0/);assert.match(html,/Numerator: 0/);assert.match(html,/Denominator: 10/);assert.doesNotMatch(html,/Physician NPI/);
+});
+
+import {enrollmentSourceObservation,type OfficialEligibilityObservation} from '../services/officialEligibilityEvidence';
+test('retained enrollment preserves original identifiers and explicit negative multiple-NPI flag without an operating claim',()=>{
+ const o=enrollmentSourceObservation({npi:'1234567893',enrollmentId:'0000123',pacId:'0000042',organization:'Example ambulance supplier',enrollmentState:'PR',multipleNpi:false},{extractDate:'2026-09-29',sourceCsvUrl:'https://data.cms.gov/example.csv'});
+ assert.deepEqual(o.values,{NPI:'1234567893',ENRLMT_ID:'0000123',PECOS_ASCT_CNTL_ID:'0000042',ORG_NAME:'Example ambulance supplier',MULTIPLE_NPI_FLAG:'N'});
+ const html=renderToStaticMarkup(<OfficialEligibilitySourceFields observation={o}/>);
+ for(const v of ['0000123','0000042','2026-09-29','not a state operating license','Original official source'])assert.ok(html.includes(v),v);
+ assert.match(html,/MULTIPLE_NPI_FLAG<\/dt><dd>N<\/dd>/);
+});
+test('held state credential preserves omitted fields, native zeros and independent address scope',()=>{
+ const o:OfficialEligibilityObservation={kind:'credential',scope:'air',observedOn:'2026-12-02',sourceUrl:'https://data.mo.gov/resource/example.json',identifierField:'certification_number',values:{certification_number:'0000',service_name:'Held operator',service_classification:'Air Ambulance',service_state:'IL',service_county:'St Clair',service_street_1:''}};
+ const html=renderToStaticMarkup(<OfficialEligibilitySourceFields observation={o}/>);
+ assert.match(html,/certification_number<\/dt><dd>0000<\/dd>/);
+ assert.match(html,/service_street_1<\/dt><dd>Not reported<\/dd>/);
+ assert.match(html,/service_city<\/dt><dd>Not retained<\/dd>/);
+ assert.match(html,/service_state<\/dt><dd>IL<\/dd>/);
+ assert.match(html,/Air operator\/base identity remains held/);
+ assert.match(html,/active status and expiration are not reported/);
+ assert.match(html,/not a provider service area/);
 });

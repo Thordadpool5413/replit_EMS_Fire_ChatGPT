@@ -1,4 +1,4 @@
-import type { ProviderServiceClassification } from './providerServiceClassification';
+import { matchesProviderService, type ProviderServiceClassification } from './providerServiceClassification';
 import type { ProviderEquipmentEvidence, ProviderEvidence } from '../data/providerProfileEvidence';
 import { parseProviderProfileRef, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 
@@ -33,11 +33,11 @@ export const PRIMARY_EQUIPMENT_CATEGORIES=['aed','monitor','cpr','ventilator'] a
 export type PrimaryEquipmentCategory=typeof PRIMARY_EQUIPMENT_CATEGORIES[number];
 export type EquipmentCategoryCoverage={withEvidence:number;withoutEvidence:number;inServiceReported:number;inServiceQuantity:number;namedInServiceManufacturer:number;otherLifecycleOnly:number};
 export function portfolioProviderKey(ref:ProviderProfileRef){return ref.state+'/'+ref.source+'/'+ref.id;}
-export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySnapshot,state='all',county='all'){
+export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySnapshot,state='all',county='all',clinical='all',transport='all'){
   // An older evidence-only snapshot cannot establish the denominator.
   if(!snapshot.population)return undefined;
   const selected=snapshot.population.filter(p=>(state==='all'||p.ref.state===state)&&
-    (county==='all'||equipmentDirectoryCounties({...p,equipment:[]}).some(c=>p.ref.state+'/'+c.fips===county)));
+    (county==='all'||equipmentDirectoryCounties({...p,equipment:[]}).some(c=>p.ref.state+'/'+c.fips===county))&&matchesProviderService(p.serviceClassification,clinical,transport));
   const evidence=new Map(snapshot.providers.map(p=>[p.evidenceKey,p.equipment]));
   const categories=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withEvidence:0,withoutEvidence:0,inServiceReported:0,inServiceQuantity:0,namedInServiceManufacturer:0,otherLifecycleOnly:0}])) as Record<PrimaryEquipmentCategory,EquipmentCategoryCoverage>;
   for(const p of selected){
@@ -165,7 +165,7 @@ export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipm
     if(byKey.size!==snapshot.providers.length)throw Error('Duplicate equipment evidence route');
     rebuilt=buildPortfolioEquipmentPriority(snapshot.population.map(p=>{
       const row=byKey.get(portfolioProviderKey(p.ref));
-      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||
+      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||JSON.stringify(row.serviceClassification)!==JSON.stringify(p.serviceClassification)||
         JSON.stringify(equipmentDirectoryCounties(row))!==JSON.stringify(equipmentDirectoryCounties({...p,equipment:[]}))))throw Error('Equipment evidence and directory scope disagree');
       return {...p,equipment:row?.equipment??[]};
     }));

@@ -84,6 +84,7 @@ function operationalDimensionFor(groupId:string,scope:Scope,fields:FieldValue[])
  if(count&&label==='NERIS reported stations')return 'stations';
  if(count&&/^(Full-time|Part-time|Volunteer) (EMS-only personnel|firefighters|civilian personnel)$/.test(label))return 'staffing';
  if(typeof value==='string'&&value.trim()&&['NERIS reported EMS capabilities','NERIS reported fire capabilities'].includes(label))return 'services';
+ return undefined;
 }
 /** Use only canonical, source-scoped observations. Missing values never become zero. */
 export function operationalDimension(o:SourceObservation):OperationalDimension|undefined{

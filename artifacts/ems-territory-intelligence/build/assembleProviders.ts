@@ -2,7 +2,7 @@ import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
 import { retainedPracticeCounty, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
-import { loadAllMonthlySecondaryRows } from '../src/services/nppesMonthlySecondary';
+import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
 import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
@@ -12,6 +12,9 @@ import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
 const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]));
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
+import { paSourceObservation } from '../src/services/femaPublicAssistance';
+const retainedPaRows=new Map(femaPublicAssistanceEdition.records.map(row=>[row.id,row]));
+assert.equal(retainedPaRows.size,femaPublicAssistanceEdition.uniqueSourceRows,'Duplicate or missing retained FEMA PA source IDs');
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
 import { historicSites, historicStationObservation, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
@@ -827,7 +830,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
       const sourceCounty=entry.sourceCounty?fundingCountyLookup(state,entry.sourceCounty):undefined;
       const afgRow=source==='afg'?retainedAfgRows.get(entry.sourceId):undefined;
       if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===state&&afgRow.vendorName===entry.recipient,'AFG source identity mismatch');
-      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(afgRow?{fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+      const paRow=source==='publicAssistance'?retainedPaRows.get(entry.sourceId):undefined;
+      if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===state&&paRow.applicantName===entry.recipient,'PA source identity mismatch');
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(paRow?{paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{}),...(afgRow?{fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
     });
     return [source,ledger];
   }));
@@ -1267,11 +1272,14 @@ for(const [npi,entry] of Object.entries(physicianLedger)){
   for(const row of rows)reconciliation.add('physician-'+row.kind,{id:row.sourceId,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?'Exact physician NPI and source-reported medical oversight; individual/group scope':'Retained physician row without verified oversight relationship',routes:entry.routes.map(({state,route})=>({state,route})),label:'Reporting year '+row.reportingYear,observations:1});
 }
 for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?entry.status:entry.sourceIdentity?.groundEmergency2024?'Retained ground emergency billing NPI without verified provider route':entry.status,sourceState:entry.sourceIdentity?.state,label:entry.sourceIdentity?.name,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+const originalPracticeRows=new Map(secondaryRows.map(row=>[row.sourceKey,row]));
+assert.equal(originalPracticeRows.size,secondaryRows.length);
 for(const entry of practiceLedger){
+  const original=originalPracticeRows.get(entry.sourceKey);assert.ok(original,'Missing retained practice source '+entry.sourceKey);
   const routes=entry.ref?[{state:entry.ref.state,route:entry.ref.source+'/'+entry.ref.id}]:[];
   const status=entry.ref?(entry.county?'linked':'geography_unresolved'):entry.status==='ambiguous_billing_identity'?'ambiguous':'identity_unresolved';
   const candidates=(entry.candidateRefs??[]).map(ref=>({state:ref.state,route:ref.source+'/'+ref.id}));
-  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,routes,...(candidates.length?{candidates}:{})});
+  reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,practiceObservation:practiceSourceObservation(original),routes,...(candidates.length?{candidates}:{})});
 }
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];
@@ -1285,7 +1293,9 @@ for(const entry of outsideStationRows){
 for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>{
   const afgRow=source==='afg'?retainedAfgRows.get(entry.sourceId):undefined;
   if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===entry.state);
-  reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(afgRow?{label:afgRow.vendorName,fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{})});
+  const paRow=source==='publicAssistance'?retainedPaRows.get(entry.sourceId):undefined;
+  if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===entry.state,'Outside PA source identity mismatch');
+  reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(afgRow?{label:afgRow.vendorName,fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),...(paRow?{label:paRow.applicantName,paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{})});
 });
 for(const entry of outsideDirectory)reconciliation.add('official-enrollment',{id:entry.state+'/'+entry.id,status:'excluded',reason:entry.status,sourceState:entry.state});
 // Resolve additional source-native department records using only existing verified

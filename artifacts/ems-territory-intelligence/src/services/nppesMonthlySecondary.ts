@@ -6,6 +6,13 @@ const period='2026-11-09 monthly release';
 const artifact='5c9bfebd46b9252e973e53773e9e32889796774dd61cc1a7df93e212d1f11e94';
 const rawHash='c5a34fba9b2e04bcb87358a1e3f9f4bbfc79b49b71fb37b71f9de43570c18713';
 export type MonthlySecondaryRow={sourceKey:string;parentNpi:string;parentName:string;parentState:string;parentSourceDate:string;parentMappingStatus:string;sourceRow:number;address:StreetAddress;addressLine1AsReported?:string;addressLine2AsReported?:string|null;countryCodeAsReported?:string;postalCodeAsReported?:string;crossState:boolean;sharedAddressAcrossNpis:boolean;stationIdentityEstablished:false;publicationEligible:false;endUserValidationRequired:true};
+// Already-retained public registry evidence, never an operating or station assignment.
+export type PracticeSourceObservation=MonthlySecondaryRow&{sourceUrl:string};
+export function practiceSourceObservation(r:MonthlySecondaryRow):PracticeSourceObservation {
+ return {sourceKey:r.sourceKey,parentNpi:r.parentNpi,parentName:r.parentName,parentState:r.parentState,parentSourceDate:r.parentSourceDate,parentMappingStatus:r.parentMappingStatus,sourceRow:r.sourceRow,address:{street:r.address.street,city:r.address.city,state:r.address.state,zip:r.address.zip},
+ addressLine1AsReported:r.addressLine1AsReported,addressLine2AsReported:r.addressLine2AsReported,countryCodeAsReported:r.countryCodeAsReported,postalCodeAsReported:r.postalCodeAsReported,
+ crossState:r.crossState,sharedAddressAcrossNpis:r.sharedAddressAcrossNpis,stationIdentityEstablished:r.stationIdentityEstablished,publicationEligible:r.publicationEligible,endUserValidationRequired:r.endUserValidationRequired,sourceUrl:url};
+}
 type Index={schemaVersion:1;publication:'review-only';reportingPeriod:string;sourceUrl:string;referenceUrl:string;artifactId:number;artifactSha256:string;archiveSha256:string;parentNpiCount:number;newMapped:0;verifiedStations:0;counts:{acceptedSecondary:number;distinctParentNpisWithSecondary:number};chunks:{prefix:string;file:string;count:number;sha256:string}[]};
 function validateIndex(v:unknown):Index{
  const x=v as Index;

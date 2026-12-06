@@ -63,6 +63,14 @@ test('source county contributes to its state without creating a provider relatio
  assert.deepEqual(files['reconciliation-GA.json'].providers['registry/usfa:GA:2'],{});
  assert.equal(files['reconciliation-FL.json'].providers[fl.route].test,1);
  assert.equal(files['reconciliation-source-test.json'].records[0].routes,undefined);
+ assert.deepEqual(n.geographyScope.national.test,{sourceOnly:2,routeOnly:0,both:1,neither:0});
+ assert.deepEqual(n.geographyScope.states.GA.test,{sourceOnly:3,routeOnly:0,both:0,neither:0});
+ assert.deepEqual(n.geographyScope.states.FL.test,{sourceOnly:0,routeOnly:1,both:0,neither:0});
+ assert.deepEqual(files['reconciliation-GA.json'].geographyScope.counties['13121'].test,{sourceOnly:3,routeOnly:0,both:0,neither:0});
+ const [countyOnly,distinct,candidate]=files['reconciliation-source-test.json'].records;
+ assert.deepEqual(countyOnly.sourceScopeStates,['GA']);assert.deepEqual(countyOnly.verifiedRouteCounties,[]);
+ assert.deepEqual(distinct.sourceScopeStates,['GA']);assert.deepEqual(distinct.verifiedRouteCounties,['12009','12095']);
+ assert.deepEqual(candidate.verifiedRouteCounties,[]);
 });
 
 test('source funding jurisdiction is exact, state scoped and not inferred from provider',()=>{
@@ -75,4 +83,14 @@ test('source funding jurisdiction is exact, state scoped and not inferred from p
  assert.equal(lookup('VA','Fairfax city'),'51600');
  assert.equal(lookup('CT','Hartford County'),undefined);
  assert.equal(lookup('FL','Brevard / Orange'),undefined);
+});
+
+test('geographic scope partitions same-county overlap and national-only rows without multiplying observations',async()=>{
+ const e=fixture(),a={state:'FL',route:'registry/usfa:FL:1'};
+ e.add('test',{id:'overlap',status:'linked',reason:'verified',sourceState:'FL',sourceCounty:'12009',routes:[a,a],observations:100});
+ e.add('test',{id:'national',status:'identity_unresolved',reason:'no geography'});
+ const files:Record<string,any>={};await e.publish(async(n,p)=>{files[n]=JSON.parse(p)});
+ assert.deepEqual(files['reconciliation-national.json'].geographyScope.national.test,{sourceOnly:0,routeOnly:0,both:1,neither:1});
+ assert.deepEqual(files['reconciliation-FL.json'].geographyScope.counties['12009'].test,{sourceOnly:0,routeOnly:0,both:1,neither:0});
+ assert.deepEqual(files['reconciliation-FL.json'].geographyScope.counties['12095'].test,{sourceOnly:0,routeOnly:1,both:0,neither:0});
 });

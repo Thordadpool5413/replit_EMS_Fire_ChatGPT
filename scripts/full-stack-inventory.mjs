@@ -1,5 +1,6 @@
 // Static inventory only. No database connection, credentials, source values or private payloads.
 import ts from 'typescript';
+import {traceModuleDependencies} from './full-stack-dependency-trace.mjs';
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname,normalize,basename} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -69,7 +70,18 @@ const datasets=datasetPaths.map(path=>{
  const consumers=[...(references.get(path)?.values()??[])];
  return {path,consumers,status:consumers.some(r=>r.kind==='exact_static_path')?'exact_static_reference_not_runtime_verified':consumers.length?'candidate_reference_review':'no_literal_reference_review_dynamic_or_documentary'};
 });
-const report={schemaVersion:1,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',tables,endpoints,dynamic,schemaFields,modules,datasets};
+const workspacePackages={};
+for(const p of tracked.filter(p=>/^(lib|artifacts)\/.+\/package\.json$/.test(p))){
+ const pkg=JSON.parse(readFileSync(p,'utf8'));
+ if(typeof pkg.name==='string'&&pkg.name.startsWith('@workspace/'))workspacePackages[pkg.name]={directory:dirname(p),exports:pkg.exports};
+}
+const graphPaths=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&!p.includes('/evidence/'));
+const dependencyTrace=traceModuleDependencies({paths:graphPaths,read:p=>readFileSync(p,'utf8'),packages:workspacePackages,roots:{frontend:'artifacts/ems-territory-intelligence/src/main.tsx',api:'artifacts/api-server/src/index.ts',build:'artifacts/ems-territory-intelligence/vite.config.ts'}});
+const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
+for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
+for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}
+for(const item of datasets)for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
+const report={schemaVersion:1,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',tables,endpoints,dynamic,schemaFields,modules,datasets,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
-console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length}));
+console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

@@ -3766,6 +3766,62 @@
         "label": "Medical director & physician evidence",
         "scope": "Individual physician or group reporting only"
       }
+    },
+    "geographyScope": {
+      "scope": "Every retained ledger record is partitioned independently for national, state and county destinations; candidate routes never count as verified geography. Original source values and verified provider associations retain separate meaning.",
+      "recordFields": [
+        "sourceScopeStates",
+        "sourceCounty",
+        "verifiedRouteCounties",
+        "routes"
+      ],
+      "build": "artifacts/ems-territory-intelligence/build/nationalReconciliation.ts",
+      "consumer": "artifacts/ems-territory-intelligence/src/components/NationalReconciliationPanel.tsx",
+      "validation": "scripts/data/validate_national_reconciliation.py",
+      "categories": [
+        "sourceOnly",
+        "routeOnly",
+        "both",
+        "neither"
+      ],
+      "limits": "Counts are source records, not providers or service areas; regions may overlap. Public retained evidence only; private runtime not certified."
+    },
+    "practiceOriginalValueDelivery": {
+      "dataset": "nppes-practices",
+      "scope": "Already retained public review-only NPPES practice source rows are delivered at independent supported source geography, national and exact verified provider association. No station, operating status or service territory attribution is created.",
+      "source": "registry/nppes-secondary/*.json",
+      "ledger": "data/providers/reconciliation-source-nppes-practices.json#records[].practiceObservation",
+      "consumer": "NationalReconciliationPanel.tsx / PracticeSourceFields",
+      "validation": "validate_national_reconciliation.py compares all retained source rows and exact source fields"
+    },
+    "paOriginalValueDelivery": {
+      "dataset": "funding-pa",
+      "source": "artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz",
+      "transform": "Exact selected source-native project fields, retained edition metadata; no amount aggregation, geographic inference or identity promotion.",
+      "ledger": "data/providers/reconciliation-source-funding-pa.json#records[].paObservation",
+      "fields": [
+        "id",
+        "applicantId",
+        "applicantName",
+        "stateAbbreviation",
+        "county",
+        "projectTitle",
+        "damageCategoryCode",
+        "disasterNumber",
+        "pwNumber",
+        "versionNumber",
+        "dateObligated",
+        "federalShareObligated",
+        "fundingStatus",
+        "eligibilityStatus",
+        "paCloseoutStatus",
+        "retrievedAt",
+        "datasetFieldsLastRefresh",
+        "sourceUrl"
+      ],
+      "consumer": "NationalReconciliationPanel.tsx / PaSourceFields; national, state, county and exact provider-route evidence views",
+      "validation": "validate_national_reconciliation.py compares every retained edition record; NationalReconciliationPanel.test.tsx checks signed zero, negative and missing values.",
+      "limits": "Project-level public source, including unresolved and excluded rows. Applicant county is not service territory; obligations are not payments or installed equipment; retained UUID is edition-specific. Existing provider award eligibility and deduplication remain unchanged."
     }
   },
   "transactionRelationships": {

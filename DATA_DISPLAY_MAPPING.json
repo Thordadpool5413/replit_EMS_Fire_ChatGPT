@@ -262,7 +262,7 @@
   },
   "publicEvidenceIndexes": {
     "portfolioEquipmentPriority": {
-      "scope": "One row per canonical public provider profile with source-backed AED, monitor/defibrillator, mechanical CPR, transport ventilator or supplies evidence",
+      "scope": "One population row per canonical public provider profile, including missing evidence; separate evidence rows for source-backed AED, monitor/defibrillator, mechanical CPR, transport ventilator or supplies evidence",
       "source": "Resolved public DepartmentBrief.evidence.equipment; retains original manufacturer-neutral source records",
       "build": "artifacts/ems-territory-intelligence/build/assembleProviders.ts",
       "output": "artifacts/ems-territory-intelligence/public/data/providers/equipment-evidence-priority.json",
@@ -275,6 +275,8 @@
         "accessories and supplies"
       ],
       "makerScope": "All manufacturers; priority is product-category relevance, not existing ZOLL adoption",
+      "populationVerification": "Canonical route population and associated county FIPS independently compared with built directory and operations reconciliation. Four independent public evidence dimensions; no evidence does not establish absence or device quantities.",
+      "serviceSegmentation": "Exact retained Florida, Massachusetts, Ohio roster and NERIS medical capability designations, source and credential context. Combined positive clinical and transport filters require a paired source observation. Never infer current authority or equipment from classification.",
       "fields": [
         "provider profile route",
         "state",

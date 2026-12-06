@@ -705,6 +705,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         setBrowseOpen(false);
       }}>National view</button>
       <button type="button" className="workspace-text-button" onClick={()=>{setBrowseOpen(false);onNavigateTab('states_directory');}}>Browse agency directory</button>
+      <button type="button" className="workspace-text-button" data-testid="button-national-intelligence" onClick={()=>{setBrowseOpen(false);if(onSelectState){handleStateClick('all');}else{onClearGeography?.();onNavigateTab('states_directory');}}}>National intelligence</button>
       <button type="button" className="workspace-text-button" data-testid="button-browse-national-records" onClick={()=>{setBrowseOpen(false);setRegistryOpen(true);}}>Browse national records</button>
     </>
   );

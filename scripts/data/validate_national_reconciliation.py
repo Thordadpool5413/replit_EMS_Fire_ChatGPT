@@ -104,6 +104,12 @@ def validate(d):
     assert len(afg_original)==afg_edition["sourceRows"]
     afg_seen=set()
     afg_delivery_counts=Counter()
+    with gzip.open(Path('artifacts/ems-territory-intelligence/build/data/fema-public-assistance-e.json.gz'),'rt',encoding='utf-8') as f:
+        pa_edition=json.load(f)
+    pa_original={r['id']:r for r in pa_edition['records']}
+    assert len(pa_original)==len(pa_edition['records'])==pa_edition['uniqueSourceRows']
+    pa_seen=set()
+    pa_delivery_counts=Counter()
     county_names=defaultdict(set)
     county_fixture=read(Path('scripts/fixtures/census-2026-county-identities.json'))['counties']
     def county_label(value):return ' '.join(value.strip().lower().split())
@@ -339,6 +345,22 @@ def validate(d):
                 },native_id
                 afg_delivery_counts[row["status"]]+=1
             else:assert "fundingObservation" not in row,dataset
+            if dataset=="funding-pa":
+                native_id=row["id"].split("/",2)[2]
+                original=pa_original[native_id]
+                assert native_id not in pa_seen,native_id
+                pa_seen.add(native_id)
+                fields=("id","applicantId","applicantName","stateAbbreviation","county","projectTitle","damageCategoryCode","disasterNumber","pwNumber","versionNumber","dateObligated","federalShareObligated","fundingStatus","eligibilityStatus","paCloseoutStatus")
+                expected_pa={k:original[k] for k in fields if k in original}
+                expected_pa.update(retrievedAt=pa_edition["retrievedAt"],datasetFieldsLastRefresh=pa_edition["datasetFieldsLastRefresh"],sourceUrl="https://www.fema.gov/openfema-data-page/public-assistance-grant-award-activities-v2")
+                assert row["paObservation"]==expected_pa,native_id
+                assert row["sourceState"]==original["stateAbbreviation"] and row["label"]==original["applicantName"],native_id
+                if original["stateAbbreviation"] in states:
+                    assert row.get("sourceCountyReported")== (original.get("county") or None),native_id
+                else:assert row["status"]=="excluded" and not row.get("routes"),native_id
+                if row["status"]=="linked":assert original["damageCategoryCode"]=="E - Buildings and Equipment" and original["eligibilityStatus"]=="E" and original["fundingStatus"]=="O",native_id
+                pa_delivery_counts[row["status"]]+=1
+            else:assert "paObservation" not in row,dataset
             if (dataset,row["id"]) in funding_geography:
                 reported,county=funding_geography[(dataset,row["id"])]
                 assert row.get("sourceCountyReported")==reported,(dataset,row["id"])
@@ -405,12 +427,14 @@ def validate(d):
     assert practice_original_seen==set(raw_practices)
     assert station_seen==set(station_original)
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
+    assert pa_seen==set(pa_original)
+    print('Retained FEMA PA original value delivery: '+json.dumps(dict(pa_delivery_counts)))
     assert afg_seen==set(afg_original)
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

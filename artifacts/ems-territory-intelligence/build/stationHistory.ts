@@ -99,7 +99,7 @@ function namesAgree(site: string, department: string) {
   );
 }
 
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -125,6 +125,12 @@ export function matchHistoricStations(
     const k = siteKey(r.ADDRESS, r.CITY, r.ZIP);
     const matched = k ? sourceSites.get(k) : undefined;
     const site = matched?.length === 1 ? matched[0] : undefined;
+    // Multiple retained stations may legitimately share an address within a
+    // single department. Recover only a unique exact named site, and never
+    // resolve across competing canonical departments.
+    const exactNamedSites=(matched??[]).filter(m=>!!m.name&&!!words(r.NAME)&&words(m.name)===words(r.NAME));
+    const sharedNamedSite=matched&&matched.length>1&&new Set(matched.map(m=>m.key)).size===1&&exactNamedSites.length===1
+      ?exactNamedSites[0]:undefined;
     const claimed = r.FDID.trim() ? 'FDID:' + state + ':' + r.FDID.trim() : undefined;
     const own = claimed && agencyNames.get(claimed);
     const exact = !!own && namesAgree(r.NAME, own);
@@ -144,14 +150,18 @@ export function matchHistoricStations(
     const retiredSite=!!claimed&&!own&&!!site&&agencyNames.has(site.key)&&!!site.name&&
       words(r.NAME)===words(site.name)&&aliasAgrees(r.NAME,site.parent)&&
       candidateKeys.length===1&&candidateKeys[0]===site.key;
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':undefined;
-    if ((!exact && !paired && !additional && !retiredSite) || ((exact||additional) && site && site.key !== claimed)) {
+    const sharedRecovery=!!sharedNamedSite&&agencyNames.has(sharedNamedSite.key)&&
+      (own?claimed===sharedNamedSite.key:aliasAgrees(r.NAME,sharedNamedSite.parent))&&
+      candidateKeys.length===1&&candidateKeys[0]===sharedNamedSite.key&&
+      r.STATE===state;
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':undefined;
+    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery) || ((exact||additional) && site && site.key !== claimed)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
-    const key = exact||additional ? claimed! : site!.key;
+    const key = exact||additional ? claimed! : (site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
-    const stationId=(paired||stationCorroborated||retiredSite||additional&&site?.key===key)?site?.id:undefined;
+    const stationId=(paired||stationCorroborated||retiredSite||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;

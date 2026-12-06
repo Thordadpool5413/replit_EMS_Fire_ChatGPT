@@ -47,6 +47,22 @@ export type DepartmentContact = {
   mailing?: string;
   licenses?: string[];
 };
+/** Public organization directory observations, independent of a provider route. */
+export type ArchivedContactObservation = {
+  sourceKey:string;
+  sourceKind:'usfa'|'nppes';
+  sourceUrl:string;
+  contact:DepartmentContact;
+};
+export function archivedContactObservation(sourceKey:string,contact:DepartmentContact):ArchivedContactObservation {
+  if(/^FDID:[A-Z]{2}:[A-Za-z0-9]+$/.test(sourceKey)&&contact.label==='USFA National Fire Department Registry'){
+    return {sourceKey,sourceKind:'usfa',sourceUrl:'https://apps.usfa.fema.gov/registry/api/download/national',contact:{...contact}};
+  }
+  if(/^NPI:\d{10}$/.test(sourceKey)&&contact.label==='CMS NPPES business practice record'){
+    return {sourceKey,sourceKind:'nppes',sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/'+sourceKey.slice(4),contact:{...contact}};
+  }
+  throw Error('Unexpected public organization contact source '+sourceKey);
+}
 export type RosterContact = {
   sourcePage: number;
   rosterContact?: string;

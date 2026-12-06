@@ -19,7 +19,7 @@ assert.equal(retainedPaRows.size,femaPublicAssistanceEdition.uniqueSourceRows,'D
 import { loadNerisMapState } from '../src/services/nerisStationMap';
 import {medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
 import {retainedNerisObservation,retainedNfirsObservation} from '../src/services/retainedOperationalEvidence';
-import { factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
+import { archivedContactObservation, factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
 import { historicSites, historicStationObservation, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
@@ -1331,7 +1331,7 @@ for(const entry of practiceLedger){
 }
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];
-  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,routes});
+  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,contactObservation:archivedContactObservation(key,contact),routes});
 }
 for(const entry of outsideStationRows){
   const original=historicSiteRows.get(entry.state+'/'+entry.sourceId);

@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -126,4 +126,13 @@ test('held state credential preserves omitted fields, native zeros and independe
  assert.match(html,/Air operator\/base identity remains held/);
  assert.match(html,/active status and expiration are not reported/);
  assert.match(html,/not a provider service area/);
+});
+
+import {archivedContactObservation} from '../services/departmentBrief';
+test('unlinked organization directory contact retains dated public source fields without an operating identity',()=>{
+ const observation=archivedContactObservation('NPI:1234567893',{agency:'Example Ambulance Organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-26',phone:'3215551212',licenses:['000012 · FL']});
+ const html=renderToStaticMarkup(<ArchivedContactSourceFields observation={observation}/>);
+ for(const value of ['1234567893','Example Ambulance Organization','2026-11-26','3215551212','000012 · FL','billing organization rather than an operating department','not establish current phone availability'])assert.ok(html.includes(value),value);
+ assert.match(html,/Public directory fax<\/dt><dd>Not reported<\/dd>/);
+ assert.throws(()=>archivedContactObservation('NPI:invalid',observation.contact),/Unexpected public organization contact source/);
 });

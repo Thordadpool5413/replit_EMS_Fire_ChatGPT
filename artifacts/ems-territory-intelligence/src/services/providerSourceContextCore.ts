@@ -60,10 +60,13 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
 // Recognize only the exact retained operational source families and their existing
 // registered observation groups; a generic operations metric is not NERIS or NFIRS.
 function operationalSource(g:Pick<FieldGroup,'id'>,fields:FieldValue[]){
- const label=get(fields,'source.label');
- if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID /.test(label))return 'nfirs';
- if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label))return 'neris-incidents';
- if(['operations','service-capabilities'].includes(g.id)&&/^NERIS department directory · FD\d{8}$/.test(label))return 'neris-departments';
+ const label=get(fields,'source.label'),url=get(fields,'source.url');
+ if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID [A-Z]{2}:[A-Za-z0-9]{5}$/.test(label)&&url==='https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae36377218229d8')return 'nfirs';
+ if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label)&&url==='https://hub.arcgis.com/datasets/241c7985c3b14da39ae67d2925a677e0_0/about')return 'neris-incidents';
+ const match=/^NERIS department directory · (FD\d{8})$/.exec(label);
+ if(['operations','service-capabilities'].includes(g.id)&&match&&url.startsWith('https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?')){
+  try{if(new URL(url).searchParams.get('where')==="neris_id = '"+match[1]+"'")return 'neris-departments';}catch{/* Unknown source locator: no operational use inferred. */}
+ }
  return undefined;
 }
 export type OperationalDimension='fleet'|'staffing'|'services'|'activity'|'stations';
@@ -124,8 +127,8 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.category==='equipment')return 'Which reported devices are in service today, and what has changed since this source?';
  if(g.category==='people')return 'Who currently owns this decision or workflow, and how can their role be verified?';
  const operational=s==='provider'?operationalSource(g,fields):undefined;
- if(operational==='nfirs')return 'What were the verified 2024 incident and rescue/EMS totals, and how does current reporting coverage differ?';
- if(operational==='neris-incidents')return 'Which reporting period and incident definitions apply, and what is the current verified annual response volume?';
+ if(operational==='nfirs')return 'Ask reporting or operations leadership: what were the verified 2024 incident and rescue/EMS totals, and how does current reporting coverage differ?';
+ if(operational==='neris-incidents')return 'Ask operations or dispatch leadership: which reporting period and incident definitions apply, what is the current verified response volume and mix, and which workflows need further investigation?';
  const dimension=operationalDimensionFor(g.id,s,fields);
  if(dimension==='fleet')return 'Ask fleet or EMS operations leadership: which registered units are active, what types and configurations are deployed, and what dated inventory confirms actual equipment and spares?';
  if(dimension==='staffing')return 'Ask the training officer and operations lead: is this reported personnel category current, how are shifts and volunteers organized, and what competency, onboarding or refresher training needs have crews identified?';

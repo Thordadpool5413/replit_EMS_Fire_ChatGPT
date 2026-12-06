@@ -24,11 +24,11 @@ export function EquipmentRecordSummary({coverage,family='all'}:{coverage?:Covera
   {!total&&<p>No eligible agency profiles assigned here. This does not establish the absence of agencies or equipment.</p>}
   <div className="equipment-penetration-summary" data-testid="state-vendor-penetration">
    <strong>{penetration.evidenceStatus==='no-equipment-evidence'?'Equipment evidence unavailable':'Partial equipment evidence'}</strong>
-   {family==='all'?<p>Choose one product category for ZOLL versus competitor percentages.</p>:total>0?<>
+   {family==='all'?<p>Choose one product category for ZOLL versus competitor percentages.</p>:total>0&&reported>0?<>
     <p>ZOLL recorded: {penetration.zoll} / {total} profiles · {penetration.zollPercent?.toFixed(1)}%</p>
     {penetration.topCompetitor?<p>Leading recorded competitor: {vendorName(penetration.topCompetitor.id)} · {penetration.topCompetitor.count} / {total} profiles · {penetration.competitorPercent?.toFixed(1)}%{penetration.topCompetitor.tied.length>1?` · tied with ${penetration.topCompetitor.tied.slice(1).map(vendorName).join(', ')}`:''}</p>:<p>Leading competitor not established from these records.</p>}
     <p>Percentages use all loaded county-assigned profiles, including missing equipment. Mixed agencies may appear under both vendors; these percentages need not total 100%.</p>
-   </>:<p>No percentage is available without eligible agency profiles.</p>}
+   </>:<p>No percentage is available without eligible profiles and reported equipment evidence.</p>}
    <p>Complete statewide equipment denominator: not established. Registry listings do not establish equipment ownership.</p>
   </div>
   <small>One directory ID counts once. Mixed agencies have their own segment. This is not unit share, agency census coverage, or geographic vendor territory.</small>

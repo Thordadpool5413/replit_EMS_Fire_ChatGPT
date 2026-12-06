@@ -10,6 +10,7 @@ import {
   COMPETITOR_HARDWARE_INTEL,
   COOPERATIVE_CONTRACTS,
   calculateAgencyFleetTco,
+  getAgencyMonitorBenchmarkId,
   calculateAgencyHcpcsBreakdown,
   getAgencyClinicalProtocolAlignment
 } from '../data/clinicalAndCompetitiveIntelligence';
@@ -46,7 +47,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
   const [activeSection, setActiveSection] = useState<HubSection>('tco');
   const [selectedAgencyId, setSelectedAgencyId] = useState<string>(agencies[0]?.id || '');
   const [selectedIntelId, setSelectedIntelId] = useState<string>(COMPETITOR_HARDWARE_INTEL[0].id);
-  const [customUnits, setCustomUnits] = useState<number>(18);
+  const [customUnits, setCustomUnits] = useState<number>(2);
   const [lifecycleYears, setLifecycleYears] = useState<number>(5);
   const [manufacturerFilter, setManufacturerFilter] = useState<'ALL' | 'Stryker' | 'Philips' | 'Hamilton'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -60,20 +61,9 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
     setSelectedAgencyId(newId);
     const found = agencies.find(a => a.id === newId);
     if (found) {
-      const units = Math.max(
-        4,
-        (found.installedFleet?.alsMonitorsCount || 8) +
-          Math.round((found.installedFleet?.blsDefibsCount || 4) * 0.5)
-      );
-      setCustomUnits(units);
-      const brandLower = (found.installedFleet?.defibBrand || '').toLowerCase();
-      if (brandLower.includes('35')) {
-        setSelectedIntelId('lp35-intel');
-      } else if (brandLower.includes('philips') || brandLower.includes('mrx') || brandLower.includes('tempus')) {
-        setSelectedIntelId('philips-mrx-tempus');
-      } else {
-        setSelectedIntelId('lp15-intel');
-      }
+      const reported=found.installedFleet?.defibUnitsCount;
+      setCustomUnits(typeof reported==='number'&&Number.isSafeInteger(reported)&&reported>=2&&reported<=120?reported:2);
+      setSelectedIntelId(getAgencyMonitorBenchmarkId(found)??COMPETITOR_HARDWARE_INTEL[0].id);
     }
   };
 
@@ -117,7 +107,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
     return [
       `EXECUTIVE ${tcoModel.years}-YEAR TOTAL COST OF OWNERSHIP (TCO) & MAINTENANCE BRIEF`,
       `Account: ${referenceAgency.name} (${referenceAgency.city}, ${referenceAgency.stateCode})`,
-      `Fleet Size Evaluated: ${tcoModel.unitCount} Frontline Units | Horizon: ${tcoModel.years} Years`,
+      `Scenario quantity: ${tcoModel.unitCount} assumed devices | Horizon: ${tcoModel.years} Years`,
       `Comparison: ${tcoModel.incumbentModel} vs. ${tcoModel.zollModel}`,
       `-------------------------------------------------------------------------`,
       `1. Preventive Maintenance / Service Contracts (${tcoModel.years} Yrs):`,
@@ -129,9 +119,9 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
       `3. Electrode Pad & Sensor Standardization (${tcoModel.years} Yrs):`,
       `   - Incumbent Consumables: $${tcoModel.incumbentConsumablesTotal.toLocaleString()}`,
       `   - ZOLL Standardized OneStep / Real BVM Consumables: $${tcoModel.zollConsumablesTotal.toLocaleString()}`,
-      `4. OEM Trade-In Allowance Applied: -$${tcoModel.totalTradeInCredit.toLocaleString()} ($${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()}/unit)`,
+      `4. Separate hypothetical capital credit (not deducted from operating cost): -$${tcoModel.totalTradeInCredit.toLocaleString()} ($${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()}/unit)`,
       `-------------------------------------------------------------------------`,
-      `NET ${tcoModel.years}-YEAR LIFECYCLE SAVINGS WITH ZOLL: $${tcoModel.totalSavingsIncludingTradeIn.toLocaleString()}`,
+      `ILLUSTRATIVE ${tcoModel.years}-YEAR OPERATING DIFFERENCE: ${tcoModel.fiveYearOperatingSavings.toLocaleString()}`,
       `Pre-Competed Cooperative Vehicle: Sourcewell #041823-ZOL / NPPGov #PS20210-ZOL`
     ].join('\n');
   };
@@ -251,7 +241,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
           <div className="p-5 bg-slate-50/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
             <div>
               <label className="block font-medium text-slate-900 dark:text-white mb-1.5">
-                Incumbent hardware line
+                Scenario comparison model
               </label>
               <select
                 value={selectedIntelId}
@@ -272,7 +262,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="font-medium text-slate-900 dark:text-white">
-                  Frontline fleet count
+                  Scenario quantity (assumption)
                 </label>
                 <span className="font-medium text-sm text-[#1E3A8A] dark:text-blue-400 tabular-nums">
                   {customUnits} devices
@@ -287,9 +277,9 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
                 className="w-full accent-[#1E3A8A] dark:accent-blue-500 cursor-pointer"
               />
               <div className="flex justify-between text-xs text-slate-400 mt-1 tabular-nums">
-                <span>2 devices (rural)</span>
-                <span>25 devices (municipal)</span>
-                <span>120 devices (metro)</span>
+                <span>2 devices</span>
+                <span>25 devices</span>
+                <span>120 devices</span>
               </div>
             </div>
 
@@ -313,7 +303,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
                 ))}
               </div>
               <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                Includes trade-in credit of <strong className="text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()} per device</strong>
+                Separate hypothetical trade-in assumption of <strong className="text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()} per device</strong>
               </div>
             </div>
           </div>
@@ -334,13 +324,13 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
 
             <div className="p-4">
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {tcoModel.years}-year ZOLL net operating cost
+                {tcoModel.years}-year ZOLL illustrative operating cost
               </div>
               <div className="pi-metric-large text-slate-900 dark:text-white mt-1 leading-none">
                 {formatCurrency(tcoModel.zollNetOperatingTotal, { compact: false })}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 pi-data-inline">
-                After {formatCurrency(tcoModel.totalTradeInCredit, { compact: false })} fleet trade-in credit
+                Trade-in excluded from operating cost
               </div>
             </div>
 
@@ -358,13 +348,13 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
 
             <div className="p-4 bg-slate-50/60 dark:bg-slate-800/60">
               <div className="text-xs font-medium text-[#1E3A8A] dark:text-blue-400">
-                Total {tcoModel.years}-year net lifecycle savings
+                Combined illustrative variance (operating difference plus separate credit)
               </div>
               <div className="pi-metric-hero text-emerald-700 dark:text-emerald-400 mt-1 leading-none">
                 {formatCurrency(tcoModel.totalSavingsIncludingTradeIn, { compact: false })}
               </div>
               <div className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 pi-data-inline">
-                {formatCurrency(Math.round(tcoModel.totalSavingsIncludingTradeIn / tcoModel.unitCount), { compact: false })} savings per vehicle
+                {formatCurrency(Math.round(tcoModel.totalSavingsIncludingTradeIn / tcoModel.unitCount), { compact: false })} illustrative variance per assumed device
               </div>
             </div>
           </div>
@@ -440,7 +430,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
 
                 <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 bg-emerald-50/30 dark:bg-emerald-950/20">
                   <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
-                    Retired competitor hardware trade-in credit
+                    Separate hypothetical trade-in credit (excluded from operating total)
                   </td>
                   <td className="py-3.5 px-4 text-right tabular-nums text-slate-400">
                     $0
@@ -452,14 +442,14 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
                     +${tcoModel.totalTradeInCredit.toLocaleString()}
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 dark:text-slate-300">
-                    Sourcewell / NPPGov trade-in rebate of ${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()} per retired incumbent device.
+                    Library trade-in assumption of ${tcoModel.matchedIntel.zollTradeInCreditPerUnit.toLocaleString()} per retired incumbent device.
                   </td>
                 </tr>
               </tbody>
               <tfoot>
                 <tr className="bg-slate-100/90 dark:bg-slate-800 border-t-2 border-slate-300 dark:border-slate-700 font-semibold text-xs">
                   <td className="py-3.5 px-4 text-slate-900 dark:text-white">
-                    Total {tcoModel.years}-year fleet operating and trade-in summary
+                    Total {tcoModel.years}-year operating comparison (excludes trade-in)
                   </td>
                   <td className="py-3.5 px-4 text-right tabular-nums text-rose-700 dark:text-rose-400 font-semibold">
                     ${tcoModel.incumbentOperatingTotal.toLocaleString()}
@@ -468,7 +458,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
                     ${tcoModel.zollNetOperatingTotal.toLocaleString()}
                   </td>
                   <td className="py-3.5 px-4 text-right tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold text-sm">
-                    +${tcoModel.totalSavingsIncludingTradeIn.toLocaleString()}
+                    +${tcoModel.fiveYearOperatingSavings.toLocaleString()}
                   </td>
                   <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-normal">
                     {tcoModel.matchedIntel.zollClinicalAdvantage}
@@ -679,7 +669,7 @@ export const ClinicalCompetitiveKnowledgeHub: React.FC<ClinicalCompetitiveKnowle
               </div>
 
               <div className="text-xs bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 px-3 py-1.5 rounded-lg font-medium tabular-nums">
-                GADCS 10% penalty exposure: -${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr ({hcpcsModel.gadcs.cohortWave})
+                Illustrative 10% of modeled Medicare amount (not assessed): ${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr ({hcpcsModel.gadcs.cohortWave})
               </div>
             </div>
 

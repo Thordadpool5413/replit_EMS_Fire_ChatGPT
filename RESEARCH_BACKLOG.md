@@ -125,3 +125,7 @@ Use the state maps and county columns in DATA_COVERAGE_REPORT.json for the curre
 | 6 | Public/private field parity, access, deployment and stale editions. | Trace each unregistered private import field and externally fetched fact to an in-app section. Test viewer and editor access using disposable data. Compare live shards after synchronization. | Field-level route, storage and permissions attestation, passing tests and live release comparison. |
 
 When an agency publishes nothing, retain the identity, source attempted, date, research outcome and next usable source. Never publish patient records or fill gaps from county totals. Update population counts after each build.
+
+## December 6 retained state EMS and federal procurement delivery increment
+
+Retained source delivery, not new acquisition. Confirm independent source-to-destination validation for all retained state award and federal/Texas funding records. Continue authoritative recipient identity review; recipient-address geography is not a purchasing agency or service territory. Federal search remains first-page/partial and does not establish national procurement completeness. Preserve the last verified national exception baseline until a successful fresh build. Following funding validation, resume retained clinical, billing and operational source mapping without making unresolved identities block supported geography.

@@ -167,6 +167,57 @@ try {
       await verifyDiscovery(item,width,'public-discovery-source-context');
     }
   }
+
+  // Verify real built funding observations, not synthetic display fixtures.
+  // Only exact provider routes may appear as provider-linked records.
+  const fundingLedger=async dataset=>ev("fetch('/data/providers/reconciliation-source-"+dataset+".json',{cache:'no-store'}).then(async r=>({status:r.status,type:r.headers.get('content-type'),body:await r.json()}))");
+  const stateFunding=await fundingLedger('funding-state-ems');
+  const otherFunding=await fundingLedger('funding-other');
+  for(const response of [stateFunding,otherFunding]){assert.equal(response.status,200);assert.match(response.type,/application\/json/);}
+  const award=stateFunding.body.records.find(r=>r.stateEmsObservation&&r.status==='linked'&&r.routes?.length);
+  const contract=otherFunding.body.records.find(r=>r.otherFundingObservation?.kind==='federal-contract'&&r.sourceState==='FL'&&r.sourceCounty==='12031'&&!r.routes?.length);
+  assert(award,'A verified state grant provider route is required');assert(contract,'A retained recipient-only Duval federal record is required');
+  const inspectFunding=async(selector,dataset,row,grain,expected)=>{
+    const select=selector+' select[aria-label="Retained source dataset"]';
+    await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','funding reconciliation controls');
+    const changeSelect=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await changeSelect(select,dataset);
+    const statusSelector=selector+' select[aria-label="Retained source status"]';
+    await wait('document.querySelector('+JSON.stringify(statusSelector)+')','funding status selector');
+    await changeSelect(statusSelector,'all');
+    const search=selector+' input[aria-label="Search retained source records"]';
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(search)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(row.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    const rowSelector=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
+    const dl=rowSelector+' [data-source-grain='+JSON.stringify(grain)+']';
+    await wait('document.querySelector('+JSON.stringify(dl)+')','original funding source '+row.id);
+    const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(dl)+');const tr=d.closest("tr");return {fields:Object.fromEntries([...d.querySelectorAll("dt")].map(t=>[t.innerText,t.nextElementSibling.innerText])),text:tr.innerText,providerLinks:tr.lastElementChild.querySelectorAll("a").length};})()');
+    for(const [label,value] of Object.entries(expected))assert.equal(rendered.fields[label],value,'Original funding field '+label);
+    if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held funding may not create a provider link');
+    return rendered;
+  };
+  const money=v=>v==null?'Not reported':v.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+  const grantRoute=award.routes[0],grant=award.stateEmsObservation;
+  const grantUrl=new URL(base);grantUrl.searchParams.set('profile',grantRoute.state+'/'+grantRoute.route);grantUrl.hash='sources';
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:950,deviceScaleFactor:1,mobile:false});
+  await send('Page.navigate',{url:grantUrl.href});await dismissOpeningSplash();
+  const providerSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(grantRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(providerSelector)+')','state grant provider reconciliation');
+  await inspectFunding(providerSelector,'funding-state-ems',award,'state-ems-award',{'Source record ID':grant.recordId,'Recipient as reported':grant.recipient,'Purpose as reported':grant.purpose,'Reported award':money(grant.reportedAward),'Local match':money(grant.localMatch)});
+  results.push({kind:'retained-state-grant-provider-original-values',profile:grantRoute.state+'/'+grantRoute.route,passed:true});
+  const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county public source coverage');
+  const federalRecord=contract.otherFundingObservation.record;
+  const fields={'Federal award identifier':federalRecord.id,'Award recipient / contractor':federalRecord.recipient,'Recipient-address county FIPS':federalRecord.county,'Federal award amount':money(federalRecord.awardAmount)};
+  const countyReceipt=await inspectFunding(countySelector,'funding-other',contract,'federal-contract-recipient',fields);
+  assert.match(countyReceipt.text,/Source geography only/);
+  assert.match(countyReceipt.text,/not the purchasing agency/);
+  results.push({kind:'retained-federal-recipient-county-original-values',county:'12031',passed:true});
+  const stateSelector='[data-testid="national-reconciliation"][data-reconciliation-state="FL"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  await wait('document.querySelector('+JSON.stringify(stateSelector)+')','state reconciliation');
+  await inspectFunding(stateSelector,'funding-other',contract,'federal-contract-recipient',fields);
+  results.push({kind:'retained-federal-recipient-state-original-values',state:'FL',passed:true});
   const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');

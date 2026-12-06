@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
 import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
+import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
 import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
 import type {PracticeSourceObservation} from '../src/services/nppesMonthlySecondary';
 import type {StationSourceObservation} from '../src/services/stationHistory';
@@ -10,7 +11,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;

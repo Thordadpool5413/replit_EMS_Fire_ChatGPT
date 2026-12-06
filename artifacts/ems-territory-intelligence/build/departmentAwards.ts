@@ -3,23 +3,18 @@ import { readFileSync } from 'node:fs';
 import { profileSourceKey } from '../src/services/departmentIdentity';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
+import {federalContractObservation,texasGrantObservation,type FederalContractSourceRow,type TexasGrantSourceRow,type OtherFundingObservation} from '../src/services/retainedFundingSource';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
 import { resolveOpenFemaAfgAwards, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
-type Contract = {
-  id: string;
-  recipient: string;
-  description: string;
-  awardAmount: number | null;
-  startDate: string;
-};
+type Contract = FederalContractSourceRow;
 type StateGrantEdition = {
   date: string;
   url: string;
-  rows: { index: number; page: number; recipient: string; county: string; purpose: string; amount: number }[];
+  rows: TexasGrantSourceRow[];
 };
 const texasGrantEditions: StateGrantEdition[] = JSON.parse(
   gunzipSync(readFileSync(new URL('./data/texas-fire-grants.json.gz', import.meta.url))).toString(),
@@ -45,7 +40,7 @@ if (
 ) {
   throw new Error('Pinned OpenFEMA AFG source edition failed integrity checks');
 }
-const purchases: { throughDate: string; byState: Record<string, { awards: Contract[]; status: string }> } =
+const purchases: { throughDate: string; fromYear:number; byState: Record<string, { awards: Contract[]; status: string }> } =
   JSON.parse(
     readFileSync(new URL('../public/data/national-aed-procurement.json', import.meta.url), 'utf8'),
   );
@@ -81,7 +76,9 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     contractCoverage: purchases.byState[state]?.status ?? 'unavailable',
   };
   const otherDispositions:FundingDisposition[]=[];
-  function accept(owners: Set<string> | undefined, event: ProviderFundingEvidence, sourceId:string, recipient:string, sourceCounty?:string) {
+  const otherObservations:OtherFundingObservation[]=[];
+  function accept(owners: Set<string> | undefined, event: ProviderFundingEvidence, sourceId:string, recipient:string, observation:OtherFundingObservation, sourceCounty?:string) {
+    otherObservations.push(observation);
     const entry={sourceId,recipient,...(sourceCounty?{sourceCounty}:{})};
     if (!owners?.size) {
       counters.unmatched++;
@@ -118,7 +115,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
         date: r.startDate,
         url: 'https://www.usaspending.gov/award/' + encodeURIComponent(r.id),
       },
-    },'usaspending:'+r.id,r.recipient);
+    },'usaspending:'+r.id,r.recipient,federalContractObservation(state,r,purchases,purchases.byState[state].status));
   }
   if (state === 'TX') {
     const byCountyAndName = new Map<string, Set<string>>();
@@ -147,7 +144,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
             date: edition.date,
             url: edition.url + '#page=' + row.page,
           },
-        },'texas:'+edition.date+':'+row.index+':'+row.page,row.recipient,row.county);
+        },'texas:'+edition.date+':'+row.index+':'+row.page,row.recipient,texasGrantObservation(row,edition),row.county);
       }
     }
   }
@@ -173,6 +170,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
       publicAssistance: publicAssistance.counters,
     },
     stateEms,
+    otherObservations,
     dispositions:{afg:afgAwards.dispositions,publicAssistance:publicAssistance.dispositions,other:otherDispositions},
   };
 }

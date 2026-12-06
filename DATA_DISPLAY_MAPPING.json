@@ -3822,6 +3822,82 @@
       "consumer": "NationalReconciliationPanel.tsx / PaSourceFields; national, state, county and exact provider-route evidence views",
       "validation": "validate_national_reconciliation.py compares every retained edition record; NationalReconciliationPanel.test.tsx checks signed zero, negative and missing values.",
       "limits": "Project-level public source, including unresolved and excluded rows. Applicant county is not service territory; obligations are not payments or installed equipment; retained UUID is edition-specific. Existing provider award eligibility and deduplication remain unchanged."
+    },
+    "retainedStateAndProcurementOriginalValueDelivery": {
+      "datasets": [
+        "funding-state-ems",
+        "funding-other"
+      ],
+      "sources": [
+        "src/data/stateEmsAwardRecords.json",
+        "src/data/idahoEmsAwardRecords.json",
+        "src/data/idahoEmsaveVehicleAwardRecords.json",
+        "public/data/national-aed-procurement.json",
+        "build/data/texas-fire-grants.json.gz"
+      ],
+      "transformation": "Existing state EMS and other funding adapters preserve source row order and identity. Exact same-state federal recipient county FIPS supports independent geographic delivery, not a purchaser or service area.",
+      "fields": {
+        "stateEms": [
+          "recordId",
+          "documentId",
+          "rowId",
+          "page",
+          "state",
+          "program",
+          "cycle",
+          "recipient",
+          "reportedCounty",
+          "awardCode",
+          "purpose",
+          "status",
+          "fundingStatus",
+          "reportedAward",
+          "stateAward",
+          "localMatch",
+          "projectTotal",
+          "matchText",
+          "amountBasis",
+          "publishedOn",
+          "awardedOn",
+          "observedOn",
+          "sourceUrl",
+          "excerpt",
+          "duplicateOf",
+          "supersedes"
+        ],
+        "federal": [
+          "kind",
+          "state",
+          "snapshotThroughDate",
+          "snapshotFromYear",
+          "coverageStatus",
+          "record.id",
+          "record.recipient",
+          "record.description",
+          "record.startDate",
+          "record.awardAmount",
+          "record.county"
+        ],
+        "texas": [
+          "kind",
+          "state",
+          "editionDate",
+          "editionUrl",
+          "record.index",
+          "record.page",
+          "record.recipient",
+          "record.county",
+          "record.purpose",
+          "record.amount"
+        ]
+      },
+      "ledger": [
+        "reconciliation-source-funding-state-ems.json#records[].stateEmsObservation",
+        "reconciliation-source-funding-other.json#records[].otherFundingObservation"
+      ],
+      "consumer": "NationalReconciliationPanel.tsx / StateEmsSourceFields / OtherFundingSourceFields; national, state, county and verified provider-route views",
+      "validation": "validate_national_reconciliation.py reconstructs all observations from retained source editions; unit tests preserve missing and zero values, revisions, exact county jurisdiction and recipient scope.",
+      "limits": "Partial federal search; award and recipient evidence are not verified payments, purchases, installed equipment or service territory. Existing identity dispositions unchanged."
     }
   },
   "transactionRelationships": {

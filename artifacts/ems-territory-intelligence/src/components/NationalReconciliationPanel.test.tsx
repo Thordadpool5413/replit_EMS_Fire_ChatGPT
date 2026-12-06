@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -58,4 +58,32 @@ test('FEMA PA original values render for held source projects, preserving versio
  assert.match(missing,/Federal share obligated for this version<\/dt><dd>Not reported<\/dd>/);
  const zero=renderToStaticMarkup(<PaSourceFields observation={paSourceObservation({...row,federalShareObligated:0},edition)}/>);
  assert.match(zero,/\$0\.00/);
+});
+
+import {federalContractObservation,texasGrantObservation,stateEmsSourceObservation,retainedFederalRecipientCounty} from '../services/retainedFundingSource';
+import type {StateEmsAward} from '../data/stateEmsAwardTypes';
+test('held state EMS award conserves source fields, zero, missing and revision semantics',()=>{
+ const r:StateEmsAward={recordId:'source-id',documentId:'document-id',rowId:'row-3',page:2,state:'FL',program:'Matching grant',cycle:'FY2026',recipient:'Held source recipient',reportedCounty:'Brevard',awardCode:null,purpose:'Monitors',status:'Awarded',fundingStatus:'Partial',reportedAward:0,stateAward:0,localMatch:null,projectTotal:100,matchText:'As reported',amountBasis:'Grant authorization',publishedOn:null,awardedOn:null,observedOn:'2026-12-01',sourceUrl:'https://example.org/grants.pdf',excerpt:'Source excerpt',supersedes:'prior-id'};
+ const o=stateEmsSourceObservation(r);assert.deepEqual(JSON.parse(JSON.stringify(o)),r);
+ const html=renderToStaticMarkup(<StateEmsSourceFields observation={o}/>);
+ for(const v of ['Held source recipient','Monitors','Brevard','prior-id','Source excerpt','not additive'])assert.ok(html.includes(v),v);
+ assert.match(html,/Reported award<\/dt><dd>\$0\.00<\/dd>/);assert.match(html,/Local match<\/dt><dd>Not reported<\/dd>/);
+});
+test('federal county is recipient-only, requires an exact same-state known FIPS, and preserves original values',()=>{
+ const r={id:'award-1',recipient:'Example vendor',description:'AED contract',startDate:'2026-01-01',awardAmount:0,county:'12009'};
+ const edition={throughDate:'2026-11-27',fromYear:2024};
+ const o=federalContractObservation('FL',r,edition,'partial'),c=new Map([['12009','FL'],['13121','GA']]),n={'12009':'Brevard','13121':'Fulton'};
+ assert.equal(retainedFederalRecipientCounty(o,'FL',c,n),'12009');
+ assert.equal(retainedFederalRecipientCounty(o,'GA',c,n),undefined);
+ assert.equal(retainedFederalRecipientCounty(o,'FL',c,{}),undefined);
+ assert.equal(retainedFederalRecipientCounty(federalContractObservation('FL',{...r,county:'13121'},edition,'partial'),'FL',c,n),undefined);
+ const html=renderToStaticMarkup(<OtherFundingSourceFields observation={o}/>);
+ for(const v of ['Example vendor','AED contract','12009','partial','not the purchasing agency'])assert.ok(html.includes(v),v);
+ assert.match(html,/Federal award amount<\/dt><dd>\$0\.00<\/dd>/);
+ const missing=renderToStaticMarkup(<OtherFundingSourceFields observation={federalContractObservation('FL',{...r,awardAmount:null},edition,'partial')}/>);
+ assert.match(missing,/Federal award amount<\/dt><dd>Not reported<\/dd>/);
+ const g=texasGrantObservation({index:1,page:3,recipient:'Example fire',county:'Travis',purpose:'Training',amount:2500},{date:'2026-01-01',url:'https://example.org/texas.pdf'});
+ assert.equal(retainedFederalRecipientCounty(g,'TX',c,n),undefined);
+ const tx=renderToStaticMarkup(<OtherFundingSourceFields observation={g}/>);
+ assert.match(tx,/Travis/);assert.match(tx,/Training/);assert.match(tx,/\$2,500\.00/);assert.match(tx,/grant authorization only/);
 });

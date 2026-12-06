@@ -10,6 +10,23 @@ export type CredentialRow = {
   sourceUrl: string;
   matchBasis?: 'reviewed_source_native_credential';
 };
+/** Original retained source fields; not a new operating-authority determination. */
+export type CredentialNativeValues = {
+  service_name:string;service_classification:string;
+  service_street_1?:string;service_city?:string;service_state?:string;
+  service_postal_code?:string;service_county?:string;
+  service_license_number?:string;certification_number?:string;
+};
+export type OfficialEligibilityObservation =
+  | {kind:'enrollment';state:string;extractDate:string;sourceUrl:string;
+      values:{NPI:string;ENRLMT_ID:string;PECOS_ASCT_CNTL_ID:string;ORG_NAME:string;MULTIPLE_NPI_FLAG:'Y'|'N'}}
+  | {kind:'credential';scope:CredentialRow['scope'];observedOn:string;sourceUrl:string;
+      identifierField:'service_license_number'|'certification_number';values:CredentialNativeValues};
+
+export function enrollmentSourceObservation(row:EnrollmentRow,edition:{extractDate:string;sourceCsvUrl:string}):OfficialEligibilityObservation {
+  return {kind:'enrollment',state:row.enrollmentState,extractDate:edition.extractDate,sourceUrl:edition.sourceCsvUrl,
+    values:{NPI:row.npi,ENRLMT_ID:row.enrollmentId,PECOS_ASCT_CNTL_ID:row.pacId,ORG_NAME:row.organization,MULTIPLE_NPI_FLAG:row.multipleNpi?'Y':'N'}};
+}
 export type EligibilityRecord = {
   enrollments: EnrollmentRow[]; credentials: CredentialRow[];
 };

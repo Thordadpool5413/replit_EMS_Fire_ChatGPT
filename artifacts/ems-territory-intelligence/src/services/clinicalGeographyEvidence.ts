@@ -2,6 +2,8 @@ import type { DepartmentMetric, ProviderEvidence, ProviderMedicalOversight } fro
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { validateNpiCheckDigit } from './npiVerificationService';
 
+export type ClinicalFactObservation={kind:'quality';metrics:DepartmentMetric[]}|{kind:'medical-oversight';roles:ProviderMedicalOversight[]};
+export function hasUnresolvedMedicalRole(profile:Pick<ClinicalGeographyProfile,'roles'>){return profile.roles.some(r=>!validateNpiCheckDigit(r.person.npi).isValid);}
 export type ClinicalGeographyProfile={
  ref:ProviderProfileRef;name:string;counties:string[];
  roles:ProviderMedicalOversight[];quality:DepartmentMetric[];

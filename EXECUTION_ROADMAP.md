@@ -163,6 +163,13 @@ Next coverage cycle: start with the 58 Ohio and 46 Texas profiles with no county
 
 Implemented on the development branch, pending exact-head build, independent national reconciliation and browser verification. Preserve the 252 pinned state EMS award observations, 377 partial USAspending recipient records and the two retained Texas fire grant approval editions in the existing reconciliation engine. The Texas refresh contract expects 879 and 708 rows; the actual retained gzip must be checked during the build. Source county and provider identity remain independent. All 377 federal source county FIPS match the same-state Census fixture across 65 distinct county equivalents; this is source-recipient geography only, not purchase location. Existing identity dispositions, funding eligibility, authorization and production data are unchanged. Next: confirm the generated artifacts and rendered public/provider/county views, then work the retained clinical, billing and operational source families. Do not mark the phase complete until each acceptance gate passes.
 
+
+## December 6 retained physician and clinical original-value delivery
+
+Source inspection confirmed 333 distinct retained physician NPIs and 2,184 CY2024 CMS observations: 264 annual utilization, 1,639 procedure, 195 measure and 86 score rows, containing 16,189 retained native field occurrences. Twelve exact API observations contain a reported clinician state (seven FL, five WI); no county or agency service area is inferred. All eight official query receipts are retained, including two with no published rows. Existing canonical quality and oversight fact categories receive complete clinical evidence payloads without increasing the source-record count. County clinical coverage now follows the selected county and mixed resolved/unresolved medical roles remain visible. New independent original-value, scope and rendered checks are committed; exact-head build and CI verification remain pending.
+
+Next: verify the actual build and browser paths, preserve the pending funding presentation checks, then trace original organizational Medicare/Medicaid billing values, remaining provider clinical report provenance, and NERIS/NFIRS operational sources. No new acquisition or unsupported relationship closure.
+
 ## Next execution order
 
 1. Reconcile source-specific station and headquarters location evidence for providers with no county candidate. Prioritize states using the noCountyCandidate totals in DATA_COVERAGE_REPORT.json, including ties. Keep disputed geography separate.

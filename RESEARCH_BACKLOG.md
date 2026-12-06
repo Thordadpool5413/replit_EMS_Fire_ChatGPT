@@ -129,3 +129,7 @@ When an agency publishes nothing, retain the identity, source attempted, date, r
 ## December 6 retained state EMS and federal procurement delivery increment
 
 Retained source delivery, not new acquisition. Confirm independent source-to-destination validation for all retained state award and federal/Texas funding records. Continue authoritative recipient identity review; recipient-address geography is not a purchasing agency or service territory. Federal search remains first-page/partial and does not establish national procurement completeness. Preserve the last verified national exception baseline until a successful fresh build. Following funding validation, resume retained clinical, billing and operational source mapping without making unresolved identities block supported geography.
+
+## December 6 retained physician and clinical original-value delivery
+
+Complete independent verification of the original-value clinical delivery, including exact reporting context and no-published-row receipts. Continue held medical-director identity review and independent agency-outcome report verification. The 333 retained clinician NPIs do not measure nationwide director coverage; do not infer county or provider performance from clinician practice geography. Organization-level billing source-value delivery is a separate pending vertical slice. Preserve the 103,846 last-established exception baseline until verified reconciliation.

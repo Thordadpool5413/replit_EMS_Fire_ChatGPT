@@ -231,6 +231,17 @@ def validate(d):
     raw_physicians.update(api_records)
     assert set(raw_physicians)==set(physician_ledger)
     physician_expected={}
+    clinical_projection={(p['ref']['state'],p['ref']['source']+'/'+p['ref']['id']):p for p in read(d/'clinical-coverage-national.json')['clinicalProfiles']}
+    clinical_facts_expected={}
+    for (state,route),p in clinical_projection.items():
+        if p['roles']:clinical_facts_expected[state+'/'+route+'/people']={'kind':'medical-oversight','roles':p['roles']}
+        if p['quality']:clinical_facts_expected[state+'/'+route+'/quality']={'kind':'quality','metrics':p['quality']}
+    clinical_facts_seen=set()
+    physician_original={}
+    physician_api=read(raw_dir/'providerReviewedPhysicianCmsApi.json')['providers']
+    physician_values_verified=Counter()
+    physician_native_fields=0
+    physician_source_geography=Counter()
     for kind in ("annual","procedures","measures","scores"):
         dataset="physician-"+kind
         expected_rows={}
@@ -238,7 +249,15 @@ def validate(d):
             data=record.get(kind)
             rows=data if isinstance(data,list) else [data] if data is not None else []
             for i,row in enumerate(rows,1):
-                expected_rows[f"{npi}/{kind}/{i}"]={(r["state"],r["route"]) for r in physician_ledger[npi]["routes"]}
+                source_id=f"{npi}/{kind}/{i}"
+                expected_rows[source_id]={(r["state"],r["route"]) for r in physician_ledger[npi]["routes"]}
+                source=original["sources"][kind]
+                q=physician_api.get(npi,{}).get(kind)
+                obs={"sourceId":source_id,"npi":npi,"kind":kind,"sourceRow":i,"reportingYear":source["year"],"dataset":source["dataset"],"sourceUrl":source["url"],"sourceSha256":source["sha256"],"values":row}
+                if q:
+                    api_row=q["rows"][i-1]
+                    obs.update(sourceUrl=api_row["sourceUrl"],nativeRecordId=api_row["recordId"],sourceAcquisition="official-api",reportingPeriod=q["reportingPeriod"],publicationDate=q["publicationDate"])
+                physician_original[source_id]=obs
         expected[dataset]=len(expected_rows)
         physician_expected[dataset]=expected_rows
     contract=read(Path("DATA_DISPLAY_MAPPING.json"))["relationshipDestinations"]["datasets"]
@@ -338,6 +357,20 @@ def validate(d):
         scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset in physician_expected:
+                obs=physician_original[row["id"]]
+                assert row["physicianObservation"]==obs,row["id"]
+                source_state=obs["values"].get("Rndrng_Prvdr_State_Abrvtn")
+                assert row.get("sourceState")== (source_state if source_state in states else None),row["id"]
+                assert not row.get("sourceCounty"),row["id"]
+                physician_values_verified[obs["kind"]]+=1
+                physician_native_fields+=len(obs["values"])
+                if source_state in states:physician_source_geography[source_state]+=1
+            else:assert "physicianObservation" not in row,dataset
+            if dataset=="provider-facts" and row["id"] in clinical_facts_expected:
+                assert row["clinicalFact"]==clinical_facts_expected[row["id"]],row["id"]
+                clinical_facts_seen.add(row["id"])
+            else:assert "clinicalFact" not in row,dataset
             if dataset=="historical-stations":
                 key=row["id"]
                 original=station_original[key]
@@ -472,6 +505,10 @@ def validate(d):
                 assert sum(scope_county[county].values())==county_totals[county]['records'],(county,dataset)
     for (st,route) in profiles:
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
+    assert sum(physician_values_verified.values())==len(physician_original)
+    print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
+    assert clinical_facts_seen==set(clinical_facts_expected)
+    print('Retained canonical clinical fact categories: '+str(len(clinical_facts_seen)))
     assert other_seen==set(original_other)
     assert state_ems_seen==set(original_state_ems)
     print('Retained state EMS, Texas and federal original value delivery: '+json.dumps(dict(funding_original_counts)))
@@ -485,7 +522,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

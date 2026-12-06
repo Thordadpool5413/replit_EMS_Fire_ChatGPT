@@ -3,7 +3,7 @@ import {registerHooks} from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {clinicalGeographyProfile,scopedClinicalProfiles,physicianProviderNetwork} from '../services/clinicalGeographyEvidence';
+import {clinicalGeographyProfile,scopedClinicalProfiles,physicianProviderNetwork,hasUnresolvedMedicalRole} from '../services/clinicalGeographyEvidence';
 import {physicianCmsSnapshot} from '../services/physicianCmsEvidence';
 import type {ProviderEvidence} from '../data/providerProfileEvidence';
 const hooks=registerHooks({load(url,context,nextLoad){
@@ -42,4 +42,9 @@ test('reciprocal network preserves distinct provider routes and source roles wit
  assert.match(html,/This provider/);
  assert.doesNotMatch(html,/Third agency/);
  assert.doesNotMatch(html,/ROSC/);
+});
+
+test('a mixed resolved and unresolved medical oversight roster remains visible for review',()=>{
+ assert.equal(hasUnresolvedMedicalRole(a),false);assert.equal(hasUnresolvedMedicalRole(c),false);
+ assert.equal(hasUnresolvedMedicalRole({...a,roles:[...a.roles,{...role,id:'held',person:{name:'Unresolved director',license:'Not verified'}}]}),true);
 });

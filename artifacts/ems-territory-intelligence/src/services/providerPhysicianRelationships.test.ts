@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {physicianCmsSnapshot,reviewedPhysicianApiQuery,physicianCmsRecord} from './physicianCmsEvidence';
+import {physicianCmsSnapshot,reviewedPhysicianApiQuery,physicianCmsRecord,retainedPhysicianApiReceipts} from './physicianCmsEvidence';
 import apiEdition from '../data/providerReviewedPhysicianCmsApi.json';
 import {retainedPhysicianRows,providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import {projectPublicFields,type PublicBrief} from './publicFieldLineage';
@@ -78,4 +78,18 @@ test('all twelve exact API rows preserve native values and provenance through th
  assert.equal(physicianCmsRecord('1043245699'),undefined);
  assert.equal(reviewedPhysicianApiQuery('1043245699','annual')?.matchedRows,0);
  assert.equal(reviewedPhysicianApiQuery('1043245699','procedures')?.matchedRows,0);
+});
+
+test('all eight exact query receipts retain zero published rows without creating clinical observations',()=>{
+ const receipts=retainedPhysicianApiReceipts();
+ assert.equal(receipts.length,8);
+ assert.equal(receipts.filter(r=>r.matchedRows===0).length,2);
+ assert.equal(receipts.reduce((sum,r)=>sum+r.matchedRows,0),12);
+ for(const receipt of receipts){
+  const query=reviewedPhysicianApiQuery(receipt.npi,receipt.kind)!;
+  assert.equal(receipt.queryUrl,query.queryUrl);
+  assert.equal(receipt.reportingPeriod,query.reportingPeriod);
+  assert.equal(receipt.matchedRows,query.rows.length);
+  assert.equal(retainedPhysicianRows(receipt.npi).filter(r=>r.kind===receipt.kind).length,receipt.matchedRows);
+ }
 });

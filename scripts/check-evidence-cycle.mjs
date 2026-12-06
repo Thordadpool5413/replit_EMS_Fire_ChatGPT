@@ -214,10 +214,30 @@ try {
   assert.match(countyReceipt.text,/Source geography only/);
   assert.match(countyReceipt.text,/not the purchasing agency/);
   results.push({kind:'retained-federal-recipient-county-original-values',county:'12031',passed:true});
+  // The top-level geographic panel now follows the selected county, so explicitly return to state scope.
+  const stateUrl=new URL(base);stateUrl.search=new URLSearchParams({state:'FL'});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
   const stateSelector='[data-testid="national-reconciliation"][data-reconciliation-state="FL"][data-reconciliation-county=""][data-reconciliation-route=""]';
   await wait('document.querySelector('+JSON.stringify(stateSelector)+')','state reconciliation');
   await inspectFunding(stateSelector,'funding-other',contract,'federal-contract-recipient',fields);
   results.push({kind:'retained-federal-recipient-state-original-values',state:'FL',passed:true});
+
+  const physicianAnnual=await fundingLedger('physician-annual');
+  assert.equal(physicianAnnual.status,200);assert.match(physicianAnnual.type,/application\/json/);
+  const clinician=physicianAnnual.body.records.find(r=>r.physicianObservation&&r.routes?.length);
+  assert(clinician,'A linked retained clinician row is required');
+  const clinicianRoute=clinician.routes[0],obs=clinician.physicianObservation;
+  const clinicianUrl=new URL(base);clinicianUrl.searchParams.set('profile',clinicianRoute.state+'/'+clinicianRoute.route);clinicianUrl.hash='sources';
+  await send('Page.navigate',{url:clinicianUrl.href});await dismissOpeningSplash();
+  const clinicianSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(clinicianRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(clinicianSelector)+')','physician source reconciliation');
+  const expectedNative=Object.fromEntries(Object.entries(obs.values).map(([k,v])=>[k,v==null||v===''?'Not reported':String(v)]));
+  const clinicianReceipt=await inspectFunding(clinicianSelector,'physician-annual',clinician,'physician-cms-source-row',{'Physician NPI':obs.npi,'Source record ID':obs.sourceId,...expectedNative});
+  assert.match(clinicianReceipt.text,/not agency claims/);
+  results.push({kind:'retained-physician-provider-original-values',profile:clinicianRoute.state+'/'+clinicianRoute.route,nativeFields:Object.keys(expectedNative).length,passed:true});
+  const clinicalSummary=await ev("fetch('/data/providers/clinical-coverage-national.json',{cache:'no-store'}).then(r=>r.json())");
+  assert.equal(clinicalSummary.physicianApiQueries.length,8);
+  assert.equal(clinicalSummary.physicianApiQueries.filter(q=>q.matchedRows===0).length,2);
   const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');

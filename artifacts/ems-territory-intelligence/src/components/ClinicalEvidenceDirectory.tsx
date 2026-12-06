@@ -3,7 +3,7 @@ import {useQuery} from '@tanstack/react-query';
 import type {DepartmentMetric,ProviderEvidence} from '../data/providerProfileEvidence';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {loadNationalDepartmentCoverage} from '../services/departmentCoverage';
-import {clinicalProfileKey,knownPhysicianNpis,physicianProviderNetwork,scopedClinicalProfiles,type ClinicalGeographyProfile} from '../services/clinicalGeographyEvidence';
+import {clinicalProfileKey,hasUnresolvedMedicalRole,knownPhysicianNpis,physicianProviderNetwork,scopedClinicalProfiles,type ClinicalGeographyProfile} from '../services/clinicalGeographyEvidence';
 import {formatProviderMetric} from '../services/providerCardIntelligence';
 import {PhysicianCmsEvidence} from './profile/PhysicianCmsEvidence';
 import {ProviderSourceLink} from './profile/ProviderSourceLink';
@@ -47,7 +47,7 @@ export function ClinicalEvidenceDirectory({profiles,state,county}:{profiles?:Cli
   if(mode==='outcomes'&&!p.quality.some(q=>q.clinicalObservation?.scope==='provider'&&q.clinicalObservation.kind==='outcome'))return false;
   if(mode==='oversight'&&!p.roles.length)return false;
   if(mode==='quality'&&!p.quality.length)return false;
-  if(mode==='unresolved'&&(!p.roles.length||knownPhysicianNpis({registryKey:clinicalProfileKey(p.ref),registryName:p.name,medicalOversight:p.roles}).length))return false;
+  if(mode==='unresolved'&&!hasUnresolvedMedicalRole(p))return false;
   return !search.trim()||[p.name,...p.roles.flatMap(r=>[r.person.name,r.person.npi??'',r.person.license]),...p.quality.map(q=>q.label)].join(' ').toLowerCase().includes(search.trim().toLowerCase());
  }),[scoped,mode,search]);
  return <details className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>Medical director directory and actual clinical observations</summary>

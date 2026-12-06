@@ -3970,6 +3970,53 @@
       },
       "scope": "Medicare source address state independent of provider routes. Medicaid-only identities retain national access absent verified routes; Medicaid has no retained annual source geography. No actual claims count, denials, unique transports, agency revenue, or clinical outcomes inferred.",
       "verification": "Independent retained source shard and ledger reference comparisons, existing clinical linkage route verification, representative rendered source-value comparison."
+    },
+    "operationalOriginalValueDelivery": {
+      "datasets": [
+        "neris-incidents",
+        "neris-departments",
+        "nfirs-incidents"
+      ],
+      "sources": [
+        "public/registry/neris-incidents/index.json and 51 checksummed shards",
+        "public/registry/neris-department-facts/index.json and 51 checksummed shards",
+        "build/data/nfirs-2024.json.gz"
+      ],
+      "ledger": "reconciliation-source-{dataset}.json#records[].operationalObservation",
+      "fields": {
+        "nerisIncidents": [
+          "state",
+          "nativeId",
+          "row[0] report rows",
+          "row[1] first call epoch ms",
+          "row[2] last call epoch ms",
+          "provenance"
+        ],
+        "nerisDepartments": [
+          "state",
+          "nativeId",
+          "row.counts.*",
+          "row.capabilities.*",
+          "row.website",
+          "row.exportDate",
+          "provenance"
+        ],
+        "nfirs": [
+          "state",
+          "nativeId",
+          "row[0] primary reports",
+          "row[1] 300-series rescue/EMS subset",
+          "reportingYear",
+          "sourceUrl",
+          "referenceUrl",
+          "shard",
+          "archiveSha256"
+        ]
+      },
+      "consumer": "NationalReconciliationPanel / OperationalOriginalSourceFields; existing national, state, county and exact provider routes",
+      "scope": "Source department state independent of provider route. Department totals never allocated to stations, municipalities, counties or service areas; distinct reporting periods and source grains remain separate.",
+      "verification": "Independent retained source payload and checksum comparisons, route checks and rendered fixtures.",
+      "limits": "No incident-level NERIS records, classification breakdown, response times, unit-level apparatus inventory or longitudinal NERIS history retained in these source families."
     }
   },
   "transactionRelationships": {

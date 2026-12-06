@@ -914,7 +914,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
         ? `${reportCurrency(agency.grantStatus.afgAwardAmount)} FEMA AFG award (FY${reportMetric(agency.grantStatus.afgFiscalYear)})`
         : 'Public-sector cooperative purchasing contracts are listed; verify local eligibility and terms.',
       secondaryFact: actuarialForecast.hasTcoInputs
-        ? `${formatCurrency(actuarialForecast.fiveYrTcoBase, { showSign: true })} illustrative 5-year estimate; reported unit count × benchmark service, battery, and consumables savings plus selected trade-in credit.`
+        ? `${formatCurrency(actuarialForecast.fiveYrTcoBase, { showSign: true })} illustrative 5-year estimate; reported unit count × benchmark service, battery, and consumables differences, excluding trade-in.`
         : '5-year fleet estimate not calculated: positive reported defibrillator count is unavailable.',
       whyItMatters: `Illustrative trade-in assumption: ${formatCurrency(customTradeInCredit)} per unit.`,
       nextActionLabel: 'Review purchasing',
@@ -2146,7 +2146,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-[#0F172A]">
-                    <DataLabel kind="claims">Procedure-Level HCPCS Ambulance Fee Schedule &amp; CMS GADCS 10% Penalty Exposure</DataLabel>
+                    <DataLabel kind="claims">Illustrative HCPCS and GADCS Scenario (not observed billing)</DataLabel>
                   </h3>
                   <p className="text-xs text-slate-500">
                     {hcpcsModel ? <>{hcpcsModel.gadcs.cohortWave} · Readiness: <strong className="text-[#0F172A]">{hcpcsModel.gadcs.reportingReadinessStatus}</strong> · {hcpcsModel.gadcs.keyComplianceGap}</> : <span data-testid="text-gadcs-missing-reason">Cohort, readiness and penalty exposure: {MISSING_INPUT_COPY.medicareInputs.toLowerCase()}.</span>}
@@ -2158,7 +2158,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">
-                  GADCS 10% Medicare Penalty Risk: {hcpcsModel ? `-$${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr` : 'Pending inputs'}
+                  Illustrative 10% of modeled Medicare amount (not assessed): {hcpcsModel ? `$${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr` : 'Pending inputs'}
                 </span>
               </div>
 

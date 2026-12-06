@@ -4017,6 +4017,49 @@
       "scope": "Source department state independent of provider route. Department totals never allocated to stations, municipalities, counties or service areas; distinct reporting periods and source grains remain separate.",
       "verification": "Independent retained source payload and checksum comparisons, route checks and rendered fixtures.",
       "limits": "No incident-level NERIS records, classification breakdown, response times, unit-level apparatus inventory or longitudinal NERIS history retained in these source families."
+    },
+    "nerisNativeStationDelivery": {
+      "sources": [
+        "public/registry/neris-stations/index.json and state shards",
+        "public/registry/neris-station-map/index.json and address-state shards"
+      ],
+      "scope": "Preserve native parent and station fields with independent station reported-state/county and locality filtering. No parent performance allocation, new canonical identity or service territory.",
+      "fields": {
+        "parent": [
+          "id",
+          "oid",
+          "name",
+          "state",
+          "address",
+          "coordinates",
+          "exportDate",
+          "reportedStationCount",
+          "departmentType",
+          "entityType"
+        ],
+        "station": [
+          "id",
+          "oid",
+          "name",
+          "parentId",
+          "address",
+          "coordinates",
+          "exportDate",
+          "sharedPoint",
+          "physicalStreetFormat",
+          "parentNameConflict",
+          "parentState",
+          "parentName",
+          "countyFips",
+          "countyBasis"
+        ]
+      },
+      "consumer": [
+        "NerisDepartmentStations / NerisDepartmentSourceDetails / NerisStationSourceDetails",
+        "CountyNerisStationDirectory (including existing city filter)",
+        "NerisStationMapMarkers"
+      ],
+      "verification": "validate_operational_delivery.py compares all station source fields, checksums, parent and source-address-state relationships and county scope. Existing geometry generator retains point-in-boundary method. Representative source-value unit/browser tests."
     }
   },
   "transactionRelationships": {

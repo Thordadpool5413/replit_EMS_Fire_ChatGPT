@@ -179,3 +179,7 @@ Bounded clinical, identity, display, coverage and verification implementation re
 ## December 6 retained organizational Medicare and Medicaid delivery
 
 Billing, identity, display, coverage and validation requirements remain in progress. Original public billing records are referenced in the existing reconciliation engine and resolved through source loaders; no duplicate source count or operating relationship is established. Source, exact-head runtime, operational and live deployment gates remain separate.
+
+## December 6 retained NERIS and NFIRS operational intelligence delivery
+
+Operational, staffing, stations, identity, display, coverage and validation requirements remain in progress. Bounded retained source delivery preserves actual original department observations and native station facts. Department totals are not station, municipality or service-area measurements. No requirement is closed pending exact-head source, rendered and deployment verification.

@@ -25,7 +25,7 @@ export function OperationalOriginalSourceFields({observation:o}:{observation:Ope
  </>}
  {o.kind!=='nfirs-incidents'?<>
  <Fields fields={[[ 'Retrieved at (UTC)',o.provenance.retrievedAt],['Source modified at (UTC)',o.provenance.sourceModifiedAt],['Retained source shard',o.provenance.shard],['Source shard SHA-256',o.provenance.sha256],['Decoded shard SHA-256',o.provenance.decodedSha256],['Directory edition SHA-256',o.provenance.directorySha256]]}/>
- <dd><a href={o.provenance.referenceUrl} target="_blank" rel="noreferrer">Official NERIS source</a> · <a href={(import.meta.env?.BASE_URL??'/')+o.provenance.shard}>Retained source shard</a></dd>
+ <dd><a href={o.provenance.referenceUrl} target="_blank" rel="noreferrer" >Official NERIS source</a> · <a href={o.provenance.sourceUrl} target="_blank" rel="noreferrer">Original API layer</a> · <a href={(import.meta.env?.BASE_URL??'/')+o.provenance.shard}>Retained source shard</a></dd>
  </>:<><Fields fields={[[ 'Retained source shard',o.shard]]}/><dd><a href={o.referenceUrl} target="_blank" rel="noreferrer">Official USFA NFIRS source</a> · <a href={(import.meta.env?.BASE_URL??'/')+o.shard}>Retained source shard</a></dd></>}
  <dd className="pr-muted">A source department state and a verified provider route are distinct. Associated counties describe directory relationships, not incident locations or a service area. Do not distribute department counts across stations, municipalities or counties, or add NFIRS to rolling NERIS counts.</dd>
  </dl></details>;

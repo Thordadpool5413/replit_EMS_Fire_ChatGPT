@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import { MapPin, Warehouse } from 'lucide-react';
 import type {Agency} from '../../types';
-import {NerisStationSourceDetails} from '../NerisStationSourceDetails';
+import {NerisStationSourceDetails,NerisDepartmentSourceDetails} from '../NerisStationSourceDetails';
 import {UsfaNerisParentComparisons} from './UsfaLegacyStations';
 import {loadNerisDepartment,nerisAddressText,nerisCatalogDate,nerisObjectUrl,profileNerisId,type NerisCatalogDepartment} from '../../services/nerisStationCatalog';
 export function NerisDepartmentStations({id, autoLoad = false}:{id:string; autoLoad?: boolean}){
@@ -16,6 +16,7 @@ export function NerisDepartmentStations({id, autoLoad = false}:{id:string; autoL
  {status==='ready'&&!d&&<p>No matching native department in this snapshot.</p>}
  {d&&<><p className="font-semibold break-words">{d.name} · {d.id}</p><p className="break-words">Reported headquarters: {nerisAddressText(d.address)||'Not reported'}</p>
  <p>{d.stations.length} station source records · reported department station count {d.reportedStationCount??'not reported'}.</p><a className="underline text-xs" href={nerisObjectUrl(0,d.oid)} target="_blank" rel="noreferrer">Original department GIS record</a>
+ <NerisDepartmentSourceDetails department={d}/>
  <UsfaNerisParentComparisons key={d.id} id={d.id} state={d.state}/>
  {!d.stations.length&&<p>No station records returned; does not imply zero facilities.</p>}
  <ul className="pr-source-grid">{(autoLoad ? d.stations : d.stations.slice(page*8,page*8+8)).map(s=><li key={s.id} className="pr-source-tile break-words"><h4 className="pr-icon-heading"><MapPin size={16} aria-hidden="true" />{s.name||'Unnamed station source record'}</h4><p>Station ID {s.id} · Parent {s.parentId}</p><p>Reported address: {nerisAddressText(s.address)||'Not reported'}</p>

@@ -277,6 +277,7 @@
       "makerScope": "All manufacturers; priority is product-category relevance, not existing ZOLL adoption",
       "populationVerification": "Canonical route population and associated county FIPS independently compared with built directory and operations reconciliation. Four independent public evidence dimensions; no evidence does not establish absence or device quantities.",
       "serviceSegmentation": "Exact retained Florida, Massachusetts, Ohio roster and NERIS medical capability designations, source and credential context. Combined positive clinical and transport filters require a paired source observation. Never infer current authority or equipment from classification.",
+      "retainedEquipmentReferences": "Native PA projectTitle, state EMS purpose, Texas grant purpose and federal contract description feed existing reconciliation ledger equipmentReferences and geographic source views. Provider-linked funding and procurement text renders in Equipment. These references are not installed inventory. Independent verification checks exact source text offsets and literal count context.",
       "fields": [
         "provider profile route",
         "state",

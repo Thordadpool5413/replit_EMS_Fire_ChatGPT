@@ -28,3 +28,15 @@ test('literal parenthesized count and repeated AED abbreviation in retained fede
  const program=equipmentTextMentions('AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM');
  assert.equal(program.length,1);assert.equal(program[0].context,'accessory, service or program reference');
 });
+
+import {providerEquipmentTextReferences} from './equipmentSourceRecovery';
+test('provider-linked grant and procurement mentions remain separate from structured installed equipment',()=>{
+ const source={label:'Official procurement example',date:'2026-11-01',url:'https://example.gov/purchase'};
+ const evidence={registryKey:'fixture',registryName:'Fixture',funding:[{title:'Grant for 3 AEDs',status:'Awarded' as const,basis:'Award only',source}],equipment:[{category:'monitor' as const,status:'In service reported' as const,details:'Dated observation',source}]};
+ const entries=providerEquipmentTextReferences(evidence);
+ assert.equal(entries.length,1);
+ assert.equal(entries[0].status,'Awarded');
+ assert.equal(entries[0].reference.mentions[0].quantity,3);
+ assert.equal(evidence.equipment.length,1);
+ assert.equal(evidence.equipment[0].category,'monitor');
+});

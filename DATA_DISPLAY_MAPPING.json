@@ -3933,6 +3933,43 @@
       "scope": "Eight retained exact official CMS queries, including two with no published rows; no new physician records or zero-activity inference.",
       "consumer": "ClinicalGeographyCoverage.tsx / PhysicianApiQueryReceipts",
       "validation": "validate_clinical_linkage.py reconstructs the receipts from the pinned API edition."
+    },
+    "organizationBillingOriginalValueDelivery": {
+      "dataset": "organization-billing",
+      "sourceFiles": [
+        "build/data/medicare-2024-{digit}.json.gz",
+        "public/data/medicaid/{prefix}.json"
+      ],
+      "ledger": "reconciliation-source-organization-billing.json#records[].billingReference",
+      "storage": "Existing public source shards, loaded lazily using exact retained NPI, dataset, checked date, row count and annual keys. No duplicate billing value payload or live external request.",
+      "consumer": "NationalReconciliationPanel / RetainedOrganizationBilling / OrganizationBillingSourceFields; existing public/saved claims routes share the Medicare and Medicaid source loaders.",
+      "fields": {
+        "medicare": [
+          "organizationName",
+          "city",
+          "state",
+          "providerType",
+          "HCPCS",
+          "description",
+          "placeOfService",
+          "beneficiaries",
+          "services",
+          "beneficiaryDayServices",
+          "averageSubmittedCharge",
+          "averageAllowedAmount",
+          "averageMedicarePayment",
+          "dataset",
+          "checked"
+        ],
+        "medicaid": [
+          "reportingYear",
+          "claimLines",
+          "paidCents",
+          "derivedPaidUSD"
+        ]
+      },
+      "scope": "Medicare source address state independent of provider routes. Medicaid-only identities retain national access absent verified routes; Medicaid has no retained annual source geography. No actual claims count, denials, unique transports, agency revenue, or clinical outcomes inferred.",
+      "verification": "Independent retained source shard and ledger reference comparisons, existing clinical linkage route verification, representative rendered source-value comparison."
     }
   },
   "transactionRelationships": {

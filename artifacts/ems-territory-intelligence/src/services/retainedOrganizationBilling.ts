@@ -1,0 +1,51 @@
+import {loadRetainedMedicareSnapshot,medicareSnapshotDataset,type MedicareEdition} from './cmsAmbulanceEvidence';
+import {validateNpiCheckDigit} from './npiVerificationService';
+
+export type MedicaidYears=Record<string,[number,number]>;
+export type OrganizationBillingReference={
+ npi:string;
+ medicare?:{shard:string;dataset:string;checked:string;rowCount:number};
+ medicaid?:{shard:string;years:string[]};
+};
+export type RetainedMedicareEvidence={checked:string;dataset:string;codes:MedicareEdition['codes'];provider:MedicareEdition['providers'][string]};
+export type OrganizationBillingValues={npi:string;medicare?:RetainedMedicareEvidence;medicaid?:MedicaidYears};
+export const medicareBillingShard=(npi:string)=>'data/providers/medicare-2024-'+npi[1]+'.json';
+export const medicaidBillingShard=(npi:string)=>'data/medicaid/'+npi.slice(0,2)+'.json';
+const medicaidCache=new Map<string,Promise<Record<string,MedicaidYears>>>();
+export async function loadRetainedMedicaidYears(npi:string):Promise<MedicaidYears>{
+ if(!validateNpiCheckDigit(npi).isValid)return {};
+ const path=medicaidBillingShard(npi);
+ let pending=medicaidCache.get(path);
+ if(!pending){
+  pending=fetch((import.meta.env?.BASE_URL??'/')+path,{signal:AbortSignal.timeout(20000)}).then(async response=>{
+   if(!response.ok)throw Error('Retained Medicaid snapshot unavailable');
+   const raw=await response.json();
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid Medicaid shard');
+   return raw as Record<string,MedicaidYears>;
+  }).catch(error=>{medicaidCache.delete(path);throw error;});
+  medicaidCache.set(path,pending);
+ }
+ return (await pending)[npi]??{};
+}
+export function validateBillingReference(ref:OrganizationBillingReference,medicare?:RetainedMedicareEvidence,medicaid?:MedicaidYears):OrganizationBillingValues{
+ if(!validateNpiCheckDigit(ref.npi).isValid||(!ref.medicare&&!ref.medicaid))throw Error('Invalid retained billing identity');
+ if(ref.medicare){
+  const m=ref.medicare;
+  if(m.shard!==medicareBillingShard(ref.npi)||m.dataset!==medicareSnapshotDataset||!medicare||medicare.dataset!==m.dataset||medicare.checked!==m.checked||medicare.provider[4].length!==m.rowCount)throw Error('Medicare retained edition or record mismatch');
+  for(const row of medicare.provider[4]){
+   if(row.length!==8||!['F','O'].includes(row[1])||row.slice(2).some(v=>v!==null&&(typeof v!=='number'||!Number.isFinite(v))))throw Error('Invalid retained Medicare service fields');
+  }
+ }else if(medicare)throw Error('Unexpected Medicare observation');
+ if(ref.medicaid){
+  if(ref.medicaid.shard!==medicaidBillingShard(ref.npi)||!medicaid||JSON.stringify(Object.keys(medicaid).sort())!==JSON.stringify(ref.medicaid.years))throw Error('Medicaid retained years mismatch');
+  for(const [year,row] of Object.entries(medicaid)){
+   if(!/^\d{4}$/.test(year)||!Array.isArray(row)||row.length!==2||!row.every(Number.isSafeInteger))throw Error('Invalid retained Medicaid annual fields');
+  }
+ }else if(medicaid)throw Error('Unexpected Medicaid observation');
+ return {npi:ref.npi,...(medicare?{medicare}:{}),...(medicaid?{medicaid}:{})};
+}
+/** Only references already established by the public reconciliation ledger. No live query or new association. */
+export async function loadOrganizationBillingValues(ref:OrganizationBillingReference):Promise<OrganizationBillingValues>{
+ const [medicare,medicaid]=await Promise.all([ref.medicare?loadRetainedMedicareSnapshot(ref.npi):undefined,ref.medicaid?loadRetainedMedicaidYears(ref.npi):undefined]);
+ return validateBillingReference(ref,medicare,medicaid);
+}

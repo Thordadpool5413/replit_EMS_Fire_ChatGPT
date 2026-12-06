@@ -238,6 +238,66 @@ try {
   const clinicalSummary=await ev("fetch('/data/providers/clinical-coverage-national.json',{cache:'no-store'}).then(r=>r.json())");
   assert.equal(clinicalSummary.physicianApiQueries.length,8);
   assert.equal(clinicalSummary.physicianApiQueries.filter(q=>q.matchedRows===0).length,2);
+
+  // Inspect actual published organizational billing shards and confirm source-to-render parity.
+  const billingResponse=await fundingLedger('organization-billing');
+  assert.equal(billingResponse.status,200);assert.match(billingResponse.type,/application\/json/);
+  const billingRows=billingResponse.body.records;
+  const linkedBilling=billingRows.find(r=>r.billingReference?.medicare&&r.billingReference?.medicaid&&r.routes?.some(t=>t.state==='FL')&&r.verifiedRouteCounties?.includes('12031'));
+  assert(linkedBilling,'A retained Duval billing identity with both payer sources is required');
+  const heldBilling=billingRows.find(r=>r.billingReference?.medicare&&r.sourceState==='FL'&&!r.routes?.length);
+  assert(heldBilling,'An unresolved retained Florida billing identity is required');
+  const heldMedicaid=billingRows.find(r=>r.billingReference?.medicaid&&!r.billingReference?.medicare&&!r.routes?.length);
+  assert(heldMedicaid,'A Medicaid-only retained identity without a provider route is required');
+  const billingSelect=async(selector,row)=>{
+    const select=selector+' select[aria-label="Retained source dataset"]';
+    await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','billing reconciliation controls');
+    const change=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await change(select,'organization-billing');
+    const status=selector+' select[aria-label="Retained source status"]';
+    await wait('document.querySelector('+JSON.stringify(status)+')','billing status');await change(status,'all');
+    const search=selector+' input[aria-label="Search retained source records"]';
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(search)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(row.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    const record=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
+    const detail=record+' details[data-billing-reference='+JSON.stringify(row.id)+']';
+    const grain=detail+' [data-source-grain="organization-billing-values"]';
+    await openUntil(detail,'document.querySelector('+JSON.stringify(grain)+')','retained original billing '+row.id);
+    const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(grain)+');return {text:d.innerText,rows:Object.fromEntries([...d.querySelectorAll("tr[data-billing-source-row]")].map(t=>[t.dataset.billingSourceRow,[...t.cells].map(c=>c.innerText)])),providerLinks:d.closest("tr[data-reconciliation-record]").lastElementChild.querySelectorAll("a").length};})()');
+    const expected={};const ref=row.billingReference;const value=v=>v==null||v===''?'Not reported':String(v);
+    if(ref.medicare){
+      const m=await ev("fetch('/"+ref.medicare.shard+"',{cache:'no-store'}).then(r=>r.json())");
+      const p=m.providers[row.id];
+      assert.equal(m.dataset,ref.medicare.dataset);assert.equal(m.checked,ref.medicare.checked);
+      assert.equal(p[4].length,ref.medicare.rowCount);
+      for(const r of p[4])expected['medicare/'+row.id+'/'+r[0]+'/'+r[1]]=[r[0],m.codes[r[0]],...r.slice(1)].map(value);
+    }
+    if(ref.medicaid){
+      const m=await ev("fetch('/"+ref.medicaid.shard+"',{cache:'no-store'}).then(r=>r.json())");
+      assert.deepEqual(Object.keys(m[row.id]).sort(),ref.medicaid.years);
+      for(const [year,[lines,cents]] of Object.entries(m[row.id]))expected['medicaid/'+row.id+'/'+year]=[year,String(lines),String(cents),money(cents/100)];
+    }
+    assert.deepEqual(rendered.rows,expected,'Retained billing rendered values mismatch '+row.id);
+    assert.match(rendered.text,/not individual physician claims/);
+    if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held billing identity may not establish a provider route');
+    return Object.keys(expected).length;
+  };
+  const billingRoute=linkedBilling.routes.find(t=>t.state==='FL');
+  const billingUrl=new URL(base);billingUrl.searchParams.set('profile',billingRoute.state+'/'+billingRoute.route);billingUrl.hash='sources';
+  await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+  const billingProviderSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(billingRoute.route)+']';
+  const providerBillingRows=await billingSelect(billingProviderSelector,linkedBilling);
+  results.push({kind:'retained-organization-billing-provider-original-values',profile:billingRoute.state+'/'+billingRoute.route,rows:providerBillingRows,passed:true});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county billing evidence coverage');
+  const countyBillingRows=await billingSelect(countySelector,linkedBilling);
+  results.push({kind:'retained-organization-billing-county-original-values',county:'12031',rows:countyBillingRows,passed:true});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
+  const stateBillingRows=await billingSelect(stateSelector,heldBilling);
+  results.push({kind:'retained-organization-billing-state-held-original-values',state:'FL',rows:stateBillingRows,passed:true});
+  await send('Page.navigate',{url:base});await dismissOpeningSplash();
+  const nationalBillingSelector='[data-testid="national-reconciliation"][data-reconciliation-state="all"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  const nationalBillingRows=await billingSelect(nationalBillingSelector,heldMedicaid);
+  results.push({kind:'retained-organization-billing-national-held-original-values',rows:nationalBillingRows,passed:true});
   const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');

@@ -263,7 +263,46 @@ def validate(d):
     contract=read(Path("DATA_DISPLAY_MAPPING.json"))["relationshipDestinations"]["datasets"]
     assert set(contract)==set(index["datasets"])
     assert all(index["datasets"][k]["destination"]==v for k,v in contract.items())
-    expected["organization-billing"]=len(read(d/"billing-reconciliation-national.json")["byNpi"])
+    billing_ledger=read(d/"billing-reconciliation-national.json")["byNpi"]
+    expected["organization-billing"]=len(billing_ledger)
+    # Compare all actually shipped source values against the retained editions, not only counts.
+    billing_app=Path("artifacts/ems-territory-intelligence")
+    billing_refs={}
+    billing_source_states={}
+    billing_original_counts=Counter()
+    for digit in range(10):
+        name=f"medicare-2024-{digit}.json"
+        with gzip.open(billing_app/"build/data"/(name+".gz"),"rt",encoding="utf-8") as f:
+            original_medicare=json.load(f)
+        assert read(d/name)==original_medicare,("Medicare published source mismatch",digit)
+        assert original_medicare["dataset"]=="92396110-2aed-4d63-a6a2-5d6207d46a29"
+        for npi,provider in original_medicare["providers"].items():
+            assert npi[1]==str(digit) and npi not in billing_refs
+            assert len(provider)==5
+            rows=provider[4]
+            assert all(len(r)==8 and r[1] in ("F","O") and r[0] in original_medicare["codes"] for r in rows)
+            assert len({(r[0],r[1]) for r in rows})==len(rows)
+            billing_refs[npi]={"npi":npi,"medicare":{"shard":"data/providers/"+name,"dataset":original_medicare["dataset"],"checked":original_medicare["checked"],"rowCount":len(rows)}}
+            billing_source_states[npi]=provider[2]
+            billing_original_counts["medicareNpis"]+=1
+            billing_original_counts["medicareServiceRows"]+=len(rows)
+            billing_original_counts["medicarePackedFieldOccurrences"]+=sum(len(r) for r in rows)+4
+    for prefix in range(10,20):
+        name=str(prefix)+".json"
+        original_medicaid=read(billing_app/"public/data/medicaid"/name)
+        assert read(d.parent/"medicaid"/name)==original_medicaid,("Medicaid published source mismatch",prefix)
+        for npi,years in original_medicaid.items():
+            assert npi[:2]==str(prefix)
+            ref=billing_refs.setdefault(npi,{"npi":npi})
+            assert "medicaid" not in ref
+            assert all(re.fullmatch(r"\d{4}",year) and len(row)==2 and all(type(v)==int and abs(v)<=9007199254740991 for v in row) for year,row in years.items())
+            ref["medicaid"]={"shard":"data/medicaid/"+name,"years":sorted(years)}
+            billing_original_counts["medicaidNpis"]+=1
+            billing_original_counts["medicaidAnnualRows"]+=len(years)
+            billing_original_counts["medicaidNumericFieldOccurrences"]+=2*len(years)
+    assert set(billing_refs)==set(billing_ledger)
+    billing_seen=set()
+    billing_original_counts["distinctBillingNpis"]=len(billing_refs)
     practice_ledger=read(d/"practice-reconciliation-national.json")
     expected["nppes-practices"]=practice_ledger["sourceRows"]
     practice_links={row["sourceKey"]:row for row in practice_ledger["rows"]}
@@ -357,6 +396,19 @@ def validate(d):
         scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset=="organization-billing":
+                npi=row["id"]
+                assert npi not in billing_seen
+                billing_seen.add(npi)
+                ref=billing_refs[npi]
+                assert row["billingReference"]==ref,npi
+                entry=billing_ledger[npi]
+                assert row.get("sourceState")==billing_source_states.get(npi),npi
+                assert not row.get("sourceCounty"),npi
+                assert {(t["state"],t["route"]) for t in row.get("routes",[])}=={(t["state"],t["route"]) for t in entry["routes"]},npi
+                assert row["status"]==("linked" if entry["routes"] else "identity_unresolved"),npi
+                assert row["observations"]==ref.get("medicare",{}).get("rowCount",0)+len(ref.get("medicaid",{}).get("years",[])),npi
+            else:assert "billingReference" not in row,dataset
             if dataset in physician_expected:
                 obs=physician_original[row["id"]]
                 assert row["physicianObservation"]==obs,row["id"]
@@ -509,6 +561,8 @@ def validate(d):
     print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
     assert clinical_facts_seen==set(clinical_facts_expected)
     print('Retained canonical clinical fact categories: '+str(len(clinical_facts_seen)))
+    assert billing_seen==set(billing_refs)
+    print('Retained organization billing original value delivery: '+json.dumps(dict(billing_original_counts)))
     assert other_seen==set(original_other)
     assert state_ems_seen==set(original_state_ems)
     print('Retained state EMS, Texas and federal original value delivery: '+json.dumps(dict(funding_original_counts)))
@@ -522,7 +576,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

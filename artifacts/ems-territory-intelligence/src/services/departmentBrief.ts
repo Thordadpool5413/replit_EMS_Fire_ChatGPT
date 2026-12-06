@@ -15,6 +15,7 @@ import { loadUsfaProfileOperations } from './usfaProfileOperations';
 import { loadNerisIncidentMetrics } from './nerisIncidentSummaries';
 import { loadNerisDepartmentFacts } from './nerisDepartmentFacts';
 import { loadPublicProviderProfile, type PublicProviderProfile } from './publicProviderProfile';
+import {loadRetainedMedicaidYears} from './retainedOrganizationBilling';
 import { isCmsTransportService, loadMedicareSnapshot } from './cmsAmbulanceEvidence';
 import { loadFloridaRoster } from './floridaEmsRoster';
 import type { BillingIdentityLink } from './providerBillingIdentity';
@@ -105,10 +106,7 @@ const levels: Record<string, string> = {
   'BLS/T': 'BLS transport',
   'BLS/N': 'BLS nontransport',
 };
-export const billingYears = (npi: string) =>
-  snapshot<Record<string, Record<string, [number, number]>>>(
-    'data/medicaid/' + npi.slice(0, 2) + '.json',
-  ).then((data) => data[npi] ?? {});
+export const billingYears = loadRetainedMedicaidYears;
 const money = (value: number) =>
   value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 export async function loadDepartmentBrief(input: ProviderProfileRef) {

@@ -170,6 +170,13 @@ Source inspection confirmed 333 distinct retained physician NPIs and 2,184 CY202
 
 Next: verify the actual build and browser paths, preserve the pending funding presentation checks, then trace original organizational Medicare/Medicaid billing values, remaining provider clinical report provenance, and NERIS/NFIRS operational sources. No new acquisition or unsupported relationship closure.
 
+
+## December 6 retained organizational Medicare and Medicaid delivery
+
+The prior clinical PR #254 and integrated main revision 35c0e269d9a2b0619214ce56012f6a89887958f5 passed all applicable GitHub workflows. Source inspection across all ten Medicaid NPI shards confirmed 7,980 distinct retained billing NPIs and 43,101 annual observations for 2018–2024. The December 4 clinical linkage audit last reported 10,562 combined billing identities, including 5,806 linked and 4,756 held. The new build must independently re-establish exact combined and Medicare service-row totals. The existing organization-billing ledger now carries exact source references rather than copied financial payloads. Lazy source inspection reuses existing Medicare shards and the shared Medicaid loader, retaining native units, zero/missing distinctions, payer and period. Medicare source-address state is not a service area, and Medicaid has no retained annual source geography. No payer values are attributed to physicians, converted to denial rates, or summed across provider relationships. Added source shard parity, exact reference and rendered original-value tests. Exact-head verification remains pending.
+
+Next: verify the new source-value pathway in CI, independently audit the remaining billing calculations and operational consumer bindings, then extend retained NERIS/NFIRS original-value delivery and official eligibility evidence. Preserve the separate clinical outcome and identity reconciliation work.
+
 ## Next execution order
 
 1. Reconcile source-specific station and headquarters location evidence for providers with no county candidate. Prioritize states using the noCountyCandidate totals in DATA_COVERAGE_REPORT.json, including ties. Keep disputed geography separate.

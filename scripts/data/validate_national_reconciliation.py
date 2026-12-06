@@ -207,6 +207,29 @@ def validate(d):
             if entry["basis"]=="native_station_name_address_parent_retired_key":
                 assert entry["claimedKey"]!=provider and entry["claimedKey"] not in native_routes
                 assert set(entry["candidateKeys"])=={provider} and site.get("stationId")
+            if entry["basis"]=="native_shared_address_unique_station_name":
+                original=station_original[st+"/"+str(entry["sourceId"])]
+                assert entry["candidateKeys"]==[provider] and site.get("stationId")
+                if entry.get("claimedKey") in native_routes:assert native_routes[entry["claimedKey"]]==native_routes[provider]
+                # Independently reconstruct the shared address from the retained
+                # NERIS catalog; a same-address candidate is not by itself proof.
+                def words(value):return re.sub(r"[^a-z0-9]+"," ",(value or "").lower()).strip()
+                abbrev={"road":"rd","avenue":"ave","street":"st","boulevard":"blvd","drive":"dr","highway":"hwy","north":"n","south":"s","east":"e","west":"w"}
+                def address_key(street,city,zip_code):
+                    if not street or not re.match(r"^\d",street) or not city or not zip_code:return None
+                    return (" ".join(abbrev.get(w,w) for w in words(street).split()),words(city),zip_code[:5])
+                key=address_key(original["ADDRESS"],original["CITY"],original["ZIP"])
+                assert key
+                matches=[]
+                for parent in read(app_root/"public/registry/neris-stations"/(st+".json")):
+                    for child in parent["stations"]:
+                        a=child["address"]
+                        if child["parentNameConflict"] or not child["physicalStreetFormat"] or a[3]!=st:continue
+                        if address_key(a[0],a[2],a[4])==key:matches.append((parent,child))
+                assert len(matches)>1
+                assert {native_routes.get("NERIS:"+p["id"]) for p,c in matches}=={native_routes[provider]}
+                names=[c for p,c in matches if c.get("name") and words(c["name"])==words(original["NAME"])]
+                assert len(names)==1 and names[0]["id"]==site["stationId"]
             station_bases[entry["basis"]]+=1
             station_routes[st+"/"+str(entry["sourceId"])]=(st,native_routes[provider])
         pa_recovered+=sum(row.get("reason")=="same_applicant_id_jurisdiction_and_exact_name_candidate" and row["status"]=="linked" for row in f["sources"]["publicAssistance"])
@@ -361,6 +384,61 @@ def validate(d):
     ops=read(d/"operations-reconciliation-national.json")
     expected["historical-stations"]+=len(ops["outsideStationRows"])
     expected["archive-contacts"]=ops["archiveContacts"]["eligibleRecords"]
+    # Read independently from the two checksum-pinned original public
+    # organization archives, without relying on the contact projection.
+    def contact_archive(folder,member):
+        base=Path("scripts/data/evidence")/folder/"2026-11-26"
+        manifest=read(base/"manifest.json")
+        with (base/"original.zip").open("rb") as file:
+            assert hashlib.file_digest(file,"sha256").hexdigest()==manifest["archiveSha256"]
+        with zipfile.ZipFile(base/"original.zip") as archive:
+            raw=archive.read(member)
+        assert hashlib.sha256(raw).hexdigest()==manifest["members"][member]["sha256"]
+        return json.loads(raw)
+    contact_original={}
+    fire=contact_archive("usfa-native-national","source/native-usfa.json")
+    source_rows={r["sourceRowNumber"]:r["native"] for r in fire["rows"]}
+    for link in fire["baselineReconciliation"]:
+        if link["outcome"]!="exact-fdid-state-name-city-zip" or len(link["nativeSourceRowNumbers"])!=1:continue
+        r=source_rows[link["nativeSourceRowNumbers"][0]]
+        key=link["primaryKey"]
+        assert key=="FDID:"+r["HQ state"]+":"+r["FDID"] and key not in contact_original
+        contact={"agency":r["Fire dept name"],"state":r["HQ state"],"label":"USFA National Fire Department Registry","date":"2026-11-26"}
+        for out,field in (("phone","HQ phone"),("fax","HQ fax"),("website","Website"),("organization","Organization Type"),("emergencyManagement","Primary agency for emergency mgmt")):
+            if r.get(field):contact[out]=r[field]
+        mail=", ".join(r[field] for field in ("Mail addr1","Mail addr2","Mail PO box","Mail city","Mail state","Mail zip") if r.get(field))
+        if mail:contact["mailing"]=mail
+        contact_original[key]={"sourceKey":key,"sourceKind":"usfa","sourceUrl":"https://apps.usfa.fema.gov/registry/api/download/national","contact":contact}
+    del fire,source_rows
+    from datetime import datetime
+    cms=contact_archive("primary-nppes-native","source/native-primary.json")
+    def native_date(value):
+        if not value:return None
+        return datetime.strptime(value,"%m/%d/%Y").date()
+    for r in cms["records"]:
+        key=r["key"]
+        native=r["native"]
+        assert key=="NPI:"+r["npi"] and native["NPI"]==r["npi"] and native["Entity Type Code"]=="2"
+        deact=native_date(r["deactivationDate"])
+        react=native_date(r["reactivationDate"])
+        if deact and (not react or deact>=react):continue
+        assert key not in contact_original
+        contact={"agency":r["name"],"state":r["primaryAddress"]["state"],"label":"CMS NPPES business practice record","date":cms["sourceDate"]}
+        if r.get("telephone"):contact["phone"]=r["telephone"]
+        licenses=[]
+        for i in range(1,16):
+            if not native.get("Healthcare Provider Taxonomy Code_"+str(i),"").startswith("3416"):continue
+            identifier=native.get("Provider License Number_"+str(i))
+            state=native.get("Provider License Number State Code_"+str(i))
+            if identifier and not re.fullmatch(r"(?:n/?a|none|unknown|<unavail>)",identifier,re.I):
+                value=" · ".join(v for v in (identifier,state) if v)
+                if value not in licenses:licenses.append(value)
+        if licenses:contact["licenses"]=licenses
+        contact_original[key]={"sourceKey":key,"sourceKind":"nppes","sourceUrl":"https://npiregistry.cms.hhs.gov/provider-view/"+r["npi"],"contact":contact}
+    del cms
+    assert len(contact_original)==expected["archive-contacts"]
+    contact_seen=set()
+    contact_delivery=Counter()
     official=read(d/"official-eligibility-reconciliation.json")
     expected["official-enrollment"]=official["sourceRows"]
     expected["official-credential"]=official["credentialRows"]
@@ -440,6 +518,18 @@ def validate(d):
         scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            if dataset=="archive-contacts":
+                key=row["id"]
+                assert key not in contact_seen
+                contact_seen.add(key)
+                original=contact_original[key]
+                assert row["contactObservation"]==original,key
+                assert row["label"]==original["contact"]["agency"] and row["sourceState"]==original["contact"]["state"],key
+                assert not row.get("sourceCounty"),key
+                assert row["status"]==("linked" if row.get("routes") else "identity_unresolved"),key
+                contact_delivery[original["sourceKind"]]+=1
+                if not row.get("routes"):contact_delivery["held:"+original["sourceKind"]]+=1
+            else:assert "contactObservation" not in row,dataset
             if dataset in eligibility_original:
                 key=row["id"]
                 original=eligibility_original[dataset][key]
@@ -641,6 +731,8 @@ def validate(d):
         assert dict(provider_counts[(st,route)])==state_shards[st]["providers"][route],(st,route)
     assert sum(physician_values_verified.values())==len(physician_original)
     print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
+    assert contact_seen==set(contact_original)
+    print('Retained public organization contact original values: '+json.dumps(dict(contact_delivery)))
     for dataset,original in eligibility_original.items():assert eligibility_seen[dataset]==set(original),dataset
     print('Retained official eligibility original values: '+json.dumps(dict(eligibility_counts)))
     assert clinical_facts_seen==set(clinical_facts_expected)
@@ -663,7 +755,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

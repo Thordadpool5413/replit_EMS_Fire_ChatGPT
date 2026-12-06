@@ -1,3 +1,4 @@
+import type { ProviderServiceClassification } from './providerServiceClassification';
 import type { ProviderEquipmentEvidence, ProviderEvidence } from '../data/providerProfileEvidence';
 import { parseProviderProfileRef, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 
@@ -17,6 +18,7 @@ export type PortfolioEquipmentProviderInput = {
   countyName?: string;
   associatedCounties?: {fips:string;name:string}[];
   kind: 'ems' | 'fire' | 'combined';
+  serviceClassification?:ProviderServiceClassification;
   equipment: ProviderEquipmentEvidence[];
 };
 

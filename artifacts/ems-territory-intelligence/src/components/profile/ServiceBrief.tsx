@@ -34,6 +34,7 @@ import {
 import type { DirectoryProvider } from '../../services/providerCatalog';
 import type { FloridaEmsLicense } from '../../services/floridaEmsRoster';
 import { safeSourceUrl } from '../../services/factReviewStore';
+import { classifyProviderServices } from '../../services/providerServiceClassification';
 import { clinicalCoverageFlags } from '../../services/physicianCmsEvidence';
 
 type Props = {
@@ -203,6 +204,7 @@ export function ServiceBrief({
   const label = identityCandidate ? 'NPPES organization listing'
     : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
   const clinical=clinicalCoverageFlags(data?.evidence);
+  const service=data?classifyProviderServices(data.records,data.evidence):undefined;
   const facts = selectFacts([...(data?.facts ?? []), ...workspaceFacts]),
     lead = facts[0],
     Lead = lead ? symbols[lead.kind] : ClipboardList;
@@ -263,6 +265,16 @@ export function ServiceBrief({
         </a>
       )}
       {status}
+      {service&&<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm px-2 py-1" data-testid="provider-service-classification" aria-label="Source-reported provider service classification">
+        <span className="font-medium">Clinical: {service.clinical.join(' / ')||'Unknown'}</span><span>Transport: {service.transport.join(' / ')||'Unknown'}</span>
+        {service.communityParamedicine&&<span>Community paramedicine reported</span>}
+        {service.noMedicalReported&&<span>No medical services reported by NERIS</span>}
+        {service.conflictingMedicalScope&&<span className="font-medium">Conflicting medical scope</span>}
+        <details className="w-full text-xs"><summary>Service classification sources</summary>
+          {service.observations.length?service.observations.map((o,i)=><p key={i}>{o.original} · {o.source}{o.date?' · '+o.date:''}{o.credentialId?' · Credential '+o.credentialId:''}{o.expires?' · Term ends '+o.expires:''} {safeSourceUrl(o.url)&&<a className="pr-source-link" href={o.url} target="_blank" rel="noreferrer">Source</a>}</p>):<p>No recognized clinical or transport designation in the loaded sources.</p>}
+          <p>Reported capability or credential, not independent confirmation of active authority or equipment inventory.</p>
+        </details>
+      </div>}
       {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
         <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
           {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">

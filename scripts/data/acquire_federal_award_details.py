@@ -16,6 +16,7 @@ from acquire_fema_award_identity import NoRedirect, atomic, utcnow, digest
 APP = Path("artifacts/ems-territory-intelligence")
 SNAPSHOT = APP / "public/data/national-aed-procurement.json"
 PACK = APP / "build/data/federal-award-detail-source.json"
+HISTORY = APP / "build/data/federal-award-transaction-source.json"
 ENDPOINT = "https://api.usaspending.gov/api/v2/awards/"
 TRANSACTIONS = "https://api.usaspending.gov/api/v2/transactions/"
 ID = re.compile(r"CONT_AWD_[A-Za-z0-9_-]{1,230}")
@@ -81,7 +82,7 @@ def check_detail(payload, original):
         raise ValueError("Recipient county differs; retain existing evidence")
     return payload
 
-def detail_batch(snapshot, pack, limit, fetcher=request_json):
+def detail_batch(snapshot, pack, limit, fetcher=request_json, offset=0):
     original = worklist(snapshot)
     if pack["schemaVersion"] != 1 or pack["source"] != "USAspending":
         raise ValueError("Invalid retained detail pack")
@@ -94,9 +95,8 @@ def detail_batch(snapshot, pack, limit, fetcher=request_json):
         prior[award] = row
     attempted, acquired, failures = 0, 0, []
     consecutive_errors = 0
-    for award, row in sorted(original.items()):
-        if award in prior:
-            continue
+    pending = [(award,row) for award,row in sorted(original.items()) if award not in prior]
+    for award, row in pending[offset:]:
         if attempted >= limit or consecutive_errors >= 3:
             break
         attempted += 1
@@ -150,6 +150,31 @@ def transaction_history(award, fetcher=request_json, max_pages=10, limit=100):
     return {"awardId":award,"endpoint":TRANSACTIONS,"status":"partial_page_cap","observedOn":utcnow().date().isoformat(),
             "transactionRows":len(seen),"payloadSha256":digest(pages),"pages":pages}
 
+def history_batch(pack,previous,limit,fetcher=request_json):
+    ids={r["id"] for r in pack["records"]}
+    if previous.get("schemaVersion")!=1 or previous.get("source")!="USAspending":
+        raise ValueError("Invalid transaction history edition")
+    prior={}
+    for h in previous["histories"]:
+        award=h["awardId"]
+        if award not in ids or award in prior or h.get("endpoint")!=TRANSACTIONS or h.get("status") not in ("retrieved","partial_page_cap") or digest(h["pages"])!=h["payloadSha256"]:
+            raise ValueError("Invalid retained transaction source receipt")
+        native_url(award)
+        prior[award]=h
+    pending=sorted(ids-set(prior))+sorted(k for k,v in prior.items() if v["status"]!="retrieved")
+    receipts=[]
+    for award in pending[:limit]:
+        try:
+            new=transaction_history(award,fetcher)
+            # Preserve the earlier partial history if a retry is smaller.
+            if award not in prior or new["status"]=="retrieved" or new["transactionRows"]>=prior[award]["transactionRows"]:
+                prior[award]=new
+            receipts.append({"awardId":award,"status":new["status"],"transactionRows":new["transactionRows"]})
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            receipts.append({"awardId":award,"status":"unavailable_or_conflicting","errorType":type(exc).__name__})
+    result=dict(previous,histories=[prior[k] for k in sorted(prior)])
+    return result,receipts
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot",type=Path,default=SNAPSHOT)
@@ -158,21 +183,23 @@ def main():
     parser.add_argument("--receipt",type=Path,required=True)
     parser.add_argument("--limit",type=int,default=10)
     parser.add_argument("--transaction-awards",type=int,default=0)
+    parser.add_argument("--detail-offset",type=int,default=0)
+    parser.add_argument("--transaction-input",type=Path,default=HISTORY)
+    parser.add_argument("--transaction-output",type=Path)
     args=parser.parse_args()
-    if not 1<=args.limit<=100 or not 0<=args.transaction_awards<=10:
+    if not 1<=args.limit<=100 or not 0<=args.transaction_awards<=100 or args.detail_offset<0:
         parser.error("Use bounded acquisition limits")
-    result,receipt=detail_batch(load(args.snapshot),load(args.input),args.limit)
-    histories=[]
-    for row in result["records"][:args.transaction_awards]:
-        try:
-            histories.append(transaction_history(row["id"]))
-        except (OSError,ValueError,KeyError,TypeError) as exc:
-            histories.append({"awardId":row["id"],"status":"unavailable_or_conflicting","errorType":type(exc).__name__})
-    receipt["transactionHistories"]=histories
+    result,receipt=detail_batch(load(args.snapshot),load(args.input),args.limit,offset=args.detail_offset)
+    prior=load(args.transaction_input) if args.transaction_input.exists() else {"schemaVersion":1,"source":"USAspending","histories":[]}
+    history,attempts=history_batch(result,prior,args.transaction_awards)
+    receipt["transactionAttempts"]=attempts
+    receipt["transactionHistories"]=history["histories"]
+    receipt["transactionCoverage"]={"opening":len(prior["histories"]),"closing":len(history["histories"]),"complete":sum(x["status"]=="retrieved" for x in history["histories"]),"pending":len(result["records"])-sum(x["status"]=="retrieved" for x in history["histories"])}
+    if args.transaction_output:atomic(args.transaction_output,history)
     atomic(args.output,result)
     atomic(args.receipt,receipt)
     print(json.dumps({k:v for k,v in receipt.items() if k!="transactionHistories"},sort_keys=True))
-    print("Transaction history statuses:",[x["status"] for x in histories])
+    print("Transaction history attempts:",attempts)
 
 if __name__=="__main__":
     main()

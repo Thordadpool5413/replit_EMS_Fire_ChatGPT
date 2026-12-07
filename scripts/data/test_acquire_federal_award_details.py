@@ -1,5 +1,5 @@
 import unittest
-from acquire_federal_award_details import detail_batch, transaction_history
+from acquire_federal_award_details import detail_batch, transaction_history, history_batch
 
 ID="CONT_AWD_EXAMPLE_9700_-NONE-_-NONE-"
 ROW={"id":ID,"recipient":"Example Contractor","county":"12009"}
@@ -40,3 +40,16 @@ class AwardDetailsTests(unittest.TestCase):
         self.assertEqual(r["status"],"partial_page_cap")
 if __name__=="__main__":
     unittest.main()
+
+class TransactionResumptionTests(unittest.TestCase):
+    def test_completed_history_is_not_retrieved_again(self):
+        other=ID.replace("EXAMPLE","OTHER")
+        pack={"records":[{"id":ID},{"id":other}]}
+        def fetch(url,body):
+            return {"page_metadata":{"page":1,"hasNext":False},"results":[{"id":"CONT_TX_"+body["award_id"],"federal_action_obligation":0}]}
+        prior={"schemaVersion":1,"source":"USAspending","histories":[transaction_history(ID,fetch)]}
+        result,attempts=history_batch(pack,prior,1,fetch)
+        self.assertEqual([x["awardId"] for x in attempts],[other])
+        self.assertEqual(len(result["histories"]),2)
+        again,attempts=history_batch(pack,result,1,lambda *_:self.fail("Already complete"))
+        self.assertEqual(again,result);self.assertEqual(attempts,[])

@@ -16,7 +16,7 @@ test('national collector uses fixed state-specific adapters and reports source f
  assert.equal(result.state,'DC');assert.equal(result.scopes.find(s=>s.id==='fema')?.records[0].amount,0);
  assert.equal(result.scopes.find(s=>s.id==='grants')?.status,'unavailable');
  assert.equal(result.scopes.filter(s=>s.status==='not-checked').length,4);
- assert.match(decodeURIComponent(requests[0]),/vendorState eq 'DC'/);
+ assert.match(new URL(requests[0]).searchParams.get('$filter')??'',/vendorState eq 'DC'/);
 });
 test('read-only state sample loader is bounded to fixed URLs, coalesces requests and rejects wrong states',async()=>{
  const sample=await collectNationalState('DC',undefined,now,async()=>{throw Error('offline');});

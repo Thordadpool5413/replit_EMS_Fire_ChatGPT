@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { replacementEvidence,manufacturerLifecycleContext } from '../services/equipmentAssetLifecycle';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { CLINICAL_SERVICE_LEVELS, TRANSPORT_SERVICE_LEVELS, matchesProviderService } from '../services/providerServiceClassification';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
@@ -27,6 +28,7 @@ export function PublicEquipmentEvidencePriority({
   const [category, setCategory] = useState('all');
   const [clinical,setClinical]=useState('all');
   const [transport,setTransport]=useState('all');
+  const [replacementOnly,setReplacementOnly]=useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -71,6 +73,7 @@ export function PublicEquipmentEvidencePriority({
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
+      if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
       const searchable = [
         row.name, row.city, ...equipmentDirectoryCounties(row).map(place=>place.name), row.ref.state, row.equipment.map(item =>
           [item.manufacturer, item.brand, item.model, item.supplier, item.details, item.source.label].join(' '),
@@ -78,7 +81,7 @@ export function PublicEquipmentEvidencePriority({
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-  }, [snapshot, state, county, category, query,clinical,transport]);
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
@@ -154,6 +157,7 @@ export function PublicEquipmentEvidencePriority({
         </label>
       </div>
       <div className="grid gap-2 sm:grid-cols-2"><label className="text-sm">Reported clinical service level<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Clinical service level" value={clinical} onChange={e=>{setClinical(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All levels</option><option value="unknown">Unknown</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label><label className="text-sm">Reported transport capability<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Transport capability" value={transport} onChange={e=>{setTransport(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All transport statuses</option><option value="unknown">Unknown</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label></div>
+      <label className="text-sm flex gap-2 items-center"><input type="checkbox" checked={replacementOnly} onChange={e=>{setReplacementOnly(e.target.checked);setPage(1);}}/> Documented replacement proposal or authorization (historical status; verify current opportunity)</label>
       <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
       {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
@@ -162,7 +166,7 @@ export function PublicEquipmentEvidencePriority({
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {PRIMARY_EQUIPMENT_CATEGORIES.map(key=>{const c=coverage.categories[key];return <div key={key} className="rounded border p-2 min-w-0" data-testid={'equipment-coverage-'+key}>
           <h4 className="font-semibold">{categoryLabels.get(key)}</h4>
-          <dl className="text-sm"><dt>Structured equipment evidence</dt><dd>{c.withEvidence.toLocaleString()}</dd><dt>No structured equipment record</dt><dd>{c.withoutEvidence.toLocaleString()}</dd><dt>Dated in-service report (all asset scopes)</dt><dd>{c.inServiceReported.toLocaleString()}</dd><dt>In-service quantity reported</dt><dd>{c.inServiceQuantity.toLocaleString()}</dd><dt>Named manufacturer in service</dt><dd>{c.namedInServiceManufacturer.toLocaleString()}</dd><dt>Other lifecycle evidence only</dt><dd>{c.otherLifecycleOnly.toLocaleString()}</dd><dt>Document text references</dt><dd>{coverage.documentReferenceCoverage[key].withReferences.toLocaleString()}</dd><dt>Document references only (research)</dt><dd>{coverage.documentReferenceCoverage[key].referenceOnly.toLocaleString()}</dd><dt>Neither evidence type</dt><dd>{coverage.documentReferenceCoverage[key].withoutEither.toLocaleString()}</dd><dt>Response-fleet inventory evidence</dt><dd>{coverage.assetCoverage[key].responseFleetInventory.toLocaleString()}</dd><dt>Public-access inventory evidence</dt><dd>{coverage.assetCoverage[key].publicAccessInventory.toLocaleString()}</dd><dt>Mixed municipal inventory evidence</dt><dd>{coverage.assetCoverage[key].mixedMunicipalInventory.toLocaleString()}</dd><dt>Documented receipt</dt><dd>{coverage.assetCoverage[key].datedReceipt.toLocaleString()}</dd><dt>Named apparatus allocation</dt><dd>{coverage.assetCoverage[key].namedApparatus.toLocaleString()}</dd><dt>Named public-site allocation</dt><dd>{coverage.assetCoverage[key].namedPublicSite.toLocaleString()}</dd></dl>
+          <dl className="text-sm"><dt>Structured equipment evidence</dt><dd>{c.withEvidence.toLocaleString()}</dd><dt>No structured equipment record</dt><dd>{c.withoutEvidence.toLocaleString()}</dd><dt>Dated in-service report (all asset scopes)</dt><dd>{c.inServiceReported.toLocaleString()}</dd><dt>In-service quantity reported</dt><dd>{c.inServiceQuantity.toLocaleString()}</dd><dt>Named manufacturer in service</dt><dd>{c.namedInServiceManufacturer.toLocaleString()}</dd><dt>Other lifecycle evidence only</dt><dd>{c.otherLifecycleOnly.toLocaleString()}</dd><dt>Document text references</dt><dd>{coverage.documentReferenceCoverage[key].withReferences.toLocaleString()}</dd><dt>Document references only (research)</dt><dd>{coverage.documentReferenceCoverage[key].referenceOnly.toLocaleString()}</dd><dt>Neither evidence type</dt><dd>{coverage.documentReferenceCoverage[key].withoutEither.toLocaleString()}</dd><dt>Response-fleet inventory evidence</dt><dd>{coverage.assetCoverage[key].responseFleetInventory.toLocaleString()}</dd><dt>Public-access inventory evidence</dt><dd>{coverage.assetCoverage[key].publicAccessInventory.toLocaleString()}</dd><dt>Mixed municipal inventory evidence</dt><dd>{coverage.assetCoverage[key].mixedMunicipalInventory.toLocaleString()}</dd><dt>Documented receipt</dt><dd>{coverage.assetCoverage[key].datedReceipt.toLocaleString()}</dd><dt>Named apparatus allocation</dt><dd>{coverage.assetCoverage[key].namedApparatus.toLocaleString()}</dd><dt>Named public-site allocation</dt><dd>{coverage.assetCoverage[key].namedPublicSite.toLocaleString()}</dd><dt>Manufacturer lifecycle reference</dt><dd>{coverage.assetCoverage[key].manufacturerLifecycleReference.toLocaleString()}</dd><dt>Acquisition or purchase date reported</dt><dd>{coverage.assetCoverage[key].datedAcquisition.toLocaleString()}</dd><dt>Warranty end reported</dt><dd>{coverage.assetCoverage[key].datedWarrantyEnd.toLocaleString()}</dd><dt>Service end reported</dt><dd>{coverage.assetCoverage[key].datedServiceEnd.toLocaleString()}</dd><dt>Replacement proposal documented</dt><dd>{coverage.assetCoverage[key].documentedReplacementProposal.toLocaleString()}</dd><dt>Replacement authorization documented</dt><dd>{coverage.assetCoverage[key].documentedReplacementAuthorization.toLocaleString()}</dd><dt>Historical replacement reported</dt><dd>{coverage.assetCoverage[key].historicalReplacement.toLocaleString()}</dd></dl>
           <button type="button" className="workspace-button" onClick={()=>{setMissingCategory(key);setMissingPage(1);}}>Inspect missing evidence</button>
         </div>})}
         </div>
@@ -175,13 +179,13 @@ export function PublicEquipmentEvidencePriority({
       </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
       <p role="status" className="text-sm" data-testid="text-equipment-evidence-result-count">
         {filtered.length.toLocaleString()} matching provider profiles · {filtered.reduce((count, row) =>
-          count + row.equipment.filter(item => category === 'all' || item.category === category).length, 0,
+          count + row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan)).length, 0,
         ).toLocaleString()} matching evidence records
       </p>
       {!filtered.length && <p>No matching profiles have equipment evidence in this selection. That does not establish that equipment is absent.</p>}
       <ul className="divide-y divide-slate-200 dark:divide-slate-700">
         {filtered.slice((currentPage - 1) * 8, currentPage * 8).map(row => {
-          const evidence = row.equipment.filter(item => category === 'all' || item.category === category);
+          const evidence = row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan));
           return <li key={row.evidenceKey} className="py-3 space-y-2 min-w-0" data-testid={`row-equipment-evidence-${row.ref.state}-${row.ref.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
@@ -218,6 +222,9 @@ export function PublicEquipmentEvidencePriority({
                 <div><dt>Deployment</dt><dd>{item.deployment ?? 'Not stated in this source'}</dd></div>
               </dl>
               {dates.length > 0 && <p className="text-sm"><strong>Reported dates:</strong> {dates.map(([label, date]) => `${label}: ${date}`).join(' · ')}</p>}
+              {replacementEvidence(item).signals.map((signal,i)=><p key={i} className="text-sm"><strong>{signal.label}</strong> · {signal.date}. {signal.note}</p>)}
+              {manufacturerLifecycleContext(item)&&<p className="text-xs">{manufacturerLifecycleContext(item)?.detail} {manufacturerLifecycleContext(item)?.limitation} <a className="underline" href={manufacturerLifecycleContext(item)?.sourceUrl} target="_blank" rel="noreferrer">Manufacturer notice</a></p>}
+              <p className="text-xs">Current replacement opportunity not verified.</p>
               <p className="text-sm">{item.details}</p>
               <a className="underline text-sm" href={item.source.url} target="_blank" rel="noreferrer">
                 {item.source.label}{item.source.date ? ` · ${item.source.date}` : ''}

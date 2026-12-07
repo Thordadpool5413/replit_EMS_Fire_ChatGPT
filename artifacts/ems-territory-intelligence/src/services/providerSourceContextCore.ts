@@ -95,7 +95,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
- if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Dated asset observation; reported scope: '+get(fields,'assetContext.scope')+'. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Public-access, municipal, lease, maintenance and response-fleet observations must not be combined or treated as current inventory. No replacement date or current ownership inferred.';
+ if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Dated asset observation; reported scope: '+get(fields,'assetContext.scope')+'. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Public-access, municipal, lease, maintenance and response-fleet observations must not be combined or treated as current inventory. Documented replacement proposals and authorizations are historical events; verify subsequent procurement, delivery, closure and current need. No replacement date or current ownership inferred.';
  if(g.id==='equipment-document-references')return 'Exact document text reference; '+(get(fields,'role')==='contract-recipient'?'contract recipient is not necessarily the equipment end user. ':'')+'A literal quantity is not installed stock. Contract periods are not device warranty or replacement dates. Do not infer delivery, ownership, purchase intent or combine quantities across records.';
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
@@ -120,7 +120,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
- if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Which assets in this '+get(fields,'assetContext.scope')+' observation are still in service, which were received or transferred, and what exact station/apparatus allocation, maintenance responsibility and replacement documentation confirms this?';
+ if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Which assets in this '+get(fields,'assetContext.scope')+' observation remain in service? What acquisition, warranty, service expiration, authorization, delivery, closure and exact station or apparatus records confirm current replacement need?';
  if(g.id==='equipment-document-references'){
   const product=get(fields,'matchedText')||'the referenced equipment';
   const quantity=get(fields,'quantity');

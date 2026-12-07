@@ -63,7 +63,7 @@ export const providerDocumentRecords: ProviderEvidence[] = [
     equipment: [
       { category: 'aed', status: 'In service reported', details: 'In the 2021 minutes, two AED models were in use. Six units had batteries the department could no longer procure. Model names and total fleet size were not stated.', source: muskegon },
       { category: 'aed', manufacturer: 'ZOLL', supplier: 'ZOLL Medical Corporation', quantity: 8, status: 'Purchase approved',
-        approvedOn: '2021-10-26', details: 'The approved consent agenda authorized the $26,088 replacement purchase.', source: muskegon },
+        approvedOn: '2021-10-26', assetContext:{scope:'unresolved',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2021-10-26',note:'Approved AED replacement purchase; subsequent receipt or current status unverified.'}]}, details: 'The approved consent agenda authorized the $26,088 replacement purchase.', source: muskegon },
     ],
   },
   {

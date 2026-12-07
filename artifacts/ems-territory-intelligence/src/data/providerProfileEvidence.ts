@@ -41,7 +41,7 @@ export type EquipmentStatus = 'In service reported' | 'Documented historically' 
 export type EquipmentAssetScope = 'response-fleet' | 'public-access' | 'municipal-mixed' | 'department-allocation' | 'leased-assets' | 'maintenance-scope' | 'unresolved';
 export type EquipmentQuantityBasis = 'dated-inventory' | 'purchase' | 'authorized' | 'requested' | 'service-covered' | 'allocation' | 'ordered-bundles' | 'leased-units' | 'replacement' | 'unresolved';
 export type EquipmentAssetEvent = {
-  kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-reported';
+  kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-authorized' | 'replacement-reported';
   /** Preserve the actual precision and wording of the retained date. */
   date: string;
   note: string;
@@ -55,7 +55,29 @@ export type EquipmentAssetAllocation = {
   stationAddress?: string;
   stationDirectoryUrl?: string;
 };
+/** A reviewed procurement event tied to one native project or explicitly bounded program.
+ * Project amounts are contextual, not independent transactions or pipeline value. */
+export type EquipmentCapitalProject = {
+ projectId: string;
+ sourceRecordId: string;
+ relationship: 'exact-project' | 'program-context';
+ stage: 'proposal' | 'authorization' | 'solicitation-open' | 'solicitation-closed' | 'award' | 'ordered' | 'received' | 'deployed' | 'cancelled';
+ eventOn: string;
+ fundingStatus?: 'requested' | 'budget-identified' | 'authorized' | 'unknown';
+ packageAmount?: number;
+ fundingBasis?: string;
+ purchasingWindow?: string;
+ procurementMethod?: 'competitive' | 'sole-source' | 'cooperative' | 'unreported';
+ incumbentManufacturer?: string;
+ incumbentModel?: string;
+ authority?: string;
+ projectContact?: string;
+ noticeDeadline?: string;
+ officialStatusCheckedOn?: string;
+ limitation?: string;
+};
 export type EquipmentAssetContext = {
+  capitalProject?: EquipmentCapitalProject;
   scope: EquipmentAssetScope;
   quantityBasis: EquipmentQuantityBasis;
   events?: EquipmentAssetEvent[];
@@ -386,13 +408,13 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         category: 'aed', status: 'In service reported',
         deployment: 'County public-access AED program', owner: 'Flagler County', maintainedBy: 'Flagler County Fire Rescue',
-        assetContext:{scope:'public-access',quantityBasis:'unresolved',events:[{kind:'replacement-reported',date:'2026-08-27',note:'Replacement reported in county announcement; installed model and quantity unspecified.'}]},
+        assetContext:{scope:'public-access',quantityBasis:'unresolved',capitalProject:{projectId:'flagler-2026-public-aed-program',sourceRecordId:'flagler-2026-08-27-news',relationship:'program-context',stage:'deployed',eventOn:'2026-08-27',authority:'Board of County Commissioners (funding request); Fire Rescue (program management)',projectContact:'Michael Tucker, Fire Rescue Chief (quoted in the August 2026 release)',limitation:'County reported replacement activity, but the announcement does not establish the exact purchase order, installed quantity or closure of the June request.'},events:[{kind:'replacement-reported',date:'2026-08-27',note:'Replacement reported in county announcement; installed model and quantity unspecified.'}]},
         details: 'The county reported replacing older AEDs with units compatible with cardiac monitors carried on Fire Rescue ambulances and engines. Installed model and quantity were not stated in the announcement.',
         source: flaglerDeployment,
       },
       {
         category: 'aed', quantity: 22, status: 'Proposed purchase',
-        assetContext:{scope:'public-access',quantityBasis:'requested'},
+        assetContext:{scope:'public-access',quantityBasis:'requested',capitalProject:{projectId:'flagler-2026-public-aed-program',sourceRecordId:'flagler-2026-06-15-item-7e',relationship:'exact-project',stage:'proposal',eventOn:'2026-06-15',fundingStatus:'requested',packageAmount:46268,fundingBasis:'Proposed General Fund reserve transfer for AEDs and cabinets, contingent on approval.',authority:'Board of County Commissioners',limitation:'Request quantity only. Do not equate with the subsequent program-level deployment report.'},events:[{kind:'replacement-proposed',date:flaglerBudget.date,note:'22 AEDs requested; later county announcement reports replacement but does not establish the exact quantity or transaction.'}]},
         deployment: 'County public buildings and parks',
         details: 'June replacement request. This quantity applies to the request.',
         source: flaglerBudget,
@@ -571,6 +593,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         category: 'monitor', manufacturer: 'Stryker', supplier: 'Stryker Sales, LLC', model: 'LIFEPAK 35',
         quantity: 21, status: 'Purchase approved', approvedOn: '2026-08-05',
+        assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:'pembroke-26-2757',sourceRecordId:'26-2757',relationship:'exact-project',stage:'authorization',eventOn:'2026-08-05',fundingStatus:'authorized',packageAmount:1072958.05,fundingBasis:'Budget account 001-529-4003-664352-0000-0000, Special Equipment - Rescue; package ceiling, not expenditure.',procurementMethod:'sole-source',incumbentManufacturer:'Stryker',incumbentModel:'LIFEPAK 15 V1',authority:'City Commission (approved); Fire Rescue (requesting department)',limitation:'Stryker city standard and sole-source approval; 16 existing monitors identified for trade-in. No executed order, receiving record or current open competition established.'},events:[{kind:'replacement-authorized',date:'2026-08-05',note:'Authorized purchase package includes trade-in of 16 existing LIFEPAK 15 V1 units; execution and delivery unreported.'}]},
         details: 'Commission authorized the purchase. The record does not state an executed purchase or delivery date.',
         source: pembrokePurchase,
       },
@@ -594,10 +617,12 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     equipment: [
       {
         category: 'monitor', model: 'ZOLL Zenix', quantity: 24, status: 'Proposed purchase',
+        assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{projectId:'newport-26-1985',sourceRecordId:'26-1985',relationship:'exact-project',stage:'proposal',eventOn:'2026-03-24',fundingStatus:'requested',packageAmount:1774636.53,fundingBasis:'Proposed amendment 26-064 from the Fire Department equipment fund, for monitor and mechanical CPR package.',procurementMethod:'cooperative',authority:'City Council (proposed approval); Administrative Services (proposed purchase order authority)',limitation:'Staff recommendation via NPPGov PS 25850. Published legislative record and draft meeting record do not establish final approval or delivery.'},events:[{kind:'replacement-proposed',date:newportAgenda.date,note:'Staff recommended replacement monitor/defibrillators; approval and current procurement status unverified.'}]},
         details: 'Replacement monitor/defibrillators listed in the council staff recommendation.', source: newportAgenda,
       },
       {
         category: 'cpr', model: 'ZOLL AutoPulse NXT', quantity: 11, status: 'Proposed purchase',
+        assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{projectId:'newport-26-1985',sourceRecordId:'26-1985',relationship:'exact-project',stage:'proposal',eventOn:'2026-03-24',procurementMethod:'cooperative',limitation:'Same combined recommendation as 24 monitors. No separate CPR appropriation or final approval established.'}},
         details: 'Mechanical CPR devices listed in the same recommendation, with components and warranties.',
         source: newportAgenda,
       },

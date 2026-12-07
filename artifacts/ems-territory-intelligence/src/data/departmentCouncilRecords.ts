@@ -120,7 +120,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         supplier: 'ZOLL Medical Corporation',
         quantity: 2,
         status: 'Proposed purchase',
-        assetContext:{scope:'response-fleet',quantityBasis:'requested'},
+        assetContext:{scope:'response-fleet',quantityBasis:'requested',capitalProject:{projectId:'westbrook-fy2025-monitor-replacement',sourceRecordId:'westbrook-fy2025-first-reading',relationship:'exact-project',stage:'proposal',eventOn:westbrook.date,fundingStatus:'budget-identified',packageAmount:87017.92,fundingBasis:'FY2025 capital improvement plan; proposed amount net of trade-in, not a paid transaction.',authority:'City Council (first-reading proposal)',incumbentManufacturer:'ZOLL',limitation:'Approval, award, receipt and current need not verified; fiscal-year budget reference is not a future buying window.'},events:[{kind:'replacement-proposed',date:westbrook.date,note:'First-reading proposal; FY2025 capital improvement plan funding identified. Approval, execution and current status unverified.'}]},
         details:
           'First-reading proposal for two replacement monitors with an $8,500 trade-in allowance for one replaced unit.',
         source: westbrook,

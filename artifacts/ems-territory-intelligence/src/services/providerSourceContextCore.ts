@@ -100,6 +100,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(get(fields,'federalAwardDetail.id'))return 'Exact retained federal contract detail for an already associated legal contractor. Recipient address is not place of performance; no end-user purchase, current installed fleet, available funding or qualified opportunity inferred.';
  if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Dated asset observation; reported scope: '+get(fields,'assetContext.scope')+'. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Public-access, municipal, lease, maintenance and response-fleet observations must not be combined or treated as current inventory. Documented replacement proposals and authorizations are historical events; verify subsequent procurement, delivery, closure and current need. No replacement date or current ownership inferred.';
  if(g.id==='equipment-document-references')return 'Exact document text reference; '+(get(fields,'role')==='contract-recipient'?'contract recipient is not necessarily the equipment end user. ':'')+'A literal quantity is not installed stock. Contract periods are not device warranty or replacement dates. Do not infer delivery, ownership, purchase intent or combine quantities across records.';
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
@@ -125,6 +126,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(get(fields,'federalAwardDetail.id'))return 'Who was the actual end user for this federal contract? Confirm the documented equipment/service, delivery location, completion, subsequent procurement and current replacement need independently.';
  if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Which assets in this '+get(fields,'assetContext.scope')+' observation remain in service? What acquisition, warranty, service expiration, authorization, delivery, closure and exact station or apparatus records confirm current replacement need?';
  if(g.id==='equipment-document-references'){
   const product=get(fields,'matchedText')||'the referenced equipment';
@@ -164,7 +166,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  let native:string[]=[],namespace=family;
  switch(family){
  case 'equipment-document-references':if(id('recordId')&&id('source.url')&&id('sourceField')&&id('start'))native=[id('source.url'),id('recordId'),id('sourceField'),id('start')];break;
- case 'funding':{const a=id('rowId','evidenceId','transactionId');if(a)native=[id('documentId','source.url'),a];break;}
+ case 'funding':{const a=id('rowId','evidenceId','transactionId','federalAwardDetail.id');if(a)native=[id('documentId','source.url'),a];break;}
  case 'procurement':{const a=id('evidenceId');if(a)native=[id('source.url'),a];break;}
  case 'official-enrollments':if(id('npi')&&id('enrollmentId'))native=[id('npi'),id('enrollmentId')];break;
  case 'official-credentials':if(id('reportedState')&&id('scope')&&id('credential'))native=[id('reportedState'),id('scope'),id('credential')];break;
@@ -188,7 +190,7 @@ function revisionFields(g:FieldGroup,row:FieldValue[]){
  return canonicalFields(g.id==='wa-contractor'?fields.map(v=>({...v,field:v.field.replace(/^row\./,''),path:v.path.replace(/^row\./,'')})):fields);
 }
 const priority:Record<string,number>={procurement:0,equipment:1,funding:2,quality:3,operations:4,people:5,claims:6,stations:7,service:8,license:9,identity:10,staff:11};
-const important=(f:FieldValue)=>f.field.startsWith('assetContext.')||/^(title|label|name|model|manufacturer|category|status|quantity|family|matchedText|sourceField|contractStartsOn|contractEndsOn|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
+const important=(f:FieldValue)=>/^federalAwardDetail\.fields\.(description|recipientName|recipientState|performanceState|performanceCounty|totalObligation|totalOutlay|performanceEnd)$/.test(f.field)||f.field.startsWith('assetContext.')||/^(title|label|name|model|manufacturer|category|status|quantity|family|matchedText|sourceField|contractStartsOn|contractEndsOn|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
 export function displayDetail(fields:FieldValue[]){
  const selected=[...fields.filter(important),...fields.filter(f=>!important(f)&&!/^(source\.|sourceUrl|row\.sourceUrl|corroboration|identityReview)/.test(f.field))];
  // Bound the summary, not the original values. Retain complete individual typed fields in the detail view.

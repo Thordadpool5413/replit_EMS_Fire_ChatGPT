@@ -31,6 +31,20 @@ const santeeStaff = {
 
 export const providerDocumentRecords: ProviderEvidence[] = [
   {
+    registryKey: 'NPI:1255193140', registryName: 'HH HEALTH SYSTEM - EMERGENCY MEDICAL SERVICES LLC',
+    identitySources: [
+      {label:'NPPES organization 1255193140',date:'Accessed 2026-12-07',url:'https://npiregistry.cms.hhs.gov/provider-view/1255193140'},
+      {label:'HEMSI operating locations',date:'Accessed 2026-12-07',url:'https://www.hemsi.org/locations'},
+      {label:'Health Care Authority of the City of Huntsville audited FY2026 statements, Note 1',date:'Fiscal year ended 2026-06-30',url:'https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/27-062_27-062-CPA-HCA%20of%20the%20City%20of%20Huntsville-26.pdf#page=24'},
+      {label:'USAspending federal legal recipient UEI USFASNDLKR95',date:'Accessed 2026-12-07',url:'https://www.usaspending.gov/recipient/4061bf21-6db0-32a8-37e4-26eb4c5d7dab-C/latest'},
+    ],
+    accountContext:[
+      {area:'Purchasing',title:'Federal EMS and AED program service contract (NASA)',detail:'Federal award 80NSSC26P1476 reports $132,527 obligated to HH Health System Emergency Medical Services LLC (UEI USFASNDLKR95), with service performance in Huntsville, Madison County, Alabama from November 1, 2026 to October 31, 2027. NPPES NPI 1255193140 has the same legal organization name and a Huntsville land ambulance practice location; the operator lists a NASA location. This is a contractor service award, not a purchase of a specific device, available capital or an active bid.',source:{label:'USAspending exact federal award detail',date:'Accessed 2026-12-07',url:'https://api.usaspending.gov/api/v2/awards/CONT_AWD_80NSSC26P1476_8000_-NONE-_-NONE-/'}},
+      {area:'Capital planning',title:'Separate ten-ambulance project, ITB-2025-002',detail:'On July 29, 2025, the parent Health Care Authority issued a bid for ten ambulances owned by the Authority and operated by its wholly owned EMS subsidiary. It reports $2,500,000 in HRSA federal support, an August 25, 2025 bid deadline and a planned April 1, 2027 delivery/final purchase. The bid deadline has elapsed. Verify the awarded vendor, contract execution, final specifications, delivery, equipment allocation and subsequent approved purchases. This is not the NASA award and is not a verified open solicitation, purchase completion or device opportunity.',source:{label:'Huntsville Hospital Health System invitation to bid ITB-2025-002, pages 1-2',date:'2025-07-29',url:'https://hh.health/wp-content/uploads/ITB-for-10-Ambulances-for-EMS-Operations.pdf#page=3'}},
+      {area:'Purchasing',title:'Legal organization and operating identity over time',detail:'The parent Authority reports in its FY2026 audited statements that its EMS subsidiary assumed the former HEMSI operations, assets, employees, rights and obligations on January 1, 2024. Keep historical provider NPI 1336178458 distinct from current legal NPI 1255193140; do not automatically reassign old awards, billing or equipment. The 2025 ITB separately confirms the parent ownership and subsidiary operator roles.',source:{label:'Health Care Authority audited financial statements, FY2026, Note 1',date:'Fiscal year ended 2026-06-30',url:'https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/27-062_27-062-CPA-HCA%20of%20the%20City%20of%20Huntsville-26.pdf#page=24'}},
+    ],
+  },
+  {
     registryKey: 'NPI:1710983929', registryName: 'CAMBRIA COMMUNITY HEALTHCARE DISTRICT',
     equipment: [{ category: 'monitor', manufacturer: 'ZOLL', model: 'X Series Manual Monitor/Defibrillator', quantity: 4,
       status: 'Service agreement', assetContext:{scope:'leased-assets',quantityBasis:'leased-units',events:[{kind:'lease-start',date:'2020-06-30',note:'Audited statements report the lease for four units.'},{kind:'right-to-use',date:'2023-06-30',note:'Right-to-use asset reported as of fiscal year end; current possession not established.'}]}, details: 'The audited statements record a June 30, 2020 lease for four units. This was a right-to-use asset at June 30, 2023.',

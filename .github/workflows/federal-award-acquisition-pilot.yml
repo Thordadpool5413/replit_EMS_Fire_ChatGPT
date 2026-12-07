@@ -1,0 +1,36 @@
+name: Federal award acquisition pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/data/acquire_federal_award_details.py'
+      - 'scripts/data/test_acquire_federal_award_details.py'
+      - 'scripts/data/acquire_fema_award_identity.py'
+      - 'scripts/fixtures/federal-award-pilot-worklist.jsonl'
+      - 'artifacts/ems-territory-intelligence/build/data/federal-award-detail-source.json'
+      - '.github/workflows/federal-award-acquisition-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify bounded acquisition code
+        run: |
+          python3 -m unittest discover -s scripts/data -p 'test_acquire_federal_award_details.py'
+          python3 -m unittest discover -s scripts/data -p 'test_acquire_fema_award_identity.py'
+      - name: Acquire exact public contract details and transaction history
+        run: |
+          python3 scripts/data/acquire_federal_award_details.py --limit 3 --transaction-awards 3 --output generated-artifacts/federal-award-pilot/contract-detail-candidate.json --receipt generated-artifacts/federal-award-pilot/contract-detail-receipt.json
+      - name: Acquire exact federal evidence for retained FEMA pilot records
+        run: |
+          python3 scripts/data/acquire_fema_award_identity.py --input scripts/fixtures/federal-award-pilot-worklist.jsonl --limit 3 --output generated-artifacts/federal-award-pilot/fema-evidence.json --cache generated-artifacts/federal-award-pilot/fema-cache
+      - name: Retain public source receipts and distinguish acquisition outcomes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: federal-award-acquisition-receipts
+          path: generated-artifacts/federal-award-pilot/
+          if-no-files-found: warn

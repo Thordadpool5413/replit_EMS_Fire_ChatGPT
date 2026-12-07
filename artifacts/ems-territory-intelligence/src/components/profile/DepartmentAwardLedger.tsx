@@ -1,3 +1,4 @@
+import {RetainedFederalAwardFields} from '../RetainedFederalAwardDetail';
 import {FederalAwardEvidenceLookup} from '../FederalAwardEvidence';
 import { Landmark } from 'lucide-react';
 import type { ProviderProfileRef } from '../../navigation/providerProfileUrl';
@@ -54,6 +55,7 @@ export function DepartmentAwardLedger({
               <h3>{a.title}</h3>
               <p>{a.status} · {a.basis}</p>
               <ProviderSourceLink source={a.source} />
+              {a.federalAwardDetail&&<RetainedFederalAwardFields record={a.federalAwardDetail}/>}
               {a.evidenceType==='fema-afg'&&a.awardCode&&<FederalAwardEvidenceLookup awardNumber={a.awardCode} sourceState={record.state} sourceRecipient={a.recipient}/>}
             </li>
           ))}

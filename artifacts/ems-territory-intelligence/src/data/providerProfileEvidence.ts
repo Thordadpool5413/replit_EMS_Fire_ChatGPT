@@ -144,6 +144,8 @@ export type ProviderEquipmentEvidence = {
 };
 
 export type ProviderFundingEvidence = {
+  /** Exact source-native supplement to an already linked contractor record; not an end-user association. */
+  federalAwardDetail?: import('../services/retainedFederalAwardDetail').RetainedFederalAwardDetail;
   /** Exact retained description, not an installed device assertion. */
   equipmentSource?: {recordId:string;field:string;text:string;role:'grant-recipient'|'contract-recipient'|'assistance-applicant'};
   evidenceType?: 'fema-public-assistance' | 'fema-afg';

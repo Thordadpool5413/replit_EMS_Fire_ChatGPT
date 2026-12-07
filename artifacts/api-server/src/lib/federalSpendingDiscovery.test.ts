@@ -54,3 +54,23 @@ test('client validator rejects fabricated dates, links, duplicate IDs and change
  const p=normalizeFederalDiscovery(payload([grant()]),q,now);
  for(const x of [{...p,fetchedAt:'2025-01-01'},{...p,sourceRows:2},{...p,query:{...q,state:'GA'}},{...p,candidates:[{...p.candidates[0],sourceUrl:'https://evil.example'}]},{...p,candidates:[{...p.candidates[0],endDate:'2024-01-01'}]}])assert.throws(()=>validateFederalPage(x,q,now));
 });
+
+test('geographic research scopes separate recipient and primary place of performance',()=>{
+ const recipient={...q,geography:'recipient',countyFips:'12009'} as const;
+ const performance={...q,geography:'performance',countyFips:'12009'} as const;
+ assert.equal(parseFederalQuery({...recipient,countyFips:'13009'},now),undefined);
+ assert.equal(parseFederalQuery({...recipient,state:'all'},now),undefined);
+ assert.equal(parseFederalQuery({...recipient,countyFips:'12000'},now),undefined);
+ assert.deepEqual(federalRequest(recipient,now).filters.recipient_locations,[{country:'USA',state:'FL',county:'009'}]);
+ assert.deepEqual(federalRequest(performance,now).filters.place_of_performance_locations,[{country:'USA',state:'FL',county:'009'}]);
+ assert.equal(federalRequest({...q,state:'all',geography:'performance'},now).filters.place_of_performance_scope,'domestic');
+ const fromGa=grant('ASST_NON_ga',{'Recipient Location':{location_country_code:'USA',state_code:'GA',county_code:'001'},'Primary Place of Performance':{location_country_code:'USA',state_code:'FL',county_code:'009'}});
+ const fromFl=grant('ASST_NON_fl',{'Recipient Location':{location_country_code:'USA',state_code:'FL',county_code:'009'},'Primary Place of Performance':{location_country_code:'USA',state_code:'GA',county_code:'001'}});
+ const recipientPage=normalizeFederalDiscovery(payload([fromGa,fromFl]),recipient,now);
+ const performancePage=normalizeFederalDiscovery(payload([fromGa,fromFl]),performance,now);
+ assert.deepEqual(recipientPage.candidates.map(x=>x.id),['ASST_NON_fl']);
+ assert.deepEqual(performancePage.candidates.map(x=>x.id),['ASST_NON_ga']);
+ assert.equal(performancePage.candidates[0].state,'GA');
+ assert.equal(performancePage.withheld,1);
+ assert.throws(()=>validateFederalPage({...performancePage,candidates:[{...performancePage.candidates[0],details:{...performancePage.candidates[0].details,performanceCountyCode:'001'}}]},performance,now));
+});

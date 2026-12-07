@@ -2,6 +2,7 @@ import React from 'react';
 import type {SourceContext} from '../../services/providerSourceContextCore';
 import {publicSourceUrl} from '../../services/providerSourceContextCore';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
+import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {useProviderSourceContext} from './useProviderSourceContext';
 
 type Props={context?:SourceContext;loading?:boolean;error?:boolean;onRetry?:()=>void};
@@ -12,6 +13,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {loading&&<p role="status">Loading retained provider observations...</p>}
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
+   {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
    {!!context.unavailable.length&&<p role="status">Some sources are unavailable: {context.unavailable.join('; ')}. Other available evidence remains visible. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
    <p className="text-xs">{context.preparation.length} preparation records from {context.observations.filter(o=>o.kind==='observation').length.toLocaleString()} projected source rows. Repeated source relationships are not additive. Unknown fields are withheld.</p>
    {!context.preparation.length&&<p>No eligible source observation is available for preparation. Continue identity and evidence discovery.</p>}

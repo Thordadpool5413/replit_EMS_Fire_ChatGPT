@@ -1,3 +1,4 @@
+import {qualifyProviderOpportunities,qualificationText,commercialLabels} from './opportunityQualification';
 import {capitalProjectFacts} from './equipmentCapitalPlanning';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
@@ -248,6 +249,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         .join(' · '),
       source: unit.source.label + ' · ' + unit.source.date,
     });
+  for(const q of qualifyProviderOpportunities(evidence?.equipment??[]))if(q.projectId)facts.push({kind:'procurement',label:commercialLabels[q.outcome]+' · '+q.projectId,value:qualificationText(q),source:q.sources.map(s=>s.label+' · '+s.date+' · '+s.url).join(' | ')});
   for(const p of capitalProjectFacts(evidence?.equipment??[]))facts.push({kind:'procurement',label:p.label,value:p.detail,source:p.source.label+' · '+p.source.date+' · '+p.source.url});
   for (const fund of evidence?.funding ?? [])
     facts.push({

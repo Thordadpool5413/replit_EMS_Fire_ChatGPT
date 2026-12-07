@@ -27,7 +27,7 @@ export const nycFireProcurement = {
       category: 'aed', manufacturer: 'Stryker / Physio-Control', model: 'LIFEPAK CR2',
       supplier: 'Wingglee, LLC', quantity: 66, status: 'Purchase documented',
       deployment: 'Ordered by FDNY EMS Technical Services',
-      assetContext:{scope:'department-allocation',quantityBasis:'ordered-bundles'},
+      assetContext:{scope:'department-allocation',quantityBasis:'ordered-bundles',capitalProject:{projectId:'nyc-pin-05726W0030001',sourceRecordId:'20251218027',relationship:'exact-project',stage:'award',eventOn:'2025-12-26',documentKind:'award',procurementMethod:'named-vendor',packageAmount:122991,fundingBasis:'Published award for 66 AED bundles, not current funding or expenditure.',authority:'FDNY EMS Technical Services (ordering department)',limitation:'Award notice; exact order date, receipt, deployed count and future need unverified.'}},
       details: 'The published award identifies 66 bundles ordered, part 99512-001261. The exact order, delivery and payment dates and the number currently in service were not published in this notice.',
       source: aedAward,
     },
@@ -48,7 +48,7 @@ export const nycFireProcurement = {
     },
     {
       title: 'LIFEPAK CR2 AED bundle order', status: 'Awarded', amount: 122991, purchasingVehicle: '05726W0030001',
-      basis: 'The published amount covers 66 AED bundles awarded to Wingglee, LLC.',
+      transactionId:'nyc-pin-05726W0030001',basis: 'The published amount covers 66 AED bundles awarded to Wingglee, LLC.',
       source: aedAward,
     },
     {

@@ -3,6 +3,7 @@ import { agencyCoverageEvidence } from './agencyCoverageEvidence';
 import { chicagoDefibrillatorPayments, departmentPublishedReports } from './departmentPublishedReports';
 import { nycFireProcurement } from './nycFireProcurement';
 import {departmentCouncilRecords} from './departmentCouncilRecords';
+import {capitalPlanningBudgetEvidence} from './capitalPlanningBudgetEvidence';
 import fireBillingIdentities from './fireBillingIdentityMatches.json';
 import massachusettsLicenseCrosswalk from './massachusettsLicenseCrosswalk.json';
 import { interstateProviderEvidence } from './interstateProviderEvidence';
@@ -76,6 +77,23 @@ export type EquipmentCapitalProject = {
  projectContact?: string;
  noticeDeadline?: string;
  officialStatusCheckedOn?: string;
+ /** Current-status fields require an exact source record and scope; never derive from feed presence. */
+ scopeId?: string;
+ documentKind?: 'capital-plan'|'budget-amendment'|'solicitation'|'addendum'|'award'|'purchase-order'|'receiving'|'deployment'|'cancellation'|'status-check';
+ noticeId?: string;
+ noticeStatus?: 'open'|'closed'|'cancelled';
+ addendaCheckedOn?: string;
+ plannedProjectStartsOn?: string;
+ plannedProjectEndsOn?: string;
+ plannedFiscalYear?: number;
+ availableFundingAmount?: number;
+ availableFundingAsOf?: string;
+ availableFundingBasis?: string;
+ remainingPurchaseQuantity?: number;
+ remainingQuantityAsOf?: string;
+ remainingQuantityBasis?: string;
+ nextMilestone?: string;
+ nextMilestoneOn?: string;
  limitation?: string;
 };
 export type EquipmentAssetContext = {
@@ -687,6 +705,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     }],
   },
   ...departmentCouncilRecords,
+  ...capitalPlanningBudgetEvidence,
   ...expandedProviderRecords,
   ...municipalBillingRecords,
   ...providerDocumentRecords,

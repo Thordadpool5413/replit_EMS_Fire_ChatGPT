@@ -1,3 +1,4 @@
+import {projectFederalTransactionHistory} from '../src/services/federalTransactionLifecycle';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -6,6 +7,10 @@ import {federalRetainedFields,nativeContractId,parseFederalAwardDetailEdition,ty
 const read=(path:string)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const snapshot=read('../public/data/national-aed-procurement.json') as {schemaVersion:number;source:string;byState:Record<string,{awards:{id:string;recipient:string;county:string}[]}>};
 const source=read('./data/federal-award-detail-source.json') as {schemaVersion:number;source:string;records:{id:string;sourceUrl:string;observedOn:string;payload:Record<string,unknown>}[]};
+const transactionSource=read('./data/federal-award-transaction-source.json') as {schemaVersion:number;source:string;histories:{awardId:string}[]};
+assert.equal(transactionSource.schemaVersion,1);assert.equal(transactionSource.source,'USAspending');
+const transactionByAward=new Map(transactionSource.histories.map(h=>[h.awardId,h]));
+assert.equal(transactionByAward.size,transactionSource.histories.length);
 const counties=read('../../../scripts/fixtures/census-2026-county-identities.json').counties as {GEOID:string;USPS:string}[];
 const stateCodes=new Map(counties.map(c=>[c.USPS,c.GEOID.slice(0,2)])),countyStates=new Map(counties.map(c=>[c.GEOID,c.USPS]));
 const retained=new Map<string,{state:string;recipient:string;county:string}>();
@@ -27,6 +32,7 @@ function agency(v:unknown){
  const a=obj(v);return {name:string(obj(a.toptier_agency).name),sub:string(obj(a.subtier_agency).name),office:string(a.office_agency_name)};
 }
 assert.equal(source.schemaVersion,1);assert.equal(source.source,'USAspending');
+assert.ok(transactionSource.histories.every(h=>source.records.some(s=>s.id===h.awardId)),'Unbound transaction history');
 const records:RetainedFederalAwardDetail[]=source.records.map(s=>{
  const p=s.payload,prior=retained.get(s.id),r=obj(p.recipient),g=geography(r.location),performance=geography(p.place_of_performance),period=obj(p.period_of_performance),contract=obj(p.latest_transaction_contract_data),award=agency(p.awarding_agency),fund=agency(p.funding_agency);
  assert.ok(prior&&nativeContractId(s.id)&&p.generated_unique_award_id===s.id&&p.category==='contract','Exact retained award identity required');
@@ -43,7 +49,7 @@ const records:RetainedFederalAwardDetail[]=source.records.map(s=>{
  awardingAgency:award.name,awardingSubAgency:award.sub,awardingOffice:award.office,fundingAgency:fund.name,fundingSubAgency:fund.sub,fundingOffice:fund.office,
  naics:string(contract.naics),naicsDescription:string(contract.naics_description),psc:string(contract.product_or_service_code),pscDescription:string(contract.product_or_service_description),solicitationId:string(contract.solicitation_identifier),competition:string(contract.extent_competed_description),setAside:string(contract.type_set_aside_description),numberOfOffers:string(contract.number_of_offers_received),pricingType:string(contract.type_of_contract_pricing_description)};
  assert.equal(Object.keys(fields).length,federalRetainedFields.length);
- return {id:s.id,sourceUrl:s.sourceUrl,observedOn:s.observedOn,retainedSourceId:'usaspending:'+s.id,relationship:'contract-recipient',payloadSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),fields};
+ return {id:s.id,sourceUrl:s.sourceUrl,observedOn:s.observedOn,retainedSourceId:'usaspending:'+s.id,relationship:'contract-recipient',payloadSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),fields,...(transactionByAward.has(s.id)?{transactionHistory:projectFederalTransactionHistory(transactionByAward.get(s.id),s.id,fields.totalObligation)}:{})};
 });
 export const federalAwardDetailEdition:FederalAwardDetailEdition=parseFederalAwardDetailEdition({schemaVersion:1,source:'USAspending',retainedContractRows:retained.size,records});
 export const retainedFederalAwardDetailById=new Map(federalAwardDetailEdition.records.map(r=>[r.id,r]));

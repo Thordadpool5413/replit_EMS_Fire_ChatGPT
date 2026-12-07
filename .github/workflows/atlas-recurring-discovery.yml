@@ -45,10 +45,11 @@ jobs:
           if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
             git fetch --no-tags origin "$ref"
             git worktree add --detach "$work" FETCH_HEAD
-            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
-            test "$(git -C "$work" ls-tree -r --name-only HEAD -- feed.json)" = "feed.json"
-            prior="$work/feed.json"
-            test -f "$prior" && test ! -L "$prior"
+            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+            if test -f "$work/feed.json"; then
+              prior="$work/feed.json"
+              test ! -L "$prior"
+            fi
           else
             code=$?
             test "$code" -eq 2
@@ -102,7 +103,7 @@ jobs:
           work="$RUNNER_TEMP/atlas-national-feed"
           git fetch --no-tags origin "$ref"
           git worktree add --detach "$work" FETCH_HEAD
-          git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+          git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
           test -f "$work/feed.json" && test ! -L "$work/feed.json"
           test ! -L "$work/national"
           pnpm --dir scripts exec tsx monitor-national-procurement.mts "$work/national"
@@ -110,4 +111,52 @@ jobs:
           git -C "$work" add -- national/
           git -C "$work" diff --cached --quiet && exit 0
           git -C "$work" -c user.name=atlas-discovery-bot -c user.email=atlas-discovery-bot@users.noreply.github.com commit -m "Refresh bounded national procurement research samples"
+          git -C "$work" push origin "HEAD:$ref"
+
+  local-acquisition:
+    needs: national-acquisition
+    if: always() && github.ref == 'refs/heads/main' && vars.ATLAS_PUBLIC_DISCOVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      ATLAS_PUBLIC_DISCOVERY_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify local source contracts
+        run: pnpm --dir scripts exec tsx --test ../artifacts/api-server/src/lib/localProcurementCollector.test.ts ../artifacts/ems-territory-intelligence/src/services/localProcurementResolution.test.ts
+      - name: Independently sample local public documents and awards
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/atlas/public-discovery-feed
+          work="$RUNNER_TEMP/atlas-local-feed"
+          if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
+            git fetch --no-tags origin "$ref"
+            git worktree add --detach "$work" FETCH_HEAD
+            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+          else
+            code=$?
+            test "$code" -eq 2
+            git worktree add --detach "$work" HEAD
+            git -C "$work" switch --orphan atlas-local-feed-initial
+          fi
+          test ! -L "$work/local"
+          pnpm --dir scripts exec tsx monitor-local-procurement.mts "$work/local"
+          test "$(find "$work/local" -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 5
+          git -C "$work" add -- local/
+          git -C "$work" diff --cached --quiet && exit 0
+          git -C "$work" -c user.name=atlas-discovery-bot -c user.email=atlas-discovery-bot@users.noreply.github.com commit -m "Refresh reviewed local procurement source samples"
           git -C "$work" push origin "HEAD:$ref"

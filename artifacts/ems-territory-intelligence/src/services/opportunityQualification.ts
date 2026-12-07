@@ -16,7 +16,7 @@ export type Qualification={
  key:string;projectId?:string;category:EquipmentCategory;outcome:CommercialOutcome;stage:CapitalProjectState|'unlinked-lifecycle';asOf:string;
  freshness:'checked-today'|'stale-check'|'not-checked';checkedOn?:string;
  reason:string;nextAction:string;plannedWindow?:string;deadline?:string;nextMilestone?:string;
- authority?:string;projectContact?:string;incumbent?:string;incumbentManufacturer?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
+ authority?:string;procurementMethod?:string;projectContact?:string;incumbent?:string;incumbentManufacturer?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
  sources:ProviderEvidenceSource[];limitations:string[];
 };
 const day=(s:unknown):s is string=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -86,7 +86,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  if(stage==='related-deployment-review')nextAction='Confirm exact project closure and any genuinely remaining purchasing scope; do not reopen the historical proposal.';
  if(stage==='notice-status-review'||stage==='open-competitive-notice'&&outcome!=='active-competitive')nextAction='Recheck the official notice, addenda, deadline, cancellation and exact remaining scope before responding.';
  const milestone=consensus(exact,o=>day(o.project.nextMilestoneOn)&&o.project.nextMilestoneOn>=asOf&&text(o.project.nextMilestone)?o.project.nextMilestoneOn+' · '+o.project.nextMilestone:undefined);
- return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,sources:uniqueSources(all.map(o=>o.equipment.source)),limitations};
+ return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),procurementMethod:consensus(exact,o=>o.project.procurementMethod),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,sources:uniqueSources(all.map(o=>o.equipment.source)),limitations};
 }
 function eligibleResearch(row:ProviderEquipmentEvidence){
  const lifecycle=replacementEvidence(row);
@@ -114,7 +114,7 @@ export function qualificationText(q:Qualification){
  return [commercialLabels[q.outcome],q.category,q.projectId??'No linked project','Evaluated '+q.asOf+' UTC',q.reason,
  q.checkedOn?'Official status check '+q.checkedOn:'Official current status not checked',
  q.plannedWindow,q.deadline&&'Notice deadline '+q.deadline,q.nextMilestone&&'Documented milestone '+q.nextMilestone,
- q.incumbent&&'Incumbent '+q.incumbent,q.authority&&'Authority '+q.authority,q.projectContact&&'Project contact '+q.projectContact,
+ q.incumbent&&'Incumbent '+q.incumbent,q.authority&&'Authority '+q.authority,q.procurementMethod&&'Purchasing process '+q.procurementMethod,q.projectContact&&'Project contact '+q.projectContact,
  q.funding?'Source-reported available funds '+money(q.funding.value)+' as of '+q.funding.asOf+(q.funding.current?'':' (historical)')+' · '+q.funding.basis:'Available funding unknown',
  q.remaining?'Source-reported remaining quantity '+q.remaining.value+' as of '+q.remaining.asOf+(q.remaining.current?'':' (historical)')+' · '+q.remaining.basis:'Remaining quantity unknown',
  'Next action: '+q.nextAction,...q.limitations].filter(Boolean).join(' · ');

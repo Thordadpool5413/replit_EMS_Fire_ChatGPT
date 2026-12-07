@@ -26,10 +26,12 @@ export const durhamCountyEmsEvidence: ProviderEvidence = {
     {
       category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 55, supplier: 'Stryker',
       status: 'Purchase approved', approvedOn: approvedMinutes.date, details: monitorAuthorization, source: approvedMinutes,
+      assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:'durham-county-26-0145',sourceRecordId:'26-0145',relationship:'exact-project',stage:'authorization',eventOn:approvedMinutes.date,scopeId:'26-0145-monitor',fundingStatus:'authorized',packageAmount:2779569.38,fundingBasis:'Combined monitor and AED authorization; never sum across categories. Not paid expenditure or available funding.',procurementMethod:'named-vendor',authority:'Durham County Board of Commissioners',limitation:'Authorized 55 LIFEPAK 35 devices; order, delivery, installation and remaining quantities unverified.'}},
     },
     {
       category: 'aed', manufacturer: 'Stryker', model: 'LIFEPAK CR2', quantity: 26, supplier: 'Stryker',
       status: 'Purchase approved', approvedOn: approvedMinutes.date, details: monitorAuthorization, source: approvedMinutes,
+      assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:'durham-county-26-0145',sourceRecordId:'26-0145',relationship:'exact-project',stage:'authorization',eventOn:approvedMinutes.date,scopeId:'26-0145-aed',fundingStatus:'authorized',packageAmount:2779569.38,fundingBasis:'Combined monitor and AED authorization; never sum across categories. Not paid expenditure or available funding.',procurementMethod:'named-vendor',authority:'Durham County Board of Commissioners',limitation:'Authorized 26 LIFEPAK CR2 devices; order, delivery, installation and remaining quantities unverified.'}},
     },
   ],
   procurement: [

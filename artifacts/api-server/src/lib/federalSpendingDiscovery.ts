@@ -5,7 +5,9 @@ export function federalRequest(q:FederalQuery,now=Date.now()){
  if(!parseFederalQuery(q,now))throw Error('Invalid federal query.');
  const grant=q.topic==='grants';
  const throughDate=new Date(now).toISOString().slice(0,10);
- const filters={award_type_codes:grant?['02','03','04','05']:['A','B','C','D'],time_period:[{start_date:q.fromYear+'-01-01',end_date:throughDate}],...(q.state==='all'?{recipient_scope:'domestic'}:{recipient_locations:[{country:'USA',state:q.state}]}),...(q.awardId?{award_ids:['"'+q.awardId+'"']}:{}),...(q.topic==='grants'?{program_numbers:['97.044']}:{keywords:[keywords[q.topic]]})};
+ const loc={country:'USA',state:q.state,...(q.countyFips?{county:q.countyFips.slice(2)}:{})};
+ const geography=q.geography==='performance'?(q.state==='all'?{place_of_performance_scope:'domestic'}:{place_of_performance_locations:[loc]}):(q.state==='all'?{recipient_scope:'domestic'}:{recipient_locations:[loc]});
+ const filters={award_type_codes:grant?['02','03','04','05']:['A','B','C','D'],time_period:[{start_date:q.fromYear+'-01-01',end_date:throughDate}],...geography,...(q.awardId?{award_ids:['"'+q.awardId+'"']}:{}),...(q.topic==='grants'?{program_numbers:['97.044']}:{keywords:[keywords[q.topic]]})};
  return {filters,fields:['Award ID','Recipient Name','Recipient Location','Awarding Agency','Description','Start Date','End Date','Award Amount','Recipient UEI','Recipient DUNS Number','recipient_id','Primary Place of Performance','Awarding Sub Agency','Funding Agency','Funding Sub Agency','Last Modified Date','Total Outlays',...(grant?['primary_assistance_listing']:['Contract Award Type','NAICS','PSC'])],page:q.page,limit:FEDERAL_PAGE_SIZE,sort:'Award Amount',order:'desc',spending_level:'awards'};
 }
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -19,13 +21,15 @@ export function normalizeFederalDiscovery(payload:unknown,q:FederalQuery,now=Dat
  for(const r of payload.results){
   if(!obj(r))continue;
   const id=r.generated_internal_id,awardNumber=r['Award ID'],recipient=r['Recipient Name'],loc=r['Recipient Location'],listing=r.primary_assistance_listing;
-  if(!str(id,240)||!/^[A-Za-z0-9_-]+$/.test(id)||!id.startsWith(kind==='grant'?'ASST_NON_':'CONT_AWD_')||!str(awardNumber,240)||!str(recipient,300)||!obj(loc)||loc.location_country_code!=='USA'||typeof loc.state_code!=='string'||!FEDERAL_STATES.includes(loc.state_code)||(q.state!=='all'&&loc.state_code!==q.state)||(q.awardId!==undefined&&exactFederalAwardId(awardNumber)!==q.awardId))continue;
+  if(!str(id,240)||!/^[A-Za-z0-9_-]+$/.test(id)||!id.startsWith(kind==='grant'?'ASST_NON_':'CONT_AWD_')||!str(awardNumber,240)||!str(recipient,300)||!obj(loc)||loc.location_country_code!=='USA'||typeof loc.state_code!=='string'||!FEDERAL_STATES.includes(loc.state_code)||(q.geography!=='performance'&&q.state!=='all'&&loc.state_code!==q.state)||(q.awardId!==undefined&&exactFederalAwardId(awardNumber)!==q.awardId))continue;
   if(kind==='grant'&&(!obj(listing)||listing.cfda_number!=='97.044'))continue;
   const startDate=date(r['Start Date']),endDate=date(r['End Date']);
   if(startDate&&endDate&&endDate<startDate)continue;
   const amount=r['Award Amount'],outlays=r['Total Outlays'],pop:Record<string,unknown>=obj(r['Primary Place of Performance'])?r['Primary Place of Performance']:{},naics:Record<string,unknown>=obj(r.NAICS)?r.NAICS:{},psc:Record<string,unknown>=obj(r.PSC)?r.PSC:{};
   const code=(value:unknown,pattern:RegExp)=>typeof value==='string'&&pattern.test(value)?value:null;
   const details:FederalAwardDetails={recipientUei:code(r['Recipient UEI'],/^[A-Z0-9]{12}$/),recipientDuns:code(r['Recipient DUNS Number'],/^\d{9}$/),recipientId:optional(r.recipient_id,300),recipientCountyCode:code(loc.county_code,/^\d{3}$/),recipientCounty:optional(loc.county_name,160),performanceCountry:optional(pop.location_country_code,3),performanceState:optional(pop.state_code,3),performanceCountyCode:code(pop.county_code,/^\d{3}$/),performanceCounty:optional(pop.county_name,160),performanceCity:optional(pop.city_name,160),awardingSubAgency:optional(r['Awarding Sub Agency'],240),fundingAgency:optional(r['Funding Agency'],240),fundingSubAgency:optional(r['Funding Sub Agency'],240),lastModifiedDate:date(r['Last Modified Date']),assistanceListing:obj(listing)?optional(listing.cfda_number,20):null,naicsCode:optional(naics.code,20),pscCode:optional(psc.code,20),totalOutlays:typeof outlays==='number'&&Number.isFinite(outlays)&&Math.abs(outlays)<=1e15?outlays:null};
+  if(q.geography==='performance'&&(details.performanceCountry!=='USA'||!details.performanceState||!FEDERAL_STATES.includes(details.performanceState)||(q.state!=='all'&&details.performanceState!==q.state)||(q.countyFips&&details.performanceCountyCode!==q.countyFips.slice(2))))continue;
+  if(q.geography!=='performance'&&q.countyFips&&details.recipientCountyCode!==q.countyFips.slice(2))continue;
   const candidate:FederalCandidate={id,awardNumber:awardNumber.trim(),recipient:recipient.trim(),state:loc.state_code,kind,city:optional(loc.city_name,160),awardingAgency:optional(r['Awarding Agency'],240),description:optional(r.Description,4000),startDate,endDate,awardAmount:typeof amount==='number'&&Number.isFinite(amount)&&Math.abs(amount)<=1e15?amount:null,sourceUrl:federalAwardUrl(id),details};
   const previous=byId.get(id);
   if(previous){if(JSON.stringify(previous)===JSON.stringify(candidate))duplicates++;else conflicts.add(id);}

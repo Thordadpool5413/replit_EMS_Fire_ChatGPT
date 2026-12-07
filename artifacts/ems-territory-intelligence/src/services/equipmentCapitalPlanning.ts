@@ -1,4 +1,5 @@
 import type {EquipmentCapitalProject,EquipmentCategory,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
+import {noticeHasCurrentSourceProof} from './noticeVerification';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 
 export type CapitalProjectState='proposal-review'|'authorization-followup'|'restricted-procurement'|'notice-status-review'|'open-competitive-notice'|'award-order-followup'|'delivery-followup'|'completed'|'cancelled'|'related-deployment-review'|'conflicting-evidence'|'mixed-stage-review';
@@ -59,7 +60,7 @@ function categoryState(observations:Observation[],asOf:string):CapitalProjectSta
   const signatures=new Set(notices.map(o=>[o.project.sourceRecordId,o.project.noticeDeadline,o.project.procurementMethod].join('|')));
   const scopes=new Set(exact.map(o=>o.project.scopeId));
   const ids=new Set(notices.map(o=>o.project.noticeId));
-  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(o=>o.project.noticeStatus==='open'&&o.project.addendaCheckedOn===asOf&&o.project.officialStatusCheckedOn===asOf&&o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
+  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(o=>o.project.noticeStatus==='open'&&noticeHasCurrentSourceProof(o.project,asOf)&&o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
   return eligible?'open-competitive-notice':'notice-status-review';
  }
  if(leading.stage==='solicitation-closed')return 'notice-status-review';
@@ -115,6 +116,7 @@ export function capitalObservationFields(o:Observation):[string,string][]{
   ['Documented authority',p.authority],['Documented project contact',p.projectContact],
   ['Notice deadline',p.noticeDeadline],['Official status checked',p.officialStatusCheckedOn],
   ['Native scope',p.scopeId],['Document type',p.documentKind],['Notice identifier',p.noticeId],['Notice status',p.noticeStatus],['Addenda checked',p.addendaCheckedOn],
+  ["noticeStatusSourceUrl",p.noticeStatusSourceUrl],["noticeAddendaSourceUrl",p.noticeAddendaSourceUrl],["noticeAddendaBasis",p.noticeAddendaBasis],["noticeDeadlineAt",p.noticeDeadlineAt],["noticeTimeZone",p.noticeTimeZone],["noticeSubmissionChannel",p.noticeSubmissionChannel],["supplierEligibility",p.supplierEligibility],["eligibilityCheckedOn",p.eligibilityCheckedOn],["eligibilitySourceUrl",p.eligibilitySourceUrl],["eligibilityBasis",p.eligibilityBasis],["restrictionDisposition",p.restrictionDisposition],["restrictionsCheckedOn",p.restrictionsCheckedOn],["restrictionsSourceUrl",p.restrictionsSourceUrl],["restrictionsBasis",p.restrictionsBasis],
   ['Estimated project start',p.plannedProjectStartsOn],['Estimated project end',p.plannedProjectEndsOn],['Planning fiscal year',p.plannedFiscalYear?.toString()],
   ['Available funds as reported',typeof p.availableFundingAmount==='number'&&Number.isFinite(p.availableFundingAmount)?usd.format(p.availableFundingAmount):undefined],['Funds reported as of',p.availableFundingAsOf],['Funds evidence basis',p.availableFundingBasis],
   ['Remaining purchasing quantity as reported',p.remainingPurchaseQuantity?.toString()],['Remaining quantity reported as of',p.remainingQuantityAsOf],['Remaining quantity basis',p.remainingQuantityBasis],

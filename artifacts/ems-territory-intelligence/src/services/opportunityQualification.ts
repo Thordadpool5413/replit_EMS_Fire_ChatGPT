@@ -1,5 +1,6 @@
 import type {EquipmentCategory,ProviderEquipmentEvidence,ProviderEvidence,ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import {buildCapitalProjects,type CapitalProject,type CapitalProjectState} from './equipmentCapitalPlanning';
+import {noticeHasCurrentSourceProof,noticeResponseEvidence,isEvidenceUrl,type NoticeResponseEvidence} from './noticeVerification';
 import {replacementEvidence,manufacturerLifecycleContext} from './equipmentAssetLifecycle';
 
 export const commercialLabels={
@@ -17,7 +18,7 @@ export type Qualification={
  freshness:'checked-today'|'stale-check'|'not-checked';checkedOn?:string;
  reason:string;nextAction:string;plannedWindow?:string;deadline?:string;nextMilestone?:string;
  authority?:string;procurementMethod?:string;projectContact?:string;incumbent?:string;incumbentManufacturer?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
- sources:ProviderEvidenceSource[];limitations:string[];
+ noticeEvidence?:NoticeResponseEvidence;authorized?:EvidenceValue<number>;sources:ProviderEvidenceSource[];limitations:string[];
 };
 const day=(s:unknown):s is string=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const amount=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1e15;
@@ -60,8 +61,11 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  const plannedWindow=projectWindow(exact,asOf);
  const funding:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.availableFundingAmount,date:o.project.availableFundingAsOf,basis:o.project.availableFundingBasis}),amount):{conflict:false};
  const remaining:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.remainingPurchaseQuantity,date:o.project.remainingQuantityAsOf,basis:o.project.remainingQuantityBasis}),qty):{conflict:false};
+ const authorized:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.stage==='authorization'&&o.equipment.assetContext?.quantityBasis==='authorized'?o.equipment.quantity:undefined,date:o.project.eventOn,basis:'Source-reported authorization quantity; not an order, remaining quantity or deployment.'}),qty):{conflict:false};
  const notices=exact.filter(o=>o.project.stage==='solicitation-open');
- const freshNotice=explicitScope&&notices.length>0&&notices.every(o=>text(o.project.noticeId)&&o.project.noticeStatus==='open'&&o.project.officialStatusCheckedOn===asOf&&o.project.addendaCheckedOn===asOf&&o.project.procurementMethod==='competitive'&&day(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&new Set(notices.map(o=>o.project.noticeId)).size===1&&new Set(notices.map(o=>o.project.noticeDeadline)).size===1;
+ const freshNotice=explicitScope&&notices.length>0&&notices.every(o=>text(o.project.noticeId)&&o.project.noticeStatus==='open'&&noticeHasCurrentSourceProof(o.project,asOf)&&o.project.procurementMethod==='competitive'&&day(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&new Set(notices.map(o=>o.project.noticeId)).size===1&&new Set(notices.map(o=>o.project.noticeDeadline)).size===1;
+ const noticeProof=notices.map(o=>noticeResponseEvidence(o.project,asOf));
+ const noticeEvidence=noticeProof.length&&noticeProof.every(v=>v&&JSON.stringify(v)===JSON.stringify(noticeProof[0]))?noticeProof[0]:undefined;
  const currentClosed=exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
  const limitations:string[]=[];
  if(!explicitScope)limitations.push('A complete single native project scope is not established; no current balance or remaining quantity calculated.');
@@ -77,7 +81,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
    outcome='completed-cancelled';reason=stage==='completed'?'Exact equipment scope has documented deployment.':'Exact project scope has documented cancellation.';nextAction='Do not pursue this acquisition. Verify a separate service or future replacement need only if documented.';
   }else if(['restricted-procurement','award-order-followup','delivery-followup'].includes(stage)){
    outcome='restricted-purchasing';reason='Named/restricted procurement or subsequent award, order or receipt prevents treating this scope as open competition.';nextAction='Verify contract execution, delivery, permissible communication and independent future needs.';
-  }else if(stage==='open-competitive-notice'&&freshNotice&&!currentClosed&&!(remaining.value?.current&&remaining.value.value===0)){
+  }else if(stage==='open-competitive-notice'&&freshNotice&&!!noticeEvidence&&!currentClosed&&!(remaining.value?.current&&remaining.value.value===0)){
    outcome='active-competitive';reason='Exact competitive notice, current official open status and addenda check, future deadline, and unambiguous scope.';nextAction='Review eligibility and all addenda; use only the designated procurement channel before the official deadline.';
   }else if((stage==='proposal-review'||stage==='authorization-followup')&&plannedWindow&&!currentClosed){
    outcome='future-capital';reason='A source-reported capital project has a planned period extending into the future; no open solicitation is established.';nextAction='Confirm the current adopted CIP, project status, funding, evaluation criteria and authorized stakeholders before account development.';
@@ -86,7 +90,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  if(stage==='related-deployment-review')nextAction='Confirm exact project closure and any genuinely remaining purchasing scope; do not reopen the historical proposal.';
  if(stage==='notice-status-review'||stage==='open-competitive-notice'&&outcome!=='active-competitive')nextAction='Recheck the official notice, addenda, deadline, cancellation and exact remaining scope before responding.';
  const milestone=consensus(exact,o=>day(o.project.nextMilestoneOn)&&o.project.nextMilestoneOn>=asOf&&text(o.project.nextMilestone)?o.project.nextMilestoneOn+' · '+o.project.nextMilestone:undefined);
- return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),procurementMethod:consensus(exact,o=>o.project.procurementMethod),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,sources:uniqueSources(all.map(o=>o.equipment.source)),limitations};
+ return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),procurementMethod:consensus(exact,o=>o.project.procurementMethod),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,authorized:authorized.value,noticeEvidence:outcome==='active-competitive'?noticeEvidence:undefined,sources:uniqueSources([...all.map(o=>o.equipment.source),...(noticeEvidence?[{url:noticeEvidence.statusUrl,date:asOf,label:'Official notice status evidence'},{url:noticeEvidence.addendaUrl,date:asOf,label:'Official addenda review evidence'},...([['Supplier eligibility',noticeEvidence.eligibilityUrl,noticeEvidence.eligibilityOn],['Purchasing restrictions',noticeEvidence.restrictionUrl,noticeEvidence.restrictionOn]] as const).flatMap(([label,url,date])=>isEvidenceUrl(url)&&date&&day(date)&&date<=asOf?[{label,url,date}]:[])]:[])]),limitations};
 }
 function eligibleResearch(row:ProviderEquipmentEvidence){
  const lifecycle=replacementEvidence(row);
@@ -116,6 +120,7 @@ export function qualificationText(q:Qualification){
  q.plannedWindow,q.deadline&&'Notice deadline '+q.deadline,q.nextMilestone&&'Documented milestone '+q.nextMilestone,
  q.incumbent&&'Incumbent '+q.incumbent,q.authority&&'Authority '+q.authority,q.procurementMethod&&'Purchasing process '+q.procurementMethod,q.projectContact&&'Project contact '+q.projectContact,
  q.funding?'Source-reported available funds '+money(q.funding.value)+' as of '+q.funding.asOf+(q.funding.current?'':' (historical)')+' · '+q.funding.basis:'Available funding unknown',
+ q.authorized&&'Source-reported authorized quantity '+q.authorized.value+' as of '+q.authorized.asOf+' (not remaining quantity)',q.noticeEvidence&&'Notice/addenda sources reviewed: '+q.noticeEvidence.addendaBasis,q.noticeEvidence?.channel&&'Designated channel: '+q.noticeEvidence.channel,
  q.remaining?'Source-reported remaining quantity '+q.remaining.value+' as of '+q.remaining.asOf+(q.remaining.current?'':' (historical)')+' · '+q.remaining.basis:'Remaining quantity unknown',
  'Next action: '+q.nextAction,...q.limitations].filter(Boolean).join(' · ');
 }

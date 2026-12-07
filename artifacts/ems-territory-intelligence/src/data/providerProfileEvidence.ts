@@ -83,6 +83,21 @@ export type EquipmentCapitalProject = {
  noticeId?: string;
  noticeStatus?: 'open'|'closed'|'cancelled';
  addendaCheckedOn?: string;
+ /** Independent source-reviewed notice and addenda evidence; feed dates are not status checks. */
+ noticeStatusSourceUrl?: string;
+ noticeAddendaSourceUrl?: string;
+ noticeAddendaBasis?: string;
+ noticeDeadlineAt?: string;
+ noticeTimeZone?: string;
+ noticeSubmissionChannel?: string;
+ supplierEligibility?: 'eligible'|'restricted'|'unverified';
+ eligibilityCheckedOn?: string;
+ eligibilitySourceUrl?: string;
+ eligibilityBasis?: string;
+ restrictionDisposition?: 'no-blocking-restriction'|'restricted'|'unverified';
+ restrictionsCheckedOn?: string;
+ restrictionsSourceUrl?: string;
+ restrictionsBasis?: string;
  plannedProjectStartsOn?: string;
  plannedProjectEndsOn?: string;
  plannedFiscalYear?: number;

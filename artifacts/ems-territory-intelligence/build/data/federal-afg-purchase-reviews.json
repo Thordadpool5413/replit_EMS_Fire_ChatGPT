@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "awardNumber": "EMW-2022-FG-03891",
+      "recipient": "MORAGA-ORINDA FIRE PROTECTION DISTRICT",
+      "recipientUei": "M53NMH2AJLK5",
+      "purpose": "45 P25 portable communications radios",
+      "scope": "nonmedical-communications",
+      "status": "payment-reported",
+      "supplier": "Motorola Solutions",
+      "product": "APX8000XE portable radio",
+      "requestedQuantity": 45,
+      "authorizedAgreementCeiling": 519824.67,
+      "reportedPaymentApproximate": 518000,
+      "reportedReimbursementApproximate": 414000,
+      "paymentDate": "2024-09-04",
+      "reimbursementDate": "2024-09-10",
+      "authority": "District Board of Directors / Fire Chief under approved purchasing authority",
+      "checkedOn": "2026-12-07",
+      "opportunityDisposition": "exclude-grant-from-medical-pipeline",
+      "limitation": "Grant-specific radio procurement and reported payment. Quantity is the approved project scope, not a verified delivery or installed count. Rounded finance-report figures are not exact invoice values. Physical receipt, final grant closeout, and any separate medical equipment requirement are unverified.",
+      "evidence": [
+        {
+          "kind": "grant-purpose",
+          "date": "2023-09-20",
+          "sourceUrl": "https://www.mofd.org/home/showpublisheddocument/3379/638303728495630000#page=168",
+          "detail": "Board staff report identifies the exact FY2022 award, 45 portable radios and $414,540.90 federal funding."
+        },
+        {
+          "kind": "solicitation-award",
+          "date": "2024-02-21",
+          "sourceUrl": "https://www.mofd.org/home/showpublisheddocument/3529/638436958148570000#page=85",
+          "detail": "Board report confirms grant acceptance September 20, 2023, RFP closed February 12, 2024, one proposal and recommended $519,824.67 agreement ceiling."
+        },
+        {
+          "kind": "award-status",
+          "date": "2026-12-07",
+          "sourceUrl": "https://www.mofd.org/business/requests-for-proposals",
+          "detail": "Official procurement archive identifies RFP 24-01 for the APX8000XE radio as Awarded."
+        },
+        {
+          "kind": "payment",
+          "date": "2024-09-18",
+          "sourceUrl": "https://www.mofd.org/home/showpublisheddocument/3769/638642496973000000#page=26",
+          "detail": "Finance report records approximately $518,000 paid to Motorola on September 4 and approximately $414,000 received from FEMA on September 10, 2024."
+        }
+      ]
+    }
+  ]
+}

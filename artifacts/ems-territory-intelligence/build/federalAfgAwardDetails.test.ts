@@ -13,3 +13,13 @@ test('retained FEMA supplements preserve exact original award, independent geogr
  assert.equal(selectFederalGrantGeography(federalGrantDetailEdition,'FL','12009').length,0);
  assert.throws(()=>parseFederalGrantEdition({...federalGrantDetailEdition,records:[a,a]}));
 });
+
+test('exact grant purchase review excludes documented nonmedical expenditure without inventing equipment delivery',()=>{
+ const r=federalGrantDetailEdition.records.find(x=>x.awardNumber==='EMW-2022-FG-03891')!;
+ assert.equal(r.reviewedPurchase?.opportunityDisposition,'exclude-grant-from-medical-pipeline');
+ assert.equal(r.reviewedPurchase?.status,'payment-reported');
+ assert.equal(r.reviewedPurchase?.requestedQuantity,45);
+ assert.equal(r.reviewedPurchase?.reportedPaymentApproximate,518000);
+ assert.equal(r.reviewedPurchase?.evidence.length,4);
+ assert.throws(()=>parseFederalGrantEdition({...federalGrantDetailEdition,records:[{...r,reviewedPurchase:{...r.reviewedPurchase,awardNumber:'UNRELATED'}}]}));
+});

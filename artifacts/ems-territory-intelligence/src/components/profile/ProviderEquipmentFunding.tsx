@@ -1,3 +1,5 @@
+import {ProviderAssetLifecycle} from './ProviderAssetLifecycle';
+import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
 import {RecoveredEquipmentReferences} from '../RecoveredEquipmentReferences';
 import {providerEquipmentTextReferences} from '../../services/equipmentSourceRecovery';
 import {ProviderTransactionRelationships} from './ProviderTransactionRelationships';
@@ -43,7 +45,8 @@ function EquipmentEvidence({ entry }: { entry: ProviderEquipmentEvidence }) {
   return <article className="pr-equipment-evidence" data-tone={statusStyle[entry.status].tone}>
     <EvidenceStatus status={entry.status} />
     {device && <p className="pr-record-value">{device}</p>}
-    {entry.quantity !== undefined && <p className="pr-equipment-count">{entry.quantity.toLocaleString('en-US')} <span>units</span></p>}
+    {entry.quantity !== undefined && <p className="pr-equipment-count">{equipmentQuantityLabel(entry)}</p>}
+    {entry.assetContext&&<p className="pr-muted">{assetScopeLabels[equipmentAssetScope(entry)]}</p>}
     {entry.deployment && <p className="pr-equipment-deployment">{entry.deployment}</p>}
     <p>{entry.details}</p>
     <EvidenceFields values={[
@@ -128,6 +131,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
         <p className="pr-muted">Dated provider-linked document text. Multiple fields, awards and revisions may describe the same equipment. Do not add counts or infer ownership, delivery or installed stock.</p>
         {textReferences.map(entry=><article key={entry.key} className="pr-panel"><strong>{entry.title}</strong><p>{entry.status} · {entry.role} · {entry.source.date}</p>{entry.recordId&&<p className="pr-muted">Source record: {entry.recordId}</p>}{(entry.contractStartsOn||entry.contractEndsOn)&&<p>Reported contract period: {entry.contractStartsOn??'Start unreported'} to {entry.contractEndsOn??'End unreported'} (not device warranty)</p>}<p className="pr-muted">Original field: {entry.originalText}</p><RecoveredEquipmentReferences reference={entry.reference}/><ProviderSourceLink source={entry.source}/></article>)}
       </details>}
+      <ProviderAssetLifecycle evidence={evidence}/>
       <ProviderProcurementEvidence evidence={evidence} />
       <ProviderTransactionRelationships evidence={evidence}/>
       {equipmentContext}

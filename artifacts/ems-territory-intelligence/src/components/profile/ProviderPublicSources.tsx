@@ -10,6 +10,7 @@ import { matchingProviderGrants, loadProviderGrantState, loadProviderFederalGran
 import { loadLegacyStationParent } from '../../services/usfaStationCatalog';
 import { DISCOVERY_STATES } from '../../services/publicIntelligenceDiscovery';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
+import {ProviderAssetAllocations} from './ProviderAssetLifecycle';
 import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
 
@@ -74,6 +75,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
   const comparison = legacy.data?.nerisParentCandidates ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Building2 size={22} aria-hidden="true" /> Stations &amp; apparatus</h2>
+    <ProviderAssetAllocations evidence={evidence}/>
     {directories.map((directory, index) => <div key={directory.source.url + index}>
       <p className="pr-muted">{directory.stations.length} locations in the department directory. Shared stations retain their published relationship.</p>
       <ProviderSourceLink source={directory.source} />
@@ -88,6 +90,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
           <h3>{station.name}</h3>
           <p className="pr-icon-heading"><MapPin size={15} aria-hidden="true" />{station.address}</p>
           {station.apparatus && <p className="pr-icon-heading"><CarFront size={15} aria-hidden="true" />{station.apparatus}</p>}
+          <ProviderAssetAllocations evidence={evidence} station={station} source={directory.source}/>
           {station.activity && <dl className="pr-source-grid" aria-label={station.activity.period + ' station activity'}>
             <div><dt>EMS calls</dt><dd>{station.activity.emsCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div>

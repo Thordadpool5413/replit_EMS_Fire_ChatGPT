@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CalendarClock, Warehouse, Landmark, Truck, CircleDot } from 'lucide-react';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
+import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
 import { providerCurrency } from '../../services/providerCardIntelligence';
 import './ProviderStory.css';
 
@@ -32,14 +33,15 @@ export function ProviderStory({ evidence, nerisId, stationDevices, topic }: { ev
   const funding: Event[] = [];
   for (const unit of evidence?.equipment ?? []) {
     const title = [unit.manufacturer, unit.model || unit.category].filter(Boolean).join(' ');
-    const detail = [unit.quantity != null && unit.quantity + ' units', unit.deployment, unit.supplier, unit.source.label].filter(Boolean).join(' · ');
+    const detail = [equipmentQuantityLabel(unit),assetScopeLabels[equipmentAssetScope(unit)],unit.deployment, unit.supplier, unit.source.label].filter(Boolean).join(' · ');
     const dates = dateFields.filter(([field]) => unit[field]);
     for (const [field, stage] of dates) {
       const event = { date: unit[field]!, stage, title, detail };
       equipment.push(event);
       if (['approvedOn','paidOn','lastPurchasedOn'].includes(field)) funding.push(event);
     }
-    if (!dates.length || unit.status === 'Proposed purchase') {
+    for(const milestone of unit.assetContext?.events??[])equipment.push({date:milestone.date,stage:milestone.kind+' reported',title,detail:milestone.note+' · '+unit.source.label});
+    if (!dates.length || unit.status === 'Proposed purchase' || unit.status === 'In service reported' || unit.status === 'Documented historically') {
       const event = { date: unit.source.date, stage: unit.status, title, detail };
       equipment.push(event);
       if (unit.status === 'Proposed purchase' || unit.status === 'Purchase approved' || unit.status === 'Purchase documented') funding.push(event);

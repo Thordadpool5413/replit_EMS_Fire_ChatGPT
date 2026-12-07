@@ -181,7 +181,19 @@ if __name__ == "__main__":
                     keys = sorted(key for key in old_rows.keys() | new_rows.keys()
                                   if old_rows.get(key) != new_rows.get(key))
                     print(f"Changed {section}: {len(keys)}", ", ".join(keys[:50]))
-            raise SystemExit("Coverage changed. Run python3 scripts/report-project-coverage.py after building and review the diff.")
+            # Preserve exact generated repair candidates in the existing always-uploaded
+            # evidence-cycle artifact. Do not replace the committed baseline or pass CI.
+            repair=ROOT/"generated-artifacts/evidence-cycle/coverage-repair"
+            repair.mkdir(parents=True,exist_ok=True)
+            candidate=repair/"DATA_COVERAGE_REPORT.json"
+            candidate.write_text(payload)
+            import importlib.util
+            spec=importlib.util.spec_from_file_location("eligibility_repair",ROOT/"scripts/report-intelligence-coverage.py")
+            module=importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            eligible=module.measure(DIST/"data/providers",coverage_path=candidate)
+            (repair/"INTELLIGENCE_ELIGIBILITY_REPORT.json").write_text(module.serialize(eligible))
+            raise SystemExit("Coverage changed. Exact regenerated candidates retained for review; CI remains failed.")
     else:
         REPORT.write_text(payload)
     print("Reconciled nationwide provider and station coverage", hashlib.sha256(payload.encode()).hexdigest())

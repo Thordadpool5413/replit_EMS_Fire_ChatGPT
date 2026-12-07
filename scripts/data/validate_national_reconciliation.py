@@ -256,6 +256,8 @@ def validate(d):
         assert p["serviceClassification"]==equipment_population[key]["serviceClassification"],key
         equipment_rows[key]=p["equipment"]
     equipment_counts=Counter()
+    asset_context_counts=Counter()
+    asset_context_providers=set()
     category_counts=Counter()
     class_counts=Counter()
     for st in states:
@@ -270,6 +272,23 @@ def validate(d):
             observations=equipment_rows.get(key,[])
             assert len(observations)==ops[route]["equipmentRows"],key
             for c in {r["category"] for r in observations}:category_counts[c]+=1
+            for equipment in observations:
+                context=equipment.get("assetContext")
+                if not context:continue
+                assert context["scope"] in ("response-fleet","public-access","municipal-mixed","department-allocation","leased-assets","maintenance-scope","unresolved")
+                assert context["quantityBasis"] in ("dated-inventory","purchase","authorized","requested","service-covered","allocation","ordered-bundles","leased-units","unresolved")
+                asset_context_providers.add(key)
+                asset_context_counts["observations"]+=1
+                asset_context_counts["scope:"+context["scope"]]+=1
+                for event in context.get("events",[]):
+                    assert event["date"] and event["note"] and event["kind"] in ("ordered","received","paid","allocated","installed","in-service","lease-start","right-to-use","replacement-proposed","replacement-reported")
+                    asset_context_counts["event:"+event["kind"]]+=1
+                for allocation in context.get("allocations",[]):
+                    assert allocation["kind"] in ("apparatus","apparatus-group","public-site","department","station") and allocation["label"]
+                    assert "quantity" not in allocation or type(allocation["quantity"]) is int and allocation["quantity"]>=0
+                    # A named apparatus or public site may never acquire a synthetic station assignment.
+                    if allocation["kind"]!="station":assert not any(f in allocation for f in ("stationNumber","stationAddress","stationDirectoryUrl"))
+                    asset_context_counts["allocation:"+allocation["kind"]]+=1
             for c in ("aed","monitor","cpr","ventilator"):
                 selected=[r for r in observations if r["category"]==c]
                 equipment_counts[c+":evaluated"]+=1
@@ -293,7 +312,9 @@ def validate(d):
     assert equipment_index["providerCount"]==len(equipment_rows)
     assert equipment_index["equipmentRecordCount"]==sum(map(len,equipment_rows.values()))
     assert equipment_index["categoryProviderCounts"]=={c:category_counts[c] for c in ("aed","monitor","cpr","ventilator","supplies")}
-    equipment_population_verification={"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
+    asset_context_counts["providers"]=len(asset_context_providers)
+    print("Retained asset lifecycle observations: "+json.dumps(dict(asset_context_counts)))
+    equipment_population_verification={"assetLifecycle":dict(asset_context_counts),"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
     print("National canonical equipment population and service segmentation: "+json.dumps(equipment_population_verification))
     expected["provider-geography"]=len(profiles)
     physician_ledger=read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"]

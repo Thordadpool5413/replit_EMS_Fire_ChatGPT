@@ -37,6 +37,7 @@ class AwardIdentityTests(unittest.TestCase):
         wrong = record(**{"Recipient Location":{"location_country_code":"USA","state_code":"GA"}})
         self.assertEqual(classify(ITEM, [wrong], [ITEM])["evidenceStatus"], "award_context_requires_review")
         self.assertEqual(classify(ITEM, [record()], [ITEM,dict(ITEM,fiscalYear=2025)])["evidenceStatus"], "ambiguous_native_award")
+        self.assertEqual(classify(ITEM, [record()], [ITEM,dict(ITEM,femaRecipient="OTHER RECIPIENT")])["evidenceStatus"], "ambiguous_native_award")
         self.assertEqual(classify(ITEM, [record(),record(generated_internal_id="ASST_NON_OTHER")], [ITEM])["evidenceStatus"], "ambiguous_native_award")
     def test_bad_identifier_page_and_duplicate_fail_closed(self):
         for pages in ([page([record(**{"Award ID":"OTHER"})])],

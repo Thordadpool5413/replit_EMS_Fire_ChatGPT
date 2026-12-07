@@ -7,9 +7,9 @@ import {federalAccountCandidates,loadFederalDiscovery} from '../services/federal
 const control='block w-full min-w-0 rounded border p-2 bg-transparent text-base';
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const labels={'name-match':'Possible grant recipient match; verify identity',ambiguous:'Ambiguous grant recipient identity',unmatched:'No exact loaded account match','supplier-not-buyer':'Contract recipient / supplier, not purchasing agency'} as const;
-export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];onOpen?:(a:Agency)=>void}){
+export function FederalSpendingDiscovery({agencies,onOpen,scope}:{agencies:Agency[];onOpen?:(a:Agency)=>void;scope?:{state:string;county?:string}}){
  const year=new Date().getUTCFullYear();
- const [state,setState]=useState(''),[fromYear,setFromYear]=useState(year-2),[topic,setTopic]=useState<FederalTopic>('grants');
+ const [state,setState]=useState(scope?.state??''),[geography,setGeography]=useState<'recipient'|'performance'>('recipient'),[fromYear,setFromYear]=useState(year-2),[topic,setTopic]=useState<FederalTopic>('grants');
  const [result,setResult]=useState<FederalPage>(),[busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState('');
  const [displayPage,setDisplayPage]=useState(1),[exactAward,setExactAward]=useState('');
  const request=useRef<AbortController|undefined>(undefined);
@@ -26,7 +26,7 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
  async function run(page=1){
   if(!state)return;
   reset();const controller=new AbortController();request.current=controller;setBusy(true);
-  const q:FederalQuery={state,fromYear,topic,page};
+  const q:FederalQuery={state,fromYear,topic,page,geography,...(scope?.county?{countyFips:scope.county}:{})};
   try{const data=await loadFederalDiscovery(q,controller.signal);if(request.current!==controller)return;if(!navigator.onLine)throw Error('Connection lost.');setResult(data);}
   catch(e){if(request.current===controller&&!controller.signal.aborted)setError(e instanceof Error?e.message:'Federal discovery failed.');}
   finally{if(request.current===controller)setBusy(false);}
@@ -37,19 +37,21 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
  return <section className="pi-surface p-4 min-w-0 space-y-3" aria-label="Federal spending discovery" data-testid="federal-spending-discovery">
   <div className="flex items-start gap-2"><Search size={20} aria-hidden="true" className="shrink-0"/><div className="min-w-0"><h2 className="font-semibold">Federal spending discovery</h2><p className="text-sm">Search USAspending federal grant and contract awards. These are already-awarded records, not open bids.</p></div></div>
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-   <label className="block text-sm">Recipient state<select className={control} value={state} onChange={e=>{reset();setState(e.target.value);}}><option value="">Choose state</option>{FEDERAL_STATES.map(s=><option key={s}>{s}</option>)}</select></label>
+   <label className="block text-sm">Search geography<select className={control} value={state} disabled={!!scope} onChange={e=>{reset();setState(e.target.value);}}><option value="">Choose geography</option><option value="all">United States</option>{FEDERAL_STATES.map(s=><option key={s}>{s}</option>)}</select></label>
    <label className="block text-sm">Activity since January 1<select className={control} value={fromYear} onChange={e=>{reset();setFromYear(Number(e.target.value));}}>{Array.from({length:year-2009},(_,i)=>year-i).map(y=><option key={y} value={y}>{y}</option>)}</select></label>
    <label className="block text-sm">Award search<select className={control} value={topic} onChange={e=>{reset();setTopic(e.target.value as FederalTopic);}}>{Object.entries(FEDERAL_TOPICS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
   </div>
+  {scope?.county&&<p className="text-xs">County FIPS: {scope.county}. Search the exact source county code.</p>}
+  <label className="block text-sm">Geographic relationship<select className={control} value={geography} onChange={e=>{reset();setGeography(e.target.value as 'recipient'|'performance');}}><option value="recipient">Legal recipient address</option><option value="performance">Primary place of performance</option></select></label>
   <button type="button" className="workspace-button" disabled={busy||!state} onClick={()=>void run()}>{busy?'Checking USAspending…':'Discover federal awards'}</button>
-  <p className="text-xs">{topic==='grants'?'Assistance listing 97.044 may include fire prevention or other eligible award activity, not necessarily equipment.':'The state refers to the award recipient/vendor, not the buyer or equipment location. Keyword results may be unrelated to EMS.'} Award amount is not available funds or predicted revenue. Performance dates are not verified local contract renewals.</p>
+  <p className="text-xs">Source location filters are separate from verified provider relationships. Only recipients with a supported domestic state/DC are displayed. {topic==='grants'?'Assistance listing 97.044 may include fire prevention or other eligible award activity, not necessarily equipment.':'The recipient is a vendor, not necessarily the buyer. Performance geography does not establish installation or ownership. Keyword results may be unrelated to EMS.'} Award amount is not available funds or predicted revenue. Performance dates are not verified local contract renewals.</p>
   <details><summary>Research an exact retained FEMA award</summary><label className="block text-sm">Award ID<input className={control} value={exactAward} onChange={e=>setExactAward(e.target.value)} maxLength={120}/></label><FederalAwardEvidenceLookup key={exactAward} awardNumber={exactAward}/></details>
   {busy&&<p role="status" className="text-sm">Retrieving one bounded award page.</p>}
   {error&&<p role="alert" className="text-sm break-words">{error}</p>}
   {result&&<>
    <p className="text-xs">Source retrieved {new Date(result.fetchedAt).toLocaleString()} · activity through {result.throughDate} · source page {result.query.page}. <a href={FEDERAL_DOCS} target="_blank" rel="noreferrer" className="underline">API documentation</a></p>
    {result.warnings>0&&<p role="status" className="text-sm">USAspending returned {result.warnings} query message(s). Inspect the original awards before drawing conclusions; coverage may be limited.</p>}
-   <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">{[['Source rows',result.sourceRows],['Valid candidates',result.candidates.length],['Withheld',result.withheld],['Duplicates',result.duplicates],['Possible grant matches',matches.filter(r=>r.status==='name-match').length]].map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold text-lg tabular-nums">{value}</dd></div>)}</dl>
+   <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">{[['Source rows',result.sourceRows],['Valid candidates',result.candidates.length],['Withheld',result.withheld],['Duplicates',result.duplicates],...(scope?[]:[['Possible grant matches',matches.filter(r=>r.status==='name-match').length]])].map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold text-lg tabular-nums">{value}</dd></div>)}</dl>
    <label className="block text-sm">Search this page<input className={control} value={search} onChange={e=>{setSearch(e.target.value);setDisplayPage(1);}} placeholder="Recipient, description or award ID"/></label>
    {!rows.length&&<p role="status" className="text-sm">No candidates in this page and filter. This is not a finding of no federal spending.</p>}
    <ul className="divide-y divide-slate-200 dark:divide-slate-700">{rows.slice((current-1)*8,current*8).map(({candidate:c,status,account})=><li key={c.id} className="py-3 space-y-1 min-w-0 break-words">
@@ -58,7 +60,7 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
     <p className="text-xs">Reported performance period: {c.startDate??'Not stated'} to {c.endDate??'Not stated'}</p>
     <FederalAwardDetailsFields details={c.details}/>
     {c.description&&<details><summary className="text-sm cursor-pointer">Source description</summary><p className="text-sm break-words">{c.description}</p></details>}
-    <p className="text-sm">{labels[status]}</p><a className="inline-flex items-center gap-1 underline text-sm" href={c.sourceUrl} target="_blank" rel="noreferrer">Open original USAspending award <ExternalLink size={12} aria-hidden="true"/></a>
+    <p className="text-sm">{scope?'Source-geography research only; provider identity has not been evaluated.':labels[status]}</p><a className="inline-flex items-center gap-1 underline text-sm" href={c.sourceUrl} target="_blank" rel="noreferrer">Open original USAspending award <ExternalLink size={12} aria-hidden="true"/></a>
     {account&&onOpen&&result.warnings===0&&<div><button type="button" className="workspace-button" onClick={()=>onOpen(account)}>Inspect possible grant recipient</button></div>}
    </li>)}</ul>
    <div className="flex flex-wrap gap-2 items-center"><button className="workspace-button" disabled={current===1} onClick={()=>setDisplayPage(current-1)}>Previous results</button><span className="text-xs">Page {current}</span><button className="workspace-button" disabled={current*8>=rows.length} onClick={()=>setDisplayPage(current+1)}>Next results</button></div>

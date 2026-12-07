@@ -1,7 +1,7 @@
 import type { ProviderEvidence, ProviderEvidenceSource } from './providerProfileEvidence';
 
 // Shaker Heights and Dearborn approvals already live in departmentPublishedReports.
-// Keep a single source of truth for each approval; only add the new Brownsville proposal.
+// Keep a single source of truth for each approval; retain Brownsville's proposal and later authorization as separate observations.
 const brownsville: ProviderEvidenceSource = {
   label: 'Brownsville commission agenda preview for December 1', date: '2026-11-27',
   url: 'https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3641',

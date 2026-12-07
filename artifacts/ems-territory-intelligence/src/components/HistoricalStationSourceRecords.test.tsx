@@ -22,3 +22,12 @@ test('actual historical observation renderer distinguishes zero, missing and neg
  assert.match(html,/Historical site/);
  assert.match(html,/not current fleet or staff totals/);
 });
+
+test('identity-only historical evidence renders the verified relationship but not a current operating claim',()=>{
+ const linked:StationSourceRecord={...row,status:'linked',stationIdentity:{providerKey:'FDID:FL:1',basis:'native_fdid_and_name',scope:'historical-site-identity-only'}};
+ const html=renderToStaticMarkup(<HistoricalStationSourceFields row={linked}/>);
+ assert.match(html,/Verified historical site association: FDID:FL:1/);
+ assert.match(html,/Identity only; no publishable positive measures or station phone/);
+ assert.match(html,/original reported FDID is not reassigned/);
+ assert.match(html,/not current fleet or staff totals/);
+});

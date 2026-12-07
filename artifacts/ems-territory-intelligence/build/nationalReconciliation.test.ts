@@ -110,3 +110,16 @@ test('reported Washington rate service geography independently reaches multiple 
  assert.equal(wa.geographyScope.counties['53061']['wa-rates'].sourceOnly,1);
  assert.deepEqual(files['reconciliation-source-wa-rates.json'].records[0].waRateObservation,observation);
 });
+
+test('identity-only historical site preserves canonical route without inventing measurements',async()=>{
+ const e=fixture(),route={state:'FL',route:'registry/usfa:FL:1'};
+ e.register('historical-stations','Historical sites','retained row','fixture');
+ const observation={name:'Example site',street:'10 Main St',city:'Town',state:'FL',zip:'32901',reportedFdid:'1',contactDateAsReported:null,measurements:{NUMTRKS:0,NUMABUL:null,TOTAL_VEHI:0,FRST_MBRS:null,EMS_MBRS:null,TOTALPERS:null},sourceUrl:'https://example.gov/1',archiveCollectionDate:'2026-11-26'};
+ const stationIdentity={providerKey:'FDID:FL:1',basis:'native_fdid_and_name',scope:'historical-site-identity-only' as const};
+ e.add('historical-stations',{id:'FL/1',status:'linked',reason:'no_historical_measure',sourceState:'FL',routes:[route],stationObservation:observation,stationIdentity});
+ assert.throws(()=>e.add('historical-stations',{id:'FL/2',status:'identity_unresolved',reason:'held',stationObservation:observation,stationIdentity}));
+ const files:Record<string,any>={};await e.publish(async(n,p)=>{files[n]=JSON.parse(p)});
+ assert.equal(files['reconciliation-FL.json'].providers[route.route]['historical-stations'],1);
+ assert.deepEqual(files['reconciliation-source-historical-stations.json'].records[0].stationIdentity,stationIdentity);
+ assert.deepEqual(files['reconciliation-source-historical-stations.json'].records[0].stationObservation,observation);
+});

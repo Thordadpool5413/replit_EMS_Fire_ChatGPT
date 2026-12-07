@@ -4183,6 +4183,19 @@
       "geography": "Exact comma-separated reported Washington service county names resolved against pinned Census county identities; reported rate geography, not independently verified operating territory or headquarters. Separate verified provider route counties.",
       "verification": "validate_national_reconciliation.py checks all 643 original rate rows and 101 contractor-role rows against retained source; unit fixtures check multi-county scope and original-value rendering.",
       "limitations": "No identity promotion, reimbursement calculation, rate sum, contract inference or acquisition."
+    },
+    "historicalStationIdentityDelivery": {
+      "dataset": "historical-stations",
+      "source": "Pinned HIFLD station archive; retained NERIS station and parent catalog; canonical provider routes",
+      "scope": "Historical site association only. Identity-only rows remain outside operational station-history measures. Additional explicit station-label recovery requires a unique physical site, meaningful exact parent name, identical station ordinal and no known conflicting FDID. No current station ownership, old FDID assignment or current operations inferred.",
+      "fields": [
+        "stationIdentity.providerKey",
+        "stationIdentity.basis",
+        "stationIdentity.stationId",
+        "stationIdentity.scope"
+      ],
+      "consumer": "NationalReconciliationPanel / HistoricalStationSourceFields",
+      "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, identity-only disposition and exact NERIS site, parent and station label; focused matcher and renderer tests"
     }
   },
   "transactionRelationships": {

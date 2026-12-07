@@ -95,6 +95,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='equipment-document-references')return 'Exact document text reference; '+(get(fields,'role')==='contract-recipient'?'contract recipient is not necessarily the equipment end user. ':'')+'A literal quantity is not installed stock. Contract periods are not device warranty or replacement dates. Do not infer delivery, ownership, purchase intent or combine quantities across records.';
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
  if(g.id==='wa-rate-owner')return 'Published rate schedule, not actual payment or reimbursement.';
@@ -118,6 +119,12 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='equipment-document-references'){
+  const product=get(fields,'matchedText')||'the referenced equipment';
+  const quantity=get(fields,'quantity');
+  if(get(fields,'role')==='contract-recipient')return 'Which organization actually received, owns or operates the equipment referenced as '+product+' in this contractor record? Confirm end user and scope before attributing an asset.';
+  return 'The document mentions '+product+(quantity?' (literal count '+quantity+')':'')+'. Which items, if any, were delivered and remain in service; who owns them, and which current inventory or maintenance record confirms this?';
+ }
  if(g.id==='reviewed-provider-geography')return 'Can the exact source address, entity relationship and geographic scope be independently confirmed before changing placement?';
  if(g.id==='secondary-practice-details')return 'Which current practice address and operating or billing relationship can be confirmed independently of headquarters, station identity and service territory?';
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
@@ -149,6 +156,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
  let native:string[]=[],namespace=family;
  switch(family){
+ case 'equipment-document-references':if(id('recordId')&&id('source.url')&&id('sourceField')&&id('start'))native=[id('source.url'),id('recordId'),id('sourceField'),id('start')];break;
  case 'funding':{const a=id('rowId','evidenceId','transactionId');if(a)native=[id('documentId','source.url'),a];break;}
  case 'procurement':{const a=id('evidenceId');if(a)native=[id('source.url'),a];break;}
  case 'official-enrollments':if(id('npi')&&id('enrollmentId'))native=[id('npi'),id('enrollmentId')];break;
@@ -173,7 +181,7 @@ function revisionFields(g:FieldGroup,row:FieldValue[]){
  return canonicalFields(g.id==='wa-contractor'?fields.map(v=>({...v,field:v.field.replace(/^row\./,''),path:v.path.replace(/^row\./,'')})):fields);
 }
 const priority:Record<string,number>={procurement:0,equipment:1,funding:2,quality:3,operations:4,people:5,claims:6,stations:7,service:8,license:9,identity:10,staff:11};
-const important=(f:FieldValue)=>/^(title|label|name|model|manufacturer|category|status|quantity|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
+const important=(f:FieldValue)=>/^(title|label|name|model|manufacturer|category|status|quantity|family|matchedText|sourceField|contractStartsOn|contractEndsOn|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
 export function displayDetail(fields:FieldValue[]){
  const selected=[...fields.filter(important),...fields.filter(f=>!important(f)&&!/^(source\.|sourceUrl|row\.sourceUrl|corroboration|identityReview)/.test(f.field))];
  // Bound the summary, not the original values. Retain complete individual typed fields in the detail view.
@@ -200,8 +208,10 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
  const byDimension=new Map<OperationalDimension,SourceObservation>();
  for(const o of candidates){const d=operationalDimension(o);if(d&&!byDimension.has(d))byDimension.set(d,o);}
  const cats=new Set<string>();
- const breadthLimit=12-byDimension.size;
+ const documentReference=candidates.find(o=>o.groupId==='equipment-document-references');
+ const breadthLimit=12-byDimension.size-(documentReference?1:0);
  for(const o of candidates){if(preparation.length>=breadthLimit)break;if(cats.has(o.category))continue;if(select(o))cats.add(o.category);}
+ if(documentReference)select(documentReference);
  for(const d of operationalDimensions){if(preparation.length>=12)break;if(preparation.some(o=>operationalDimension(o)===d))continue;const o=byDimension.get(d);if(o&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;if(!cats.has(o.category)&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;select(o);}
@@ -216,6 +226,7 @@ export function assertProjectionDelivery(context:SourceContext,projections:reado
  if(new Set(context.preparation.map(o=>o.revisionId+'/'+o.scope)).size!==context.preparation.length)throw Error('Duplicate preparation evidence');
  const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});
  if(new Set(opKeys).size!==opKeys.length)throw Error('Duplicate operational preparation evidence');
+ if(context.observations.some(o=>o.groupId==='equipment-document-references')&&!context.preparation.some(o=>o.groupId==='equipment-document-references'))throw Error('Equipment reference missing from bounded preparation');
  const expectedDimensions=new Set(context.observations.map(operationalDimension).filter(Boolean));
  const deliveredDimensions=new Set(context.preparation.map(operationalDimension).filter(Boolean));
  for(const dimension of expectedDimensions)if(!deliveredDimensions.has(dimension))throw Error('Operational preparation dimension missing: '+dimension);

@@ -19,7 +19,9 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
  const query=message.toLowerCase();
  const score=(f:DiscoveryContextFact)=>{
   const d=f.sourceContext&&operationalDimension(f.sourceContext);
-  return (hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0);
+  const family=f.sourceContext?.groupId==='equipment-document-references'?f.sourceContext.fields.find(v=>v.field==='family')?.value:undefined;
+  const matches=family==='aed'?/\b(aed|defibrillator|public access)\b/i.test(query):family==='monitor'?/\b(monitors?|defibrillators?|lifepak|zenix)\b/i.test(query):family==='cpr'?/\b(cpr|lucas|autopulse|compressions?)\b/i.test(query):family==='ventilator'?/\b(ventilat\w*|hamilton|z vent)\b/i.test(query):false;
+  return (hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0);
  };
  // Retain all projected rows in the visible source catalog. Equivalent native
  // metric projections must not crowd out independent evidence in the AI budget.
@@ -36,7 +38,7 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const dimension=o&&operationalDimension(o);
   const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',dimension?400:260)].join(' | ');
   let out=prefix;
-  if(o){const fields=[...o.fields.filter(v=>/^(amount|quantity|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field)),...o.fields.filter(v=>!/^(amount|quantity|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
+  if(o){const fields=[...o.fields.filter(v=>/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field)),...o.fields.filter(v=>!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
    if(dimension){const q=' | Discovery question: '+safe(o.question,320);if(out.length+q.length+48<=1800)out+=q;}
    if(out.length+48<=1800)out+=' | See full retained values in Sources.';
   }else out+=' | '+safe(f.detail,Math.max(0,1800-out.length-3));

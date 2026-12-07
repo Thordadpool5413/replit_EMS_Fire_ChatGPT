@@ -196,6 +196,11 @@ const operationalFocus:Record<CallFocus,readonly OperationalDimension[]>={
  * status, procurement communication rules or the user's selected product focus. */
 export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|undefined,expected:ProviderRef|undefined):CallPlan{
  if(plan.status!=='discovery'||!context||!expected||plan.stateCode!==expected.state||!sameProvider(context.provider.ref,expected))return plan;
+ const family=({'installed-aed':'aed','installed-monitor':'monitor','installed-cpr':'cpr','installed-ventilator':'ventilator'} as Record<string,string>)[plan.focus];
+ const reference=family&&context.observations.find(o=>o.groupId==='equipment-document-references'&&o.scope==='provider'&&o.fields.some(f=>f.field==='family'&&f.value===family));
+ if(reference)return {...plan,context:plan.context+' Published equipment research: '+reference.detail+' '+reference.limitation+' Source: '+reference.source.label+' · '+reference.sourceRecordId+'.',
+  points:{...plan.points,questions:[reference.question,plan.points.questions[1],plan.points.questions[2]]},
+  preparation:plan.preparation+' Confirm the exact document scope and current inventory with the responsible role.'};
  for(const dimension of operationalFocus[plan.focus]??[]){
   const o=context.preparation.find(candidate=>operationalDimension(candidate)===dimension);
   if(!o)continue;

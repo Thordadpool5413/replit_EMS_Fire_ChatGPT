@@ -1,3 +1,4 @@
+import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
 import {FederalAwardEvidenceLookup} from './FederalAwardEvidence';
 import {RecoveredEquipmentReferences} from './RecoveredEquipmentReferences';
 import {WA_RATE_CODES,type WaRateObservation} from '../services/waAmbulanceRates';
@@ -98,6 +99,7 @@ export function OtherFundingSourceFields({observation:o}:{observation:OtherFundi
  return <dl data-source-grain="federal-contract-recipient" className="break-words"><OriginalFundingFields fields={[
  ['Federal award identifier',r.id],['Award recipient / contractor',r.recipient],['Federal award description',r.description],['Contract start date',r.startDate],['Federal award amount',amountText(r.awardAmount)],['Recipient-address state',o.state],['Recipient-address county FIPS',r.county],['Snapshot through date',o.snapshotThroughDate],['Snapshot search from year',o.snapshotFromYear],['Search coverage status',o.coverageStatus]]}/>
  <dd><a href={'https://www.usaspending.gov/award/'+encodeURIComponent(r.id)} target="_blank" rel="noreferrer">Original USAspending award</a></dd>
+ <dd><RetainedFederalAwardById id={r.id}/></dd>
  <dd className="pr-muted">One retained federal search page per state. Recipient may be a vendor or contractor. Recipient address is not the purchasing agency, equipment destination or service territory. Award amount is not verified expenditure, payment, delivery or installed inventory.</dd></dl>;
  }
  const r=o.record;

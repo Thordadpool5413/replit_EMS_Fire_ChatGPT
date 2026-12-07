@@ -1,4 +1,6 @@
 import {qualifyProviderOpportunities,qualificationText,commercialLabels} from './opportunityQualification';
+import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
+import {purchasingLifecycleFacts} from './purchasingLifecycleResolution';
 import {capitalProjectFacts} from './equipmentCapitalPlanning';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
@@ -250,6 +252,8 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: unit.source.label + ' · ' + unit.source.date,
     });
   for(const q of qualifyProviderOpportunities(evidence?.equipment??[]))if(q.projectId)facts.push({kind:'procurement',label:commercialLabels[q.outcome]+' · '+q.projectId,value:qualificationText(q),source:q.sources.map(s=>s.label+' · '+s.date+' · '+s.url).join(' | ')});
+  for(const l of providerAuthorityLinks(evidence))facts.push({kind:'procurement',label:l.name,value:authorityLinkText(l),source:l.source.label+' · '+l.source.date+' · '+l.source.url});
+  for(const fact of purchasingLifecycleFacts(evidence))facts.push({kind:'procurement',label:fact.projectId+' · lifecycle',value:fact.detail,source:fact.source.label+' · '+fact.source.date+' · '+fact.source.url});
   for(const p of capitalProjectFacts(evidence?.equipment??[]))facts.push({kind:'procurement',label:p.label,value:p.detail,source:p.source.label+' · '+p.source.date+' · '+p.source.url});
   for (const fund of evidence?.funding ?? [])
     facts.push({

@@ -5,6 +5,7 @@ import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {monitoredProviderKey} from '../../services/procurementLifecycleMonitoring';
 import {ProviderProcurementMonitor} from './ProviderProcurementMonitor';
 import {NationalProcurementResearch} from '../NationalProcurementResearch';
+import {ProcurementAuthorityLifecycle} from './ProcurementAuthorityLifecycle';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {useProviderSourceContext} from './useProviderSourceContext';
 
@@ -17,6 +18,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
+   <ProcurementAuthorityLifecycle links={context.procurementAuthorities??[]} projects={context.purchasingLifecycle??[]}/>
    {monitoredProviderKey(context.provider.ref)&&<details><summary>Recurring procurement source checks</summary><ProviderProcurementMonitor providerKey={monitoredProviderKey(context.provider.ref)!}/></details>}
    <NationalProcurementResearch key={context.provider.key} state={context.provider.ref.state} context={context}/>
    {!!context.unavailable.length&&<p role="status">Some sources are unavailable: {context.unavailable.join('; ')}. Other available evidence remains visible. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}

@@ -42,7 +42,7 @@ export const nycFireProcurement = {
   funding: [
     {
       title: 'Brand-specific Stryker equipment catalog contract',
-      status: 'Awarded', amount: 76561530, purchasingVehicle: '85726B0014001',
+      status: 'Awarded', amount: 76561530, purchasingVehicle: '85726B0014001', transactionId:'nyc-pin-85726B0014001',
       basis: 'DCAS names FDNY as sponsor and Howmedica Osteonics Corp as the vendor. The published amount is for a five-year requirements contract with a possible one-year renewal. Individual orders and payments are unspecified.',
       source: strykerAward,
     },
@@ -52,12 +52,12 @@ export const nycFireProcurement = {
       source: aedAward,
     },
     {
-      title: 'ZOLL portable ventilator repair agreement', status: 'Awarded', amount: 43355, purchasingVehicle: '05726S0005001',
+      title: 'ZOLL portable ventilator repair agreement', status: 'Awarded', amount: 43355, purchasingVehicle: '05726S0005001', transactionId:'nyc-pin-05726S0005001',
       basis: 'The award names ZOLL Medical Corporation as the sole-source service provider.',
       source: zollAward,
     },
     {
-      title: 'First aid kits, AEDs and replenishment service', status: 'Requested', purchasingVehicle: '05727Y0677',
+      title: 'First aid kits, AEDs and replenishment service', status: 'Requested', purchasingVehicle: '05727Y0677', transactionId:'nyc-pin-05727Y0677',
       basis: 'FDNY Fleet Maintenance published an intent to negotiate with RediCare LLC for supplies and monthly inventory service. The notice records a November 30, 2026, 2:00 p.m. local response deadline.',
       source: fleetNotice,
     },

@@ -1,7 +1,7 @@
 import React from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadRecurringDiscovery} from '../../services/recurringDiscovery';
-import {monitoredProcurements,procurementMonitoringReport} from '../../services/procurementLifecycleMonitoring';
+import {monitoredProcurements,procurementMonitoringReport,resolveMonitoredLifecycle} from '../../services/procurementLifecycleMonitoring';
 
 export function ProviderProcurementMonitor({providerKey}:{providerKey:string}){
  const watch=monitoredProcurements.filter(b=>b.providerKey===providerKey);
@@ -15,6 +15,6 @@ export function ProviderProcurementMonitor({providerKey}:{providerKey:string}){
   {q.isError&&<p role="status">Feed unavailable; retained project evidence remains historical. No current status certified.</p>}
   {report&&<p>Feed run {report.runAt} · {report.stale?'stale':'recent run'} · {matches.length} matching observations</p>}
   <ul>{watch.map(b=><li key={b.reference}><a href={b.baselineUrl} target="_blank" rel="noopener noreferrer">{b.label} · {b.reference}</a> · {matches.filter(m=>m.reference===b.reference).length} sampled observations</li>)}</ul>
-  {matches.map(m=><article key={m.item.candidate.source+':'+m.item.candidate.nativeId} className="rounded border p-2"><strong>{m.label} · {m.relation}</strong><p>{m.item.candidate.title} · {m.item.candidate.kind}</p><p>{m.sourceState} · last observed {m.item.lastSeen} · last changed {m.item.lastChanged}</p><a href={m.item.candidate.sourceUrl} target="_blank" rel="noopener noreferrer">Original source record</a><p className="text-xs">Review exact purchasing scope, addenda and authoritative current status; this observation does not alter the qualified opportunity.</p></article>)}
+  {matches.map(m=><article key={m.item.candidate.source+':'+m.item.candidate.nativeId} className="rounded border p-2"><strong>{m.label} · {m.relation}</strong><p>{m.item.candidate.title} · {m.item.candidate.kind}</p><p>{m.sourceState} · last observed {m.item.lastSeen} · last changed {m.item.lastChanged}</p><a href={m.item.candidate.sourceUrl} target="_blank" rel="noopener noreferrer">Original source record</a><p className="text-xs">{resolveMonitoredLifecycle(m).resolution} · {resolveMonitoredLifecycle(m).nextAction}</p></article>)}
  </section>;
 }

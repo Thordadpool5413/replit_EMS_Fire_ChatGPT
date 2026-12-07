@@ -137,7 +137,7 @@ def acquire(award, through, fetcher=fetch):
 
 def classify(item, records, group):
     # Same number in different source states or award years is not globally unique evidence.
-    native_scope = {(r["sourceState"], r["fiscalYear"]) for r in group}
+    native_scope = {(r["sourceState"], r["fiscalYear"], r["femaRecipient"].strip().casefold()) for r in group}
     candidates = []
     for row in records:
         location = row.get("Recipient Location")

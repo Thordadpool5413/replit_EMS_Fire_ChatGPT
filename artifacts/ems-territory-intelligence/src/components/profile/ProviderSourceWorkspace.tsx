@@ -116,11 +116,6 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     : kind === 'clinical' ? ['Clinical measures', clinicalMeasures] as const
       : kind === 'inventory' || kind === 'purchases' ? ['Equipment categories', equipmentCategories] as const : undefined;
   const providesDenials = kind === 'billing' && draft?.rows.some(row => row.initial !== null || row.final !== null);
-  return <details className="pr-panel" onToggle={event => {
-    if (event.target === event.currentTarget && event.currentTarget.open && !busy) void load();
-  }}>
-    <summary className="font-semibold"><Icon size={17} aria-hidden="true" /> {title}</summary>
-    <p>{help}</p>
   return <section className="pr-panel pr-private-records">
     <h2 className="pr-icon-heading"><Icon size={21} aria-hidden="true" /> {title}</h2>
     {busy && <p role="status">Working with private provider records…</p>}

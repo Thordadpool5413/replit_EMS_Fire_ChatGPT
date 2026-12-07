@@ -20,7 +20,7 @@ const number=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?v:null;
 function geography(v:unknown){
  const loc=obj(v);
  const state=loc.location_country_code==='USA'&&typeof loc.state_code==='string'&&stateCodes.has(loc.state_code)?loc.state_code:null;
- const code=state&&typeof loc.county_code==='string'&&/^\d{3}$/.test(loc.county_code)?stateCodes.get(state)+loc.county_code:null;
+ const code=state&&typeof loc.county_code==='string'&&/^\d{3}$/.test(loc.county_code)?(stateCodes.get(state)??'')+loc.county_code:null;
  return {state,city:string(loc.city_name),county:string(loc.county_name),countyFips:code&&countyStates.get(code)===state?code:null};
 }
 function agency(v:unknown){

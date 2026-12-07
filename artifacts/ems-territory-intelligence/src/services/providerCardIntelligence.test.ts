@@ -10,7 +10,7 @@ test('card keeps Flagler equipment, funding and compatibility evidence separate'
   assert.deepEqual(facts.equipment.slice(0, 3).map(({ value, status }) => [value, status]), [
     ['County public-access AED program', 'In service reported'],
     ['22 · Requested quantity', 'Proposed purchase'],
-    ['15 · Reported allocation', 'Documented historically'],
+    ['15 · Reported replacement quantity', 'Documented historically'],
   ]);
   assert.equal(facts.funding[0].value, '$46,268');
   assert.equal(facts.funding[0].status, 'Requested');

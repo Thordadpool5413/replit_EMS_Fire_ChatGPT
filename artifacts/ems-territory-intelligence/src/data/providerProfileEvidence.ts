@@ -39,7 +39,7 @@ export type EquipmentStatus = 'In service reported' | 'Documented historically' 
 
 /** Source-reviewed asset scope, not a new asset identity or installed-unit estimate. */
 export type EquipmentAssetScope = 'response-fleet' | 'public-access' | 'municipal-mixed' | 'department-allocation' | 'leased-assets' | 'maintenance-scope' | 'unresolved';
-export type EquipmentQuantityBasis = 'dated-inventory' | 'purchase' | 'authorized' | 'requested' | 'service-covered' | 'allocation' | 'ordered-bundles' | 'leased-units' | 'unresolved';
+export type EquipmentQuantityBasis = 'dated-inventory' | 'purchase' | 'authorized' | 'requested' | 'service-covered' | 'allocation' | 'ordered-bundles' | 'leased-units' | 'replacement' | 'unresolved';
 export type EquipmentAssetEvent = {
   kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-reported';
   /** Preserve the actual precision and wording of the retained date. */
@@ -399,7 +399,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       },
       {
         category: 'monitor', quantity: 15, status: 'Documented historically',
-        assetContext:{scope:'response-fleet',quantityBasis:'allocation',events:[{kind:'replacement-reported',date:'2023',note:'Annual report records replacement of 15 department monitors, not a current inventory.'}]},
+        assetContext:{scope:'response-fleet',quantityBasis:'replacement',events:[{kind:'replacement-reported',date:'2023',note:'Annual report records replacement of 15 department monitors, not a current inventory.'}]},
         deployment: 'Department cardiac monitor replacement',
         details: 'The 2023 county annual report records replacement of all 15 monitors. The current fleet, manufacturer, model and warranty remain unconfirmed.',
         source: flaglerAnnual,

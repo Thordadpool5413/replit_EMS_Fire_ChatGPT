@@ -6,7 +6,7 @@ export const assetScopeLabels:Record<EquipmentAssetScope,string>={
 };
 export const quantityBasisLabels:Record<EquipmentQuantityBasis,string>={
  'dated-inventory':'Dated reported inventory','purchase':'Purchase quantity','authorized':'Authorized quantity','requested':'Requested quantity',
- 'service-covered':'Service coverage quantity','allocation':'Reported allocation','ordered-bundles':'Ordered bundles','leased-units':'Leased units','unresolved':'Quantity basis unverified'
+ 'service-covered':'Service coverage quantity','allocation':'Reported allocation','ordered-bundles':'Ordered bundles','leased-units':'Leased units','replacement':'Reported replacement quantity','unresolved':'Quantity basis unverified'
 };
 export function equipmentQuantityBasis(row:ProviderEquipmentEvidence):EquipmentQuantityBasis{
  if(row.assetContext)return row.assetContext.quantityBasis;

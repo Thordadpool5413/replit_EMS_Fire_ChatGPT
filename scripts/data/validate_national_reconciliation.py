@@ -276,7 +276,7 @@ def validate(d):
                 context=equipment.get("assetContext")
                 if not context:continue
                 assert context["scope"] in ("response-fleet","public-access","municipal-mixed","department-allocation","leased-assets","maintenance-scope","unresolved")
-                assert context["quantityBasis"] in ("dated-inventory","purchase","authorized","requested","service-covered","allocation","ordered-bundles","leased-units","unresolved")
+                assert context["quantityBasis"] in ("dated-inventory","purchase","authorized","requested","service-covered","allocation","ordered-bundles","leased-units","replacement","unresolved")
                 asset_context_providers.add(key)
                 asset_context_counts["observations"]+=1
                 asset_context_counts["scope:"+context["scope"]]+=1

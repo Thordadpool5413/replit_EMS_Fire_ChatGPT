@@ -1,5 +1,5 @@
 import type {Agency} from '../types';
-import {FEDERAL_STATES,FEDERAL_TOPICS,type FederalTopic,type FederalPage} from './federalDiscoveryContract';
+import {FEDERAL_STATES,FEDERAL_TOPICS,type FederalTopic,type FederalPage,type FederalAwardDetails} from './federalDiscoveryContract';
 import {municipalKind,nycDay,type MunicipalPage,type MunicipalTopic} from './municipalDiscoveryContract';
 import {chicagoAmountNote,type ChicagoPage} from './chicagoDiscoveryContract';
 import type {DiscoveryPage} from './publicIntelligenceDiscovery';
@@ -13,7 +13,7 @@ export const NYC_TOPIC:Record<NationalTopic,MunicipalTopic>={defibrillator:'card
 export const NATIONAL_STATES=FEDERAL_STATES;
 export type ResearchSource='fema'|'federal-grants'|'federal-contracts'|'municipal'|'chicago';
 export const RESEARCH_SOURCES:Record<ResearchSource,string>={fema:'OpenFEMA assistance', 'federal-grants':'USAspending assistance','federal-contracts':'USAspending supplier awards',municipal:'NYC procurement notices',chicago:'Chicago purchase orders and revisions'};
-export type ResearchCandidate={key:string;source:ResearchSource;nativeId:string;number:string|null;organization:string;state:string;role:'grant-recipient'|'supplier'|'notice-issuer'|'contracting-department';title:string;description:string|null;vendor:string|null;amount:number|null;fiscalYear:number|null;publishedDay:string|null;periodStart:string|null;periodEnd:string|null;deadlineLocal:string|null;sourceUrl:string;sourceType:string;contractRevision?:string|null;amountNote?:string};
+export type ResearchCandidate={key:string;source:ResearchSource;nativeId:string;number:string|null;organization:string;state:string;role:'grant-recipient'|'supplier'|'notice-issuer'|'contracting-department';title:string;description:string|null;vendor:string|null;amount:number|null;fiscalYear:number|null;publishedDay:string|null;periodStart:string|null;periodEnd:string|null;deadlineLocal:string|null;sourceUrl:string;sourceType:string;contractRevision?:string|null;amountNote?:string;federalDetails?:FederalAwardDetails};
 export type ResearchScope={source:ResearchSource;status:'retrieved'|'partial'|'unavailable'|'not-covered';fetchedAt:string|null;sourceRows:number;withheld:number;duplicates:number;hasMore:boolean;candidates:ResearchCandidate[]};
 export type StateResearch={state:string;topic:NationalTopic;fromYear:number;checkedAt:string;scopes:ResearchScope[]};
 type Mention={brand:string;family:'aed'|'monitors'|'cpr'|'ventilators'|'software'|'unspecified';term:string};
@@ -71,7 +71,7 @@ export function femaResearch(p:DiscoveryPage):ResearchScope{
 }
 export function federalResearch(p:FederalPage):ResearchScope{
  const grant=p.query.topic==='grants',source=grant?'federal-grants':'federal-contracts';
- return retrieved(source,p,hasMore(p.nextPage,p.scopeCapped),p.candidates.map(c=>({...blank,key:'usaspending:'+c.id,source,nativeId:c.id,number:c.awardNumber,organization:c.recipient,state:c.state,role:grant?'grant-recipient':'supplier',title:grant?'Federal assistance award':'Federal contract award',description:c.description,amount:c.awardAmount,periodStart:c.startDate,periodEnd:c.endDate,sourceType:grant?'Grant recipient':'Contract recipient / supplier',sourceUrl:c.sourceUrl})),p.warnings);
+ return retrieved(source,p,hasMore(p.nextPage,p.scopeCapped),p.candidates.map(c=>({...blank,key:'usaspending:'+c.id,source,nativeId:c.id,number:c.awardNumber,organization:c.recipient,state:c.state,role:grant?'grant-recipient':'supplier',title:grant?'Federal assistance award':'Federal contract award',description:c.description,amount:c.awardAmount,periodStart:c.startDate,periodEnd:c.endDate,sourceType:grant?'Grant recipient':'Contract recipient / supplier',sourceUrl:c.sourceUrl,...(c.details?{federalDetails:c.details}:{})})),p.warnings);
 }
 export function municipalResearch(p:MunicipalPage):ResearchScope{
  return retrieved('municipal',p,hasMore(p.nextPage,p.scopeCapped),p.notices.map(n=>({...blank,key:'nyc-city-record:'+n.id,source:'municipal',nativeId:n.id,number:n.pin,organization:n.issuingAgency,state:'NY',role:'notice-issuer',title:n.title,vendor:n.vendor,amount:n.contractAmount,publishedDay:n.publishedDate,deadlineLocal:n.dueLocal,sourceType:n.noticeType,sourceUrl:n.sourceUrl})));

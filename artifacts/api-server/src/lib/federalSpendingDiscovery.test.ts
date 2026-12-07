@@ -54,3 +54,27 @@ test('client validator rejects fabricated dates, links, duplicate IDs and change
  const p=normalizeFederalDiscovery(payload([grant()]),q,now);
  for(const x of [{...p,fetchedAt:'2025-01-01'},{...p,sourceRows:2},{...p,query:{...q,state:'GA'}},{...p,candidates:[{...p.candidates[0],sourceUrl:'https://evil.example'}]},{...p,candidates:[{...p.candidates[0],endDate:'2024-01-01'}]}])assert.throws(()=>validateFederalPage(x,q,now));
 });
+
+
+test('exact award research is domestic and national only for validated assistance IDs; other awards are withheld',()=>{
+ const exact={state:'all',fromYear:2000,topic:'grants',page:1,awardId:'EMW-2025-FG-001'} as const;
+ assert.deepEqual(parseFederalQuery(exact,now),exact);
+ assert.equal(parseFederalQuery({...exact,awardId:undefined},now),undefined);
+ assert.equal(parseFederalQuery({...exact,topic:'ambulance'},now),undefined);
+ assert.equal(parseFederalQuery({...exact,awardId:'" OR *'},now),undefined);
+ const request=federalRequest(exact,now);
+ assert.deepEqual(request.filters.award_ids,['"EMW-2025-FG-001"']);
+ assert.equal(request.filters.recipient_scope,'domestic');
+ const p=normalizeFederalDiscovery(payload([grant(),grant('ASST_NON_other',{'Award ID':'DIFFERENT'}),grant('ASST_NON_ga',{'Recipient Location':{location_country_code:'USA',state_code:'GA',city_name:'Another'}})]),exact,now);
+ assert.deepEqual(p.candidates.map(c=>c.state),['FL','GA']);
+ assert.equal(p.withheld,1);
+ assert.throws(()=>validateFederalPage({...p,query:{...exact,awardId:'OTHER'}},exact,now));
+});
+test('federal native evidence retains county and performance scope separately, zero outlays and leading zeros',()=>{
+ const p=normalizeFederalDiscovery(payload([grant('ASST_NON_detail',{'Recipient UEI':'ABC123DEF456','Recipient DUNS Number':'012345678',recipient_id:'recipient-test','Recipient Location':{location_country_code:'USA',state_code:'FL',city_name:'Example',county_code:'009',county_name:'Brevard'},'Primary Place of Performance':{location_country_code:'USA',state_code:'GA',county_code:'001',county_name:'Appling',city_name:'Example'},'Total Outlays':0,'Funding Agency':'DHS','Last Modified Date':'2026-11-01'})]),q,now);
+ const d=p.candidates[0].details!;
+ assert.equal(d.recipientCountyCode,'009');assert.equal(d.performanceCountyCode,'001');assert.equal(d.performanceState,'GA');assert.equal(d.recipientUei,'ABC123DEF456');assert.equal(d.recipientDuns,'012345678');assert.equal(d.totalOutlays,0);
+ assert.equal(d.fundingAgency,'DHS');assert.equal(d.assistanceListing,'97.044');
+ assert.throws(()=>validateFederalPage({...p,candidates:[{...p.candidates[0],details:{...d,recipientCountyCode:'9'}}]},q,now));
+ assert.throws(()=>validateFederalPage({...p,candidates:[{...p.candidates[0],details:{...d,totalOutlays:'0'}}]},q,now));
+});

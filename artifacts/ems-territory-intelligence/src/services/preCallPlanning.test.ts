@@ -83,3 +83,17 @@ test('confirmed operational context informs the actual exploratory plan without 
  const reviewing=plan({...a,registryIdentity:undefined});
  assert.equal(applyOperationalCallContext(reviewing,context,ref),reviewing);
 });
+
+test('product-specific grant evidence guides discovery questions without changing commercial status',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const row:Record<string,Scalar>={recordId:'grant-1',sourceField:'stateEmsObservation.purpose',start:0,family:'aed',matchedText:'AED',quantity:4,role:'grant-recipient','source.label':'Grant','source.url':'https://example.gov/grant','source.date':'2026-01-01'};
+ const p:Projection={groups:[{id:'equipment-document-references',category:'equipment',subject:'Grant reference',storage:'Fixture',rows:[Object.entries(row).map(([field,value])=>({field,path:field,value}))]}],counts:{mapped:{},unmapped:{}}};
+ const context=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:12345'),[p]);
+ const base=plan(a,'installed-aed'),enriched=applyOperationalCallContext(base,context,ref);
+ assert.equal(enriched.status,base.status);assert.equal(enriched.priority,base.priority);assert.equal(enriched.source,base.source);
+ assert.match(enriched.points.questions[0],/literal count 4/);
+ assert.match(enriched.context,/not installed stock/);
+ assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
+ const monitor=plan(a,'installed-monitor');
+ assert.equal(applyOperationalCallContext(monitor,context,ref),monitor);
+});

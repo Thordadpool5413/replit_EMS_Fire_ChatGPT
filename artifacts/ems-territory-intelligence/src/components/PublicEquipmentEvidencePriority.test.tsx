@@ -77,7 +77,9 @@ test('equipment coverage renders all four families even for a provider without e
  assert.match(html,/1 unique directory profiles/);
  assert.match(html,/4 provider and primary equipment category combinations/);
  for(const category of ['aed','monitor','cpr','ventilator'])assert.ok(html.includes('data-testid="equipment-coverage-'+category+'"'));
- assert.match(html,/No public evidence/);
+ assert.match(html,/No structured equipment record/);
+ assert.match(html,/Document references only \(research\)/);
+ assert.match(html,/Neither evidence type/);
  assert.match(html,/not complete owned inventory/);
  assert.match(html,/Inspect missing evidence/);
 });

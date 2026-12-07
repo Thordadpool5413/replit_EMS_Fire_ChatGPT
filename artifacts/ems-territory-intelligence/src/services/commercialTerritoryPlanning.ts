@@ -1,8 +1,9 @@
 import type {EquipmentCategory,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
+import {commercialReadiness,commercialReadinessText} from './commercialActionReadiness';
 import {qualifyProviderOpportunities,commercialLabels,type Qualification} from './opportunityQualification';
 export const commercialBands=['respond','develop','verify','monitor','closed'] as const;
 export type CommercialBand=typeof commercialBands[number];
-export const commercialBandLabels:Record<CommercialBand,string>={respond:'Respond through procurement',develop:'Develop future account plan',verify:'Verify replacement need',monitor:'Monitor committed or restricted purchase',closed:'Closed acquisition'};
+export const commercialBandLabels:Record<CommercialBand,string>={respond:'Review competitive procurement',develop:'Develop future account plan',verify:'Verify replacement need',monitor:'Monitor committed or restricted purchase',closed:'Closed acquisition'};
 export const commercialMotions={displacement:'Competitive displacement research',expansion:'Existing ZOLL footprint research',unknown:'Manufacturer / account relationship unconfirmed',none:'No acquisition pursuit'} as const;
 export type CommercialMotion=keyof typeof commercialMotions;
 const knownCompetitors=new Set(['stryker','stryker / physio-control','physio-control','philips','hamilton medical','hamilton','corpuls','weinmann','dräger','draeger','mindray','nihon kohden','schiller']);
@@ -21,13 +22,14 @@ export function commercialAction(q:Qualification,asOf=q.asOf){
  const band:CommercialBand=outcome==='active-competitive'?'respond':outcome==='future-capital'?'develop':outcome==='replacement-research'?'verify':outcome==='restricted-purchasing'?'monitor':'closed';
  const manufacturer=q.incumbentManufacturer?.trim().toLowerCase();
  const motion:CommercialMotion=band==='closed'||band==='monitor'?'none':manufacturer==='zoll'||manufacturer==='zoll medical corporation'?'expansion':manufacturer&&knownCompetitors.has(manufacturer)?'displacement':'unknown';
- const nextAction=q.outcome==='active-competitive'&&!active?'Recheck official notice status, all addenda, eligibility and deadline before responding.':q.nextAction;
+ const readiness=commercialReadiness(q,asOf);
+ const nextAction=active&&!readiness.responseReady?'Confirm response prerequisites through the designated procurement channel before bidding.':q.outcome==='active-competitive'&&!active?'Recheck official notice status, all addenda, eligibility and deadline before responding.':q.nextAction;
  const stakeholderQuestions=band==='respond'?['Use the designated solicitation contact and published question process; confirm permitted communications.']:band==='closed'?[]:band==='monitor'?['Confirm contract owner and execution using permitted channels; distinguish independent service and future needs.']:roles[q.category];
- return {q,outcome,band,motion,product:products[q.category],nextAction,stakeholderQuestions,deadline:active?q.deadline:undefined,asOf};
+ return {q,outcome,band,motion,readiness,product:products[q.category],nextAction,stakeholderQuestions,deadline:active?q.deadline:undefined,asOf};
 }
 export type CommercialAction=ReturnType<typeof commercialAction>;
 export function compareCommercialActions(a:CommercialAction,b:CommercialAction){
- return commercialBands.indexOf(a.band)-commercialBands.indexOf(b.band)||(a.deadline??'9999-12-31').localeCompare(b.deadline??'9999-12-31')||
+ return commercialBands.indexOf(a.band)-commercialBands.indexOf(b.band)||Number(b.readiness.responseReady)-Number(a.readiness.responseReady)||(a.deadline??'9999-12-31').localeCompare(b.deadline??'9999-12-31')||
  Number(!!b.q.nextMilestone)-Number(!!a.q.nextMilestone)||a.q.key.localeCompare(b.q.key);
 }
 export function commercialProviderPlan(rows:readonly ProviderEquipmentEvidence[],asOf:string,category='all'){
@@ -35,5 +37,5 @@ export function commercialProviderPlan(rows:readonly ProviderEquipmentEvidence[]
 }
 export function commercialActionText(a:CommercialAction){
  const q=a.q;
- return [commercialBandLabels[a.band],commercialLabels[a.outcome],a.product,commercialMotions[a.motion],q.projectId??'Unlinked research',q.incumbentManufacturer&&'Reported incumbent: '+q.incumbentManufacturer,q.projectContact&&'Documented project contact: '+q.projectContact,q.authority&&'Documented authority: '+q.authority,q.procurementMethod?'Reported procurement route: '+q.procurementMethod:'Purchasing process requires verification',q.plannedWindow,q.nextMilestone,a.deadline&&'Official deadline: '+a.deadline,'Action: '+a.nextAction,...a.stakeholderQuestions.map(x=>'Role / question to verify: '+x),'Research priority, not a probability of sale or verified customer relationship.'].filter(Boolean).join(' · ');
+ return [commercialBandLabels[a.band],commercialLabels[a.outcome],a.product,commercialMotions[a.motion],q.projectId??'Unlinked research',q.incumbentManufacturer&&'Reported incumbent: '+q.incumbentManufacturer,q.projectContact&&'Documented project contact: '+q.projectContact,q.authority&&'Documented authority: '+q.authority,q.procurementMethod?'Reported procurement route: '+q.procurementMethod:'Purchasing process requires verification',q.plannedWindow,q.nextMilestone,commercialReadinessText(q,a.asOf),a.deadline&&'Official deadline: '+a.deadline,'Action: '+a.nextAction,...a.stakeholderQuestions.map(x=>'Role / question to verify: '+x),'Research priority, not a probability of sale or verified customer relationship.'].filter(Boolean).join(' · ');
 }

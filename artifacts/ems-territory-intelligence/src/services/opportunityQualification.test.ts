@@ -5,7 +5,7 @@ import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEviden
 import {qualifyProviderOpportunities,exactProjectTransactions} from './opportunityQualification';
 const today='2026-12-06',source={label:'Synthetic official source',date:'2026-12-05',url:'https://example.gov/project'};
 const row=(stage:EquipmentCapitalProject['stage'],patch:Partial<EquipmentCapitalProject>={}):ProviderEquipmentEvidence=>({category:'monitor',quantity:10,status:'Proposed purchase',details:'Synthetic procurement observation',source,assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{projectId:'project',sourceRecordId:stage,relationship:'exact-project',scopeId:'line-1',stage,eventOn:'2026-12-05',...patch}}});
-const notice={noticeId:'BID-1',noticeStatus:'open' as const,procurementMethod:'competitive' as const,officialStatusCheckedOn:today,addendaCheckedOn:today,noticeDeadline:'2027-01-01'};
+const notice={noticeId:'BID-1',noticeStatus:'open' as const,procurementMethod:'competitive' as const,officialStatusCheckedOn:today,addendaCheckedOn:today,noticeStatusSourceUrl:'https://example.gov/notice',noticeAddendaSourceUrl:'https://example.gov/addenda',noticeAddendaBasis:'Synthetic verified addenda list',noticeDeadline:'2027-01-01'};
 const result=(rows:ProviderEquipmentEvidence[],date=today)=>qualifyProviderOpportunities(rows,date)[0];
 test('active requires exact unambiguous scope, same-day status and addenda verification',()=>{
  assert.equal(result([row('solicitation-open',notice)]).outcome,'active-competitive');

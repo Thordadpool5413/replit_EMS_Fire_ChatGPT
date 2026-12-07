@@ -13,7 +13,16 @@ export const localWatches:readonly Watch[]=[
  {id:'ann-arbor-125',state:'MI',providerKey:'FDID:MI:08101',projectId:'ann-arbor-council-21-0125',categories:['cpr'],kind:'council',format:'html',url:'https://a2gov.legistar.com/LegislationDetail.aspx?FullText=1&GUID=75B85574-DE72-430A-B637-283727986A68&ID=4773971&Options=&Search=',matter:{client:'a2gov',id:4773971,guid:'75B85574-DE72-430A-B637-283727986A68'}},
  {id:'durham-0145',state:'NC',providerKey:'NPI:1437159613',projectId:'durham-county-26-0145',categories:['monitor','aed'],kind:'minutes',format:'pdf',url:'https://dconc.gov/Board-of-Commissioners1/Agendas-and-Minutes/2026/4.13.2026-RS.pdf#page=34'},
  {id:'brownsville-preview',state:'TX',providerKey:'FDID:TX:BV701',projectId:'brownsville-commission-2026-12-01-lp35',categories:['monitor'],kind:'council',format:'html',url:'https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3641'},
- {id:'brownsville-approval',state:'TX',providerKey:'FDID:TX:BV701',projectId:'brownsville-commission-2026-12-01-lp35',categories:['monitor'],kind:'council',format:'html',url:'https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3664'}
+ {id:'brownsville-approval',state:'TX',providerKey:'FDID:TX:BV701',projectId:'brownsville-commission-2026-12-01-lp35',categories:['monitor'],kind:'council',format:'html',url:'https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3664'},
+ {"id":"pembroke-2757","state":"FL","providerKey":"FDID:FL:10082","projectId":"pembroke-26-2757","categories":["monitor"],"kind":"council","format":"html","url":"https://ppines.legistar.com/LegislationDetail.aspx?FullText=1&GUID=AA3CD82E-5581-4F49-97B0-DC4FBCE8389C&ID=8156411","matter":{"client":"ppines","id":8156411,"guid":"AA3CD82E-5581-4F49-97B0-DC4FBCE8389C"}},
+ {"id":"flagler-aed-budget","state":"FL","providerKey":"FDID:FL:61091","projectId":"flagler-2026-public-aed-program","categories":["aed"],"kind":"budget","format":"pdf","url":"https://www.flaglercounty.gov/files/assets/county/v/6/admin/documents/bocc-agenda-documents/2026-bocc-documents/updated-2026-06-15-bocc-regular-agenda-and-links.pdf"},
+ {"id":"newport-1985","state":"CA","providerKey":"FDID:CA:30055","projectId":"newport-26-1985","categories":["monitor","cpr"],"kind":"council","format":"html","url":"https://newportbeach.legistar.com/LegislationDetail.aspx?G=40777422-16DC-4CA0-B6D7-28AC6D96FE42&GUID=27FD4F66-67B1-4751-B0BD-C8239A618588&ID=7954308&Options=&Search=","matter":{"client":"newportbeach","id":7954308,"guid":"27FD4F66-67B1-4751-B0BD-C8239A618588"}},
+ {"id":"pittsfield-9-7","state":"MI","providerKey":"FDID:MI:08108","projectId":"pittsfield-board-2026-10-28-9-7","categories":["monitor"],"kind":"minutes","format":"pdf","url":"https://www.pittsfield-mi.gov/AgendaCenter/ViewFile/Agenda/_11182026-1032#page=7"},
+ {"id":"borger-lifepak","state":"TX","providerKey":"FDID:TX:KZ601","projectId":"borger-council-2025-02-04-lifepak35","categories":["monitor"],"kind":"minutes","format":"pdf","url":"https://www.borgertx.gov/AgendaCenter/ViewFile/Minutes/_02042025-481#page=7"},
+ {"id":"cookeville-6d","state":"TN","providerKey":"FDID:TN:71333","projectId":"cookeville-council-2026-03-19-6d","categories":["monitor"],"kind":"minutes","format":"pdf","url":"https://www.cookeville-tn.gov/AgendaCenter/ViewFile/Minutes/_03192026-783#page=2"},
+ {"id":"broken-arrow-1516","state":"OK","providerKey":"FDID:OK:72002","projectId":"broken-arrow-council-26-1516","categories":["monitor"],"kind":"minutes","format":"pdf","url":"https://brokenarrow.legistar.com/View.ashx?GUID=C27D136F-6DCB-45A9-BE60-5EB18E3B361D&ID=16107475&M=F#page=2"},
+ {"id":"broken-arrow-1517","state":"OK","providerKey":"FDID:OK:72002","projectId":"broken-arrow-council-26-1517","categories":["cpr"],"kind":"minutes","format":"pdf","url":"https://brokenarrow.legistar.com/View.ashx?GUID=C27D136F-6DCB-45A9-BE60-5EB18E3B361D&ID=16107475&M=F#page=2"},
+ {"id":"westbrook-monitor","state":"ME","providerKey":"FDID:ME:C0260","projectId":"westbrook-fy2025-monitor-replacement","categories":["monitor"],"kind":"capital-plan","format":"pdf","url":"https://www.westbrookmaine.gov/AgendaCenter/ViewFile/ArchivedAgenda/_01062025-828#page=8"}
 ];
 export const laTopics={cardiac:['defibrillator','cardiac monitor','lifepak','heartstart','zoll'],cpr:['mechanical cpr','chest compression','autopulse','lucas device','lucas 3'],ventilation:['ventilator','hamilton medical','z vent','oxylog'],ambulance:['ambulance','emergency medical services','emergency medical equipment'],software:['patient care report','epcr','ambulance billing','ems billing','computer aided dispatch','imagetrend','traumasoft']} as const;
 export type LaTopic=keyof typeof laTopics;
@@ -34,8 +43,18 @@ const opt=(x:unknown,n:number)=>x===null||str(x,n);
 export const localDay=(x:unknown):x is string=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const iso=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
 const count=(x:unknown,max:number):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=max;
+const expansionIds=new Set(["pembroke-2757","flagler-aed-budget","newport-1985","pittsfield-9-7","borger-lifepak","cookeville-6d","broken-arrow-1516","broken-arrow-1517","westbrook-monitor"]);
 export function validateLocalSample(raw:unknown,state:string,now=Date.now()):LocalSample{
- const expected=localScopeIds(state);
+ return validateLocalSampleInternal(raw,state,now,localScopeIds(state));
+}
+/** Accept only the complete previous schema-1 scope set, not arbitrary partial
+ * snapshots. New watches have no fabricated previous attempt or success. */
+export function validatePriorLocalSample(raw:unknown,state:string,now=Date.now()):LocalSample{
+ const current=localScopeIds(state),legacy=current.filter(id=>!expansionIds.has(id));
+ if(legacy.length&&obj(raw)&&Array.isArray(raw.scopes)&&raw.scopes.length===legacy.length)return validateLocalSampleInternal(raw,state,now,legacy);
+ return validateLocalSample(raw,state,now);
+}
+function validateLocalSampleInternal(raw:unknown,state:string,now:number,expected:string[]):LocalSample{
  if(!localStates.includes(state)||!obj(raw)||!keys(raw,['schemaVersion','state','runAt','scopes'])||raw.schemaVersion!==1||raw.state!==state||!iso(raw.runAt)||Date.parse(raw.runAt)>now+60000||!Array.isArray(raw.scopes)||raw.scopes.length!==expected.length)throw Error('Invalid local sample');
  const runAt=raw.runAt,seen=new Set<string>(),scopes:LocalScope[]=[];
  for(const x of raw.scopes){
@@ -56,7 +75,7 @@ export function validateLocalSample(raw:unknown,state:string,now=Date.now()):Loc
 }
 export function reconcileLocalSample(state:string,prior:LocalSample|undefined,attempts:LocalScope[],now:number):LocalSample{
  const runAt=new Date(now).toISOString();
- if(prior){prior=validateLocalSample(prior,state,now);if(prior.runAt>=runAt)throw Error('Local monitoring clock did not advance');}
+ if(prior){prior=validatePriorLocalSample(prior,state,now);if(prior.runAt>=runAt)throw Error('Local monitoring clock did not advance');}
  const next=validateLocalSample({schemaVersion:1,state,runAt,scopes:attempts},state,now);
  return validateLocalSample({...next,scopes:next.scopes.map(x=>{
   const old=prior?.scopes.find(s=>s.id===x.id);

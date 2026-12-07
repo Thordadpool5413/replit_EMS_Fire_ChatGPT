@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';
 import {nationalStates,type NationalSample} from '../services/nationalProcurementContract';
 import {loadNationalProcurement,linkedNationalGrantRows} from '../services/nationalProcurementResearch';
 import {stateAuthorityInventory} from '../services/procurementAuthorityInventory';
+import {CooperativePurchasingOptions} from './profile/CooperativePurchasingOptions';
 import {LocalProcurementReview} from './LocalProcurementReview';
 import type {SourceContext} from '../services/providerSourceContextCore';
 export function NationalProcurementResearch({state,context}:{state?:string;context?:SourceContext}){
@@ -18,6 +19,7 @@ export function NationalProcurementResearch({state,context}:{state?:string;conte
   <h3>National recurring procurement research</h3><p className="text-xs">Scheduled first-page public grant and supplier award samples across 50 states and DC; equipment search topics rotate. Local capital plans, active bids and addenda require separately verified sources. No automatic provider association or sales stage.</p>
   {!state&&<label>Jurisdiction <select value={selected} onChange={e=>{request.current?.abort();setSelected(e.target.value);setSample(undefined);setMessage('');setBusy(false);}}>{nationalStates.map(s=><option key={s}>{s}</option>)}</select></label>}
   <details><summary>State authority and portal inventory ({authority.portals.length} directory entries)</summary><p>{authority.registeredBindings.length} registered historical project relationships in this jurisdiction. Portal entries are navigation only, not provider purchasing authority.</p><p className="text-xs">GovSentry directory (CC BY 4.0); navigation only. Confirm official notices, addenda and access requirements independently.</p><ul>{authority.portals.map(p=><li key={p.url}><a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a></li>)}</ul></details>
+  <CooperativePurchasingOptions links={context?.procurementAuthorities??[]}/>
   <details><summary>Direct local procurement sources</summary><LocalProcurementReview key={selected+(context?.provider.key??'')} state={selected} context={context}/></details>
   <button className="workspace-button" type="button" disabled={busy} onClick={()=>void load()}>{busy?'Loading source sample…':'Review scheduled state sample'}</button>
   {message&&<p role="status">{message}</p>}

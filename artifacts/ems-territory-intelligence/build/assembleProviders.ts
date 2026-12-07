@@ -1,3 +1,5 @@
+import {measureCommercialCoverage} from '../src/services/commercialCoverage';
+import {authorityCoverage} from '../src/services/procurementAuthorityInventory';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
@@ -1389,6 +1391,10 @@ assert.equal(
 );
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
+const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
+assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');
+assert.equal(commercialCoverage.total.providers,counts.profiles);
+console.log('Validated commercial coverage',JSON.stringify({asOf:commercialCoverage.asOf,total:commercialCoverage.total,states:commercialCoverage.states}));
 const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
 assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');
 console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size, attachedEvidence: attachedEvidence.size }));

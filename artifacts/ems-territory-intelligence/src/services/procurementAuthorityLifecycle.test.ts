@@ -10,7 +10,8 @@ const date='2026-12-06',get=(key:string)=>findProviderEvidenceByConfirmedKeys([k
 test('state directory coverage is separate from exact historical authority relationships',()=>{
  const coverage=authorityCoverage(providerProfileEvidence);
  assert.equal(coverage.states.length,51);assert.equal(coverage.states.reduce((n,s)=>n+s.portalEntries,0),138);
- assert.equal(reviewedAuthorityBindings.length,31);
+ assert.equal(reviewedAuthorityBindings.length,32);
+ assert.ok(providerAuthorityLinks(get('FDID:CA:07090')).some(l=>l.role==='authorized-executing-role'));
  assert.ok(stateAuthorityInventory('AK').portals.every(p=>p.classification==='navigation-only'));
  assert.equal(stateAuthorityInventory('AK').registeredBindings.length,0);
  const durham=providerAuthorityLinks(get('NPI:1437159613'));

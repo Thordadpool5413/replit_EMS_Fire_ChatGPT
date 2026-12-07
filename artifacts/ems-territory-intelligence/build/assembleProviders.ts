@@ -12,6 +12,7 @@ import {buildHeldClinicalRoster} from './clinicalRosterEvidence';
 import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import {providerEquipmentReferenceRows} from '../src/services/equipmentSourceRecovery';
 import {stateEmsSourceObservation,retainedFederalRecipientCounty} from '../src/services/retainedFundingSource';
+import {federalAwardDetailEdition} from './federalAwardDetails';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
 const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]));
@@ -101,6 +102,7 @@ async function publishSnapshot(name: string, payload: string) {
   generatedFiles.set('/data/providers/' + name, payload);
   if (process.argv[2]) await writeFile(path.join(process.argv[2], name), payload);
 }
+await publishSnapshot('federal-award-details.json',JSON.stringify(federalAwardDetailEdition));
 const readArchive = async (filename: string) =>
   gunzipSync(await readFile(new URL('./data/' + filename + '.json.gz', import.meta.url))).toString();
 const nfirsArchive=await readFile(new URL('./data/nfirs-2024.json.gz',import.meta.url));

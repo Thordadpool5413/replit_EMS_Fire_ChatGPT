@@ -161,6 +161,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', manufacturer: 'ZOLL', model: 'AED 3 BLS', quantity: 10,
       status: 'Purchase documented', lastPurchasedOn: '2024', owner: 'Rome–Floyd Fire Department', deployment: 'Frontline fire apparatus',
+      assetContext:{scope:'response-fleet',quantityBasis:'purchase'},
       details: 'The department reported buying 10 units in 2024 with grant funding. It credited the International Paper Foundation and Firehouse Subs Public Safety Foundation. The purchase count is for 2024.',
       source: rome,
     }],
@@ -169,6 +170,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:MA:17049', registryName: 'Cambridge Fire Department',
     equipment: [{
       category: 'aed', quantity: 42, status: 'In service reported', owner: 'City of Cambridge',
+      assetContext:{scope:'public-access',quantityBasis:'dated-inventory',events:[{kind:'installed',date:cambridge.date,note:'42 newly installed outdoor public-access units, not the indoor program or total fleet.'}]},
       deployment: 'City parks and athletic fields',
       details: 'The city reported 42 newly installed public-access units and more than 90 indoor units in its buildings. Four further locations were planned. The 42 count describes the outdoor expansion.',
       source: cambridge,
@@ -179,6 +181,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', quantity: 2, status: 'Purchase documented', maintainedBy: 'Wellesley Fire Department',
       deployment: 'Sprague Field house and Hunnewell Field bathroom building',
+      assetContext:{scope:'public-access',quantityBasis:'purchase',events:[{kind:'installed',date:wellesley.date,note:'Both public-access units reported installed by the release date.'}],allocations:[{kind:'public-site',label:'Sprague Field house'},{kind:'public-site',label:'Hunnewell Field bathroom building'}]},
       details: 'The town confirmed that the fire, police, and health departments purchased the two public-access units and that they were installed by the report date. The release gives the installation sites and maintenance responsibility.',
       source: wellesley,
     }],
@@ -188,6 +191,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', status: 'Documented historically',
       deployment: 'Sailfish Park and Guy Davis Field',
+      assetContext:{scope:'public-access',quantityBasis:'unresolved',events:[{kind:'installed',date:'2024-07',note:'Installation reported by July 2024; actual installation day and quantity unspecified.'}],allocations:[{kind:'public-site',label:'Sailfish Park'},{kind:'public-site',label:'Guy Davis Field'}]},
       details: 'The city reported installation at both public-access locations by July 2024. The announcement identifies the locations. The current unit count, manufacturer, and purchase date remain unknown.',
       source: stuart,
     }],
@@ -240,6 +244,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', manufacturer: 'ZOLL', supplier: 'ZOLL', quantity: 5, owner: 'Town of Maynard',
       status: 'In service reported', deployment: 'Five public-access locations',
+      assetContext:{scope:'public-access',quantityBasis:'dated-inventory',events:[{kind:'installed',date:'2025-10',note:'Five donated devices reported installed and introduced in October 2025.'}]},
       details: 'The fire department reports five donated devices installed and introduced in October 2025. The count is specific to that deployment.',
       source: maynard,
     }],
@@ -248,6 +253,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:MA:21266', registryName: 'Town of Sharon Fire Department',
     equipment: [{
       category: 'aed', quantity: 4, status: 'In service reported', deployment: 'Sharon public-access expansion',
+      assetContext:{scope:'public-access',quantityBasis:'dated-inventory',events:[{kind:'installed',date:sharon.date,note:'Four newly installed public-access devices, not the complete municipal inventory.'}]},
       details: 'The town reported four newly installed units from a fire, public works, schools and recreation partnership. The count covers the 2026 additions.',
       source: sharon,
     }],
@@ -286,6 +292,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'monitor', manufacturer: 'Stryker / Physio-Control', model: 'LIFEPAK 15',
       status: 'Documented historically', deployment: 'Primary rescue units',
+      assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Primary rescue units'}]},
       details: 'The February 2026 grant attachment describes then-current LIFEPAK 15 units as 14 years old. The county sought two LIFEPAK 35 replacements, one for each of two primary rescue units.',
       source: { ...stateGrant, label: 'Baker County Fire Rescue local grant request and equipment description' },
     }],

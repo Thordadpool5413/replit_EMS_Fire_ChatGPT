@@ -101,7 +101,7 @@ export const interstateProviderEvidence: ProviderEvidence[] = [
     registryKey: 'NPI:1457336489', registryName: 'COUNTY OF OURAY',
     equipment: [
       { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15', status: 'In service reported',
-        deployment: 'Primary ambulances', details: 'The May 2026 county announcement records this model in use on the primary ambulances at the time.',
+        deployment: 'Primary ambulances', assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Primary ambulances'}]}, details: 'The May 2026 county announcement records this model in use on the primary ambulances at the time.',
         source: ouraySource },
       { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 3, status: 'Proposed purchase',
         details: 'The county identifies these units in its grant-funded acquisition plan.', source: ouraySource },

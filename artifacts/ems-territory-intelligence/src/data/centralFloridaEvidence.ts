@@ -127,6 +127,7 @@ export const centralFloridaEvidence: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', brand: 'LIFEPAK', quantity: 4, status: 'Documented historically',
       deployment: 'The department reported placing an AED on every apparatus at the time.',
+      assetContext:{scope:'response-fleet',quantityBasis:'allocation',events:[{kind:'allocated',date:melbourneBeachAeds.date,note:'Four acquired devices and deployment on every apparatus reported; apparatus IDs not stated.'}],allocations:[{kind:'apparatus-group',label:'Every apparatus at the time'}]},
       details: 'The town newsletter reported that four new LIFEPAK-brand AEDs were acquired through the Brevard County Fire Rescue EMS grant. The exact model, vendor, payment date and current count are not reported there.',
       source: melbourneBeachAeds,
     }],

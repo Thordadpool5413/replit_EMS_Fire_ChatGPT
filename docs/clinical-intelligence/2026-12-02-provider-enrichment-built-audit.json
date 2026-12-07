@@ -1,0 +1,122 @@
+{
+  "nationalDelta": {
+    "brief.quality": 1,
+    "brief.people": 7,
+    "medicalOversight": 99,
+    "providerClinicalObservation": 3
+  },
+  "national": {
+    "profiles": 45580,
+    "directoryCounty": 45311,
+    "noCountyCandidate": 242,
+    "disputedCounty": 138,
+    "profileMapPoint": 38562,
+    "explicitNerisHqPoint": 15174,
+    "stationRecords": 65970,
+    "stationCoordinates": 65967,
+    "stationCounty": 64831,
+    "brief.equipment": 54,
+    "brief.funding": 8456,
+    "brief.procurement": 14,
+    "brief.quality": 17,
+    "brief.operations": 30404,
+    "brief.stations": 32813,
+    "brief.staff": 26892,
+    "brief.service": 30154,
+    "brief.people": 36405,
+    "brief.claims": 5858,
+    "brief.license": 1776,
+    "brief.identity": 45580,
+    "model": 39,
+    "manufacturer": 45,
+    "aed": 31,
+    "supplier": 33,
+    "reportedInServiceQuantity": 6,
+    "historicalEquipment": 11,
+    "datedPurchase": 5,
+    "paidEquipment": 2,
+    "lifecycleDate": 2,
+    "payerMix": 10,
+    "payerDenialFigure": 3,
+    "medicare": 5447,
+    "medicaid": 4496,
+    "nfirs": 18711,
+    "neris": 18988,
+    "nerisDepartmentFacts": 28376,
+    "serviceCapabilities": 19742,
+    "medicalOversight": 1191,
+    "resolvedOversightPhysician": 1062,
+    "providerClinicalObservation": 6
+  },
+  "mappedProviderKeys": 100,
+  "stateDeltas": {
+    "AK": {},
+    "AL": {},
+    "AR": {},
+    "AZ": {},
+    "CA": {
+      "providerClinicalObservation": 1
+    },
+    "CO": {},
+    "CT": {},
+    "DC": {},
+    "DE": {},
+    "FL": {
+      "providerClinicalObservation": 1
+    },
+    "GA": {},
+    "HI": {},
+    "IA": {},
+    "ID": {},
+    "IL": {},
+    "IN": {},
+    "KS": {},
+    "KY": {},
+    "LA": {},
+    "MA": {},
+    "MD": {},
+    "ME": {},
+    "MI": {},
+    "MN": {
+      "medicalOversight": 7
+    },
+    "MO": {
+      "brief.people": 1,
+      "medicalOversight": 63
+    },
+    "MS": {},
+    "MT": {},
+    "NC": {
+      "brief.quality": 1,
+      "providerClinicalObservation": 1
+    },
+    "ND": {},
+    "NE": {},
+    "NH": {},
+    "NJ": {},
+    "NM": {},
+    "NV": {},
+    "NY": {},
+    "OH": {
+      "brief.people": 6,
+      "medicalOversight": 24
+    },
+    "OK": {},
+    "OR": {},
+    "PA": {},
+    "RI": {},
+    "SC": {},
+    "SD": {},
+    "TN": {},
+    "TX": {},
+    "UT": {},
+    "VA": {},
+    "VT": {},
+    "WA": {},
+    "WI": {
+      "medicalOversight": 5
+    },
+    "WV": {},
+    "WY": {}
+  }
+}

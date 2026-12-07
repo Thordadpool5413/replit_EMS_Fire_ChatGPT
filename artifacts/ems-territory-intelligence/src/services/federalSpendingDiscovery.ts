@@ -1,3 +1,4 @@
+import {validateWithPublicApiLineage} from './publicApiLineage';
 import type {Agency} from '../types';
 import {buildDiscoveryMatches} from './publicIntelligenceDiscovery';
 import {parseFederalQuery,validateFederalPage,type FederalCandidate,type FederalQuery,type FederalPage} from './federalDiscoveryContract';
@@ -6,7 +7,7 @@ export async function loadFederalDiscovery(q:FederalQuery,signal?:AbortSignal):P
  const params=new URLSearchParams({state:q.state,fromYear:String(q.fromYear),topic:q.topic,page:String(q.page)});
  const response=await fetch('/api/discovery/federal?'+params,{credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25_000)]):AbortSignal.timeout(25_000)});
  if(!response.ok)throw Error('Federal discovery unavailable (HTTP '+response.status+').');
- return validateFederalPage(await response.json(),q);
+ return validateWithPublicApiLineage('federal',await response.json(),raw=>validateFederalPage(raw,q));
 }
 /** Grant awardees are possible account matches only. Contract recipients are vendors, never buyer matches. */
 export function federalAccountCandidates(agencies:Agency[],candidates:FederalCandidate[]){

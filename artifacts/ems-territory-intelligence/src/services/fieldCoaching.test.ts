@@ -5,7 +5,7 @@ import {sharedAgencyKey,toSharedEvidence} from './sharedEvidence';
 import {createIntelligenceFact} from './documentedIntelligence';
 import type {ReviewedSample} from './reviewedAccountPriorities';
 import type {ResolveLocation} from './geographicResearch';
-import {buildCoachingReview,coachingPrompt,makeCoachingTask,coachingDraftError,type CoachingDraft} from './fieldCoaching';
+import {buildCoachingReview,coachingPrompt,makeCoachingTask,coachingDraftError,coachingPublicContextRef,type CoachingDraft} from './fieldCoaching';
 const today='2026-11-25',now=Date.parse(today+'T12:00:00Z');
 const agency=(id:string)=>({id,name:'Fixture '+id,stateCode:'FL',registryIdentity:{sourceName:'USFA NFDR',identifier:id,stateCode:'FL',name:'Fixture '+id,sourceUrl:'https://apps.usfa.fema.gov/registry/search',retrievedAt:'2026-11-20'}} as Agency);
 const a=agency('12345'),b=agency('23456'),key=sharedAgencyKey(a)!;
@@ -29,4 +29,13 @@ test('explicit commitment creates a standalone task only, with measurable action
  assert.throws(()=>makeCoachingTask(row,{...draft,topic:'deadline'},true,'test-id',today,now,now));
  assert.throws(()=>makeCoachingTask(row,draft,true,'test-id',today,now,now+300000));
  assert.ok(coachingDraftError({...draft,measure:' '},today));assert.ok(coachingDraftError({...draft,dueDate:'2026-02-30'},today));assert.ok(coachingDraftError({...draft,dueDate:'2026-11-24'},today));assert.ok(coachingDraftError({...draft,dueDate:'2028-01-01'},today));
+});
+
+test('coaching source context is bound to the unique selected saved account and rejects stale or conflicting identities',()=>{
+ const row=run().rows[0];
+ assert.deepEqual(coachingPublicContextRef(row,[a,b]),{state:'FL',source:'registry',id:'usfa:FL:12345'});
+ assert.equal(coachingPublicContextRef(undefined,[a,b]),undefined);
+ assert.equal(coachingPublicContextRef({...row,identityKey:'wrong'},[a,b]),undefined);
+ assert.equal(coachingPublicContextRef(row,[a,{...a,id:'duplicate'}]),undefined);
+ assert.equal(coachingPublicContextRef(run([a.id],[sample],now+300000).rows[0],[a,b]),undefined);
 });

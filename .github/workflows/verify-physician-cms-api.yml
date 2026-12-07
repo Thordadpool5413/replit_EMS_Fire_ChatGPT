@@ -1,0 +1,97 @@
+name: Verify official physician CMS API integration
+on:
+  push:
+    branches: [clinical-intelligence/verified-physician-cms-api-20261204]
+    paths:
+      - '.github/workflows/verify-physician-cms-api.yml'
+      - 'artifacts/ems-territory-intelligence/src/data/providerReviewedPhysicianCmsApi.json'
+      - 'artifacts/ems-territory-intelligence/src/services/physicianCmsEvidence.ts'
+      - 'artifacts/ems-territory-intelligence/src/services/providerPhysicianRelationships.ts'
+      - 'artifacts/ems-territory-intelligence/src/services/providerPhysicianRelationships.test.ts'
+      - 'scripts/data/physician_api_edition.py'
+      - 'scripts/data/validate_clinical_linkage.py'
+      - 'scripts/data/validate_national_reconciliation.py'
+      - 'DATA_DISPLAY_MAPPING.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: physician-cms-api-20261204
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/clinical-intelligence/verified-physician-cms-api-20261204'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-ems-unit.mjs
+      - run: pnpm run typecheck
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Regenerate and independently verify existing coverage reports
+        run: |
+          cp DATA_COVERAGE_REPORT.json "$RUNNER_TEMP/clinical-before.json"
+          mkdir -p "$RUNNER_TEMP/physician-cms-api"
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --ledger-dir "$RUNNER_TEMP/physician-cms-api/ledger"
+          python3 scripts/report-intelligence-coverage.py --check
+          python3 scripts/data/validate_clinical_linkage.py --output "$RUNNER_TEMP/physician-cms-api/clinical-linkage.json"
+          python3 scripts/data/validate_national_reconciliation.py --output "$RUNNER_TEMP/physician-cms-api/national-reconciliation.json"
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          python3 - <<'PY'
+          import json,os,pathlib
+          read=lambda p:json.loads(pathlib.Path(p).read_text())
+          old=read(pathlib.Path(os.environ['RUNNER_TEMP'])/'clinical-before.json')
+          new=read('DATA_COVERAGE_REPORT.json')
+          assert old['geography']==new['geography'] and old['countyColumns']==new['countyColumns']
+          delta={k:v-old['national'][k] for k,v in new['national'].items() if v!=old['national'][k]}
+          assert all(v>=0 for v in delta.values()),delta
+          assert delta.get('resolvedOversightPhysician',0)==0,delta
+          assert delta.get('providerClinicalObservation',0)==0,delta
+          assert delta.get('medicalOversight',0)==0,delta
+          assert all(v>=old['states'][st][k] for st,r in new['states'].items() for k,v in r.items())
+          assert all(a>=b for f,v in new['counties'].items() for a,b in zip(v,old['counties'][f]))
+          summary=read(pathlib.Path(os.environ['RUNNER_TEMP'])/'physician-cms-api'/'clinical-linkage.json')
+          assert summary['national']['agencyOutcomes']==8
+          assert summary['clinicalRosterRecovery']=={'resolved':9,'held':229}
+          assert summary['national']['medicalDirection']==1229
+          assert summary['national']['directorNpi']==1096
+          assert summary['distinctLinkedPhysicianNpis']==334
+          assert summary['retainedCmsNpis']==333
+          assert summary['linkedNpisWithCmsRecord']==333
+          assert summary['national']['physicianAnnual']==882
+          assert summary['national']['physicianProcedures']==869
+          result={'nationalDelta':delta,'clinicalLinkage':summary,'limits':'Verified build artifacts only; live production not tested.'}
+          pathlib.Path('docs/clinical-intelligence/2026-12-04-physician-cms-api-built-audit.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(delta))
+          PY
+      - name: Commit verified reports only to the bounded clinical branch
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json docs/clinical-intelligence/2026-12-04-physician-cms-api-built-audit.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'Regenerate verified physician CMS coverage'
+            git push origin HEAD:refs/heads/clinical-intelligence/verified-physician-cms-api-20261204
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: targeted-physician-cms-api
+          path: ${{ runner.temp }}/physician-cms-api
+          if-no-files-found: warn
+          retention-days: 30

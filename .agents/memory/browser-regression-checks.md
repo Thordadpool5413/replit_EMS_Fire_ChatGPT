@@ -3,6 +3,18 @@ name: Browser regression checks
 description: Browser automation constraints and conventions for the EMS territory app.
 ---
 
+Server-rendered component tests run through `tsx` can require an explicit React import in each JSX-bearing component, even when Vite renders the same components correctly.
+
+**Why:** The test runner's JSX runtime can differ from Vite's automatic runtime; adding a rendered regression exposed `React is not defined` in previously browser-only components.
+
+**How to apply:** When extending server-rendered regressions, ensure the imported component tree has the required JSX runtime bindings. Do not hide the mismatch with a test-global React object.
+
+Select a DevTools target with `type: page` and the intended URL, never the first target.
+
+**Why:** Chromium can list an extension background page before the actual app tab, so navigation and layout polling silently inspect the wrong document.
+
+**How to apply:** Find the explicit `about:blank` page target before navigating a fresh local browser.
+
 Disabling touch emulation does not guarantee a fine pointer. Headless Chromium here can report `pointer: none` at laptop widths.
 
 **Why:** A fine-pointer-only density rule appeared unchanged at 1366px in the rendered audit even though the compact marker was present.
@@ -44,6 +56,18 @@ For a focused profile-topic layout check, open the profile directly on that topi
 **Why:** A sibling-topic round trip can preserve a scroll position beneath sticky profile navigation, making an unrelated viewport look clipped.
 
 **How to apply:** Keep the setup path limited to the topic being measured; test topic switching separately when navigation itself is in scope.
+
+On a fresh browser session, dismiss the opening splash and wait for it to unmount before checking application layout or navigation.
+
+**Why:** The app DOM can exist while the splash hides it; selector presence alone produced zero-sized controls and false missing-navigation failures.
+
+**How to apply:** Click the visible skip/continue control in the test browser, wait for the splash to be removed, then measure or interact with the page. Do not clear site data to bypass the splash.
+
+Avoid repeatedly polling `document.body.innerText` while the full territory app is still rendering.
+
+**Why:** In headless Chromium at desktop width, repeated full-body text reads during initial profile hydration stalled DevTools evaluations, even though a settled page rendered and passed the same content assertions.
+
+**How to apply:** Wait on a small DOM marker or allow the profile to settle, then batch content, scope and overflow assertions into one evaluation.
 
 When selecting a named agency from the card directory, locate its exact heading and click the profile action within that heading's nearest card. Do not match the agency name against broad ancestor text, which can select another card when the ancestor contains multiple results.
 

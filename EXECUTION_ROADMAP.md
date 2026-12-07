@@ -1,0 +1,198 @@
+# Execution roadmap
+
+## December 6 responsive UI regression correction
+
+The phone provider-search touch target, Home tablet map controls and county theme/card regression checks now pass their targeted local browser coverage. The frontend build and project continuity/coverage checks passed after removing only 4.1 GB of orphaned generated provider snapshots from temporary storage. See `VALIDATION_REPORT.md` for exact results and the remaining county-map/profile verification limits. Requirement DESIGN-052 remains in progress; this slice does not complete the full provider-profile visual redesign. No source acquisition, database change, Git push or publication was performed.
+
+## December 5 execution checkpoint
+
+The existing public source pipeline now feeds Sources, saved preparation, field coaching and Discovery through one scoped adapter. The initial local nationwide and six family original value checks passed. The recovered candidate requires exact revision CI and representative browser checks before integration. [The checkpoint](docs/intelligence-source-context-2026-12-05.md) records measured scope. Continue retained identity exceptions, original API value receipts, private workspace relationships and supported calculations separately. Production recovery still requires a verified recovery point and staging restore.
+
+The December 5 browser-harness correction now renders all 14 retained geography candidate routes at 390px and 1440px and checks their source and Discovery associations; 98 local browser checks passed against application revision `89fcb09a53482b48e56b900ea40165d20f1fb1db`. The 103,846-exception baseline remains unchanged: no county assignment, exception closure or production verification was authorized. Exact-head GitHub CI and integration remain pending, and production recovery remains a separate release gate.
+
+## Repository integration and release gate · December 4, 2026
+
+PR #239 restored the generated coverage reports after PR #238; PR #240 recovered the physician CMS integration. The [integration and release gate](docs/repository-integration-release-gate.md) adds branch inventory and current-main validation. Historical branch content review, enforced GitHub protection, exact integrated checks and Replit runtime verification remain open until independently confirmed.
+
+## Nationwide ambulance reconciliation · December 1, 2026
+
+The federal NPPES and Original Medicare reconciliation resolves 307 additional provider or billing associations across all 50 states and DC. The [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md) records the evidence, profile delivery and outstanding source decisions for every jurisdiction. County scope remains independent from procurement, equipment, clinical and operational evidence depth.
+
+## North Carolina county EMS roster integration · December 1, 2026
+
+The official county EMS roster now flows through the existing federal provider, county and claims loaders in a reproducible batch. Source matches and remaining candidate rows are retained in [the North Carolina checkpoint](docs/north-carolina-county-ems-mapping.md). Map the remaining roster formats and separately scoped operators with the same source, government identity and county validation. Continue the clinical and procurement evidence queues independently.
+
+## Durham County EMS identity and procurement · November 30, 2026
+
+Durham County EMS is now eligible in the public directory under its corroborated organizational NPI. North Carolina OSFM reports FDID 03252 for the operating agency, separate from the City of Durham Fire Department. The county’s approved monitor and AED package and EMS supplies amendment follow the county EMS profile. See the [Durham County EMS checkpoint](docs/procurement/2026-11-30-durham-county-ems.md). The North Carolina statewide roster reconciliation remains open.
+
+## Municipal procurement and service approvals · November 30, 2026
+
+Nine additional city, township and district decisions now map to eight existing provider keys in California, Michigan, Oklahoma, Tennessee and Texas. Seven decisions include a documented device quantity. Two describe service and supplies packages. Their public Equipment and saved Purchasing routes retain the approved supplier, amount, date and official decision. The [procurement checkpoint](docs/procurement/2026-11-30-municipal-purchase-and-service.md) records exact provider scope and validation. Seek issued orders, receipts, payment and asset records as separate observations. The [research backlog](RESEARCH_BACKLOG.md) retains the unresolved Durham County candidate and adjacent Broken Arrow transactions.
+
+## Municipal equipment approvals · November 30, 2026
+
+Dearborn and Shaker Heights approved LIFEPAK 35 packages for their fire departments. El Paso approved a ZOLL X Series package under reference 2023-0033. The exact department profiles carry the approved device model and quantity, named supplier, council date, authorization amount and source decision. Delivery, actual payment and deployed inventory remain open. See [municipal approval validation](docs/procurement/2026-11-30-municipal-monitor-approvals.md).
+
+## Medical direction and clinical intelligence · November 30, 2026
+
+The [execution package](docs/clinical-intelligence/IMPLEMENTATION_CONTRACT.md) governs this additive work. The [checkpoint](docs/clinical-intelligence/2026-11-30-checkpoint.md) records the pinned 51-jurisdiction baseline and findings. PR #181 is merged at `21354938665e71bde6e0a0d787a0d55beb04ed2f`. PR #182 added 87 verified Florida medical oversight relationships and two Washington, DC clinical actuals to existing routes. Main commit `12e51bd7731df21f63aa616e3abdeacd5452d3b7` passed both push workflows. Geographic directory coverage remains independent of evidence depth.
+
+Next executable work: continue the remaining exact Florida candidates using staged MQA snapshots, review 25 conflicting board rows and four unmatched rows, establish Texas reuse before bulk public release, and continue independent named-provider reports. Confirm physical bindings and acceptance scenarios for each subsequent slice before closing its requirement.
+
+The active application is Nick’s EMS & Fire Territory Intelligence. MASTER_DEVELOPMENT_DIRECTIVE.md contains the complete current specification and interpretation instructions. Historical roadmap, directive and clause dispositions are retained under docs/history. GitHub and production verification are tracked separately in VALIDATION_REPORT.md.
+
+## OpenFEMA Assistance to Firefighters Grants mapping · December 1, 2026
+
+The local Replit build now retains the complete exact-program OpenFEMA AFG
+edition: 56,022 records, FY2005–FY2024. Of 55,956 rows within the app's
+50-state/DC directory, 15,365 exact unique same-state recipient rows attach to
+7,615 provider profiles in 49 states. Another 1,312 rows are ambiguous and
+39,279 unmatched; all remain held, not discarded. Sixty-six records from AS,
+GU, MP, PR and VI stay in the retained source but outside the current catalog.
+The build asserts this row partition and generates state-scoped evidence for
+the existing public and saved-profile brief pathway.
+
+This raises nationwide public `brief.funding` presence from 2,535 to 8,439
+profiles, a net increase of 5,904. It does not establish itemized equipment,
+supplier, purchase, delivery, current inventory, county service area, clinical
+outcome or complete provider coverage. OpenFEMA's `vendorName` is the award
+recipient, not an equipment seller; amounts can be de-obligated. Source
+provenance and attribution limits are recorded in `SOURCE_REGISTRY.json` and
+`research/sources/afg-procurement-census-04-openfema-current.md`.
+
+Next: work held recipient identities from authoritative state/local sources,
+expand the source set and continue independent equipment, supplier/receiving,
+clinical and other grant acquisitions. No production database write, GitHub
+sync, commit, push or publication was performed.
+
+## Portfolio-relevant equipment priority · November 30, 2026
+
+Reports & intelligence now has a public evidence queue for every manufacturer, ordered by equipment category: AED, monitor/defibrillator, mechanical CPR and ventilator, then accessories/supplies. The nationwide build currently attaches 68 equipment evidence records to 44 canonical public profiles: 30 profiles have AED evidence, 21 monitor/defibrillator evidence, four mechanical CPR evidence, one ventilator evidence and one supplies entry. Category counts overlap. The initial queue is an exact-profile research index, not an inventory census or ZOLL-user list.
+
+Every row opens the assembled provider profile and retains the original source, reporting status and any stated model, maker, supplier, quantity, owner, maintainer or dates. Proposed and historical records stay distinct from reported in-service equipment. No supplier, county service area or current inventory is inferred. The next acquisition pass should start with these documented equipment profiles and expand to additional providers only when provider-specific sources are available. National equipment and clinical gaps remain open.
+
+## FEMA Public Assistance funding mapping · November 30, 2026
+
+Acquired the official OpenFEMA Public Assistance v2 source for category-E
+Buildings and Equipment projects. The pinned edition contains 2,650 distinct
+source rows from four bounded applicant-name queries in 47 state/territory
+jurisdictions. Within the app's 50-state/DC directories, 2,534 rows include
+2,324 eligible and obligated rows. The resolver links 902 source observations
+to 432 exact, unique same-state provider profiles across 38 states. It leaves
+132 ambiguous and 1,290 unmatched eligible/obligated rows unattached; 116
+territorial rows remain acquired but outside directory scope. Each linked
+record preserves the applicant ID, disaster/project/version, obligation date,
+source-reported applicant jurisdiction and signed federal-share amount.
+
+This improves documented funding visibility in existing provider profiles; it
+does not identify actual itemized equipment, suppliers, purchases, deliveries,
+current equipment or service areas. Versions and negative adjustments remain
+separate. State and county discovery continues to use independent provider
+geography. See `research/sources/fema-public-assistance-category-e.md`.
+
+Next: review identity-held FEMA rows and continue acquiring authoritative,
+itemized equipment, supplier/receiving, clinical and non-FEMA grant evidence
+for additional provider profiles. Nationwide equipment and clinical gaps remain
+open; this public source edition is bundled in Replit, not written to PostgreSQL
+or deployed to production.
+
+## Idaho funding acquisition · November 30, 2026
+
+The follow-on FY2022–FY2026 report yielded 35 parsed vehicle awards. Six FY2025
+rows were checked against the detailed FY2025 schedule and not duplicated; the
+other 29 are retained. Six exact rows now attach to six existing EMS/fire
+profiles, and 23 stay in candidate review. One additional FY2025 Bannock
+recipient link reduces that schedule's candidate queue from 38 to 37. No
+equipment inventory, supplier, payment, delivered vehicle or clinical outcome
+was inferred. See `research/idaho-emsave-multi-year-vehicle-integration.md`.
+
+This is source-controlled public evidence in the Replit app build, not a
+PostgreSQL import or production publication. The nationwide acquisition and
+identity queues remain open.
+
+Next: work those remaining recipient identities without name-only promotion,
+continue independent procurement/clinical acquisition in the other jurisdictions,
+and retain the unresolved national identity queue. This increment does not
+complete nationwide integration or publish production.
+
+### FY2025 source snapshot
+
+The detailed FY2025 schedule retains all 50 rows. With the reviewed Bannock link,
+13 observations attach to 12 departments; 37 remain candidates. The original
+source acquisition and its initial mapping are documented in
+`research/idaho-emsave-integration.md`.
+
+## Previous backend to display audit · November 29, 2026
+
+Canonical billing identifiers now flow from the shared brief into both public and saved Claims detail. County station maps open the registered parent even when the station address crosses a state line. The build cross-checks each state and county coverage export against its underlying public provider facts. See VALIDATION_REPORT.md for scope, exact measurements and checked examples.
+
+The next audit targets authorized saved-source imports and the geographic and operating scope of individual equipment and clinical observations. Keep source acquisition separate from display tests where a category has little published coverage.
+
+## County and identity reconciliation · November 29, 2026
+
+The production audit reconciled 45,388 public directory profiles across all 50 states, Washington, DC, and all 3,144 Census county equivalents. The Ohio crosswalk brought 53 duplicate source routes into their existing provider profiles. Official Morrow County EMS and Hays County ESD 9 service documentation added two county associations. Their source records and public routes are retained.
+
+Next coverage cycle: start with the 58 Ohio and 46 Texas profiles with no county candidate, then Pennsylvania (15), Illinois (12) and Georgia (11). Use provider-published facilities and authoritative GIS for physical locations. Keep the 27 profiles whose only county information conflicts in the separate review queue. Continue source-level equipment, finance, operations and clinical acquisition without assuming county placement resolves those categories.
+
+## Current bounded implementation cycle
+
+1. **Adopt governance and baseline** — Implemented: full supplied text, 71 stable requirement IDs, historical crosswalk and pre-cycle measurement retained. Broad requirements remain open; no inherited completion percentages.
+2. **Reconcile compatible evidence** — Implemented: preserve independent source observations, expose one row per exact canonical identity, deduplicate identical content, retain different values/periods and every source-specific station directory. Different canonical subjects remain unresolved rather than merged.
+3. **Complete procurement display** — Implemented: two refreshed official records for existing Brevard and Chicago transactions now have attributable structured procurement observations, public equipment detail and saved purchasing/equipment detail. These are not two new purchases or new manufacturers.
+4. **Verify and measure** — Local typecheck, all 624 unit tests, complete production build and population-wide coverage reconciliation passed. Representative public/saved-fixture rendered verification is recorded in VALIDATION_REPORT.md.
+5. **Integrate and release** — Source-control integration and CI must be verified on the actual revision. Production publication is separately authorized; no production query or mutation is part of this cycle.
+
+### Next dependency-aware work
+- Extend the validated field-level contract beyond procurement to equipment lifecycle and station-specific facts; reuse existing stores and avoid a third profile.
+- Acquire itemized receiving/payment evidence for the two linked transactions before asserting delivery/current inventory or summing financial events.
+- Keep the existing state-grant and Massachusetts license/county tasks separate. Geography remediation need not block attributable equipment research.
+- Execute broader requirements from REQUIREMENTS_MATRIX.md as bounded vertical cycles; the historical phase list below is context, not an instruction to complete everything in this delivery.
+
+| Phase | Status and evidence | Dependency and next deliverable |
+|---|---|---|
+| 1 · Architecture and integrity | In progress. The built directory joins registry identities in assembleProviders.ts and uses loadDepartmentBrief for canonical public facts. Public and linked workspace routing now consume one factSections registry. | Inventory fields outside the public brief, starting with private provider-source imports, and verify each permission boundary and destination. |
+| 2 · Identity and relationships | In progress. North Hays EMS now has a sourced Hays County service association visible on its existing profile. Disputed records retain both candidates. | Reconcile the remaining county exceptions using official provider addresses and explicit station or service records. Distinguish mailing, headquarters and territory. |
+| 3 · Nationwide coverage audit | In progress. Reproducible 51-jurisdiction, county, profile and station measures now ship from the production build. | Add physical-HQ adjudication, station ownership and direct leadership measures. Verify reported counts against their source universes. |
+| 4 · Federal and state acquisition | In progress. Federal catalogs and state rosters feed the build. | Work state roster gaps in research priority order. Record distinct candidates and verified additions after reconciliation. |
+| 5 · Equipment and procurement | In progress. Winchester’s dated monitor purchase is visible in Equipment & funding. | Acquire itemized inventories and paid procurement records with operator, supplier, year and quantity. |
+| 6 · Finance, leadership and operations | In progress. North Hays fleet status and annual calls render in Operations. | Expand source-backed station/apparatus assignments and distinguish buyer, owner and service provider. |
+| 7 · Clinical and reimbursement | In progress. West Palm Beach, Streator and Fairfax have additional cohort-specific outcomes or payment evidence. | Acquire agency reports with explicit denominators and payer attribution. Work comparable records beyond the current jurisdictions. |
+| 8 · Unified frontend | In progress. Public topic fact routing and linked workspace routing share the machine-readable registry. | Reconcile exact fields in station and private import routes, then test both authenticated roles. |
+| 9 · Nationwide verification | In progress. Production assembly validates every public profile. Browser testing is representative. | Expand rendered fixtures for air medical, tribal, shared purchasing and cross-state operations. Compare the deployed release. |
+| 10 · Continuous operations | In progress. Existing refresh workflows and new post-build checks provide repeatable inputs. | Measure source freshness and changes independently from user validation. |
+
+
+## December 6 retained state EMS and federal procurement delivery increment
+
+Implemented on the development branch, pending exact-head build, independent national reconciliation and browser verification. Preserve the 252 pinned state EMS award observations, 377 partial USAspending recipient records and the two retained Texas fire grant approval editions in the existing reconciliation engine. The Texas refresh contract expects 879 and 708 rows; the actual retained gzip must be checked during the build. Source county and provider identity remain independent. All 377 federal source county FIPS match the same-state Census fixture across 65 distinct county equivalents; this is source-recipient geography only, not purchase location. Existing identity dispositions, funding eligibility, authorization and production data are unchanged. Next: confirm the generated artifacts and rendered public/provider/county views, then work the retained clinical, billing and operational source families. Do not mark the phase complete until each acceptance gate passes.
+
+
+## December 6 retained physician and clinical original-value delivery
+
+Source inspection confirmed 333 distinct retained physician NPIs and 2,184 CY2024 CMS observations: 264 annual utilization, 1,639 procedure, 195 measure and 86 score rows, containing 16,189 retained native field occurrences. Twelve exact API observations contain a reported clinician state (seven FL, five WI); no county or agency service area is inferred. All eight official query receipts are retained, including two with no published rows. Existing canonical quality and oversight fact categories receive complete clinical evidence payloads without increasing the source-record count. County clinical coverage now follows the selected county and mixed resolved/unresolved medical roles remain visible. New independent original-value, scope and rendered checks are committed; exact-head build and CI verification remain pending.
+
+Next: verify the actual build and browser paths, preserve the pending funding presentation checks, then trace original organizational Medicare/Medicaid billing values, remaining provider clinical report provenance, and NERIS/NFIRS operational sources. No new acquisition or unsupported relationship closure.
+
+
+## December 6 retained organizational Medicare and Medicaid delivery
+
+The prior clinical PR #254 and integrated main revision 35c0e269d9a2b0619214ce56012f6a89887958f5 passed all applicable GitHub workflows. Source inspection across all ten Medicaid NPI shards confirmed 7,980 distinct retained billing NPIs and 43,101 annual observations for 2018–2024. The December 4 clinical linkage audit last reported 10,562 combined billing identities, including 5,806 linked and 4,756 held. The new build must independently re-establish exact combined and Medicare service-row totals. The existing organization-billing ledger now carries exact source references rather than copied financial payloads. Lazy source inspection reuses existing Medicare shards and the shared Medicaid loader, retaining native units, zero/missing distinctions, payer and period. Medicare source-address state is not a service area, and Medicaid has no retained annual source geography. No payer values are attributed to physicians, converted to denial rates, or summed across provider relationships. Added source shard parity, exact reference and rendered original-value tests. Exact-head verification remains pending.
+
+Next: verify the new source-value pathway in CI, independently audit the remaining billing calculations and operational consumer bindings, then extend retained NERIS/NFIRS original-value delivery and official eligibility evidence. Preserve the separate clinical outcome and identity reconciliation work.
+
+
+## December 6 retained NERIS and NFIRS operational intelligence delivery
+
+Prior billing PR #255 is merged at main 9412b0c9c64650dbe44f69f8da21920f03ab3c4b; repository integration and continuity passed, profile presentation still in progress at inspection. The two November 29 NERIS source manifests identify 19,008 incident-report aggregates and 30,672 department fact records across 51 jurisdictions. The retained station catalog contains 65,970 native station records, of which 65,967 have coordinates and 64,831 have a derived generalized-boundary county. The coverage report counts 18,711 profiles with NFIRS evidence, not the source row count. Extend the existing three operational ledgers with exact retained rows, period and source provenance; retain current identity dispositions. Shared station details expose original parent/child IDs, fields, coordinates, dates, flags and supported county basis in the existing provider, county/locality and map views. Independent source and published asset parity, route checks, station field comparisons and representative browser checks are added. Exact-head validation is pending; do not certify completeness or change the last verified exception count.
+
+Next: verify source conservation and rendered routes, then reconcile original state credentials/operating authority and the remaining business calculations and operational consumer bindings. Missing individual incident classes, response times, apparatus-level inventories, longitudinal trends and municipal boundaries remain explicit research gaps. Preserve prior public and private safeguards.
+
+## Next execution order
+
+1. Reconcile source-specific station and headquarters location evidence for providers with no county candidate. Prioritize states using the noCountyCandidate totals in DATA_COVERAGE_REPORT.json, including ties. Keep disputed geography separate.
+2. In parallel where evidence is available, ingest dated device inventories and actual supplier transactions. Map owner, operator, purchase, service dates and any documented quantity.
+3. Extend the mapping registry to independent station fields and private source records. Add field-level source-to-render fixtures and measure newly displayed facts.
+4. After the GitHub release is synchronized to Replit, repeat the live checks in VALIDATION_REPORT.md. Record any differing shards before confirming parity.
+
+Every cycle closes with before-and-after evidence, outstanding blockers, and the next ranked action. Phase dependencies permit independent acquisition while identity or authorization questions remain open.

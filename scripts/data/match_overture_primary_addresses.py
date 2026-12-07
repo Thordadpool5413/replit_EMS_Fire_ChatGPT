@@ -58,19 +58,33 @@ def source_block_reason(row):
     return None
 
 
-def load_targets(locations, extra=None):
-    raw=(locations/'index.json').read_bytes();index=json.loads(raw)
-    entries=[]
-    for chunk in index['chunks']:
-        b=(locations/chunk['file']).read_bytes()
-        if sha(b)!=chunk['sha256']: raise ValueError('Primary source shard changed')
-        entries.extend(json.loads(b))
+def load_targets(locations=None, extra=None):
+    if locations is None:
+        from primary_recovery_baseline import load_primary_baseline
+        index,entries,index_sha=load_primary_baseline()
+    else:
+        raw=(locations/'index.json').read_bytes();index=json.loads(raw);index_sha=sha(raw);entries=[]
+        for chunk in index['chunks']:
+            b=(locations/chunk['file']).read_bytes()
+            if sha(b)!=chunk['sha256']: raise ValueError('Primary source shard changed')
+            entries.extend(json.loads(b))
     if len(entries)!=46_791 or len({e['key'] for e in entries})!=len(entries): raise ValueError('Primary denominator changed')
     targets=[e for e in entries if e['status'] in ('no-match','unavailable','pending') and physical_address(e['address'])]
-    if extra:
-        targets.extend(json.loads(extra.read_bytes()))
+    if extra: targets.extend(json.loads(extra.read_bytes()))
     if len({e['key'] for e in targets})!=len(targets): raise ValueError('Duplicate target keys')
-    return {'locationIndexSha256':sha(raw),'targetsSha256':sha(encoded(targets)),'targets':targets}
+    return {'locationIndexSha256':index_sha,'targetsSha256':sha(encoded(targets)),'targets':targets}
+
+
+def load_explicit_targets(path):
+    raw=path.read_bytes();value=json.loads(raw)
+    targets=value['targets'] if isinstance(value,dict) else value
+    if not isinstance(targets,list) or not targets or len({t['key'] for t in targets})!=len(targets):
+        raise ValueError('Invalid separate native target scope')
+    if any(not physical_address(t.get('address')) for t in targets):
+        raise ValueError('Native source scope contains a nonphysical address')
+    from primary_recovery_baseline import INDEX_SHA
+    return {'locationIndexSha256':INDEX_SHA,'targetsSha256':sha(encoded(targets)),
+            'targets':targets,'inputTargetsFileSha256':sha(raw)}
 
 
 def matching_targets(source, by_zip, by_city):
@@ -282,6 +296,10 @@ def distance(a,b):
     return 12_742_000*math.asin(min(1,math.sqrt(h)))
 
 
+def points_agree(points, tolerance=75):
+    return all(distance(a,b)<=tolerance for i,a in enumerate(points) for b in points[:i])
+
+
 def resolve(target_data, records, reuse, inventory_sha, allow_city=False):
     identities={r['GEOID']:r['USPS'] for r in json.loads((ROOT/'scripts/fixtures/census-2026-county-identities.json').read_bytes())['counties'] if r['USPS'] in STATES}
     counties=geometry_index(json.loads(BOUNDARY.read_bytes()),identities)
@@ -324,7 +342,7 @@ def resolve(target_data, records, reuse, inventory_sha, allow_city=False):
             reason=sorted(serious)[0]
         elif not usable:
             reason=sorted(set(blocked))[0] if blocked else 'no-eligible-native-point'
-        elif len({u[3] for u in usable})!=1 or any(distance(usable[0][2],u[2])>75 for u in usable[1:]):
+        elif len({u[3] for u in usable})!=1 or not points_agree([u[2] for u in usable]):
             reason='conflicting-native-points'
         else:
             reason=None
@@ -337,6 +355,7 @@ def resolve(target_data, records, reuse, inventory_sha, allow_city=False):
                'sourceRowNumber':record['sourceRowNumber'],'sourceSha256':record['sourceSha256'],
                'sourceDigestScope':'canonical-native-record','sourceInventorySha256':inventory_sha,
                'release':RELEASE,'countyFips':county,'precision':'reported-address-point','sourceDate':None,
+               'coordinatesAsReported':point,
                'collectionDate':DATE,'attribution':row['sources'],'coordinateReuseRows':groups[coordinate_key(point)]['rows'],
                'coordinateReuseDistinctAddresses':1,'completeUSRowsAudited':US_COUNT}
         match={'latitude':point[0],'longitude':point[1],'matchedAddress':', '.join([a['street'],a['city'],a['state'],a['zip']]),
@@ -352,14 +371,15 @@ def resolve(target_data, records, reuse, inventory_sha, allow_city=False):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--source',type=pathlib.Path,required=True)
-    p.add_argument('--locations',type=pathlib.Path,default=PUBLIC/'locations')
-    p.add_argument('--extra-targets',type=pathlib.Path);p.add_argument('--workers',type=int,default=2)
+    p.add_argument('--locations',type=pathlib.Path)
+    p.add_argument('--extra-targets',type=pathlib.Path);p.add_argument('--targets',type=pathlib.Path);p.add_argument('--workers',type=int,default=2)
     p.add_argument('--allow-blank-postcode-city',action='store_true');p.add_argument('--select-only',action='store_true')
     p.add_argument('--recheck-reuse',action='store_true')
     a=p.parse_args();output=a.source
     receipt=json.loads((output/'complete-us-receipt.json').read_bytes())
     if receipt['release']!=RELEASE or receipt['usRows']!=US_COUNT or receipt['globalFiles']!=64: raise ValueError('Incomplete US source')
-    target_data=load_targets(a.locations,a.extra_targets)
+    if a.targets and (a.locations or a.extra_targets): raise ValueError('Choose one explicit native target scope')
+    target_data=load_explicit_targets(a.targets) if a.targets else load_targets(a.locations,a.extra_targets)
     (output/'targets.json').write_bytes(encoded(target_data))
     inputs=[r for r in receipt['files'] if r['usRows']]
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool:

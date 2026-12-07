@@ -3,7 +3,7 @@ import {buildConversionResearch,FAMILIES,type Family,type ConversionStatus} from
 import type {LifecycleSample} from '../../services/lifecycleTimeline';
 import type {ReviewedEquipmentObservation,ReviewedSignal} from '../../services/sharedOpportunityRadar';
 import {OPPORTUNITY_LABELS} from '../../services/opportunityRadar';
-const labels:Record<Family,string>={monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Ventilator',software:'Software'};
+const labels:Record<Family,string>={aed:'AED',monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Ventilator',software:'Software'};
 const statuses:Record<ConversionStatus,string>={'verify-date':'Verify documented coverage date','confirm-equipment':'Confirm installed equipment and scope','mixed-evidence':'Mixed manufacturer observations; clarify scope'};
 const control='block w-full min-w-0 rounded border p-2 bg-transparent text-base';
 export function ConversionResearchPanel({station,equipment,signals,today,days}:{station?:LifecycleSample;equipment:ReviewedEquipmentObservation[];signals:ReviewedSignal[];today:string;days:number}){

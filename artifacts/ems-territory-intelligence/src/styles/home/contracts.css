@@ -143,7 +143,6 @@
   .home-map-phone-actions p { grid-column: 1 / -1; margin: 0; font-size: .8125rem; line-height: 1.4; color: #53657a; }
   .home-territory-map-screen-v2 .home-map-stage-v2 { min-width:0 !important; max-width:100% !important; width:100% !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; gap: .75rem !important; }
   .home-territory-map-screen-v2 .home-map-viewport { display:block !important; flex:none !important; max-width:100% !important; width: 100% !important; min-height: 0 !important; height: auto !important; aspect-ratio: 872 / 494; border-radius: .65rem !important; }
-  .home-territory-map-screen-v2 .home-map-control-rail .home-map-toolbar-v2[data-mobile-open="false"] { display: none !important; }
   .home-territory-map-screen-v2 .home-map-control-rail .home-map-toolbar-v2[data-mobile-open="true"] { display: flex !important; flex-direction: column !important; align-items: stretch !important; padding: .75rem; border: 1px solid var(--pi-border); border-radius: .75rem; background: var(--pi-surface-bg) !important; }
   .home-territory-map-screen-v2 .home-map-layer-select { width: 100% !important; min-width: 0 !important; min-height: 44px !important; font-size: 16px !important; }
   .home-map-phone-zoom { display: block; }
@@ -760,5 +759,12 @@
     min-height: 48px !important;
     flex-shrink: 0 !important;
     font-size: 16px !important;
+  }
+}
+
+/* Collapse the controls only at the breakpoint where Home renders Map options. */
+@media (max-width: 767px) {
+  .home-territory-map-screen-v2 .home-map-control-rail .home-map-toolbar-v2[data-mobile-open="false"] {
+    display: none !important;
   }
 }

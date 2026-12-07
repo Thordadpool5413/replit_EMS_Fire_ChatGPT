@@ -1,4 +1,6 @@
 import type {Agency,FieldNote} from '../types';
+import {savedDepartmentRef,matchedWorkspaceAgency} from './matchedWorkspaceFacts';
+import {sharedAgencyKey} from './sharedEvidence';
 import {buildLeadershipReview,type DeviceRead,type ReviewReason} from './leadershipReview';
 import type {ReviewedSample} from './reviewedAccountPriorities';
 import type {ResolveLocation} from './geographicResearch';
@@ -27,6 +29,12 @@ export function buildCoachingReview(agencies:Agency[],selected:string[],samples:
  })};
 }
 export type CoachingAccount=ReturnType<typeof buildCoachingReview>['rows'][number];
+// Only an existing eligible selected account may load public preparation context.
+export function coachingPublicContextRef(account:CoachingAccount|undefined,directory:Agency[]){
+ if(!account?.identityKey||sharedAgencyKey(account.agency)!==account.identityKey)return;
+ const ref=savedDepartmentRef(account.agency);
+ return ref&&matchedWorkspaceAgency(ref,directory)?.id===account.agency.id?ref:undefined;
+}
 export function coachingPrompt(account:CoachingAccount,topic:CoachingTopic):Prompt|undefined{
  if(!account.topics.includes(topic))return;
  if(topic==='pre-call'&&account.priority){

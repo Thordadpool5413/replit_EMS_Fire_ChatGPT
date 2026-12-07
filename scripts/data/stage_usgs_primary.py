@@ -327,6 +327,10 @@ def make_match(feature, page, inventory, county):
 
 
 def load_locations(directory):
+    if directory.resolve() == (PUBLIC/'locations').resolve():
+        from primary_recovery_baseline import load_primary_baseline
+        _, rows, index_sha = load_primary_baseline()
+        return rows, index_sha
     raw = (directory / 'index.json').read_bytes()
     index = json.loads(raw)
     rows = []
@@ -418,7 +422,7 @@ def match_inventory(directory, inventory, entries, baseline_hash):
         valid.sort(key=lambda m: (m['point']['precision'] == 'blockface', m['point']['objectId']))
         chosen = valid[0]
         if (len({m['point']['countyFips'] for m in valid}) != 1 or
-                any(distance_m(chosen, m) > 75 for m in valid)):
+                any(distance_m(left, right) > 75 for i, left in enumerate(valid) for right in valid[i + 1:])):
             for target in targets:
                 outcomes['sourceCoordinateDisagreement'] += 1
                 rejected.append({'key': target['key'], 'reasons': ['independent-source-rows-disagree']})

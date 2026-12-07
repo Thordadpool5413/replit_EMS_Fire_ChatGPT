@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEvidence';
-import {assetEvidenceFlags,replacementEvidence} from './equipmentAssetLifecycle';
+import {assetEvidenceFlags,replacementEvidence,manufacturerLifecycleContext} from './equipmentAssetLifecycle';
 import type {ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 
 const records=(key:string)=>findProviderEvidenceByConfirmedKeys([key])?.equipment??[];
@@ -36,4 +36,13 @@ test('historic service and acquisition dates cannot establish open replacement o
  const ended:ProviderEquipmentEvidence={...generic,status:'Service agreement',warrantyEnds:'2024',serviceEnds:'2025'};
  assert.equal(replacementEvidence(ended).hasDocumentedPlan,false);
  assert.equal(assetEvidenceFlags([ended]).datedWarrantyEnd,true);
+});
+
+test('manufacturer context requires exact named model and never derives provider age or end date',()=>{
+ const orange=records('FDID:FL:07252').find(r=>r.model==='LIFEPAK 15')!;
+ assert.equal(manufacturerLifecycleContext(orange)?.expectedLifeYears,8);
+ assert.equal(manufacturerLifecycleContext({...orange,model:'LIFEPAK (specific model not stated)'}),undefined);
+ assert.equal(manufacturerLifecycleContext({...orange,model:'LIFEPAK 35'}),undefined);
+ assert.equal(manufacturerLifecycleContext({...orange,manufacturer:undefined,brand:undefined}),undefined);
+ assert.equal(replacementEvidence(orange).currentOpportunityVerified,false);
 });

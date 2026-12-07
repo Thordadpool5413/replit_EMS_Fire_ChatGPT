@@ -1,5 +1,5 @@
 import type {EquipmentCapitalProject,EquipmentCategory,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
-import {noticeHasCurrentSourceProof} from './noticeVerification';
+import {noticeDeadlineIsFuture,noticeResponseEvidence} from './noticeVerification';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 
 export type CapitalProjectState='proposal-review'|'authorization-followup'|'restricted-procurement'|'notice-status-review'|'open-competitive-notice'|'award-order-followup'|'delivery-followup'|'completed'|'cancelled'|'related-deployment-review'|'conflicting-evidence'|'mixed-stage-review';
@@ -37,7 +37,7 @@ function dateBounds(s:string|undefined):[string,string]|undefined{
 type Observation={equipment:ProviderEquipmentEvidence;project:EquipmentCapitalProject};
 const rank:Record<EquipmentCapitalProject['stage'],number>={proposal:0,authorization:1,'solicitation-open':2,'solicitation-closed':3,award:4,ordered:5,received:6,deployed:7,cancelled:8};
 function isPublicSource(url:string){try{const u=new URL(url);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password;}catch{return false;}}
-function categoryState(observations:Observation[],asOf:string):CapitalProjectState{
+function categoryState(observations:Observation[],asOf:string,now:number):CapitalProjectState{
  const exact=observations.filter(o=>o.project.relationship==='exact-project');
  const ordered=[...exact].sort((a,b)=>rank[b.project.stage]-rank[a.project.stage]||b.project.eventOn.localeCompare(a.project.eventOn));
  const leading=ordered[0]?.project,stages=new Set(exact.map(o=>o.project.stage));
@@ -60,7 +60,10 @@ function categoryState(observations:Observation[],asOf:string):CapitalProjectSta
   const signatures=new Set(notices.map(o=>[o.project.sourceRecordId,o.project.noticeDeadline,o.project.procurementMethod].join('|')));
   const scopes=new Set(exact.map(o=>o.project.scopeId));
   const ids=new Set(notices.map(o=>o.project.noticeId));
-  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(o=>o.project.noticeStatus==='open'&&noticeHasCurrentSourceProof(o.project,asOf)&&o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
+  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(({project})=>{
+   const proof=noticeResponseEvidence(project,asOf);
+   return project.noticeStatus==='open'&&!!proof&&project.procurementMethod==='competitive'&&isoDay(project.noticeDeadline)&&noticeDeadlineIsFuture(proof,project.noticeDeadline,asOf,now);
+  })&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
   return eligible?'open-competitive-notice':'notice-status-review';
  }
  if(leading.stage==='solicitation-closed')return 'notice-status-review';
@@ -78,7 +81,7 @@ function action(state:CapitalProjectState){
 }
 /** Input must be a single canonical provider. Never join by model, vendor,
  * amount, date proximity or geography. Preserve each source and quantity basis. */
-export function buildCapitalProjects(rows:readonly ProviderEquipmentEvidence[],asOf=new Date().toISOString().slice(0,10)){
+export function buildCapitalProjects(rows:readonly ProviderEquipmentEvidence[],asOf=new Date().toISOString().slice(0,10),now=Date.now()){
  const groups=new Map<string,Observation[]>();
  for(const equipment of rows){
   const project=equipment.assetContext?.capitalProject;
@@ -93,7 +96,7 @@ export function buildCapitalProjects(rows:readonly ProviderEquipmentEvidence[],a
   const categories=[...new Set(observations.map(o=>o.equipment.category))].sort();
   const scopes=categories.map(category=>{
    const scoped=observations.filter(o=>o.equipment.category===category);
-   const state=categoryState(scoped,asOf);
+   const state=categoryState(scoped,asOf,now);
    return {category,state,label:capitalProjectLabels[state],nextAction:action(state)};
   });
   const states=new Set(scopes.map(s=>s.state));

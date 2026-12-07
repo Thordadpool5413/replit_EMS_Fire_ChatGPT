@@ -19,6 +19,7 @@ let cdp;
 const results = [];
 const failures = [];
 const topics = ['overview', 'deal_story', 'equipment', 'decision_makers', 'purchasing', 'activity', 'evidence', 'operations', 'medicare', 'meeting'];
+const daylightCanvas = 'rgb(237, 242, 246)';
 try {
   await waitForJson('http://127.0.0.1:' + port + '/json/version');
   const pages = await fetch('http://127.0.0.1:' + port + '/json/list').then(r => r.json());
@@ -347,10 +348,10 @@ try {
       assert.equal(geometry.panels, 1, 'One topic panel');
       assert.equal(geometry.navigations, 1, 'One topic navigation');
       assert.ok(geometry.nameFont >= (width < 768 ? 22 : 26), 'Readable profile title');
-      assert.equal(geometry.background, 'rgb(246, 248, 251)', 'Cool neutral profile canvas on desktop and mobile');
+      assert.equal(geometry.background, daylightCanvas, 'Daylight profile canvas on desktop and mobile');
       assert.equal(geometry.headerBackground, 'rgb(255, 255, 255)', 'Profile agency header is white');
       assert.equal(geometry.navigationBackground, 'rgb(255, 255, 255)', 'Profile navigation is white');
-      assert.equal(geometry.profileAccent.toLowerCase(), '#1b66c9', 'All profile topics use the same restrained blue action accent');
+      assert.equal(geometry.profileAccent.toLowerCase(), '#2456c8', 'All profile topics use the Daylight action accent');
       if (width < 768) {
         assert.deepEqual(geometry.smallControls, [], 'Touch targets at least 44px: ' + JSON.stringify(geometry));
         assert.ok(geometry.overlayBottom >= 843 && geometry.dockBottom >= 842 && geometry.dockBottom <= 845, 'Phone dossier and action dock must reach the physical viewport bottom without exposing the underlying app: ' + JSON.stringify(geometry));
@@ -359,10 +360,17 @@ try {
       console.log('PASS ' + width + 'px / ' + topic);
       } catch (error) { failures.push(error.message); console.error('LAYOUT_FAILURE ' + error.message); }
     }
-    // Theme changes stay visual and must keep this profile readable.
-    await ev('document.documentElement.classList.add("dark")');
-    assert.equal(await ev('getComputedStyle(document.querySelector(".agency-command-profile")).backgroundColor'), 'rgb(246, 248, 251)');
-    await ev('document.documentElement.classList.remove("dark")');
+    // Exercise the application's theme control with the saved profile still open.
+    for (const [theme, background] of [['dark', 'rgb(16, 27, 32)'], ['daylight', daylightCanvas]]) {
+      await ev(`(() => {
+        const select = document.querySelector('select[aria-label="Appearance theme"]');
+        select.value = ${JSON.stringify(theme)};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await waitFor(cdp, `document.documentElement.dataset.theme === ${JSON.stringify(theme)} &&
+        getComputedStyle(document.querySelector('.agency-command-profile')).backgroundColor === ${JSON.stringify(background)}`,
+        'saved profile ' + theme + ' theme');
+    }
   }
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');

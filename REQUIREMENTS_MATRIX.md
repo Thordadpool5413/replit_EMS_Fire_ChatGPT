@@ -1,5 +1,7 @@
 # Requirements matrix
 
+The [national full-stack completion directive](docs/national-full-stack-completion-directive.md) adds a reconciliation and verification workstream. Its [deliverable register](docs/national-full-stack-reconciliation.md#deliverable-register) tracks acceptance evidence alongside the permanent requirement IDs below.
+
 ## December 6 responsive UI evidence for DESIGN-052
 
 The phone provider-search target, Home map controls across seven widths and county card/theme checks have targeted passing evidence in `VALIDATION_REPORT.md`. DESIGN-052 remains **In progress**: the county Google Maps frame assertion and full provider-profile layout matrix are not verified, and this bounded slice does not satisfy every desktop, tablet, mobile and PWA obligation.

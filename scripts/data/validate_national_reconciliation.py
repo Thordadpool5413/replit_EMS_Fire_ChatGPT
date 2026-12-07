@@ -281,7 +281,11 @@ def validate(d):
                 asset_context_counts["observations"]+=1
                 asset_context_counts["scope:"+context["scope"]]+=1
                 for event in context.get("events",[]):
-                    assert event["date"] and event["note"] and event["kind"] in ("ordered","received","paid","allocated","installed","in-service","lease-start","right-to-use","replacement-proposed","replacement-reported")
+                    assert event["date"] and event["note"] and event["kind"] in (
+                        "ordered", "received", "paid", "allocated", "installed", "in-service",
+                        "lease-start", "right-to-use", "replacement-proposed",
+                        "replacement-authorized", "replacement-reported",
+                    ), (key, equipment["category"], event)
                     asset_context_counts["event:"+event["kind"]]+=1
                 for allocation in context.get("allocations",[]):
                     assert allocation["kind"] in ("apparatus","apparatus-group","public-site","department","station") and allocation["label"]

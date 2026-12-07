@@ -4,7 +4,7 @@ import {authorityCoverage} from '../services/procurementAuthorityInventory';
 import {providerProfileEvidence} from '../data/providerProfileEvidence';
 import {commercialProviderPlan,compareCommercialActions,commercialBandLabels,commercialMotions,type CommercialMotion} from '../services/commercialTerritoryPlanning';
 import {NationalProcurementResearch} from './NationalProcurementResearch';
-import {useOpportunityDay} from '../hooks/useOpportunityDay';
+import {useOpportunityClock} from '../hooks/useOpportunityDay';
 import {commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
 import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
@@ -30,8 +30,9 @@ export function PublicEquipmentEvidencePriority({
 }: {
   initialSnapshot?: PortfolioEquipmentPrioritySnapshot;
 }) {
-  const day=useOpportunityDay();
   const [snapshot, setSnapshot] = useState(initialSnapshot);
+  const deadlines=useMemo(()=>snapshot?.providers.flatMap(row=>row.equipment.map(item=>item.assetContext?.capitalProject?.noticeDeadlineAt))??[],[snapshot]);
+  const {day,now}=useOpportunityClock(deadlines);
   const [error, setError] = useState('');
   const [state, setState] = useState('all');
   const [county, setCounty] = useState('all');
@@ -82,14 +83,14 @@ export function PublicEquipmentEvidencePriority({
   }, [snapshot, state]);
   const filtered = useMemo(() => {
     const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const plans=new Map((snapshot?.providers??[]).map(row=>[row.evidenceKey,commercialProviderPlan(row.equipment,day,category).filter(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion))]));
+    const plans=new Map((snapshot?.providers??[]).map(row=>[row.evidenceKey,commercialProviderPlan(row.equipment,day,category,now).filter(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion))]));
     const result=(snapshot?.providers ?? []).filter(row => {
       if (state !== 'all' && row.ref.state !== state) return false;
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
       if((outcome!=='all'||motion!=='all')&&!plans.get(row.evidenceKey)?.length)return false;
-      const capital=buildCapitalProjects(row.equipment,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
+      const capital=buildCapitalProjects(row.equipment,day,now).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
       if(capitalState!=='all'&&!capital.some(p=>capitalState==='any'||p.state===capitalState))return false;
       if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
       const searchable = [
@@ -100,9 +101,9 @@ export function PublicEquipmentEvidencePriority({
       return terms.every(term => searchable.includes(term));
     });
     return sortByAction?result.sort((a,b)=>{const x=plans.get(a.evidenceKey)?.[0],y=plans.get(b.evidenceKey)?.[0];return x&&y?compareCommercialActions(x,y)||a.evidenceKey.localeCompare(b.evidenceKey):x?-1:y?1:a.evidenceKey.localeCompare(b.evidenceKey);}):result;
-  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day,motion,sortByAction]);
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day,now,motion,sortByAction]);
   const authorityLinks=useMemo(()=>authorityCoverage(providerProfileEvidence).links,[]);
-  const commercialCoverage=useMemo(()=>snapshot?measureCommercialCoverage(snapshot,day,Date.now(),authorityLinks,{state,county,clinical,transport,category}):undefined,[snapshot,day,authorityLinks,state,county,clinical,transport,category]);
+  const commercialCoverage=useMemo(()=>snapshot?measureCommercialCoverage(snapshot,day,now,authorityLinks,{state,county,clinical,transport,category}):undefined,[snapshot,day,now,authorityLinks,state,county,clinical,transport,category]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
@@ -212,7 +213,7 @@ export function PublicEquipmentEvidencePriority({
       {!filtered.length && <p>No matching profiles have equipment evidence in this selection. That does not establish that equipment is absent.</p>}
       <ul className="divide-y divide-slate-200 dark:divide-slate-700">
         {filtered.slice((currentPage - 1) * 8, currentPage * 8).map(row => {
-          const plan=commercialProviderPlan(row.equipment,day,category).find(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion));
+          const plan=commercialProviderPlan(row.equipment,day,category,now).find(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion));
           const evidence = row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan));
           return <li key={row.evidenceKey} className="py-3 space-y-2 min-w-0" data-testid={`row-equipment-evidence-${row.ref.state}-${row.ref.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">

@@ -3,10 +3,12 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { procurementEvidenceCycle } from '../data/procurementEvidenceCycle';
 import { procurementMetadata } from './procurementDisplay';
 import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
-import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
+import { findProviderEvidenceByConfirmedKeys, type ProviderFundingEvidence } from '../data/providerProfileEvidence';
+import { ProviderGrants } from '../components/profile/ProviderPublicSources';
 
 test('every procurement field is registered, typed and publicly attributable', () => {
   const contract = mapping.categories.procurement;
@@ -57,4 +59,27 @@ test('Chicago payment summaries are linked to the award without claiming deliver
   assert.match(component, /Approval, award, payment, order and delivery are separate events/);
   assert.match(component, /not added to an authorization or contract ceiling/);
   assert.match(component, /No delivery is implied/);
+});
+
+test('Grant history renders reviewed state awards and FEMA funding revisions under their actual scopes', () => {
+  Object.assign(globalThis, { React });
+  const provider = findProviderEvidenceByConfirmedKeys(['FDID:FL:52021'])!;
+  const reviewed = provider.funding?.find(row => row.identityReview && row.status === 'Awarded');
+  assert.ok(reviewed);
+  const funding: ProviderFundingEvidence[] = [
+    { ...reviewed, title: 'Reviewed Florida award fixture' },
+    { title: 'FEMA Assistance to Firefighters fixture', evidenceType: 'fema-afg', evidenceId: 'afg-fixture', status: 'Awarded', basis: 'Reported agency recipient', source: reviewed.source },
+    { title: 'FEMA Public Assistance revision fixture', evidenceType: 'fema-public-assistance', evidenceId: 'pa-fixture', status: 'De-obligation', amount: -300, basis: 'Worksheet version', source: reviewed.source },
+    { title: 'Other documented award fixture', status: 'Awarded', basis: 'Retained award', source: reviewed.source },
+  ];
+  const markup = renderToStaticMarkup(React.createElement(QueryClientProvider, { client: new QueryClient() },
+    React.createElement(ProviderGrants, { state: 'FL', name: provider.registryName, evidence: { ...provider, funding } })));
+  const stateAwards = markup.split('<h3>Reviewed public state EMS awards</h3>')[1]?.split('</ol>')[0] ?? '';
+  const federalAwards = markup.split('<h3>FEMA funding records linked to this provider</h3>')[1]?.split('</ol>')[0] ?? '';
+  assert.match(stateAwards, /Reviewed Florida award fixture/);
+  assert.doesNotMatch(stateAwards, /FEMA/);
+  assert.match(federalAwards, /FEMA Assistance to Firefighters fixture/);
+  assert.match(federalAwards, /FEMA Public Assistance revision fixture/);
+  assert.match(federalAwards, /De-obligation/);
+  assert.match(markup, /<h3>Other linked awards<\/h3>.*Other documented award fixture/);
 });

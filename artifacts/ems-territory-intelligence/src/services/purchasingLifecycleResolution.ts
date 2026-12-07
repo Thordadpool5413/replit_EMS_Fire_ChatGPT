@@ -11,6 +11,13 @@ function available(date:string,asOf:string){
  const through=date.match(/^through (\d{4}-\d{2}-\d{2})$/);return !!through&&day(through[1])&&through[1]<=asOf;
 }
 function sourceOK(s:ProviderEvidenceSource){try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
+// These original municipal notices are retained in funding records even though
+// they directly document a procurement stage.
+const reviewedNycNotices:Record<string,{url:string;date:string;status:string;stage:string}>={
+ 'nyc-pin-05726S0005001':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20260610056',date:'2026-06-16',status:'Awarded',stage:'award'},
+ 'nyc-pin-85726B0014001':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20261008007',date:'2026-10-15',status:'Awarded',stage:'award'},
+ 'nyc-pin-05727Y0677':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20261112022',date:'2026-11-19',status:'Requested',stage:'intent-to-negotiate'}
+};
 export function reconcilePurchasingLifecycle(e:ProviderEvidence|undefined,asOf=new Date().toISOString().slice(0,10)){
  if(!day(asOf))throw Error('Invalid lifecycle evaluation date');
  if(!e)return [];
@@ -25,19 +32,23 @@ export function reconcilePurchasingLifecycle(e:ProviderEvidence|undefined,asOf=n
   for(const ev of r.assetContext?.events??[])if(available(ev.date,asOf))events.push({...base,stage:ev.kind,date:ev.date,detail:ev.note});
  }
  for(const x of e.procurement??[])if(x.transactionId?.trim()&&sourceOK(x.source)&&available(x.eventDate,asOf)&&available(x.source.date,asOf))events.push({projectId:x.transactionId,category:null,scopeId:null,relation:'transaction-only',stage:x.status==='Approved'?'authorization':'award',recordId:x.evidenceId,date:x.eventDate,source:x.source,detail:x.details,amount:x.amount});
+ const purchasingProjects=new Set(events.filter(event=>event.relation!=='program-context').map(event=>event.projectId));
  for(const x of e.funding??[])if(x.transactionId?.trim()&&sourceOK(x.source)&&available(x.source.date,asOf)){
+  const notice=reviewedNycNotices[x.transactionId];
+  const nycStage=e.registryKey==='FDID:NY:31000'&&notice
+   &&x.source.url===notice.url&&x.source.date===notice.date&&x.status===notice.status?notice.stage:undefined;
+  const chicagoPayment=e.registryKey==='FDID:IL:CS931'
+   &&x.transactionId==='chicago-243444'&&x.status==='Reported expenditure'
+   &&x.source.url==='https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts/243444/payments'
+   &&['CY2024','CY2025','through 2026-10-15'].includes(x.source.date);
+  const reviewedStage=chicagoPayment?'contract-payment-reported':nycStage;
+  // A grant or other funding identifier can group funding revisions. It only
+  // contributes purchasing context when it matches an independently supported project.
+  if(!purchasingProjects.has(x.transactionId)&&!reviewedStage)continue;
   const stage=x.status==='Requested'?'funding-requested':x.status==='Approved'?'funding-approved':x.status==='Awarded'?'funding-awarded':x.status==='Reported expenditure'?'reported-expenditure':'funding-de-obligation';
   const event:LifecycleEvent={projectId:x.transactionId,category:null,scopeId:null,relation:'transaction-only',stage,recordId:x.evidenceId??x.transactionId+'|'+x.source.date+'|'+x.title,date:x.source.date,source:x.source,detail:x.basis,amount:x.amount};
   events.push(event);
-  // Reviewed source-specific mappings. A generic funding status is never an award or payment.
-  const nyc:Record<string,{url:string;date:string;status:string;stage:string}>={
-   'nyc-pin-05726S0005001':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20260610056',date:'2026-06-16',status:'Awarded',stage:'award'},
-   'nyc-pin-85726B0014001':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20261008007',date:'2026-10-15',status:'Awarded',stage:'award'},
-   'nyc-pin-05727Y0677':{url:'https://a856-cityrecord.nyc.gov/RequestDetail/20261112022',date:'2026-11-19',status:'Requested',stage:'intent-to-negotiate'}
-  };
-  const n=nyc[x.transactionId];
-  if(e.registryKey==='FDID:NY:31000'&&n&&x.source.url===n.url&&x.source.date===n.date&&x.status===n.status)events.push({...event,stage:n.stage});
-  if(e.registryKey==='FDID:IL:CS931'&&x.transactionId==='chicago-243444'&&x.status==='Reported expenditure'&&x.source.url==='https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts/243444/payments'&&['CY2024','CY2025','through 2026-10-15'].includes(x.source.date))events.push({...event,stage:'contract-payment-reported'});
+  if(reviewedStage)events.push({...event,stage:reviewedStage});
 
  }
  const authorities=providerAuthorityLinks(e).filter(l=>available(l.source.date,asOf));

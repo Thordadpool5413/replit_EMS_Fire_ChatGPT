@@ -4,7 +4,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
 import { buildPortfolioEquipmentPriority } from '../services/portfolioEquipmentPriority';
+import { qualifyProviderOpportunities } from '../services/opportunityQualification';
 import { PublicEquipmentEvidencePriority } from './PublicEquipmentEvidencePriority';
+import { CommercialOpportunitySummary } from './profile/CommercialOpportunitySummary';
 
 const row = (category: ProviderEquipmentEvidence['category'], manufacturer: string): ProviderEquipmentEvidence => ({
   category,
@@ -82,4 +84,33 @@ test('equipment coverage renders all four families even for a provider without e
  assert.match(html,/Neither evidence type/);
  assert.match(html,/not complete owned inventory/);
  assert.match(html,/Inspect missing evidence/);
+});
+
+test('commercial coverage and cached provider summaries agree at the exact notice cutoff',t=>{
+ const day='2026-12-06',deadlineAt=day+'T21:00:00Z',deadline=Date.parse(deadlineAt);
+ let now=deadline-1;
+ t.mock.method(Date,'now',()=>now);
+ const equipment:ProviderEquipmentEvidence={
+  ...row('monitor','Stryker'),
+  status:'Proposed purchase',
+  source:{label:'Original notice',date:day,url:'https://example.gov/notice'},
+  assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{
+   projectId:'project-1',sourceRecordId:'notice-1',relationship:'exact-project',scopeId:'line-1',stage:'solicitation-open',eventOn:day,
+   noticeId:'bid-1',noticeStatus:'open',procurementMethod:'competitive',officialStatusCheckedOn:day,addendaCheckedOn:day,
+   noticeStatusSourceUrl:'https://example.gov/notice',noticeAddendaSourceUrl:'https://example.gov/addenda',noticeAddendaBasis:'Published addenda verified.',
+   noticeDeadline:day,noticeDeadlineAt:deadlineAt,noticeTimeZone:'America/New_York',
+  }},
+ };
+ const snapshot=buildPortfolioEquipmentPriority([{
+  ref:{state:'FL',source:'registry',id:'usfa:FL:12345'},name:'Fixture provider',city:'Example',kind:'fire',equipment:[equipment],
+ }]);
+ const cached=qualifyProviderOpportunities([equipment],day,now);
+ const queue=()=>renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ const summary=()=>renderToStaticMarkup(<CommercialOpportunitySummary items={cached}/>);
+ assert.match(queue(),/Current verified active notice<\/dt><dd[^>]*>1\s*\/\s*1/);
+ assert.match(summary(),/data-outcome="active-competitive"/);
+ now=deadline;
+ assert.match(queue(),/Current verified active notice<\/dt><dd[^>]*>0\s*\/\s*1/);
+ assert.match(summary(),/data-outcome="replacement-research"/);
+ assert.match(summary(),/Recheck official notice status/);
 });

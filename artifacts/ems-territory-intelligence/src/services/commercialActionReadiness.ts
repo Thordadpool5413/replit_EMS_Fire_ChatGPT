@@ -1,7 +1,7 @@
 import type {Qualification} from './opportunityQualification';
-import {responseGaps} from './noticeVerification';
+import {noticeDeadlineIsFuture,responseGaps} from './noticeVerification';
 export function commercialReadiness(q:Qualification,asOf:string,now=Date.now()){
- const active=q.outcome==='active-competitive'&&q.asOf===asOf&&q.checkedOn===asOf&&!!q.deadline&&q.deadline>asOf;
+ const active=q.outcome==='active-competitive'&&q.asOf===asOf&&q.checkedOn===asOf&&noticeDeadlineIsFuture(q.noticeEvidence,q.deadline,asOf,now);
  if(!active)return {active:false,responseReady:false,quantified:false,gaps:[q.outcome==='active-competitive'?'Reverify current official notice and addenda':'No verified active competitive notice']};
  const gaps=responseGaps(q.noticeEvidence,q.deadline,asOf,now);
  if(q.funding?.current&&q.funding.asOf===asOf&&q.funding.value===0)gaps.push('Reported current available funding is zero');

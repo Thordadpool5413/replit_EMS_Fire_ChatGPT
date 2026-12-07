@@ -1,5 +1,5 @@
 import React from 'react';
-import {useOpportunityDay} from '../../hooks/useOpportunityDay';
+import {useOpportunityClock} from '../../hooks/useOpportunityDay';
 import type {ProviderEvidence,ProviderEquipmentEvidence} from '../../data/providerProfileEvidence';
 import {buildCapitalProjects,capitalObservationFields,capitalProjectGaps} from '../../services/equipmentCapitalPlanning';
 import {qualifyProviderOpportunities,exactProjectTransactions} from '../../services/opportunityQualification';
@@ -15,12 +15,12 @@ import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {ProviderSourceLink} from './ProviderSourceLink';
 
 export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],category='all',showEmpty=true}:{evidence?:ProviderEvidence;rows?:readonly ProviderEquipmentEvidence[];category?:string;showEmpty?:boolean}){
- const day=useOpportunityDay();
+ const {day,now}=useOpportunityClock(rows.map(row=>row.assetContext?.capitalProject?.noticeDeadlineAt));
  const authorityLinks=providerAuthorityLinks(evidence).filter(l=>category==='all'||l.categories.includes(category));
  const lifecycle=reconcilePurchasingLifecycle(evidence,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category)||p.authorities.some(l=>l.categories.includes(category)));
  const localStates=evidence?[...new Set(localWatches.filter(w=>watchMatchesEvidence(w,evidence)).map(w=>w.state))]:[];
- const projects=buildCapitalProjects(rows,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
- const qualified=qualifyProviderOpportunities(rows,day).filter(q=>category==='all'||q.category===category);
+ const projects=buildCapitalProjects(rows,day,now).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
+ const qualified=qualifyProviderOpportunities(rows,day,now).filter(q=>category==='all'||q.category===category);
  if(!projects.length&&!qualified.length&&!lifecycle.length&&!authorityLinks.length&&!showEmpty)return null;
  return <section className="pr-panel min-w-0 space-y-2 break-words" aria-label="Capital planning and purchase verification" data-testid="provider-capital-planning">
   <h2>Capital planning &amp; replacement verification</h2>

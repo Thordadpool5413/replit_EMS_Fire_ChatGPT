@@ -41,6 +41,26 @@ test('exact transactions preserve authorization, award, expenditure, payment and
  const unrelated:ProviderEvidence={...get('FDID:IL:CS931'),registryKey:'FDID:IL:OTHER'};
  assert.ok(reconcilePurchasingLifecycle(unrelated,date).every(p=>!p.transactionStages.includes('contract-payment-reported')));
 });
+test('preserves exact payment evidence independently and requires exact scope for funding context',()=>{
+ const {registryKey,registryName,funding}=get('FDID:IL:CS931');
+ const payments=funding?.filter(row=>row.transactionId==='chicago-243444'&&row.status==='Reported expenditure');
+ const subjects={registryKey,registryName,funding:payments};
+ const [payment]=reconcilePurchasingLifecycle(subjects,date);
+ assert.equal(payment.projectId,'chicago-243444');
+ assert.equal(payment.events.filter(event=>event.stage==='contract-payment-reported').length,3);
+ assert.deepEqual(payment.transactionStages,['reported-expenditure','contract-payment-reported']);
+ assert.deepEqual(reconcilePurchasingLifecycle({...subjects,registryKey:'FDID:IL:OTHER'},date),[]);
+
+ const flagler=get('FDID:FL:61091');
+ const program=flagler.equipment?.find(row=>row.assetContext?.capitalProject?.relationship==='program-context');
+ assert.ok(program?.assetContext?.capitalProject);
+ const [context]=reconcilePurchasingLifecycle({
+  registryKey:flagler.registryKey,registryName:flagler.registryName,equipment:[program],
+  funding:[{transactionId:program.assetContext.capitalProject.projectId,title:'Reported funding',status:'Awarded',basis:'Program funding only',source:program.source}]
+ },date);
+ assert.deepEqual(context.transactionStages,[]);
+ assert.ok(context.relatedStages.includes('deployed'));
+});
 test('recent historical record matches do not qualify bids; stale, changed and reference-only records require review',()=>{
  const time=date+'T12:00:00.000Z';
  const match:MonitoringMatch={providerKey:'FDID:NY:31000',reference:'05726W0030001',label:'AED award',relation:'same-native-record',sourceState:'recent-sample',baselineUrl:'https://a856-cityrecord.nyc.gov/RequestDetail/20251218027',item:{candidate:{source:'nyc-city-record',nativeId:'20251218027',recordNumber:'05726W0030001',organization:'Fire Department',state:'NY',kind:'municipal-award',title:'AED bundles',amount:122991,fiscalYear:null,publishedDay:'2025-12-26',periodStart:null,periodEnd:null,deadlineLocal:null,vendor:'Wingglee LLC',sourceUrl:feedSourceUrl('nyc-city-record','20251218027')},scopes:['nyc-cardiac'],firstSeen:time,lastSeen:time,lastChanged:time,event:'baseline'}};

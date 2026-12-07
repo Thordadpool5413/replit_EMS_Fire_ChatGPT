@@ -3,6 +3,9 @@ import test from 'node:test';
 import { resolveFemaPublicAssistanceAwards, type FemaPublicAssistanceRow } from './femaPublicAssistance';
 import type { DirectoryProvider } from './providerCatalog';
 import { fundingEvidenceMetadata } from './fundingEvidenceDisplay';
+import { discoveryFacts } from './discoveryEvidence';
+import { providerTransactionRelationships } from './providerTransactionRelationships';
+import { purchasingLifecycleFacts } from './purchasingLifecycleResolution';
 import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
 
 const provider = (name: string, id: string, state = 'FL'): DirectoryProvider => ({
@@ -120,6 +123,24 @@ test('preserves negative de-obligations without treating revisions as cumulative
   assert.match(observations[1].amountBasis!, /negative amount is a de-obligation/);
   assert.match(observations[0].evidenceId!, /071-12345-00:DR4834:PW112:v2/);
   assert.doesNotMatch(observations[0].evidenceId!, /nonpersistent-source-id/);
+});
+
+test('retains funding, revisions and Discovery without creating purchasing evidence from a worksheet', () => {
+  const result = resolveFemaPublicAssistanceAwards(
+    'FL',
+    [provider('Brevard County Fire Rescue', 'usfa:FL:19182')],
+    edition([row(), row({ versionNumber: 3, federalShareObligated: -2500 })]),
+  );
+  const funding = result.byProvider['FDID:FL:19182'];
+  const evidence = { registryKey: 'FDID:FL:19182', registryName: 'Brevard County Fire Rescue', funding };
+  assert.equal(funding.length, 2);
+  assert.deepEqual(providerTransactionRelationships(evidence), [{
+    transactionId: 'FEMA-PA-DR4834-PW112', procurement: [], funding,
+  }]);
+  assert.deepEqual(purchasingLifecycleFacts(evidence, '2026-12-06'), []);
+  const facts = discoveryFacts(evidence);
+  assert.deepEqual(facts.map(fact => fact.topic), ['Funding', 'Funding']);
+  assert.ok(facts.some(fact => fact.detail.includes('De-obligation')));
 });
 
 test('deduplicates identical project-version observations across query terms', () => {

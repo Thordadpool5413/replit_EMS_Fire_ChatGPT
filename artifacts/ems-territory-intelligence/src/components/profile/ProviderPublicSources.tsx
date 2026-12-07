@@ -170,16 +170,21 @@ export function ProviderGrants({ state, name, evidence }: { state: string; name:
   const overlap = new Map([...federalByIdentity].flatMap(([key, group]) =>
     group.length === 1 && femaByIdentity.get(key) === 1 ? [[key, group[0]] as const] : []));
   const federalRows = federalMatches.filter(row => !overlap.has(grantIdentity(row) ?? ''));
-  const stateEmsAwards = evidence?.funding?.filter(row => row.evidenceId && row.status === 'Awarded') ?? [];
-  const localAwards = evidence?.funding?.filter(row => !row.evidenceId && row.status === 'Awarded') ?? [];
+  const funding = evidence?.funding ?? [];
+  const stateEmsAwards = funding.filter(row => row.identityReview && !row.evidenceType && row.status === 'Awarded');
+  const femaAwards = funding.filter(row => row.evidenceType === 'fema-public-assistance' || row.evidenceType === 'fema-afg');
+  const otherAwards = funding.filter(row => !row.identityReview && !row.evidenceType && row.status === 'Awarded');
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><CircleDollarSign size={22} aria-hidden="true" /> Grant award history</h2>
     {stateEmsAwards.length > 0 && <><h3>Reviewed public state EMS awards</h3>
       <p className="pr-muted">Separate award observations, not additive balances or delivered equipment. Independently verify each fact.</p>
       <ol className="pr-timeline">{stateEmsAwards.map(award =>
         <ProviderFundingEntry key={award.evidenceId} entry={award} />)}</ol></>}
-    {localAwards.length > 0 && <><h3>Department awards reported locally</h3>
-      <ul className="pr-source-grid">{localAwards.map(award => <li className="pr-source-tile" key={award.title}>
+    {femaAwards.length > 0 && <><h3>FEMA funding records linked to this provider</h3>
+      <ol className="pr-timeline">{femaAwards.map(award =>
+        <ProviderFundingEntry key={award.evidenceId ?? award.title + award.source.url} entry={award} />)}</ol></>}
+    {otherAwards.length > 0 && <><h3>Other linked awards</h3>
+      <ul className="pr-source-grid">{otherAwards.map(award => <li className="pr-source-tile" key={award.evidenceId ?? award.title + award.source.url}>
         <h3>{award.title}</h3>{award.amount !== undefined && <p>{providerCurrency.format(award.amount)}</p>}
         <p>{award.basis}</p><ProviderSourceLink source={award.source} />
       </li>)}</ul></>}

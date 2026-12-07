@@ -146,7 +146,7 @@ export function resolveOpenFemaAfgAwards(
 // Source-grain public observation; independent of recipient identity resolution.
 export type AfgSourceObservation={
  awardNumber:string; fiscalYear:number; awardAmount:number|null;
- programName:string; sourceUrl:string; observedOn:string;
+ programName:string; sourceUrl:string; observedOn:string; federalGrantDetail?:import('./retainedFederalGrantDetail').FederalGrantDetail;
 };
 export function afgSourceObservation(row:OpenFemaAfgRow,observedOn:string):AfgSourceObservation{
  return {awardNumber:row.awardNumber,fiscalYear:row.fiscalYear,awardAmount:row.awardAmount,programName:row.programName,sourceUrl:OPENFEMA_AFG_SOURCE+'/'+encodeURIComponent(row.id),observedOn};

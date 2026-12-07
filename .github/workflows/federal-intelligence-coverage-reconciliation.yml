@@ -1,13 +1,13 @@
 name: Reconcile federal intelligence coverage
 on:
   push:
-    branches: [federal-intelligence-coverage-reconciliation-20261207]
-    paths: ['.github/workflows/federal-intelligence-coverage-reconciliation.yml', 'scripts/data/reconcile_federal_coverage.py']
+    branches: [federal-source-verification-repair-20261207]
+    paths: ['.github/workflows/federal-intelligence-coverage-reconciliation.yml', 'scripts/data/reconcile_federal_coverage.py', 'scripts/data/validate_national_reconciliation.py']
 permissions:
   contents: read
 jobs:
   rebuild:
-    if: github.ref == 'refs/heads/federal-intelligence-coverage-reconciliation-20261207'
+    if: github.ref == 'refs/heads/federal-source-verification-repair-20261207'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -67,4 +67,4 @@ jobs:
           git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json docs/federal-intelligence-coverage-reconciliation-2026-12-07.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Reconcile measured coverage against exact canonical provider and federal source build'
-          git push origin HEAD:refs/heads/federal-intelligence-coverage-reconciliation-20261207
+          git push origin HEAD:refs/heads/federal-source-verification-repair-20261207

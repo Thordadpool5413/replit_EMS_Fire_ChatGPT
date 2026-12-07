@@ -76,3 +76,36 @@ export function manufacturerLifecycleContext(row:ProviderEquipmentEvidence){
   sourceUrl:'https://www.stryker.com/content/dam/stryker/ems/resources/customer-letters/lifepak_15_v1-v2_service-disc-cust-ltr.pdf'
  };
 }
+
+/** Full calendar dates only. Year-only, fiscal-year and month-only source
+ * observations remain visible as originally reported; no fabricated day. */
+function exactCalendarDay(value:string|undefined):value is string{
+ if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const ms=Date.parse(value+'T00:00:00Z');
+ return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value;
+}
+export function completedAcquisitionYears(row:ProviderEquipmentEvidence,asOf=new Date().toISOString().slice(0,10)){
+ const acquired=row.acquiredOn;
+ if(!exactCalendarDay(acquired)||!exactCalendarDay(asOf)||acquired>asOf)return undefined;
+ let years=Number(asOf.slice(0,4))-Number(acquired.slice(0,4));
+ if(asOf.slice(5)<acquired.slice(5))years--;
+ return years;
+}
+/** Gaps apply to this source observation, not the entire provider or asset
+ * cohort. Do not join observations by model, dates, quantities or proximity. */
+export function replacementEvidenceGaps(row:ProviderEquipmentEvidence,asOf=new Date().toISOString().slice(0,10)){
+ const events=row.assetContext?.events??[];
+ const allocations=row.assetContext?.allocations??[];
+ const years=completedAcquisitionYears(row,asOf);
+ const gaps:string[]=[];
+ if(years===undefined)gaps.push('Exact acquisition date not established');
+ gaps.push('Manufacture date / actual device age not established by this structured record');
+ if(!row.lastPurchasedOn)gaps.push('Purchase date not reported');
+ if(!row.warrantyEnds)gaps.push('Warranty end not reported');
+ if(!row.serviceEnds)gaps.push('Service agreement end not reported');
+ if(!manufacturerLifecycleContext(row))gaps.push('Manufacturer lifecycle notice not linked');
+ if(!events.some(e=>e.kind==='replacement-authorized'))gaps.push('Replacement authorization not reported in this observation');
+ if(!allocations.some(a=>a.kind==='apparatus'||a.kind==='apparatus-group'))gaps.push('Apparatus allocation not reported');
+ if(!allocations.some(a=>a.kind==='station'&&a.stationNumber&&a.stationAddress&&a.stationDirectoryUrl))gaps.push('Explicit station directory relationship not reported');
+ return {acquisitionYears:years,gaps};
+}

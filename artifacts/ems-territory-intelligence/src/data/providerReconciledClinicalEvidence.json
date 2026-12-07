@@ -1,0 +1,742 @@
+[
+  {
+    "registryKey": "FDID:CA:24030",
+    "registryName": "City of Merced Fire Department",
+    "equipment": [
+      {
+        "category": "monitor",
+        "manufacturer": "Stryker",
+        "model": "LIFEPAK 35",
+        "supplier": "Stryker",
+        "quantity": 1,
+        "status": "Purchase approved",
+        "approvedOn": "2026-04-20",
+        "details": "One monitor authorized by April 20 council decision; separate October 5 authorization already retained. Receipt, payment and total active inventory unverified.",
+        "source": {
+          "label": "Merced City Council passed item 26-088",
+          "date": "2026-04-20",
+          "url": "https://cityofmerced.legistar.com/LegislationDetail.aspx?GUID=803D095A-960C-4616-8E34-BF287ACC357C&ID=7984276&Options=&Search="
+        }
+      }
+    ],
+    "procurement": [
+      {
+        "evidenceId": "merced-council-26-088",
+        "transactionId": "merced-council-26-088",
+        "title": "One cardiac monitor authorization",
+        "status": "Approved",
+        "eventDate": "2026-04-20",
+        "supplier": "Stryker",
+        "amount": 60000,
+        "amountBasis": "Contract ceiling",
+        "details": "Approved ceiling under Sourcewell 041823-STY amendments 1 and 2. This is a separate council decision, not evidence of a second received device.",
+        "source": {
+          "label": "Merced City Council passed item 26-088",
+          "date": "2026-04-20",
+          "url": "https://cityofmerced.legistar.com/LegislationDetail.aspx?GUID=803D095A-960C-4616-8E34-BF287ACC357C&ID=7984276&Options=&Search="
+        },
+        "retrievedOn": "2026-12-02"
+      }
+    ],
+    "accountContext": [
+      {
+        "area": "Clinical workflow",
+        "title": "BLS to ALS transition",
+        "detail": "April staff report describes department transitioning from basic to advanced life support, with cardiac monitors needed for the new capability. Completion of transition not established by this decision.",
+        "source": {
+          "label": "Merced City Council passed item 26-088",
+          "date": "2026-04-20",
+          "url": "https://cityofmerced.legistar.com/LegislationDetail.aspx?GUID=803D095A-960C-4616-8E34-BF287ACC357C&ID=7984276&Options=&Search="
+        }
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:02406",
+    "registryName": "Excelsior Springs Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:02406:47074:hoffman_do_bradford:ground",
+        "person": {
+          "name": "Hoffman DO, Bradford",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 47074; reported organization Excelsior Springs Fire; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:02407",
+    "registryName": "City of Gladstone Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:02407:47040:white_md_charles_jared:ground",
+        "person": {
+          "name": "White MD, Charles Jared",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 47040; reported organization Gladstone Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:03902",
+    "registryName": "Republic Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:03902:7702:brandt_md_matthew_d:emra",
+        "person": {
+          "name": "Brandt MD, Matthew D",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri EMRA credential 7702; reported organization City of Republic Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/48x6-nbth.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:04803",
+    "registryName": "Fort Osage Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:04803:95117:gustafson_do_david:ground",
+        "person": {
+          "name": "Gustafson DO, David",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 95117; reported organization Fort Osage Fire Protection Dist; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:04806",
+    "registryName": "Lee's Summit Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:04806:95044:gustafson_do_david:ground",
+        "person": {
+          "name": "Gustafson DO, David",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 95044; reported organization Lee's Summit Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:05406",
+    "registryName": "Concordia Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:05406:107000:kirchhoff_sarah_n:ground",
+        "person": {
+          "name": "KIRCHHOFF, SARAH N",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 107000; reported organization Concordia Fire Protection Dist; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:05901",
+    "registryName": "Chillicothe Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:05901:117005:pickering_md_wyatt:ground",
+        "person": {
+          "name": "Pickering MD, Wyatt",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 117005; reported organization Chillicothe Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09201",
+    "registryName": "Central County Fire & Rescue",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09201:18303:hsu_md_leo:emra",
+        "person": {
+          "name": "Hsu MD, Leo",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri EMRA credential 18303; reported organization Central County Fire and Rescue; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/48x6-nbth.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09502",
+    "registryName": "Valley Park Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09502:189421:tracy_rebecca_seeger:ground",
+        "person": {
+          "name": "Tracy, Rebecca Seeger",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189421; reported organization Valley Park Fire Protection Dist; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09504",
+    "registryName": "Mehlville Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09504:189308:siegler_md_jeffrey:ground",
+        "person": {
+          "name": "Siegler MD, Jeffrey",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189308; reported organization Mehlville Fire Protection Dist; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09506",
+    "registryName": "Ladue Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09506:189081:moy_md_hawnwan_p:ground",
+        "person": {
+          "name": "Moy MD, Hawnwan P",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189081; reported organization Ladue Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09507",
+    "registryName": "Metro West Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09507:189006:moy_md_hawnwan_p:ground",
+        "person": {
+          "name": "Moy MD, Hawnwan P",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189006; reported organization Metro West Fire Protection District; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09516",
+    "registryName": "Des Peres Department of Public Safety",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09516:189201:shafer_md_jeffery:ground",
+        "person": {
+          "name": "Shafer MD, Jeffery",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189201; reported organization Des Peres Dept of Public Safety; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09522",
+    "registryName": "Richmond Heights Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09522:189324:li_md_james_l:ground",
+        "person": {
+          "name": "Li MD, James L",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189324; reported organization Richmond Heights Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09523",
+    "registryName": "Shrewsbury Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09523:189367:rapoff_do_justin:ground",
+        "person": {
+          "name": "Rapoff DO, Justin",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189367; reported organization City of Shrewsbury Fire Dept.; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09525",
+    "registryName": "Clayton Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09525:189120:li_md_james_l:ground",
+        "person": {
+          "name": "Li MD, James L",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189120; reported organization Clayton Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09529",
+    "registryName": "Brentwood Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09529:189090:li_md_james_l:ground",
+        "person": {
+          "name": "Li MD, James L",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189090; reported organization Brentwood Fire Dept.; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09533",
+    "registryName": "University City Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09533:189197:rapoff_do_justin:ground",
+        "person": {
+          "name": "Rapoff DO, Justin",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189197; reported organization University City Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09534",
+    "registryName": "Mid County Fire Protection District of St Louis County",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09534:18909:froelke_md_brian:emra",
+        "person": {
+          "name": "Froelke MD, Brian",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri EMRA credential 18909; reported organization Mid County Fire Protection District of St. Louis County; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/48x6-nbth.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09536",
+    "registryName": "Community Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09536:189219:raphoff_do_justin:ground",
+        "person": {
+          "name": "Raphoff DO, Justin",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189219; reported organization Community Fire Protection Dist; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09537",
+    "registryName": "Kirkwood Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09537:189111:moy_md_hawnwan_p:ground",
+        "person": {
+          "name": "Moy MD, Hawnwan P",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189111; reported organization Kirkwood Fire Department; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09539",
+    "registryName": "Affton Fire Protection District",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09539:189413:gilmore_md_william:ground",
+        "person": {
+          "name": "Gilmore MD, William",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189413; reported organization Affton Fire Protection District; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:MO:09540",
+    "registryName": "Hazelwood Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:MO:FDID:MO:09540:189235:rapoff_do_justin:ground",
+        "person": {
+          "name": "Rapoff DO, Justin",
+          "license": "Not independently verified"
+        },
+        "role": "EMS medical director (state roster reported)",
+        "scope": "Missouri Ground Ambulance credential 189235; reported organization City of Hazelwood Fire Dept.; same normalized agency name, street and ZIP in the retained native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "Missouri Bureau of EMS medical direction directory",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "FDID:OH:25009",
+    "registryName": "Columbus Division of Fire",
+    "equipment": [
+      {
+        "category": "cpr",
+        "manufacturer": "Stryker",
+        "model": "LUCAS",
+        "supplier": "Stryker Sales Corporation LLC",
+        "status": "In service reported",
+        "details": "Council ordinance identifies LUCAS devices as standardized in EMS operations. Fleet quantity and device purchase dates are not reported.",
+        "source": {
+          "label": "Columbus City Council Ordinance 1642-2026, adopted June 22",
+          "date": "2026-06-22",
+          "url": "https://columbus.legistar.com/LegislationDetail.aspx?GUID=03D91854-0673-4FDF-92F3-71B3302FDE95&ID=8117837&Options=&Search="
+        }
+      }
+    ],
+    "procurement": [
+      {
+        "evidenceId": "columbus-0766-2026-amended-1642-2026",
+        "transactionId": "columbus-council-0766-2026",
+        "title": "LUCAS and stair-chair maintenance authorization",
+        "status": "Approved",
+        "eventDate": "2026-04-03",
+        "supplier": "Stryker Sales Corporation LLC",
+        "amount": 31688,
+        "amountBasis": "Authorization",
+        "details": "Year-one combined maintenance authorization for compression devices and stair chairs. Amendment 1642-2026 changes the term to five years subject to annual appropriation. No paid expenditure or executed contract inferred.",
+        "source": {
+          "label": "Columbus City Council Ordinance 0766-2026, adopted April 3",
+          "date": "2026-04-03",
+          "url": "https://columbus.legistar.com/LegislationDetail.aspx?GUID=8CB160B2-14BA-4748-A2AB-35FBB8308D38&ID=7961743"
+        },
+        "retrievedOn": "2026-12-02"
+      }
+    ],
+    "accountContext": [
+      {
+        "area": "Purchasing",
+        "title": "Maintenance contract authorization amended",
+        "detail": "Director of Public Safety authorized to contract on behalf of Fire Division. Five-year term subject to annual council appropriation and approval; negotiated $31,688 per year. No execution date or aggregate payment established.",
+        "source": {
+          "label": "Columbus City Council Ordinance 1642-2026, adopted June 22",
+          "date": "2026-06-22",
+          "url": "https://columbus.legistar.com/LegislationDetail.aspx?GUID=03D91854-0673-4FDF-92F3-71B3302FDE95&ID=8117837&Options=&Search="
+        }
+      }
+    ]
+  },
+  {
+    "registryKey": "NPI:1356816680",
+    "registryName": "SOUTH WESTERN AMBULANCE SERVICE LLC",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:NPI:1356816680:Medical_Director:ryan_squier_md:institutional",
+        "person": {
+          "name": "Ryan Squier, MD",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists South Western Ambulance, Columbus; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "STATE-EMS:OH:agency-code:05-E209",
+    "registryName": "Athens County Emergency Medical Services",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:STATE-EMS:OH:agency-code:05-E209:Medical_Director:gwen_millesen_md:institutional",
+        "person": {
+          "name": "Gwen Millesen, MD",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists Athens County EMS, Athens; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "STATE-EMS:OH:agency-code:12-123",
+    "registryName": "Springfield Twp Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:STATE-EMS:OH:agency-code:12-123:Medical_Director:john_r_casey_do:institutional",
+        "person": {
+          "name": "John R Casey, DO",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists Springfield Township Fire Department, Springfield; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "STATE-EMS:OH:agency-code:25-E201",
+    "registryName": "Amerimed Emergency Medical Services",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:STATE-EMS:OH:agency-code:25-E201:Medical_Director:ryan_squier_md:institutional",
+        "person": {
+          "name": "Ryan Squier, MD",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists Amerimed EMS, Columbus; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "STATE-EMS:OH:agency-code:59-201",
+    "registryName": "Cardington Fire Department",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:STATE-EMS:OH:agency-code:59-201:Medical_Director:erika_kube_md:institutional",
+        "person": {
+          "name": "Erika Kube, MD",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists Cardington Fire, Cardington; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  },
+  {
+    "registryKey": "STATE-EMS:OH:agency-code:70-127",
+    "registryName": "Springfield Twp Fire Dept",
+    "medicalOversight": [
+      {
+        "id": "reconciled:OH:STATE-EMS:OH:agency-code:70-127:Medical_Director:joe_bocka_md:institutional",
+        "person": {
+          "name": "Joe Bocka, MD",
+          "license": "Not independently verified"
+        },
+        "role": "Medical Director (institutional source reported)",
+        "scope": "OhioHealth lists Springfield Township Fire Department, Mansfield; same normalized organization name and city in the native directory. Source-reported appointment; physician identity and current license status unverified.",
+        "observedOn": "2026-12-02",
+        "source": {
+          "label": "OhioHealth EMS medical direction roster",
+          "date": "Accessed 2026-12-02; appointment effective date not reported",
+          "url": "https://ohiohealthems.com/medical-command/medical-direction"
+        },
+        "corroboration": []
+      }
+    ]
+  }
+]

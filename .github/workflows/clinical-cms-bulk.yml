@@ -1,0 +1,33 @@
+name: CMS bulk physician NPI reconciliation
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+    paths:
+      - '.github/workflows/clinical-cms-bulk.yml'
+      - 'scripts/data/acquire_cms_physician_bulk.py'
+      - 'docs/clinical-intelligence/cms-bulk-npi-targets-2026-12-02.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bulk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [provider, service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download official CMS full file and match locally
+        run: |
+          python scripts/data/acquire_cms_physician_bulk.py --kind ${{ matrix.kind }} --targets docs/clinical-intelligence/cms-bulk-npi-targets-2026-12-02.txt --out cms-bulk-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cms-bulk-${{ matrix.kind }}-matches
+          path: cms-bulk-output/
+          if-no-files-found: error
+          retention-days: 30

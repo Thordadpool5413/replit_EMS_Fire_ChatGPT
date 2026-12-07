@@ -1,0 +1,246 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps } from '../services/equipmentAssetLifecycle';
+import { ArrowUpRight, Search } from 'lucide-react';
+import { CLINICAL_SERVICE_LEVELS, TRANSPORT_SERVICE_LEVELS, matchesProviderService } from '../services/providerServiceClassification';
+import { providerProfileHref } from '../navigation/providerProfileUrl';
+import {
+  parsePortfolioEquipmentPriority,
+  equipmentDirectoryCounties,
+  portfolioEquipmentCoverage,
+  portfolioProviderKey,
+  PRIMARY_EQUIPMENT_CATEGORIES,
+  PORTFOLIO_EQUIPMENT_PRIORITY,
+  type PortfolioEquipmentPrioritySnapshot,
+} from '../services/portfolioEquipmentPriority';
+
+const categoryLabels = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(item => [item.category, item.label]));
+const evidencePath = (import.meta.env?.BASE_URL ?? '/') + 'data/providers/equipment-evidence-priority.json';
+
+export function PublicEquipmentEvidencePriority({
+  initialSnapshot,
+}: {
+  initialSnapshot?: PortfolioEquipmentPrioritySnapshot;
+}) {
+  const [snapshot, setSnapshot] = useState(initialSnapshot);
+  const [error, setError] = useState('');
+  const [state, setState] = useState('all');
+  const [county, setCounty] = useState('all');
+  const [category, setCategory] = useState('all');
+  const [clinical,setClinical]=useState('all');
+  const [transport,setTransport]=useState('all');
+  const [replacementOnly,setReplacementOnly]=useState(false);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const [missingCategory,setMissingCategory]=useState<(typeof PRIMARY_EQUIPMENT_CATEGORIES)[number] | ''>('');
+  const [missingPage,setMissingPage]=useState(1);
+
+  useEffect(() => {
+    if (initialSnapshot) return;
+    const controller = new AbortController();
+    fetch(evidencePath, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Provider equipment evidence is unavailable.');
+        return parsePortfolioEquipmentPriority(await response.json());
+      })
+      .then(result => {
+        if (!controller.signal.aborted) {
+          setSnapshot(result);
+          setError('');
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError('The current public equipment evidence index could not be loaded.');
+      });
+    return () => controller.abort();
+  }, [initialSnapshot, retry]);
+
+  const states = useMemo(
+    () => [...new Set((snapshot?.population ?? snapshot?.providers ?? []).map(row => row.ref.state))].sort(),
+    [snapshot],
+  );
+  const counties = useMemo(() => {
+    const rows = (snapshot?.population ?? snapshot?.providers ?? []).filter(row => state === 'all' || row.ref.state === state);
+    return [...new Map(rows.flatMap(row => equipmentDirectoryCounties({...row,equipment:[]}).map(place => [
+      `${row.ref.state}/${place.fips}`,
+      { key: `${row.ref.state}/${place.fips}`, label: `${place.name} · ${row.ref.state}` },
+    ] as const))).values()].sort((a, b) => a.label.localeCompare(b.label));
+  }, [snapshot, state]);
+  const filtered = useMemo(() => {
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return (snapshot?.providers ?? []).filter(row => {
+      if (state !== 'all' && row.ref.state !== state) return false;
+      if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
+      if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
+      if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
+      if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
+      const searchable = [
+        row.name, row.city, ...equipmentDirectoryCounties(row).map(place=>place.name), row.ref.state, row.equipment.map(item =>
+          [item.manufacturer, item.brand, item.model, item.supplier, item.details, item.source.label].join(' '),
+        ).join(' '),
+      ].join(' ').toLocaleLowerCase();
+      return terms.every(term => searchable.includes(term));
+    });
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly]);
+  const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
+  const missing=useMemo(()=>{
+    if(!coverage||!snapshot||!missingCategory)return [];
+    const known=new Set(snapshot.providers.filter(p=>p.equipment.some(r=>r.category===missingCategory)).map(p=>p.evidenceKey));
+    return coverage.providers.filter(p=>!known.has(portfolioProviderKey(p.ref))).sort((a,b)=>a.name.localeCompare(b.name)||portfolioProviderKey(a.ref).localeCompare(portfolioProviderKey(b.ref)));
+  },[coverage,snapshot,missingCategory]);
+  const missingPages=Math.max(1,Math.ceil(missing.length/8));
+  const missingCurrentPage=Math.min(missingPage,missingPages);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 8));
+  const currentPage = Math.min(page, pageCount);
+
+  return <section
+    className="pi-surface p-4 min-w-0 space-y-3"
+    aria-labelledby="public-equipment-evidence-title"
+    data-testid="public-equipment-evidence-priority"
+  >
+    <header className="flex items-start gap-2">
+      <Search size={20} aria-hidden="true" className="shrink-0" />
+      <div className="min-w-0">
+        <h2 id="public-equipment-evidence-title" className="font-semibold">Portfolio-relevant equipment evidence</h2>
+        <p className="text-sm">
+          Includes every manufacturer. AED evidence is listed first, followed by monitors/defibrillators,
+          mechanical CPR, ventilators, and supplies. Priority is by product category, not by ZOLL adoption.
+        </p>
+      </div>
+    </header>
+    <p className="text-xs">
+      These are source-backed public records already attached to provider profiles—not a complete inventory.
+      A proposal, approval, historical purchase, or contract is not proof of current installed equipment.
+    </p>
+
+    {!snapshot && !error && <p role="status">Loading the public equipment evidence index…</p>}
+    {error && <div role="alert" className="space-y-2">
+      <p>{error}</p>
+      <button type="button" className="workspace-button" data-testid="button-retry-equipment-evidence" onClick={() => setRetry(value => value + 1)}>
+        Retry
+      </button>
+    </div>}
+
+    {snapshot && <>
+      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3" data-testid="equipment-evidence-counts">
+        <div><dt>Profiles with equipment evidence</dt><dd className="text-xl font-semibold tabular-nums">{snapshot.providerCount.toLocaleString()}</dd></div>
+        <div><dt>Equipment evidence records</dt><dd className="text-xl font-semibold tabular-nums">{snapshot.equipmentRecordCount.toLocaleString()}</dd></div>
+        <div className="col-span-2 sm:col-span-1">
+          <dt>Profiles by category</dt>
+          <dd>{PORTFOLIO_EQUIPMENT_PRIORITY.map(item =>
+            `${item.label}: ${snapshot.categoryProviderCounts[item.category]}`,
+          ).join(' · ')}</dd>
+        </div>
+      </dl>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <label className="text-sm">State
+          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={state} onChange={event => { setState(event.target.value); setCounty('all'); setPage(1); setMissingPage(1); }} data-testid="select-equipment-evidence-state">
+            <option value="all">All states</option>
+            {states.map(code => <option key={code} value={code}>{code}</option>)}
+          </select>
+        </label>
+        <label className="text-sm">Directory county
+          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={county} onChange={event => { setCounty(event.target.value); setPage(1); setMissingPage(1); }} data-testid="select-equipment-evidence-county">
+            <option value="all">All directory counties</option>
+            {counties.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+          </select>
+          <span className="block text-xs">Directory placement, not a service-area claim.</span>
+        </label>
+        <label className="text-sm">Equipment category
+          <select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={category} onChange={event => { setCategory(event.target.value); setPage(1); }} data-testid="select-equipment-evidence-category">
+            <option value="all">All relevant categories</option>
+            {PORTFOLIO_EQUIPMENT_PRIORITY.map(item => <option key={item.category} value={item.category}>{item.label}</option>)}
+          </select>
+        </label>
+        <label className="text-sm">Find provider or equipment
+          <input className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} placeholder="Provider, city, model, or supplier" data-testid="input-equipment-evidence-search" />
+        </label>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2"><label className="text-sm">Reported clinical service level<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Clinical service level" value={clinical} onChange={e=>{setClinical(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All levels</option><option value="unknown">Unknown</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label><label className="text-sm">Reported transport capability<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Transport capability" value={transport} onChange={e=>{setTransport(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All transport statuses</option><option value="unknown">Unknown</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label></div>
+      <label className="text-sm flex gap-2 items-center"><input type="checkbox" checked={replacementOnly} onChange={e=>{setReplacementOnly(e.target.checked);setPage(1);}}/> Documented replacement proposal or authorization (historical status; verify current opportunity)</label>
+      <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
+      {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
+        <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
+        <p className="text-sm">{coverage.providerCount.toLocaleString()} unique directory profiles · {coverage.evaluationCount.toLocaleString()} provider and primary equipment category combinations.</p>
+        <p className="text-xs">Coverage measures retained public documentary evidence, not complete owned inventory or current operating eligibility. County associations may overlap; they do not locate devices. In-service observations are dated, not live confirmation.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {PRIMARY_EQUIPMENT_CATEGORIES.map(key=>{const c=coverage.categories[key];return <div key={key} className="rounded border p-2 min-w-0" data-testid={'equipment-coverage-'+key}>
+          <h4 className="font-semibold">{categoryLabels.get(key)}</h4>
+          <dl className="text-sm"><dt>Structured equipment evidence</dt><dd>{c.withEvidence.toLocaleString()}</dd><dt>No structured equipment record</dt><dd>{c.withoutEvidence.toLocaleString()}</dd><dt>Dated in-service report (all asset scopes)</dt><dd>{c.inServiceReported.toLocaleString()}</dd><dt>In-service quantity reported</dt><dd>{c.inServiceQuantity.toLocaleString()}</dd><dt>Named manufacturer in service</dt><dd>{c.namedInServiceManufacturer.toLocaleString()}</dd><dt>Other lifecycle evidence only</dt><dd>{c.otherLifecycleOnly.toLocaleString()}</dd><dt>Document text references</dt><dd>{coverage.documentReferenceCoverage[key].withReferences.toLocaleString()}</dd><dt>Document references only (research)</dt><dd>{coverage.documentReferenceCoverage[key].referenceOnly.toLocaleString()}</dd><dt>Neither evidence type</dt><dd>{coverage.documentReferenceCoverage[key].withoutEither.toLocaleString()}</dd><dt>Response-fleet inventory evidence</dt><dd>{coverage.assetCoverage[key].responseFleetInventory.toLocaleString()}</dd><dt>Public-access inventory evidence</dt><dd>{coverage.assetCoverage[key].publicAccessInventory.toLocaleString()}</dd><dt>Mixed municipal inventory evidence</dt><dd>{coverage.assetCoverage[key].mixedMunicipalInventory.toLocaleString()}</dd><dt>Documented receipt</dt><dd>{coverage.assetCoverage[key].datedReceipt.toLocaleString()}</dd><dt>Named apparatus allocation</dt><dd>{coverage.assetCoverage[key].namedApparatus.toLocaleString()}</dd><dt>Named public-site allocation</dt><dd>{coverage.assetCoverage[key].namedPublicSite.toLocaleString()}</dd><dt>Manufacturer lifecycle reference</dt><dd>{coverage.assetCoverage[key].manufacturerLifecycleReference.toLocaleString()}</dd><dt>Acquisition or purchase date reported</dt><dd>{coverage.assetCoverage[key].datedAcquisition.toLocaleString()}</dd><dt>Warranty end reported</dt><dd>{coverage.assetCoverage[key].datedWarrantyEnd.toLocaleString()}</dd><dt>Service end reported</dt><dd>{coverage.assetCoverage[key].datedServiceEnd.toLocaleString()}</dd><dt>Replacement proposal documented</dt><dd>{coverage.assetCoverage[key].documentedReplacementProposal.toLocaleString()}</dd><dt>Replacement authorization documented</dt><dd>{coverage.assetCoverage[key].documentedReplacementAuthorization.toLocaleString()}</dd><dt>Historical replacement reported</dt><dd>{coverage.assetCoverage[key].historicalReplacement.toLocaleString()}</dd></dl>
+          <button type="button" className="workspace-button" onClick={()=>{setMissingCategory(key);setMissingPage(1);}}>Inspect missing evidence</button>
+        </div>})}
+        </div>
+        {missingCategory&&<div className="space-y-2" data-testid="equipment-missing-providers">
+          <h4 className="font-semibold">{categoryLabels.get(missingCategory)}: {missing.length.toLocaleString()} providers without structured equipment evidence</h4>
+          <p className="text-xs">Unknown inventory, not confirmed absence. Some providers have document references requiring inventory verification. Open the exact provider to investigate.</p>
+          <ul>{missing.slice((missingCurrentPage-1)*8,missingCurrentPage*8).map(p=><li key={portfolioProviderKey(p.ref)}><a className="pr-source-link" href={providerProfileHref(p.ref)+'#equipment'}>{p.name} · {p.ref.state}{p.city?' · '+p.city:''}</a></li>)}</ul>
+          <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={missingCurrentPage===1} onClick={()=>setMissingPage(missingCurrentPage-1)}>Previous</button><span>{missingCurrentPage} / {missingPages}</span><button type="button" disabled={missingCurrentPage>=missingPages} onClick={()=>setMissingPage(missingCurrentPage+1)}>Next</button><button type="button" onClick={()=>setMissingCategory('')}>Close</button></div>
+        </div>}
+      </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
+      <p role="status" className="text-sm" data-testid="text-equipment-evidence-result-count">
+        {filtered.length.toLocaleString()} matching provider profiles · {filtered.reduce((count, row) =>
+          count + row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan)).length, 0,
+        ).toLocaleString()} matching evidence records
+      </p>
+      {!filtered.length && <p>No matching profiles have equipment evidence in this selection. That does not establish that equipment is absent.</p>}
+      <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+        {filtered.slice((currentPage - 1) * 8, currentPage * 8).map(row => {
+          const evidence = row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan));
+          return <li key={row.evidenceKey} className="py-3 space-y-2 min-w-0" data-testid={`row-equipment-evidence-${row.ref.state}-${row.ref.id}`}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <strong>{row.name}</strong>
+                <p className="text-sm">{[row.city, row.countyName ?? (row.countyFips ? `County FIPS ${row.countyFips}` : undefined), row.ref.state].filter(Boolean).join(' · ') || row.ref.state} · {row.kind === 'combined' ? 'EMS + fire' : row.kind === 'ems' ? 'EMS' : 'Fire'}</p>
+                {row.serviceClassification&&<p className="text-sm">Clinical: {row.serviceClassification.clinical.join(' / ')||'Unknown'} · Transport: {row.serviceClassification.transport.join(' / ')||'Unknown'}{row.serviceClassification.conflictingMedicalScope?' · Conflicting medical scope':''}</p>}
+                <p className="text-xs">Profile directory location; not a service-area claim.</p>
+              </div>
+              <a className="workspace-button inline-flex items-center gap-1" href={providerProfileHref(row.ref)} data-testid={`link-equipment-provider-${row.ref.state}-${row.ref.id}`}>
+                Open provider profile <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+            {evidence.map((item, index) => {
+              const dates = [
+                ['Approved', item.approvedOn],
+                ['Last purchased', item.lastPurchasedOn],
+                ['Paid', item.paidOn],
+                ['Acquired', item.acquiredOn],
+                ['Warranty ends', item.warrantyEnds],
+                ['Service ends', item.serviceEnds],
+                ['Pads expire', item.padsExpireOn],
+                ['Batteries expire', item.batteriesExpireOn],
+              ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+              return <article key={`${item.category}-${item.source.url}-${index}`} className="rounded-lg border p-3 min-w-0 space-y-1" data-testid={`card-equipment-source-${row.ref.state}-${row.ref.id}-${index}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <strong>{categoryLabels.get(item.category) ?? item.category}</strong>
+                <span className="text-xs rounded-full border px-2 py-1">{item.status}</span>
+              </div>
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                <div><dt>Manufacturer / model</dt><dd>{[item.manufacturer ?? item.brand, item.model].filter(Boolean).join(' ') || 'Not named in this source'}</dd></div>
+                <div><dt>Reported quantity</dt><dd>{item.quantity === undefined ? 'Not stated in this source' : item.quantity.toLocaleString()}{item.quantity!==undefined&&<span> · {item.assetContext?.quantityBasis??'quantity basis unverified'}</span>}</dd></div><div><dt>Asset scope</dt><dd>{item.assetContext?.scope??'Unreported'}</dd></div>
+                <div><dt>Supplier</dt><dd>{item.supplier ?? 'Not stated in this source'}</dd></div>
+                <div><dt>Owner / maintainer</dt><dd>{[item.owner, item.maintainedBy].filter(Boolean).join(' / ') || 'Not stated in this source'}</dd></div>
+                <div><dt>Deployment</dt><dd>{item.deployment ?? 'Not stated in this source'}</dd></div>
+              </dl>
+              {dates.length > 0 && <p className="text-sm"><strong>Reported dates:</strong> {dates.map(([label, date]) => `${label}: ${date}`).join(' · ')}</p>}
+              {replacementEvidence(item).signals.map((signal,i)=><p key={i} className="text-sm"><strong>{signal.label}</strong> · {signal.date}. {signal.note}</p>)}
+              {manufacturerLifecycleContext(item)&&<p className="text-xs">{manufacturerLifecycleContext(item)?.detail} {manufacturerLifecycleContext(item)?.limitation} <a className="underline" href={manufacturerLifecycleContext(item)?.sourceUrl} target="_blank" rel="noreferrer">Manufacturer notice</a></p>}
+              {replacementEvidenceGaps(item).acquisitionYears!==undefined&&<p className="text-sm">Completed years since reported acquisition: {replacementEvidenceGaps(item).acquisitionYears} (not device age)</p>}
+              <details className="text-xs"><summary>Evidence gaps to verify</summary><ul>{replacementEvidenceGaps(item).gaps.map(gap=><li key={gap}>{gap}</li>)}</ul></details>
+              <p className="text-xs">Current replacement opportunity not verified.</p>
+              <p className="text-sm">{item.details}</p>
+              <a className="underline text-sm" href={item.source.url} target="_blank" rel="noreferrer">
+                {item.source.label}{item.source.date ? ` · ${item.source.date}` : ''}
+              </a>
+              </article>;
+            })}
+          </li>;
+        })}
+      </ul>
+      <div className="flex flex-wrap gap-2 items-center">
+        <button type="button" className="workspace-button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} data-testid="button-equipment-evidence-previous">Previous</button>
+        <span className="text-sm">Page {currentPage} of {pageCount}</span>
+        <button type="button" className="workspace-button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} data-testid="button-equipment-evidence-next">Next</button>
+      </div>
+    </>}
+  </section>;
+}

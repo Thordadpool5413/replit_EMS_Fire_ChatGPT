@@ -13,6 +13,8 @@ const text = (v: unknown): string => v === null || v === undefined || v === '' ?
 export function reviewableAgencyFacts(a: Agency,candidate?:ProfileAddressReview): Fact[] {
   const f = a.installedFleet;
   return [...[
+    {id:'aed.model',label:'AED model',value:text(f?.aedBrand),sourceKey:'aedFleet'},
+    {id:'aed.quantity',label:'AED quantity',value:text(f?.aedUnitsCount),sourceKey:'aedFleet'},
     {id:'monitor.model',label:'Monitor / defibrillator model',value:text(f?.defibBrand),sourceKey:'defibrillatorBiomedicalFleet'},
     {id:'monitor.quantity',label:'Monitor / defibrillator quantity',value:text(f?.defibUnitsCount),sourceKey:'defibrillatorBiomedicalFleet'},
     {id:'monitor.age',label:'Monitor fleet age (years)',value:text(f?.defibAgeYears),sourceKey:'defibrillatorBiomedicalFleet'},

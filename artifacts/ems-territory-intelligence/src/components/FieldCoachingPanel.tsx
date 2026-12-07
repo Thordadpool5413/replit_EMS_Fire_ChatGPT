@@ -9,6 +9,12 @@ import {displayedProviderLocation,mappedProviderLocation,useLocationRevision} fr
 import {useSharedPipeline} from '../services/sharedPipeline';
 import {localDay} from '../utils/followUps';
 import {OPPORTUNITY_LABELS} from '../services/opportunityRadar';
+import {coachingPublicContextRef} from '../services/fieldCoaching';
+import {LinkedProviderSourceContext} from './profile/ProviderSourceContextPanel';
+import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
+export function CoachingSourceContext({record}:{record?:ProviderProfileRef}){
+ return <section data-testid="coaching-source-context" aria-label="Coaching provider evidence" className="min-w-0">{record?<details className="rounded border p-3 min-w-0"><summary>Published provider context</summary><LinkedProviderSourceContext record={record}/></details>:<p role="status">No unique provider source identity available for this coaching account. Use evidence verification rather than attributed claims.</p>}</section>;
+}
 const resolve=(a:Agency,directory:Agency[])=>({location:displayedProviderLocation(a,directory),match:mappedProviderLocation(a,directory)});
 const control='block w-full min-w-0 rounded border p-2 bg-transparent text-base';
 export function FieldCoachingPanel({uid,agencies,selected,samples,started,onOpenAgency,onView,onCreateTask}:{uid:string;agencies:Agency[];selected:string[];samples:ReviewedSample[];started:number;onOpenAgency:(a:Agency)=>void;onView:(v:CommandView)=>void;onCreateTask?:(id:string,task:FieldNote)=>Promise<void>}){
@@ -22,6 +28,7 @@ export function FieldCoachingPanel({uid,agencies,selected,samples,started,onOpen
  const today=localDay(),r=buildCoachingReview(agencies,selected,samples,device,resolve,today,started);
  const account=r.rows.find(a=>a.agency.id===draft?.agencyId&&a.identityKey===draft?.identityKey);
  const prompt=account&&draft?coachingPrompt(account,draft.topic):undefined;
+ const publishedRef=coachingPublicContextRef(account,agencies);
  function choose(id:string,topic?:CoachingTopic){
   const a=r.rows.find(x=>x.agency.id===id);
   const t=topic??a?.topics[0];
@@ -55,6 +62,7 @@ export function FieldCoachingPanel({uid,agencies,selected,samples,started,onOpen
     {account.priority?<p className="text-xs">Separate reviewed account context: {OPPORTUNITY_LABELS[account.priority.signal.kind]} · document dated {account.priority.signal.evidence.documentDate} · <a className="underline" href={account.priority.signal.evidence.sourceUrl} target="_blank" rel="noopener noreferrer">Reviewed source</a></p>:<p className="text-xs">No eligible reviewed priority signal. Use discovery or evidence verification; do not assume purchase intent.</p>}
     <p className="text-xs">Recorded contact: {account.lastContact??'Not recorded'} · {account.dueTasks} due or overdue task(s). Missing records do not establish a skill deficit.</p>
    </div>
+   <CoachingSourceContext record={publishedRef}/>
    <fieldset className="rounded border p-3 space-y-2"><legend className="font-semibold">Self-review before commitment</legend>{checks.map(c=><label key={c} className="flex gap-2 items-start min-h-11"><input type="checkbox" disabled={busy} checked={checklist.includes(c)} onChange={e=>{setChecklist(prev=>e.target.checked?[...prev,c]:prev.filter(v=>v!==c));setConfirmed(false);}}/><span>{c}</span></label>)}<p className="text-xs">Checklist is a user self-review, not an assessed skill score.</p></fieldset>
    <section className="rounded border p-3 space-y-2 min-w-0"><h5 className="font-semibold">Measurable coaching commitment</h5>
     <label>Internal action<textarea className={control} rows={2} maxLength={240} disabled={busy} value={draft.action} onChange={e=>change('action',e.target.value)}/></label>

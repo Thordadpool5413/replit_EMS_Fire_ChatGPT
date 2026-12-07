@@ -1,3 +1,7 @@
+import { reviewedMunicipalAmbulance } from './reviewedMunicipalAmbulance';
+import { loadNpiDetails } from './providerRegistryDetails';
+import { departmentKey, isCombinedDepartment } from './departmentIdentity';
+import { hasProviderServiceName, unrelatedProviderName } from './providerServiceName';
 /** Read-only source listings. Never coerce registry organizations into Agency metrics. */
 export interface SourceDirectoryCounts {usfa:number;nppes:number;assigned:number;unassigned:number;countiesWithRecords:number;countyCount:number}
 export interface CountySourceListingCounts { total: number; usfa: number; nppes: number }
@@ -20,6 +24,27 @@ export function loadSourceDirectoryManifest():Promise<SourceDirectoryManifest>{
  })().catch(error=>{manifestPromise=undefined;throw error;});
  return manifestPromise;
 }
+function businessOperatorName(name: string) {
+ return !unrelatedProviderName(name)
+  && !/\b(?:health\s*care systems?|health networks?|city|town|township|village|county|state government|borough|parish|government|commissioners?|municipality|medical examiner|public health|auditor|fire|firefighters?)\b/i.test(name);
+}
+
+async function retainedAmbulanceOperators(state: string) {
+ const response = await fetch((import.meta.env?.BASE_URL ?? '/') + 'data/providers/ambulance-operators-' + state + '.json', {
+  signal: AbortSignal.timeout(20000),
+ });
+ if (!response.ok) throw Error('Original Medicare ambulance identity snapshot unavailable.');
+ const ids: unknown = await response.json();
+ if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !/^\d{10}$/.test(id))) {
+  throw Error('Invalid ambulance operator snapshot');
+ }
+ return new Set<string>(ids);
+}
+
+export function isTransportBillingOperator(name: string, npi: string, active: boolean, ambulanceTaxonomy: boolean, matchingNpis: ReadonlySet<string>) {
+ return active && ambulanceTaxonomy && matchingNpis.has(npi) && businessOperatorName(name);
+}
+
 export function loadSourceDirectoryState(state:string):Promise<SourceDirectoryRecord[]>{
  const existing=statePromises.get(state);if(existing)return existing;
  const pending=(async()=>{
@@ -36,13 +61,43 @@ export function loadSourceDirectoryState(state:string):Promise<SourceDirectoryRe
   if(!Array.isArray(records)||records.length!==chunk.count||records.some(r=>!Array.isArray(r)||r.length!==12||r.some(v=>typeof v!=='string')||r[3]!==state||!['USFA','NPPES'].includes(r[1])||!r[0].startsWith(r[1].toLowerCase()+':')||!r[2]))throw Error('Invalid registry records.');
   for(const record of records)ids.add(record[0]);
   if(ids.size!==records.length)throw Error('Duplicate registry identities.');
-  return records;
+  const needsOperatingNames = records.some(row=>row[1]==='NPPES' && !hasProviderServiceName(row[2]) && !departmentKey(state,'NPI:'+row[0].slice(6)));
+  const [billingNames, ambulanceOperators] = needsOperatingNames
+   ? await Promise.all([loadNpiDetails(state), retainedAmbulanceOperators(state).catch(() => new Set<string>())])
+   : [undefined, new Set<string>()];
+
+  return records.filter(row => {
+   if (row[1] === 'USFA' || hasProviderServiceName(row[2])) return true;
+   const npi = row[0].slice(6);
+   const billing = billingNames?.get(npi);
+   if (hasProviderServiceName(billing?.alternateName ?? '') || departmentKey(state, 'NPI:' + npi)) return true;
+   if (!billing) return false;
+   const active = !billing.deactivationDate || (!!billing.reactivationDate &&
+     Date.parse(billing.reactivationDate) > Date.parse(billing.deactivationDate));
+   const ambulanceTaxonomy = billing.taxonomies.some(code => code.startsWith('3416'));
+   if (active && ambulanceTaxonomy && reviewedMunicipalAmbulance(state, npi, row[2])) return true;
+   return isTransportBillingOperator(row[2], npi, active, ambulanceTaxonomy, ambulanceOperators);
+  });
  })().catch(error=>{statePromises.delete(state);throw error;});
  statePromises.set(state,pending);return pending;
 }
-export function filterSourceDirectory(records:SourceDirectoryRecord[],scope:{source?:'all'|'USFA'|'NPPES';countyFips?:string;query?:string;unassignedOnly?:boolean}):SourceDirectoryRecord[]{
+export function directoryProviders(records: SourceDirectoryRecord[]) {
+ const ids = new Set(records.map(row => row[0]));
+ return records.filter(row => {
+  if (row[1] === 'USFA') return true;
+  const key = departmentKey(row[3], 'NPI:' + row[0].slice(6));
+  const canonical = key?.startsWith('NPI:') ? 'nppes:' + key.slice(4) : key && 'usfa:' + key.slice(5);
+  return !canonical || !ids.has(canonical);
+ });
+}
+export function directorySourceMatches(row: SourceDirectoryRecord, source?: 'all'|'USFA'|'NPPES') {
+ return !source || source === 'all' || row[1] === source ||
+   (source === 'NPPES' && isCombinedDepartment(row[0].replace(/^usfa:/,'FDID:')));
+}
+export function filterSourceDirectory(records:SourceDirectoryRecord[],scope:{source?:'all'|'USFA'|'NPPES';countyFips?:string;query?:string;unassignedOnly?:boolean;countyOf?:(row:SourceDirectoryRecord)=>string}):SourceDirectoryRecord[]{
  const words=(scope.query??'').toLocaleLowerCase().split(/\s+/).filter(Boolean);
- return records.filter(r=>(!scope.source||scope.source==='all'||r[1]===scope.source)&&(!scope.countyFips||r[6]===scope.countyFips)&&(!scope.unassignedOnly||!r[6])&&words.every(w=>[r[0],r[2],r[4],r[5],r[7],r[10]].join(' ').toLocaleLowerCase().includes(w)));
+ const countyOf=scope.countyOf??((row:SourceDirectoryRecord)=>row[6]);
+ return directoryProviders(records).filter(r=>directorySourceMatches(r,scope.source)&&(!scope.countyFips||countyOf(r)===scope.countyFips)&&(!scope.unassignedOnly||!countyOf(r))&&words.every(w=>[r[0],r[2],r[4],r[5],r[7],r[10]].join(' ').toLocaleLowerCase().includes(w)));
 }
 /** Count source rows only when their county FIPS belongs to the loaded county-equivalent directory.
  * Rows from USFA and NPPES remain separate registry listings; this is not a unique-agency count.
@@ -52,7 +107,7 @@ export function countSourceListingsByCounty(
  validCountyFips:ReadonlySet<string>,
 ):Map<string,CountySourceListingCounts>{
  const result=new Map<string,CountySourceListingCounts>();
- for(const row of records){
+ for(const row of directoryProviders(records)){
   const fips=row[6];
   if(!/^\d{5}$/.test(fips)||!validCountyFips.has(fips))continue;
   const counts=result.get(fips)??{total:0,usfa:0,nppes:0};

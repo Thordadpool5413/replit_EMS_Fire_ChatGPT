@@ -1,0 +1,24 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {HistoricalStationSourceFields} from './HistoricalStationSourceRecords';
+import {filterStationSourceRecords,stationHistorySource,type StationSourceRecord} from '../services/stationHistory';
+const row:StationSourceRecord={id:'FL/123',status:'identity_unresolved',sourceState:'FL',sourceCounty:'12009',sourceCountyBasis:'Census 2020 ZIP area',stationObservation:{name:'Historical site',street:'100 Main St',city:'Example',state:'FL',zip:'32937',reportedFdid:'old-id',contactDateAsReported:0,measurements:{NUMTRKS:0,NUMABUL:2,TOTAL_VEHI:2,FRST_MBRS:null,EMS_MBRS:-1,TOTALPERS:null},sourceUrl:stationHistorySource+'/123',archiveCollectionDate:'2026-11-26'}};
+test('source geography selects unresolved original site rows independently of provider identity',()=>{
+ assert.deepEqual(filterStationSourceRecords([row],'FL','12009'),[row]);
+ assert.deepEqual(filterStationSourceRecords([row],'FL','12011'),[]);
+ assert.deepEqual(filterStationSourceRecords([row],'GA'),[]);
+ assert.deepEqual(filterStationSourceRecords([row,{id:'missing',status:'linked',sourceState:'FL'}],'all'),[row]);
+});
+test('actual historical observation renderer distinguishes zero, missing and negative source values',()=>{
+ const html=renderToStaticMarkup(<HistoricalStationSourceFields row={row}/>);
+ assert.match(html,/data-source-field="NUMTRKS">0</);
+ assert.match(html,/data-source-field="NUMABUL">2</);
+ assert.match(html,/data-source-field="FRST_MBRS">Not reported</);
+ assert.match(html,/negative source value; not a count/);
+ assert.match(html,/0 \(raw source value\)/);
+ assert.match(html,/identity unresolved/);
+ assert.match(html,/Historical site/);
+ assert.match(html,/not current fleet or staff totals/);
+});

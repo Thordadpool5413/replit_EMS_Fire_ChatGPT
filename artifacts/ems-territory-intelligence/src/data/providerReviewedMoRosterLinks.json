@@ -1,0 +1,286 @@
+{
+  "observedOn": "2026-12-04",
+  "records": [
+    {
+      "registryKey": "NPI:1609803097",
+      "registryName": "WARSAW-LINCOLN AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "15016",
+      "agency": "Warsaw-Lincoln Ambulance District",
+      "person": "Gustafson DO, David",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "1206 Medic Drive",
+        "city": "Warsaw",
+        "state": "MO",
+        "zip": "65355",
+        "county": "Benton"
+      },
+      "nppes": {
+        "npi": "1609803097",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "WARSAW-LINCOLN AMBULANCE DISTRICT",
+        "practiceStreet": "1206 MEDIC",
+        "practiceCity": "WARSAW",
+        "practiceState": "MO",
+        "practiceZip": "65355",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2011-11-18",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1609803097"
+      }
+    },
+    {
+      "registryKey": "NPI:1659376176",
+      "registryName": "GRAND RIVER REGIONAL AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "75035",
+      "agency": "Grand River Regional Ambulance Dist",
+      "person": "From, Cassandra",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "810 N Alanthus Ave",
+        "city": "Stanberry",
+        "state": "MO",
+        "zip": "64489",
+        "county": "Gentry"
+      },
+      "nppes": {
+        "npi": "1659376176",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "GRAND RIVER REGIONAL AMBULANCE DISTRICT",
+        "practiceStreet": "810 N ALANTHUS AVE.",
+        "practiceCity": "STANBERRY",
+        "practiceState": "MO",
+        "practiceZip": "64489",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2026-11-24",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1659376176",
+        "addressLine1": "GRAND RIVER REGIONAL AMBULANCE DISTRICT",
+        "addressLine2": "810 N ALANTHUS AVE."
+      }
+    },
+    {
+      "registryKey": "NPI:1003815333",
+      "registryName": "HOWARD COUNTY AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "89001",
+      "agency": "Howard County Ambulance Dist",
+      "person": "Stilley MD, Joshua",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "100 S Williams",
+        "city": "Fayette",
+        "state": "MO",
+        "zip": "65248",
+        "county": "Howard"
+      },
+      "nppes": {
+        "npi": "1003815333",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "HOWARD COUNTY AMBULANCE DISTRICT",
+        "practiceStreet": "100 S WILLIAMS ST",
+        "practiceCity": "FAYETTE",
+        "practiceState": "MO",
+        "practiceZip": "652481086",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2025-11-20",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1003815333"
+      }
+    },
+    {
+      "registryKey": "NPI:1992056907",
+      "registryName": "WILLOW SPRINGS AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "91031",
+      "agency": "Willow Springs Ambulance Dist",
+      "person": "Egly, Kathryn L",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "540 East Main",
+        "city": "Willow Springs",
+        "state": "MO",
+        "zip": "65793",
+        "county": "Howell"
+      },
+      "nppes": {
+        "npi": "1992056907",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "WILLOW SPRINGS AMBULANCE DISTRICT",
+        "practiceStreet": "540 E MAIN ST",
+        "practiceCity": "WILLOW SPRINGS",
+        "practiceState": "MO",
+        "practiceZip": "657931422",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2023-01-25",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1992056907"
+      }
+    },
+    {
+      "registryKey": "NPI:1174735930",
+      "registryName": "ROCK TOWNSHIP AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "99091",
+      "agency": "Rock Township Ambulance District",
+      "person": "Siegler MD, Jeffrey",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "6707 St Luke's Church Road",
+        "city": "Barnhart",
+        "state": "MO",
+        "zip": "63012",
+        "county": "Jefferson"
+      },
+      "nppes": {
+        "npi": "1174735930",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "ROCK TOWNSHIP AMBULANCE DISTRICT",
+        "practiceStreet": "6707 SAINT LUKES CHURCH RD",
+        "practiceCity": "BARNHART",
+        "practiceState": "MO",
+        "practiceZip": "630121182",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2023-03-16",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1174735930"
+      }
+    },
+    {
+      "registryKey": "NPI:1154408425",
+      "registryName": "MILLER COUNTY AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "131008",
+      "agency": "Miller County Ambulance District",
+      "person": "Bridges M.D., Amy L",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "1304 S. Aurora",
+        "city": "Eldon",
+        "state": "MO",
+        "zip": "65026",
+        "county": "Miller"
+      },
+      "nppes": {
+        "npi": "1154408425",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "MILLER COUNTY AMBULANCE DISTRICT",
+        "practiceStreet": "1304 SOUTH AURORA ST.",
+        "practiceCity": "ELDON",
+        "practiceState": "MO",
+        "practiceZip": "65026",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2008-04-03",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1154408425"
+      }
+    },
+    {
+      "registryKey": "NPI:1124235866",
+      "registryName": "MID-MO AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "135038",
+      "agency": "Mid-Mo Ambulance District",
+      "person": "Stilley MD, Joshua",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "221 S. Moreau",
+        "city": "Tipton",
+        "state": "MO",
+        "zip": "65081",
+        "county": "Moniteau"
+      },
+      "nppes": {
+        "npi": "1124235866",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "MID-MO AMBULANCE DISTRICT",
+        "practiceStreet": "221 S MOREAU AVE",
+        "practiceCity": "TIPTON",
+        "practiceState": "MO",
+        "practiceZip": "650818257",
+        "taxonomy": "341600000X",
+        "lastUpdated": "2020-08-22",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1124235866"
+      }
+    },
+    {
+      "registryKey": "NPI:1386642312",
+      "registryName": "MONROE CITY AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "137014",
+      "agency": "Monroe City Ambulance District",
+      "person": "Bridges M.D., Amy L",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "225 Fifth Street",
+        "city": "Monroe City",
+        "state": "MO",
+        "zip": "63456",
+        "county": "Monroe"
+      },
+      "nppes": {
+        "npi": "1386642312",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "MONROE CITY AMBULANCE DISTRICT",
+        "practiceStreet": "225 5TH ST",
+        "practiceCity": "MONROE CITY",
+        "practiceState": "MO",
+        "practiceZip": "634561341",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2024-09-23",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1386642312"
+      }
+    },
+    {
+      "registryKey": "NPI:1346229499",
+      "registryName": "VERNON COUNTY AMBULANCE DISTRICT",
+      "rosterScope": "ground",
+      "credential": "217034",
+      "agency": "Vernon County Ambulance District",
+      "person": "Dalton DO, Zachary",
+      "role": "Medical Director",
+      "sourceUrl": "https://data.mo.gov/resource/e7p8-a69d.json?%24select=service_license_number%2Cservice_classification%2Cservice_name%2Cservice_street_1%2Cservice_city%2Cservice_state%2Cservice_postal_code%2Cservice_county%2Cservice_user_position%2Cuser_full_name&%24where=service_user_position%3D'Medical%20Director'&%24limit=10000&%24order=service_license_number%2Cuser_full_name",
+      "sourceObservedOn": "2026-12-02",
+      "sourceLocation": {
+        "street": "515 E Walnut",
+        "city": "Nevada",
+        "state": "MO",
+        "zip": "64772",
+        "county": "Vernon"
+      },
+      "nppes": {
+        "npi": "1346229499",
+        "enumerationType": "organization",
+        "status": "A",
+        "organizationName": "VERNON COUNTY AMBULANCE DISTRICT",
+        "practiceStreet": "515 E WALNUT ST",
+        "practiceCity": "NEVADA",
+        "practiceState": "MO",
+        "practiceZip": "647722630",
+        "taxonomy": "3416L0300X",
+        "lastUpdated": "2020-08-22",
+        "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1346229499"
+      }
+    }
+  ]
+}

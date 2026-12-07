@@ -1,0 +1,392 @@
+{
+  "edition": "2026-11-04",
+  "sourceUrl": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open",
+  "sourceSha256": "c5d4fc9df928946b3df3c871745ac489e8f4a110edaa4e32940073e219b08e1c",
+  "linked": [
+    {
+      "serviceName": "Alamance County E.M.S.",
+      "fdid": "00151",
+      "countyFips": "37001",
+      "page": 1,
+      "npi": "1952406779",
+      "legalName": "ALAMANCE COUNTY GOVT",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Alexander County E.M.S.",
+      "fdid": "00251",
+      "countyFips": "37003",
+      "page": 2,
+      "npi": "1568419273",
+      "legalName": "ALEXANDER COUNTY",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Alleghany County Ambulance Service",
+      "fdid": "00351",
+      "countyFips": "37005",
+      "page": 3,
+      "npi": "1336353317",
+      "legalName": "ALLEGHANY COUNTY BOARD OF COMMISSIONERS",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Anson EMS",
+      "fdid": "00452",
+      "countyFips": "37007",
+      "page": 4,
+      "npi": "1770530123",
+      "legalName": "COUNTY OF ANSON",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Bladen County Emergency Medical Services",
+      "fdid": "00957",
+      "countyFips": "37017",
+      "page": 9,
+      "npi": "1407802861",
+      "legalName": "COUNTY OF BLADEN OFFICE OF AUDITOR",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Cabarrus County E.M.S.",
+      "fdid": "01352",
+      "countyFips": "37025",
+      "page": 13,
+      "npi": "1609855543",
+      "legalName": "COUNTY OF CABARRUS OFFICE OF TREASURER",
+      "localityBasis": "Same municipality as state roster"
+    },
+    {
+      "serviceName": "Catawba Co. E.M.S.",
+      "fdid": "01851",
+      "countyFips": "37035",
+      "page": 18,
+      "npi": "1790732550",
+      "legalName": "COUNTY OF CATAWBA OFFICE OF ACCOUNTANT",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Chowan County E.M.S.",
+      "fdid": "02151",
+      "countyFips": "37041",
+      "page": 21,
+      "npi": "1568544179",
+      "legalName": "COUNTY OF CHOWAN OFFICE OF ACCOUNTANT",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Clay County Ambulance Service",
+      "fdid": "02250",
+      "countyFips": "37043",
+      "page": 22,
+      "npi": "1063459907",
+      "legalName": "CLAY COUNTY",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Cleveland County E.M.S.",
+      "fdid": "02351",
+      "countyFips": "37045",
+      "page": 23,
+      "npi": "1093752818",
+      "legalName": "COUNTY OF CLEVELAND NORTH CAROLINA",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Dare County E.M.S.",
+      "fdid": "02850",
+      "countyFips": "37055",
+      "page": 28,
+      "npi": "1144223330",
+      "legalName": "DARE COUNTY ADMINISTRATIVE OFFICES",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Davidson County EMS",
+      "fdid": "02954",
+      "countyFips": "37057",
+      "page": 29,
+      "npi": "1205969292",
+      "legalName": "COUNTY OF DAVIDSON",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Davie Co. E.M.S.",
+      "fdid": "03051",
+      "countyFips": "37059",
+      "page": 30,
+      "npi": "1790728319",
+      "legalName": "COUNTY OF DAVIE",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Duplin Co. E.M.S.",
+      "fdid": "03152",
+      "countyFips": "37061",
+      "page": 31,
+      "npi": "1508919069",
+      "legalName": "COUNTY OF DUPLIN",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Durham County EMS",
+      "fdid": "03252",
+      "countyFips": "37063",
+      "page": 32,
+      "npi": "1437159613",
+      "legalName": "COUNTY OF DURHAM FINANCE DEPT",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Forsyth Co. E.M.S.",
+      "fdid": "03454",
+      "countyFips": "37067",
+      "page": 34,
+      "npi": "1043250350",
+      "legalName": "FORSYTH COUNTY",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Franklin County E.M.S.",
+      "fdid": "03553",
+      "countyFips": "37069",
+      "page": 35,
+      "npi": "1942226501",
+      "legalName": "COUNTY OF FRANKLIN",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Gaston County EMS",
+      "fdid": "03654",
+      "countyFips": "37071",
+      "page": 36,
+      "npi": "1932258506",
+      "legalName": "GASTON COUNTY",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Graham Co. E.M.S.",
+      "fdid": "03851",
+      "countyFips": "37075",
+      "page": 38,
+      "npi": "1194741066",
+      "legalName": "COUNTY OF GRAHAM",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Harnett County E.M.S.",
+      "fdid": "04356",
+      "countyFips": "37085",
+      "page": 43,
+      "npi": "1588626519",
+      "legalName": "COUNTY OF HARNETT",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Henderson County Ems",
+      "fdid": "04551",
+      "countyFips": "37089",
+      "page": 45,
+      "npi": "1891825782",
+      "legalName": "COUNTY OF HENDERSON",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Iredell County E.M.S.",
+      "fdid": "04951",
+      "countyFips": "37097",
+      "page": 49,
+      "npi": "1952349847",
+      "legalName": "COUNTY OF IREDELL",
+      "localityBasis": "Same municipality as state roster"
+    },
+    {
+      "serviceName": "Macon County E.M.S.",
+      "fdid": "05752",
+      "countyFips": "37113",
+      "page": 56,
+      "npi": "1851352561",
+      "legalName": "COUNTY OF MACON",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "McDowell County E.M.S.",
+      "fdid": "05651",
+      "countyFips": "37111",
+      "page": 59,
+      "npi": "1639382716",
+      "legalName": "MCDOWELL COUNTY",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Moore County E.M.S.",
+      "fdid": "06356",
+      "countyFips": "37125",
+      "page": 63,
+      "npi": "1407964125",
+      "legalName": "COUNTY OF MOORE",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Nash County E.M.S.",
+      "fdid": "06453",
+      "countyFips": "37127",
+      "page": 64,
+      "npi": "1326137530",
+      "legalName": "COUNTY OF NASH",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Northampton County Ambulance Service",
+      "fdid": "06653",
+      "countyFips": "37131",
+      "page": 66,
+      "npi": "1588868400",
+      "legalName": "NORTHAMPTON COUNTY",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Onslow Co. E.M.S.",
+      "fdid": "06756",
+      "countyFips": "37133",
+      "page": 67,
+      "npi": "1720027147",
+      "legalName": "COUNTY OF ONSLOW",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Orange County Emergency Medical Services",
+      "fdid": "06852",
+      "countyFips": "37135",
+      "page": 68,
+      "npi": "1629178629",
+      "legalName": "ORANGE COUNTY",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Perquimans Co. E.M.S.",
+      "fdid": "07251",
+      "countyFips": "37143",
+      "page": 72,
+      "npi": "1801895230",
+      "legalName": "COUNTY OF PERQUIMANS",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Person County E.M.S.",
+      "fdid": "07351",
+      "countyFips": "37145",
+      "page": 73,
+      "npi": "1972539278",
+      "legalName": "COUNTY OF PERSON OFFICE OF COUNTY FINANCE",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Polk County Emergency Medical Services",
+      "fdid": "07551",
+      "countyFips": "37149",
+      "page": 76,
+      "npi": "1811925100",
+      "legalName": "POLK COUNTY LOCAL GOVERNMENT",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Rockingham County E.M.S.",
+      "fdid": "07954",
+      "countyFips": "37157",
+      "page": 81,
+      "npi": "1861489809",
+      "legalName": "ROCKINGHAM COUNTY FINANCE OFFICE",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Rutherford Co. E.M.S.",
+      "fdid": "08152",
+      "countyFips": "37161",
+      "page": 83,
+      "npi": "1225083413",
+      "legalName": "COUNTY OF RUTHERFORD FINANCE OFFICE",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Stanly County E.M.S.",
+      "fdid": "08452",
+      "countyFips": "37167",
+      "page": 86,
+      "npi": "1922150812",
+      "legalName": "COUNTY OF STANLY",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Stokes County E.M.S.",
+      "fdid": "08555",
+      "countyFips": "37169",
+      "page": 87,
+      "npi": "1952306862",
+      "legalName": "STOKES COUNTY EMS",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Wake Co. E.M.S.",
+      "fdid": "09260",
+      "countyFips": "37183",
+      "page": 94,
+      "npi": "1922098029",
+      "legalName": "COUNTY OF WAKE",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Warren County E.M.S.",
+      "fdid": "09352",
+      "countyFips": "37185",
+      "page": 95,
+      "npi": "1750463873",
+      "legalName": "COUNTY OF WARREN",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    },
+    {
+      "serviceName": "Wilson County E.M.S.",
+      "fdid": "09853",
+      "countyFips": "37195",
+      "page": 100,
+      "npi": "1932281540",
+      "legalName": "COUNTY OF WILSON",
+      "localityBasis": "Same county in retained address snapshot"
+    }
+  ],
+  "pending": [
+    {
+      "serviceName": "Caswell County E.M.S.",
+      "fdid": "01750",
+      "countyFips": "37033",
+      "page": 17,
+      "disposition": "Exact county, emergency ground ambulance billing and locality criteria did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Martin County Ambulance Service",
+      "fdid": "05952",
+      "countyFips": "37117",
+      "page": 58,
+      "disposition": "Exact county, emergency ground ambulance billing and locality criteria did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Surry County E.M.S.",
+      "fdid": "08655",
+      "countyFips": "37171",
+      "page": 88,
+      "disposition": "Exact county, emergency ground ambulance billing and locality criteria did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Union Co. E.M.S.",
+      "fdid": "09053",
+      "countyFips": "37179",
+      "page": 92,
+      "disposition": "Exact county, emergency ground ambulance billing and locality criteria did not resolve one organization",
+      "candidateNpis": []
+    }
+  ]
+}

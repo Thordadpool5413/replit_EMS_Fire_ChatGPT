@@ -1,0 +1,48 @@
+{
+  "authority": "U.S. Census Bureau Census Geocoder",
+  "sourceUrl": "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress",
+  "benchmark": "Public_AR_Current",
+  "vintage": "Current_Current",
+  "retrievedAt": "2026-11-29",
+  "matches": {
+    "AMB-3017": {
+      "countyFips": "25027",
+      "matchedAddress": "55 N LAKE AVE, WORCESTER, MA, 01655"
+    },
+    "AMB-3040": {
+      "countyFips": "25009",
+      "matchedAddress": "1 GENERAL ST, LAWRENCE, MA, 01841"
+    },
+    "AMB-3050": {
+      "countyFips": "25027",
+      "matchedAddress": "115 QUEENSTOWN ST, DEVENS, MA, 01434"
+    },
+    "AMB-3123": {
+      "countyFips": "25005",
+      "matchedAddress": "50 ELM ST, NORTH ATTLEBORO, MA, 02760"
+    },
+    "AMB-3140": {
+      "countyFips": "25017",
+      "matchedAddress": "140 COMMONWEALTH AVE, CHESTNUT HILL, MA, 02467"
+    },
+    "AMB-3303": {
+      "countyFips": "25017",
+      "matchedAddress": "1575 CAMBRIDGE ST, CAMBRIDGE, MA, 02138"
+    },
+    "AMB-3886": {
+      "countyFips": "25003",
+      "matchedAddress": "175 WAHCONAH ST, PITTSFIELD, MA, 01201"
+    },
+    "AMB-3958": {
+      "countyFips": "25027",
+      "matchedAddress": "55 N LAKE AVE, WORCESTER, MA, 01655"
+    },
+    "AMB-3995": {
+      "countyFips": "25017",
+      "matchedAddress": "415 SOUTH ST, WALTHAM, MA, 02453"
+    }
+  },
+  "unresolved": {
+    "AMB-3289": "No unique match for the reported 41 Mall Rd address. With the reported ZIP, the Census Geocoder returned no result; without it, its single results changed the street name (Mill St or Mallard Way)."
+  }
+}

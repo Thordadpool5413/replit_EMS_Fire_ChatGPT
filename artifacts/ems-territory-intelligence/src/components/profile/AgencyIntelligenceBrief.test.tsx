@@ -41,6 +41,17 @@ test('populated equipment remains visible without repetitive missing-source mess
   assert.equal(summarizeEvidence(agency, 'verifiedHardware').stateLabel, '');
 });
 
+test('empty equipment source details explain that no source is attached without changing the value', () => {
+  const html = render(record({
+    installedFleet: { defibBrand: 'Recorded monitor' } as Agency['installedFleet'],
+  }));
+  const disclosure = html.match(/<details class="aib-sources"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.match(disclosure, /Equipment source details/);
+  assert.match(disclosure, /No equipment source details are attached to this agency record\./);
+  assert.match(html, /Recorded monitor/);
+  assert.doesNotMatch(disclosure, /equipment (?:is )?(?:verified|absent)|no equipment (?:is )?recorded/i);
+});
+
 test('available operational figures remain visible without evidence tags', () => {
   const html = render(record());
   assert.match(html, /12,500/);
@@ -123,7 +134,7 @@ test('software records are never split or vendor/model guessed', () => {
   assert.equal(lines.find(l => l.key === 'billing')?.value, 'Not reported');
 });
 
-test('source metadata is available in touch-opened details and does not certify current use', () => {
+test('Equipment source disclosure has a native accessible name and readable evidence order', () => {
   const agency = record({factEvidence: {verifiedHardware: {
     reviewed: true, sourceName: 'Equipment ledger', sourceRecordId: 'ledger',
     sourceUrl: 'https://example.org/ledger', reportingPeriod: 'FY2024',
@@ -133,13 +144,24 @@ test('source metadata is available in touch-opened details and does not certify 
   assert.equal(evidence.state, 'reviewed');
   assert.match(evidence.stateLabel, /does not confirm current use/);
   const html = render(agency);
-  assert.match(html, /equipment-source-basis/);
-  assert.match(html, /Equipment ledger/);
-  assert.match(html, /FY2024/);
-  assert.match(html, /Scope agency test-agency/);
+  const disclosure = html.match(/<details class="aib-sources" data-testid="equipment-source-basis">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(disclosure, 'equipment source evidence uses a native details disclosure');
+  assert.match(disclosure, /^<summary>Equipment source details<span class="aib-sources-count" aria-hidden="true">/);
+  assert.doesNotMatch(disclosure, /aria-expanded=/, 'expanded state remains native to details/summary');
+  assert.ok(disclosure.includes('Clinical hardware'));
+  assert.match(disclosure, /Source: <a href="https:\/\/example\.org\/ledger"[^>]*>Equipment ledger<\/a>/);
+  assert.match(disclosure, /Period: FY2024/);
+  assert.match(disclosure, /Scope: agency test-agency/);
+  assert.match(disclosure, /Review marker recorded \(does not confirm current use\)/);
+  const labelPosition = disclosure.indexOf('Clinical hardware');
+  const sourcePosition = disclosure.indexOf('Source:');
+  const periodPosition = disclosure.indexOf('Period: FY2024');
+  const scopePosition = disclosure.indexOf('Scope: agency test-agency');
+  const caveatPosition = disclosure.indexOf('Review marker recorded (does not confirm current use)');
+  assert(labelPosition < sourcePosition && sourcePosition < periodPosition && periodPosition < scopePosition && scopePosition < caveatPosition,
+    'source label, citation, period, scope, and use caveat appear in reading order');
   assert.equal(summarizeEvidence(record(), 'verifiedHardware').state, 'none');
 });
-
 const quote: DocumentedTradeInOffer = {
   id: 'quote', kind: 'vendor-credit', provider: 'Recorded vendor',
   eligibleDevice: 'Recorded model', perUnitValue: 2500, eligibleQuantity: 2,

@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "baselineVerifiedExceptions": 103846,
+  "priorityQueueSize": 283,
+  "additionalRecordsResearched": 5,
+  "priorityRecordsRemaining": 283,
+  "sourceNativeRecords": [
+    {
+      "sourceId": "OH/state-ems/41-E012",
+      "name": "Dillonvale Emergency Medical Services",
+      "sources": [
+        {
+          "url": "https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list",
+          "scope": "State roster agency identifier and name"
+        },
+        {
+          "url": "https://villageofdillonvale.com/community",
+          "scope": "Municipal EMS address",
+          "address": "154 Main St, Dillonvale, OH 43917"
+        }
+      ],
+      "limitation": "Municipal directory establishes the reported EMS address, but no independent street-level county match or exact facility identity has been obtained. Fire department is listed separately at 153 Main St.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/41-E012",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/41-E012"
+      },
+      "reviewedOn": "2026-12-05",
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false
+    },
+    {
+      "sourceId": "OH/state-ems/50-E002",
+      "name": "Lane Life Corp.",
+      "sources": [
+        {
+          "url": "https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list",
+          "scope": "State roster agency identifier and name"
+        },
+        {
+          "url": "https://thecityofniles.com/services/safety/fire/ambulance-services/",
+          "scope": "Municipal listing for Lane Life Trans",
+          "address": "5590 W Liberty St, Mineral Ridge, OH 44440"
+        }
+      ],
+      "limitation": "Different organization name form; corroborate legal identity, address type and county before assigning any location.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/50-E002",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/50-E002"
+      },
+      "reviewedOn": "2026-12-05",
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false
+    },
+    {
+      "sourceId": "OH/state-ems/22-E202",
+      "name": "Fisher Titus Affiliated Services, dba North Central EMS",
+      "sources": [
+        {
+          "url": "https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list",
+          "scope": "State roster agency identifier, abbreviated legal name and Milan locality"
+        },
+        {
+          "url": "https://www.fishertitus.org/north-central-ems",
+          "scope": "Provider-owned service description and ownership confirmation"
+        },
+        {
+          "url": "https://npiregistry.cms.hhs.gov/provider-view/1801904966",
+          "scope": "NPPES organization and practice address; last updated 2016-12-01",
+          "address": "12513 US ROUTE 250, MILAN, OH 44846",
+          "npi": "1801904966"
+        }
+      ],
+      "limitation": "NPPES practice address and name corroborate a candidate relationship. No independent street county or exact source-native roster crosswalk yet; not a license, active facility or merge decision.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/22-E202",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/22-E202"
+      },
+      "reviewedOn": "2026-12-05",
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false
+    },
+    {
+      "sourceId": "OH/registry/nppes:1801904966",
+      "name": "Fisher-Titus Affiliated Services",
+      "sources": [
+        {
+          "url": "https://npiregistry.cms.hhs.gov/provider-view/1801904966",
+          "scope": "Official active NPPES enumeration; last updated 2016-12-01",
+          "address": "12513 US ROUTE 250, MILAN, OH 44846",
+          "npi": "1801904966"
+        },
+        {
+          "url": "https://www.fishertitus.org/north-central-ems",
+          "scope": "Provider confirms North Central EMS operations and ownership"
+        },
+        {
+          "url": "https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list",
+          "scope": "Separate state roster agency 22-E202"
+        }
+      ],
+      "limitation": "Do not infer current practice from active enumeration. Street directional and county require independent address-level verification. No identity merge.",
+      "original": {
+        "action": "Acquire corroborating exact location evidence; do not infer from proximity.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "registry_no_supported_county",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "locationStatus": "no-match",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/locations/OH.json"
+        ],
+        "sourceId": "OH/registry/nppes:1801904966",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/registry/nppes:1801904966"
+      },
+      "reviewedOn": "2026-12-05",
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false
+    },
+    {
+      "sourceId": "OH/state-ems/57-E200",
+      "name": "Kettering Transportation Services",
+      "sources": [
+        {
+          "url": "https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list",
+          "scope": "State roster agency identifier and name"
+        },
+        {
+          "url": "https://ketteringhealth.org/services-treatments/emergency/transportation/",
+          "scope": "Provider's own EMS transport service and contact"
+        },
+        {
+          "url": "https://npiregistry.cms.hhs.gov/provider-view/1407405285",
+          "scope": "NPPES location address; record updated 2024-11-06",
+          "address": "1516 NICHOLAS RD, DAYTON, OH 45417-6713",
+          "npi": "1407405285"
+        },
+        {
+          "url": "https://npiregistry.cms.hhs.gov/provider-view/1407405285",
+          "scope": "Distinct NPPES mailing address",
+          "address": "1050 FORRER BLVD STE 110, KETTERING, OH 45420-1472"
+        },
+        {
+          "url": "https://safer.fmcsa.dot.gov/query.asp?query_param=USDOT&query_string=3370251&query_type=queryCarrierSnapshot&searchtype=ANY",
+          "scope": "Federal carrier physical address",
+          "address": "1050 FORRER BLVD STE 110, KETTERING, OH 45420"
+        }
+      ],
+      "limitation": "NPPES practice, mailing and carrier address types differ. Preserve all observations; no station, current county, legal merger or operating authority inferred.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/57-E200",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/57-E200"
+      },
+      "reviewedOn": "2026-12-05",
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false
+    }
+  ],
+  "limitations": "Research leads only. Two records may refer to the same organization; retained source identities remain separate. No county assignments or closures authorized."
+}

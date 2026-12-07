@@ -68,18 +68,17 @@ async function layout(label, desktop) {
     const sidebar = document.querySelector('.pi-primary-sidebar');
     const logo = sidebar?.querySelector('.pi-sidebar-logo');
     const image = logo?.querySelector('img');
-    const tools = [...(nav?.querySelectorAll('button') ?? [])].filter(button =>
-      /Specialist tools|Data & system/.test(button.innerText));
+    const groups = [...(nav?.querySelectorAll(':scope > .pi-sb-group') ?? [])];
     return {
       width: innerWidth, documentWidth: document.documentElement.scrollWidth,
       clippedCountyContent: [...document.querySelectorAll('.county-signal-row,.county-figure-source-details')]
         .filter(element => element.scrollWidth > element.clientWidth + 1).map(element => element.className),
       navHeight: nav?.clientHeight, navScrollHeight: nav?.scrollHeight,
       sidebarHeight: sidebar?.clientHeight, sidebarScrollHeight: sidebar?.scrollHeight,
-      tools: tools.map(button => {
-        const text = [...button.querySelectorAll('span')].find(span => /Specialist tools|Data & system/.test(span.innerText));
-        return {label:button.innerText.trim(),width:text?.clientWidth,scrollWidth:text?.scrollWidth};
-      }),
+      workspaces: [...(groups[0]?.querySelectorAll('.pi-sb-label') ?? [])].map(label => label.textContent.trim()),
+      manage: [...(groups[1]?.querySelectorAll('.pi-sb-label') ?? [])].map(label => label.textContent.trim()),
+      quickActions: [...(sidebar?.querySelectorAll('.pi-sidebar-quick-actions button') ?? [])]
+        .map(button => button.innerText.trim().replace(/\s+/g, ' ')),
       rows: [...(sidebar?.querySelectorAll('.pi-sb-item,.pi-sb-tool') ?? [])].map(row => {
         const rect = row.getBoundingClientRect(), icon = row.querySelector('svg')?.getBoundingClientRect();
         return {left:rect.left,width:rect.width,height:rect.height,iconX:icon?.left,iconWidth:icon?.width};
@@ -93,8 +92,11 @@ async function layout(label, desktop) {
   if (desktop && process.env.COUNTY_CARDS_ONLY !== '1') {
     assert(result.navScrollHeight <= result.navHeight + 1, `${label}: unnecessary nav scroll ${JSON.stringify(result)}`);
     assert(result.sidebarScrollHeight <= result.sidebarHeight + 1, `${label}: unnecessary sidebar scroll ${JSON.stringify(result)}`);
-    assert.equal(result.tools.length, 2, `${label}: missing tool destinations`);
-    assert(result.tools.every(tool => tool.scrollWidth <= tool.width + 1), `${label}: truncated tools ${JSON.stringify(result.tools)}`);
+    assert.deepEqual(result.workspaces, ['Map', 'Agencies', 'Field Work', 'Reports'], `${label}: daily workspace destinations changed`);
+    assert.deepEqual(result.manage, ['Settings'], `${label}: system controls are not separated from daily workspaces`);
+    assert(result.quickActions.some(action => action.startsWith('Search')) &&
+      result.quickActions.some(action => /Research assistant/i.test(action)),
+    `${label}: provider search or research assistant is missing: ${JSON.stringify(result.quickActions)}`);
     assert(Math.abs(result.logo.width - result.logo.rootSize * 8.5) < .2, `${label}: logo size changed`);
     assert(result.logo.src.includes('nicks_ems_logo_1792367124466.jpg') && result.logo.fit === 'cover', `${label}: logo asset/crop changed`);
     const first = result.rows[0];
@@ -114,6 +116,47 @@ async function layout(label, desktop) {
       await evaluate('document.querySelector(\'.pi-primary-sidebar button[aria-label="Help and sources"]\').click()');
     }
   }
+}
+async function clickSidebarWorkspace(label) {
+  const clicked = await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.pi-primary-nav .pi-sb-item')]
+      .find(item => item.querySelector('.pi-sb-label')?.textContent.trim() === ${JSON.stringify(label)});
+    button?.click();
+    return Boolean(button);
+  })()`);
+  assert(clicked, `The ${label} workspace navigation is missing`);
+}
+async function checkWorkspaceDestinationGroups() {
+  await clickSidebarWorkspace('Reports');
+  await waitFor('Boolean(document.querySelector(".workspace-hub-grid .workspace-destination"))', 'Reports destination cards');
+  const reports = await evaluate(`[...document.querySelectorAll('.workspace-hub-grid .workspace-destination')]
+    .map(button => button.innerText.replace(/\\s+/g, ' ').trim())`);
+  const expectedReports = [
+    'Purchasing timeline',
+    'Fire grants',
+    'Territory priorities',
+    'Clinical & competitive reference',
+    'Equipment viewer',
+  ];
+  assert(expectedReports.every(destination => reports.some(card => card.includes(destination))),
+    `Reports workspace is missing a specialist destination: ${JSON.stringify(reports)}`);
+
+  await clickSidebarWorkspace('Settings');
+  await waitFor('Boolean(document.querySelector(".workspace-hub-grid .workspace-destination"))', 'Settings destination cards');
+  const settings = await evaluate(`[...document.querySelectorAll('.workspace-hub-grid .workspace-destination')]
+    .map(button => button.innerText.replace(/\\s+/g, ' ').trim())`);
+  const expectedSettings = [
+    'Data status & sync',
+    'Backup & restore',
+    'Source directory',
+    'Public data & imports',
+  ];
+  assert(expectedSettings.every(destination => settings.some(card => card.includes(destination))),
+    `Settings workspace is missing a system destination: ${JSON.stringify(settings)}`);
+
+  await clickSidebarWorkspace('Map');
+  await waitFor('Boolean(document.querySelector(".home-map-state-path"))', 'Map workspace after destination review');
+  console.log('✓ Specialist and system destinations remain available inside Reports and Settings.');
 }
 async function framing(label, single = false) {
   const result = await evaluate(`(() => {
@@ -599,6 +642,7 @@ try {
       theme.value = 'daylight'; theme.dispatchEvent(new Event('change',{bubbles:true}));
     })()`);
     await layout(`${label} Home`, desktop);
+    if (viewport.width === 1024) await checkWorkspaceDestinationGroups();
     await send('Emulation.setFocusEmulationEnabled', {enabled:true});
     await evaluate(`(() => {
       const state = [...document.querySelectorAll('.home-map-state-path')].find(p=>p.getAttribute('aria-label').startsWith('Texas.'));

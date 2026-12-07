@@ -1097,8 +1097,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         </path>
                         {(isSelected || isHovered) && (
                           <g pointerEvents="none" className="home-map-state-ring">
-                            <path d={boundary.d} fill="none" stroke="#ffffff" strokeWidth={isSelected ? 4.8 : 3.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                            <path d={boundary.d} fill="none" stroke={isSelected ? '#173f52' : '#4d6874'} strokeWidth={isSelected ? 2.1 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                            <path d={boundary.d} fill="none" stroke={isSelected ? '#06101B' : '#ffffff'} strokeWidth={isSelected ? 4.8 : 3.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                            <path d={boundary.d} fill="none" stroke={isSelected ? '#F4C86A' : '#4d6874'} strokeWidth={isSelected ? 2.1 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                           </g>
                         )}
                       </g>

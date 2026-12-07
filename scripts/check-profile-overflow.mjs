@@ -1015,35 +1015,72 @@ async function checkSharedNavigation(cdp) {
   console.log('Shared desktop and mobile navigation regression checks passed.');
 }
 
+async function dismissOpeningSplash(cdp) {
+  const splashVisible = await evaluate(cdp, `(() => {
+    const button = document.querySelector('.opening-splash__skip');
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  })()`);
+  if (!splashVisible) return;
+
+  const dismissed = await evaluate(cdp, `(() => {
+    const button = document.querySelector('.opening-splash__skip');
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(dismissed, 'The opening splash was visible but could not be dismissed');
+  await waitFor(
+    cdp,
+    `!document.querySelector('.opening-splash__skip') &&
+      !document.querySelector('.opening-splash')`,
+    'the opening splash to close before profile navigation',
+  );
+}
+
+async function checkMobileProviderSearch(cdp) {
+  await dismissOpeningSplash(cdp);
+  const searchTarget = await evaluate(cdp, `(() => {
+    const button = document.querySelector('[data-testid="button-mobile-provider-search"]');
+    if (!button) return { opened: false, reason: 'missing' };
+    const rect = button.getBoundingClientRect();
+    const measured = { width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+    if (rect.width < 44 || rect.height < 44 || rect.right <= 0 || rect.left >= innerWidth) {
+      return { opened: false, reason: 'unreachable or below 44px touch target', ...measured };
+    }
+    button.click();
+    return { opened: true, ...measured };
+  })()`);
+  assert(
+    searchTarget.opened,
+    `The mobile provider search button is not reachable or below the 44px touch target: ${JSON.stringify(searchTarget)}`,
+  );
+  await waitFor(
+    cdp,
+    `Boolean(document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]'))`,
+    'the mobile provider search drawer',
+  );
+  const searchClosed = await evaluate(cdp, `(() => {
+    const button = document.querySelector('button[aria-label="Close provider search"]');
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(searchClosed, 'The mobile provider search drawer has no reachable close action');
+  await waitFor(
+    cdp,
+    `!document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]')`,
+    'the mobile provider search drawer to close',
+  );
+  console.log(`✓ ${await evaluate(cdp, 'innerWidth')}px: provider search opens and closes with a 44px touch target`);
+}
+
 async function openAgencyProfile(cdp, providerCategory = 'all', agencyName = null, options = {}) {
+  await dismissOpeningSplash(cdp);
   const isMobile = await evaluate(cdp, 'innerWidth < 768');
   if (isMobile) {
-    const searchOpened = await evaluate(cdp, `(() => {
-      const button = document.querySelector('[data-testid="button-mobile-provider-search"]');
-      if (!button) return false;
-      const rect = button.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0 || rect.right <= 0 || rect.left >= innerWidth) return false;
-      button.click();
-      return true;
-    })()`);
-    assert(searchOpened, 'The mobile provider search button is not reachable');
-    await waitFor(
-      cdp,
-      `Boolean(document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]'))`,
-      'the mobile provider search drawer',
-    );
-    const searchClosed = await evaluate(cdp, `(() => {
-      const button = document.querySelector('button[aria-label="Close provider search"]');
-      if (!button) return false;
-      button.click();
-      return true;
-    })()`);
-    assert(searchClosed, 'The mobile provider search drawer has no reachable close action');
-    await waitFor(
-      cdp,
-      `!document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]')`,
-      'the mobile provider search drawer to close',
-    );
+    await checkMobileProviderSearch(cdp);
   }
   await clickVisibleButton(cdp, 'Agencies', 'Agencies navigation');
   try {
@@ -5910,6 +5947,27 @@ async function main() {
       behavior: 'allow',
       downloadPath,
     });
+
+    if (process.env.MOBILE_PROVIDER_SEARCH_ONLY === '1') {
+      for (const viewport of [
+        { width: 320, height: 740, mobile: true },
+        { width: 390, height: 844, mobile: true },
+      ]) {
+        await cdp.send('Emulation.setDeviceMetricsOverride', {
+          ...viewport,
+          deviceScaleFactor: 1,
+        });
+        await cdp.send('Page.navigate', { url: baseUrl });
+        await waitFor(
+          cdp,
+          `Boolean(document.querySelector('.opening-splash__skip') ||
+            document.querySelector('.pi-command-header'))`,
+          `the mobile app shell at ${viewport.width}px`,
+        );
+        await checkMobileProviderSearch(cdp);
+      }
+      return;
+    }
 
     if (process.env.COUNTY_POLISH_ONLY === '1') {
       for(const viewport of [{width:1280,height:900,mobile:false},{width:390,height:844,mobile:true}]) {

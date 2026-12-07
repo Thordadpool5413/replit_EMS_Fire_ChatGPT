@@ -204,7 +204,7 @@
 }
 
 .dark .territory-explorer-screen .county-drilldown-shell h2:not(.county-selection-title),
-.dark .territory-explorer-screen .county-drilldown-shell h3 {
+.dark .territory-explorer-screen .county-drilldown-shell h3:not(.cb-name) {
   color: #e5efed !important;
 }
 

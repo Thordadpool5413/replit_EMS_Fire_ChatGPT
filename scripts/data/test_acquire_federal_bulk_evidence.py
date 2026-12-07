@@ -3,7 +3,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from acquire_federal_bulk_evidence import request_body,select_rows,safe_url
+from acquire_federal_bulk_evidence import request_body,select_rows,safe_url,download_batch,archive_manifest,API
 class BulkEvidenceTests(unittest.TestCase):
     def test_exact_filters(self):
         x=request_body("grants",["EMW-2024-FG-00001"])
@@ -30,4 +30,32 @@ class BulkEvidenceTests(unittest.TestCase):
             rows,counts=select_rows(p,"grants",{fain:{"sourceId":"FL/0/test","sourceState":"FL","femaRecipient":"CITY TEST"}},{"archiveSha256":"b"*64,"fileUrl":"https://files.usaspending.gov/test.zip"})
             self.assertEqual(len(rows),1);self.assertEqual(counts["native_context_conflict"],1)
             self.assertEqual(rows[0]["values"]["recipient_duns"],"001234567")
+    def test_pending_jobs_resume_without_resubmitting(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)
+            file="sample.zip"
+            url=API+"/api/v2/download/status?file_name="+file
+            body=request_body("contracts",["TEST"])
+            submission={"file_name":file,"status_url":url,"download_request":body}
+            calls=[]
+            def first(endpoint,request=None):
+                calls.append(endpoint)
+                if request is not None:return submission
+                return {"file_name":file,"status":"running"}
+            path,receipt=download_batch("contracts",["TEST"],out,"contracts-1",fetch=first,sleep=lambda _:None,poll_limit=1)
+            self.assertIsNone(path);self.assertEqual(receipt["status"],"pending_download")
+            self.assertTrue((out/"contracts-1-job.json").exists())
+            def resume(endpoint,request=None):
+                self.assertIsNone(request);self.assertEqual(endpoint,url)
+                return {"file_name":file,"status":"finished","total_rows":1,"file_url":"https://files.usaspending.gov/"+file}
+            path,receipt=download_batch("contracts",["TEST"],out,"contracts-1",fetch=resume,downloader=lambda *_:("a"*64,10),sleep=lambda _:None,poll_limit=1)
+            self.assertEqual(receipt["status"],"downloaded");self.assertEqual(len(receipt["polls"]),2)
+            self.assertEqual(len(calls),2)
+    def test_archive_uses_exact_agency_reference(self):
+        def fetch(endpoint,body=None):
+            if body is None:return {"results":[{"agency_id":766,"toptier_code":"070","agency_name":"Department of Homeland Security"}]}
+            self.assertEqual(body,{"agency":766,"fiscal_year":2025,"type":"assistance"})
+            return {"monthly_files":[{"agency_name":"Department of Homeland Security","type":"assistance","fiscal_year":2025,"file_name":"FY2025_DHS_Assistance_Full_test.zip","updated_date":"2026-01-01","url":"https://files.usaspending.gov/FY2025_DHS_Assistance_Full_test.zip"}]}
+        receipt,rows=archive_manifest(2025,fetch)
+        self.assertEqual(receipt["request"]["agency"],766);self.assertEqual(len(rows),1)
 if __name__=="__main__":unittest.main()

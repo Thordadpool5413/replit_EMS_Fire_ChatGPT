@@ -120,7 +120,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         supplier: 'ZOLL Medical Corporation',
         quantity: 2,
         status: 'Proposed purchase',
-        assetContext:{scope:'response-fleet',quantityBasis:'requested'},
+        assetContext:{scope:'response-fleet',quantityBasis:'requested',events:[{kind:'replacement-proposed',date:westbrook.date,note:'First-reading proposal; FY2025 capital improvement plan funding identified. Approval, execution and current status unverified.'}]},
         details:
           'First-reading proposal for two replacement monitors with an $8,500 trade-in allowance for one replaced unit.',
         source: westbrook,

@@ -1,3 +1,4 @@
+import {FederalAwardDetailsFields} from '../FederalAwardEvidence';
 import { departmentAliases } from '../../services/departmentIdentity';
 import { useState } from 'react';
 import { FLORIDA_EMS_ROSTER_URL, loadFloridaRoster } from '../../services/floridaEmsRoster';
@@ -210,6 +211,7 @@ export function ProviderGrants({ state, name, evidence }: { state: string; name:
           {alternate.description && <p>{alternate.description}</p>}
           {alternate.startDate && <p>USAspending period · {alternate.startDate}{alternate.endDate && ' to ' + alternate.endDate}</p>}
           {alternate.awardAmount !== null && alternate.awardAmount !== row.awardAmount && <p>USAspending published amount · {providerCurrency.format(alternate.awardAmount)}</p>}
+          <FederalAwardDetailsFields details={alternate.details}/>
           <a className="pr-source-link" href={alternate.sourceUrl} target="_blank" rel="noreferrer">Same award in USAspending</a>
         </div>}
       </li>;
@@ -229,6 +231,7 @@ export function ProviderGrants({ state, name, evidence }: { state: string; name:
         {row.awardingAgency && <p>{row.awardingAgency}</p>}
         {row.description && <p>{row.description}</p>}
         <p className="pr-muted">{federalIds.has(row.id) ? 'Department name match' : 'City or county recipient · confirm department and project'}</p>
+        <FederalAwardDetailsFields details={row.details}/>
         <a className="pr-source-link" href={row.sourceUrl} target="_blank" rel="noreferrer">USAspending award <ArrowUpRight size={13} aria-hidden="true" /></a>
       </li>)}
     </ul>

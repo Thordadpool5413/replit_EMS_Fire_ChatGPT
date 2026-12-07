@@ -67,7 +67,9 @@ export type EquipmentCapitalProject = {
  packageAmount?: number;
  fundingBasis?: string;
  purchasingWindow?: string;
- procurementMethod?: 'competitive' | 'sole-source' | 'cooperative' | 'unreported';
+ procurementMethod?: 'competitive' | 'sole-source' | 'cooperative' | 'named-vendor' | 'unreported';
+ purpose?: 'replacement' | 'acquisition' | 'unreported';
+ reason?: string;
  incumbentManufacturer?: string;
  incumbentModel?: string;
  authority?: string;

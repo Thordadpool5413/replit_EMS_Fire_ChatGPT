@@ -1,3 +1,5 @@
+import {capitalProjectFacts} from './equipmentCapitalPlanning';
+import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import type { RegistryIdentity } from './registryAccountLink';
 import type { ProviderEvidence, ProviderEvidenceSource } from '../data/providerProfileEvidence';
 import { formatProviderMetric, providerCurrency } from './providerCardIntelligence';
@@ -9,7 +11,8 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):
   function add(topic:string, detail:string, source:ProviderEvidenceSource) { facts.push({topic,detail,source}); }
   if (identity) add('Registry',[identity.name,identity.identifier,identity.serviceLevel,identity.address,identity.city,identity.stateCode].filter(Boolean).join(' · '),{label:identity.sourceAuthority || identity.sourceName,date:identity.sourceDate || 'Source date unreported',url:identity.sourceUrl});
   if (!e) return facts;
-  for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,r.quantity != null && r.quantity+' units',r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
+  for(const project of capitalProjectFacts(e.equipment??[]))add('Capital planning',project.detail,project.source);
+  for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
   for (const r of e.funding ?? []) add('Funding',[r.title,r.status,r.amount!=null && providerCurrency.format(r.amount),r.spendBy && 'Spend by '+r.spendBy,r.basis].filter(Boolean).join(' · '),r.source);
   for (const r of e.contacts ?? []) add('People',[r.name,r.role,r.phone,r.email].filter(Boolean).join(' · '),r.source);
   for (const [topic,metrics] of [['Quality',e.quality],['Operations',e.operations],['Billing',e.billing],['Payer mix',e.payerMix],['Denials',e.billingDenials]] as const)

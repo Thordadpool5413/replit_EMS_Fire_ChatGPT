@@ -5,6 +5,7 @@ import {parseFederalQuery,validateFederalPage,type FederalCandidate,type Federal
 export async function loadFederalDiscovery(q:FederalQuery,signal?:AbortSignal):Promise<FederalPage>{
  if(!parseFederalQuery(q))throw Error('Invalid federal query.');
  const params=new URLSearchParams({state:q.state,fromYear:String(q.fromYear),topic:q.topic,page:String(q.page)});
+ if(q.awardId)params.set('awardId',q.awardId);
  const response=await fetch('/api/discovery/federal?'+params,{credentials:'omit',cache:'no-store',headers:{Accept:'application/json'},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25_000)]):AbortSignal.timeout(25_000)});
  if(!response.ok)throw Error('Federal discovery unavailable (HTTP '+response.status+').');
  return validateWithPublicApiLineage('federal',await response.json(),raw=>validateFederalPage(raw,q));

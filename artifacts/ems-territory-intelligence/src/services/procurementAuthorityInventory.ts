@@ -3,7 +3,7 @@ import {FEDERAL_STATES} from './federalDiscoveryContract';
 import {localWatches} from './localProcurementContract';
 import {departmentKey} from './departmentIdentity';
 import type {ProviderEvidence,ProviderEvidenceSource} from '../data/providerProfileEvidence';
-export type AuthorityRole='approving-body'|'proposed-approving-body'|'requesting-department'|'contracting-office'|'proposed-ordering-office'|'cooperative-vehicle'|'project-contact'|'program-sponsor';
+export type AuthorityRole='approving-body'|'proposed-approving-body'|'requesting-department'|'contracting-office'|'proposed-ordering-office'|'cooperative-vehicle'|'project-contact'|'program-sponsor'|'authorized-executing-role';
 type Binding={state:string;providerKey:string;projectId:string;recordId:string;authorityId:string;name:string;role:AuthorityRole;categories:readonly string[];basis:string;vehicle?:string};
 const b=(state:string,providerKey:string,projectId:string,recordId:string,authorityId:string,name:string,role:AuthorityRole,categories:readonly string[],basis:string,vehicle?:string):Binding=>({state,providerKey,projectId,recordId,authorityId,name,role,categories,basis,vehicle});
 /** Reviewed historical project claims, not current delegation or standing eligibility. */
@@ -17,6 +17,7 @@ export const reviewedAuthorityBindings:readonly Binding[]=[
  b('CA','FDID:CA:24030','merced-council-26-798','merced-council-26-798-approval','merced-council','Merced City Council','approving-body',['monitor'],'Passed authorization using cited cooperative vehicle.','041823-STY'),
  b('CA','FDID:CA:24030','merced-council-26-798','merced-council-26-798-approval','sourcewell','Sourcewell','cooperative-vehicle',['monitor'],'Cited vehicle only, not standing membership or delegated buyer.','041823-STY'),
  b('CA','FDID:CA:07090','contra-costa-board-25-683','contra-costa-board-25-683-approval','contra-costa-board','Contra Costa County Board of Supervisors','approving-body',['monitor service'],'Authorized agreement execution; no executed agreement established.'),
+ b('CA','FDID:CA:07090','contra-costa-board-25-683','contra-costa-board-25-683-approval','contra-costa-fire-chief','Contra Costa County Fire Protection District Fire Chief','authorized-executing-role',['monitor service'],'Board authorized this role to execute the maintenance agreement. Named incumbent, execution and current standing delegation not established.'),
  b('CA','FDID:CA:30060','orange-council-25-0359','orange-council-25-0359-approval','orange-council','Orange City Council','approving-body',['supplies','equipment service'],'Blanket order authorization only.'),
  b('CA','FDID:CA:30055','newport-26-1985','26-1985','newport-council','Newport Beach City Council','proposed-approving-body',['monitor','cpr'],'Staff recommendation, not adopted action.','PS 25850'),
  b('CA','FDID:CA:30055','newport-26-1985','26-1985','newport-administrative-services','Newport Beach Administrative Services','proposed-ordering-office',['monitor','cpr'],'Proposed order authority; delegation unverified.','PS 25850'),

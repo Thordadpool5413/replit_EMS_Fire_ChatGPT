@@ -1,5 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {providerProfileEvidence} from '../artifacts/ems-territory-intelligence/src/data/providerProfileEvidence';
+import {qualificationCoverageFlags} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
 import {qualifyProviderOpportunities,commercialLabels} from '../artifacts/ems-territory-intelligence/src/services/opportunityQualification';
 import {authorityCoverage,providerAuthorityLinks} from '../artifacts/ems-territory-intelligence/src/services/procurementAuthorityInventory';
 import {reconcilePurchasingLifecycle} from '../artifacts/ems-territory-intelligence/src/services/purchasingLifecycleResolution';
@@ -11,7 +12,8 @@ const now=Date.now(),asOf=new Date(now).toISOString().slice(0,10);
 const feed=validateDiscoveryFeed(JSON.parse(await readFile(feedPath,'utf8')),now);
 const providers=providerProfileEvidence.map(e=>({registryKey:e.registryKey,registryName:e.registryName,qualifications:qualifyProviderOpportunities(e.equipment??[],asOf),authorities:providerAuthorityLinks(e),lifecycle:reconcilePurchasingLifecycle(e,asOf)})).filter(e=>e.qualifications.length||e.authorities.length||e.lifecycle.length);
 const outcomeCounts=Object.fromEntries(Object.keys(commercialLabels).map(k=>[k,providers.filter(p=>p.qualifications.some(q=>q.outcome===k)).length]));
+const readiness=providers.map(p=>({providerKey:p.registryKey,...qualificationCoverageFlags(p.qualifications,asOf,now)}));
 const monitoring=procurementMonitoringReport(feed,now);
-const report={schemaVersion:1,asOf,scope:'Retained provider registry identities, not all canonical profiles or additive provider counts. Feed monitor observations are review leads only.',providerRegistryIdentities:providers.length,outcomeCounts,providers,authorityCoverage:authorityCoverage(providerProfileEvidence),monitoring:{...monitoring,resolutions:monitoring.matches.map(m=>({...resolveMonitoredLifecycle(m),providerKey:m.providerKey,reference:m.reference,nativeId:m.item.candidate.nativeId,sourceUrl:m.item.candidate.sourceUrl}))}};
+const report={schemaVersion:1,asOf,scope:'Retained provider registry identities, not all canonical profiles or additive provider counts. Feed monitor observations are review leads only.',providerRegistryIdentities:providers.length,outcomeCounts,providers,readiness,authorityCoverage:authorityCoverage(providerProfileEvidence),monitoring:{...monitoring,resolutions:monitoring.matches.map(m=>({...resolveMonitoredLifecycle(m),providerKey:m.providerKey,reference:m.reference,nativeId:m.item.candidate.nativeId,sourceUrl:m.item.candidate.sourceUrl}))}};
 await writeFile(outputPath,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log('Procurement lifecycle audit generated for '+providers.length+' retained registry identities; no automatic pipeline or purchasing status writes.');

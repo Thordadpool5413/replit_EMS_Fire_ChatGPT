@@ -33,7 +33,7 @@ jobs:
       - name: Verify discovery contracts before network access
         run: pnpm --dir scripts exec tsx --test ../artifacts/api-server/src/lib/recurringDiscovery.test.ts
       - name: Verify procurement lifecycle monitoring contracts
-        run: pnpm --dir scripts exec tsx --test ../artifacts/ems-territory-intelligence/src/services/opportunityQualification.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementLifecycleMonitoring.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementAuthorityLifecycle.test.ts
+        run: pnpm --dir scripts exec tsx --test ../artifacts/ems-territory-intelligence/src/services/opportunityQualification.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementLifecycleMonitoring.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementAuthorityLifecycle.test.ts ../artifacts/ems-territory-intelligence/src/services/commercialCoverage.test.ts
       - name: Reconcile and publish public snapshot to data-only branch
         shell: bash
         run: |

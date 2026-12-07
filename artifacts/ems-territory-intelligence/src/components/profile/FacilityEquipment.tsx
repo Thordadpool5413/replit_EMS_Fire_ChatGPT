@@ -1,6 +1,6 @@
 import React,{useRef,useState} from 'react';
 import {useAuth} from '@workspace/replit-auth-web';
-const families={monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Transport ventilator',software:'Software'} as const;
+const families={aed:'AED',monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Transport ventilator',software:'Software'} as const;
 const makers={zoll:'ZOLL',stryker:'Stryker / Physio-Control',philips:'Philips',hamilton:'Hamilton Medical',weinmann:'WEINMANN',draeger:'Dräger',medtronic:'Medtronic',mindray:'Mindray',schiller:'SCHILLER','nihon-kohden':'Nihon Kohden',eso:'ESO',imagetrend:'ImageTrend',other:'Other (unclassified)',unknown:'Unknown'} as const;
 type Observation={family:keyof typeof families;maker:keyof typeof makers;model:string;apparatus:string;observedOn:string;basis:'direct-observation'|'public-document';sourceUrl:string;description:string;quantity?:number;quantityScope?:'observed-units'|'documented-station-total';acquiredOn?:string;warrantyEnd?:string;serviceEnd?:string};
 type Row={submissionId:string;observation:Observation;decision:'accepted'|'rejected'|null;reviewNote:string|null;canReview:boolean;reviewedAt:string|null};

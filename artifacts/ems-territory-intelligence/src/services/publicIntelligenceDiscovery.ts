@@ -1,3 +1,4 @@
+import {validateWithPublicApiLineage} from './publicApiLineage';
 import type { Agency } from '../types';
 import { shareableAgencies,sharedAgencyKey } from './sharedEvidence';
 export const DISCOVERY_STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -31,7 +32,7 @@ export async function loadDiscoveryPage(q:DiscoveryQuery,signal?:AbortSignal):Pr
  const params=new URLSearchParams({state:q.state,fromYear:String(q.fromYear),offset:String(q.offset)});
  const response=await fetch('/api/discovery/fema?'+params,{cache:'no-store',credentials:'omit',headers:{Accept:'application/json'},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25_000)]):AbortSignal.timeout(25_000)});
  if(!response.ok)throw Error('Public discovery is unavailable (HTTP '+response.status+'). Try again later.');
- return validateDiscoveryPage(await response.json(),q);
+ return validateWithPublicApiLineage('fema',await response.json(),raw=>validateDiscoveryPage(raw,q));
 }
 const nameKey=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /** Name and state only suggest a human review. Never assign grants, dates, IDs or equipment. */

@@ -1,0 +1,114 @@
+// Static inventory only. No database connection, credentials, source values or private payloads.
+import ts from 'typescript';
+import {traceModuleDependencies} from './full-stack-dependency-trace.mjs';
+import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
+import {join,dirname,normalize,basename} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]);
+const parse=p=>ts.createSourceFile(p,readFileSync(p,'utf8'),ts.ScriptTarget.Latest,true);
+const walk=(node,fn)=>{fn(node);ts.forEachChild(node,n=>walk(n,fn));};
+const line=(sf,n)=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
+const schema='lib/db/src/schema/index.ts',db=parse(schema),tables=[];
+walk(db,n=>{if(!ts.isVariableDeclaration(n)||!n.initializer||!ts.isCallExpression(n.initializer)||n.initializer.expression.getText(db)!=='pgTable')return;
+ const [name,fields]=n.initializer.arguments;
+ if(!ts.isStringLiteral(name)||!ts.isObjectLiteralExpression(fields))throw Error('Unrecognized table declaration');
+ tables.push({table:name.text,symbol:n.name.getText(db),path:schema,line:line(db,n),fields:fields.properties.map(f=>({name:f.name?.getText(db),line:line(db,f),type:ts.isPropertyAssignment(f)?f.initializer.getText(db).split('(')[0]:null,status:'declared_not_runtime_verified'})),access:'restricted metadata; do not publish row values'});
+});
+const routeDir='artifacts/api-server/src/routes',front='artifacts/ems-territory-intelligence/src';
+const provenance={
+ gitHead:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+ trackedWorkingTreeChanged:Boolean(execFileSync('git',['status','--porcelain=v1','--untracked-files=no'],{encoding:'utf8'}).trim()),
+ untrackedApplicationFiles:execFileSync('git',['ls-files','--others','--exclude-standard','-z','--',front,routeDir],{encoding:'utf8'}).split('\0').filter(Boolean).length,
+ scope:'Files are read from the working tree. Release CI uses a checked-out revision. A local report can include changes beyond Git HEAD.',
+};
+const sources=files(front).filter(p=>/\.(ts|tsx)$/.test(p)&&!p.includes('.test.'));
+const sourceText=new Map(sources.map(p=>[p,readFileSync(p,'utf8')]));
+const endpoints=[],dynamic=[];
+for(const p of files(routeDir).filter(p=>p.endsWith('.ts')&&!p.includes('.test.'))){
+ const sf=parse(p);const localConstants=new Map();
+ for(const statement of sf.statements)if(ts.isVariableStatement(statement)&&statement.declarationList.flags&ts.NodeFlags.Const)for(const declaration of statement.declarationList.declarations)if(ts.isIdentifier(declaration.name)&&declaration.initializer&&ts.isStringLiteralLike(declaration.initializer))localConstants.set(declaration.name.text,declaration.initializer.text);
+ walk(sf,n=>{
+ if(!ts.isCallExpression(n)||!ts.isPropertyAccessExpression(n.expression)||!['get','post','put','patch','delete','head','options'].includes(n.expression.name.text))return;
+ const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner))return;
+ const arg=n.arguments[0];const url=arg&&ts.isStringLiteralLike(arg)?arg.text:arg&&ts.isIdentifier(arg)?localConstants.get(arg.text):undefined;
+ if(typeof url!=='string'){dynamic.push({path:p,line:line(sf,n),status:'dynamic_route_review'});return;}
+ const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
+ endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
+ });
+}
+const spec=readFileSync('lib/api-spec/openapi.yaml','utf8');
+const schemaFields=[];let section='',current='',op='',route='';
+for(const [i,row] of spec.split('\n').entries()){
+ if(/^\S/.test(row))section=row.split(':')[0];
+ if(section==='paths'&&/^  \/.*:$/.test(row))route=row.trim().slice(0,-1);
+ if(section==='paths'&&/^    (get|post|put|patch|delete|head|options):$/.test(row))op=row.trim().slice(0,-1);
+ if(section==='paths'&&/^      operationId:/.test(row))schemaFields.push({kind:'operation',route,method:op,id:row.trim().slice(13).trim(),line:i+1});
+ if(section==='components'&&/^    [A-Za-z0-9_]+:$/.test(row))current=row.trim().slice(0,-1);
+ if(section==='components'&&/^        [A-Za-z0-9_]+:$/.test(row))schemaFields.push({kind:'schema_field_candidate',schema:current,field:row.trim().slice(0,-1),line:i+1,status:'review_nested_schema'});
+}
+const modules=sources.filter(p=>/\/(services|utils|components|navigation|hooks)\//.test(p)).map(p=>{
+ const sf=parse(p);const exports=[];walk(sf,n=>{if((ts.isFunctionDeclaration(n)||ts.isVariableStatement(n)||ts.isClassDeclaration(n))&&n.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword)){const names=ts.isVariableStatement(n)?n.declarationList.declarations.map(d=>d.name.getText(sf)):[n.name?.getText(sf)];for(const name of names.filter(Boolean))exports.push({name,line:line(sf,n)});}});
+ return {path:p,exports,status:'inventoried_not_behavior_verified'};
+});
+const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8',maxBuffer:32*1024*1024}).split('\0').filter(Boolean);
+const previousDataRoots=/^(research\/|artifacts\/ems-territory-intelligence\/(public\/(registry|data)\/|build\/data\/|src\/data\/))/;
+const previousFileExtensions=/\.(json|gz|csv|zip|ts|pdf|xlsx|parquet)$/;
+const datasetKinds=new Map();
+for(const path of tracked){
+ if(path.startsWith('scripts/data/evidence/')){
+  datasetKinds.set(path,'retained_evidence_file');
+ }else if(path.startsWith('artifacts/ems-territory-intelligence/public/registry/')&&path.endsWith('.b64')){
+  datasetKinds.set(path,'encoded_registry_file');
+ }else if(path==='scripts/fixtures/census-2026-county-identities.json'){
+  datasetKinds.set(path,'build_reference_file');
+ }else if(previousDataRoots.test(path)&&previousFileExtensions.test(path)){
+  datasetKinds.set(path,'previous_scope_file');
+ }
+}
+const datasetPaths=[...datasetKinds.keys()];
+const pathSet=new Set(datasetPaths),byBase=new Map(),references=new Map();
+for(const p of datasetPaths){const base=basename(p),paths=byBase.get(base)??[];paths.push(p);byBase.set(base,paths);}
+const code=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&/\.(ts|tsx|mts|mjs|js|py)$/.test(p)&&!p.includes('/evidence/')&&!p.includes('.test.'));
+function record(path,consumer,kind){
+ const refs=references.get(path)??new Map();
+ refs.set(consumer+'|'+kind,{consumer,kind});
+ references.set(path,refs);
+}
+for(const p of code){
+ const content=readFileSync(p,'utf8');
+ // Match only complete literal file references. Variable-built shard paths
+ // remain review items; a reference does not prove runtime consumption.
+ for(const m of content.matchAll(/['"]([^'"\n]{1,400}\.(?:json|gz|csv|zip|pdf|xlsx|parquet|b64))['"]/g)){
+  const value=m[1];if(value.includes('://'))continue;
+  const relative=normalize(join(dirname(p),value)),direct=normalize(value);
+  const exact=pathSet.has(relative)?relative:pathSet.has(direct)?direct:undefined;
+  if(exact)record(exact,p,'exact_static_path');
+  else for(const candidate of byBase.get(basename(value))??[])record(candidate,p,'basename_candidate');
+ }
+}
+const datasets=datasetPaths.map(path=>{
+ const consumers=[...(references.get(path)?.values()??[])];
+ return {path,inventoryKind:datasetKinds.get(path),consumers,status:consumers.some(r=>r.kind==='exact_static_path')?'exact_static_reference_not_runtime_verified':consumers.length?'candidate_reference_review':'no_literal_reference_review_dynamic_or_documentary'};
+});
+const fileCountsByKind=Object.fromEntries(
+ ['previous_scope_file','retained_evidence_file','encoded_registry_file','build_reference_file'].map(kind=>[kind,datasets.filter(row=>row.inventoryKind===kind).length]),
+);
+const datasetInventory={
+ scope:'Tracked files in the previous data roots, scripts/data/evidence, encoded public registry assets and the Census county identity reference used by the catalog build. Evidence folders can include originals, manifests and derived diagnostics. Sources and runtime delivery require separate measures.',
+ fileCountsByKind,
+};
+const workspacePackages={};
+for(const p of tracked.filter(p=>/^(lib|artifacts)\/.+\/package\.json$/.test(p))){
+ const pkg=JSON.parse(readFileSync(p,'utf8'));
+ if(typeof pkg.name==='string'&&pkg.name.startsWith('@workspace/'))workspacePackages[pkg.name]={directory:dirname(p),exports:pkg.exports};
+}
+const graphPaths=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&!p.includes('/evidence/'));
+const dependencyTrace=traceModuleDependencies({paths:graphPaths,read:p=>readFileSync(p,'utf8'),packages:workspacePackages,roots:{frontend:'artifacts/ems-territory-intelligence/src/main.tsx',api:'artifacts/api-server/src/index.ts',build:'artifacts/ems-territory-intelligence/vite.config.ts'}});
+const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
+for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
+for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}
+for(const item of datasets)for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
+const report={schemaVersion:1,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
+writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

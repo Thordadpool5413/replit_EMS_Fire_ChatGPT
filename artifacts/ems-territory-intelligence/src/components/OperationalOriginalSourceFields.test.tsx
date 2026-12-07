@@ -1,0 +1,53 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {retainedNerisObservation,retainedNfirsObservation,NFIRS_REFERENCE} from '../services/retainedOperationalEvidence';
+import {NERIS_INCIDENT_LAYER,NERIS_INCIDENT_REFERENCE} from '../services/nerisIncidentContract';
+import {NERIS_DEPARTMENT_LAYER,NERIS_DEPARTMENT_REFERENCE} from '../services/nerisDepartmentFactsContract';
+import {OperationalOriginalSourceFields} from './OperationalOriginalSourceFields';
+import {NerisStationSourceDetails} from './NerisStationSourceDetails';
+import type {NerisMapRow} from '../services/nerisStationMap';
+const hash='a'.repeat(64),desc={file:'FL-aaaaaaaaaaaa.json.gz',sha256:hash,decodedSha256:hash,directorySha256:hash};
+const dates={retrievedAt:'2026-11-29T21:57:34.306Z',sourceModifiedAt:'2026-11-28T21:21:19.070Z'};
+const incident={...dates,sourceUrl:NERIS_INCIDENT_LAYER,referenceUrl:NERIS_INCIDENT_REFERENCE};
+const department={...dates,sourceUrl:NERIS_DEPARTMENT_LAYER,referenceUrl:NERIS_DEPARTMENT_REFERENCE};
+test('rolling NERIS evidence conserves exact timestamps and does not invent incident grain',()=>{
+ const native=[18,null,1795900000123];
+ const o=retainedNerisObservation('neris-incidents','FL','FD12345678',native,incident,desc);
+ assert.deepEqual(o.row,native);
+ const html=renderToStaticMarkup(<OperationalOriginalSourceFields observation={o}/>);
+ assert.match(html,/<dt>Public report rows<\/dt><dd>18<\/dd>/);
+ assert.match(html,/<dt>First call timestamp<\/dt><dd>Not reported<\/dd>/);
+ assert.match(html,/epoch ms 1795900000123/);assert.match(html,/not unique incidents/);
+ assert.match(html,/Do not distribute department counts/);
+ assert.throws(()=>retainedNerisObservation('neris-incidents','FL','FD12345678',[0,null,null],incident,desc));
+ assert.throws(()=>retainedNerisObservation('neris-incidents','FL','FD12345678',[10,20,10],incident,desc));
+});
+test('department counts and capabilities preserve zero, missing and reported scope',()=>{
+ const native={counts:{unit_count:0,firefighters_career_ft:12},capabilities:{ems_services:'BLS TRANSPORT'},exportDate:null,website:'https://example.org/'};
+ const o=retainedNerisObservation('neris-departments','FL','FD12345678',native,department,desc);
+ assert.deepEqual(o.row,native);
+ const html=renderToStaticMarkup(<OperationalOriginalSourceFields observation={o}/>);
+ assert.match(html,/unit_count\)<\/dt><dd>0<\/dd>/);
+ assert.match(html,/station_count\)<\/dt><dd>Not reported<\/dd>/);
+ assert.match(html,/BLS TRANSPORT/);assert.match(html,/not validated current inventory/);
+ assert.throws(()=>retainedNerisObservation('neris-departments','FL','FD12345678',{...native,counts:{unit_count:-1}},department,desc));
+});
+test('historical NFIRS reports retain subset counts and never become current transport data',()=>{
+ const o=retainedNfirsObservation('FL','12345',[40,0],hash);
+ const html=renderToStaticMarkup(<OperationalOriginalSourceFields observation={o}/>);
+ assert.match(html,/Primary incident report rows<\/dt><dd>40<\/dd>/);
+ assert.match(html,/300 series\)<\/dt><dd>0<\/dd>/);
+ assert.match(html,/not an additional total/);assert.match(html,/not a count of EMS transports/i);
+ assert.match(html,/2024/);assert.equal(o.kind==='nfirs-incidents'&&o.referenceUrl,NFIRS_REFERENCE);
+ assert.throws(()=>retainedNfirsObservation('FL','12345',[4,5],hash));
+});
+test('station native location and parent state remain independent without inheriting department totals',()=>{
+ const s:NerisMapRow={id:'ST123',parentId:'FD12345678',oid:123,name:'Station',parentName:'Department',parentState:'GA',address:['10 Main',null,'Example','FL','12345'],coordinates:[25.12345678,-80.23456789],exportDate:null,sharedPoint:true,physicalStreetFormat:true,parentNameConflict:false,countyFips:'12009',countyBasis:'generalized-boundary'};
+ const html=renderToStaticMarkup(<NerisStationSourceDetails station={s} parentState={s.parentState}/>);
+ assert.match(html,/Parent department state<\/dt><dd>GA<\/dd>/);
+ assert.match(html,/Reported station state<\/dt><dd>FL<\/dd>/);
+ assert.match(html,/25\.12345678/);assert.match(html,/12009/);assert.match(html,/generalized-boundary/);
+ assert.match(html,/are not station-level observations/);
+});

@@ -1,8 +1,11 @@
 import path from 'path';
+import { execFileSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import {providerCatalog} from './build/providerCatalog';
 import {pwaRevision} from './build/pwaRevision';
+import {sourceRevision} from './build/sourceRevision';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
@@ -28,13 +31,26 @@ if (!basePath) {
   );
 }
 
+const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
+  cwd: import.meta.dirname,
+  encoding: 'utf8',
+}).trim();
+if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceCommit)) {
+  throw new Error(`Could not determine a valid source commit SHA: "${sourceCommit}"`);
+}
+
 export default defineConfig({
   base: basePath,
+  define: {
+    __APP_SOURCE_COMMIT__: JSON.stringify(sourceCommit),
+  },
   plugins: [
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
     pwaRevision(),
+    sourceRevision(sourceCommit),
+    providerCatalog(path.resolve(import.meta.dirname)),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined
       ? [

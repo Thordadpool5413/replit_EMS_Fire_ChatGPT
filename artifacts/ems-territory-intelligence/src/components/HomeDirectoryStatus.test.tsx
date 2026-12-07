@@ -43,7 +43,7 @@ test('a completed empty directory differs from zero matches in a populated direc
   const empty = resolveHomeDirectoryNotice({ status: 'ready', loaded: 0 }, 0, 46669);
   const filtered = resolveHomeDirectoryNotice({ status: 'ready', loaded: 85 }, 0);
   assert.equal(empty?.kind, 'empty');
-  assert.match(empty?.title ?? '', /No saved agency profiles/);
+  assert.match(empty?.title ?? '', /Explore public provider profiles/);
   assert.match(empty?.description ?? '', /46,669 public USFA and NPPES registry listings/);
   assert.equal(filtered?.kind, 'filtered-empty');
   assert.match(filtered?.description ?? '', /85 agency records loaded overall/);

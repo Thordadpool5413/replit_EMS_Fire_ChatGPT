@@ -1,0 +1,153 @@
+import type { ProviderFundingEvidence } from '../data/providerProfileEvidence';
+import { departmentProfile, profileSourceKey } from './departmentIdentity';
+import type { DirectoryProvider } from './providerCatalog';
+import { normalizeAwardRecipientName } from './awardRecipientName';
+
+export const OPENFEMA_AFG_PROGRAM = 'Assistance to Firefighters Grants';
+const OPENFEMA_AFG_SOURCE =
+  'https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants';
+
+export type OpenFemaAfgRow = {
+  id: string;
+  awardNumber: string;
+  vendorState: string;
+  vendorName: string;
+  awardAmount: number | null;
+  fiscalYear: number;
+  programName: string;
+};
+
+export type OpenFemaAfgEdition = {
+  schemaVersion: 1;
+  source: string;
+  dataset: string;
+  datasetVersion: 1;
+  programName: string;
+  checked: string;
+  retrievedAt: string;
+  sourceRows: number;
+  firstFiscalYear: number;
+  lastFiscalYear: number;
+  records: OpenFemaAfgRow[];
+};
+
+export type FundingDisposition = {
+  sourceId:string; recipient:string; status:'linked'|'ambiguous'|'unmatched'|'outside_eligible_scope'|'duplicate_observation'|'review_required';
+  providerKeys:string[]; evidenceId?:string; sourceCounty?:string; reason?:string;
+};
+export type OpenFemaAfgCounters = {
+  sourceRows: number;
+  attachedRows: number;
+  ambiguousRows: number;
+  unmatchedRows: number;
+  profileCount: number;
+  firstFiscalYear: number;
+  lastFiscalYear: number;
+};
+
+export function resolveOpenFemaAfgAwards(
+  state: string,
+  providers: DirectoryProvider[],
+  edition: Pick<OpenFemaAfgEdition, 'checked' | 'records' | 'firstFiscalYear' | 'lastFiscalYear'>,
+) {
+  const names = new Map<string, Set<string>>();
+  for (const provider of providers) {
+    if (provider.ref.state !== state) continue;
+    const values = [provider.name, ...(provider.aliases ?? [])];
+    if (!values.some((value) => /\b(fire|ambulance|ems|rescue|emergency medical services)\b/i.test(value)))
+      continue;
+    const canonicalKey = profileSourceKey(departmentProfile(provider.ref));
+    for (const value of values) {
+      const name = normalizeAwardRecipientName(value);
+      if (!name) continue;
+      const owners = names.get(name) ?? new Set<string>();
+      owners.add(canonicalKey);
+      names.set(name, owners);
+    }
+  }
+
+  const byProvider: Record<string, ProviderFundingEvidence[]> = {};
+  const counters: OpenFemaAfgCounters = {
+    sourceRows: 0,
+    attachedRows: 0,
+    ambiguousRows: 0,
+    unmatchedRows: 0,
+    profileCount: 0,
+    firstFiscalYear: edition.firstFiscalYear,
+    lastFiscalYear: edition.lastFiscalYear,
+  };
+  const dispositions:FundingDisposition[]=[];
+  const profiles = new Set<string>();
+  const evidenceIds = new Set<string>();
+
+  for (const row of edition.records) {
+    if (row.vendorState !== state) continue;
+    counters.sourceRows++;
+    const entry={sourceId:row.id,recipient:row.vendorName};
+    if (row.programName !== OPENFEMA_AFG_PROGRAM || !row.id || !row.vendorName) {
+      counters.unmatchedRows++;
+      dispositions.push({...entry,status:'unmatched',providerKeys:[]});
+      continue;
+    }
+    const owners = names.get(normalizeAwardRecipientName(row.vendorName));
+    if (!owners?.size) {
+      counters.unmatchedRows++;
+      dispositions.push({...entry,status:'unmatched',providerKeys:[]});
+      continue;
+    }
+    if (owners.size !== 1) {
+      counters.ambiguousRows++;
+      dispositions.push({...entry,status:'ambiguous',providerKeys:[...owners].sort()});
+      continue;
+    }
+
+    const [key] = owners;
+    const evidenceId = `fema-afg:${row.id}`;
+    if (evidenceIds.has(evidenceId))
+      throw new Error(`Duplicate OpenFEMA AFG source record: ${row.id}`);
+    evidenceIds.add(evidenceId);
+    const amountBasis =
+      'OpenFEMA-reported award amount. FEMA notes funds may be de-obligated and the amount is not final until the award is closed.';
+    const evidence: ProviderFundingEvidence = {
+      evidenceType: 'fema-afg',
+      evidenceId,
+      documentId: row.id,
+      awardCode: row.awardNumber,
+      awardCycle: `FY ${row.fiscalYear}`,
+      recipient: row.vendorName,
+      amountBasis,
+      fundingStatus: 'FEMA Assistance to Firefighters Grant recipient; closure and final net amount are not established by this row.',
+      title: `Assistance to Firefighters Grant · ${row.awardNumber}`,
+      ...(row.awardAmount !== null ? { amount: row.awardAmount } : {}),
+      status: 'Awarded',
+      fiscalYear: row.fiscalYear,
+      basis:
+        `OpenFEMA identifies ${row.vendorName} as the grant recipient for ${row.programName} ` +
+        `in FY ${row.fiscalYear}. This award record does not establish a specific item, ` +
+        `purchase, expenditure, supplier, delivery, ownership or current equipment inventory.`,
+      source: {
+        label: `OpenFEMA AFG · ${row.awardNumber}`,
+        date: `FY ${row.fiscalYear}`,
+        url: `${OPENFEMA_AFG_SOURCE}/${encodeURIComponent(row.id)}`,
+        excerpt: `${row.vendorName} · ${row.programName} · award amount as reported by FEMA.`,
+      },
+      rowId: row.awardNumber,
+      observedOn: edition.checked,
+    };
+    (byProvider[key] ??= []).push(evidence);
+    profiles.add(key);
+    counters.attachedRows++;
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId});
+  }
+  counters.profileCount = profiles.size;
+  return { byProvider, counters, dispositions };
+}
+
+// Source-grain public observation; independent of recipient identity resolution.
+export type AfgSourceObservation={
+ awardNumber:string; fiscalYear:number; awardAmount:number|null;
+ programName:string; sourceUrl:string; observedOn:string;
+};
+export function afgSourceObservation(row:OpenFemaAfgRow,observedOn:string):AfgSourceObservation{
+ return {awardNumber:row.awardNumber,fiscalYear:row.fiscalYear,awardAmount:row.awardAmount,programName:row.programName,sourceUrl:OPENFEMA_AFG_SOURCE+'/'+encodeURIComponent(row.id),observedOn};
+}

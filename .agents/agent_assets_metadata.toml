@@ -19,14 +19,14 @@ content_type = "text/markdown"
 id = "dmm-nZT7TH1G7kQ2-WfIM"
 uri = "file://research/notes.md"
 type = "text"
-title = "EMS & Fire Data Research Notes"
-description = "Research scope, coverage checklist, and findings log for the data-source analysis."
+title = "Procurement Evidence Research Notes"
+description = "The scope, source checks, and findings for verifying these two public procurement records."
 logical_id = "b6847ef8-0bfc-4ad2-bddd-b47df7443169"
-content_hash = "sha256:32ec0955758e7e4b3f71d994604d70f547303d724f7e470cc06806b279a7b443"
-size = 1963
-mtime_ms = 1793509638598
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/c130d594-9606-4322-8bcc-1153c33fa2e3"
-storage_version_token = "1793509643159779"
+content_hash = "sha256:de7fd5add6cbb08675cd8f8fdeffc8f99348103722468d31c11e402b3ecec998"
+size = 5463
+mtime_ms = 1795982137181
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b6847ef8-0bfc-4ad2-bddd-b47df7443169/601bc5c9-e15a-4478-bcc7-a15ef973ac95"
+storage_version_token = "1795982137895760"
 content_type = "text/markdown"
 
 [[outputs]]
@@ -209,4 +209,158 @@ size = 72801
 mtime_ms = 1794630504959
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/4b92a8fd-bb35-414f-ab53-2e1d64d7793d/4d6b7f12-1c8a-481a-b5d5-a616233fd6be"
 storage_version_token = "1794630551919081"
+content_type = "image/png"
+
+[[outputs]]
+id = "G32pXPpRfZ5vUSJPnnDtj"
+uri = "file://research/provider-evidence-source-inventory.md"
+type = "text"
+title = "Public provider evidence: findings and integration priorities"
+description = "Cited report covering AEDs, clinical outcomes, purchasing, grants, safe matching rules and limits."
+logical_id = "337fafb6-a7b5-4e1a-985a-b0006ff34857"
+content_hash = "sha256:62e06a2915309c1059e62309222646c0b2cec75ec58bed46c7bcbf1d09f8b135"
+size = 33096
+mtime_ms = 1795918366691
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/337fafb6-a7b5-4e1a-985a-b0006ff34857/ceb6b545-8660-408a-9512-5602aa04c559"
+storage_version_token = "1795918431084667"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "OirFoFIx9EKulGeX1cnCj"
+uri = "file://research/provider-evidence-source-inventory.csv"
+type = "table"
+title = "Detailed public-source inventory"
+description = "38 source entries with owners, identifiers, fields, geography, dates, access and provider-matching limits."
+logical_id = "2c5c7bba-4c03-411d-a460-a586733dbbbe"
+content_hash = "sha256:70b840343c8ba9b41e80d745556b340e3dbd4b645a7e498d5eb300a59fe81dff"
+size = 31028
+mtime_ms = 1795918430232
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/2c5c7bba-4c03-411d-a460-a586733dbbbe/504448cb-c0b5-432b-9a95-1c9116182e97"
+storage_version_token = "1795918431690464"
+content_type = "text/csv"
+
+[[outputs]]
+id = "qFZCC0uygMFwS0Xss-vsS"
+uri = "file://research/evidence-cycle-procurement-audit.md"
+type = "text"
+title = "Brevard and Chicago Procurement Evidence Audit"
+description = "What public records establish about approval, contract payments, delivery gaps, and provider-profile updates."
+logical_id = "89c1c92b-3bfd-444c-a0b9-b3009e767906"
+content_hash = "sha256:2d161fc41e9271beb79f702e9b92658d938c64669a53dbe117b0e8f6b1baff23"
+size = 13099
+mtime_ms = 1795983214941
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/89c1c92b-3bfd-444c-a0b9-b3009e767906/ed0c4ac9-63a3-4fc9-a6e6-5b43dcb3ece4"
+storage_version_token = "1795983253074328"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "B0r2YEeo8iiEVcs1YT6G6"
+uri = "file://generated-artifacts/provider-import/review.html"
+type = "html"
+title = "Provider import review"
+description = "Read-only review of 45,441 profiles: 34,572 proposed identities and 10,869 holds, with state and county counts. No database writes."
+logical_id = "912eabaa-f1c7-4b4c-9c8a-688c8cf97a77"
+content_hash = "sha256:585f211c3003e402e060a7a44948ddda242a2d2c7b3fc72910e936963452a6ad"
+size = 72586
+mtime_ms = 1795992003005
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/912eabaa-f1c7-4b4c-9c8a-688c8cf97a77/a8e6d0b2-dd20-4069-ba00-4cbcf66e0f52"
+storage_version_token = "1795992106775439"
+content_type = "text/html"
+
+[[outputs]]
+id = "bF8IiGPpZHg6PDgREmpTN"
+uri = "file://generated-artifacts/provider-import/county-review.csv"
+type = "table"
+title = "County import review counts"
+description = "Proposed, duplicate and held identity counts by state and reported primary county. Held records receive no proposed county assignment."
+logical_id = "bbd61936-7f83-4ca7-a64c-338a1f591390"
+content_hash = "sha256:f70fd0365f0c938f1a1264aff0da42c4f604b6b0f0174f11b5327fe8028eb8d9"
+size = 49233
+mtime_ms = 1795991714398
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/bbd61936-7f83-4ca7-a64c-338a1f591390/bf90de11-f292-4e6a-a43e-acdafa725b81"
+storage_version_token = "1795992107347706"
+content_type = "text/csv"
+
+[[outputs]]
+id = "5UUYGIEKe_gcHbtAS2WkH"
+uri = "file://generated-artifacts/provider-import/provider-review.csv"
+type = "table"
+title = "Individual provider import review"
+description = "All 45,441 public source profiles with listing names, identity references, proposed or held status, reasons and source links where available. No private saved-record data."
+logical_id = "16003ae8-fa82-410c-a8f7-2683be6e1299"
+content_hash = "sha256:0415052f3432fb77f230fb87e49d5732694f376366144bd5ab763e9ad905124f"
+size = 12809411
+mtime_ms = 1795992196502
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/16003ae8-fa82-410c-a8f7-2683be6e1299/2a81ff82-31ab-4fce-ae52-f83434278c81"
+storage_version_token = "1795992257706733"
+content_type = "text/csv"
+
+[[outputs]]
+id = "nKdAZhoLlE8bKKkAwfDmF"
+uri = "file://generated-artifacts/provider-import-current/review.html"
+type = "html"
+title = "Current nationwide provider import review"
+description = "Updated to the current canonical catalogs: 45,388 profiles examined, 34,572 proposed, 10,816 held; zero database writes."
+logical_id = "526163aa-bd17-4e9d-b5f3-7006c16fe7eb"
+content_hash = "sha256:0fd2f259eec1c9278d1e348ba6ae6435e2289d2702596501f019265fac603ee9"
+size = 72692
+mtime_ms = 1796008716541
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/526163aa-bd17-4e9d-b5f3-7006c16fe7eb/22ae95aa-21fc-4d36-95a8-5183d4d78c12"
+storage_version_token = "1796009507712817"
+content_type = "text/html"
+
+[[outputs]]
+id = "d3zYlrFVyW-THgDAOeK8T"
+uri = "file://generated-artifacts/provider-import-current/provider-review.csv"
+type = "table"
+title = "Current individual-provider review"
+description = "Every current provider proposal and hold, with source identity and reported versus proposed county assignments."
+logical_id = "b4916aee-b947-4dd0-bf6c-46353a37553c"
+content_hash = "sha256:2ffb919d292efb7bad5f3bee94bad729b6b3cdca7fec4d37454612d22b07733e"
+size = 12799051
+mtime_ms = 1796008716537
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/b4916aee-b947-4dd0-bf6c-46353a37553c/d9a29793-c308-45ec-9652-a32646ec817d"
+storage_version_token = "1796009508844469"
+content_type = "text/csv"
+
+[[outputs]]
+id = "PS4AAp7vrmPV5TTZ2_MsE"
+uri = "file://generated-artifacts/replit-provider-import-20261130/results.html"
+type = "html"
+title = "Verified Replit provider import results"
+description = "Actual development insertion, complete repeat-run and public API results, state counts, and remaining evidence boundaries."
+logical_id = "108a2a28-aa84-48c6-b0e3-0c932fab32f6"
+content_hash = "sha256:9ab5161921a74f264e88db15ef74820593a0ddd45d51170ba1964234f8aa3072"
+size = 5857
+mtime_ms = 1796020620228
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/108a2a28-aa84-48c6-b0e3-0c932fab32f6/a8bab722-232e-4f44-a9a1-74d1806db2ce"
+storage_version_token = "1796020656091400"
+content_type = "text/html"
+
+[[outputs]]
+id = "4i9xH9WxbWLv9jH5U_wmJ"
+uri = "file://generated-artifacts/replit-provider-import-20261130/held-source-identities.csv"
+type = "table"
+title = "Provider identities held for review"
+description = "10,855 public source identities with geography, identity or duplication reasons; none was forced into the saved directory."
+logical_id = "a5000f58-346e-4dc8-a052-7be2b53dd624"
+content_hash = "sha256:440d9119a440fab215ccb92d2ced2e14dcde1676b794251e04056bf328a32243"
+size = 1306964
+mtime_ms = 1796020620316
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/a5000f58-346e-4dc8-a052-7be2b53dd624/3719a296-1c4b-4ecb-8773-c7b933f8d637"
+storage_version_token = "1796020656848079"
+content_type = "text/csv"
+
+[[outputs]]
+id = "pXrY0OTU33iieYB6f8DaU"
+uri = "file://generated-artifacts/idaho-ems-awards/saved-award-390.png"
+type = "image"
+title = "New source-linked grant evidence on a provider profile"
+description = "Development phone view: Burley Fire Department’s $6,800 FY2025 AED project grant, retained as an award—not installed inventory."
+logical_id = "ac150039-aef1-4a1c-a64a-856a57943a03"
+content_hash = "sha256:13c131622602ada1f96a7e08f1aee64b2df8267d78efc3742b1868125bd28939"
+size = 78821
+mtime_ms = 1796040164947
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:41009bb1-0b9e-4cbe-91f9-18fe8269e137/ac150039-aef1-4a1c-a64a-856a57943a03/653e8cf2-14b9-4b44-87bd-9eb3cdc66d51"
+storage_version_token = "1796040248705192"
 content_type = "image/png"

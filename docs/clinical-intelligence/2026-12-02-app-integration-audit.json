@@ -1,0 +1,357 @@
+{
+  "edition": "2026-12-02",
+  "scope": "App integration of source-matched roster roles and documented institutional roles; directory denominator not legal EMS eligibility.",
+  "profiles": 45580,
+  "sourceRoutes": 70553,
+  "newProfiles": 994,
+  "newTexasProfiles": 988,
+  "newOfficialRoleProfiles": 6,
+  "newOfficialRoles": 8,
+  "newAgencyQualityRows": 2,
+  "publishedPhysicianNpis": 324,
+  "cmsCounts": {
+    "annual": {
+      "rows": 255,
+      "npis": 255
+    },
+    "procedures": {
+      "rows": 1607,
+      "npis": 246
+    },
+    "measures": {
+      "rows": 195,
+      "npis": 14
+    },
+    "scores": {
+      "rows": 82,
+      "npis": 68
+    }
+  },
+  "stateCoverage": {
+    "AK": {
+      "directoryProfiles": 233,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 1,
+      "newAgencyQualityRows": 0
+    },
+    "AL": {
+      "directoryProfiles": 1341,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "AR": {
+      "directoryProfiles": 1096,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "AZ": {
+      "directoryProfiles": 367,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 1,
+      "newAgencyQualityRows": 0
+    },
+    "CA": {
+      "directoryProfiles": 1364,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "CO": {
+      "directoryProfiles": 559,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "CT": {
+      "directoryProfiles": 409,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "DC": {
+      "directoryProfiles": 8,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "DE": {
+      "directoryProfiles": 94,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "FL": {
+      "directoryProfiles": 777,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "GA": {
+      "directoryProfiles": 980,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "HI": {
+      "directoryProfiles": 28,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "IA": {
+      "directoryProfiles": 1001,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "ID": {
+      "directoryProfiles": 330,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "IL": {
+      "directoryProfiles": 1617,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "IN": {
+      "directoryProfiles": 1141,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "KS": {
+      "directoryProfiles": 695,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "KY": {
+      "directoryProfiles": 1008,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "LA": {
+      "directoryProfiles": 621,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MA": {
+      "directoryProfiles": 791,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MD": {
+      "directoryProfiles": 521,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "ME": {
+      "directoryProfiles": 488,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MI": {
+      "directoryProfiles": 1261,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 1,
+      "newAgencyQualityRows": 0
+    },
+    "MN": {
+      "directoryProfiles": 920,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MO": {
+      "directoryProfiles": 1113,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MS": {
+      "directoryProfiles": 906,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "MT": {
+      "directoryProfiles": 463,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NC": {
+      "directoryProfiles": 1581,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 2,
+      "newAgencyQualityRows": 2
+    },
+    "ND": {
+      "directoryProfiles": 516,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NE": {
+      "directoryProfiles": 681,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NH": {
+      "directoryProfiles": 294,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NJ": {
+      "directoryProfiles": 1112,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NM": {
+      "directoryProfiles": 452,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NV": {
+      "directoryProfiles": 135,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "NY": {
+      "directoryProfiles": 2688,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "OH": {
+      "directoryProfiles": 2453,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "OK": {
+      "directoryProfiles": 1102,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "OR": {
+      "directoryProfiles": 555,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "PA": {
+      "directoryProfiles": 3495,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "RI": {
+      "directoryProfiles": 117,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "SC": {
+      "directoryProfiles": 745,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "SD": {
+      "directoryProfiles": 448,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "TN": {
+      "directoryProfiles": 932,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "TX": {
+      "directoryProfiles": 4041,
+      "newIntegratedProfiles": 988,
+      "newNamedRoles": 988,
+      "newAgencyQualityRows": 0
+    },
+    "UT": {
+      "directoryProfiles": 297,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "VA": {
+      "directoryProfiles": 925,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 1,
+      "newAgencyQualityRows": 0
+    },
+    "VT": {
+      "directoryProfiles": 309,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "WA": {
+      "directoryProfiles": 665,
+      "newIntegratedProfiles": 1,
+      "newNamedRoles": 2,
+      "newAgencyQualityRows": 0
+    },
+    "WI": {
+      "directoryProfiles": 1118,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "WV": {
+      "directoryProfiles": 611,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    },
+    "WY": {
+      "directoryProfiles": 176,
+      "newIntegratedProfiles": 0,
+      "newNamedRoles": 0,
+      "newAgencyQualityRows": 0
+    }
+  },
+  "txAudit": {
+    "source_edition": "2026-12-01",
+    "source_run": 46958647152,
+    "identity_run": 46959999413,
+    "ledger_run": 46960921451,
+    "counts": {
+      "source_rows": 1458,
+      "hold_missing_canonical_route": 266,
+      "hold_credential_or_status": 5,
+      "hold_unresolved_npi": 117,
+      "hold_multiple_or_existing_appointment": 31,
+      "release_profiles": 988,
+      "release_appointment_rows": 988
+    },
+    "sha256": "fdb08b24fe4e0f02164762ccf76fcf579c15a2c30287caf4cb5458ac116ed95e",
+    "release_note": "Roster evidence, not independent license or tenure verification. No inferred clinical outcomes."
+  },
+  "evidenceSha256": "0c878ce75d9cc187eaec8a0fa31f212e24f9499f7b8936f7b20797d467bedf7b",
+  "cmsSha256": "81d5889ec4e3014c3922b1d272b6f4a790890d4b68478ec3ba66d802cb094d83"
+}

@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-11-30",
+  "status": "discovery_seeds_only",
+  "sources": [
+    {
+      "id": "fl_ems",
+      "name": "Florida DOH EMS service provider and medical director rosters",
+      "discoveryUrl": "https://www.floridahealth.gov/licensing-regulations/emergency-medical-services-system/ems-service-provider/",
+      "acquisitionMode": "official roster documents",
+      "allowedScope": [
+        "provider",
+        "oversight_relationship"
+      ],
+      "limits": "Join current roster editions on verified license/agency identifier; name/role alone does not establish a global physician identity.",
+      "fieldFamilies": [
+        "provider",
+        "oversight"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "tx_ems",
+      "name": "Texas DSHS extended EMS provider and first responder rosters",
+      "discoveryUrl": "https://www.dshs.texas.gov/dshs-ems-trauma-systems/open-records-requests",
+      "acquisitionMode": "official monthly rosters",
+      "allowedScope": [
+        "provider",
+        "oversight_relationship"
+      ],
+      "limits": "Keep EMS and first responder identifier namespaces distinct; verify current license status.",
+      "fieldFamilies": [
+        "provider",
+        "oversight"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "state_ems",
+      "name": "Other state EMS authorities",
+      "discoveryUrl": null,
+      "acquisitionMode": "state-specific roster, portal, report",
+      "allowedScope": [
+        "provider",
+        "oversight_relationship",
+        "reporting_entity"
+      ],
+      "limits": "Resolve official source per jurisdiction; no uniform API.",
+      "fieldFamilies": [
+        "provider",
+        "oversight",
+        "clinical",
+        "protocol",
+        "governance"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "state_board",
+      "name": "State medical licensing boards",
+      "discoveryUrl": null,
+      "acquisitionMode": "official license search or allowed bulk",
+      "allowedScope": [
+        "physician"
+      ],
+      "limits": "Verify actual license state, status, expiration and authority; no bulk assumption.",
+      "fieldFamilies": [
+        "physician"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "nppes",
+      "name": "NPPES individual and organization registry",
+      "discoveryUrl": "https://npiregistry.cms.hhs.gov/api-page",
+      "acquisitionMode": "API or bulk documentation",
+      "allowedScope": [
+        "physician",
+        "billing_organization"
+      ],
+      "limits": "NPI type 1 vs type 2; not licensure, certification or appointment evidence. Verify endpoint/version and professional-use address.",
+      "fieldFamilies": [
+        "physician",
+        "billing"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "agency_official",
+      "name": "Individual agency, municipality, county official documents",
+      "discoveryUrl": null,
+      "acquisitionMode": "official public page, contract, annual report, appointment",
+      "allowedScope": [
+        "provider",
+        "oversight_relationship",
+        "reporting_entity",
+        "relationship"
+      ],
+      "limits": "Discover from official jurisdiction/agency site; retain record and scope.",
+      "fieldFamilies": [
+        "oversight",
+        "clinical",
+        "protocol",
+        "governance",
+        "equipment",
+        "decision",
+        "network"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "nemsis",
+      "name": "NEMSIS public-release research data",
+      "discoveryUrl": "https://nemsis.org/using-ems-data/request-research-data/",
+      "acquisitionMode": "published reports or permitted research dataset",
+      "allowedScope": [
+        "national",
+        "permitted_deidentified_cohort"
+      ],
+      "limits": "Agency, reporting-state and hospital identifiers absent in public release. No identifiable agency outcomes; verify terms.",
+      "fieldFamilies": [
+        "benchmark",
+        "definition"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "nemsqa",
+      "name": "NEMSQA measure specifications",
+      "discoveryUrl": "https://www.nemsqa.org/measures",
+      "acquisitionMode": "published definitions; account may be required for detailed specs",
+      "allowedScope": [
+        "measure_definition"
+      ],
+      "limits": "Definitions only; no provider scores. Verify version and usage.",
+      "fieldFamilies": [
+        "definition"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "cares",
+      "name": "CARES cardiac arrest registry",
+      "discoveryUrl": "https://mycares.net/",
+      "acquisitionMode": "published permitted aggregates; authorized aggregate partner feed only",
+      "allowedScope": [
+        "published_reporting_entity",
+        "benchmark"
+      ],
+      "limits": "No assumption of open named-agency data; verify permissions; exclude patient-level records.",
+      "fieldFamilies": [
+        "clinical",
+        "benchmark",
+        "governance"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "austin_omd",
+      "name": "Austin-Travis County OMD clinical performance indicators",
+      "discoveryUrl": "https://catalog.data.gov/dataset/ems-quarterly-omd-clinical-performance-indicators",
+      "acquisitionMode": "open data catalog to JSON/CSV",
+      "allowedScope": [
+        "regional_system"
+      ],
+      "limits": "System data, not automatically agency data; verify actual rows/dates, definition, rights.",
+      "fieldFamilies": [
+        "clinical",
+        "benchmark"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "austin_reports",
+      "name": "Austin-Travis County EMS reports",
+      "discoveryUrl": "https://www.austintexas.gov/ems/reports",
+      "acquisitionMode": "published reports/dashboard",
+      "allowedScope": [
+        "reporting_entity"
+      ],
+      "limits": "Actuals vs targets, estimates and system scope; no blanket agency inheritance.",
+      "fieldFamilies": [
+        "clinical",
+        "governance"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "king_reports",
+      "name": "King County EMS reports and publications",
+      "discoveryUrl": "https://kingcounty.gov/depts/health/emergency-medical-services/reports.aspx",
+      "acquisitionMode": "annual reports",
+      "allowedScope": [
+        "regional_system"
+      ],
+      "limits": "Use precisely described system or named cohort; no assignment to individual departments.",
+      "fieldFamilies": [
+        "clinical",
+        "benchmark",
+        "governance"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "cms_service",
+      "name": "CMS Medicare Physician & Other Practitioners by Provider and Service",
+      "discoveryUrl": "https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service",
+      "acquisitionMode": "API/bulk year-specific releases",
+      "allowedScope": [
+        "billing_organization"
+      ],
+      "limits": "Original Medicare Part B; verify HCPCS, POS, payment basis, suppression, edition; not total EMS patients.",
+      "fieldFamilies": [
+        "billing"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "cms_gadcs",
+      "name": "CMS Ground Ambulance Data Collection System",
+      "discoveryUrl": "https://www.cms.gov/medicare/payment/fee-schedules/ambulance/medicare-ground-ambulance-data-collection-system",
+      "acquisitionMode": "public guidance and published analyses",
+      "allowedScope": [
+        "published_reporting_entity",
+        "benchmark"
+      ],
+      "limits": "Costs, revenue and utilization, not clinical outcomes; do not assume agency-level public files.",
+      "fieldFamilies": [
+        "billing",
+        "benchmark"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "cms_open_payments",
+      "name": "CMS Open Payments",
+      "discoveryUrl": "https://openpaymentsdata.cms.gov/datasets/download",
+      "acquisitionMode": "annual bulk files",
+      "allowedScope": [
+        "physician"
+      ],
+      "limits": "Identity must be corroborated. Published transactions not evidence of bias or preference.",
+      "fieldFamilies": [
+        "disclosure"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "pubmed",
+      "name": "NCBI PubMed E-utilities",
+      "discoveryUrl": "https://ncbi.nlm.nih.gov/home/develop/api/",
+      "acquisitionMode": "API metadata",
+      "allowedScope": [
+        "publication",
+        "physician_authorship"
+      ],
+      "limits": "Author identity corroboration, correction/retraction and study context. No causal conclusions or purchasing preferences.",
+      "fieldFamilies": [
+        "research"
+      ],
+      "discoveryStatus": "official_page_located",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "orcid",
+      "name": "ORCID public identity information",
+      "discoveryUrl": "https://orcid.org/",
+      "acquisitionMode": "public records per applicable terms",
+      "allowedScope": [
+        "physician_authorship"
+      ],
+      "limits": "Verify author affiliation/identity; not all authors have ORCID.",
+      "fieldFamilies": [
+        "research"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "authorized_aggregate",
+      "name": "Authorized aggregate agency or hospital outcome data",
+      "discoveryUrl": null,
+      "acquisitionMode": "approved workspace-only import or integration",
+      "allowedScope": [
+        "authorized_reporting_entity"
+      ],
+      "limits": "Separate approval, use terms, tenant permissions, no patient-level rows; no public export.",
+      "fieldFamilies": [
+        "clinical",
+        "governance",
+        "network"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    },
+    {
+      "id": "hospital_official",
+      "name": "Official hospital/designation/clinical partnership source",
+      "discoveryUrl": null,
+      "acquisitionMode": "official hospital or state designation records",
+      "allowedScope": [
+        "hospital",
+        "relationship"
+      ],
+      "limits": "Designation does not establish receiving relationship; require explicit partnership evidence.",
+      "fieldFamilies": [
+        "network",
+        "governance"
+      ],
+      "discoveryStatus": "research_required",
+      "operationalStatus": "not_implemented_or_verified_in_this_package",
+      "nativeSchema": null,
+      "rightsStatus": "requires_source_specific_review",
+      "lastDataEdition": null,
+      "adapterPath": null
+    }
+  ]
+}

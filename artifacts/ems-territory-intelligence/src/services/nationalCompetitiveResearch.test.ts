@@ -67,3 +67,12 @@ test('notice lifecycle labels never turn an award or intent into a solicitation'
  assert.equal(commercialResearchStatus({...notice,sourceType:'Solicitation',deadlineLocal:null},now),'solicitation');
  assert.equal(commercialResearchStatus(supplier,now),'supplier');assert.equal(commercialResearchStatus(grant,now),'funding');
 });
+
+test('recognize standalone AEDs separately from monitor defibrillators',()=>{
+ for(const name of ['LIFEPAK 1000','LIFEPAK CR2','Philips HeartStart FRx','HeartSine','ZOLL AED Plus']){
+   assert.ok(productMentions(name).some(x=>x.family==='aed'),name);
+   assert.ok(!productMentions(name).some(x=>x.family==='monitors'),name);
+ }
+ assert.ok(productMentions('LIFEPAK 15').some(x=>x.family==='monitors'));
+ assert.ok(!productMentions('LIFEPAK 15').some(x=>x.family==='aed'));
+});

@@ -41,7 +41,7 @@ export type EquipmentStatus = 'In service reported' | 'Documented historically' 
 export type EquipmentAssetScope = 'response-fleet' | 'public-access' | 'municipal-mixed' | 'department-allocation' | 'leased-assets' | 'maintenance-scope' | 'unresolved';
 export type EquipmentQuantityBasis = 'dated-inventory' | 'purchase' | 'authorized' | 'requested' | 'service-covered' | 'allocation' | 'ordered-bundles' | 'leased-units' | 'replacement' | 'unresolved';
 export type EquipmentAssetEvent = {
-  kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-reported';
+  kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-authorized' | 'replacement-reported';
   /** Preserve the actual precision and wording of the retained date. */
   date: string;
   note: string;
@@ -392,7 +392,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       },
       {
         category: 'aed', quantity: 22, status: 'Proposed purchase',
-        assetContext:{scope:'public-access',quantityBasis:'requested'},
+        assetContext:{scope:'public-access',quantityBasis:'requested',events:[{kind:'replacement-proposed',date:flaglerBudget.date,note:'22 AEDs requested; later county announcement reports replacement but does not establish the exact quantity or transaction.'}]},
         deployment: 'County public buildings and parks',
         details: 'June replacement request. This quantity applies to the request.',
         source: flaglerBudget,
@@ -571,6 +571,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         category: 'monitor', manufacturer: 'Stryker', supplier: 'Stryker Sales, LLC', model: 'LIFEPAK 35',
         quantity: 21, status: 'Purchase approved', approvedOn: '2026-08-05',
+        assetContext:{scope:'department-allocation',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2026-08-05',note:'Authorized purchase package includes trade-in of 16 existing LIFEPAK 15 V1 units; execution and delivery unreported.'}]},
         details: 'Commission authorized the purchase. The record does not state an executed purchase or delivery date.',
         source: pembrokePurchase,
       },
@@ -594,6 +595,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     equipment: [
       {
         category: 'monitor', model: 'ZOLL Zenix', quantity: 24, status: 'Proposed purchase',
+        assetContext:{scope:'department-allocation',quantityBasis:'requested',events:[{kind:'replacement-proposed',date:newportAgenda.date,note:'Staff recommended replacement monitor/defibrillators; approval and current procurement status unverified.'}]},
         details: 'Replacement monitor/defibrillators listed in the council staff recommendation.', source: newportAgenda,
       },
       {

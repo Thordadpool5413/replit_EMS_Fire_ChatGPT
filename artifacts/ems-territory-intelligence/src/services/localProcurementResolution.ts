@@ -18,7 +18,7 @@ export function watchMatchesEvidence(w:Watch,e:ProviderEvidence){
 }
 export function localReview(sample:LocalSample,context?:SourceContext,evidence?:ProviderEvidence){
  const relevant=localWatches.filter(w=>w.state===sample.state&&(!context||watchMatchesContext(w,context))&&(!evidence||watchMatchesEvidence(w,evidence)));
- const documents=relevant.map(w=>({watch:w,scope:sample.scopes.find(s=>s.id===w.id)}));
+ const documents=relevant.map(w=>{const scope=sample.scopes.find(s=>s.id===w.id);return {watch:w,scope,resolution:resolveLocalDocument(scope)};});
  const awards=new Map<string,LocalAward>(),conflicts=new Set<string>();
  if(!context&&!evidence)for(const s of sample.scopes)for(const row of s.awards){
   const prior=awards.get(row.id);if(prior&&JSON.stringify(prior)!==JSON.stringify(row))conflicts.add(row.id);else awards.set(row.id,row);
@@ -30,4 +30,11 @@ export async function loadLocalProcurement(state:string,signal:AbortSignal){
  const res=await fetch('/api/discovery/feed?'+new URLSearchParams({local:state}),{credentials:'omit',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
  if(!res.ok)throw Error('Local source sample unavailable');
  return validateWithPublicApiLineage('feed',await res.json(),v=>validateLocalSample(v,state));
+}
+
+export function resolveLocalDocument(scope:LocalSample['scopes'][number]|undefined){
+ if(!scope||scope.status==='unavailable')return {state:'unavailable',action:'Retrieve original source; retain prior evidence without inferring closure.'};
+ if(scope.status==='partial')return {state:'partial',action:'Resolve incomplete source retrieval before reviewing procurement status.'};
+ if(scope.document?.change==='changed')return {state:'revision-review',action:'Compare the changed original document and legislative status to the retained project; do not infer approval or execution from a fingerprint.'};
+ return {state:'historical-source-retrieved',action:'Review exact current legislative action and subsequent purchasing documents; retrieval alone cannot establish an active solicitation.'};
 }

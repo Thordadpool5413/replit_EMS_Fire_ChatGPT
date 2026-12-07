@@ -33,7 +33,7 @@ jobs:
       - name: Verify discovery contracts before network access
         run: pnpm --dir scripts exec tsx --test ../artifacts/api-server/src/lib/recurringDiscovery.test.ts
       - name: Verify procurement lifecycle monitoring contracts
-        run: pnpm --dir scripts exec tsx --test ../artifacts/ems-territory-intelligence/src/services/opportunityQualification.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementLifecycleMonitoring.test.ts
+        run: pnpm --dir scripts exec tsx --test ../artifacts/ems-territory-intelligence/src/services/opportunityQualification.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementLifecycleMonitoring.test.ts ../artifacts/ems-territory-intelligence/src/services/procurementAuthorityLifecycle.test.ts
       - name: Reconcile and publish public snapshot to data-only branch
         shell: bash
         run: |
@@ -154,9 +154,16 @@ jobs:
             git -C "$work" switch --orphan atlas-local-feed-initial
           fi
           test ! -L "$work/local"
-          pnpm --dir scripts exec tsx monitor-local-procurement.mts "$work/local"
+          pnpm --dir scripts exec tsx monitor-local-procurement.mts "$work/local" "$RUNNER_TEMP/atlas-local-lifecycle-audit.json"
           test "$(find "$work/local" -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 5
           git -C "$work" add -- local/
           git -C "$work" diff --cached --quiet && exit 0
           git -C "$work" -c user.name=atlas-discovery-bot -c user.email=atlas-discovery-bot@users.noreply.github.com commit -m "Refresh reviewed local procurement source samples"
           git -C "$work" push origin "HEAD:$ref"
+      - name: Retain local lifecycle resolution audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-lifecycle-resolution
+          path: ${{ runner.temp }}/atlas-local-lifecycle-audit.json
+          if-no-files-found: error
+          retention-days: 30

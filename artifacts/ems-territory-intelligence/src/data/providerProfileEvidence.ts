@@ -628,7 +628,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         title: 'Monitor/defibrillator purchase and accessories', amount: 1072958.05, status: 'Approved',
         basis: 'Not-to-exceed authorization including a $24,000 trade-in credit.',
-        purchasingVehicle: 'City Commission item 26-2757 · sole source', source: pembrokePurchase,
+        purchasingVehicle: 'City Commission item 26-2757 · sole source', transactionId:'pembroke-26-2757', source: pembrokePurchase,
       },
     ],
   },
@@ -650,7 +650,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     funding: [
       {
         title: 'Monitor and mechanical CPR replacement', amount: 1774636.53, status: 'Requested',
-        basis: 'Proposed appropriation from the Fire Department equipment fund.', purchasingVehicle: 'NPPGov contract PS 25850',
+        basis: 'Proposed appropriation from the Fire Department equipment fund.', purchasingVehicle: 'NPPGov contract PS 25850', transactionId:'newport-26-1985',
         source: newportAgenda,
       },
     ],
@@ -678,7 +678,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     funding: [{
       title: 'ZOLL defibrillator and AED contract 243444', amount: 10000000, status: 'Awarded',
       basis: 'Chicago’s contract register lists a ceiling through December 19, 2028; it is not spend. Separate City payment records show $9,399,198.40 across the retrieved 2024 summary and 2025–2026 payments through October 15, 2026. Those records do not show equipment quantities or delivery dates.',
-      purchasingVehicle: '243444',
+      purchasingVehicle: '243444', transactionId:'chicago-243444',
       source: { label: 'Chicago vendor and contract register, contract 243444', date: '2023-12-21',
         url: 'https://webapps1.chicago.gov/vcsearch/city/contracts/243444' },
     }, ...chicagoDefibrillatorPayments],

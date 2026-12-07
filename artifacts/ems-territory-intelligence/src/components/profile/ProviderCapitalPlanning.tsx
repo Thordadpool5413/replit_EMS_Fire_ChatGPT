@@ -8,19 +8,25 @@ import {ProviderProcurementMonitor} from './ProviderProcurementMonitor';
 import {LocalProcurementReview} from '../LocalProcurementReview';
 import {localWatches} from '../../services/localProcurementContract';
 import {watchMatchesEvidence} from '../../services/localProcurementResolution';
+import {ProcurementAuthorityLifecycle} from './ProcurementAuthorityLifecycle';
+import {providerAuthorityLinks} from '../../services/procurementAuthorityInventory';
+import {reconcilePurchasingLifecycle} from '../../services/purchasingLifecycleResolution';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {ProviderSourceLink} from './ProviderSourceLink';
 
 export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],category='all',showEmpty=true}:{evidence?:ProviderEvidence;rows?:readonly ProviderEquipmentEvidence[];category?:string;showEmpty?:boolean}){
  const day=useOpportunityDay();
+ const authorityLinks=providerAuthorityLinks(evidence).filter(l=>category==='all'||l.categories.includes(category));
+ const lifecycle=reconcilePurchasingLifecycle(evidence,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category)||p.authorities.some(l=>l.categories.includes(category)));
  const localStates=evidence?[...new Set(localWatches.filter(w=>watchMatchesEvidence(w,evidence)).map(w=>w.state))]:[];
  const projects=buildCapitalProjects(rows,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
  const qualified=qualifyProviderOpportunities(rows,day).filter(q=>category==='all'||q.category===category);
- if(!projects.length&&!qualified.length&&!showEmpty)return null;
+ if(!projects.length&&!qualified.length&&!lifecycle.length&&!authorityLinks.length&&!showEmpty)return null;
  return <section className="pr-panel min-w-0 space-y-2 break-words" aria-label="Capital planning and purchase verification" data-testid="provider-capital-planning">
   <h2>Capital planning &amp; replacement verification</h2>
   <p className="pr-muted">Exact provider-linked project evidence. A proposal, approved package, grant or inventory is not a qualified opportunity. Package amounts and quantities are not summed across stages or equipment categories.</p>
   <CommercialOpportunitySummary items={qualified} showEmpty={showEmpty}/>
+  <ProcurementAuthorityLifecycle links={authorityLinks} projects={lifecycle}/>
   {evidence&&localStates.map(state=><details key={state}><summary>Direct local purchasing source verification</summary><LocalProcurementReview state={state} evidence={evidence}/></details>)}
   {evidence&&<details><summary>Recurring source monitoring</summary>{monitoredProcurements.some(b=>b.providerKey===evidence.registryKey)?<ProviderProcurementMonitor providerKey={evidence.registryKey}/>:<p>No exact recurring source reference is registered for this provider. Monitoring coverage is incomplete.</p>}</details>}
   {!projects.length&&<p>No linked capital project established. Current replacement need, purchasing window and authority require discovery; missing records do not prove no opportunity.</p>}

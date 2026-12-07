@@ -1,5 +1,7 @@
 import {commercialAction,commercialActionText} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities,qualificationText} from './opportunityQualification';
+import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
+import {purchasingLifecycleFacts} from './purchasingLifecycleResolution';
 import {capitalProjectFacts} from './equipmentCapitalPlanning';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import type { RegistryIdentity } from './registryAccountLink';
@@ -13,6 +15,8 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):
   function add(topic:string, detail:string, source:ProviderEvidenceSource) { facts.push({topic,detail,source}); }
   if (identity) add('Registry',[identity.name,identity.identifier,identity.serviceLevel,identity.address,identity.city,identity.stateCode].filter(Boolean).join(' · '),{label:identity.sourceAuthority || identity.sourceName,date:identity.sourceDate || 'Source date unreported',url:identity.sourceUrl});
   if (!e) return facts;
+  for(const l of providerAuthorityLinks(e))add('Purchasing authority',authorityLinkText(l),l.source);
+  for(const fact of purchasingLifecycleFacts(e))add('Purchasing lifecycle',fact.detail,fact.source);
   for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',commercialActionText(commercialAction(q))+' · '+qualificationText(q),source);
   for(const project of capitalProjectFacts(e.equipment??[]))add('Capital planning',project.detail,project.source);
   for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);

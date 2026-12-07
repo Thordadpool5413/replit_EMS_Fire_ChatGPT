@@ -34,3 +34,21 @@ export function procurementMonitoringReport(feed:DiscoveryFeed,now=Date.now()){
  }
  return {runAt:feed.runAt,stale,scopeHealth:health.scopes,conflictingIds:feed.conflictingIds,evicted:feed.evicted,matches,unbound,ambiguous,watch:monitoredProcurements.map(b=>({providerKey:b.providerKey,reference:b.reference,label:b.label,baselineUrl:b.baselineUrl,observations:matches.filter(m=>m.providerKey===b.providerKey&&m.reference===b.reference).length}))};
 }
+
+/** Reconcile recurring source metadata against the reviewed baseline. A new
+ * record sharing a project number is not an exact purchasing-line match. */
+const expected:Record<string,{day:string;kind:string}>={
+ '05726W0030001':{day:'2025-12-26',kind:'municipal-award'},
+ '05726S0005001':{day:'2026-06-16',kind:'municipal-award'},
+ '85726B0014001':{day:'2026-10-15',kind:'municipal-award'},
+ '05727Y0677':{day:'2026-11-19',kind:'municipal-intent'}
+};
+export function resolveMonitoredLifecycle(m:MonitoringMatch){
+ const c=m.item.candidate,p=m.reference==='243444'?'chicago-243444':'nyc-pin-'+m.reference,baseline=expected[m.reference];
+ const binding=monitoredProcurements.find(b=>b.providerKey===m.providerKey&&b.reference===m.reference&&bindingMatches(b,m.item));
+ if(!binding)return {projectId:p,resolution:'identity-review' as const,nextAction:'Withhold this record until its canonical provider and native procurement identity are verified.'};
+ if(m.sourceState!=='recent-sample')return {projectId:p,resolution:'stale-or-partial' as const,nextAction:'Retrieve the authoritative current record before updating a purchasing stage.'};
+ if(m.relation!=='same-native-record'||!baseline||!('nativeId' in binding)||binding.nativeId!==c.nativeId)return {projectId:p,resolution:'reference-only' as const,nextAction:'Review the new record or contract revision against the exact project and purchasing line; never infer delivery or open competition.'};
+ if(c.kind!==baseline.kind||c.publishedDay!==baseline.day||m.item.event==='changed')return {projectId:p,resolution:'revision-review' as const,nextAction:'Reconcile the changed native record and effective date with the retained original evidence before changing opportunity status.'};
+ return {projectId:p,resolution:'historical-metadata-match' as const,nextAction:'The historical notice identity, reported date and type agree; review the original content. Verify orders, remaining scope, amendments and current purchasing status separately.'};
+}

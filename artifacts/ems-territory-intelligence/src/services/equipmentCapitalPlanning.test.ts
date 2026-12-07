@@ -17,6 +17,14 @@ test('fresh exact competitive notice only; stale, expired, restricted and invali
  assert.equal(state([notice,row('solicitation-open','2026-12-05',{sourceRecordId:'different-bid',procurementMethod:'competitive',noticeDeadline:'2027-01-01',officialStatusCheckedOn:today})]),'notice-status-review');
  assert.equal(state([row('solicitation-open','2026-02-30',{procurementMethod:'competitive',noticeDeadline:'2027-01-01',officialStatusCheckedOn:today})]),'conflicting-evidence');
 });
+test('invalid partial dates fail closed; supported partial dates are not promoted to exact dates',()=>{
+ const terms={procurementMethod:'competitive' as const,noticeDeadline:'2027-01-01',officialStatusCheckedOn:today};
+ for(const invalid of ['2026-00','2026-13','2026-2','2026-02-30','not-a-date']){
+  assert.equal(state([row('solicitation-open',invalid,terms)]),'conflicting-evidence',invalid);
+ }
+ assert.equal(state([row('solicitation-open','2026-02',terms)]),'notice-status-review');
+ assert.equal(state([row('authorization','2025')]),'authorization-followup');
+});
 test('award, order, delivery and deployment reconcile only exact project and category; related evidence is not closure',()=>{
  const proposal=row('proposal','2026-01-01');
  assert.equal(state([proposal,row('award','2026-02-01')]),'award-order-followup');

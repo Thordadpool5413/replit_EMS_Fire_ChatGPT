@@ -23,14 +23,15 @@ const isoDay=(s:string|undefined):s is string=>{
 // Bounds are for ordering only, never published as an invented source date.
 function dateBounds(s:string|undefined):[string,string]|undefined{
  if(isoDay(s))return [s,s];
- if(!s)return;
+ if(!s)return undefined;
  if(/^\d{4}$/.test(s))return [s+'-01-01',s+'-12-31'];
  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(s)){
   const start=s+'-01',d=new Date(start+'T00:00:00Z');
-  if(!Number.isFinite(+d))return;
+  if(!Number.isFinite(+d))return undefined;
   d.setUTCMonth(d.getUTCMonth()+1,0);
   return [start,d.toISOString().slice(0,10)];
  }
+ return undefined;
 }
 type Observation={equipment:ProviderEquipmentEvidence;project:EquipmentCapitalProject};
 const rank:Record<EquipmentCapitalProject['stage'],number>={proposal:0,authorization:1,'solicitation-open':2,'solicitation-closed':3,award:4,ordered:5,received:6,deployed:7,cancelled:8};

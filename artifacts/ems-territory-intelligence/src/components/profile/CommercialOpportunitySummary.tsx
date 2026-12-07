@@ -1,11 +1,14 @@
+import {useOpportunityDay} from '../../hooks/useOpportunityDay';
 import {commercialLabels,qualificationText,type Qualification} from '../../services/opportunityQualification';
 export function CommercialOpportunitySummary({items,showEmpty=true}:{items:readonly Qualification[];showEmpty?:boolean}){
- if(!items.length&&!showEmpty)return null;
+ const day=useOpportunityDay();
+ const visible=items.map(q=>q.asOf===day?q:{...q,outcome:q.outcome==='active-competitive'?'replacement-research' as const:q.outcome,freshness:q.checkedOn?'stale-check' as const:'not-checked' as const,deadline:undefined,remaining:q.remaining&&{...q.remaining,current:false},funding:q.funding&&{...q.funding,current:false},reason:q.outcome==='active-competitive'?'Cached official status is no longer current.':q.reason,nextAction:q.outcome==='active-competitive'?'Recheck the official notice and addenda before responding.':q.nextAction});
+ if(!visible.length&&!showEmpty)return null;
  return <section className="min-w-0 space-y-2 break-words" aria-label="Commercial opportunity qualification" data-testid="commercial-opportunity-summary">
   <h3>Commercial opportunity qualification</h3>
   <p className="pr-muted">Research classifications, not sales forecasts. Current competitive status expires without an official same-day check. Missing evidence is not a negative finding.</p>
   {!items.length&&<p>No qualifying project or lifecycle observation linked. Start provider discovery; no current opportunity is established.</p>}
-  {items.map(q=><article key={q.key} className="rounded border p-2 space-y-1 min-w-0" data-outcome={q.outcome} data-opportunity-key={q.key}>
+  {visible.map(q=><article key={q.key} className="rounded border p-2 space-y-1 min-w-0" data-outcome={q.outcome} data-opportunity-key={q.key}>
    <strong>{commercialLabels[q.outcome]}</strong><p>{q.category} · {q.projectId??'Unlinked lifecycle research'}</p>
    <p>{q.reason}</p><p>Status evaluated {q.asOf} UTC · {q.checkedOn?'Official check '+q.checkedOn:'Official status not checked'}</p>
    <p><strong>Next action:</strong> {q.nextAction}</p>

@@ -2,6 +2,7 @@ import {useOpportunityDay} from '../../hooks/useOpportunityDay';
 import type {ProviderEvidence,ProviderEquipmentEvidence} from '../../data/providerProfileEvidence';
 import {buildCapitalProjects,capitalObservationFields,capitalProjectGaps} from '../../services/equipmentCapitalPlanning';
 import {qualifyProviderOpportunities,exactProjectTransactions} from '../../services/opportunityQualification';
+import {monitoredProcurements} from '../../services/procurementLifecycleMonitoring';
 import {ProviderProcurementMonitor} from './ProviderProcurementMonitor';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {ProviderSourceLink} from './ProviderSourceLink';
@@ -15,7 +16,7 @@ export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],c
   <h2>Capital planning &amp; replacement verification</h2>
   <p className="pr-muted">Exact provider-linked project evidence. A proposal, approved package, grant or inventory is not a qualified opportunity. Package amounts and quantities are not summed across stages or equipment categories.</p>
   <CommercialOpportunitySummary items={qualified} showEmpty={showEmpty}/>
-  {evidence&&<details><summary>Recurring source monitoring</summary><ProviderProcurementMonitor providerKey={evidence.registryKey}/></details>}
+  {evidence&&<details><summary>Recurring source monitoring</summary>{monitoredProcurements.some(b=>b.providerKey===evidence.registryKey)?<ProviderProcurementMonitor providerKey={evidence.registryKey}/>:<p>No exact recurring source reference is registered for this provider. Monitoring coverage is incomplete.</p>}</details>}
   {!projects.length&&<p>No linked capital project established. Current replacement need, purchasing window and authority require discovery; missing records do not prove no opportunity.</p>}
   {projects.map(p=><article className="pr-source-tile space-y-2" key={p.projectId} data-project-id={p.projectId} data-project-state={p.state}>
    <h3>{p.label}</h3><p>{p.projectId} · Status evaluated {p.asOf} UTC</p>

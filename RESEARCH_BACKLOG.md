@@ -1,5 +1,13 @@
 # Research backlog
 
+## December 7 retained NERIS incident identity review
+
+The current adapter has 16 incident-summary records without a unique verified provider route. A targeted exact-ID query against the public NERIS department layer returned one department for those IDs. `FD53039264` names Klickitat County Fire District #1 in Trout Lake, WA, at 2415 Highway 141. The district confirms that address as its operating station. The retained USFA source names the same district under `FDID:WA:20D01` and reports 2483 Highway 141. The retained department, station, and map shards do not contain the NERIS identity. The candidate stays visible at source-state scope. Obtain direct crosswalk or dated address evidence before publishing a provider relationship, and preserve each source address under its reported scope. The other 15 exact IDs returned zero department rows in this public query. Retain their original incident summaries and seek a dated department edition or an explicit identifier-change record. [NERIS department layer](https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0) · [District source](https://www.klickitatfiredistrict1.gov/about)
+
+## December 7 retained billing contact field review
+
+The billing contact field review joined every billing-only contact association to the pinned NPPES organization extract by exact NPI. All 434 associations have a distinct original identity. The retained native extract provides practice address and telephone fields. It has no fax, mailing address, organization type, website, or emergency-management field for these identities. The five corresponding paths remain registered. Future verification can use the relevant original publication fields at billing scope when available, while USFA operational and fire department fields retain their own scope.
+
 ## December 5 retained evidence delivery
 
 The shared context connects retained public evidence to preparation and coaching. No source acquisition or broad completeness claim is added. Six supplemental families have independent local value receipts; other upstream originals, original API responses, private workspace relationships and business calculations still need verification. Identity-held records remain held. Directory coverage and field occurrence counts do not establish equipment inventories or clinical completeness. See [the checkpoint](docs/intelligence-source-context-2026-12-05.md).

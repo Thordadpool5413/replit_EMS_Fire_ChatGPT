@@ -63,6 +63,24 @@ test('coverage uses canonical population including providers without evidence; o
  assert.equal(measureCommercialCoverage(snapshot,day,now,[],{state:'FL'})?.total.providers,2);
  assert.equal(measureCommercialCoverage({...snapshot,population:undefined},day,now),undefined);
 });
+test('a reviewed procurement project counts without a capital-project equipment observation',()=>{
+ const brevard=findProviderEvidenceByConfirmedKeys(['FDID:FL:19182']);
+ assert.ok(brevard);
+ const links=providerAuthorityLinks(brevard);
+ assert.ok(links.some(link=>link.projectId==='brevard-legistar-7981'));
+ const snapshot=buildPortfolioEquipmentPriority([{
+  ref:{state:'FL',source:'registry',id:'usfa:FL:19182'},name:brevard.registryName,city:'Rockledge',kind:'combined',equipment:[],
+ }]);
+ const result=measureCommercialCoverage(snapshot,day,now,links);
+ assert.ok(result);
+ assert.equal(result.total.linkedProject,1);
+ assert.equal(result.total.withoutLinkedProject,0);
+ assert.equal(result.total.equipmentEvidence,0);
+ assert.equal(result.total.activeCompetitive,0);
+ assert.equal(result.total.currentDelegationVerified,0);
+ assert.ok(!result.gaps[0].missing.includes('Exact capital or purchasing project'));
+ assert.equal(measureCommercialCoverage(snapshot,day,now,links,{category:'monitor'})?.total.linkedProject,0);
+});
 test('cooperative source catalog never establishes provider eligibility from past citation or other supplier',()=>{
  const links=providerAuthorityLinks(findProviderEvidenceByConfirmedKeys(['FDID:CA:24030']));
  const routes=cooperativeOptions(links,day);

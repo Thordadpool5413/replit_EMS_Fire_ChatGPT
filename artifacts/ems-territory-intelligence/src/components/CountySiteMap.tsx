@@ -417,8 +417,9 @@ export function CountySiteMap({
                     <circle
                       r={active?.id === p.id ? 13 : 10.5}
                       fill={colors[p.kind]}
-                      stroke={active?.id === p.id ? '#ffe180' : '#fff'}
-                      strokeWidth="2.1"
+                      stroke={active?.id === p.id ? 'var(--pi-focus-ring)' : '#fff'}
+                      strokeWidth={active?.id === p.id ? '3' : '2.5'}
+                      className="cm-fallback-pin"
                     />
                     {group.length > 1 ? (
                       <text y="4" textAnchor="middle" fill="white" fontSize="11" fontWeight="700">

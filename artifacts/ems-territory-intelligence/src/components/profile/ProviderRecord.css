@@ -3,6 +3,7 @@
   --pr-accent: var(--pi-action-ink);
   --pr-accent-soft: var(--pi-action-subtle);
   --pr-head-bg: var(--pi-surface-bg);
+  --pr-cover: color-mix(in srgb, var(--pi-action) 78%, #102841);
   --pr-edge: clamp(1rem, 3.1vw, 3.25rem);
   color: var(--pi-text-primary);
   background: var(--pr-bg);
@@ -31,8 +32,8 @@
 .pr-hero {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  min-height: 10.5rem;
-  margin: 1rem var(--pr-edge) .75rem;
+  min-height: 12.25rem;
+  margin: 1.15rem var(--pr-edge) .8rem;
   border: 1px solid var(--pi-border);
   border-radius: .9rem;
   overflow: hidden;
@@ -51,9 +52,10 @@
 .pr-breadcrumb { font-size: .85rem; }
 .pr-breadcrumb a { color: var(--pr-accent); text-decoration: underline; text-underline-offset: .17em; }
 .pr-profile-label { font-size: .88rem; }
-.pr-art { position: relative; margin: 0; min-width: 0;  }
+.pr-art { position: relative; margin: 0; min-width: 0; }
 .pr-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 59%; }
-.pr-art figcaption { position: absolute; bottom: .5rem; right: .65rem; padding: .16rem .42rem; color: #fff; background: #102436; border-radius: .27rem; font-size: .7rem; }
+.pr-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--pr-cover) 46%, transparent), transparent 72%); pointer-events: none; }
+.pr-art figcaption { position: absolute; z-index: 1; bottom: .65rem; right: .75rem; padding: .22rem .52rem; color: #fff; background: color-mix(in srgb, #101a2b 82%, transparent); border: 1px solid #ffffff42; border-radius: .3rem; font-size: .7rem; letter-spacing: .025em; }
 .pr-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-inline: var(--pr-edge); padding: .3rem; background: var(--pi-surface-bg); border: 1px solid var(--pi-border); border-radius: .7rem; }
 .pr-tabs, .pr-mobile-tabs { position: sticky; top: .45rem; z-index: 5; }
 .pr-tabs a {
@@ -92,7 +94,8 @@
   background: var(--pr-surface);
   color: var(--pr-ink);
   border: 1px solid var(--pr-line);
-  border-radius: .8rem;
+  border-radius: .72rem;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--pi-text-primary) 5%, transparent);
 }
 .pr-panel h2, .pr-equipment-heading h2 { margin: 0 0 .65rem; font-size: clamp(1.3rem, 2vw, 1.75rem); font-weight: 850; line-height: 1.2; letter-spacing: -.035em; }
 .pr-panel h3 { font-size: 1rem; font-weight: 820; line-height: 1.35; }
@@ -126,6 +129,7 @@
   border: 1px solid var(--pr-line);
   border-radius: .65rem;
   background: var(--pi-surface-subtle);
+  border-inline-start: 3px solid color-mix(in srgb, var(--pr-accent) 58%, var(--pr-line));
 }
 .pr-equipment-evidence[data-tone="planned"] { border-color: #ebd8c9; background: #fcf5ee; }
 .pr-equipment-evidence .pr-source-link { display: inline-block; margin-top: .45rem; }
@@ -167,10 +171,10 @@
   aspect-ratio: 2;
   margin-top: .85rem;
   overflow: hidden;
-  background-color: #edf4f5;
-  background-image: linear-gradient(#d8e5e8 1px, transparent 1px), linear-gradient(90deg, #d8e5e8 1px, transparent 1px);
+  background-color: var(--pi-surface-subtle);
+  background-image: linear-gradient(color-mix(in srgb, var(--pi-border) 80%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pi-border) 80%, transparent) 1px, transparent 1px);
   background-size: 20% 25%, 20% 25%;
-  border: 1px solid #d4e2e7;
+  border: 1px solid var(--pi-border);
   border-radius: .6rem;
 }
 .pr-map-north { position: absolute; top: .43rem; right: .55rem; color: #425a70; font-size: .75rem; font-weight: 850; }
@@ -297,3 +301,15 @@
 .pr-private-records th { background: var(--pr-accent-soft, var(--pi-surface-bg)); font-weight: 750; white-space: nowrap; }
 .pr-private-records td { border-top: 1px solid var(--pi-border); font-variant-numeric: tabular-nums; }
 .pr-private-records > button { margin-top: .65rem; }
+
+html[data-theme="miami-vice"] .provider-record { --pr-cover: #10182e; }
+html[data-theme="miami-vice"] .provider-record .pr-hero .pr-identity {
+  background: linear-gradient(135deg, #111a33 0%, #182849 72%, #20364b 100%);
+}
+html[data-theme="miami-vice"] .provider-record .pr-identity h1 { color: var(--pi-text-primary); }
+html[data-theme="miami-vice"] .provider-record .pr-identity .pr-profile-label,
+html[data-theme="miami-vice"] .provider-record .pr-identity .pr-breadcrumb,
+html[data-theme="miami-vice"] .provider-record .pr-identity .pr-breadcrumb a { color: #a8e8e7; }
+html[data-theme="miami-vice"] .provider-record .pr-art::after {
+  background: linear-gradient(90deg, #121a32a8, transparent 76%);
+}

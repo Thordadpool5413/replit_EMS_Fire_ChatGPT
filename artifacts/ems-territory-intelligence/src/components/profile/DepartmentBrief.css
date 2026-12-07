@@ -4,7 +4,9 @@
   min-width: 0;
   border: 1px solid var(--pi-border, #d3dee7);
   border-radius: 14px;
-  background: var(--pi-surface-bg, #fff);
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--pi-action-subtle) 35%, transparent), transparent 42%),
+    var(--pi-surface-bg, #fff);
   color: var(--pi-text-primary, #132e46);
 }
 .dd-head,
@@ -71,9 +73,9 @@
   font-weight: 650;
 }
 .dd-tabs button[aria-pressed='true'] {
-  background: #164956;
+  background: var(--pi-action);
   color: white;
-  border-color: #164956;
+  border-color: var(--pi-action);
 }
 .dd-count {
   gap: 0.35rem;
@@ -138,19 +140,19 @@
   opacity: 0.47;
 }
 .department-brief {
-  --db-ink: #134f57;
-  --db-surface: #eaf3f1;
+  --db-ink: var(--pi-topic-operations);
+  --db-surface: color-mix(in srgb, var(--pi-topic-operations) 9%, var(--pi-surface-bg));
   color: var(--pi-text-primary, #152d42);
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
 .department-brief[data-kind='fire'] {
-  --db-ink: #87432c;
-  --db-surface: #fbefe6;
+  --db-ink: #a24d39;
+  --db-surface: color-mix(in srgb, #a24d39 9%, var(--pi-surface-bg));
 }
 .department-brief[data-kind='ems'] {
-  --db-ink: #255e95;
-  --db-surface: #eaf2fb;
+  --db-ink: var(--pi-topic-operations);
+  --db-surface: color-mix(in srgb, var(--pi-topic-operations) 9%, var(--pi-surface-bg));
 }
 .db-identity {
   display: grid;
@@ -166,7 +168,7 @@
   place-items: center;
   width: 44px;
   height: 48px;
-  border-radius: 12px 12px 15px 15px;
+  border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--db-ink) 22%, transparent);
   color: var(--db-ink);
   background: linear-gradient(145deg, white, var(--db-surface) 50%);
@@ -212,7 +214,7 @@
   gap: 0.55rem;
   align-items: start;
   background: var(--db-surface);
-  color: #123744;
+  color: var(--pi-text-primary);
   border-radius: 9px;
   padding: 0.75rem 0.65rem;
   text-decoration: none;
@@ -243,7 +245,7 @@
 }
 .db-lead small {
   display: block;
-  color: #47606e;
+  color: var(--pi-text-secondary);
   font-size: 0.7rem;
   line-height: 1.35;
   margin-top: 0.23rem;
@@ -335,23 +337,25 @@
   grid-template-columns: 1fr;
 }
 .db-overview .db-lead {
-  padding: clamp(0.8rem, 1.5vw, 1.3rem);
-  background: linear-gradient(125deg, #103443, #145660);
-  color: #fff;
+  padding: clamp(0.75rem, 1.15vw, 1rem);
+  background: var(--pi-surface-subtle);
+  color: var(--pi-text-primary);
+  border: 1px solid var(--pi-border);
+  border-inline-start: 4px solid var(--db-ink);
 }
 .db-overview .db-lead span:not(.db-lead-glyph),
 .db-overview .db-lead-glyph,
 .db-overview .db-lead small,
 .db-overview .db-signal-arrow {
-  color: #cae8e9;
+  color: var(--db-ink);
 }
 .db-overview .db-lead strong {
-  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
-  margin: 0.25rem 0;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  margin: 0.2rem 0;
 }
 .db-overview .db-lead p {
   max-width: 58ch;
-  color: #f4fcfa;
+  color: var(--pi-text-secondary);
 }
 .db-overview .db-facts {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -473,18 +477,9 @@
 .db-source-fields dd {
   font-weight: 620;
 }
-.dark .department-brief {
-  --db-surface: #163e48;
-  --db-ink: #b4e4ea;
-}
-.dark .department-brief[data-kind='fire'] {
-  --db-surface: #493127;
-  --db-ink: #f2c4a8;
-}
-.dark .department-brief[data-kind='ems'] {
-  --db-surface: #223b56;
-  --db-ink: #bfdcfa;
-}
+.dark .department-brief { --db-surface: color-mix(in srgb, var(--db-ink) 18%, var(--pi-surface-bg)); }
+.dark .department-brief[data-kind='fire'] { --db-ink: #f2b39f; }
+.dark .department-brief[data-kind='ems'] { --db-ink: var(--pi-topic-operations); }
 .dark .db-emblem {
   background: var(--db-surface);
 }
@@ -554,9 +549,9 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.75rem 0.95rem;
-  min-height: 59px;
+  min-height: 68px;
   background-image:
-    linear-gradient(90deg, #123c47 4%, #143e48fa 32%, #143e4860 65%, #123c470f),
+    linear-gradient(105deg, #122c3b 0%, #122c3bf2 34%, #122c3b8c 62%, #122c3b08 100%),
     url('../../assets/provider-station-art.webp');
   background-size: cover;
   background-position:
@@ -565,18 +560,18 @@
 }
 .db-card[data-kind='fire'] .db-art-band {
   background-image:
-    linear-gradient(90deg, #452c24 4%, #452c24ef 32%, #452c2450 65%, #452c2410),
+    linear-gradient(105deg, #34251f 0%, #34251fee 34%, #34251f7c 62%, #34251f08 100%),
     url('../../assets/provider-fire-art.webp');
 }
 .db-card[data-kind='ems'] .db-art-band {
   background-image:
-    linear-gradient(90deg, #183854 4%, #183854f0 32%, #18385460 65%, #18385415),
+    linear-gradient(105deg, #172b48 0%, #172b48ef 34%, #172b4880 62%, #172b4808 100%),
     url('../../assets/provider-ems-art.webp');
 }
 .db-art-band .db-emblem {
   width: 32px;
   height: 34px;
-  border-radius: 7px 7px 11px 11px;
+  border-radius: 50%;
   color: #fff;
   border: 1px solid #ffffff85;
   background: #ffffff18;
@@ -624,11 +619,11 @@
 .db-topic-title > span {
   display: inline-grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: auto;
+  height: auto;
   color: var(--topic-accent);
-  border-radius: .5rem;
-  background: color-mix(in srgb, var(--topic-accent) 10%, var(--pi-surface-bg));
+  border-radius: 0;
+  background: transparent;
 }
 .db-topic-card dl { margin: .6rem 0 0; }
 .db-topic-card dl > div { padding-block: .55rem; border-top: 1px solid var(--pi-border); }
@@ -669,6 +664,7 @@
   padding: .2rem .65rem;
   gap: .35rem;
 }
+.county-provider-cards .db-art-band { background-position: center, 70% 54%; }
 .county-provider-cards .db-art-band .db-emblem {
   width: 22px;
   height: 23px;
@@ -765,6 +761,27 @@
 .agency-directory-card[data-county-card] .agency-context-panel { padding: .45rem; }
 .agency-directory-card[data-county-card] .agency-card-footer { padding-top: .4rem; }
 .agency-directory-card[data-county-card] .agency-card-footer > div:first-child { margin-bottom: .4rem; }
+
+/* Miami Vice retains the dossier structure while replacing earth-toned topic
+   accents with its own night palette. Source/status colors remain untouched. */
+html[data-theme="miami-vice"] .department-brief[data-kind="fire"] {
+  --db-ink: var(--pi-accent-peach);
+  --db-surface: color-mix(in srgb, var(--pi-accent-peach) 12%, var(--pi-surface-bg));
+}
+html[data-theme="miami-vice"] .department-brief[data-kind="ems"],
+html[data-theme="miami-vice"] .department-brief[data-kind="combined"] {
+  --db-ink: var(--pi-accent-aqua);
+  --db-surface: color-mix(in srgb, var(--pi-accent-aqua) 12%, var(--pi-surface-bg));
+}
+html[data-theme="miami-vice"] .department-brief .db-topic-card:is([data-topic="equipment"], [data-topic="quality"]) {
+  --topic-accent: var(--pi-accent-highlight);
+}
+html[data-theme="miami-vice"] .department-brief .db-topic-card:is([data-topic="funding"], [data-topic="claims"]) {
+  --topic-accent: var(--pi-accent-peach);
+}
+html[data-theme="miami-vice"] .department-brief .db-topic-card:is([data-topic="operations"], [data-topic="stations"]) {
+  --topic-accent: var(--pi-accent-aqua);
+}
 @media (max-width: 700px) {
   .county-provider-cards .db-open { min-height: 44px; }
   .county-provider-cards .dd-source-toggle { min-height: 32px; }

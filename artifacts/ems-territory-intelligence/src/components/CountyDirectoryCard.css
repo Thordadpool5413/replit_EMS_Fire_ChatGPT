@@ -13,6 +13,7 @@
   position: relative; margin: 0; min-width: 0;
   display: grid; grid-template-rows: auto auto;
   border: 1px solid var(--geo-hair); border-radius: var(--geo-radius); background: var(--pi-surface-bg);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--pi-text-primary) 6%, transparent);
   font-family: var(--geo-font); font-size: var(--geo-value); line-height: 1.35; color: var(--pi-text-primary);
   scroll-margin-top: 5rem; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
@@ -23,17 +24,17 @@
 /* Identity bar */
 .county-brief .cb-head {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem;
-  padding: .55rem .55rem .55rem var(--geo-pad); background: var(--pi-surface-subtle); color: var(--pi-text-primary);
-  border-bottom: 1px solid var(--pi-border);
+  padding: .55rem .55rem .55rem var(--geo-pad); background: var(--geo-id); color: var(--geo-id-ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--geo-id) 70%, #10233c);
   border-radius: calc(var(--geo-radius) - 1px) calc(var(--geo-radius) - 1px) 0 0;
 }
 .county-brief .cb-ident { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .8rem; }
-.county-brief .cb-name { font-family: var(--geo-display); font-size: 15px; font-weight: 760; letter-spacing: -.012em; line-height: 1.2; color: var(--pi-text-primary); overflow-wrap: anywhere; }
-.county-brief .cb-seat { display: flex; flex-wrap: wrap; gap: 0 .8rem; font-size: var(--geo-label); color: var(--pi-text-secondary); font-variant-numeric: tabular-nums; }
-.county-brief .cb-seat strong { color: var(--pi-text-primary); font-weight: 620; }
+.county-brief .cb-name { font-family: var(--geo-display); font-size: 15px; font-weight: 760; letter-spacing: -.012em; line-height: 1.2; color: var(--geo-id-ink); overflow-wrap: anywhere; }
+.county-brief .cb-seat { display: flex; flex-wrap: wrap; gap: 0 .8rem; font-size: var(--geo-label); color: var(--geo-id-sub); font-variant-numeric: tabular-nums; }
+.county-brief .cb-seat strong { color: var(--geo-id-ink); font-weight: 650; }
 .county-brief .cb-inspect {
   display: inline-flex; align-items: center; gap: .35rem; min-height: 2.1rem; padding: 0 .8rem;
-  border: 1px solid var(--pi-action); border-radius: .55rem; background: var(--pi-action); color: #fff;
+  border: 1px solid color-mix(in srgb, #fff 30%, var(--geo-id)); border-radius: .55rem; background: color-mix(in srgb, #fff 12%, var(--geo-id)); color: var(--geo-id-ink);
   font-size: 14px; font-weight: 680; cursor: pointer; white-space: nowrap; transition: background-color 140ms ease, color 140ms ease;
 }
 .county-brief .cb-inspect svg { width: 1rem; height: 1rem; transition: transform 140ms ease; }
@@ -43,6 +44,7 @@
 
 /* Body rhythm: lead and ledger share one pad; quieter bands follow */
 .county-brief .cb-body { display: flex; flex-direction: column; gap: .45rem; min-width: 0; padding: .5rem var(--geo-pad); }
+.county-brief .cb-body > .cfs-brief { padding-block: .1rem; }
 .county-brief .cfs-ledger { margin-top: -.15rem; }
 
 /* FEMA natural-hazard line */
@@ -125,7 +127,7 @@
 }
 @media (forced-colors: active) {
   .county-brief { --geo-hair: CanvasText; }
-  .county-brief .cb-head { background: Canvas; }
+  .county-brief .cb-head { background: Canvas; border-color: CanvasText; }
   .county-brief .cb-head :is(.cb-name, .cb-seat, strong) { color: CanvasText; }
   .county-brief .cb-risk-chip::before { background: Canvas; border: 1px solid CanvasText; box-shadow: none; }
   .county-brief .cb-inspect { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }

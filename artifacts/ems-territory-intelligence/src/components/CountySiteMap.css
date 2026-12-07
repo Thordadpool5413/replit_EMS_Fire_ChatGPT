@@ -116,18 +116,39 @@
   color: #8798a0;
 }
 .cm-pin {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 2px solid #fff;
-  border-radius: 50% 50% 50% 4px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid color-mix(in srgb, #fff 92%, transparent);
+  border-radius: 50%;
   color: white;
   font: 700 12px/1 sans-serif;
-  box-shadow: 0 1px 5px #052431;
+  box-shadow: 0 1px 2px #0524317a, 0 2px 6px #05243188, inset 0 1px 0 #ffffff54;
+  cursor: pointer;
 }
 .cm-pin.current {
-  outline: 3px solid #ffd980;
+  outline: 3px solid var(--pi-focus-ring);
+  outline-offset: 2px;
+}
+.cm-pin:focus-visible { outline: 3px dashed var(--pi-focus-ring); outline-offset: 3px; }
+.cm-pin.current:focus-visible { outline-style: solid; }
+gmp-advanced-marker:focus-visible .cm-pin { outline: 3px dashed var(--pi-focus-ring); outline-offset: 3px; }
+.county-single-map-svg g[role="button"] { cursor: pointer; }
+.county-single-map-svg g[role="button"]:focus { outline: none; }
+.county-single-map-svg .cm-fallback-pin { filter: drop-shadow(0 1px 2px #102c3c9c); }
+.county-single-map-svg g[role="button"][aria-pressed="true"] .cm-fallback-pin { stroke: var(--pi-focus-ring); stroke-width: 3; }
+.county-single-map-svg g[role="button"]:focus-visible .cm-fallback-pin { stroke: var(--pi-focus-ring); stroke-width: 3.5; stroke-dasharray: 3 2; }
+@media (forced-colors: active) {
+  .cm-pin.current,
+  .cm-pin:focus-visible,
+  gmp-advanced-marker:focus-visible .cm-pin { outline-color: Highlight; }
+  .county-single-map-svg g[role="button"]:focus-visible .cm-fallback-pin {
+    stroke: Highlight !important;
+    stroke-dasharray: 3 2;
+  }
 }
 .cm-inspect {
   display: flex;

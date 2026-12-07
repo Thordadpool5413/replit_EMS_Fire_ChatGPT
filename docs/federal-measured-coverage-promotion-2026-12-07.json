@@ -1,0 +1,71 @@
+{
+  "artifactId": 16090327102,
+  "fullApplicationVerified": false,
+  "nationalExceptionRecountVerified": false,
+  "nationalMeasuredDifferences": {
+    "brief.equipment": {
+      "after": 59,
+      "before": 58
+    },
+    "brief.funding": {
+      "after": 8464,
+      "before": 8463
+    },
+    "brief.identity": {
+      "after": 45579,
+      "before": 45580
+    },
+    "brief.people": {
+      "after": 36409,
+      "before": 36410
+    },
+    "brief.procurement": {
+      "after": 28,
+      "before": 27
+    },
+    "brief.service": {
+      "after": 30153,
+      "before": 30154
+    },
+    "directoryCounty": {
+      "after": 45310,
+      "before": 45311
+    },
+    "manufacturer": {
+      "after": 48,
+      "before": 47
+    },
+    "profileMapPoint": {
+      "after": 38561,
+      "before": 38562
+    },
+    "profiles": {
+      "after": 45579,
+      "before": 45580
+    }
+  },
+  "productionVerified": false,
+  "reviewedSourceChanges": [
+    ".github/workflows/federal-bulk-acquisition.yml",
+    ".github/workflows/federal-intelligence-coverage-reconciliation.yml",
+    ".github/workflows/federal-measured-coverage-report-promotion.yml",
+    "artifacts/ems-territory-intelligence/build/data/federal-award-geography-conflicts.json",
+    "artifacts/ems-territory-intelligence/build/federalAwardDetails.test.ts",
+    "artifacts/ems-territory-intelligence/build/federalAwardDetails.ts",
+    "artifacts/ems-territory-intelligence/src/components/RetainedFederalAwardDetail.tsx",
+    "artifacts/ems-territory-intelligence/src/services/retainedFederalAwardDetail.ts",
+    "docs/federal-bulk-acquisition-2026-12-07.md",
+    "scripts/data/acquire_federal_bulk_evidence.py",
+    "scripts/data/promote_measured_federal_coverage.py",
+    "scripts/data/test_acquire_federal_bulk_evidence.py",
+    "scripts/data/validate_national_reconciliation.py"
+  ],
+  "scope": "Exact generated reports retained. Original build reached source validation but failed its older FEMA assertion. Subsequent validator correction requires full exact-revision CI. No gate disabled.",
+  "sourceBuildCommit": "3c9663c7424832a10280cb441af68d25324ec509",
+  "sourceReportDigests": {
+    "DATA_COVERAGE_REPORT.json": "19b7be0c2f02417ae83ea6b7a8f33e0aa29cd6698308e03bdc2ffc9712583bb1",
+    "INTELLIGENCE_ELIGIBILITY_REPORT.json": "f8cad9ff0b489c465092ea111c2f935b5e3f4e75b42828f8698c85b556264656"
+  },
+  "sourceRoutes": 70553,
+  "workflowRun": 47887091251
+}

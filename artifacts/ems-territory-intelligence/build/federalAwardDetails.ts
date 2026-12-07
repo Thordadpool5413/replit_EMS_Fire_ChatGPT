@@ -2,7 +2,7 @@ import {projectFederalTransactionHistory} from '../src/services/federalTransacti
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {federalRetainedFields,nativeContractId,parseFederalAwardDetailEdition,type RetainedFederalAwardDetail,type FederalAwardDetailEdition} from '../src/services/retainedFederalAwardDetail';
+import {federalRetainedFields,nativeContractId,parseFederalAwardDetailEdition,type RetainedFederalAwardDetail,type FederalAwardDetailEdition,type FederalCountyConflict} from '../src/services/retainedFederalAwardDetail';
 
 const read=(path:string)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const snapshot=read('../public/data/national-aed-procurement.json') as {schemaVersion:number;source:string;byState:Record<string,{awards:{id:string;recipient:string;county:string}[]}>};
@@ -33,6 +33,18 @@ function agency(v:unknown){
 }
 assert.equal(source.schemaVersion,1);assert.equal(source.source,'USAspending');
 assert.ok(transactionSource.histories.every(h=>source.records.some(s=>s.id===h.awardId)),'Unbound transaction history');
+const conflicts=read('./data/federal-award-geography-conflicts.json') as {schemaVersion:number;source:string;records:{id:string;originalSnapshotThrough:string;originalState:string;originalRow:{id:string;recipient:string;county:string};observedOn:string;sourceUrl:string;status:string;payload:Record<string,unknown>;providerAssignmentAuthorized:boolean;countyOverwriteAuthorized:boolean}[]};
+assert.equal(conflicts.schemaVersion,1);assert.equal(conflicts.source,'USAspending');
+const heldCountyConflicts:FederalCountyConflict[]=conflicts.records.map(c=>{
+ const p=c.payload,r=obj(p.recipient),g=geography(r.location),perf=geography(p.place_of_performance),period=obj(p.period_of_performance),prior=retained.get(c.id);
+ assert.ok(prior&&nativeContractId(c.id)&&p.generated_unique_award_id===c.id&&p.category==='contract'&&!source.records.some(x=>x.id===c.id),'Conflict must remain outside admitted award pack');
+ assert.deepEqual(c.originalRow,snapshot.byState[c.originalState]?.awards.find(x=>x.id===c.id));
+ assert.equal(c.originalSnapshotThrough,(snapshot as unknown as {throughDate:string}).throughDate);
+ assert.equal(c.originalState,prior.state);assert.equal(r.recipient_name,prior.recipient);
+ assert.ok(g.state===prior.state&&g.countyFips&&prior.county&&g.countyFips!==prior.county&&countyStates.get(prior.county)===prior.state);
+ assert.equal(c.status,'recipient-county-conflict');assert.equal(c.providerAssignmentAuthorized,false);assert.equal(c.countyOverwriteAuthorized,false);
+ return {id:c.id,sourceUrl:c.sourceUrl,observedOn:c.observedOn,originalSnapshotThrough:c.originalSnapshotThrough,originalState:prior.state,originalCountyFips:prior.county,reportedState:g.state,reportedCountyFips:g.countyFips,performanceState:perf.state,performanceCountyFips:perf.countyFips,recipientName:prior.recipient,recipientUei:string(r.recipient_uei),description:string(p.description),obligation:number(p.total_obligation),currentEndDate:string(period.end_date),potentialEndDate:string(period.potential_end_date),payloadSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),status:'recipient-county-conflict'};
+});
 const records:RetainedFederalAwardDetail[]=source.records.map(s=>{
  const p=s.payload,prior=retained.get(s.id),r=obj(p.recipient),g=geography(r.location),performance=geography(p.place_of_performance),period=obj(p.period_of_performance),contract=obj(p.latest_transaction_contract_data),award=agency(p.awarding_agency),fund=agency(p.funding_agency);
  assert.ok(prior&&nativeContractId(s.id)&&p.generated_unique_award_id===s.id&&p.category==='contract','Exact retained award identity required');
@@ -51,5 +63,5 @@ const records:RetainedFederalAwardDetail[]=source.records.map(s=>{
  assert.equal(Object.keys(fields).length,federalRetainedFields.length);
  return {id:s.id,sourceUrl:s.sourceUrl,observedOn:s.observedOn,retainedSourceId:'usaspending:'+s.id,relationship:'contract-recipient',payloadSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),fields,...(transactionByAward.has(s.id)?{transactionHistory:projectFederalTransactionHistory(transactionByAward.get(s.id),s.id,fields.totalObligation)}:{})};
 });
-export const federalAwardDetailEdition:FederalAwardDetailEdition=parseFederalAwardDetailEdition({schemaVersion:1,source:'USAspending',retainedContractRows:retained.size,records});
+export const federalAwardDetailEdition:FederalAwardDetailEdition=parseFederalAwardDetailEdition({schemaVersion:1,source:'USAspending',retainedContractRows:retained.size,records,heldCountyConflicts});
 export const retainedFederalAwardDetailById=new Map(federalAwardDetailEdition.records.map(r=>[r.id,r]));

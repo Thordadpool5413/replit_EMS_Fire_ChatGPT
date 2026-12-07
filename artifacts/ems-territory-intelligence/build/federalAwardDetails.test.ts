@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {federalAwardDetailEdition,retainedFederalAwardDetailById} from './federalAwardDetails';
-import {federalGeographicDetails,parseFederalAwardDetailEdition} from '../src/services/retainedFederalAwardDetail';
+import {federalGeographicDetails,federalCountyConflicts,parseFederalAwardDetailEdition} from '../src/services/retainedFederalAwardDetail';
 import {projectPublicFields} from '../src/services/publicFieldLineage';
 import type {PublicBrief} from '../src/services/publicFieldLineage';
 
@@ -42,4 +42,15 @@ test('existing funding source projection preserves retained federal detail witho
  }
  assert.equal(Object.keys(projection.counts.unmapped).filter(k=>k.includes('federalAwardDetail')).length,0);
  assert.equal(projection.groups.some(g=>g.id==='equipment'),false);
+});
+
+test('exact final contract is retained separately and geographic disagreement is visible without provider assignment',()=>{
+ const id='CONT_AWD_36C10X26P0031_3600_-NONE-_-NONE-';
+ const held=federalAwardDetailEdition.heldCountyConflicts?.find(r=>r.id===id)!;
+ assert.ok(held);assert.equal(held.originalCountyFips,'12105');assert.equal(held.reportedCountyFips,'12097');assert.equal(held.performanceCountyFips,'36085');
+ assert.equal(held.recipientUei,'PXAGPANKFC98');assert.equal(held.obligation,12061.44);assert.equal(retainedFederalAwardDetailById.has(id),false);
+ assert.ok(federalCountyConflicts(federalAwardDetailEdition,'FL','12105').find(r=>r.record.id===id)?.original);
+ assert.ok(federalCountyConflicts(federalAwardDetailEdition,'FL','12097').find(r=>r.record.id===id)?.reported);
+ assert.ok(federalCountyConflicts(federalAwardDetailEdition,'NY','36085').find(r=>r.record.id===id)?.performance);
+ assert.equal(federalCountyConflicts(federalAwardDetailEdition,'all').filter(r=>r.record.id===id).length,1);
 });

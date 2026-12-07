@@ -31,6 +31,91 @@ const santeeStaff = {
 
 export const providerDocumentRecords: ProviderEvidence[] = [
   {
+  "registryKey": "NPI:1649261744",
+  "registryName": "ST LUCIE COUNTY FIRE DISTRICT",
+  "identitySources": [
+    {
+      "label": "NPPES organization identity",
+      "date": "Accessed 2026-12-07",
+      "url": "https://npiregistry.cms.hhs.gov/provider-view/1649261744"
+    },
+    {
+      "label": "Florida Department of Health ALS transport license 5604",
+      "date": "2026-09-11",
+      "url": "https://mqa-internet.doh.state.fl.us/MQASearchServices/healthcareproviders/LicenseVerification?LicInd=226&ProCde=2601"
+    },
+    {
+      "label": "Official district governance and headquarters",
+      "date": "Accessed 2026-12-07",
+      "url": "https://slcfd.com/about/index.php"
+    }
+  ],
+  "equipment": [
+    {
+      "category": "monitor",
+      "manufacturer": "ZOLL",
+      "quantity": 2,
+      "status": "Proposed purchase",
+      "approvedOn": "2019-12-20",
+      "details": "The fire board approved the consent agenda establishing funds for two additional new ZOLL cardiac monitor/defibrillators. This establishes historical funding authorization, not execution of the purchase, receipt, deployment, current inventory or replacement intent. No model or price is specified in this board item.",
+      "source": {
+        "label": "Fire Board minutes, December 20, 2019, page 3, item VIII.I.ii",
+        "date": "2019-12-20",
+        "url": "https://www.slcfd.com/AgendaCenter/ViewFile/Minutes/_12202019-163#page=3"
+      },
+      "assetContext": {
+        "scope": "unresolved",
+        "quantityBasis": "requested",
+        "capitalProject": {
+          "projectId": "fl-stlucie-2019-12-20-monitor-funds",
+          "sourceRecordId": "2019-12-20-fire-board-viii-i-ii",
+          "relationship": "exact-project",
+          "stage": "authorization",
+          "eventOn": "2019-12-20",
+          "fundingStatus": "authorized",
+          "fundingBasis": "Board approved establishing funds for two additional monitors; purchase order and delivery not established.",
+          "procurementMethod": "unreported",
+          "purpose": "acquisition",
+          "authority": "St. Lucie County Fire District Board of Fire Commissioners",
+          "limitation": "Historical funding authorization only. Do not count as current inventory, verified purchasing need, remaining quantity, or active opportunity."
+        }
+      }
+    }
+  ],
+  "accountContext": [
+    {
+      "area": "Purchasing",
+      "title": "2019 ZOLL monitor funding authorization",
+      "detail": "The December 20, 2019 approved consent agenda established funding for two additional new ZOLL cardiac monitor/defibrillators. The historical 2019 annual report separately records planning training on new X-Series monitors for 2020. The report does not establish that the two units in the board item were X-Series, that either purchase was completed, or that the devices remain installed. Obtain purchase orders, equipment registers, maintenance agreements, subsequent procurement and delivery records before qualifying a replacement opportunity.",
+      "source": {
+        "label": "St. Lucie Fire District 2019 Annual Report, page 19",
+        "date": "2019 annual report",
+        "url": "https://www.slcfd.com/Archive/ViewFile/Item/128#page=19"
+      }
+    },
+    {
+      "area": "Capital planning",
+      "title": "Four Braun Type I ambulances on January 2026 board agenda",
+      "detail": "The January 7, 2026 agenda listed purchase of four Braun Express plus Type I ambulances from Ten-8. The agenda establishes a proposed purchasing matter, not an approved award, delivery or a specific cardiac monitor, AED, CPR device or ventilator requirement. Verify approved minutes, purchase contract, equipment specifications, vendor, delivery and separately authorized procurement before identifying sales opportunities.",
+      "source": {
+        "label": "Fire Board agenda, January 7, 2026, item 14(ii)",
+        "date": "2026-01-07",
+        "url": "https://www.slcfd.com/AgendaCenter/ViewFile/ArchivedAgenda/_01072026-303#page=1"
+      }
+    },
+    {
+      "area": "Purchasing",
+      "title": "Two exact federal AFG awards and independent purchasing authority",
+      "detail": "USAspending identifies legal recipient ST LUCIE COUNTY FIRE DISTRICT (UEI ED75DF3NWSA6) for EMW-2019-FG-01165 and EMW-2022-FG-00033. The district describes itself as an independent special district governed by its own Fire Board. Do not connect these awards to the historical monitor funding item or ambulance agenda without award-specific purchase documentation. Reported federal outlays are not equipment delivery or available capital.",
+      "source": {
+        "label": "District organization and governance",
+        "date": "Accessed 2026-12-07",
+        "url": "https://slcfd.com/about/index.php"
+      }
+    }
+  ]
+},
+  {
     registryKey: 'NPI:1255193140', registryName: 'HH HEALTH SYSTEM - EMERGENCY MEDICAL SERVICES LLC',
     identitySources: [
       {label:'NPPES organization 1255193140',date:'Accessed 2026-12-07',url:'https://npiregistry.cms.hhs.gov/provider-view/1255193140'},

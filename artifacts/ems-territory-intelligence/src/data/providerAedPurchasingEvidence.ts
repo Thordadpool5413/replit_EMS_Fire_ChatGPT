@@ -25,9 +25,10 @@ export const municipalAedPurchases: ProviderEvidence[] = [
     equipment: [
       { category: 'aed', quantity: 13, status: 'Purchase approved', approvedOn: '2025-04-08',
         deployment: 'Ambulance and fire truck equipment replacement',
-        assetContext:{scope:'response-fleet',quantityBasis:'authorized'},
+        assetContext:{scope:'response-fleet',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2025-04-08',note:'Council authorized replacement package; receipt and current status unverified.'}]},
         details: 'Council approved a $431,680.80 package with 11 ZOLL monitors and 13 AEDs. The minutes do not separately name the AED make or model.', source: odessa },
       { category: 'monitor', manufacturer: 'ZOLL', quantity: 11, status: 'Purchase approved', approvedOn: '2025-04-08',
+        assetContext:{scope:'response-fleet',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2025-04-08',note:'Monitor portion of authorized replacement package; receipt and current status unverified.'}]},
         details: 'Council approved these monitors as part of the AED and monitor replacement package.', source: odessa },
     ],
   },

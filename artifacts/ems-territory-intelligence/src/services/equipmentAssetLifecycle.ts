@@ -41,6 +41,7 @@ export function assetEvidenceFlags(rows:readonly ProviderEquipmentEvidence[]){
   namedApparatus:rows.some(r=>r.assetContext?.allocations?.some(a=>a.kind==='apparatus')),
   namedPublicSite:rows.some(r=>r.assetContext?.allocations?.some(a=>a.kind==='public-site')),
   serviceDate:rows.some(r=>!!r.serviceEnds||!!r.warrantyEnds),
+  manufacturerLifecycleReference:rows.some(r=>!!manufacturerLifecycleContext(r)),
   datedAcquisition:rows.some(r=>!!(r.acquiredOn||r.lastPurchasedOn)),
   datedWarrantyEnd:rows.some(r=>!!r.warrantyEnds),
   datedServiceEnd:rows.some(r=>!!r.serviceEnds),
@@ -59,4 +60,19 @@ export function replacementEvidence(row:ProviderEquipmentEvidence){
  const dates=[{label:'Acquisition reported',date:row.acquiredOn},{label:'Purchase reported',date:row.lastPurchasedOn},{label:'Warranty end reported',date:row.warrantyEnds},{label:'Service end reported',date:row.serviceEnds}].filter((d):d is {label:string;date:string}=>!!d.date);
  const signals=replacementEvents.map(e=>({label:e.kind==='replacement-authorized'?'Replacement authorization documented':e.kind==='replacement-proposed'?'Replacement proposal documented':'Replacement reported historically',date:e.date,note:e.note}));
  return {dates,signals,serviceTerm:row.assetContext?.serviceTerm,hasDocumentedPlan:replacementEvents.some(e=>e.kind==='replacement-proposed'||e.kind==='replacement-authorized'),currentOpportunityVerified:false as const};
+}
+
+/** Historical manufacturer notice is model context, not an observation of a
+ * provider's device age, warranty, part number or current support eligibility. */
+export function manufacturerLifecycleContext(row:ProviderEquipmentEvidence){
+ const manufacturer=(row.manufacturer??row.brand??'').trim().toLowerCase();
+ const model=(row.model??'').trim().toLowerCase();
+ if(!['stryker','physio-control'].includes(manufacturer)||!/^lifepak 15(?: v[124])?$/.test(model))return undefined;
+ return {
+  manufacturer:'Stryker', model:'LIFEPAK 15', publicationDate:'2020-06',
+  expectedLifeYears:8, ageBasis:'Manufacture date, not purchase date',
+  detail:'June 2020 notice describes an eight-year expected life and parts-dependent service limitations for part numbers beginning V15-2. V15-5 and V15-7 were excluded from those limitations.',
+  limitation:'Exact part number, manufacture date, latest manufacturer terms and current asset status require confirmation. No device expiration, present service eligibility or replacement date inferred.',
+  sourceUrl:'https://www.stryker.com/content/dam/stryker/ems/resources/customer-letters/lifepak_15_v1-v2_service-disc-cust-ltr.pdf'
+ };
 }

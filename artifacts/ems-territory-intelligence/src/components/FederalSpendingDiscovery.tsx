@@ -1,3 +1,4 @@
+import {FederalAwardDetailsFields,FederalAwardEvidenceLookup} from './FederalAwardEvidence';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Search,ExternalLink} from 'lucide-react';
 import type {Agency} from '../types';
@@ -10,7 +11,7 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
  const year=new Date().getUTCFullYear();
  const [state,setState]=useState(''),[fromYear,setFromYear]=useState(year-2),[topic,setTopic]=useState<FederalTopic>('grants');
  const [result,setResult]=useState<FederalPage>(),[busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState('');
- const [displayPage,setDisplayPage]=useState(1);
+ const [displayPage,setDisplayPage]=useState(1),[exactAward,setExactAward]=useState('');
  const request=useRef<AbortController|undefined>(undefined);
  function reset(){request.current?.abort();request.current=undefined;setResult(undefined);setError('');setBusy(false);setDisplayPage(1);}
  useEffect(()=>{
@@ -42,6 +43,7 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
   </div>
   <button type="button" className="workspace-button" disabled={busy||!state} onClick={()=>void run()}>{busy?'Checking USAspending…':'Discover federal awards'}</button>
   <p className="text-xs">{topic==='grants'?'Assistance listing 97.044 may include fire prevention or other eligible award activity, not necessarily equipment.':'The state refers to the award recipient/vendor, not the buyer or equipment location. Keyword results may be unrelated to EMS.'} Award amount is not available funds or predicted revenue. Performance dates are not verified local contract renewals.</p>
+  <details><summary>Research an exact retained FEMA award</summary><label className="block text-sm">Award ID<input className={control} value={exactAward} onChange={e=>setExactAward(e.target.value)} maxLength={120}/></label><FederalAwardEvidenceLookup key={exactAward} awardNumber={exactAward}/></details>
   {busy&&<p role="status" className="text-sm">Retrieving one bounded award page.</p>}
   {error&&<p role="alert" className="text-sm break-words">{error}</p>}
   {result&&<>
@@ -54,6 +56,7 @@ export function FederalSpendingDiscovery({agencies,onOpen}:{agencies:Agency[];on
     <p className="font-semibold text-sm">{c.recipient} · {c.city?c.city+', ':''}{c.state}</p><p className="text-xs">{c.kind==='grant'?'Federal assistance award':'Federal contract award'} · {c.awardNumber}</p>
     <p className="text-sm">Reported award amount: {c.awardAmount===null?'Not stated':money.format(c.awardAmount)}</p><p className="text-sm">Awarding agency: {c.awardingAgency??'Not stated'}</p>
     <p className="text-xs">Reported performance period: {c.startDate??'Not stated'} to {c.endDate??'Not stated'}</p>
+    <FederalAwardDetailsFields details={c.details}/>
     {c.description&&<details><summary className="text-sm cursor-pointer">Source description</summary><p className="text-sm break-words">{c.description}</p></details>}
     <p className="text-sm">{labels[status]}</p><a className="inline-flex items-center gap-1 underline text-sm" href={c.sourceUrl} target="_blank" rel="noreferrer">Open original USAspending award <ExternalLink size={12} aria-hidden="true"/></a>
     {account&&onOpen&&result.warnings===0&&<div><button type="button" className="workspace-button" onClick={()=>onOpen(account)}>Inspect possible grant recipient</button></div>}

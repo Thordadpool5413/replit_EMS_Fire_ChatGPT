@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { replacementEvidence,manufacturerLifecycleContext } from '../services/equipmentAssetLifecycle';
+import { replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps } from '../services/equipmentAssetLifecycle';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { CLINICAL_SERVICE_LEVELS, TRANSPORT_SERVICE_LEVELS, matchesProviderService } from '../services/providerServiceClassification';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
@@ -224,6 +224,8 @@ export function PublicEquipmentEvidencePriority({
               {dates.length > 0 && <p className="text-sm"><strong>Reported dates:</strong> {dates.map(([label, date]) => `${label}: ${date}`).join(' · ')}</p>}
               {replacementEvidence(item).signals.map((signal,i)=><p key={i} className="text-sm"><strong>{signal.label}</strong> · {signal.date}. {signal.note}</p>)}
               {manufacturerLifecycleContext(item)&&<p className="text-xs">{manufacturerLifecycleContext(item)?.detail} {manufacturerLifecycleContext(item)?.limitation} <a className="underline" href={manufacturerLifecycleContext(item)?.sourceUrl} target="_blank" rel="noreferrer">Manufacturer notice</a></p>}
+              {replacementEvidenceGaps(item).acquisitionYears!==undefined&&<p className="text-sm">Completed years since reported acquisition: {replacementEvidenceGaps(item).acquisitionYears} (not device age)</p>}
+              <details className="text-xs"><summary>Evidence gaps to verify</summary><ul>{replacementEvidenceGaps(item).gaps.map(gap=><li key={gap}>{gap}</li>)}</ul></details>
               <p className="text-xs">Current replacement opportunity not verified.</p>
               <p className="text-sm">{item.details}</p>
               <a className="underline text-sm" href={item.source.url} target="_blank" rel="noreferrer">

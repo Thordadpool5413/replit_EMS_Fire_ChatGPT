@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEvidence';
-import {assetEvidenceFlags,assetLifecycleObservations,equipmentQuantityLabel,stationAllocationMatches} from './equipmentAssetLifecycle';
+import {assetEvidenceFlags,assetLifecycleObservations,equipmentQuantityLabel,stationAllocationMatches,completedAcquisitionYears,replacementEvidenceGaps} from './equipmentAssetLifecycle';
 import {buildPortfolioEquipmentPriority,portfolioEquipmentCoverage} from './portfolioEquipmentPriority';
 import type {EquipmentAssetAllocation,ProviderEquipmentEvidence,ProviderStation,ProviderEvidenceSource} from '../data/providerProfileEvidence';
 
@@ -52,4 +52,18 @@ test('geographic coverage counts source-bearing providers, not inventory totals 
  assert.equal(c.providerCount,3);assert.equal(c.assetCoverage.aed.responseFleetInventory,1);assert.equal(c.assetCoverage.aed.publicAccessInventory,1);
  assert.equal(c.categories.aed.inServiceReported,2);
  assert.equal(equipmentQuantityLabel(row('public-access',142)),'142 · Dated reported inventory');
+});
+
+test('acquisition elapsed years preserve precision and never infer device age or intent',()=>{
+ const row:ProviderEquipmentEvidence={category:'monitor',status:'Documented historically',details:'Historical report',source:{label:'Report',date:'2026-01-01',url:'https://example.gov/report'},acquiredOn:'2019-12-07'};
+ assert.equal(completedAcquisitionYears(row,'2026-12-06'),6);
+ assert.equal(completedAcquisitionYears(row,'2026-12-07'),7);
+ for(const acquiredOn of ['2019','2019-12','2019-02-30','2027-01-01',''])assert.equal(completedAcquisitionYears({...row,acquiredOn},'2026-12-06'),undefined);
+ const result=replacementEvidenceGaps(row,'2026-12-06');
+ assert.equal(result.acquisitionYears,6);
+ assert.ok(result.gaps.some(g=>g.includes('actual device age')));
+ assert.ok(result.gaps.some(g=>g.includes('Replacement authorization')));
+ assert.ok(result.gaps.some(g=>g.includes('station directory')));
+ assert.ok(result.gaps.some(g=>g.includes('Apparatus')));
+ assert.ok(!replacementEvidenceGaps({...row,serviceEnds:'2027-01-01'},'2026-12-06').gaps.some(g=>g.includes('Service agreement end')));
 });

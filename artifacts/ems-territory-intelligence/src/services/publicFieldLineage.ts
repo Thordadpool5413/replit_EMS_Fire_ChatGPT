@@ -1,4 +1,5 @@
 import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
+import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import type {loadDepartmentBrief} from './departmentBrief';
 
@@ -28,7 +29,7 @@ export function projectPublicFields(brief:PublicBrief){
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));
   const evidenceRoots=new Set(publicFieldGroups.filter(g=>g.root.startsWith('evidence.')).map(g=>g.root.slice(9)));
   const evidenceMetadata=Object.fromEntries(Object.entries(brief.evidence??{}).filter(([key])=>!evidenceRoots.has(key)));
-  const input={...brief,medicaidRows,paymentIdentityRows,physicianRows,evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
+  const input={...brief,medicaidRows,paymentIdentityRows,physicianRows,equipmentReferenceRows:providerEquipmentReferenceRows(brief.evidence),evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
   const result=projectGroups(input,publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')));
   // Scan the actual object, not just configured roots. Every unclaimed populated
   // path is withheld and counted. Derived Medicaid rows cover only valid tuples.

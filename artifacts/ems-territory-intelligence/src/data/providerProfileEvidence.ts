@@ -61,6 +61,8 @@ export type ProviderEquipmentEvidence = {
 };
 
 export type ProviderFundingEvidence = {
+  /** Exact retained description, not an installed device assertion. */
+  equipmentSource?: {recordId:string;field:string;text:string;role:'grant-recipient'|'contract-recipient'|'assistance-applicant'};
   evidenceType?: 'fema-public-assistance' | 'fema-afg';
   evidenceId?: string;
   documentId?: string;

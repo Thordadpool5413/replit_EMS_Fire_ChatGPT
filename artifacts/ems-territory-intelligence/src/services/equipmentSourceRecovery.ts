@@ -15,11 +15,11 @@ const rules:Rule[]=[
  {family:'aed',manufacturer:'Cardiac Science',model:'Powerheart G5',pattern:/\bPowerheart\s+G5\b/gi},
  {family:'aed',manufacturer:'Cardiac Science',model:'Powerheart G3',pattern:/\bPowerheart\s+G3\b/gi},
  {family:'monitor',manufacturer:'ZOLL',model:'X Series Advanced',pattern:/\bZOLL\s+X\s+Series\s+Advanced\b/gi},
- {family:'monitor',manufacturer:'ZOLL',model:'X Series',pattern:/\bZOLL\s+X\s+Series\b/gi},
+ {family:'monitor',manufacturer:'ZOLL',model:'X Series',pattern:/\bZOLL\s+X[\s-]+Series\b/gi},
  {family:'monitor',manufacturer:'ZOLL',model:'R Series',pattern:/\bZOLL\s+R\s+Series\b/gi},
  {family:'monitor',manufacturer:'ZOLL',model:'Zenix',pattern:/\bZOLL\s+Zenix\b/gi},
  {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 15',pattern:/\bLIFEPAK[\s-]*15\b/gi},
- {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 35',pattern:/\bLIFEPAK[\s-]*35\b/gi},
+ {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 35',pattern:/\bLIFEPAK[\s-]*35s?\b/gi},
  {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 12',pattern:/\bLIFEPAK[\s-]*12\b/gi},
  {family:'monitor',manufacturer:'Philips',model:'HeartStart MRx',pattern:/\b(?:Philips\s+)?HeartStart\s+MRx\b/gi},
  {family:'monitor',manufacturer:'Philips',model:'Tempus Pro',pattern:/\b(?:Philips\s+)?Tempus\s+Pro\b/gi},
@@ -37,15 +37,17 @@ const rules:Rule[]=[
  {family:'aed',manufacturer:'Philips',pattern:/\bPhilips\s+AEDs?\b/gi},
  {family:'aed',manufacturer:'Stryker',pattern:/\bStryker\s+AEDs?\b/gi},
  {family:'monitor',manufacturer:'ZOLL',pattern:/\bZOLL\s+(?:cardiac\s+)?monitors?(?:\s*[/ -]\s*defibrillators?)?\b/gi},
+ {family:'aed',manufacturer:'Stryker / Physio-Control',pattern:/\bLIFEPAK\s+AEDs?\b/gi},
  {family:'aed',pattern:/\b(?:automated external defibrillators?|automatic external defibrillators?|AEDs?)\b/gi},
  {family:'monitor',pattern:/\b(?:cardiac monitors?(?:\s*[/ -]\s*defibrillators?)?|monitor[\s/-]+defibrillators?|manual defibrillators?)\b/gi},
+ {family:'cpr',manufacturer:'Stryker',pattern:/\bLUCAS\s+(?:devices?|chest compression systems?)\b/gi},
  {family:'cpr',pattern:/\b(?:mechanical CPR(?:\s+devices?)?|mechanical chest compression(?:\s+devices?)?)\b/gi},
  {family:'ventilator',pattern:/\b(?:transport\s+)?ventilators?\b/gi},
 ];
 export type EquipmentTextMention={
  family:EquipmentReferenceFamily;matchedText:string;start:number;end:number;
  manufacturer?:string;model?:string;context:'equipment reference'|'accessory, service or program reference';
- quantity?:number;quantityText?:string;
+ quantity?:number;quantityText?:string;quantityPosition?:'before'|'after';
 };
 export function equipmentTextMentions(value:string|null|undefined):EquipmentTextMention[]{
  const text=value??'',hits:EquipmentTextMention[]=[];
@@ -62,11 +64,15 @@ export function equipmentTextMentions(value:string|null|undefined):EquipmentText
    // A narrow literal count directly before the named item. No amounts,
    // model numbers, inferred fleet counts, or sums across text fields.
    const q=ancillary?null:before.match(/(?:^|\s)(?:\(([1-9]\d{0,2})\)|([1-9]\d{0,2}))\s+(?:x\s+)?$/i);
-   const quantityText=q?.[1]??q?.[2];
+   // The Idaho source reports quantities as AED (4) / LIFEPAK 15 (2).
+   // A conflicting prefix/suffix is withheld, not resolved by precedence.
+   const suffix=ancillary?null:after.match(/^\s*\(([1-9]\d{0,2})\)(?=\s*(?:$|[;,.)]))/i);
+   const prefix=q?.[1]??q?.[2];
+   const quantityText=prefix&&suffix&&prefix!==suffix[1]?undefined:prefix??suffix?.[1];
    hits.push({family:rule.family,matchedText:m[0],start,end,
     ...(rule.manufacturer?{manufacturer:rule.manufacturer}:{}),...(rule.model?{model:rule.model}:{}),
     context:ancillary?'accessory, service or program reference':'equipment reference',
-    ...(quantityText?{quantity:Number(quantityText),quantityText}:{})});
+    ...(quantityText?{quantity:Number(quantityText),quantityText,quantityPosition:prefix?'before':'after'}:{})});
   }
  }
  return hits.sort((a,b)=>a.start-b.start||a.end-b.end);
@@ -78,17 +84,34 @@ export function recoverEquipmentReferences(sourceField:string,value:string|null|
 }
 
 /** Already reconciled document text, never a projected installed asset. */
+export type ProviderEquipmentReferenceEntry={
+ key:string;title:string;status:string;source:import('../data/providerProfileEvidence').ProviderEvidenceSource;
+ reference:RetainedEquipmentReferences;originalText:string;recordId?:string;role:string;
+ contractStartsOn?:string;contractEndsOn?:string;
+};
 export function providerEquipmentTextReferences(evidence:import('../data/providerProfileEvidence').ProviderEvidence|undefined){
- const entries:{key:string;title:string;status:string;source:import('../data/providerProfileEvidence').ProviderEvidenceSource;reference:RetainedEquipmentReferences}[]=[];
+ const entries:ProviderEquipmentReferenceEntry[]=[];
  for(const [i,row] of (evidence?.funding??[]).entries()){
-  const ref=recoverEquipmentReferences('funding.title',row.title);
-  if(ref)entries.push({key:'funding:'+i,title:row.title,status:row.status,source:row.source,reference:ref});
+  const originalText=row.equipmentSource?.text??row.title;
+  const ref=recoverEquipmentReferences(row.equipmentSource?.field??'funding.title',originalText);
+  if(ref)entries.push({key:'funding:'+i,title:row.title,status:row.status,source:row.source,reference:ref,originalText,
+    recordId:row.equipmentSource?.recordId??row.evidenceId,role:row.equipmentSource?.role??'provider-linked funding context'});
  }
  for(const [i,row] of (evidence?.procurement??[]).entries()){
   for(const [field,value] of [['title',row.title],['details',row.details]] as const){
    const ref=recoverEquipmentReferences('procurement.'+field,value);
-   if(ref)entries.push({key:'procurement:'+i+':'+field,title:row.title,status:row.status,source:row.source,reference:ref});
+   if(ref)entries.push({key:'procurement:'+i+':'+field,title:row.title,status:row.status,source:row.source,reference:ref,originalText:value,
+    recordId:row.evidenceId,role:'provider-linked procurement context',contractStartsOn:row.startsOn,contractEndsOn:row.endsOn});
   }
  }
  return entries;
+}
+/** Same document references for source context, profile research and geographic coverage.
+ * Keep contract dates separate from asset dates; no summed quantities or fleet estimates. */
+export function providerEquipmentReferenceRows(evidence:import('../data/providerProfileEvidence').ProviderEvidence|undefined){
+ return providerEquipmentTextReferences(evidence).flatMap(entry=>entry.reference.mentions.map(mention=>({
+  ...mention,sourceField:entry.reference.sourceField,originalText:entry.originalText,
+  recordId:entry.recordId,role:entry.role,title:entry.title,status:entry.status,source:entry.source,
+  contractStartsOn:entry.contractStartsOn,contractEndsOn:entry.contractEndsOn,
+ })));
 }

@@ -122,3 +122,19 @@ test('legacy imports reconcile to one award per project and preserve the Jackson
   assert.equal(richmond.equipment, undefined);
   assert.equal(findProviderEvidenceByConfirmedKeys(['NPI:1346287695'])?.funding?.some(f => f.evidenceId), undefined);
 });
+
+test('individually reviewed retained grant rows link only to their exact provider identity',()=>{
+ const added=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-06');
+ assert.equal(added.length,7);
+ for(const link of added){
+  const native=stateEmsAwardRecords.find(row=>row.recordId===link.recordId)!;
+  assert.ok(native);
+  const out=resolveStateEmsAwards(native.state,[{key:link.providerKey,name:link.providerName}], [native],[link]);
+  const fund=out.byProvider[link.providerKey][0];
+  assert.equal(fund.equipmentSource?.text,native.purpose);
+  assert.equal(fund.equipmentSource?.recordId,native.recordId);
+  assert.equal(fund.equipmentSource?.role,'grant-recipient');
+  assert.equal(fund.status,'Awarded');
+  assert.equal(resolveStateEmsAwards(native.state,[{key:link.providerKey,name:'Different provider'}],[native],[link]).candidates[0].reason,'invalid-review');
+ }
+});

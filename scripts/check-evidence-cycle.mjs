@@ -205,6 +205,26 @@ try {
   await wait('document.querySelector('+JSON.stringify(providerSelector)+')','state grant provider reconciliation');
   await inspectFunding(providerSelector,'funding-state-ems',award,'state-ems-award',{'Source record ID':grant.recordId,'Recipient as reported':grant.recipient,'Purpose as reported':grant.purpose,'Reported award':money(grant.reportedAward),'Local match':money(grant.localMatch)});
   results.push({kind:'retained-state-grant-provider-original-values',profile:grantRoute.state+'/'+grantRoute.route,passed:true});
+  // New row-level identity review: test the original source in reconciliation
+  // and the actual provider Equipment presentation without promoting the grant.
+  const recoveredAward=stateFunding.body.records.find(r=>r.stateEmsObservation?.recordId.endsWith(':BR-C03/06-26:item-1')&&r.status==='linked'&&r.routes?.length===1);
+  assert(recoveredAward?.equipmentReferences?.mentions.some(m=>m.family==='ventilator'&&m.quantity===1),'New Bedford grant review and original ventilator count must be published');
+  const recoveredRoute=recoveredAward.routes[0],recoveredNative=recoveredAward.stateEmsObservation;
+  const recoveredUrl=new URL(base);recoveredUrl.searchParams.set('profile',recoveredRoute.state+'/'+recoveredRoute.route);recoveredUrl.hash='sources';
+  await send('Page.navigate',{url:recoveredUrl.href});await dismissOpeningSplash();
+  const recoveredSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(recoveredRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(recoveredSelector)+')','new equipment award provider source reconciliation');
+  const recoveredReceipt=await inspectFunding(recoveredSelector,'funding-state-ems',recoveredAward,'state-ems-award',{'Source record ID':recoveredNative.recordId,'Purpose as reported':recoveredNative.purpose});
+  assert.match(recoveredReceipt.text,/Equipment text references/);assert.match(recoveredReceipt.text,/Literal count in source text: 1/);
+  recoveredUrl.hash='equipment';
+  await send('Page.navigate',{url:recoveredUrl.href});await dismissOpeningSplash();
+  const refPanel='details[data-testid="provider-equipment-text-references"]';
+  await wait('document.querySelector('+JSON.stringify(refPanel)+')','provider equipment original research references');
+  await openUntil(refPanel,'document.querySelector('+JSON.stringify(refPanel+'[open]')+')','equipment reference details');
+  const researchText=await ev('document.querySelector('+JSON.stringify(refPanel)+').innerText');
+  assert.ok(researchText.includes(recoveredNative.recordId));assert.ok(researchText.includes(recoveredNative.purpose));assert.match(researchText,/grant-recipient/);
+  assert.match(researchText,/Do not add counts or infer ownership, delivery or installed stock/);
+  results.push({kind:'retained-equipment-reference-provider-source-and-equipment-presentation',profile:recoveredRoute.state+'/'+recoveredRoute.route,passed:true});
   const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
   await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
   const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';

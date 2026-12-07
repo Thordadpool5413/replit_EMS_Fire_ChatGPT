@@ -8,6 +8,7 @@ import { addressText } from '../src/services/providerLocationContract';
 import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
 import {buildHeldClinicalRoster} from './clinicalRosterEvidence';
 import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
+import {providerEquipmentReferenceRows} from '../src/services/equipmentSourceRecovery';
 import {stateEmsSourceObservation,retainedFederalRecipientCounty} from '../src/services/retainedFundingSource';
 import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
@@ -963,6 +964,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         associatedCounties:[...new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)].filter(Boolean))].sort().map(fips=>({fips,name:manifest.countyNames[fips]??'FIPS '+fips})),
         kind: row.kind,
         serviceClassification:classifyProviderServices(brief.records,brief.evidence),
+        documentReferenceFamilies:[...new Set(providerEquipmentReferenceRows(brief.evidence).map(r=>r.family))].sort(),
         equipment,
       });
     }

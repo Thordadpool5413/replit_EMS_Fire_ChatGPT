@@ -15,6 +15,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
 
 ENDPOINT = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+SEARCH_START = "2007-10-01"
 FIELDS = ["Award ID", "generated_internal_id", "Recipient Name", "Recipient UEI",
           "Recipient DUNS Number", "recipient_id", "Recipient Location",
           "Primary Place of Performance", "Awarding Agency", "Awarding Sub Agency",
@@ -64,7 +65,7 @@ def request_body(award, page, through):
     return {"filters": {"award_type_codes": ["02", "03", "04", "05"],
                         "award_ids": ['"' + award + '"'],
                         "program_numbers": ["97.044"],
-                        "time_period": [{"start_date": "2000-01-01", "end_date": through}]},
+                        "time_period": [{"start_date": SEARCH_START, "end_date": through}]},
             "fields": FIELDS, "limit": LIMIT, "page": page,
             "sort": "Award ID", "order": "asc", "subawards": False}
 
@@ -188,7 +189,7 @@ def cached(path, award, age_hours, now):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         checked = datetime.fromisoformat(data["checked"])
-        if (data["schemaVersion"] != 1 or data["award"] != award or data["endpoint"] != ENDPOINT
+        if (data["schemaVersion"] != 2 or data.get("searchStart") != SEARCH_START or data["award"] != award or data["endpoint"] != ENDPOINT
             or not timedelta(0) <= now-checked <= timedelta(hours=age_hours)
             or digest(data["pages"]) != data["payloadSha256"]):
             return None
@@ -212,7 +213,7 @@ def run(input_path, output, cache, budget, age_hours, state=None, fetcher=fetch)
             checked += 1
             try:
                 pages = acquire(award, now.date().isoformat(), fetcher)
-                data = {"schemaVersion": 1, "award": award, "endpoint": ENDPOINT,
+                data = {"schemaVersion": 2, "searchStart": SEARCH_START, "award": award, "endpoint": ENDPOINT,
                         "checked": utcnow().isoformat(), "throughDate": now.date().isoformat(),
                         "pages": pages, "payloadSha256": digest(pages)}
                 atomic(path, data)
@@ -221,7 +222,7 @@ def run(input_path, output, cache, budget, age_hours, state=None, fetcher=fetch)
                 failed += 1
                 consecutive_errors += 1
                 receipts.extend(dict(item, evidenceStatus="acquisition_unavailable",
-                                     errorType=type(exc).__name__, operatingProviderVerified=False,
+                                     errorType=type(exc).__name__, httpStatus=exc.code if isinstance(exc, HTTPError) else None, operatingProviderVerified=False,
                                      exceptionClosed=False) for item in group)
                 continue
         if data is None:
@@ -236,7 +237,7 @@ def run(input_path, output, cache, budget, age_hours, state=None, fetcher=fetch)
     receipts.extend(invalid)
     summary = {"schemaVersion": 1, "scope": "Held FEMA award identity evidence only; not provider attribution",
                "sourceWorklistSha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
-               "stateFilter": state, "newAwardQueries": checked, "failedAwardQueries": failed,
+               "stateFilter": state, "searchStart": SEARCH_START, "olderAwardsRequireBulkAcquisition": True, "newAwardQueries": checked, "failedAwardQueries": failed,
                "pendingSourceRows": pending, "evidenceRows": len(receipts),
                "evidenceStatuses": dict(Counter(row["evidenceStatus"] for row in receipts)),
                "providerRelationshipsClosed": 0, "records": receipts}

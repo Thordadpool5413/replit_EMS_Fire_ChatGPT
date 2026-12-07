@@ -57,7 +57,7 @@ test('client validator rejects fabricated dates, links, duplicate IDs and change
 
 
 test('exact award research is domestic and national only for validated assistance IDs; other awards are withheld',()=>{
- const exact={state:'all',fromYear:2000,topic:'grants',page:1,awardId:'EMW-2025-FG-001'} as const;
+ const exact={state:'all',fromYear:2008,topic:'grants',page:1,awardId:'EMW-2025-FG-001'} as const;
  assert.deepEqual(parseFederalQuery(exact,now),exact);
  assert.equal(parseFederalQuery({...exact,awardId:undefined},now),undefined);
  assert.equal(parseFederalQuery({...exact,topic:'ambulance'},now),undefined);

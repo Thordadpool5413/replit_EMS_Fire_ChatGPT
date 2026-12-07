@@ -28,7 +28,7 @@ export function parseFederalQuery(input:unknown,now=Date.now()):FederalQuery|und
  if(input.awardId!==undefined&&(!awardId||topic!=='grants'))return undefined;
  if(geography!==undefined&&geography!=='recipient'&&geography!=='performance')return undefined;
  if(countyFips!==undefined&&(typeof state!=='string'||!FEDERAL_STATES.includes(state)||typeof countyFips!=='string'||!/^\d{5}$/.test(countyFips)||countyFips.slice(0,2)!==federalStateFips[state]||countyFips.endsWith('000')))return undefined;
- if(typeof state!=='string'||!(FEDERAL_STATES.includes(state)||state==='all'&&Boolean(awardId||geography))||typeof topic!=='string'||!Object.hasOwn(FEDERAL_TOPICS,topic)||fromYear===undefined||fromYear<(awardId?2000:2010)||fromYear>new Date(now).getUTCFullYear()||page===undefined||page<1||page>FEDERAL_MAX_PAGE)return undefined;
+ if(typeof state!=='string'||!(FEDERAL_STATES.includes(state)||state==='all'&&Boolean(awardId||geography))||typeof topic!=='string'||!Object.hasOwn(FEDERAL_TOPICS,topic)||fromYear===undefined||fromYear<(awardId?2008:2010)||fromYear>new Date(now).getUTCFullYear()||page===undefined||page<1||page>FEDERAL_MAX_PAGE)return undefined;
  return {state,fromYear,topic:topic as FederalTopic,page,...(awardId?{awardId}:{}),...(geography?{geography}:{}),...(countyFips?{countyFips}:{})};
 }
 /** Verify the entire bounded response before rendering any candidate. */

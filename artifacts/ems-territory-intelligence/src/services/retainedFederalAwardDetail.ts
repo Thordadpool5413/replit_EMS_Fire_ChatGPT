@@ -1,8 +1,9 @@
+import {validateFederalTransactionHistory,type FederalTransactionHistory} from './federalTransactionLifecycle';
 // Exact retained public award details. Source recipient is a contractor, not an inferred end user.
 export const federalRetainedFields=["recipientName","recipientUei","recipientDuns","recipientId","parentRecipientName","parentRecipientUei","recipientState","recipientCity","recipientCounty","recipientCountyFips","performanceState","performanceCity","performanceCounty","performanceCountyFips","description","contractType","dateSigned","performanceStart","performanceEnd","lastModified","totalObligation","totalOutlay","accountObligation","accountOutlay","baseExercisedOptions","baseAllOptions","subawardCount","totalSubawardAmount","awardingAgency","awardingSubAgency","awardingOffice","fundingAgency","fundingSubAgency","fundingOffice","naics","naicsDescription","psc","pscDescription","solicitationId","competition","setAside","numberOfOffers","pricingType"] as const;
 export const federalMoneyFields=["totalObligation","totalOutlay","accountObligation","accountOutlay","baseExercisedOptions","baseAllOptions","totalSubawardAmount"] as const;
 type NativeField=typeof federalRetainedFields[number];
-export type RetainedFederalAwardDetail={id:string;sourceUrl:string;observedOn:string;payloadSha256:string;retainedSourceId:string;relationship:'contract-recipient';fields:Record<NativeField,string|number|null>};
+export type RetainedFederalAwardDetail={id:string;sourceUrl:string;observedOn:string;payloadSha256:string;retainedSourceId:string;relationship:'contract-recipient';fields:Record<NativeField,string|number|null>;transactionHistory?:FederalTransactionHistory};
 export type FederalAwardDetailEdition={schemaVersion:1;source:'USAspending';retainedContractRows:number;records:RetainedFederalAwardDetail[]};
 export const nativeContractId=(x:unknown):x is string=>typeof x==='string'&&/^CONT_AWD_[A-Za-z0-9_-]{1,230}$/.test(x);
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -23,6 +24,7 @@ export function parseFederalAwardDetailEdition(input:unknown):FederalAwardDetail
   }
   for(const k of ['recipientCountyFips','performanceCountyFips'])if(f[k]!==null&&(typeof f[k]!=='string'||!/^\d{5}$/.test(f[k] as string)))throw Error('Invalid federal county FIPS');
   if(typeof f.recipientName!=='string'||typeof f.recipientState!=='string'||!(/^[A-Z]{2}$/.test(f.recipientState)))throw Error('Missing legal recipient');
+  if(d.transactionHistory!==undefined)validateFederalTransactionHistory(d.transactionHistory,d.id,f.totalObligation as string|number|null);
   seen.add(d.id);
  }
  return input as unknown as FederalAwardDetailEdition;

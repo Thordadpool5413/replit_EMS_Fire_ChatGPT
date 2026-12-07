@@ -1,1 +1,791 @@
-{"schemaVersion":1,"source":"USAspending","workflowRun":47881316728,"artifactId":16088615003,"histories":[{"awardId":"CONT_AWD_12805B21P0165_12H2_-NONE-_-NONE-","endpoint":"https://api.usaspending.gov/api/v2/transactions/","observedOn":"2026-12-07","pages":[{"page_metadata":{"hasNext":false,"hasPrevious":false,"next":null,"page":1,"previous":null},"results":[{"action_date":"2021-05-18","action_type":null,"action_type_description":null,"description":"3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5","face_value_loan_guarantee":0.0,"federal_action_obligation":5759.28,"id":"CONT_TX_12H2_-NONE-_12805B21P0165_0_-NONE-_0","modification_number":"0","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2022-02-18","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5","face_value_loan_guarantee":0.0,"federal_action_obligation":5039.28,"id":"CONT_TX_12H2_-NONE-_12805B21P0165_P00001_-NONE-_0","modification_number":"P00001","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2023-02-28","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5","face_value_loan_guarantee":0.0,"federal_action_obligation":4679.28,"id":"CONT_TX_12H2_-NONE-_12805B21P0165_P00002_-NONE-_0","modification_number":"P00002","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2024-01-03","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5","face_value_loan_guarantee":0.0,"federal_action_obligation":4319.28,"id":"CONT_TX_12H2_-NONE-_12805B21P0165_P00003_-NONE-_0","modification_number":"P00003","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2025-05-07","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5","face_value_loan_guarantee":0.0,"federal_action_obligation":3959.28,"id":"CONT_TX_12H2_-NONE-_12805B21P0165_P00004_-NONE-_0","modification_number":"P00004","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"}]}],"payloadSha256":"f0b337a6cb674850d0c52a0e3d166175a59588c562c28db26882219b0228540b","status":"retrieved","transactionRows":5},{"awardId":"CONT_AWD_1333BJ22P00050005_1344_-NONE-_-NONE-","endpoint":"https://api.usaspending.gov/api/v2/transactions/","observedOn":"2026-12-07","pages":[{"page_metadata":{"hasNext":false,"hasPrevious":false,"next":null,"page":1,"previous":null},"results":[{"action_date":"2022-09-01","action_type":null,"action_type_description":null,"description":"THE SCOPE OF THE WORK INVOLVES PROVIDING THE REPLACEMENT OF 75 HEARTSINE SAMARITAN PAD-PAK BATTERIES AND MEDICAL OVERSIGHT FOR ALL 75 HEARTSINE AUTOMATED EXTERNAL DEFIBRILLATORS ASSIGNED TO THE UNITED STATES PATENT AND TRADEMARK OFFICE.","face_value_loan_guarantee":0.0,"federal_action_obligation":19275.0,"id":"CONT_TX_1344_-NONE-_1333BJ22P00050005_0_-NONE-_0","modification_number":"0","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2023-08-01","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"BATTERY SERVICES OPTION EXERCISE","face_value_loan_guarantee":0.0,"federal_action_obligation":8625.0,"id":"CONT_TX_1344_-NONE-_1333BJ22P00050005_P23001_-NONE-_0","modification_number":"P23001","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2023-12-29","action_type":"M","action_type_description":"OTHER ADMINISTRATIVE ACTION","description":"CHANGE OF CONTRACTING OFFICER REPRESENTATIVE (COR) FOR THE AED BATTERIES AND SERVICES.","face_value_loan_guarantee":0.0,"federal_action_obligation":0.0,"id":"CONT_TX_1344_-NONE-_1333BJ22P00050005_P24002_-NONE-_0","modification_number":"P24002","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2024-03-19","action_type":"M","action_type_description":"OTHER ADMINISTRATIVE ACTION","description":"THIS MODIFICATION IS TO CHANGE THE CONTRACTING REPRESENTATIVE (COR)","face_value_loan_guarantee":0.0,"federal_action_obligation":0.0,"id":"CONT_TX_1344_-NONE-_1333BJ22P00050005_P24003_-NONE-_0","modification_number":"P24003","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"},{"action_date":"2024-08-13","action_type":"G","action_type_description":"EXERCISE AN OPTION","description":"DEFIBRATOR BATTERIES AND SERVICES","face_value_loan_guarantee":0.0,"federal_action_obligation":8625.0,"id":"CONT_TX_1344_-NONE-_1333BJ22P00050005_P24004_-NONE-_0","modification_number":"P24004","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"}]}],"payloadSha256":"d8f85bbf322969f355ac473ae8471b92d4e91ec3d2fe53196d12925742a697f9","status":"retrieved","transactionRows":5},{"awardId":"CONT_AWD_140A0826P0004_1450_-NONE-_-NONE-","endpoint":"https://api.usaspending.gov/api/v2/transactions/","observedOn":"2026-12-07","pages":[{"page_metadata":{"hasNext":false,"hasPrevious":false,"next":null,"page":1,"previous":null},"results":[{"action_date":"2025-12-18","action_type":null,"action_type_description":null,"description":"DEFIBRILLATORS FOR OJS","face_value_loan_guarantee":0.0,"federal_action_obligation":8745.0,"id":"CONT_TX_1450_-NONE-_140A0826P0004_0_-NONE-_0","modification_number":"0","original_loan_subsidy_cost":0.0,"type":"B","type_description":"PURCHASE ORDER"}]}],"payloadSha256":"2df48f9aabf6e3c8aaa4c437d630f7802513dcaa62f0e6008bd199412b2faf47","status":"retrieved","transactionRows":1}]}
+{
+  "artifactId": 16088615003,
+  "histories": [
+    {
+      "awardId": "CONT_AWD_12805B21P0165_12H2_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2021-05-18",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 5759.28,
+              "id": "CONT_TX_12H2_-NONE-_12805B21P0165_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2022-02-18",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 5039.28,
+              "id": "CONT_TX_12H2_-NONE-_12805B21P0165_P00001_-NONE-_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2023-02-28",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 4679.28,
+              "id": "CONT_TX_12H2_-NONE-_12805B21P0165_P00002_-NONE-_0",
+              "modification_number": "P00002",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-01-03",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 4319.28,
+              "id": "CONT_TX_12H2_-NONE-_12805B21P0165_P00003_-NONE-_0",
+              "modification_number": "P00003",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2025-05-07",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "3 X AUTOMATED EXTERNAL DEFIBRILLATORS & MONTHLY SERVICE VISIT FIRST YEAR CONTRACT  OPTION YEAR 2 OPTION YEAR 3 OPTION YEAR 4 OPTION YEAR 5",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 3959.28,
+              "id": "CONT_TX_12H2_-NONE-_12805B21P0165_P00004_-NONE-_0",
+              "modification_number": "P00004",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "f0b337a6cb674850d0c52a0e3d166175a59588c562c28db26882219b0228540b",
+      "status": "retrieved",
+      "transactionRows": 5
+    },
+    {
+      "awardId": "CONT_AWD_1333BJ22P00050005_1344_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2022-09-01",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "THE SCOPE OF THE WORK INVOLVES PROVIDING THE REPLACEMENT OF 75 HEARTSINE SAMARITAN PAD-PAK BATTERIES AND MEDICAL OVERSIGHT FOR ALL 75 HEARTSINE AUTOMATED EXTERNAL DEFIBRILLATORS ASSIGNED TO THE UNITED STATES PATENT AND TRADEMARK OFFICE.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 19275.0,
+              "id": "CONT_TX_1344_-NONE-_1333BJ22P00050005_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2023-08-01",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "BATTERY SERVICES OPTION EXERCISE",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 8625.0,
+              "id": "CONT_TX_1344_-NONE-_1333BJ22P00050005_P23001_-NONE-_0",
+              "modification_number": "P23001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2023-12-29",
+              "action_type": "M",
+              "action_type_description": "OTHER ADMINISTRATIVE ACTION",
+              "description": "CHANGE OF CONTRACTING OFFICER REPRESENTATIVE (COR) FOR THE AED BATTERIES AND SERVICES.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1344_-NONE-_1333BJ22P00050005_P24002_-NONE-_0",
+              "modification_number": "P24002",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-03-19",
+              "action_type": "M",
+              "action_type_description": "OTHER ADMINISTRATIVE ACTION",
+              "description": "THIS MODIFICATION IS TO CHANGE THE CONTRACTING REPRESENTATIVE (COR)",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1344_-NONE-_1333BJ22P00050005_P24003_-NONE-_0",
+              "modification_number": "P24003",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-08-13",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "DEFIBRATOR BATTERIES AND SERVICES",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 8625.0,
+              "id": "CONT_TX_1344_-NONE-_1333BJ22P00050005_P24004_-NONE-_0",
+              "modification_number": "P24004",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "d8f85bbf322969f355ac473ae8471b92d4e91ec3d2fe53196d12925742a697f9",
+      "status": "retrieved",
+      "transactionRows": 5
+    },
+    {
+      "awardId": "CONT_AWD_140A0826P0004_1450_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-12-18",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATORS FOR OJS",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 8745.0,
+              "id": "CONT_TX_1450_-NONE-_140A0826P0004_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "2df48f9aabf6e3c8aaa4c437d630f7802513dcaa62f0e6008bd199412b2faf47",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_140P1425F0087_1443_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-08-26",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "CARDIAC MONITORS FOR YELLOWSTONE NATIONAL PARK'S EMERGENCY MEDICAL SERVICES. \\NPURCHASE OF TEN (10) STRYKER LIFEPAK 35 CARDIAC MONITORS/DEFIBRILLATORS AND ACCESSORIES.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 542203.0,
+              "id": "CONT_TX_1443_3600_140P1425F0087_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "bec0a2fc6287b3cc9c207bd215cbcd82b1d79b51e91fe36a4627a14d61454b73",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_15B10223F00000136_1540_36F79721D0101_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2023-08-23",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATOR CHEST COMPRESSION SYSTEM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 49356.8,
+              "id": "CONT_TX_1540_3600_15B10223F00000136_0_36F79721D0101_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            },
+            {
+              "action_date": "2024-01-08",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "DEFIBRILLATOR CHEST COMPRESSION SYSTEM DECREASE PO# 15B10223F00000136 BY $49,356.80. DECREASE HEADER AND LINE ITEM 1 BY $49,356.80. NEW TOTAL WILL BE $0.00",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -49356.8,
+              "id": "CONT_TX_1540_3600_15B10223F00000136_P00001_36F79721D0101_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            },
+            {
+              "action_date": "2024-01-10",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "DEFIBRILLATOR CHEST COMPRESSION SYSTEM ADDING FUNDING BACK DUE TO RECEIVING INVOICE",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 49356.8,
+              "id": "CONT_TX_1540_3600_15B10223F00000136_P00002_36F79721D0101_0",
+              "modification_number": "P00002",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            },
+            {
+              "action_date": "2024-01-10",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "DEFIBRILLATOR CHEST COMPRESSION SYSTEM INCREASING $75.00 FOR SHIPPING",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 75.0,
+              "id": "CONT_TX_1540_3600_15B10223F00000136_P00003_36F79721D0101_0",
+              "modification_number": "P00003",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "e98c5951a192826c4698ceaf64afc0ecc0026cb7e7ac6c0aa5d017ec9db4dd32",
+      "status": "retrieved",
+      "transactionRows": 4
+    },
+    {
+      "awardId": "CONT_AWD_15B10926F00000140_1540_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-09-02",
+              "action_type": "M",
+              "action_type_description": "OTHER ADMINISTRATIVE ACTION",
+              "description": "(25 QUANTITY) LIFEPAK CR2 DEFIBRILLATOR, FULLY AUTOMATIC, WIFI,\\NENGLISH-SPANISH, CARRYING CASE, 8 YEAR WARRANTY.\\NINCLUDES 1 PR QUIK-STEP ECTRODES AND 1 BATTERY (4\\NYEARS EACH), LIFELINKCENTRAL AED PROGRAM MANAGER\\NBASIC ACCOUNT, USB CABLE",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1540_3600_15B10926F00000140_P00001_36F79721D0021_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            },
+            {
+              "action_date": "2026-09-02",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "(25 QUANTITY) LIFEPAK CR2 DEFIBRILLATOR, FULLY AUTOMATIC, WIFI,\\NENGLISH-SPANISH, CARRYING CASE, 8 YEAR WARRANTY.\\NINCLUDES 1 PR QUIK-STEP ECTRODES AND 1 BATTERY (4\\NYEARS EACH), LIFELINKCENTRAL AED PROGRAM MANAGER\\NBASIC ACCOUNT, USB CABLE",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 47075.0,
+              "id": "CONT_TX_1540_3600_15B10926F00000140_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "1f1fc2f714aa1919a6fb0fd731940d146664781b38193d66c793aced249d8011",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15F06722P0000486_1549_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2022-05-13",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "TEMPUS ALS MANUAL PATIENT MONITORING SYSTEMS AND TEMPUS LS MANUAL DEFIBRILLATORS.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 223898.0,
+              "id": "CONT_TX_1549_-NONE-_15F06722P0000486_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2025-09-29",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "FY2022 ZBRA ID# 2207360050.   THRUS REQUIREMENT IS TO PROVIDE FOUR (4) RUGGEDIZED TEMPUS ALS MANUAL (PACKAGE 2) PATIENT MONITORING SYSTEMS AND EIGHTEEN (18) TEMPUS LS MANUAL DEFIBRILLATORS. THESE DEVICES WILL PROVIDE THE TECHNICAL HAZARDS RESPONSE UN",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1549_-NONE-_15F06722P0000486_P00002_-NONE-_0",
+              "modification_number": "P00002",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "4d747dc033a42996af6cfa2dc2af7b7a898ed88df17364dfc0294fd3c6173068",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15JA0522P00000232_1501_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2022-09-19",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 28800.0,
+              "id": "CONT_TX_1501_-NONE-_15JA0522P00000232_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2023-01-18",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 3072.0,
+              "id": "CONT_TX_1501_-NONE-_15JA0522P00000232_P00001_-NONE-_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2023-09-19",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 33408.0,
+              "id": "CONT_TX_1501_-NONE-_15JA0522P00000232_P00002_-NONE-_0",
+              "modification_number": "P00002",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-09-20",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -5568.0,
+              "id": "CONT_TX_1501_-NONE-_15JA0522P00000232_P00003_-NONE-_0",
+              "modification_number": "P00003",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-11-13",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 5568.0,
+              "id": "CONT_TX_1501_-NONE-_15JA0522P00000232_P00004_-NONE-_0",
+              "modification_number": "P00004",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "42ac52182945dd446505fab4322ca803719e827fae546c96c6d8f2dc9d3a2097",
+      "status": "retrieved",
+      "transactionRows": 5
+    },
+    {
+      "awardId": "CONT_AWD_15JA0524F00000279_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-09-12",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 17600.0,
+              "id": "CONT_TX_1501_1501_15JA0524F00000279_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            },
+            {
+              "action_date": "2026-02-12",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -48.44,
+              "id": "CONT_TX_1501_1501_15JA0524F00000279_P00001_15JA0523A00000108_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "ee5ef6c380b101ab1dd77f7e373318d6dcd57204eda6a22c41925f0ef16b9e8b",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15JA0525F00000175_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-06-23",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 21120.0,
+              "id": "CONT_TX_1501_1501_15JA0525F00000175_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "f5e01948d8aa97f20176c65bcb2e552de63fab38c4458d2cc66eb0fb0c443995",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_15JA0526F00000230_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-06-16",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 21120.0,
+              "id": "CONT_TX_1501_1501_15JA0526F00000230_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "c0a7315bc7058fbf608447aeeba021c3b2f5907cc593a7741876c6988f7d0dd1",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_15JA1124F00000014_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-08-04",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1501_1501_15JA1124F00000014_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            },
+            {
+              "action_date": "2025-06-26",
+              "action_type": "G",
+              "action_type_description": "EXERCISE AN OPTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 5940.0,
+              "id": "CONT_TX_1501_1501_15JA1124F00000014_P00001_15JA0523A00000108_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "0ff58f506028cf8efc67096f92b52cc6109d83798b520e622a50304b09c24784",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15JA1126F00000017_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-08-03",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM BPA CALL ORDER FOR AHA HEARTSAVER ADULT CPR/AED/CHOKING/NARCAN COURSE & BLEEDING CONTROL TRAINING (IN-PERSON) FOR THE DOJ NDCA OFFICE. A TOTAL OF EIGHT (8) TRAININGS TO BE SCHEDULED.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 7000.0,
+              "id": "CONT_TX_1501_1501_15JA1126F00000017_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            },
+            {
+              "action_date": "2026-08-04",
+              "action_type": "M",
+              "action_type_description": "OTHER ADMINISTRATIVE ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM BPA CALL ORDER FOR AHA HEARTSAVER ADULT CPR/AED/CHOKING/NARCAN COURSE & BLEEDING CONTROL TRAINING (IN-PERSON) FOR THE DOJ NDCA OFFICE. A TOTAL OF EIGHT (8) TRAININGS TO BE SCHEDULED.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_1501_1501_15JA1126F00000017_P00001_15JA0523A00000108_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "a42141edf1ed9b194f6bfd9e57c0631c2bd0f31e58c8fd5536fbdd296eb50768",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15JA2125F00000005_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-06-26",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) DEVICES & SERVICES",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 5050.0,
+              "id": "CONT_TX_1501_1501_15JA2125F00000005_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            },
+            {
+              "action_date": "2026-07-17",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) DEVICES & SERVICES",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -425.0,
+              "id": "CONT_TX_1501_1501_15JA2125F00000005_P00001_15JA0523A00000108_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "53ed41abac8808de5304c6772c10de1315d1632492e352345d7611a16a638fb2",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_15JA2126F00000012_1501_15JA0523A00000108_1501",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-07",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-06-24",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) ANNUAL LEASE",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 3300.0,
+              "id": "CONT_TX_1501_1501_15JA2126F00000012_0_15JA0523A00000108_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "A",
+              "type_description": "BPA CALL"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "b019b588d7492b1fd7136bddc6be97f70d7afc63fecdd032976694c50239cd2f",
+      "status": "retrieved",
+      "transactionRows": 1
+    }
+  ],
+  "schemaVersion": 1,
+  "source": "USAspending",
+  "workflowRun": 47881316728
+}

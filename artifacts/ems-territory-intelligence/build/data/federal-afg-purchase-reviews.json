@@ -11,7 +11,7 @@
       "supplier": "Motorola Solutions",
       "product": "APX8000XE portable radio",
       "requestedQuantity": 45,
-      "authorizedAgreementCeiling": 519824.67,
+      "recommendedAgreementCeiling": 519824.67,
       "reportedPaymentApproximate": 518000,
       "reportedReimbursementApproximate": 414000,
       "paymentDate": "2024-09-04",

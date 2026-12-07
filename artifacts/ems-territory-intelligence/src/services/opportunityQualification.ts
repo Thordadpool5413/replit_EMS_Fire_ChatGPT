@@ -1,6 +1,6 @@
 import type {EquipmentCategory,ProviderEquipmentEvidence,ProviderEvidence,ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import {buildCapitalProjects,type CapitalProject,type CapitalProjectState} from './equipmentCapitalPlanning';
-import {noticeHasCurrentSourceProof,noticeResponseEvidence,isEvidenceUrl,type NoticeResponseEvidence} from './noticeVerification';
+import {noticeResponseEvidence,isEvidenceUrl,type NoticeResponseEvidence} from './noticeVerification';
 import {replacementEvidence,manufacturerLifecycleContext} from './equipmentAssetLifecycle';
 
 export const commercialLabels={
@@ -63,9 +63,9 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  const remaining:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.remainingPurchaseQuantity,date:o.project.remainingQuantityAsOf,basis:o.project.remainingQuantityBasis}),qty):{conflict:false};
  const authorized:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.stage==='authorization'&&o.equipment.assetContext?.quantityBasis==='authorized'?o.equipment.quantity:undefined,date:o.project.eventOn,basis:'Source-reported authorization quantity; not an order, remaining quantity or deployment.'}),qty):{conflict:false};
  const notices=exact.filter(o=>o.project.stage==='solicitation-open');
- const freshNotice=explicitScope&&notices.length>0&&notices.every(o=>text(o.project.noticeId)&&o.project.noticeStatus==='open'&&noticeHasCurrentSourceProof(o.project,asOf)&&o.project.procurementMethod==='competitive'&&day(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&new Set(notices.map(o=>o.project.noticeId)).size===1&&new Set(notices.map(o=>o.project.noticeDeadline)).size===1;
  const noticeProof=notices.map(o=>noticeResponseEvidence(o.project,asOf));
  const noticeEvidence=noticeProof.length&&noticeProof.every(v=>v&&JSON.stringify(v)===JSON.stringify(noticeProof[0]))?noticeProof[0]:undefined;
+ const freshNotice=explicitScope&&stage==='open-competitive-notice'&&!!noticeEvidence;
  const currentClosed=exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
  const limitations:string[]=[];
  if(!explicitScope)limitations.push('A complete single native project scope is not established; no current balance or remaining quantity calculated.');
@@ -81,7 +81,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
    outcome='completed-cancelled';reason=stage==='completed'?'Exact equipment scope has documented deployment.':'Exact project scope has documented cancellation.';nextAction='Do not pursue this acquisition. Verify a separate service or future replacement need only if documented.';
   }else if(['restricted-procurement','award-order-followup','delivery-followup'].includes(stage)){
    outcome='restricted-purchasing';reason='Named/restricted procurement or subsequent award, order or receipt prevents treating this scope as open competition.';nextAction='Verify contract execution, delivery, permissible communication and independent future needs.';
-  }else if(stage==='open-competitive-notice'&&freshNotice&&!!noticeEvidence&&!currentClosed&&!(remaining.value?.current&&remaining.value.value===0)){
+  }else if(freshNotice&&!currentClosed&&!(remaining.value?.current&&remaining.value.value===0)){
    outcome='active-competitive';reason='Exact competitive notice, current official open status and addenda check, future deadline, and unambiguous scope.';nextAction='Review eligibility and all addenda; use only the designated procurement channel before the official deadline.';
   }else if((stage==='proposal-review'||stage==='authorization-followup')&&plannedWindow&&!currentClosed){
    outcome='future-capital';reason='A source-reported capital project has a planned period extending into the future; no open solicitation is established.';nextAction='Confirm the current adopted CIP, project status, funding, evaluation criteria and authorized stakeholders before account development.';
@@ -98,9 +98,9 @@ function eligibleResearch(row:ProviderEquipmentEvidence){
 }
 /** Canonical provider only. A category-level research record is not a new project,
  * and missing data remains outside the five opportunity outcomes. */
-export function qualifyProviderOpportunities(rows:readonly ProviderEquipmentEvidence[],asOf=new Date().toISOString().slice(0,10)):Qualification[]{
+export function qualifyProviderOpportunities(rows:readonly ProviderEquipmentEvidence[],asOf=new Date().toISOString().slice(0,10),now=Date.now()):Qualification[]{
  if(!day(asOf))throw Error('Valid UTC evaluation date required.');
- const projects=buildCapitalProjects(rows,asOf);
+ const projects=buildCapitalProjects(rows,asOf,now);
  const items=projects.flatMap(p=>p.scopes.map(s=>qualify(p,s.category,s.state,asOf)));
  const unlinked=rows.filter(r=>!r.assetContext?.capitalProject&&eligibleResearch(r)&&/^https:\/\//i.test(r.source.url)&&(!day(r.source.date)||r.source.date<=asOf));
  for(const category of new Set(unlinked.map(r=>r.category))){

@@ -5,6 +5,7 @@ import {buildPortfolioEquipmentPriority} from './portfolioEquipmentPriority';
 import {measureCommercialCoverage} from './commercialCoverage';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {commercialReadiness} from './commercialActionReadiness';
+import {commercialAction,commercialProviderPlan} from './commercialTerritoryPlanning';
 import {cooperativeOptions} from './cooperativePurchasing';
 import {providerAuthorityLinks} from './procurementAuthorityInventory';
 import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEvidence';
@@ -12,7 +13,7 @@ import {localScopeIds,localWatches,validateLocalSample,validatePriorLocalSample,
 const day='2026-12-06',now=Date.parse(day+'T12:00:00Z');
 const proof:Partial<EquipmentCapitalProject>={noticeStatus:'open',noticeId:'BID-1',procurementMethod:'competitive',officialStatusCheckedOn:day,addendaCheckedOn:day,noticeStatusSourceUrl:'https://example.gov/notice',noticeAddendaSourceUrl:'https://example.gov/addenda',noticeAddendaBasis:'All published addenda checked; fixture',noticeDeadline:'2026-12-10',noticeDeadlineAt:'2026-12-10T21:00:00Z',noticeTimeZone:'America/New_York',noticeSubmissionChannel:'Official procurement portal',supplierEligibility:'eligible',eligibilityCheckedOn:day,eligibilitySourceUrl:'https://example.gov/eligibility',eligibilityBasis:'Supplier requirements verified; fixture',restrictionDisposition:'no-blocking-restriction',restrictionsCheckedOn:day,restrictionsSourceUrl:'https://example.gov/restrictions',restrictionsBasis:'Fixture: no brand or contract restriction',availableFundingAmount:100,availableFundingAsOf:day,availableFundingBasis:'Fixture current uncommitted funds',remainingPurchaseQuantity:2,remainingQuantityAsOf:day,remainingQuantityBasis:'Fixture official remaining line quantity'};
 const row=(patch:Partial<EquipmentCapitalProject>={}):ProviderEquipmentEvidence=>({category:'monitor',status:'Proposed purchase',details:'Synthetic notice',source:{label:'Fixture',date:day,url:'https://example.gov/notice'},assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{projectId:'p',sourceRecordId:'record',relationship:'exact-project',scopeId:'line-1',stage:'solicitation-open',eventOn:day,...proof,...patch}}});
-const q=(patch:Partial<EquipmentCapitalProject>={})=>qualifyProviderOpportunities([row(patch)],day)[0];
+const q=(patch:Partial<EquipmentCapitalProject>={})=>qualifyProviderOpportunities([row(patch)],day,now)[0];
 test('active status requires original status and addenda sources; response readiness independently verifies restrictions, eligibility and deadline time',()=>{
  assert.equal(q().outcome,'active-competitive');
  assert.equal(q({noticeAddendaSourceUrl:undefined}).outcome,'replacement-research');
@@ -26,6 +27,31 @@ test('active status requires original status and addenda sources; response readi
  assert.equal(commercialReadiness(q({availableFundingAmount:undefined}),day,now).quantified,false);
  assert.equal(commercialReadiness(q({availableFundingAmount:0}),day,now).responseReady,false);
  assert.equal(commercialReadiness(q(),'2026-12-07',now+86400000).active,false);
+});
+test('same-day competition remains open only before its corroborated local deadline',()=>{
+ const deadlineAt=day+'T21:00:00Z',deadline=Date.parse(deadlineAt);
+ const evidence={noticeDeadline:day,noticeDeadlineAt:deadlineAt};
+ const candidate=row(evidence);
+ const before=qualifyProviderOpportunities([candidate],day,deadline-1)[0];
+ assert.equal(before.stage,'open-competitive-notice');
+ assert.equal(before.outcome,'active-competitive');
+ assert.equal(commercialReadiness(before,day,deadline-1).responseReady,true);
+ assert.equal(commercialProviderPlan([candidate],day,'monitor',deadline-1)[0].band,'respond');
+ assert.equal(commercialAction(before,day,deadline).band,'verify');
+ for(const checkedAt of [deadline,deadline+1]){
+  assert.equal(qualifyProviderOpportunities([candidate],day,checkedAt)[0].outcome,'replacement-research');
+  assert.equal(commercialReadiness(before,day,checkedAt).active,false);
+ }
+ assert.equal(q({...evidence,noticeDeadlineAt:undefined}).outcome,'replacement-research');
+ assert.equal(q({...evidence,noticeTimeZone:'Invalid/Zone'}).outcome,'replacement-research');
+ assert.equal(q({...evidence,addendaCheckedOn:'2026-12-05'}).outcome,'replacement-research');
+});
+test('an exact local deadline can remain open after midnight UTC',()=>{
+ const asOf='2026-12-07',deadlineAt=asOf+'T02:00:00Z';
+ const candidate=row({noticeDeadline:day,noticeDeadlineAt:deadlineAt,officialStatusCheckedOn:asOf,addendaCheckedOn:asOf});
+ const before=Date.parse(deadlineAt)-1;
+ assert.equal(qualifyProviderOpportunities([candidate],asOf,before)[0].outcome,'active-competitive');
+ assert.equal(qualifyProviderOpportunities([candidate],asOf,before+1)[0].outcome,'replacement-research');
 });
 test('coverage uses canonical population including providers without evidence; outcomes never summed as provider count',()=>{
  const provider=(id:string,state:string,items:ProviderEquipmentEvidence[])=>({ref:{state,source:'registry' as const,id:'usfa:'+state+':'+id},name:id,city:'Example City',kind:'fire' as const,equipment:items});

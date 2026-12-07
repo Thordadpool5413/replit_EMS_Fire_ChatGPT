@@ -24,7 +24,7 @@ export function measureCommercialCoverage(snapshot:PortfolioEquipmentPrioritySna
  const total=counts(),byState=new Map<string,Counters>(),gaps:{key:string;ref:typeof population.providers[number]['ref'];name:string;state:string;missing:string[]}[]=[];
  for(const p of population.providers){
   const key=portfolioProviderKey(p.ref),rows=(equipment.get(key)??[]).filter(r=>!scope.category||scope.category==='all'||r.category===scope.category);
-  const items=qualifyProviderOpportunities(rows,day);
+  const items=qualifyProviderOpportunities(rows,day,now);
   const matched=authorities.get(p.ref.state+'/'+profileSourceKey(departmentProfile(p.ref)))??[];
   const flags={...qualificationCoverageFlags(items,day,now),equipmentEvidence:!!rows.length,historicalAuthorityLink:!!matched.length,historicalApprovalBody:matched.some(l=>l.role==='approving-body'),currentDelegationVerified:matched.some(l=>l.currentDelegationVerified),withoutHistoricalAuthority:!matched.length};
   const missing=[...(!flags.linkedProject?['Exact capital or purchasing project']:[]),...(!flags.historicalAuthorityLink?['Reviewed provider/project purchasing authority']:[]),...(!flags.reportedProjectContact?['Reported project contact']:[]),...(!flags.currentDelegationVerified?['Current delegated purchasing authority']:[]),...(flags.activeWithoutResponseReadiness?['Active notice response prerequisites']:[])];

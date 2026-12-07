@@ -12,14 +12,26 @@ export function noticeResponseEvidence(p:EquipmentCapitalProject,day:string):Not
  if(!noticeHasCurrentSourceProof(p,day))return undefined;
  return {statusUrl:p.noticeStatusSourceUrl!,addendaUrl:p.noticeAddendaSourceUrl!,addendaBasis:p.noticeAddendaBasis!,deadlineAt:p.noticeDeadlineAt,timeZone:p.noticeTimeZone,channel:p.noticeSubmissionChannel,eligibility:p.supplierEligibility,eligibilityOn:p.eligibilityCheckedOn,eligibilityUrl:p.eligibilitySourceUrl,eligibilityBasis:p.eligibilityBasis,restriction:p.restrictionDisposition,restrictionOn:p.restrictionsCheckedOn,restrictionUrl:p.restrictionsSourceUrl,restrictionBasis:p.restrictionsBasis};
 }
-export function exactDeadlineMatches(e:NoticeResponseEvidence|undefined,localDay:string|undefined,now:number){
- if(!e?.deadlineAt||!e.timeZone||!localDay||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(e.deadlineAt))return false;
+type DeadlineEvidence=Pick<NoticeResponseEvidence,'deadlineAt'|'timeZone'>;
+function exactDeadlineTimestamp(e:DeadlineEvidence|undefined,localDay:string|undefined){
+ if(!e?.deadlineAt||!e.timeZone||!localDay||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(e.deadlineAt))return undefined;
  const ms=Date.parse(e.deadlineAt);
- if(!Number.isFinite(ms)||ms<=now||new Date(ms).toISOString()!==(e.deadlineAt.includes('.')?e.deadlineAt:e.deadlineAt.slice(0,-1)+'.000Z'))return false;
+ if(!Number.isFinite(ms)||new Date(ms).toISOString()!==(e.deadlineAt.includes('.')?e.deadlineAt:e.deadlineAt.slice(0,-1)+'.000Z'))return undefined;
  try{
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:e.timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms),get=(k:string)=>parts.find(p=>p.type===k)?.value;
-  return [get('year'),get('month'),get('day')].join('-')===localDay;
- }catch{return false;}
+  return [get('year'),get('month'),get('day')].join('-')===localDay?ms:undefined;
+ }catch{return undefined;}
+}
+export function exactDeadlineMatches(e:DeadlineEvidence|undefined,localDay:string|undefined,now:number){
+ const timestamp=exactDeadlineTimestamp(e,localDay);
+ return timestamp!==undefined&&timestamp>now;
+}
+export function noticeDeadlineIsFuture(e:DeadlineEvidence|undefined,localDay:string|undefined,asOf:string,now:number){
+ if(!localDay)return false;
+ const timestamp=exactDeadlineTimestamp(e,localDay),evaluatedAt=new Date(now);
+ if(timestamp!==undefined&&Number.isFinite(+evaluatedAt)&&evaluatedAt.toISOString().slice(0,10)===asOf)return timestamp>now;
+ // A date alone cannot establish that bidding is still open on the deadline day.
+ return localDay>asOf;
 }
 export function responseGaps(e:NoticeResponseEvidence|undefined,deadline:string|undefined,day:string,now:number){
  const gaps:string[]=[];

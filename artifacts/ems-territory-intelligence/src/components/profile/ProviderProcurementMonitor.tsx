@@ -1,3 +1,4 @@
+import React from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadRecurringDiscovery} from '../../services/recurringDiscovery';
 import {monitoredProcurements,procurementMonitoringReport} from '../../services/procurementLifecycleMonitoring';

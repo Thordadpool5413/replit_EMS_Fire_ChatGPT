@@ -1,3 +1,4 @@
+import React from 'react';
 import {useOpportunityDay} from '../../hooks/useOpportunityDay';
 import type {ProviderEvidence,ProviderEquipmentEvidence} from '../../data/providerProfileEvidence';
 import {buildCapitalProjects,capitalObservationFields,capitalProjectGaps} from '../../services/equipmentCapitalPlanning';

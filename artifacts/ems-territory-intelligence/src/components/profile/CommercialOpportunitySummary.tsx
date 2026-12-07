@@ -1,3 +1,4 @@
+import React from 'react';
 import {useOpportunityDay} from '../../hooks/useOpportunityDay';
 import {commercialLabels,qualificationText,type Qualification} from '../../services/opportunityQualification';
 export function CommercialOpportunitySummary({items,showEmpty=true}:{items:readonly Qualification[];showEmpty?:boolean}){

@@ -66,6 +66,55 @@ def validate_reviewed_geography(d, profiles, county_state):
     assert seen==set(expected)
     return {"retained":len(raw),"delivered":len(seen),"countyAssignmentsAuthorized":0,"exceptionClosuresAuthorized":0,"scope":receipt["scope"]}
 
+def federal_grant_supplements(d, originals, county_state):
+    """Reconstruct the supplement from the original FEMA and federal observations."""
+    import subprocess
+    root=Path("artifacts/ems-territory-intelligence/build/data")
+    raw=read(root/"federal-afg-award-detail-source.json")
+    reviews=read(root/"federal-afg-purchase-reviews.json")["records"]
+    by_review={r["awardNumber"]:r for r in reviews}
+    assert len(by_review)==len(reviews)
+    # The published digest is SHA256 of JavaScript's JSON.stringify payload.
+    # Recompute that exact representation independently of the application loader.
+    hashes=json.loads(subprocess.check_output(["node","-e",
+        "const fs=require('node:fs'),c=require('node:crypto');const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));console.log(JSON.stringify(Object.fromEntries(p.records.map(r=>[r.sourceId,c.createHash('sha256').update(JSON.stringify(r.payload)).digest('hex')]))))",
+        str(root/"federal-afg-award-detail-source.json")],text=True))
+    prefixes={st:fips[:2] for fips,st in county_state.items()}
+    def txt(v):return v if isinstance(v,str) and v.strip() else None
+    def num(v):return v if type(v) in (int,float) else None
+    def geo(v):
+        v=v if isinstance(v,dict) else {}
+        state=v.get("state_code") if v.get("location_country_code")=="USA" else None
+        if state not in prefixes:return None,None
+        code=v.get("county_code")
+        fips=prefixes[state]+code if isinstance(code,str) and re.fullmatch(r"\d{3}",code) else None
+        return state,fips if county_state.get(fips)==state else None
+    expected={};ids=set();used_reviews=set()
+    for item in raw["records"]:
+        rid=item["sourceId"].rsplit("/",1)[-1];o=originals[rid];p=item["payload"];r=p["recipient"];period=p.get("period_of_performance") or {}
+        state,county=geo(r["location"]);performance_state,performance_county=geo(p.get("place_of_performance"))
+        assert rid not in expected and p["generated_unique_award_id"] not in ids
+        assert o["programName"]=="Assistance to Firefighters Grants" and p["category"]=="grant" and p["fain"]==o["awardNumber"]
+        assert " ".join(o["vendorName"].upper().split())==" ".join(r["recipient_name"].upper().split()) and o["vendorState"]==state
+        assert p["awarding_agency"]["subtier_agency"]["name"]=="Federal Emergency Management Agency" and any(x["cfda_number"]=="97.044" for x in p["cfda_info"])
+        assert item["femaSourceUrl"]=="https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/"+rid
+        assert item["sourceUrl"]=="https://api.usaspending.gov/api/v2/awards/"+p["generated_unique_award_id"]+"/"
+        assert item["operatingProviderVerified"] is False and item["exceptionClosed"] is False
+        v={"id":p["generated_unique_award_id"],"femaSourceUrl":item["femaSourceUrl"],"sourceUrl":item["sourceUrl"],"observedOn":item["observedOn"],"payloadSha256":hashes[item["sourceId"]],"awardNumber":o["awardNumber"],"recipient":o["vendorName"],"recipientUei":txt(r.get("recipient_uei")),"recipientDuns":txt(r.get("recipient_unique_id")),"parentRecipient":txt(r.get("parent_recipient_name")),"parentUei":txt(r.get("parent_recipient_uei")),"state":state,"recipientCountyFips":county,"performanceState":performance_state,"performanceCountyFips":performance_county,"description":txt(p.get("description")),"startDate":txt(period.get("start_date")),"endDate":txt(period.get("end_date")),"lastModifiedDate":txt(period.get("last_modified_date")),"obligation":num(p.get("total_obligation")),"outlay":num(p.get("total_outlay")),"accountObligation":num(p.get("total_account_obligation")),"accountOutlay":num(p.get("total_account_outlay")),"nonFederalFunding":num(p.get("non_federal_funding")),"totalFunding":num(p.get("total_funding")),"assistanceListing":"97.044"}
+        review=by_review.get(o["awardNumber"])
+        if review:
+            assert review["recipient"]==o["vendorName"] and review["recipientUei"]==v["recipientUei"]
+            assert review["scope"]=="nonmedical-communications" and review["opportunityDisposition"]=="exclude-grant-from-medical-pipeline"
+            assert {e["kind"] for e in review["evidence"]}=={"grant-purpose","solicitation-award","award-status","payment"}
+            v["reviewedPurchase"]=review;used_reviews.add(o["awardNumber"])
+        expected[rid]=v;ids.add(v["id"])
+    assert used_reviews==set(by_review)
+    edition=read(d/"federal-afg-award-details.json")
+    assert edition["schemaVersion"]==1 and edition["source"]=="USAspending"
+    by_id={x["id"]:x for x in edition["records"]}
+    assert len(by_id)==len(edition["records"]) and by_id=={x["id"]:x for x in expected.values()}
+    return expected
+
 def validate(d):
     index=read(d/"reconciliation-national.json")
     assert index["schemaVersion"]==1
@@ -288,6 +337,8 @@ def validate(d):
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
     geography_review=validate_reviewed_geography(d, profiles, county_state)
+    federal_afg_expected=federal_grant_supplements(d,afg_original,county_state)
+    federal_afg_seen=set()
     # Verify the complete public directory denominator independently of the equipment index.
     equipment_index=read(d/"equipment-evidence-priority.json")
     equipment_population={}
@@ -851,11 +902,15 @@ def validate(d):
                 assert native_id not in afg_seen,native_id
                 afg_seen.add(native_id)
                 assert row["label"]==original["vendorName"] and row["sourceState"]==original["vendorState"],native_id
-                assert row["fundingObservation"]=={
+                expected_afg={
                     "awardNumber":original["awardNumber"],"fiscalYear":original["fiscalYear"],"awardAmount":original["awardAmount"],
                     "programName":original["programName"],"observedOn":afg_edition["checked"],
                     "sourceUrl":"https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/"+quote(native_id,safe="~()*!.'"),
-                },native_id
+                }
+                if native_id in federal_afg_expected:
+                    expected_afg["federalGrantDetail"]=federal_afg_expected[native_id]
+                    federal_afg_seen.add(native_id)
+                assert row["fundingObservation"]==expected_afg,native_id
                 afg_delivery_counts[row["status"]]+=1
             else:assert "fundingObservation" not in row,dataset
             if dataset=="funding-pa":
@@ -1000,6 +1055,8 @@ def validate(d):
     assert dict(wa_delivered)=={dataset:len(rows) for dataset,rows in wa_expected.items()}
     print('Retained Washington rate source values and service county associations: '+json.dumps({'rows':dict(wa_delivered),'countyAssociations':dict(wa_county_associations)}))
     assert afg_seen==set(afg_original)
+    assert federal_afg_seen==set(federal_afg_expected),"Missing exact federal grant supplements"
+    print("Independently verified original federal grant supplement values:",len(federal_afg_seen))
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))

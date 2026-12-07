@@ -1,0 +1,66 @@
+{
+  "observedOn": "2026-12-02",
+  "note": "Unique individual name and state matches in the NPI Registry. NPPES license fields are self-reported; these candidates are not independently corroborated appointments or released physician joins.",
+  "rows": [
+    {
+      "state": "WI",
+      "registryName": "Megan Elizabeth Gussick",
+      "npi": "1346500642",
+      "registryLicense": "62208",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1346500642",
+      "observedOn": "2026-12-02"
+    },
+    {
+      "state": "WI",
+      "registryName": "Michael T Lohmeier",
+      "npi": "1669681482",
+      "registryLicense": "56110",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1669681482",
+      "observedOn": "2026-12-02"
+    },
+    {
+      "state": "WI",
+      "registryName": "Michael Francis Spigner",
+      "npi": "1417319427",
+      "registryLicense": "74909-20",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1417319427",
+      "observedOn": "2026-12-02"
+    },
+    {
+      "state": "WI",
+      "registryName": "Michael A Mancera",
+      "npi": "1922236322",
+      "registryLicense": "60717",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1922236322",
+      "observedOn": "2026-12-02"
+    },
+    {
+      "state": "MN",
+      "registryName": "Dennis A Laudon",
+      "npi": "1235103524",
+      "registryLicense": "33569",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1235103524",
+      "observedOn": "2026-12-02"
+    },
+    {
+      "state": "MN",
+      "registryName": "Aaron Bradley Klassen",
+      "npi": "1750745428",
+      "registryLicense": "62563",
+      "registryStatus": "active individual NPPES record",
+      "identityStatus": "candidate_pending_independent_license_and_affiliation_corroboration",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1750745428",
+      "observedOn": "2026-12-02"
+    }
+  ]
+}

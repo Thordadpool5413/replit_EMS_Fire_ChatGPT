@@ -1,6 +1,8 @@
+import { useStationParentKinds, stationProfileKey } from '../hooks/useStationParentKinds';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Agency } from '../types';
-import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState } from '../services/nerisStationMap';
+import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
+import {NerisStationSourceDetails} from './NerisStationSourceDetails';
 import { nerisObjectUrl } from '../services/nerisStationCatalog';
 import { nerisParentDepartmentIdentity } from '../services/nerisStationMap';
 import { RegistryAccountReview } from './RegistryAccountReview';
@@ -13,6 +15,8 @@ export function CountyNerisStationDirectory({
   countyFips,
   countyName,
   city = '',
+  externalQuery,
+  scope='all',
   agencies = [],
   onOpenSavedAgency,
   onDecideSourceRecord,
@@ -21,6 +25,8 @@ export function CountyNerisStationDirectory({
   countyFips: string;
   countyName: string;
   city?: string;
+  externalQuery?: string;
+  scope?: 'all'|'fire'|'ems';
   agencies?: Agency[];
   onOpenSavedAgency?: (agency: Agency) => void;
   onDecideSourceRecord?: (id: string, association: AgencySourceRecordAssociation) => void;
@@ -29,7 +35,8 @@ export function CountyNerisStationDirectory({
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState('');
+  const [localQuery, setQuery] = useState('');
+  const query = externalQuery ?? localQuery;
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -55,12 +62,17 @@ export function CountyNerisStationDirectory({
 
   useEffect(() => {
     setPage(1);
-  }, [countyFips, city]);
+  }, [countyFips, city, query,scope]);
 
-  const stations = useMemo(
-    () => data ? filterNerisCountyStations(data, countyFips, city, query) : [],
-    [data, countyFips, city, query],
-  );
+  const countyStations = useMemo(() =>
+    data ? filterNerisCountyStations(data, countyFips, city, query) : [], [data, countyFips, city, query]);
+  const stationKinds = useStationParentKinds(countyStations, scope !== 'all');
+  const stations = useMemo(() => countyStations.filter(station => {
+    if (scope === 'all') return true;
+    const kind = stationKinds[stationProfileKey(stationParentProfile(station))];
+    if (scope === 'fire') return kind !== 'ems';
+    return !station.parentNameConflict && (kind === 'ems' || kind === 'combined');
+  }), [countyStations, scope, stationKinds]);
   const parentCount = useMemo(() => new Set(stations.map((station) => station.parentId)).size, [stations]);
   const parents = useMemo(() => {
     const grouped = new Map<string, { parentId: string; names: Set<string>; states: Set<string>; stationCount: number; conflict: boolean }>();
@@ -114,7 +126,7 @@ export function CountyNerisStationDirectory({
         {data && <> Source snapshot: {data.retrievedAt.slice(0, 10)}.</>}
       </p>
 
-      <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+      {externalQuery === undefined && <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
         Search station or parent department
         <input
           className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950 placeholder:text-slate-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
@@ -126,7 +138,7 @@ export function CountyNerisStationDirectory({
           placeholder="Station name, ID, or department"
           aria-label="Search station records in county"
         />
-      </label>
+      </label>}
 
       {loading && <p role="status" className="text-sm">Loading station source records for {stateCode}…</p>}
       {error && (
@@ -213,6 +225,7 @@ export function CountyNerisStationDirectory({
                       {station.exportDate !== null && (
                         <p className="text-xs text-slate-600 dark:text-slate-300">Source record date: {new Date(station.exportDate).toISOString().slice(0, 10)}</p>
                       )}
+                      <NerisStationSourceDetails station={station} parentState={station.parentState}/>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                         <a className="font-medium text-blue-700 underline dark:text-blue-300" href={nerisObjectUrl(1, station.oid)} target="_blank" rel="noreferrer">
                           Open original station record

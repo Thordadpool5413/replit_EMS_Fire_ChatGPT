@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "thresholdPercent": 95,
+  "scopeDefinitions": {
+    "directory": "All canonical public directory routes are research targets; no exclusion based on absence of evidence. This is not a verified operating-organization universe.",
+    "medical": "Source-reported EMS service applicability (positive NERIS EMS enum, state service/credential or direct agency medical/transport observation). EMS/combined directory kind alone is provisional. Sole explicit NERIS NO MEDICAL without positive or competing evidence is source-reported outside this research scope; not a legal/current-operation finding. Missouri exact state directory credential links are also positive source evidence, not verification of current license status.",
+    "billing": "Attributable organizational NPI or published billing evidence establishes the data-lookup scope only; EMS capability is a candidate. Payer enrollment, no-billing status and suppressed utilization are not established. The independently acquired Medicare primary enrollment series is measured separately; absence of a matched enrollment does not establish nonenrollment.",
+    "transport": "Source-reported transport capability or positive historical transport activity; license/EMS classification without exact transport evidence is provisional. No-transport alone does not exclude another operating unit or a billing relationship.",
+    "namedDirector": "Secondary conditional measure: existing source-reported oversight profiles only. Other profiles are outside this conditional denominator, not exempt from medical direction research."
+  },
+  "statusDefinitions": {
+    "documented": "Documented analytical scope or source-reported applicability; not a guarantee of legal eligibility or current operation.",
+    "provisional": "Directory or corroborative candidate scope; requires independent adjudication.",
+    "unknown": "No sufficient scope evidence; never treated as negative.",
+    "conflict": "Contradictory source claims; held in potential denominator.",
+    "sourceReportedOutside": "Explicit source-reported outside scope for medical research, or outside the separately labeled conditional named-director measure. Not an independently verified legal exclusion."
+  },
+  "metrics": [
+    {
+      "id": "brief.identity",
+      "scope": "directory",
+      "evidenceField": "brief.identity",
+      "description": "Published registry identity"
+    },
+    {
+      "id": "directoryCounty",
+      "scope": "directory",
+      "evidenceField": "directoryCounty",
+      "description": "At least one directory county association"
+    },
+    {
+      "id": "profileMapPoint",
+      "scope": "directory",
+      "evidenceField": "profileMapPoint",
+      "description": "Any shipped map coordinate; not verified headquarters"
+    },
+    {
+      "id": "brief.people",
+      "scope": "directory",
+      "evidenceField": "brief.people",
+      "description": "Any leadership or contact evidence"
+    },
+    {
+      "id": "namedLeadership",
+      "scope": "directory",
+      "evidenceField": "namedLeadership",
+      "description": "Named public organizational contact in structured evidence"
+    },
+    {
+      "id": "brief.operations",
+      "scope": "directory",
+      "evidenceField": "brief.operations",
+      "description": "Any source-reported operations observation"
+    },
+    {
+      "id": "brief.staff",
+      "scope": "directory",
+      "evidenceField": "brief.staff",
+      "description": "Any staffing observation"
+    },
+    {
+      "id": "brief.service",
+      "scope": "directory",
+      "evidenceField": "brief.service",
+      "description": "Any service capability or source identity observation"
+    },
+    {
+      "id": "brief.stations",
+      "scope": "directory",
+      "evidenceField": "brief.stations",
+      "description": "Any station evidence"
+    },
+    {
+      "id": "brief.equipment",
+      "scope": "directory",
+      "evidenceField": "brief.equipment",
+      "description": "Any equipment observation"
+    },
+    {
+      "id": "manufacturer",
+      "scope": "directory",
+      "evidenceField": "manufacturer",
+      "description": "Manufacturer or brand observation"
+    },
+    {
+      "id": "model",
+      "scope": "directory",
+      "evidenceField": "model",
+      "description": "Equipment model observation"
+    },
+    {
+      "id": "aed",
+      "scope": "directory",
+      "evidenceField": "aed",
+      "description": "Any AED observation"
+    },
+    {
+      "id": "supplier",
+      "scope": "directory",
+      "evidenceField": "supplier",
+      "description": "Supplier observation"
+    },
+    {
+      "id": "reportedInServiceQuantity",
+      "scope": "directory",
+      "evidenceField": "reportedInServiceQuantity",
+      "description": "Any source-reported in-service equipment quantity"
+    },
+    {
+      "id": "sourcedCurrentDevice",
+      "scope": "directory",
+      "evidenceField": "sourcedCurrentDevice",
+      "description": "At least one in-service row with manufacturer, model and positive quantity"
+    },
+    {
+      "id": "datedInventoryObservation",
+      "scope": "directory",
+      "evidenceField": "datedInventoryObservation",
+      "description": "At least one dated, owner- and deployment-specific in-service equipment row"
+    },
+    {
+      "id": "historicalEquipment",
+      "scope": "directory",
+      "evidenceField": "historicalEquipment",
+      "description": "Historical equipment observation"
+    },
+    {
+      "id": "datedPurchase",
+      "scope": "directory",
+      "evidenceField": "datedPurchase",
+      "description": "Documented equipment purchase date"
+    },
+    {
+      "id": "paidEquipment",
+      "scope": "directory",
+      "evidenceField": "paidEquipment",
+      "description": "Documented equipment payment date"
+    },
+    {
+      "id": "lifecycleDate",
+      "scope": "directory",
+      "evidenceField": "lifecycleDate",
+      "description": "Documented warranty, service or consumable expiration date"
+    },
+    {
+      "id": "brief.procurement",
+      "scope": "directory",
+      "evidenceField": "brief.procurement",
+      "description": "Any procurement decision observation"
+    },
+    {
+      "id": "brief.funding",
+      "scope": "directory",
+      "evidenceField": "brief.funding",
+      "description": "Any award/funding observation, not program eligibility"
+    },
+    {
+      "id": "nfirs",
+      "scope": "directory",
+      "evidenceField": "nfirs",
+      "description": "Published NFIRS incident reports"
+    },
+    {
+      "id": "neris",
+      "scope": "directory",
+      "evidenceField": "neris",
+      "description": "Published NERIS incident reports"
+    },
+    {
+      "id": "nerisDepartmentFacts",
+      "scope": "directory",
+      "evidenceField": "nerisDepartmentFacts",
+      "description": "NERIS department directory facts"
+    },
+    {
+      "id": "medicalOversight",
+      "scope": "medical",
+      "evidenceField": "medicalOversight",
+      "description": "At least one source-reported medical oversight relationship"
+    },
+    {
+      "id": "resolvedOversightPhysician",
+      "scope": "medical",
+      "evidenceField": "resolvedOversightPhysician",
+      "description": "At least one relationship linked to a corroborated physician NPI; not all roles verified"
+    },
+    {
+      "id": "brief.quality",
+      "scope": "medical",
+      "evidenceField": "brief.quality",
+      "description": "Any reported quality evidence"
+    },
+    {
+      "id": "providerClinicalObservation",
+      "scope": "medical",
+      "evidenceField": "providerClinicalObservation",
+      "description": "At least one structured agency clinical observation"
+    },
+    {
+      "id": "clinicalCohortDenominator",
+      "scope": "medical",
+      "evidenceField": "clinicalCohortDenominator",
+      "description": "At least one agency outcome observation with valid numerator, denominator, cohort and period"
+    },
+    {
+      "id": "brief.license",
+      "scope": "medical",
+      "evidenceField": "brief.license",
+      "description": "Any license evidence in profile"
+    },
+    {
+      "id": "sourceCredential",
+      "scope": "medical",
+      "evidenceField": "sourceCredential",
+      "description": "Source-native EMS license or first-responder registration"
+    },
+    {
+      "id": "currentCredentialTerm",
+      "scope": "medical",
+      "evidenceField": "currentCredentialTerm",
+      "description": "Reported credential term includes the report date, without reported conflict; not independent license verification"
+    },
+    {
+      "id": "brief.claims",
+      "scope": "billing",
+      "evidenceField": "brief.claims",
+      "description": "Any claims evidence"
+    },
+    {
+      "id": "billingIdentity",
+      "scope": "billing",
+      "evidenceField": "billingIdentity",
+      "description": "At least one attributable organizational NPI lookup route; not payer enrollment"
+    },
+    {
+      "id": "medicare",
+      "scope": "billing",
+      "evidenceField": "medicare",
+      "description": "Attributable published Medicare evidence"
+    },
+    {
+      "id": "medicaid",
+      "scope": "billing",
+      "evidenceField": "medicaid",
+      "description": "Attributable published Medicaid evidence"
+    },
+    {
+      "id": "payerMix",
+      "scope": "billing",
+      "evidenceField": "payerMix",
+      "description": "Reported payer composition"
+    },
+    {
+      "id": "payerDenialFigure",
+      "scope": "billing",
+      "evidenceField": "payerDenialFigure",
+      "description": "Named payer denial figure; not comparable rate"
+    },
+    {
+      "id": "positiveTransport",
+      "scope": "transport",
+      "evidenceField": "positiveTransport",
+      "description": "Positive published Medicare transport service units; period 2024"
+    },
+    {
+      "id": "resolvedNamedDirector",
+      "scope": "namedDirector",
+      "evidenceField": "resolvedOversightPhysician",
+      "description": "At least one corroborated physician NPI among source-reported medical oversight profiles"
+    },
+    {
+      "id": "officialMedicareEnrollment",
+      "scope": "billing",
+      "evidenceField": "officialMedicareEnrollment",
+      "description": "Exact same-state organizational NPI match to a published primary ambulance Medicare enrollment in the 2026-09-29 CMS extract; no claim or state operating status inferred."
+    },
+    {
+      "id": "officialMoCredential",
+      "scope": "medical",
+      "evidenceField": "officialMoCredential",
+      "description": "Distinct Missouri ground ambulance or EMRA source credential matched by exact normalized organization name, native street and ZIP or an already reviewed identical source-native credential and retained medical direction relationship; independent state directory listing, not verified active license or expiration."
+    },
+    {
+      "id": "waLocallySetAmbulanceRates",
+      "scope": "billing",
+      "evidenceField": "waLocallySetAmbulanceRates",
+      "description": "Washington state source-reported locally set or contracted ambulance rate records matched to a unique billing NPI; not a nationwide rate survey, paid claim, or contract validation."
+    }
+  ],
+  "certification": {
+    "rule": "Do not certify 95% from evidence-presence counts. Certification requires a reconciled active provider universe, independently reviewed eligibility and exclusions by category, complete qualifying field sets at required grain and period, and current release verification.",
+    "notMeasured": [
+      "National active legal operating provider universe and missing organizations",
+      "Independent medical license and appointment tenure validation",
+      "Complete current owned equipment inventory by category and station",
+      "Confirmed purchasing authority and actual decision rights",
+      "Grant-program-specific eligibility",
+      "Complete Medicare and Medicaid enrollment (including additional NPIs, secondary specialties and other enrollment types), current payer status and no-billing status",
+      "Payer denial rate with comparable denominators",
+      "Clinical event eligibility, reporting completeness, risk/cohort comparability and survival outcome coverage",
+      "Physical headquarters adjudication",
+      "Private workspace population and freshness/end-user verification"
+    ],
+    "sourceReferences": [
+      "https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0",
+      "https://www.ems.gov/what-is-ems/faqs/",
+      "https://nemsis.org/wp-content/uploads/2023/02/v3-Data-Dictionary-Supplemental-Guide-Feb-2023.pdf"
+    ],
+    "decision": "Use all potentially applicable profiles (documented, provisional, unknown, conflict) for the conservative research target. Report source-reported exclusions separately. Neither research target coverage nor any conditional denominator certifies nationwide intelligence completeness."
+  }
+}

@@ -1,4 +1,5 @@
 import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
+import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
 import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
 import type { Agency, AgencyFactEvidenceKey } from '../types';
 import { safeSourceUrl } from './factReviewStore';
@@ -15,10 +16,10 @@ export const providerCurrency = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
 
-export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format'>) {
+export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format' | 'reportedComparison'>) {
   if (metric.format === 'currency') return providerCurrency.format(metric.value);
   if (metric.format === 'duration') return Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
-  return metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
+  return (metric.reportedComparison ?? '') + metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
 }
 
 type CardSource = { label: string; date?: string; url?: string };
@@ -45,12 +46,12 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
   const facts: CardFacts = {
     equipment: (evidence?.equipment ?? []).map(entry => {
       const model = [entry.manufacturer, entry.model].filter(Boolean).join(' ');
-      const quantity = entry.quantity === undefined ? undefined : entry.quantity.toLocaleString('en-US') + ' units';
+      const quantity = equipmentQuantityLabel(entry);
       return {
         label: providerEquipmentLabels[entry.category],
         value: [quantity, model].filter(Boolean).join(' · ') || entry.deployment || providerEquipmentLabels[entry.category],
         status: entry.status,
-        detail: [entry.details, details([
+        detail: [entry.details, assetScopeLabels[equipmentAssetScope(entry)], details([
           ['Supplier', entry.supplier], ['Approved', entry.approvedOn], ['Purchased', entry.lastPurchasedOn], ['Paid', entry.paidOn],
           ['Owner', entry.owner], ['Maintainer', entry.maintainedBy], ['Acquired', entry.acquiredOn],
           ['Warranty ends', entry.warrantyEnds], ['Service ends', entry.serviceEnds],

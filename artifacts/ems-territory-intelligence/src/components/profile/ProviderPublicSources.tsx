@@ -1,3 +1,4 @@
+import { departmentAliases } from '../../services/departmentIdentity';
 import { useState } from 'react';
 import { FLORIDA_EMS_ROSTER_URL, loadFloridaRoster } from '../../services/floridaEmsRoster';
 import { useQuery } from '@tanstack/react-query';
@@ -9,7 +10,9 @@ import { matchingProviderGrants, loadProviderGrantState, loadProviderFederalGran
 import { loadLegacyStationParent } from '../../services/usfaStationCatalog';
 import { DISCOVERY_STATES } from '../../services/publicIntelligenceDiscovery';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
-import { ProviderSourceLink } from './ProviderEquipmentFunding';
+import {ProviderAssetAllocations} from './ProviderAssetLifecycle';
+import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
+import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
 
 function ContactLinks({ contact }: { contact: ProviderContact }) {
   return <div className="pr-contact-links">
@@ -30,7 +33,25 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
         <ContactLinks contact={contact} />
         <ProviderSourceLink source={contact.source} />
       </li>)}
-    </ul> : <p className="pr-muted">No department leadership contacts linked to this profile.</p>}
+    </ul> : <p className="pr-muted">No named leadership contact in the department reports on file.</p>}
+    {!!evidence?.medicalOversight?.length && <div>
+      <h3>Medical direction</h3>
+      <ul className="pr-source-grid">
+        {evidence.medicalOversight.map(row => <li className="pr-source-tile" key={row.id}>
+          <h4>{row.person.name}</h4>
+          <p>{row.role} · {row.scope}</p>
+          <p className="pr-muted">Physician license {row.person.license}</p>
+          {row.reportedEffectiveOn && <p className="pr-muted">Registry relationship effective {row.reportedEffectiveOn}</p>}
+          <ProviderSourceLink source={row.source} />
+          {row.corroboration.map(source => <ProviderSourceLink key={source.url} source={source} />)}
+          {row.person.npi && <ProviderSourceLink source={{
+            label: 'CMS NPI Registry · ' + row.person.npi, date: 'Matched ' + row.observedOn,
+            url: 'https://npiregistry.cms.hhs.gov/provider-view/' + row.person.npi,
+          }} />}
+          {row.person.npi && <PhysicianCmsEvidence npi={row.person.npi} />}
+        </li>)}
+      </ul>
+    </div>}
     {context.length > 0 && <div className="pr-call-context">
       <h3>Buying roles &amp; workflow</h3>
       {context.map(item => <div key={item.title}>
@@ -42,7 +63,7 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
 
 export function ProviderStations({ profile, evidence }: { profile: Pick<PublicProviderProfile, 'registryKey' | 'identity'>; evidence?: ProviderEvidence }) {
   const fdid = evidence?.registryKey ?? (profile.identity?.sourceName === 'USFA NFDR' ? profile.registryKey : undefined);
-  const nerisId = profile.identity?.sourceName === 'NERIS' ? profile.identity.identifier : providerEvidenceNerisId(evidence);
+  const nerisId = profile.identity?.sourceName === 'NERIS' ? profile.identity.identifier : providerEvidenceNerisId(evidence) ?? departmentAliases(profile.identity?.stateCode ?? '',profile.registryKey).find(k=>k.startsWith('NERIS:'))?.slice(6);
   const legacy = useQuery({
     queryKey: ['usfa-profile-stations', fdid],
     queryFn: () => fdid ? loadLegacyStationParent(fdid) : null,
@@ -50,15 +71,16 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
     staleTime: 15 * 60_000,
     retry: false,
   });
-  const directory = evidence?.stationDirectory;
+  const directories = evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : []);
   const comparison = legacy.data?.nerisParentCandidates ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Building2 size={22} aria-hidden="true" /> Stations &amp; apparatus</h2>
-    {directory && <>
+    <ProviderAssetAllocations evidence={evidence}/>
+    {directories.map((directory, index) => <div key={directory.source.url + index}>
       <p className="pr-muted">{directory.stations.length} locations in the department directory. Shared stations retain their published relationship.</p>
       <ProviderSourceLink source={directory.source} />
       {directory.visitContact && <div className="pr-station-call">
-        <h3>{directory.visitContact.role}</h3><ContactLinks contact={directory.visitContact} />
+        <h3>{[directory.visitContact.name, directory.visitContact.role].filter(Boolean).join(' · ')}</h3><ContactLinks contact={directory.visitContact} />
         <ProviderSourceLink source={directory.visitContact.source} />
         <p className="pr-muted">Call ahead for a station visit. This number reaches the published office.</p>
       </div>}
@@ -68,19 +90,20 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
           <h3>{station.name}</h3>
           <p className="pr-icon-heading"><MapPin size={15} aria-hidden="true" />{station.address}</p>
           {station.apparatus && <p className="pr-icon-heading"><CarFront size={15} aria-hidden="true" />{station.apparatus}</p>}
+          <ProviderAssetAllocations evidence={evidence} station={station} source={directory.source}/>
           {station.activity && <dl className="pr-source-grid" aria-label={station.activity.period + ' station activity'}>
             <div><dt>EMS calls</dt><dd>{station.activity.emsCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Responses with valid enroute time</dt><dd>{station.activity.responses.toLocaleString('en-US')}</dd></div>
           </dl>}
-          {station.contact && <><p className="pr-muted">{station.contact.role}</p><ContactLinks contact={station.contact} /></>}
+          {station.contact && <><p className="pr-muted">{[station.contact.name, station.contact.role].filter(Boolean).join(' · ')}</p><ContactLinks contact={station.contact} /><ProviderSourceLink source={station.contact.source} /></>}
         </li>)}
       </ul>
-    </>}
+    </div>)}
     {fdid && legacy.isPending && <p role="status">Loading archived USFA stations…</p>}
     {legacy.isError && <p role="status">Archived station source unavailable. <button type="button" className="pr-source-link" onClick={() => void legacy.refetch()}>Retry</button></p>}
-    {legacy.data && <details className="pr-source-disclosure">
-      <summary>Archived USFA station addresses ({legacy.data.stations.length})</summary>
+    {legacy.data && <section className="pr-station-directory">
+      <h3 className="pr-icon-heading"><Building2 size={18} aria-hidden="true" /> Archived USFA station addresses ({legacy.data.stations.length})</h3>
       <ul className="pr-source-grid">
         {legacy.data.stations.map(station => <li className="pr-source-tile" key={station.sourceKey}>
           <h3>{station.name || 'Station name not reported'}</h3>
@@ -89,8 +112,8 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
         </li>)}
       </ul>
       <a className="pr-source-link" href="https://apps.usfa.fema.gov/registry/download" target="_blank" rel="noreferrer">USFA legacy download</a>
-    </details>}
-    {nerisId && <NerisDepartmentStations id={nerisId} autoLoad={!directory} />}
+    </section>}
+    {nerisId && <NerisDepartmentStations id={nerisId} autoLoad />}
     {!nerisId && comparison.length > 0 && <details className="pr-source-disclosure">
       <summary>Possible NERIS department matches</summary>
       <p className="pr-muted">The archive supplies these comparison candidates. Confirm which one belongs to this agency.</p>
@@ -98,8 +121,8 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
         <a className="pr-source-link" href={'?' + new URLSearchParams({profile: item.state + '/neris/' + item.id}) + '#stations'}>{item.name} · {item.id}</a>
       </li>)}</ul>
     </details>}
-    {!directory && !nerisId && !legacy.data && !legacy.isError && (!fdid || !legacy.isPending) && <p className="pr-muted">No station records linked to this source identity.</p>}
-    {!directory && <p className="pr-muted">Registry station sources provide addresses and IDs. Direct station phone and email details appear when a department publishes them.</p>}
+    {!directories.length && !nerisId && !legacy.data && !legacy.isError && (!fdid || !legacy.isPending) && <p className="pr-muted">No station records linked to this source identity.</p>}
+    {!directories.length && <p className="pr-muted">Registry station sources provide addresses and IDs. Direct station phone and email details appear when a department publishes them.</p>}
   </section>;
 }
 
@@ -147,9 +170,14 @@ export function ProviderGrants({ state, name, evidence }: { state: string; name:
   const overlap = new Map([...federalByIdentity].flatMap(([key, group]) =>
     group.length === 1 && femaByIdentity.get(key) === 1 ? [[key, group[0]] as const] : []));
   const federalRows = federalMatches.filter(row => !overlap.has(grantIdentity(row) ?? ''));
-  const localAwards = evidence?.funding?.filter(row => row.status === 'Awarded') ?? [];
+  const stateEmsAwards = evidence?.funding?.filter(row => row.evidenceId && row.status === 'Awarded') ?? [];
+  const localAwards = evidence?.funding?.filter(row => !row.evidenceId && row.status === 'Awarded') ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><CircleDollarSign size={22} aria-hidden="true" /> Grant award history</h2>
+    {stateEmsAwards.length > 0 && <><h3>Reviewed public state EMS awards</h3>
+      <p className="pr-muted">Separate award observations, not additive balances or delivered equipment. Independently verify each fact.</p>
+      <ol className="pr-timeline">{stateEmsAwards.map(award =>
+        <ProviderFundingEntry key={award.evidenceId} entry={award} />)}</ol></>}
     {localAwards.length > 0 && <><h3>Department awards reported locally</h3>
       <ul className="pr-source-grid">{localAwards.map(award => <li className="pr-source-tile" key={award.title}>
         <h3>{award.title}</h3>{award.amount !== undefined && <p>{providerCurrency.format(award.amount)}</p>}

@@ -2302,6 +2302,61 @@ async function assertNoHorizontalOverflow(cdp, width, area) {
   );
 }
 
+async function checkPublicProviderProfileLayout(cdp, viewport, profileUrl) {
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: viewport.width,
+    height: viewport.height,
+    deviceScaleFactor: 1,
+    mobile: viewport.mobile,
+  });
+  await cdp.send('Page.navigate', { url: profileUrl });
+  await waitFor(
+    cdp,
+    `document.querySelector('.provider-record')?.innerText.includes('Brevard County Fire Rescue')`,
+    `the public provider profile at ${viewport.width}px`,
+  );
+  const layout = await evaluate(cdp, `(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const profile = document.querySelector('.provider-record');
+    const masthead = profile?.querySelector('.pr-masthead');
+    const sourcePanel = profile?.querySelector('.pr-panel');
+    const title = profile?.querySelector('h1')?.innerText.trim();
+    const overflowing = [...(profile?.querySelectorAll('*') ?? [])].flatMap(element => {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.right <= innerWidth + 1 && element.scrollWidth <= element.clientWidth + 1) return [];
+      return [{
+        tag: element.tagName,
+        className: typeof element.className === 'string' ? element.className.slice(0, 90) : '',
+        text: element.innerText?.trim().slice(0, 70) ?? '',
+        right: Math.round(bounds.right),
+        width: Math.round(bounds.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      }];
+    }).slice(0, 12);
+    return {
+      title,
+      viewport: innerWidth,
+      documentWidth: Math.max(root.scrollWidth, body.scrollWidth),
+      profileScrollWidth: profile?.scrollWidth ?? 0,
+      profileClientWidth: profile?.clientWidth ?? 0,
+      mastheadVisible: Boolean(masthead && masthead.getBoundingClientRect().width > 0),
+      sourcePanelVisible: Boolean(sourcePanel && sourcePanel.getBoundingClientRect().width > 0),
+      overflowing,
+    };
+  })()`);
+  assert(
+    layout?.title === 'Brevard County Fire Rescue' &&
+      layout.documentWidth <= viewport.width + 1 &&
+      layout.profileScrollWidth <= layout.profileClientWidth + 1 &&
+      layout.mastheadVisible &&
+      layout.sourcePanelVisible,
+    `Public provider profile is clipped or incomplete at ${viewport.width}px: ${JSON.stringify(layout)}`,
+  );
+  console.log(`✓ ${viewport.width}px: public EMS/fire provider profile fits the viewport`);
+}
+
 async function checkCompactProfileLayoutAtViewport(cdp, viewport, providerCategory, agencyName) {
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: viewport.width,
@@ -5816,6 +5871,7 @@ async function checkCountyPolish(cdp, viewport) {
 async function main() {
   if (
     process.env.PROFILE_LAYOUT_ONLY !== '1' &&
+    process.env.PUBLIC_PROVIDER_PROFILE_LAYOUT_ONLY !== '1' &&
     process.env.PROFILE_PRINT_ONLY !== '1' &&
     process.env.NAV_LAYOUT_ONLY !== '1' &&
     process.env.MOBILE_NAV_LABELS_ONLY !== '1' &&
@@ -5989,6 +6045,21 @@ async function main() {
       ]) {
         if (process.env.PROFILE_TEST_WIDTH && viewport.width !== Number(process.env.PROFILE_TEST_WIDTH)) continue;
         await checkMobileEquipmentBrief(cdp, viewport, category, name);
+      }
+      return;
+    }
+
+    if (process.env.PUBLIC_PROVIDER_PROFILE_LAYOUT_ONLY === '1') {
+      const profileUrl = new URL(baseUrl);
+      profileUrl.searchParams.set('profile', 'FL/neris/FD12009171');
+      profileUrl.hash = 'sources';
+      for (const viewport of [
+        { width: 320, height: 740, mobile: true },
+        { width: 390, height: 844, mobile: true },
+        { width: 844, height: 390, mobile: true },
+        { width: 1366, height: 768, mobile: false },
+      ]) {
+        await checkPublicProviderProfileLayout(cdp, viewport, profileUrl.toString());
       }
       return;
     }

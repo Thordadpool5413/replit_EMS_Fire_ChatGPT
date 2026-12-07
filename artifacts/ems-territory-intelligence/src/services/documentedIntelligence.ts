@@ -2,9 +2,10 @@ import type {Agency,AgencySourceFact,AgencyFactEvidenceKey} from '../types';
 import {isGeographicProspect} from '../utils/providerRecordTrust';
 import {registryIdentityKey} from './registryAccountLink';
 
-export type IntelligenceEquipmentFamily='monitors'|'cpr'|'ventilators'|'software';
+export type IntelligenceEquipmentFamily='aed'|'monitors'|'cpr'|'ventilators'|'software';
 type Definition={label:string;fieldKey:AgencyFactEvidenceKey;family?:IntelligenceEquipmentFamily;reviewField?:string};
 export const INTELLIGENCE_DEFINITIONS={
+ 'installed-aed':{label:'Installed AED',fieldKey:'aedFleet',family:'aed',reviewField:'aed.model'},
  'installed-monitor':{label:'Installed monitor / defibrillator',fieldKey:'defibrillatorBiomedicalFleet',family:'monitors',reviewField:'monitor.model'},
  'installed-cpr':{label:'Installed mechanical CPR',fieldKey:'equipmentSuppliers',family:'cpr',reviewField:'cpr.model'},
  'installed-ventilator':{label:'Installed transport ventilator',fieldKey:'equipmentSuppliers',family:'ventilators',reviewField:'ventilator.model'},

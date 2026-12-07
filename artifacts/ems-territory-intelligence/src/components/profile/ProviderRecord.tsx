@@ -1,12 +1,31 @@
+import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
+import {ProviderFieldLineage} from './ProviderFieldLineage';
+import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
+import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
+import { loadDepartmentBrief } from '../../services/departmentBrief';
+import { ProviderCapabilities } from './ProviderCapabilities';
+import { DepartmentAwardLedger } from './DepartmentAwardLedger';
+import { StationContactHistory } from './StationContactHistory';
+import {loadSourceDirectoryManifest} from '../../services/nationalSourceDirectory';
+import { DepartmentContacts } from './DepartmentContacts';
+import { WorkspaceDepartmentFacts } from './WorkspaceDepartmentFacts';
+import { loadProviderCatalog, exactDirectoryProvider } from '../../services/providerCatalog';
+import { departmentKey, profileSourceKey, isNppesIdentityCandidate } from '../../services/departmentIdentity';
+import { ServiceBrief, DepartmentSourceFields } from './ServiceBrief';
+import { departmentAliases, isCombinedDepartment } from '../../services/departmentIdentity';
+import { ProviderChanges } from './ProviderChanges';
+import { DiscoveryCoach } from './DiscoveryCoach';
+import { ProviderStory } from './ProviderStory';
+import { InlineAgencyRecords } from './InlineAgencyRecords';
+import { KingCountyOutcome } from '../PublicProviderEvidenceCoverage';
+import { ProviderEvidenceStatus } from '../PublicProviderEvidenceCoverage';
 import { RegionalAedSources } from '../RegionalAedSources';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardList, FileText, HeartPulse, MapPin, Shield, Truck, Landmark, Users, Receipt } from 'lucide-react';
-import { findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, providerEvidenceNpi, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
-import { parseProviderProfileRef, providerProfileHref } from '../../navigation/providerProfileUrl';
+import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
+import { parseProviderProfileRef } from '../../navigation/providerProfileUrl';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
-import { canCreateRegistryAccount } from '../../services/registryAccountLink';
-import { createSourceNativeAgency } from '../../services/sourceNativeAgency';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
@@ -15,17 +34,23 @@ import fireArt from '../../assets/provider-fire-art.webp';
 import emsArt from '../../assets/provider-ems-art.webp';
 import { CmsAmbulanceEvidencePanel } from './CmsAmbulanceEvidencePanel';
 import { NppesPracticeLocationsPanel } from './NppesPracticeLocationsPanel';
+import {equipmentQuantityLabel} from '../../services/equipmentAssetLifecycle';
 import { ProviderEquipmentFunding, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { ProviderFootprint } from './ProviderFootprint';
 import { ProviderCallBrief } from './ProviderCallBrief';
 import { ProviderPurchasing } from './ProviderPurchasing';
 import { ProviderPublishedBilling } from './ProviderPublishedBilling';
+import { ProviderOfficialEligibility } from './ProviderOfficialEligibility';
+import { ProviderClinicalRelationship } from './ProviderClinicalRelationship';
+import {PhysicianProviderNetwork} from '../ClinicalEvidenceDirectory';
 import { ProviderMetrics } from './ProviderMetrics';
+import { ProfileReplitSourceData } from './ProfileReplitSourceData';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './ProviderPublicSources';
 import { formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
 
 const sections = [
   { id: 'overview', label: 'Overview', icon: Building2 },
+  { id: 'discovery', label: 'Discovery', icon: Users },
   { id: 'equipment', label: 'Equipment & funding', icon: ClipboardList },
   { id: 'grants', label: 'Grants', icon: Landmark },
   { id: 'people', label: 'People', icon: Users },
@@ -67,7 +92,7 @@ function SourceSummary({ profile }: { profile: PublicProviderProfile }) {
 function Operations({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
   const metrics = evidence?.operations ?? [];
   const identity = profile.identity;
-  const usfaKey = evidence?.registryKey ?? (identity?.sourceName === 'USFA NFDR' ? profile.registryKey : undefined);
+  const usfaKey = departmentKey(profile.stateCode, profile.registryKey) ?? (identity?.sourceName === 'USFA NFDR' ? profile.registryKey : undefined);
   const usfa = useQuery({
     queryKey: ['usfa-profile-operations', profile.stateCode, usfaKey],
     queryFn: () => usfaKey ? loadUsfaProfileOperations(profile.stateCode, usfaKey) : null,
@@ -75,30 +100,20 @@ function Operations({ profile, evidence }: { profile: PublicProviderProfile; evi
     retry: false,
   });
   return <section className="pr-panel pr-operations">
-    <h2>Operations</h2>
+    <h2 className="pr-icon-heading"><Activity size={21} aria-hidden="true" /> Operations</h2>
+    <ProviderCapabilities evidence={evidence} />
     {metrics.length ? (
       <ProviderMetrics metrics={metrics} />
     ) : <p className="pr-muted">No local department report on file.</p>}
     {usfaKey && usfa.isPending && <p className="pr-muted" role="status">Loading registry staffing and station figures…</p>}
     {usfaKey && usfa.isError && <p className="pr-muted" role="status">Registry staffing and station figures are unavailable. <button type="button" className="pr-source-link" onClick={() => void usfa.refetch()}>Retry</button></p>}
-    {usfa.data && <section className="pr-reported">
-      <h3>USFA registry figures</h3>
-      <p className="pr-muted">Archived registry retrieved {usfa.data.retrievedAt}. Counts reflect the source listing.</p>
-      {usfa.data.departmentType && <p>Department type · {usfa.data.departmentType}</p>}
-      <dl className="pr-metrics">
-        {usfa.data.metrics.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US')}</dd></div>)}
-      </dl>
-      <ProviderSourceLink source={{ label: 'USFA Fire Department Registry', date: usfa.data.retrievedAt, url: 'https://apps.usfa.fema.gov/registry/download' }} />
-    </section>}
+    <UsfaOperationsEvidence data={usfa.data}/>
     {profile.reportedStationCount != null && <p>{profile.reportedStationCount.toLocaleString('en-US')} stations reported by {profile.stationCountSource}.</p>}
-    <div className="pr-contact-links">
-      <a href="#stations"><Truck size={16} aria-hidden="true" /> Stations &amp; apparatus</a>
-      <a href="#claims"><Receipt size={16} aria-hidden="true" /> Medicare claims and reimbursement</a>
-    </div>
+
   </section>;
 }
 
-function Overview({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
+function Overview({ profile }: { profile: PublicProviderProfile }) {
   return <section className="pr-panel pr-overview">
     <h2>Department overview</h2>
     <div className="pr-overview-grid">
@@ -122,18 +137,13 @@ function Overview({ profile, evidence }: { profile: PublicProviderProfile; evide
         {profile.identity?.licenseExpiresAt && <p>Reported license expiration · {profile.identity.licenseExpiresAt}</p>}
       </div>
     </div>
-    <div className="pr-overview-links">
-      <a href="#equipment"><ClipboardList size={19} aria-hidden="true" /><span><strong>Equipment &amp; funding</strong><small>{evidence?.equipment?.length || evidence?.funding?.length ? 'Inventory, purchasing and funding records' : 'Equipment categories and source availability'}</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-      <a href="#quality"><HeartPulse size={19} aria-hidden="true" /><span><strong>Quality &amp; outcomes</strong><small>Reported clinical measures and response performance</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-      <a href="#operations"><Truck size={19} aria-hidden="true" /><span><strong>Operations</strong><small>Fleet, stations, service activity and reported metrics</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
-    </div>
   </section>;
 }
 
 function Quality({ evidence }: { evidence?: ProviderEvidence }) {
   const metrics = evidence?.quality ?? [];
   return <section className="pr-panel pr-operations">
-    <h2>Quality &amp; outcomes</h2>
+    <h2 className="pr-icon-heading"><HeartPulse size={21} aria-hidden="true" /> Quality &amp; outcomes</h2>
     <p className="pr-muted">Department-level figures with the original reporting dates. When the report includes a measure definition, it appears next to the value.</p>
     {metrics.length > 0
       ? <ProviderMetrics metrics={metrics} />
@@ -146,19 +156,18 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 }
 
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
-  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })));
-  if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
+  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? []), ...(evidence?.serviceCapabilities ?? [])];
+  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
+  rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
+  rows.push(...(evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : [])));
+  for (const oversight of evidence?.medicalOversight ?? []) {
+    rows.push({ source: oversight.source }, ...oversight.corroboration.map(source => ({ source })));
+  }
   const sources = [...new Map(rows.map(({ source }) => [source.url, source])).values()];
   return <section className="pr-panel pr-sources">
     <h2>Sources</h2>
+    <ProviderCapabilities evidence={evidence} />
     <ul>
-      {evidence && evidence.registryKey !== profile.registryKey && <li><a className="pr-source-link"
-        href={providerProfileHref({ state: profile.stateCode, source: 'registry', id: 'usfa:' + evidence.registryKey.slice(5) })}>Related fire registry profile</a></li>}
-      {providerEvidenceNerisId(evidence) && profile.identity?.sourceName !== 'NERIS' && <li><a className="pr-source-link"
-        href={providerProfileHref({ state: profile.stateCode, source: 'neris', id: providerEvidenceNerisId(evidence)! })}>Related NERIS station profile</a></li>}
-      {providerEvidenceNpi(evidence) && profile.identity?.sourceName !== 'NPPES' && <li><a className="pr-source-link"
-        href={providerProfileHref({ state: profile.stateCode, source: 'registry', id: 'nppes:' + providerEvidenceNpi(evidence) })}>Related billing organization profile</a></li>}
       {safeSourceUrl(profile.source.url) && <li><ProviderSourceLink source={{ label: profile.source.name, url: profile.source.url, date: profile.source.date || 'date not reported' }} /></li>}
       {sources.map((source) => <li key={source.url}><ProviderSourceLink source={source} /></li>)}
     </ul>
@@ -167,16 +176,21 @@ function Sources({ profile, evidence }: { profile: PublicProviderProfile; eviden
 }
 
 function ProfileGlance({ evidence }: { evidence?: ProviderEvidence }) {
-  const equipment = evidence?.equipment?.[0];
-  const funding = evidence?.funding?.[0];
+  const equipment = evidence?.equipment?.slice().sort((a, b) => {
+    const date = (item: typeof a) => item.lastPurchasedOn ?? item.acquiredOn ?? item.paidOn ?? item.approvedOn ?? item.source.date.match(/\d{4}(?:-\d{2}){0,2}/)?.[0] ?? '';
+    return date(b).localeCompare(date(a));
+  })[0];
+  const fundingDate = (item: NonNullable<ProviderEvidence['funding']>[number]) =>
+    item.source.date.match(/\d{4}(?:-\d{2}){0,2}/)?.[0] ?? String(item.fiscalYear ?? '');
+  const funding = evidence?.funding?.slice().sort((a, b) => fundingDate(b).localeCompare(fundingDate(a)))[0];
   const person = evidence?.contacts?.find(row => row.name);
   const metric = evidence?.quality?.find(row => /ROSC/i.test(row.label)) ?? evidence?.operations?.[0] ?? evidence?.quality?.[0];
   const glance = [
     equipment && { anchor: 'equipment', label: 'Equipment', value: equipment.model ?? equipment.deployment ?? equipment.category,
-      note: [equipment.manufacturer, equipment.status, equipment.source.date].filter(Boolean).join(' · '), icon: ClipboardList },
+      note: [equipment.manufacturer, equipment.supplier, equipmentQuantityLabel(equipment), equipment.deployment, equipment.status, equipment.lastPurchasedOn ?? equipment.acquiredOn ?? equipment.paidOn ?? equipment.approvedOn ?? equipment.source.date].filter(Boolean).join(' · '), icon: ClipboardList },
     funding && { anchor: 'equipment', label: 'Funding & purchasing', value: funding.amount === undefined ? funding.title : providerCurrency.format(funding.amount),
-      note: funding.status + ' · ' + funding.source.date, icon: Landmark },
-    person && { anchor: 'people', label: 'Leadership', value: person.name, note: person.role + ' · ' + person.source.date, icon: Users },
+      note: [funding.title, funding.status, funding.source.date, funding.spendBy && 'Spend by ' + funding.spendBy].filter(Boolean).join(' · '), icon: Landmark },
+    person && { anchor: 'people', label: person.role, value: person.name, note: [person.phone ?? person.email, person.source.date].filter(Boolean).join(' · '), icon: Users },
     metric && { anchor: evidence?.quality?.includes(metric) ? 'quality' : 'operations', label: metric.label,
       value: formatProviderMetric(metric), note: metric.reportingPeriod ?? metric.source.date, icon: Activity },
   ];
@@ -189,16 +203,23 @@ function ProfileGlance({ evidence }: { evidence?: ProviderEvidence }) {
   </section>;
 }
 
-function Claims({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const identity = profile.identity;
-  const linkedNpi = providerEvidenceNpi(evidence);
-  const agency = identity?.sourceName === 'NPPES' && canCreateRegistryAccount(identity)
-    ? createSourceNativeAgency(identity, []) : linkedNpi && identity
-      ? { ...createSourceNativeAgency(identity, []), npiNumber: linkedNpi } : undefined;
+function Claims({ brief, evidence, loading, unavailable }: {
+  brief?: Awaited<ReturnType<typeof loadDepartmentBrief>>;
+  evidence?: ProviderEvidence;
+  loading: boolean;
+  unavailable: boolean;
+}) {
+  const billingNpis = brief?.payments.map(({ npi }) => npi) ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
     <ProviderPublishedBilling evidence={evidence} />
-    {agency ? <CmsAmbulanceEvidencePanel agency={agency} autoLoad /> : <p className="pr-muted">No organization NPI linked to this public profile. Use the NPPES organization listing or the linked workspace account to look up reported Medicare service units and payments.</p>}
+    {billingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+      matchSourceUrl={brief?.billingLink?.npi === npi ? brief.billingLink.corroborationUrl : undefined}
+      matchBasis={brief?.billingLink?.npi === npi ? brief.billingLink.matchBasis : undefined} />)}
+    {loading && <p role="status">Checking billing identifiers…</p>}
+    {unavailable && <p role="status">Some billing identifiers could not be checked.</p>}
+    {!loading && !unavailable && !billingNpis.length &&
+      <p className="pr-muted">No organization NPI linked for Medicare service and payment records.</p>}
   </section>;
 }
 
@@ -206,7 +227,10 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const ref = parseProviderProfileRef(reference);
   const [section, setSection] = useState(selectedSection);
   useEffect(() => {
-    const change = () => setSection(selectedSection());
+    const change = () => {
+      setSection(selectedSection());
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
@@ -215,16 +239,48 @@ export default function ProviderRecord({ reference }: { reference: string }) {
     queryFn: () => ref ? loadPublicProviderProfile(ref).then(profile => profile ?? null) : null,
     retry: false,
   });
-  const profile = query.data;
-  const evidence = profile ? findProviderEvidence(profile.registryKey, profile.name) : undefined;
-  const floridaLicense = profile?.identity?.sourceName === 'State EMS' && profile.stateCode === 'FL'
-    ? profile.identity.identifier : providerEvidenceFloridaLicense(evidence);
+  const catalog = useQuery({queryKey:['profile-directory-state',ref?.state],enabled:!!ref,queryFn:()=>loadProviderCatalog(ref!.state),staleTime:Infinity});
+  const row = exactDirectoryProvider(catalog.data,ref ?? undefined);
+  const geography=useQuery({queryKey:['department-county-labels'],queryFn:loadSourceDirectoryManifest,enabled:!!row?.countyConflict || !!row?.otherPlaces?.length || (!!row?.county && !query.data?.county),staleTime:Infinity});
+  const profile=useMemo(()=>{
+    const p=query.data;
+    if(!p || !row || p.withholdGeography) return p;
+    return {...p,countyFips:p.countyFips || row.county || undefined,county:p.county || geography.data?.countyNames[row.county],
+      ...(!p.coordinates && row.point ? {coordinates:{latitude:row.point[0],longitude:row.point[1]},locationLabel:row.pointBasis,mappedAddress:row.pointAddress} : {})};
+  },[query.data,row,geography.data]);
+  const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});
+  const timelineEvidence=brief.data?.evidence;
+  const directEvidence = profile ? (findProviderEvidence(profile.registryKey, profile.name) ?? (ref && findProviderEvidenceByConfirmedKeys([profileSourceKey(ref)]))) : undefined;
+  // The assembled brief already resolves the authoritative canonical route and its aliases.
+  // Combining an alias-keyed fallback with a differently keyed canonical record discards both.
+  const evidence = timelineEvidence ?? directEvidence;
+  const floridaLicenses = new Set<string>();
+  if (profile?.stateCode === 'FL') {
+    if (profile.identity?.sourceName === 'State EMS') floridaLicenses.add(profile.identity.identifier);
+    const reviewed = providerEvidenceFloridaLicense(evidence);
+    if (reviewed) floridaLicenses.add(reviewed);
+    for (const key of departmentAliases('FL', profile.registryKey)) {
+      if (key.startsWith('STATE-EMS:FL:license:')) floridaLicenses.add(key.slice('STATE-EMS:FL:license:'.length));
+    }
+  }
 
-  const artKind = evidence?.combinedServices ? 'combined' : profile?.kind === 'Fire department' ? 'fire' : 'ems';
+  const stationId = profile?.identity?.sourceName === 'NERIS' ? profile.identity.identifier : providerEvidenceNerisId(evidence) ?? departmentAliases(profile?.stateCode ?? '', profile?.registryKey).find(k=>k.startsWith('NERIS:'))?.slice(6);
+  const combined = row?.kind === 'combined' || evidence?.combinedServices || isCombinedDepartment(profile?.registryKey);
+  const artKind = combined ? 'combined' : row?.kind === 'fire' || profile?.kind === 'Fire department' ? 'fire' : 'ems';
   const art = { combined: combinedArt, fire: fireArt, ems: emsArt }[artKind];
-  const agencyLabel = evidence?.combinedServices ? 'Fire & EMS department' : profile?.kind;
+  const identityCandidate = ref ? isNppesIdentityCandidate(ref) : false;
+  const agencyLabel = identityCandidate ? 'NPPES organization listing'
+    : combined ? 'Fire & EMS department' : artKind==='fire' ? 'Fire department' : profile?.kind;
 
   useEffect(() => {
+    if (profile && ref) {
+      const url = new URL(window.location.href);
+      const target = [ref.state, ref.source, ref.id].join('/');
+      if (url.searchParams.get('profile') !== target) {
+        url.searchParams.set('profile', target);
+        window.history.replaceState(window.history.state, '', url);
+      }
+    }
     if (profile) document.title = profile.name + ' | Nick’s EMS & Fire Territory Intelligence';
   }, [profile]);
 
@@ -239,7 +295,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           <nav className="pr-breadcrumb" aria-label="Provider location">
             <MapPin size={17} aria-hidden="true" />
             <a href={directoryHref(profile)}>{profile.state}</a>
-            {profile.county && <><span aria-hidden="true">/</span><a href={directoryHref(profile, profile.county)}>{profile.county}</a></>}
+            {profile.county && <><span aria-hidden="true">/</span><a href={directoryHref(profile, profile.county)}>{profile.county}</a>{row?.countyBasis && <small>{row.countyBasis}</small>}</>}
           </nav>
           <h1>{profile.name}</h1>
           <p className="pr-profile-label">{agencyLabel} <span aria-hidden="true">·</span> {profile.identifier}</p>
@@ -260,32 +316,75 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
-      {section === 'overview' && <ProfileGlance evidence={evidence} />}
+      {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
+        <h2>County records disagree</h2>
+        <p>USFA registry county · {geography.data?.countyNames[row.countyConflict.registry] ?? row.countyConflict.registry}</p>
+        <p>Census street-address match · {geography.data?.countyNames[row.countyConflict.streetMatch] ?? row.countyConflict.streetMatch}</p>
+        <p>This profile appears in both county directories while the headquarters county is unresolved.</p>
+      </section>}
+      {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
+      {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
+      <ProfileReplitSourceData identity={profile?.identity} section={section} />
       {section === 'equipment' ? <div className="pr-detail-wrap">
-        <ProviderEquipmentFunding evidence={evidence}>
+        <ProviderEquipmentFunding evidence={evidence} equipmentContext={<>
+          <ProviderStory evidence={evidence} topic="Equipment" />
           <ProviderPurchasing registryKey={evidence?.registryKey ?? profile.registryKey} />
-          <RegionalAedSources state={profile.stateCode} county={profile.countyFips} nerisId={profile.identity?.sourceName === 'NERIS' ? profile.identity.identifier : undefined} profile />
-          <a className="pr-panel pr-icon-heading pr-source-link" href="#grants"><Landmark size={19} aria-hidden="true" /> Look up OpenFEMA grant records</a>
-          <ProviderFootprint key={reference} profile={profile} linkedNerisId={providerEvidenceNerisId(evidence)} />
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
+        </>}>
+          {ref && <DepartmentAwardLedger record={ref} />}
+          <RegionalAedSources state={profile.stateCode} county={profile.countyFips} nerisId={stationId} profile />
         </ProviderEquipmentFunding>
       </div> : <div className="pr-layout">
         <div className="pr-detail">
-          {section === 'overview' && <><ProviderCallBrief evidence={evidence} /><Overview profile={profile} evidence={evidence} /></>}
-          {section === 'grants' && <ProviderGrants state={profile.stateCode} name={evidence?.registryName ?? profile.name} evidence={evidence} />}
-          {section === 'people' && <><ProviderPeople evidence={evidence} /><FloridaProviderContacts license={floridaLicense} /></>}
-          {section === 'stations' && <><ProviderStations profile={profile} evidence={evidence} />
-            {profile.identity?.sourceName === 'NPPES' && canCreateRegistryAccount(profile.identity) &&
-              <NppesPracticeLocationsPanel agency={createSourceNativeAgency(profile.identity, [])} />}</>}
-          {section === 'claims' && <Claims profile={profile} evidence={evidence} />}
-          {section === 'quality' && <Quality evidence={evidence} />}
+          {section === 'discovery' && <><ProfileGlance evidence={evidence}/><DiscoveryCoach providerRef={ref ?? undefined} identity={profile.identity} evidence={evidence} key={reference} agency={profile.name} /></>}
+          {section === 'overview' && <>{evidence?.equipment?.length || evidence?.funding?.length ? <ProviderCallBrief evidence={evidence} /> : null}<Overview profile={profile} />
+            {evidence?.offices?.map(office => <section className="pr-panel" key={office.address}>
+              <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> {office.name}</h2>
+              <p>{office.address}</p>
+              <ProviderSourceLink source={office.source} />
+            </section>)}
+            {evidence?.serviceAreas?.map((area) => <section className="pr-panel" key={area.countyFips + area.city}>
+              <h2 className="pr-icon-heading"><MapPin size={20} aria-hidden="true" /> Documented service area</h2>
+              <p>{[area.city, geography.data?.countyNames[area.countyFips] ?? 'County FIPS ' + area.countyFips].join(' · ')}</p>
+              <ProviderSourceLink source={area.source} />
+            </section>)}</>}
+          {ref && (section==='grants' || section==='sources') && <DepartmentAwardLedger record={ref} coverage={section==='sources'}/>}
+          {section === 'grants' && <><ProviderStory evidence={evidence} topic="Funding" /><ProviderGrants state={profile.stateCode} name={evidence?.registryName ?? profile.name} evidence={evidence} /></>}
+          {section === 'people' && <>{ref && <DepartmentContacts record={ref}/>}<ProviderPeople evidence={evidence} />{[...floridaLicenses].map(license=><FloridaProviderContacts key={license} license={license} />)}{ref && <StationContactHistory record={ref}/>}</>}
+          {section === 'stations' && <><ProviderStations profile={profile} evidence={evidence} />{ref && <StationContactHistory record={ref}/>}
+            {ref?.state === 'TX' && <TexasLinkedLocations parentKeys={
+              [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
+            } />}
+            {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
+          {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
+            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
+          {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} />}
-          {section === 'sources' && <Sources profile={profile} evidence={evidence} />}
+          {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
         </div>
         <div className="pr-section-rail">
-          {section !== 'sources' && <ProviderFootprint key={reference} profile={profile} linkedNerisId={providerEvidenceNerisId(evidence)} />}
+          {section !== 'sources' && <ProviderFootprint key={reference} profile={profile} linkedNerisId={stationId} />}
+          {section === 'overview' && ref && <DepartmentContacts record={ref} summary/>}
           <SourceSummary profile={profile} />
         </div>
       </div>}
+    </main> : ref && row ? <main className="pr-shell" aria-label="Partial provider intelligence">
+      <header className="pr-panel">
+        <h1>{row.name}</h1>
+        <p>Canonical directory record · {ref.state} · {ref.id}</p>
+        <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
+        {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
+      </header>
+      <ServiceBrief record={ref} name={row.name} category={row.kind} overview/>
+      <DepartmentContacts record={ref}/>
+      <DepartmentAwardLedger record={ref}/>
+      <ProviderOfficialEligibility record={ref} kind="enrollment"/>
+      <ProviderOfficialEligibility record={ref} kind="credential"/>
+      <ProviderClinicalRelationship evidence={timelineEvidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={timelineEvidence} record={ref}/>
+      <StationContactHistory record={ref}/>
+      <NationalReconciliationPanel record={ref}/>
+      <ProviderFieldLineage record={ref}/>
     </main> : <main className="pr-empty pr-panel">
       <h1>Provider profile</h1>
       {query.isPending

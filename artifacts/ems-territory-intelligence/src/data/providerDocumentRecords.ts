@@ -33,7 +33,7 @@ export const providerDocumentRecords: ProviderEvidence[] = [
   {
     registryKey: 'NPI:1710983929', registryName: 'CAMBRIA COMMUNITY HEALTHCARE DISTRICT',
     equipment: [{ category: 'monitor', manufacturer: 'ZOLL', model: 'X Series Manual Monitor/Defibrillator', quantity: 4,
-      status: 'Service agreement', details: 'The audited statements record a June 30, 2020 lease for four units. This was a right-to-use asset at June 30, 2023.',
+      status: 'Service agreement', assetContext:{scope:'leased-assets',quantityBasis:'leased-units',events:[{kind:'lease-start',date:'2020-06-30',note:'Audited statements report the lease for four units.'},{kind:'right-to-use',date:'2023-06-30',note:'Right-to-use asset reported as of fiscal year end; current possession not established.'}]}, details: 'The audited statements record a June 30, 2020 lease for four units. This was a right-to-use asset at June 30, 2023.',
       supplier: 'ZOLL Medical Corporation', source: cambriaAsset }],
     billing: [{ label: 'Net ambulance billing', value: 94868, format: 'currency', reportingPeriod: 'August 2024', source: cambriaFinance }],
     billingDenials: [
@@ -49,10 +49,12 @@ export const providerDocumentRecords: ProviderEvidence[] = [
     equipment: [
       { category: 'monitor', manufacturer: 'ZOLL', owner: 'Town of Normal', quantity: 7, lastPurchasedOn: '2016',
         status: 'In service reported', deployment: 'Ambulances and paramedic-staffed engines',
+        assetContext:{scope:'response-fleet',quantityBasis:'dated-inventory',allocations:[{kind:'apparatus-group',label:'Ambulances and paramedic-staffed engines'}]},
         details: 'The March 2023 staff report says seven cardiac monitor/defibrillators purchased in 2016 were in service at the time. Treat this as a dated inventory.', source: normalReport },
-      { category: 'aed', manufacturer: 'ZOLL', status: 'In service reported', deployment: 'Other response vehicles',
+      { category: 'aed', manufacturer: 'ZOLL', status: 'In service reported', deployment: 'Other response vehicles', assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Other response vehicles'}]},
         details: 'The March 2023 report describes ZOLL AEDs on other department response vehicles. It does not give their models or counts.', source: normalReport },
       { category: 'monitor', manufacturer: 'ZOLL', quantity: 8, status: 'Purchase approved', approvedOn: '2023-03-20',
+        assetContext:{scope:'department-allocation',quantityBasis:'authorized'},
         supplier: 'ZOLL Medical Corporation', details: 'Council authorized $371,256.20 for eight units under the NPP Public Safety contract.', source: normalVote },
     ],
   },
@@ -61,7 +63,7 @@ export const providerDocumentRecords: ProviderEvidence[] = [
     equipment: [
       { category: 'aed', status: 'In service reported', details: 'In the 2021 minutes, two AED models were in use. Six units had batteries the department could no longer procure. Model names and total fleet size were not stated.', source: muskegon },
       { category: 'aed', manufacturer: 'ZOLL', supplier: 'ZOLL Medical Corporation', quantity: 8, status: 'Purchase approved',
-        approvedOn: '2021-10-26', details: 'The approved consent agenda authorized the $26,088 replacement purchase.', source: muskegon },
+        approvedOn: '2021-10-26', assetContext:{scope:'unresolved',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2021-10-26',note:'Approved AED replacement purchase; subsequent receipt or current status unverified.'}]}, details: 'The approved consent agenda authorized the $26,088 replacement purchase.', source: muskegon },
     ],
   },
   {

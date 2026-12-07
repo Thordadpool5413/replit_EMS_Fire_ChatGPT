@@ -1,0 +1,97 @@
+name: Verify municipal monitor source integration
+on:
+  push:
+    branches: [clinical-intelligence/municipal-source-to-profile-20261202]
+    paths:
+      - '.github/workflows/verify-municipal-monitor-integration.yml'
+      - 'artifacts/ems-territory-intelligence/src/data/municipalMonitorEvidence.ts'
+      - 'artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts'
+      - 'artifacts/ems-territory-intelligence/src/services/municipalMonitorEvidence.test.ts'
+      - 'docs/clinical-intelligence/2026-12-02-municipal-monitor-integration.md'
+      - 'DATA_DISPLAY_MAPPING.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: municipal-monitor-source-integration
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/clinical-intelligence/municipal-source-to-profile-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-ems-unit.mjs
+      - run: python3 scripts/check-project-continuity.py
+      - run: pnpm run typecheck
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Reconcile exact source identities, county and profile coverage
+        run: |
+          cp DATA_COVERAGE_REPORT.json /tmp/before-coverage.json
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --ledger-dir "$RUNNER_TEMP/municipal/ledger"
+          python3 scripts/report-intelligence-coverage.py --check
+          python3 scripts/report-provider-gap-coverage.py --ledger-dir "$RUNNER_TEMP/municipal/ledger" --output "$RUNNER_TEMP/municipal/gaps"
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          python3 - <<'PY'
+          import json, pathlib
+          from os import environ
+          read=lambda p:json.loads(pathlib.Path(p).read_text())
+          old=read('/tmp/before-coverage.json')
+          new=read('DATA_COVERAGE_REPORT.json')
+          assert old['geography']==new['geography']
+          assert old['national']['profiles']==new['national']['profiles']
+          assert old['countyColumns']==new['countyColumns']
+          assert all(v>=old['national'][k] for k,v in new['national'].items())
+          for st,v in new['states'].items():
+              assert all(n>=old['states'][st][k] for k,n in v.items()),st
+          for fips,v in new['counties'].items():
+              assert all(a>=b for a,b in zip(v,old['counties'][fips])),fips
+          rows=[]
+          for st,key,county,needed in [
+              ('OH','FDID:OH:18084','39035',{'brief.equipment','brief.procurement','manufacturer','model'}),
+              ('MI','FDID:MI:08205','26163',{'brief.equipment','brief.procurement','manufacturer','model'}),
+              ('TX','FDID:TX:BV701','48061',{'brief.equipment','brief.funding','manufacturer','model'}),
+          ]:
+              ledger=read(pathlib.Path(environ['RUNNER_TEMP'])/'municipal'/'ledger'/(st+'.json'))
+              matches=[(route,e) for route,e in ledger.items() if key in e['nativeSourceKeys']]
+              assert len(matches)==1,(key,matches)
+              route,e=matches[0]
+              assert county in e['counties'],(key,e)
+              assert needed<=set(e['presentMetrics']),(key,e)
+              rows.append({'nativeKey':key,'canonicalRoute':route,'county':county,'presentMetrics':sorted(needed)})
+          result={'profiles':rows,'nationalDelta':{k:v-old['national'][k] for k,v in new['national'].items() if v!=old['national'][k]},'limits':'Build verification; no delivery/payment inference or live deployment verification'}
+          pathlib.Path('docs/clinical-intelligence/2026-12-02-municipal-monitor-built-audit.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Commit regenerated reports after successful validation
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json docs/clinical-intelligence/2026-12-02-municipal-monitor-built-audit.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record verified municipal monitor mapping coverage'
+            git push origin HEAD:refs/heads/clinical-intelligence/municipal-source-to-profile-20261202
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: municipal-monitor-mapping
+          path: ${{ runner.temp }}/municipal
+          if-no-files-found: warn
+          retention-days: 30

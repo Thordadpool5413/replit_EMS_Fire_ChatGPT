@@ -7,7 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollableTableRegion } from '../ScrollableTableRegion';
 import { AlertTriangle, Ban, Calculator, Coins, FileBarChart, HandCoins, Percent, Receipt, ServerCog, Wallet, Wrench } from 'lucide-react';
 import type { Agency } from '../../types';
-import type { AgencyTcoComparison } from '../../data/clinicalAndCompetitiveIntelligence';
+import { getAgencyMonitorBenchmarkId, type AgencyTcoComparison } from '../../data/clinicalAndCompetitiveIntelligence';
 import type { ServiceMode } from './AgencyIntelligenceBrief';
 import { safeSourceUrl } from '../../services/factReviewStore';
 
@@ -26,13 +26,7 @@ export const MONITOR_BENCHMARKS = [
  * Returns a benchmark id only when the recorded monitor text names the actual model.
  * A brand alone (for example "Stryker" or "Philips") is not a model match.
  */
-export const matchBenchmarkModelId = (agency: Agency): string | null => {
-  const t = (agency.installedFleet?.defibBrand || '').toLowerCase().replace(/[\s-]+/g, ' ');
-  if (/\b(lifepak|lp) ?35\b/.test(t)) return 'lp35-intel';
-  if (/\b(lifepak|lp) ?15\b/.test(t)) return 'lp15-intel';
-  if (/\bmrx\b|\btempus\b/.test(t)) return 'philips-mrx-tempus';
-  return null;
-};
+export const matchBenchmarkModelId = getAgencyMonitorBenchmarkId;
 export const isBenchmarkIncumbentRecognized = (agency: Agency) => matchBenchmarkModelId(agency) != null;
 
 type Scenario = 'operating' | 'capital' | 'recovery';
@@ -109,7 +103,8 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
   const [scenario, setScenario] = useState<Scenario>(firstAvailable);
   const active = scenarios.find((s) => s.id === scenario)!;
 
-  const n = hasUnits ? (includedUnits ?? units) : null;
+  const requestedUnits=includedUnits ?? units;
+  const n = hasUnits && typeof requestedUnits==='number' && Number.isSafeInteger(requestedUnits) && requestedUnits>=0 ? Math.min(requestedUnits, units) : null;
   const effectiveTradeIn = Math.min(tradeInPerUnit, unitMsrp);
   const tradeInClamped = tradeInPerUnit > unitMsrp;
   const gross = n != null ? n * unitMsrp : null;

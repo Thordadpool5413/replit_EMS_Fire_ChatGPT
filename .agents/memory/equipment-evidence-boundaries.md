@@ -9,6 +9,12 @@ Do not identify an agency's contracted supplier from a manufacturer, brand match
 
 **How to apply:** Display recorded equipment values as working references, but keep actual supplier/service-provider fields explicit and source-backed. Missing supplier records must stay Not reported rather than implying a known distributor or no installed device.
 
+Equipment research priority covers any provider with documented equipment relevant to ZOLL's portfolio, regardless of manufacturer. Include competitor products as evidence and comparisons; do not limit discovery to existing ZOLL users or treat relevance as proof of purchase intent.
+
+**Why:** The user clarified that prioritization should identify all providers with relevant documented equipment, not only providers already using ZOLL.
+
+**How to apply:** Search provider-specific sources for AEDs, monitors/defibrillators, mechanical CPR, ventilators and other applicable product categories across all manufacturers. Preserve manufacturer, supplier, owner, operator, status and date as separate sourced facts.
+
 Buy-back cash, replacement-purchase credit, and illustrative trade-in assumptions are distinct. A fleet inventory is not an eligible-quantity confirmation.
 
 **Why:** The mobile profile prioritizes equipment identification and buy-back knowledge; treating planning benchmarks as written offers would mislead purchasing conversations.

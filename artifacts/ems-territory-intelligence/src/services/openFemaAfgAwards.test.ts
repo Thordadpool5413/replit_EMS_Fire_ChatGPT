@@ -119,3 +119,12 @@ test('detects duplicate source identifiers instead of duplicating provider evide
     /Duplicate OpenFEMA AFG source record/,
   );
 });
+
+test('reviewed St Lucie state EMS license and NPI collapse to one canonical awardee without duplicating grants',()=>{
+ const name='ST LUCIE COUNTY FIRE DISTRICT';
+ const agencies=[{ref:{state:'FL',source:'registry',id:'nppes:1649261744'},name},{ref:{state:'FL',source:'state-ems',id:'5604'},name}] as DirectoryProvider[];
+ const result=resolveOpenFemaAfgAwards('FL',agencies,edition([row({id:'32dcca0f-16fc-4565-b2d4-b39353ae7062',vendorName:name,awardNumber:'EMW-2019-FG-01165',fiscalYear:2019}),row({id:'9c49412d-ba83-4991-9964-4b0c6719a5bd',vendorName:name,awardNumber:'EMW-2022-FG-00033',fiscalYear:2022})]));
+ assert.equal(result.counters.attachedRows,2);assert.equal(result.counters.ambiguousRows,0);
+ assert.deepEqual(Object.keys(result.byProvider),['NPI:1649261744']);
+ assert.equal(new Set(result.byProvider['NPI:1649261744'].map(x=>x.evidenceId)).size,2);
+});

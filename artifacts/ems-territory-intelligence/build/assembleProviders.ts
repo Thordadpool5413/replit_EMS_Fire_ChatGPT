@@ -13,7 +13,7 @@ import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceC
 import {providerEquipmentReferenceRows} from '../src/services/equipmentSourceRecovery';
 import {stateEmsSourceObservation,retainedFederalRecipientCounty} from '../src/services/retainedFundingSource';
 import {federalAwardDetailEdition} from './federalAwardDetails';
-import { departmentAwards, openFemaAfgEdition } from './departmentAwards';
+import { departmentAwards, openFemaAfgEdition, federalGrantDetailEdition, federalGrantDetailBySource } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
 const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]));
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
@@ -103,6 +103,8 @@ async function publishSnapshot(name: string, payload: string) {
   if (process.argv[2]) await writeFile(path.join(process.argv[2], name), payload);
 }
 await publishSnapshot('federal-award-details.json',JSON.stringify(federalAwardDetailEdition));
+await publishSnapshot('federal-afg-award-details.json',JSON.stringify(federalGrantDetailEdition));
+function afgWithFederalDetail(row:Parameters<typeof afgSourceObservation>[0]){const o=afgSourceObservation(row,openFemaAfgEdition.checked);const detail=federalGrantDetailBySource.get(o.sourceUrl);return detail?{...o,federalGrantDetail:detail}:o;}
 const readArchive = async (filename: string) =>
   gunzipSync(await readFile(new URL('./data/' + filename + '.json.gz', import.meta.url))).toString();
 const nfirsArchive=await readFile(new URL('./data/nfirs-2024.json.gz',import.meta.url));
@@ -859,7 +861,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===state&&afgRow.vendorName===entry.recipient,'AFG source identity mismatch');
       const paRow=source==='publicAssistance'?retainedPaRows.get(entry.sourceId):undefined;
       if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===state&&paRow.applicantName===entry.recipient,'PA source identity mismatch');
-      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(otherObservation?{otherFundingObservation:otherObservation}:{}),...(stateEmsRow?{stateEmsObservation:stateEmsSourceObservation(stateEmsRow)}:{}),...(paRow?{paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{}),...(afgRow?{fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:recipientCounty?'USAspending recipient-address county FIPS':'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(otherObservation?{otherFundingObservation:otherObservation}:{}),...(stateEmsRow?{stateEmsObservation:stateEmsSourceObservation(stateEmsRow)}:{}),...(paRow?{paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{}),...(afgRow?{fundingObservation:afgWithFederalDetail(afgRow)}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:recipientCounty?'USAspending recipient-address county FIPS':'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
     });
     return [source,ledger];
   }));
@@ -1354,7 +1356,7 @@ for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((en
   if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===entry.state);
   const paRow=source==='publicAssistance'?retainedPaRows.get(entry.sourceId):undefined;
   if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===entry.state,'Outside PA source identity mismatch');
-  reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(afgRow?{label:afgRow.vendorName,fundingObservation:afgSourceObservation(afgRow,openFemaAfgEdition.checked)}:{}),...(paRow?{label:paRow.applicantName,paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{})});
+  reconciliation.add(source==='afg'?'funding-afg':'funding-pa',{id:'outside/'+index+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(afgRow?{label:afgRow.vendorName,fundingObservation:afgWithFederalDetail(afgRow)}:{}),...(paRow?{label:paRow.applicantName,paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{})});
 });
 for(const entry of outsideDirectory){
   const original=officialEligibility.byState.get(entry.state)?.find(row=>row.enrollmentId===entry.id);

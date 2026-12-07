@@ -1,3 +1,4 @@
+import {buildFederalGrantDetails} from './federalAfgAwardDetails';
 import {retainedFederalAwardDetailById} from './federalAwardDetails';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
@@ -41,6 +42,8 @@ if (
 ) {
   throw new Error('Pinned OpenFEMA AFG source edition failed integrity checks');
 }
+export const federalGrantDetailEdition=buildFederalGrantDetails(grants);
+export const federalGrantDetailBySource=new Map(federalGrantDetailEdition.records.map(r=>[r.femaSourceUrl,r]));
 const purchases: { throughDate: string; fromYear:number; byState: Record<string, { awards: Contract[]; status: string }> } =
   JSON.parse(
     readFileSync(new URL('../public/data/national-aed-procurement.json', import.meta.url), 'utf8'),
@@ -102,7 +105,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
   counters.ambiguous += afgAwards.counters.ambiguousRows;
   counters.unmatched += afgAwards.counters.unmatchedRows;
   for (const [key, events] of Object.entries(afgAwards.byProvider))
-    byProvider[key] = [...(byProvider[key] ?? []), ...events];
+    byProvider[key] = [...(byProvider[key] ?? []), ...events.map(event=>{const detail=federalGrantDetailBySource.get(event.source.url);return detail?{...event,federalGrantDetail:detail}:event;})];
   for (const r of purchases.byState[state]?.awards ?? []) {
     counters.contractRows++;
     accept(names.get(normalizeAwardRecipientName(r.recipient)), {

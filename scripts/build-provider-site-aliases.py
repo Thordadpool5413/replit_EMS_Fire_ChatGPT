@@ -11,6 +11,7 @@ data = app / 'src/data'
 read = lambda path: json.loads(path.read_text())
 existing = read(data/'providerDepartmentAliases.json')
 reviewed_municipal = read(data/'reviewedMunicipalAmbulance.json')
+reviewed_federal = read(data/'reviewedFloridaFederalRecipientLink.json')
 token = lambda value: ' '.join(re.findall(r'[a-z0-9]+', (value or '').lower()))
 street_words = {'north':'n','south':'s','east':'e','west':'w','road':'rd','avenue':'ave','street':'st','boulevard':'blvd','drive':'dr','lane':'ln','highway':'hwy','fourth':'4th'}
 
@@ -95,6 +96,21 @@ for state, aliases in sorted(existing.items()):
         if name(license_row[1])=='cape canaveral volunteer fire department' and name(fire_row[1])=='canaveral fire rescue' and street(license_row[4])==street(fire_row[4])=='8970columbiard':
             add[license_row[0]]=fire_row[0]
     by_key = {row[0]: row for row in rows}
+    if state == reviewed_federal['state']:
+        license_key = 'STATE-EMS:FL:license:' + reviewed_federal['license']
+        target_key = reviewed_federal['canonicalKey']
+        source, target = by_key.get(license_key), by_key.get(target_key)
+        normalized = lambda row: street(row[4]).replace('northwest','nw')
+        city = lambda row: token(row[2]).replace('saint','st')
+        if not (source and target and name(source[1]) == name(target[1]) == name(reviewed_federal['legalName'])
+                and city(source) == city(target) == 'port st lucie'
+                and source[3][:5] == target[3][:5] == reviewed_federal['postalCode']
+                and normalized(source) == reviewed_federal['normalizedStreet']
+                and (not normalized(target) or normalized(target) == reviewed_federal['normalizedStreet'])
+                and license_key not in aliases and target_key not in aliases and target_key not in add
+                and add.get(license_key,target_key) == target_key and len(reviewed_federal['sources']) >= 3):
+            sys.exit('Reviewed St Lucie operating identity requires source re-verification')
+        add[license_key] = target_key
     if state == 'TX':
         # Bethel Cayuga shares one named headquarters on US 287. The records use
         # different postal cities and ZIP codes for the same address.

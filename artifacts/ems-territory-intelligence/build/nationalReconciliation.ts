@@ -12,14 +12,14 @@ import type {PhysicianSourceRow} from '../src/services/providerPhysicianRelation
 import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
 import type {PracticeSourceObservation} from '../src/services/nppesMonthlySecondary';
 import type {WaRateObservation} from '../src/services/waAmbulanceRates';
-import type {StationSourceObservation} from '../src/services/stationHistory';
+import type {StationSourceIdentity,StationSourceObservation} from '../src/services/stationHistory';
 type Destination={section:string;label:string;scope:string};
 const destinations:Record<string,Destination>=mapping.relationshipDestinations.datasets;
 
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;
@@ -50,6 +50,7 @@ export class NationalReconciliation {
     assert.ok(!row.sourceCounty||this.countyState.has(row.sourceCounty),'Unknown source county');
     if(row.sourceCounties){assert.ok(!row.sourceCounty&&row.sourceState==='WA'&&['wa-rates','wa-contractors'].includes(dataset)&&row.waRateObservation,'Multiple source counties require the retained Washington service-county record');assert.ok(new Set(row.sourceCounties).size===row.sourceCounties.length&&row.sourceCounties.every(c=>this.countyState.get(c)===row.sourceState),'Invalid source county set');}
     const linked=row.status==='linked'||row.status==='geography_unresolved';
+    if(row.stationIdentity)assert.ok(dataset==='historical-stations'&&row.stationObservation&&row.status==='linked'&&row.routes?.length===1&&row.stationIdentity.providerKey&&row.stationIdentity.basis,'Historical site identity requires an exact linked source row');
     assert.equal(Boolean(row.routes?.length),linked,'Verified route/status mismatch '+dataset+'/'+row.id);
     // Preserve the source family and its existing verified/held routes. These
     // are textual references, never newly created inventory or identity matches.

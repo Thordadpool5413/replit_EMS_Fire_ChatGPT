@@ -192,6 +192,8 @@ def report(root,out,contract,registry=REGISTRY):
     geography=RetainedGeographyEvidence(registry,state_set,county_state)
     geography_counts=Counter()
     geography_reviewed=0
+    identity_review_groups=defaultdict(lambda:{'records':0,'statuses':Counter(),'candidateRoutes':set(),'sampleSourceIds':[]})
+    identity_review_counts=Counter()
     with (out/"source-destination-record-exceptions.jsonl").open("w") as target:
         for dataset,meta in sorted(reconciliation["datasets"].items()):
             ledger=read(root/("reconciliation-source-"+dataset+".json"))
@@ -218,7 +220,25 @@ def report(root,out,contract,registry=REGISTRY):
                 if geographic_review is not None:
                     geography_counts[geographic_review["classification"]]+=1
                     geography_reviewed+=1
+                # Public retained identity fields, not personal contact
+                # payloads, inferred relationships or automatic promotions.
+                review=None
+                if dataset=="funding-afg":
+                    o=row["fundingObservation"]
+                    review={"type":"native-award-review","recipient":row["label"],"awardNumber":o["awardNumber"],"fiscalYear":o["fiscalYear"],"sourceUrl":o["sourceUrl"],"requiredEvidence":"Exact native award / recipient identifier corroborated to canonical operating identity; awardee is not necessarily purchaser"}
+                    group_key=(dataset,source_state or "",row["label"])
+                elif dataset=="historical-stations":
+                    o=row["stationObservation"]
+                    review={"type":"native-historical-station-review","reportedFdid":o["reportedFdid"],"siteName":o["name"],"sourceStreet":o["street"],"sourceCity":o["city"],"sourceZip":o["zip"],"sourceUrl":o["sourceUrl"],"requiredEvidence":"Corroborate retained historical operator, exact named physical site and native identifiers; never assign current station ownership from location alone"}
+                    group_key=(dataset,source_state or "",(o["reportedFdid"] or "").strip() or row["id"])
+                if review is not None:
+                    g=identity_review_groups[group_key]
+                    g["records"]+=1;g["statuses"][status]+=1
+                    g["candidateRoutes"].update((x["state"],x["route"]) for x in row.get("candidates",[]))
+                    if len(g["sampleSourceIds"])<5:g["sampleSourceIds"].append(row["id"])
+                    identity_review_counts[dataset]+=1
                 target.write(json.dumps({
+                    **({"retainedIdentityReview":review} if review is not None else {}),
                     "dataset":dataset,"sourceId":row["id"],"source":meta["source"],
                     "grain":meta["grain"],"status":status,"reason":row["reason"],
                     "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCounties":source_counties,"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
@@ -233,6 +253,11 @@ def report(root,out,contract,registry=REGISTRY):
                 },sort_keys=True)+"\n")
             for status in HELD:
                 assert counts[dataset][status]==reconciliation["national"][dataset][status],(dataset,status)
+    identity_groups=[{"dataset":k[0],"state":k[1],"reviewKey":k[2],"records":v["records"],"statuses":dict(v["statuses"]),"candidateRoutes":[{"state":s,"route":r} for s,r in sorted(v["candidateRoutes"])],"sampleSourceIds":v["sampleSourceIds"]} for k,v in sorted(identity_review_groups.items())]
+    assert sum(g["records"] for g in identity_groups)==sum(identity_review_counts.values())
+    for dataset in ("funding-afg","historical-stations"):
+        assert identity_review_counts[dataset]==sum(counts[dataset].values())
+    write(out/"retained-identity-review-groups.json",{"schemaVersion":1,"scope":"Exact source-state and recipient string or reported FDID work groups only. Not unique organizations, accepted identities or automatic promotions.","recordsByDataset":dict(identity_review_counts),"groups":identity_groups})
     assert geography_reviewed==sum(geography_counts.values())
     held=sum(sum(v.values()) for v in counts.values())
     for dataset,totals in counts.items():
@@ -248,7 +273,7 @@ def report(root,out,contract,registry=REGISTRY):
         "schemaVersion":1,"profiles":provider_count,"states":len(states),"counties":reconciliation["countyCount"],
         "definedPaths":len(declared),"observedPaths":sum(bool(mapped[k]) for k in declared),
         "mappedOccurrences":sum(mapped.values()),"reviewOccurrences":sum(unknown.values()),
-        "heldSourceRecords":held,"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
+        "heldSourceRecords":held,"retainedIdentityReview":{"records":sum(identity_review_counts.values()),"groups":len(identity_groups),"byDataset":dict(identity_review_counts),"scope":"Original retained review evidence and exact grouping; not identity resolution"},"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
         "providerLinkedGeographyReview":{"records":geography_reviewed,"byClassification":dict(geography_counts),"scope":"Retained exact-source assessment; not a county assignment or exception closure"},
         "retainedDatasetInventory":len(inventory["datasets"]),
         "retainedDatasetFileScope":inventory["datasetInventory"],

@@ -99,7 +99,20 @@ function namesAgree(site: string, department: string) {
   );
 }
 
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+/** Explicit ordinal agreement, not fuzzy station-name or address-only matching. */
+function stationOrdinal(name:string|null|undefined){
+ return words(name).match(/^(?:fire )?station (?:(?:no|number) )?([0-9]+[a-z]?)$/)?.[1];
+}
+function exactParentStationLabel(historical:string,parent:string,current:string|null){
+ const source=operatorName(historical),owner=operatorName(parent);
+ if(!/\b(?:fire|rescue|ems)\b/.test(owner)||!/[a-z]/.test(owner.replace(/\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|of|the)\b/g,'')))return false;
+ if(!source.startsWith(owner+' '))return false;
+ const sourceOrdinal=stationOrdinal(source.slice(owner.length+1));
+ const currentName=operatorName(current??'');
+ const currentOrdinal=stationOrdinal(currentName.startsWith(owner+' ')?currentName.slice(owner.length+1):currentName);
+ return !!sourceOrdinal&&sourceOrdinal===currentOrdinal;
+}
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -154,14 +167,20 @@ export function matchHistoricStations(
       (own?claimed===sharedNamedSite.key:aliasAgrees(r.NAME,sharedNamedSite.parent))&&
       candidateKeys.length===1&&candidateKeys[0]===sharedNamedSite.key&&
       r.STATE===state;
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':undefined;
-    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery) || ((exact||additional) && site && site.key !== claimed)) {
+    // The old FDID remains unresolved; only the historical site association
+    // is recovered, using the exact physical site, named parent and ordinal.
+    const stationLabelRecovery=!!claimed&&!own&&!!site&&agencyNames.has(site.key)&&
+      r.STATE===state&&/^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&
+      candidateKeys.length===1&&candidateKeys[0]===site.key&&
+      exactParentStationLabel(r.NAME,site.parent,site.name);
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':undefined;
+    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery) || ((exact||additional) && site && site.key !== claimed)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
     const key = exact||additional ? claimed! : (site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
-    const stationId=(paired||stationCorroborated||retiredSite||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
+    const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;

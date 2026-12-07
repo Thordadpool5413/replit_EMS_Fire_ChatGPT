@@ -31,7 +31,8 @@ export const stationSourceMeasurementLabels={
  NUMTRKS:'Trucks',NUMABUL:'Ambulances',TOTAL_VEHI:'Total vehicles',
  FRST_MBRS:'Fire personnel',EMS_MBRS:'EMS personnel',TOTALPERS:'Total personnel',
 } as const;
-export type StationSourceRecord={id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation};
+export type StationSourceIdentity={providerKey:string;basis:string;stationId?:string;scope:'historical-site-identity-only'|'historical-site-measures'};
+export type StationSourceRecord={id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity};
 export function filterStationSourceRecords(rows:readonly StationSourceRecord[],state='all',county?:string){
  return rows.filter(row=>row.stationObservation&&(state==='all'||row.sourceState===state)&&(!county||row.sourceCounty===county));
 }

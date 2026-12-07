@@ -74,3 +74,26 @@ test('recover exact named station at a shared single-parent address but never co
  const duplicate={...parent,stations:parent.stations.map(s=>({...s,name}))};
  assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[duplicate],agencies),{});
 });
+
+test('recover exact named parent and station ordinal at an exact physical address without reassigning historic FDID',()=>{
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Former Township Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station No. 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const agencies=new Map([...names,['NERIS:FD99999999',parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[
+  row({FDID:'99999'}),row({OBJECTID:2,FDID:'54321'}),
+  row({OBJECTID:3,FDID:'99999',NAME:'Former Township Fire Department Station 3'}),
+  row({OBJECTID:4,FDID:'99999',NAME:'Station 2'}),
+  row({OBJECTID:5,FDID:'99999',NAME:'Former Township Fire Department Station 02'}),
+  row({OBJECTID:6,FDID:'99999',STATE:'GA'}),
+  row({OBJECTID:7,FDID:'99999',ADDRESS:'11 Main Street'})
+ ],[parent],agencies,dispositions);
+ assert.equal(result['NERIS:FD99999999'].length,1);
+ assert.equal(dispositions[0].basis,'native_station_label_address_parent_unresolved_fdid');
+ assert.equal(dispositions[0].claimedKey,'FDID:FL:99999');
+ assert.equal(dispositions[0].stationId,'ST99999999');
+ assert.ok(dispositions.slice(1).every(d=>d.status!=='linked'));
+ const other={...parent,id:'FD99999998',name:'Other Fire Department',stations:[{...parent.stations[0],id:'ST99999998',parentId:'FD99999998'}]};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[parent,other],new Map([...agencies,['NERIS:FD99999998',other.name]])),{});
+ const generic={...parent,name:'Township Fire Department'};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999',NAME:'Township Fire Department Station 2'})],[generic],agencies),{});
+});

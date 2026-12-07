@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,WaRateOriginalSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -135,4 +135,13 @@ test('unlinked organization directory contact retains dated public source fields
  for(const value of ['1234567893','Example Ambulance Organization','2026-11-26','3215551212','000012 · FL','billing organization rather than an operating department','not establish current phone availability'])assert.ok(html.includes(value),value);
  assert.match(html,/Public directory fax<\/dt><dd>Not reported<\/dd>/);
  assert.throws(()=>archivedContactObservation('NPI:invalid',observation.contact),/Unexpected public organization contact source/);
+});
+
+test('Washington rate source values and independent multi-county scope remain visible without a provider link',()=>{
+ const observation={role:'contractor' as const,observedOn:'2026-12-02',sourceUrl:'https://data.wa.gov/d/r9b2-b8ff',row:{sourceRow:1,gaso_name:'Example rate-setting agency',gaso_npi:'1234567890',rate_type:'contract1' as const,effective_date:'2025-01-01T00:00:00.000',recorded_date:'2024-12-01T00:00:00.000',service_counties:'King, Snohomish',service_zips:'98011',contracted_ambulance_provider_name:'Example contractor',a0425_mileage:'0',a0429_bls_e:'1105.26'}};
+ const html=renderToStaticMarkup(<WaRateOriginalSourceFields observation={observation}/>);
+ assert.match(html,/Reported contractor relationship \(not own rates\)/);assert.match(html,/King, Snohomish/);assert.match(html,/Example contractor/);
+ assert.match(html,/<dd>0<\/dd>/);assert.match(html,/<dd>1105.26<\/dd>/);assert.match(html,/Not reported/);assert.match(html,/not actual paid claims/);
+ const row={sourceScopeStates:['WA'],sourceCounties:['53033','53061'],verifiedRouteCounties:[]};
+ assert.equal(independentRowScope(row,'WA','53033'),'sourceOnly');assert.equal(independentRowScope(row,'WA','53061'),'sourceOnly');assert.equal(independentRowScope(row,'WA','53053'),'neither');
 });

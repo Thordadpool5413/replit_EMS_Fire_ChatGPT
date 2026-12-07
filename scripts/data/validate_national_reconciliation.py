@@ -570,8 +570,18 @@ def validate(d):
         eligibility_dispositions[key]=dict(entry,candidates=[])
     assert len(eligibility_dispositions)==len(native_enrollment)+len(native_credentials)
     wa=read(d/"wa-ambulance-rate-reconciliation.json")
-    expected["wa-rates"]=len(wa["audit"])
-    expected["wa-contractors"]=len(wa["contractorAudit"])
+    wa_native=read(Path("research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json"))
+    assert wa_native["count"]==len(wa_native["rows"])==643
+    wa_expected={"wa-rates":{str(i):r for i,r in enumerate(wa_native["rows"],1)},
+                 "wa-contractors":{str(i):r for i,r in enumerate(wa_native["rows"],1) if r["rate_type"]=="contract1"}}
+    wa_audits={"wa-rates":{str(r["sourceRow"]):r for r in wa["audit"]},"wa-contractors":{str(r["sourceRow"]):r for r in wa["contractorAudit"]}}
+    assert len(wa_expected["wa-contractors"])==101
+    for dataset,records in wa_expected.items():
+        assert set(wa_audits[dataset])==set(records)
+        expected[dataset]=len(records)
+    wa_county_index={v["NAME"].removesuffix(" County").strip().lower():v["GEOID"] for v in county_fixture if v["USPS"]=="WA"}
+    wa_delivered=Counter()
+    wa_county_associations=Counter()
     root=d.parent.parent/"registry"
     for dataset,folder,field in [("neris-incidents","neris-incidents","departments"),("neris-departments","neris-department-facts","sourceRows")]:
         expected[dataset]=sum(s[field] for s in read(root/folder/"index.json")["states"].values())
@@ -850,6 +860,22 @@ def validate(d):
                 assert expected_candidates=={(r["state"],r["route"]) for r in row.get("candidates",[])},row["id"]
                 if not link.get("ref"):assert not row.get("routes"),row["id"]
             else:assert "practiceObservation" not in row,dataset
+            if dataset in wa_expected:
+                original=wa_expected[dataset][row["id"]]
+                role="rate-setting" if dataset=="wa-rates" else "contractor"
+                assert row["waRateObservation"]=={"role":role,"row":dict(original,sourceRow=int(row["id"])),"observedOn":wa_native["observedOn"],"sourceUrl":wa_native["sourceUrl"]},(dataset,row["id"])
+                counties=sorted({wa_county_index[label.strip().lower()] for label in original["service_counties"].split(",") if label.strip()})
+                assert row["sourceState"]=="WA" and row["sourceCounties"]==counties and not row.get("sourceCounty"),(dataset,row["id"])
+                audit=wa_audits[dataset][row["id"]]
+                assert row["reason"]==audit["disposition"]
+                if row["status"]=="linked":
+                    assert row["routes"]==[{"state":"WA","route":r} for r in audit["candidates"]] and not row.get("candidates")
+                else:
+                    assert not row.get("routes") and row.get("candidates",[])==[{"state":"WA","route":r} for r in audit["candidates"]]
+                wa_delivered[dataset]+=1
+                wa_county_associations[dataset]+=len(counties)
+            else:
+                assert "waRateObservation" not in row and "sourceCounties" not in row,dataset
             targets={(r["state"],r["route"]) for r in row.get("routes",[])}
             candidates={(r["state"],r["route"]) for r in row.get("candidates",[])}
             assert targets|candidates<=profiles.keys()
@@ -861,10 +887,15 @@ def validate(d):
             if row.get("sourceCounty") in county_state:
                 county_set.add(row["sourceCounty"])
                 state_set.add(county_state[row["sourceCounty"]])
+            for county in row.get('sourceCounties',[]):
+                assert county_state[county]==row['sourceState']
+                county_set.add(county)
+                state_set.add(county_state[county])
             # Reconstruct independent scopes from native source geography and verified canonical routes, not the emitted scope arrays.
             route_states={s for s,r in targets}
             route_counties=set().union(*(profiles[r] for r in targets))
             source_counties={row['sourceCounty']} if row.get('sourceCounty') in county_state else set()
+            source_counties.update(row.get('sourceCounties',[]))
             source_states={row['sourceState']} if row.get('sourceState') in states else set()
             source_states.update(county_state[c] for c in source_counties)
             assert row['sourceScopeStates']==sorted(source_states),(dataset,row['id'])
@@ -911,6 +942,8 @@ def validate(d):
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
     assert pa_seen==set(pa_original)
     print('Retained FEMA PA original value delivery: '+json.dumps(dict(pa_delivery_counts)))
+    assert dict(wa_delivered)=={dataset:len(rows) for dataset,rows in wa_expected.items()}
+    print('Retained Washington rate source values and service county associations: '+json.dumps({'rows':dict(wa_delivered),'countyAssociations':dict(wa_county_associations)}))
     assert afg_seen==set(afg_original)
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
@@ -919,7 +952,7 @@ def validate(d):
     equipment_reference_counts["stateAwardNativeProviderAndConsumerReceipts"]=verified_equipment_award_projections
     print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

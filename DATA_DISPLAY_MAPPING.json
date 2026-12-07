@@ -3882,7 +3882,8 @@
         "sourceScopeStates",
         "sourceCounty",
         "verifiedRouteCounties",
-        "routes"
+        "routes",
+        "sourceCounties"
       ],
       "build": "artifacts/ems-territory-intelligence/build/nationalReconciliation.ts",
       "consumer": "artifacts/ems-territory-intelligence/src/components/NationalReconciliationPanel.tsx",
@@ -4169,6 +4170,19 @@
         "NerisStationMapMarkers"
       ],
       "verification": "validate_operational_delivery.py compares all station source fields, checksums, parent and source-address-state relationships and county scope. Existing geometry generator retains point-in-boundary method. Representative source-value unit/browser tests."
+    },
+    "waRateOriginalValueDelivery": {
+      "datasets": [
+        "wa-rates",
+        "wa-contractors"
+      ],
+      "source": "research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json",
+      "ledger": "reconciliation-source-wa-{rates,contractors}.json#records[].waRateObservation",
+      "consumer": "NationalReconciliationPanel / WaRateOriginalSourceFields; national, WA, exact source-reported service counties and verified provider routes",
+      "fields": "All original retained row fields, source row, role and edition metadata. Original rate amounts preserved as strings.",
+      "geography": "Exact comma-separated reported Washington service county names resolved against pinned Census county identities; reported rate geography, not independently verified operating territory or headquarters. Separate verified provider route counties.",
+      "verification": "validate_national_reconciliation.py checks all 643 original rate rows and 101 contractor-role rows against retained source; unit fixtures check multi-county scope and original-value rendering.",
+      "limitations": "No identity promotion, reimbursement calculation, rate sum, contract inference or acquisition."
     }
   },
   "transactionRelationships": {

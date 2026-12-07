@@ -67,7 +67,7 @@ import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput }
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import { enrollmentSourceObservation, type MatchCandidate } from '../src/services/officialEligibilityEvidence';
-import { reconcileWaRates, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
+import { reconcileWaRates, waRateObservation, waReportedServiceCounties, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot, retainedPhysicianApiReceipts } from '../src/services/physicianCmsEvidence';
 import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
@@ -1082,7 +1082,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
           assert.ok(ownerRow&&ownerRow.rate_type==='contract1'&&ownerRow.contracted_ambulance_provider===entry.npi,'Same-profile contractor must be delivered in the existing owner row');
           assert.ok(!wa.byContractorProfile[targets[0].route]?.some(item=>item.row.sourceRow===entry.sourceRow),'Do not duplicate same-profile rate rows');
         }
-        reconciliation.add(dataset,{id:String(entry.sourceRow),status,reason:entry.disposition,sourceState:state,...(status==='linked'?{routes:targets}:{candidates:targets})});
+        const native={...waRateEdition.rows[entry.sourceRow-1],sourceRow:entry.sourceRow};
+        const sourceCounties=waReportedServiceCounties(native,fundingCountyLookup);
+        reconciliation.add(dataset,{id:String(entry.sourceRow),status,reason:entry.disposition,sourceState:state,sourceCounties,sourceCountyBasis:'Washington published rate record service counties; exact Census names, not verified provider operating territory',label:dataset==='wa-rates'?native.gaso_name:native.contracted_ambulance_provider_name,waRateObservation:waRateObservation(native,dataset==='wa-rates'?'rate-setting':'contractor',waRateEdition),...(status==='linked'?{routes:targets}:{candidates:targets})});
       }
     await publishSnapshot('wa-ambulance-rates.json',JSON.stringify(shard));
     await publishSnapshot('wa-ambulance-rate-reconciliation.json',JSON.stringify({sourceRows:waRateEdition.count,audit:wa.audit,contractorAudit:wa.contractorAudit}));

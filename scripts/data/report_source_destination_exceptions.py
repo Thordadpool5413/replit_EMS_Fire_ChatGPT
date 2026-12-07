@@ -208,7 +208,9 @@ def report(root,out,contract,registry=REGISTRY):
                 # Scope associations are evidence of routing, not proof of
                 # actual browser rendering or provider ownership.
                 has_state=source_state in state_set or source_county in county_state
-                has_county=source_county in county_state
+                source_counties=sorted({c for c in row.get("sourceCounties",[]) if c in county_state}|({source_county} if source_county in county_state else set()))
+                has_county=bool(source_counties)
+                has_state=has_state or has_county
                 has_provider=bool(verified_routes)
                 scope_key=("provider" if has_provider else "no_provider")+("_county" if has_county else "_state" if has_state else "_no_source_geography")
                 scopes[dataset][scope_key]+=1
@@ -219,7 +221,7 @@ def report(root,out,contract,registry=REGISTRY):
                 target.write(json.dumps({
                     "dataset":dataset,"sourceId":row["id"],"source":meta["source"],
                     "grain":meta["grain"],"status":status,"reason":row["reason"],
-                    "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
+                    "sourceState":row.get("sourceState"),"sourceCounty":row.get("sourceCounty"),"sourceCounties":source_counties,"sourceCountyReported":row.get("sourceCountyReported"),"sourceCountyBasis":row.get("sourceCountyBasis"),
                     "verifiedRoutes":row.get("routes",[]),"candidateRoutes":row.get("candidates",[]),
                     "destination":meta.get("destination"),"action":geographic_review["action"] if geographic_review else HELD[status],
                     **({"retainedGeographyEvidence":geographic_review} if geographic_review else {}),

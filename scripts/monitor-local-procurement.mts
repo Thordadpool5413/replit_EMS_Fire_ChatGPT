@@ -1,6 +1,6 @@
 import {mkdir,lstat,readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
-import {localStates,localScopeIds,validateLocalSample,type LocalSample} from '../artifacts/api-server/src/lib/localProcurementContract';
+import {localStates,localScopeIds,validatePriorLocalSample,type LocalSample} from '../artifacts/api-server/src/lib/localProcurementContract';
 import {providerProfileEvidence} from '../artifacts/ems-territory-intelligence/src/data/providerProfileEvidence';
 import {localReview} from '../artifacts/ems-territory-intelligence/src/services/localProcurementResolution';
 import {collectLocalState} from '../artifacts/api-server/src/lib/localProcurementCollector';
@@ -11,7 +11,7 @@ await mkdir(root,{recursive:true});
 const now=Date.now(),states=localStates.filter(s=>localScopeIds(s).length>0);
 for(let i=0;i<states.length;i+=3)await Promise.all(states.slice(i,i+3).map(async state=>{
  const path=join(root,state+'.json');let prior:LocalSample|undefined;
- try{const info=await lstat(path);if(!info.isFile()||info.size>1000000)throw Error('Invalid prior local snapshot');prior=validateLocalSample(JSON.parse(await readFile(path,'utf8')),state,now);}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+ try{const info=await lstat(path);if(!info.isFile()||info.size>1000000)throw Error('Invalid prior local snapshot');prior=validatePriorLocalSample(JSON.parse(await readFile(path,'utf8')),state,now);}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
  const sample=await collectLocalState(state,prior,now);
  samples.push(sample);
  const json=JSON.stringify(sample)+'\n';if(Buffer.byteLength(json)>1000000)throw Error('Local snapshot exceeds bound');

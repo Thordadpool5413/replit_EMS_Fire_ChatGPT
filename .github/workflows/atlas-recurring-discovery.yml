@@ -45,7 +45,7 @@ jobs:
           if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
             git fetch --no-tags origin "$ref"
             git worktree add --detach "$work" FETCH_HEAD
-            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|ME|MI|NC|OK|TN|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
             if test -f "$work/feed.json"; then
               prior="$work/feed.json"
               test ! -L "$prior"
@@ -103,7 +103,7 @@ jobs:
           work="$RUNNER_TEMP/atlas-national-feed"
           git fetch --no-tags origin "$ref"
           git worktree add --detach "$work" FETCH_HEAD
-          git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+          git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|ME|MI|NC|OK|TN|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
           test -f "$work/feed.json" && test ! -L "$work/feed.json"
           test ! -L "$work/national"
           pnpm --dir scripts exec tsx monitor-national-procurement.mts "$work/national"
@@ -146,7 +146,7 @@ jobs:
           if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
             git fetch --no-tags origin "$ref"
             git worktree add --detach "$work" FETCH_HEAD
-            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|MI|NC|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
+            git -C "$work" ls-tree -r HEAD | awk 'NF != 4 || $1 != "100644" || ($4 != "feed.json" && $4 !~ /^local\/(CA|FL|ME|MI|NC|OK|TN|TX)\.json$/ && $4 !~ /^national\/(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.json$/) { exit 1 }'
           else
             code=$?
             test "$code" -eq 2
@@ -155,7 +155,7 @@ jobs:
           fi
           test ! -L "$work/local"
           pnpm --dir scripts exec tsx monitor-local-procurement.mts "$work/local" "$RUNNER_TEMP/atlas-local-lifecycle-audit.json"
-          test "$(find "$work/local" -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 5
+          test "$(find "$work/local" -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 8
           git -C "$work" add -- local/
           git -C "$work" diff --cached --quiet && exit 0
           git -C "$work" -c user.name=atlas-discovery-bot -c user.email=atlas-discovery-bot@users.noreply.github.com commit -m "Refresh reviewed local procurement source samples"

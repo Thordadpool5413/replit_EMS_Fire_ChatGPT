@@ -1,57 +1,230 @@
 {
-  "schemaVersion": 1,
-  "source": "USAspending",
   "records": [
     {
-      "sourceId": "FL/148/32dcca0f-16fc-4565-b2d4-b39353ae7062",
-      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/32dcca0f-16fc-4565-b2d4-b39353ae7062",
-      "femaAwardNumber": "EMW-2019-FG-01165",
-      "sourceState": "FL",
-      "sourceStatus": "ambiguous",
-      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2019-FG-01165_070/",
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2022-FG-03891",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/00514166-fe6b-40a6-85b2-aad8f23a8e65",
       "observedOn": "2026-12-07",
-      "acquisition": "Public API JSON extracted from rendered response",
+      "operatingProviderVerified": false,
       "payload": {
-        "id": 98246996,
-        "generated_unique_award_id": "ASST_NON_EMW-2019-FG-01165_070",
-        "fain": "EMW-2019-FG-01165",
-        "uri": "01CPX2004713951",
-        "category": "grant",
-        "type": "04",
-        "type_description": "PROJECT GRANT (B)",
-        "description": "ASSISTANCE TO FIREFIGHTERS GRANT",
-        "subaward_count": 0,
-        "total_subaward_amount": null,
-        "total_subsidy_cost": 0,
-        "total_loan_value": 0,
-        "total_obligation": 561332,
-        "date_signed": "2020-08-24",
-        "base_and_all_options": null,
-        "base_exercised_options": null,
-        "non_federal_funding": 0,
-        "total_funding": 561332,
-        "total_account_outlay": 0,
-        "total_account_obligation": 561331.82,
-        "account_outlays_by_defc": [
-          {
-            "code": "Q",
-            "amount": 0
-          }
-        ],
         "account_obligations_by_defc": [
           {
-            "code": "Q",
-            "amount": 561331.82
+            "amount": 414540.9,
+            "code": "Q"
           }
         ],
-        "record_type": 2,
+        "account_outlays_by_defc": [
+          {
+            "amount": 414540.9,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
         "cfda_info": [
           {
             "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
             "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
             "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
             "cfda_number": "97.044",
-            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient’s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 414540.9,
+            "non_federal_funding_amount": 41454.1,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 455995.0
+          }
+        ],
+        "date_signed": "2023-08-17",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2022-FG-03891",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": null,
+          "number": "DHS-22-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2022-FG-03891_070",
+        "id": 98258113,
+        "non_federal_funding": 41454.1,
+        "period_of_performance": {
+          "end_date": "2025-08-23",
+          "last_modified_date": "2023-08-28",
+          "start_date": "2023-08-24"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "MORAGA",
+          "congressional_code": "10",
+          "country_name": "UNITED STATES",
+          "county_code": "013",
+          "county_name": "CONTRA COSTA",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "CA",
+          "state_name": "CALIFORNIA",
+          "zip4": "2514",
+          "zip5": "94556"
+        },
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "33 ORINDA WAY",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "ORINDA",
+            "congressional_code": "10",
+            "country_name": "UNITED STATES",
+            "county_code": "013",
+            "county_name": "CONTRA COSTA",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "CA",
+            "state_name": "CALIFORNIA",
+            "zip4": "2514",
+            "zip5": "94563"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "eb39fd24-714a-d6db-4858-20aeda4037f5-R",
+          "recipient_name": "MORAGA-ORINDA FIRE PROTECTION DISTRICT",
+          "recipient_uei": "M53NMH2AJLK5",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 414540.9,
+        "total_account_outlay": 414540.9,
+        "total_funding": 455995.0,
+        "total_loan_value": 0.0,
+        "total_obligation": 414540.9,
+        "total_outlay": 414540.9,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 414540.9,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2022-FG-03891-0"
+      },
+      "sourceId": "CA/0/00514166-fe6b-40a6-85b2-aad8f23a8e65",
+      "sourceState": "CA",
+      "sourceStatus": "ambiguous",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2022-FG-03891_070/"
+    },
+    {
+      "acquisition": "Public API JSON extracted from rendered response",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2019-FG-01165",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/32dcca0f-16fc-4565-b2d4-b39353ae7062",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 561331.82,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 0,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
             "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
             "cfda_popular_name": "Assistance to Firefighters Grant",
             "cfda_title": "Assistance to Firefighters Grant",
@@ -62,175 +235,175 @@
             "total_funding_amount": 561332
           }
         ],
-        "transaction_obligated_amount": 561331.82,
+        "date_signed": "2020-08-24",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANT",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2019-FG-01165",
         "funding_agency": {
-          "id": 782,
           "has_agency_page": true,
-          "toptier_agency": {
-            "name": "Department of Homeland Security",
-            "code": "070",
-            "abbreviation": "DHS",
-            "slug": "department-of-homeland-security"
-          },
-          "subtier_agency": {
-            "name": "Federal Emergency Management Agency",
-            "code": "7022",
-            "abbreviation": "FEMA"
-          },
-          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards"
-        },
-        "awarding_agency": {
           "id": 782,
-          "has_agency_page": true,
-          "toptier_agency": {
-            "name": "Department of Homeland Security",
-            "code": "070",
-            "abbreviation": "DHS",
-            "slug": "department-of-homeland-security"
-          },
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
           "subtier_agency": {
-            "name": "Federal Emergency Management Agency",
+            "abbreviation": "FEMA",
             "code": "7022",
-            "abbreviation": "FEMA"
+            "name": "Federal Emergency Management Agency"
           },
-          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards"
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
         },
+        "funding_opportunity": {
+          "goals": null,
+          "number": null
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2019-FG-01165_070",
+        "id": 98246996,
+        "non_federal_funding": 0,
         "period_of_performance": {
-          "start_date": "2020-08-24",
           "end_date": "2020-08-24",
-          "last_modified_date": "2020-09-04"
+          "last_modified_date": "2020-09-04",
+          "start_date": "2020-08-24"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "PORT SAINT LUCIE",
+          "congressional_code": "21",
+          "country_name": "UNITED STATES",
+          "county_code": "111",
+          "county_name": "ST. LUCIE",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "FL",
+          "state_name": "FLORIDA",
+          "zip4": "3392",
+          "zip5": "34983"
         },
         "recipient": {
-          "recipient_hash": "4136df9b-58ee-96f1-7729-ceacfc61dff4-C",
-          "recipient_name": "ST LUCIE COUNTY FIRE DISTRICT",
-          "recipient_uei": "ED75DF3NWSA6",
-          "recipient_unique_id": "830218504",
-          "parent_recipient_hash": "97b39da0-733e-d5e9-6d57-c18ee4a18b24-P",
-          "parent_recipient_name": "ST LUCIE COUNTY BOARD OF COUNTY COMMISSIONERS",
-          "parent_recipient_uei": "FEZNGAHUF382",
-          "parent_recipient_unique_id": "072215403",
           "business_categories": [
             "Government",
             "U.S. Local Government"
           ],
           "location": {
-            "location_country_code": "USA",
-            "country_name": "UNITED STATES",
-            "state_code": "FL",
-            "state_name": "FLORIDA",
-            "city_name": "PORT SAINT LUCIE",
-            "county_code": "111",
-            "county_name": "ST. LUCIE",
             "address_line1": "DBA ST LUCIE COUNTY FIRE DEPT",
             "address_line2": "5160 NW MILNER DRIVE",
             "address_line3": null,
+            "city_name": "PORT SAINT LUCIE",
             "congressional_code": "21",
-            "zip4": "3392",
-            "zip5": "34983",
+            "country_name": "UNITED STATES",
+            "county_code": "111",
+            "county_name": "ST. LUCIE",
             "foreign_postal_code": null,
-            "foreign_province": null
-          }
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "FL",
+            "state_name": "FLORIDA",
+            "zip4": "3392",
+            "zip5": "34983"
+          },
+          "parent_recipient_hash": "97b39da0-733e-d5e9-6d57-c18ee4a18b24-P",
+          "parent_recipient_name": "ST LUCIE COUNTY BOARD OF COUNTY COMMISSIONERS",
+          "parent_recipient_uei": "FEZNGAHUF382",
+          "parent_recipient_unique_id": "072215403",
+          "recipient_hash": "4136df9b-58ee-96f1-7729-ceacfc61dff4-C",
+          "recipient_name": "ST LUCIE COUNTY FIRE DISTRICT",
+          "recipient_uei": "ED75DF3NWSA6",
+          "recipient_unique_id": "830218504"
         },
-        "executive_details": {
-          "officers": [
-            {
-              "name": null,
-              "amount": null
-            },
-            {
-              "name": null,
-              "amount": null
-            },
-            {
-              "name": null,
-              "amount": null
-            },
-            {
-              "name": null,
-              "amount": null
-            },
-            {
-              "name": null,
-              "amount": null
-            }
-          ]
-        },
-        "place_of_performance": {
-          "location_country_code": "USA",
-          "country_name": "UNITED STATES",
-          "county_code": "111",
-          "county_name": "ST. LUCIE",
-          "city_name": "PORT SAINT LUCIE",
-          "state_code": "FL",
-          "state_name": "FLORIDA",
-          "congressional_code": "21",
-          "zip4": "3392",
-          "zip5": "34983",
-          "address_line1": null,
-          "address_line2": null,
-          "address_line3": null,
-          "foreign_province": null,
-          "foreign_postal_code": null
-        },
-        "total_outlay": null,
-        "funding_opportunity": {
-          "number": null,
-          "goals": null
-        }
-      },
-      "operatingProviderVerified": false,
-      "exceptionClosed": false
-    },
-    {
-      "sourceId": "FL/534/9c49412d-ba83-4991-9964-4b0c6719a5bd",
-      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/9c49412d-ba83-4991-9964-4b0c6719a5bd",
-      "femaAwardNumber": "EMW-2022-FG-00033",
-      "sourceState": "FL",
-      "sourceStatus": "ambiguous",
-      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2022-FG-00033_070/",
-      "observedOn": "2026-12-07",
-      "acquisition": "Public API JSON extracted from rendered response",
-      "payload": {
-        "id": 98257360,
-        "generated_unique_award_id": "ASST_NON_EMW-2022-FG-00033_070",
-        "fain": "EMW-2022-FG-00033",
-        "uri": "EMW-2022-FG-00033-0",
-        "category": "grant",
-        "type": "04",
-        "type_description": "PROJECT GRANT (B)",
-        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "record_type": 2,
         "subaward_count": 0,
+        "total_account_obligation": 561331.82,
+        "total_account_outlay": 0,
+        "total_funding": 561332,
+        "total_loan_value": 0,
+        "total_obligation": 561332,
+        "total_outlay": null,
         "total_subaward_amount": null,
         "total_subsidy_cost": 0,
-        "total_loan_value": 0,
-        "total_obligation": 80818.18,
-        "date_signed": "2023-07-13",
-        "base_and_all_options": null,
-        "base_exercised_options": null,
-        "non_federal_funding": 8081.82,
-        "total_funding": 88900,
-        "total_account_outlay": 80818.18,
-        "total_account_obligation": 80818.18,
-        "account_outlays_by_defc": [
-          {
-            "code": "Q",
-            "amount": 80818.18
-          }
-        ],
+        "transaction_obligated_amount": 561331.82,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "01CPX2004713951"
+      },
+      "sourceId": "FL/148/32dcca0f-16fc-4565-b2d4-b39353ae7062",
+      "sourceState": "FL",
+      "sourceStatus": "ambiguous",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2019-FG-01165_070/"
+    },
+    {
+      "acquisition": "Public API JSON extracted from rendered response",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2022-FG-00033",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/9c49412d-ba83-4991-9964-4b0c6719a5bd",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
         "account_obligations_by_defc": [
           {
-            "code": "Q",
-            "amount": 80818.18
+            "amount": 80818.18,
+            "code": "Q"
           }
         ],
-        "record_type": 2,
+        "account_outlays_by_defc": [
+          {
+            "amount": 80818.18,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
         "cfda_info": [
           {
             "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
             "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
             "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
             "cfda_number": "97.044",
-            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient’s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
             "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
             "cfda_popular_name": "Assistance to Firefighters Grant",
             "cfda_title": "Assistance to Firefighters Grant",
@@ -241,124 +414,1025 @@
             "total_funding_amount": 88900
           }
         ],
-        "transaction_obligated_amount": 80818.18,
+        "date_signed": "2023-07-13",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2022-FG-00033",
         "funding_agency": {
-          "id": 782,
           "has_agency_page": true,
-          "toptier_agency": {
-            "name": "Department of Homeland Security",
-            "code": "070",
-            "abbreviation": "DHS",
-            "slug": "department-of-homeland-security"
-          },
-          "subtier_agency": {
-            "name": "Federal Emergency Management Agency",
-            "code": "7022",
-            "abbreviation": "FEMA"
-          },
-          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards"
-        },
-        "awarding_agency": {
           "id": 782,
-          "has_agency_page": true,
-          "toptier_agency": {
-            "name": "Department of Homeland Security",
-            "code": "070",
-            "abbreviation": "DHS",
-            "slug": "department-of-homeland-security"
-          },
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
           "subtier_agency": {
-            "name": "Federal Emergency Management Agency",
+            "abbreviation": "FEMA",
             "code": "7022",
-            "abbreviation": "FEMA"
+            "name": "Federal Emergency Management Agency"
           },
-          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards"
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
         },
+        "funding_opportunity": {
+          "goals": null,
+          "number": "DHS-22-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2022-FG-00033_070",
+        "id": 98257360,
+        "non_federal_funding": 8081.82,
         "period_of_performance": {
-          "start_date": "2023-07-20",
           "end_date": "2025-07-19",
-          "last_modified_date": "2023-07-21"
+          "last_modified_date": "2023-07-21",
+          "start_date": "2023-07-20"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "PORT SAINT LUCIE",
+          "congressional_code": "21",
+          "country_name": "UNITED STATES",
+          "county_code": "111",
+          "county_name": "ST. LUCIE",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "FL",
+          "state_name": "FLORIDA",
+          "zip4": "3392",
+          "zip5": "34983"
         },
         "recipient": {
-          "recipient_hash": "4136df9b-58ee-96f1-7729-ceacfc61dff4-C",
-          "recipient_name": "ST LUCIE COUNTY FIRE DISTRICT",
-          "recipient_uei": "ED75DF3NWSA6",
-          "recipient_unique_id": null,
-          "parent_recipient_hash": "97b39da0-733e-d5e9-6d57-c18ee4a18b24-P",
-          "parent_recipient_name": "ST LUCIE COUNTY BOARD OF COUNTY COMMISSIONERS",
-          "parent_recipient_uei": "FEZNGAHUF382",
-          "parent_recipient_unique_id": null,
           "business_categories": [
             "Government",
             "U.S. Local Government"
           ],
           "location": {
-            "location_country_code": "USA",
-            "country_name": "UNITED STATES",
-            "state_code": "FL",
-            "state_name": "FLORIDA",
-            "city_name": "PORT SAINT LUCIE",
-            "county_code": "111",
-            "county_name": "ST. LUCIE",
             "address_line1": "5160 NW MILNER DR",
             "address_line2": null,
             "address_line3": null,
+            "city_name": "PORT SAINT LUCIE",
             "congressional_code": "21",
-            "zip4": "3392",
-            "zip5": "34983",
+            "country_name": "UNITED STATES",
+            "county_code": "111",
+            "county_name": "ST. LUCIE",
             "foreign_postal_code": null,
-            "foreign_province": null
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "FL",
+            "state_name": "FLORIDA",
+            "zip4": "3392",
+            "zip5": "34983"
+          },
+          "parent_recipient_hash": "97b39da0-733e-d5e9-6d57-c18ee4a18b24-P",
+          "parent_recipient_name": "ST LUCIE COUNTY BOARD OF COUNTY COMMISSIONERS",
+          "parent_recipient_uei": "FEZNGAHUF382",
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "4136df9b-58ee-96f1-7729-ceacfc61dff4-C",
+          "recipient_name": "ST LUCIE COUNTY FIRE DISTRICT",
+          "recipient_uei": "ED75DF3NWSA6",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 80818.18,
+        "total_account_outlay": 80818.18,
+        "total_funding": 88900,
+        "total_loan_value": 0,
+        "total_obligation": 80818.18,
+        "total_outlay": 80818.18,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0,
+        "transaction_obligated_amount": 80818.18,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2022-FG-00033-0"
+      },
+      "sourceId": "FL/534/9c49412d-ba83-4991-9964-4b0c6719a5bd",
+      "sourceState": "FL",
+      "sourceStatus": "ambiguous",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2022-FG-00033_070/"
+    },
+    {
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2024-FG-03155",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/01601553-cba6-44af-a244-33e46c043e63",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 110857.14,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 100846.66,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
           }
         },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 110857.14,
+            "non_federal_funding_amount": 5542.86,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 116400.0
+          }
+        ],
+        "date_signed": "2025-09-21",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
         "executive_details": {
           "officers": [
             {
-              "name": null,
-              "amount": null
+              "amount": null,
+              "name": null
             },
             {
-              "name": null,
-              "amount": null
+              "amount": null,
+              "name": null
             },
             {
-              "name": null,
-              "amount": null
+              "amount": null,
+              "name": null
             },
             {
-              "name": null,
-              "amount": null
+              "amount": null,
+              "name": null
             },
             {
-              "name": null,
-              "amount": null
+              "amount": null,
+              "name": null
             }
           ]
         },
+        "fain": "EMW-2024-FG-03155",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": "DATA NOT AVAILABLE",
+          "number": "DHS-24-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2024-FG-03155_070",
+        "id": 98263200,
+        "non_federal_funding": 5542.86,
+        "period_of_performance": {
+          "end_date": "2027-09-26",
+          "last_modified_date": "2025-11-14",
+          "start_date": "2025-09-27"
+        },
         "place_of_performance": {
-          "location_country_code": "USA",
-          "country_name": "UNITED STATES",
-          "county_code": "111",
-          "county_name": "ST. LUCIE",
-          "city_name": "PORT SAINT LUCIE",
-          "state_code": "FL",
-          "state_name": "FLORIDA",
-          "congressional_code": "21",
-          "zip4": "3392",
-          "zip5": "34983",
           "address_line1": null,
           "address_line2": null,
           "address_line3": null,
+          "city_name": "SOPERTON",
+          "congressional_code": "12",
+          "country_name": "UNITED STATES",
+          "county_code": "283",
+          "county_name": "TREUTLEN",
+          "foreign_postal_code": null,
           "foreign_province": null,
-          "foreign_postal_code": null
+          "location_country_code": "USA",
+          "state_code": "GA",
+          "state_name": "GEORGIA",
+          "zip4": "2105",
+          "zip5": "30457"
         },
-        "total_outlay": 80818.18,
-        "funding_opportunity": {
-          "number": "DHS-22-GPD-044-00-98",
-          "goals": null
-        }
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "1830 MARTIN LUTHER KING JR DR",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "SOPERTON",
+            "congressional_code": "12",
+            "country_name": "UNITED STATES",
+            "county_code": "283",
+            "county_name": "TREUTLEN",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "GA",
+            "state_name": "GEORGIA",
+            "zip4": "2512",
+            "zip5": "30457"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "9d8c0661-26b3-98d1-db1d-6ea11a6151ba-R",
+          "recipient_name": "COUNTY OF TREUTLEN",
+          "recipient_uei": "FXENW9K2VYD3",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 110857.14,
+        "total_account_outlay": 100846.66,
+        "total_funding": 116400.0,
+        "total_loan_value": 0.0,
+        "total_obligation": 110857.14,
+        "total_outlay": 100846.66,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 110857.14,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2024-FG-03155-0"
       },
+      "sourceId": "GA/4/01601553-cba6-44af-a244-33e46c043e63",
+      "sourceState": "GA",
+      "sourceStatus": "identity_unresolved",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2024-FG-03155_070/"
+    },
+    {
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2024-FG-04200",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/0046e743-1704-4592-a7c9-30163e65a72d",
+      "observedOn": "2026-12-07",
       "operatingProviderVerified": false,
-      "exceptionClosed": false
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 165761.9,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 165761.9,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 165761.9,
+            "non_federal_funding_amount": 8288.1,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 174050.0
+          }
+        ],
+        "date_signed": "2025-09-24",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2024-FG-04200",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": "DATA NOT AVAILABLE",
+          "number": "DHS-24-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2024-FG-04200_070",
+        "id": 98263420,
+        "non_federal_funding": 8288.1,
+        "period_of_performance": {
+          "end_date": "2027-09-29",
+          "last_modified_date": "2025-12-17",
+          "start_date": "2025-09-30"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "WINTHROP HARBOR",
+          "congressional_code": "10",
+          "country_name": "UNITED STATES",
+          "county_code": "097",
+          "county_name": "LAKE",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "IL",
+          "state_name": "ILLINOIS",
+          "zip4": "1632",
+          "zip5": "60096"
+        },
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "830 SHERIDAN RD",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "WINTHROP HARBOR",
+            "congressional_code": "10",
+            "country_name": "UNITED STATES",
+            "county_code": "097",
+            "county_name": "LAKE",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "IL",
+            "state_name": "ILLINOIS",
+            "zip4": "1632",
+            "zip5": "60096"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "04bb1fe9-d180-370c-27a4-05f23473d601-R",
+          "recipient_name": "WINTHROP HARBOR VILLAGE OF",
+          "recipient_uei": "GMUNZW2ZGEX5",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 165761.9,
+        "total_account_outlay": 165761.9,
+        "total_funding": 174050.0,
+        "total_loan_value": 0.0,
+        "total_obligation": 165761.9,
+        "total_outlay": 165761.9,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 165761.9,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2024-FG-04200-0"
+      },
+      "sourceId": "IL/2/0046e743-1704-4592-a7c9-30163e65a72d",
+      "sourceState": "IL",
+      "sourceStatus": "identity_unresolved",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2024-FG-04200_070/"
+    },
+    {
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2021-FG-06422",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/009c7b03-30c7-4cde-a3f1-961c8b2dc758",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 36857.14,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 4384.65,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 36857.14,
+            "non_federal_funding_amount": 1843.01,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 38700.15
+          }
+        ],
+        "date_signed": "2022-08-22",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2021-FG-06422",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": null,
+          "number": "DHS-21-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2021-FG-06422_070",
+        "id": 98255519,
+        "non_federal_funding": 1843.01,
+        "period_of_performance": {
+          "end_date": "2024-08-28",
+          "last_modified_date": "2022-09-02",
+          "start_date": "2022-08-29"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "BATTLE CREEK",
+          "congressional_code": "03",
+          "country_name": "UNITED STATES",
+          "county_code": "025",
+          "county_name": "CALHOUN",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "MI",
+          "state_name": "MICHIGAN",
+          "zip4": "9727",
+          "zip5": "49017"
+        },
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "20260 CAPITAL AVE NE",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "BATTLE CREEK",
+            "congressional_code": "03",
+            "country_name": "UNITED STATES",
+            "county_code": "025",
+            "county_name": "CALHOUN",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "MI",
+            "state_name": "MICHIGAN",
+            "zip4": "9727",
+            "zip5": "49017"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "e3fd9774-eff2-b49e-ef0c-74b881a6bc0a-R",
+          "recipient_name": "PENNFIELD TOWNSHIP",
+          "recipient_uei": "FV84MZN5XFA4",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 36857.14,
+        "total_account_outlay": 4384.65,
+        "total_funding": 38700.15,
+        "total_loan_value": 0.0,
+        "total_obligation": 36857.14,
+        "total_outlay": 4384.65,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 36857.14,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2021-FG-06422-0"
+      },
+      "sourceId": "MI/0/009c7b03-30c7-4cde-a3f1-961c8b2dc758",
+      "sourceState": "MI",
+      "sourceStatus": "identity_unresolved",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2021-FG-06422_070/"
+    },
+    {
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2023-FG-05910",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/0019dfd2-15c8-4196-9410-26a3b0d0c2d0",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 209523.8,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 209499.08,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 209523.8,
+            "non_federal_funding_amount": 10476.2,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 220000.0
+          }
+        ],
+        "date_signed": "2024-07-30",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2023-FG-05910",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": null,
+          "number": "DHS-23-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2023-FG-05910_070",
+        "id": 98261044,
+        "non_federal_funding": 10476.2,
+        "period_of_performance": {
+          "end_date": "2026-08-05",
+          "last_modified_date": "2024-08-09",
+          "start_date": "2024-08-06"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "MANCHESTER",
+          "congressional_code": "02",
+          "country_name": "UNITED STATES",
+          "county_code": "001",
+          "county_name": "ADAMS",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "OH",
+          "state_name": "OHIO",
+          "zip4": "0171",
+          "zip5": "45144"
+        },
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "400 PIKE ST",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "MANCHESTER",
+            "congressional_code": "02",
+            "country_name": "UNITED STATES",
+            "county_code": "001",
+            "county_name": "ADAMS",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "OH",
+            "state_name": "OHIO",
+            "zip4": "1221",
+            "zip5": "45144"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "5c01202e-24a2-c31d-8f77-3224418cde06-R",
+          "recipient_name": "MANCHESTER VILLAGE OF",
+          "recipient_uei": "DFHWLJ79W524",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 209523.8,
+        "total_account_outlay": 209499.08,
+        "total_funding": 220000.0,
+        "total_loan_value": 0.0,
+        "total_obligation": 209523.8,
+        "total_outlay": 209499.08,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 209523.8,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2023-FG-05910-0"
+      },
+      "sourceId": "OH/0/0019dfd2-15c8-4196-9410-26a3b0d0c2d0",
+      "sourceState": "OH",
+      "sourceStatus": "identity_unresolved",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2023-FG-05910_070/"
+    },
+    {
+      "acquisition": "Direct public award detail API",
+      "exceptionClosed": false,
+      "femaAwardNumber": "EMW-2023-FG-01292",
+      "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/012fb880-9247-414a-acbc-7e67307e7eee",
+      "observedOn": "2026-12-07",
+      "operatingProviderVerified": false,
+      "payload": {
+        "account_obligations_by_defc": [
+          {
+            "amount": 107398.48,
+            "code": "Q"
+          }
+        ],
+        "account_outlays_by_defc": [
+          {
+            "amount": 107398.48,
+            "code": "Q"
+          }
+        ],
+        "awarding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "base_and_all_options": null,
+        "base_exercised_options": null,
+        "category": "grant",
+        "cfda_info": [
+          {
+            "applicant_eligibility": "Eligible applicants for the AFG Program are limited to fire departments, nonaffiliated EMS organizations, and SFTAs operating in any of the 50 States plus the District of Columbia, the Commonwealth of the Northern Mariana Islands, the Virgin Islands, Guam, American Samoa, and Puerto Rico or any federally recognized Indian tribe or tribal organization. Refer to the AFG NOFO for additional information regarding eligibility.",
+            "beneficiary_eligibility": "Local or tribal communities serviced by the award recipients, including, but not limited to local businesses, homeowners, and property owners, as well as children under 16 years of age, senior citizens, and firefighters.",
+            "cfda_federal_agency": "FEDERAL EMERGENCY MANAGEMENT AGENCY, HOMELAND SECURITY, DEPARTMENT OF",
+            "cfda_number": "97.044",
+            "cfda_objectives": "The goal of the Assistance to Firefighters Grant (AFG) program is to enhance the safety of the public and firefighters with respect to fire and fire-related hazards. The objectives of the AFG Program are to provide critically needed resources that equip and train emergency personnel to recognized standards, enhance operational efficiencies, foster interoperability, and support community resilience. FEMA will measure the recipient\u2019s performance of the grant by comparing the number of items, supplies, projects, and activities needed and requested in its application with the number of items, supplies, projects, and activities acquired and delivered by the end of the period of performance. Please see applicable Notice of Funding Opportunity (NOFO) for additional information on the specific program metrics.",
+            "cfda_obligations": "(Grant) FY 24$291,600,000.00; FY 25$291,600,000.00; FY 26 est $291,600,000.00; - ",
+            "cfda_popular_name": "Assistance to Firefighters Grant",
+            "cfda_title": "Assistance to Firefighters Grant",
+            "cfda_website": "http://www.fema.gov",
+            "federal_action_obligation_amount": 107398.48,
+            "non_federal_funding_amount": 5369.93,
+            "sam_website": "https://sam.gov/fal/6af23808b14940e1bc4c3fc81af902f2/view",
+            "total_funding_amount": 112768.41
+          }
+        ],
+        "date_signed": "2024-07-30",
+        "description": "ASSISTANCE TO FIREFIGHTERS GRANTS",
+        "executive_details": {
+          "officers": [
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            },
+            {
+              "amount": null,
+              "name": null
+            }
+          ]
+        },
+        "fain": "EMW-2023-FG-01292",
+        "funding_agency": {
+          "has_agency_page": true,
+          "id": 782,
+          "office_agency_name": "FEMA Headquarters: Financial Assistance Awards",
+          "subtier_agency": {
+            "abbreviation": "FEMA",
+            "code": "7022",
+            "name": "Federal Emergency Management Agency"
+          },
+          "toptier_agency": {
+            "abbreviation": "DHS",
+            "code": "070",
+            "name": "Department of Homeland Security",
+            "slug": "department-of-homeland-security"
+          }
+        },
+        "funding_opportunity": {
+          "goals": null,
+          "number": "DHS-23-GPD-044-00-98"
+        },
+        "generated_unique_award_id": "ASST_NON_EMW-2023-FG-01292_070",
+        "id": 98260203,
+        "non_federal_funding": 5369.93,
+        "period_of_performance": {
+          "end_date": "2026-08-05",
+          "last_modified_date": "2024-08-09",
+          "start_date": "2024-08-06"
+        },
+        "place_of_performance": {
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "city_name": "GOLIAD",
+          "congressional_code": "27",
+          "country_name": "UNITED STATES",
+          "county_code": "175",
+          "county_name": "GOLIAD",
+          "foreign_postal_code": null,
+          "foreign_province": null,
+          "location_country_code": "USA",
+          "state_code": "TX",
+          "state_name": "TEXAS",
+          "zip4": "3361",
+          "zip5": "77963"
+        },
+        "recipient": {
+          "business_categories": [
+            "Government",
+            "U.S. Local Government"
+          ],
+          "location": {
+            "address_line1": "3306 E FM 1961",
+            "address_line2": null,
+            "address_line3": null,
+            "city_name": "GOLIAD",
+            "congressional_code": "27",
+            "country_name": "UNITED STATES",
+            "county_code": "175",
+            "county_name": "GOLIAD",
+            "foreign_postal_code": null,
+            "foreign_province": null,
+            "location_country_code": "USA",
+            "state_code": "TX",
+            "state_name": "TEXAS",
+            "zip4": "3361",
+            "zip5": "77963"
+          },
+          "parent_recipient_hash": null,
+          "parent_recipient_name": null,
+          "parent_recipient_uei": null,
+          "parent_recipient_unique_id": null,
+          "recipient_hash": "3ac44a6d-d604-3c73-f8ae-786434a68e70-R",
+          "recipient_name": "ANDER WESER VOLUNTEER FIRE DEPARTMENT",
+          "recipient_uei": "H63XAXXVKNC7",
+          "recipient_unique_id": null
+        },
+        "record_type": 2,
+        "subaward_count": 0,
+        "total_account_obligation": 107398.48,
+        "total_account_outlay": 107398.48,
+        "total_funding": 112768.41,
+        "total_loan_value": 0.0,
+        "total_obligation": 107398.48,
+        "total_outlay": 107398.48,
+        "total_subaward_amount": null,
+        "total_subsidy_cost": 0.0,
+        "transaction_obligated_amount": 107398.48,
+        "type": "04",
+        "type_description": "PROJECT GRANT (B)",
+        "uri": "EMW-2023-FG-01292-0"
+      },
+      "sourceId": "TX/5/012fb880-9247-414a-acbc-7e67307e7eee",
+      "sourceState": "TX",
+      "sourceStatus": "ambiguous",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2023-FG-01292_070/"
     }
-  ]
+  ],
+  "schemaVersion": 1,
+  "source": "USAspending"
 }

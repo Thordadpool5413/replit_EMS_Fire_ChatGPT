@@ -9,7 +9,7 @@ const source={label:'Official synthetic test record',date:today,url:'https://exa
 const row=(stage:EquipmentCapitalProject['stage'],eventOn:string,patch:Partial<EquipmentCapitalProject>={},category:ProviderEquipmentEvidence['category']='monitor'):ProviderEquipmentEvidence=>({category,status:'Proposed purchase',details:'Synthetic contract',source,assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{projectId:'test-project',sourceRecordId:stage,relationship:'exact-project',stage,eventOn,...patch}}});
 const state=(rows:ProviderEquipmentEvidence[])=>buildCapitalProjects(rows,today)[0]?.state;
 test('fresh exact competitive notice only; stale, expired, restricted and invalid status never open',()=>{
- const notice=row('solicitation-open','2026-12-05',{procurementMethod:'competitive',noticeDeadline:'2027-01-01',officialStatusCheckedOn:today});
+ const notice=row('solicitation-open','2026-12-05',{procurementMethod:'competitive',noticeDeadline:'2027-01-01',officialStatusCheckedOn:today,scopeId:'line-1',noticeId:'BID-1',noticeStatus:'open',addendaCheckedOn:today});
  assert.equal(state([notice]),'open-competitive-notice');
  assert.equal(state([row('solicitation-open','2026-12-05',{procurementMethod:'competitive',noticeDeadline:'2027-01-01',officialStatusCheckedOn:'2026-12-05'})]),'notice-status-review');
  assert.equal(state([row('solicitation-open','2026-12-05',{procurementMethod:'competitive',noticeDeadline:today,officialStatusCheckedOn:today})]),'notice-status-review');

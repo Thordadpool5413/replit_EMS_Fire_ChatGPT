@@ -2,6 +2,8 @@ import React from 'react';
 import type {SourceContext} from '../../services/providerSourceContextCore';
 import {publicSourceUrl} from '../../services/providerSourceContextCore';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
+import {monitoredProviderKey} from '../../services/procurementLifecycleMonitoring';
+import {ProviderProcurementMonitor} from './ProviderProcurementMonitor';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {useProviderSourceContext} from './useProviderSourceContext';
 
@@ -14,6 +16,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
+   {monitoredProviderKey(context.provider.ref)&&<details><summary>Recurring procurement source checks</summary><ProviderProcurementMonitor providerKey={monitoredProviderKey(context.provider.ref)!}/></details>}
    {!!context.unavailable.length&&<p role="status">Some sources are unavailable: {context.unavailable.join('; ')}. Other available evidence remains visible. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
    <p className="text-xs">{context.preparation.length} preparation records from {context.observations.filter(o=>o.kind==='observation').length.toLocaleString()} projected source rows. Repeated source relationships are not additive. Unknown fields are withheld.</p>
    {!context.preparation.length&&<p>No eligible source observation is available for preparation. Continue identity and evidence discovery.</p>}

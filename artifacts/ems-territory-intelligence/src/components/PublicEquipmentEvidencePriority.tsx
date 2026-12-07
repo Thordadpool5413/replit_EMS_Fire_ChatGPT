@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import {useOpportunityDay} from '../hooks/useOpportunityDay';
 import {qualifyProviderOpportunities,commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
 import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
@@ -24,6 +25,7 @@ export function PublicEquipmentEvidencePriority({
 }: {
   initialSnapshot?: PortfolioEquipmentPrioritySnapshot;
 }) {
+  const day=useOpportunityDay();
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [error, setError] = useState('');
   const [state, setState] = useState('all');
@@ -78,8 +80,8 @@ export function PublicEquipmentEvidencePriority({
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
-      if(outcome!=='all'&&!qualifyProviderOpportunities(row.equipment).some(q=>q.outcome===outcome&&(category==='all'||q.category===category)))return false;
-      const capital=buildCapitalProjects(row.equipment).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
+      if(outcome!=='all'&&!qualifyProviderOpportunities(row.equipment,day).some(q=>q.outcome===outcome&&(category==='all'||q.category===category)))return false;
+      const capital=buildCapitalProjects(row.equipment,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
       if(capitalState!=='all'&&!capital.some(p=>capitalState==='any'||p.state===capitalState))return false;
       if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
       const searchable = [
@@ -89,7 +91,7 @@ export function PublicEquipmentEvidencePriority({
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome]);
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];

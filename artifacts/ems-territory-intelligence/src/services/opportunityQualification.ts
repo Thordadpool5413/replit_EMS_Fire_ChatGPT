@@ -42,8 +42,8 @@ function latestValue(rows:O[],asOf:string,get:(o:O)=>{value:unknown;date:unknown
 function projectWindow(rows:O[],asOf:string){
  const options=rows.filter(o=>{
   const p=o.project;
-  return (day(p.plannedProjectStartsOn)&&day(p.plannedProjectEndsOn)&&p.plannedProjectStartsOn<=p.plannedProjectEndsOn&&p.plannedProjectEndsOn>asOf)||
-   (Number.isInteger(p.plannedFiscalYear)&&p.plannedFiscalYear!>Number(asOf.slice(0,4))&&p.plannedFiscalYear!<=2100);
+  if(p.plannedProjectStartsOn!==undefined||p.plannedProjectEndsOn!==undefined)return day(p.plannedProjectStartsOn)&&day(p.plannedProjectEndsOn)&&p.plannedProjectStartsOn<=p.plannedProjectEndsOn&&p.plannedProjectEndsOn>asOf;
+  return Number.isInteger(p.plannedFiscalYear)&&p.plannedFiscalYear!>Number(asOf.slice(0,4))&&p.plannedFiscalYear!<=2100;
  });
  // Do not treat alternative versions as additive. More than one distinct
  // window is unresolved until its amendment/supersession is explicitly reviewed.
@@ -54,12 +54,12 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  const all=project.observations.filter(o=>o.equipment.category===category),exact=all.filter(o=>o.project.relationship==='exact-project');
  const scopeIds=new Set(exact.map(o=>o.project.scopeId).filter(text));
  const explicitScope=scopeIds.size===1&&exact.every(o=>o.project.scopeId===[...scopeIds][0]);
- const scopeConflict=scopeIds.size>1;
+ const scopeConflict=scopeIds.size>1||(scopeIds.size===1&&!explicitScope);
  const checked=exact.map(o=>o.project.officialStatusCheckedOn).filter((x):x is string=>day(x)&&x<=asOf).sort().at(-1);
  const freshness=checked===asOf?'checked-today':checked?'stale-check':'not-checked';
  const plannedWindow=projectWindow(exact,asOf);
- const funding=explicitScope?latestValue(exact,asOf,o=>({value:o.project.availableFundingAmount,date:o.project.availableFundingAsOf,basis:o.project.availableFundingBasis}),amount):{conflict:false};
- const remaining=explicitScope?latestValue(exact,asOf,o=>({value:o.project.remainingPurchaseQuantity,date:o.project.remainingQuantityAsOf,basis:o.project.remainingQuantityBasis}),qty):{conflict:false};
+ const funding:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.availableFundingAmount,date:o.project.availableFundingAsOf,basis:o.project.availableFundingBasis}),amount):{conflict:false};
+ const remaining:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.remainingPurchaseQuantity,date:o.project.remainingQuantityAsOf,basis:o.project.remainingQuantityBasis}),qty):{conflict:false};
  const notices=exact.filter(o=>o.project.stage==='solicitation-open');
  const freshNotice=explicitScope&&notices.length>0&&notices.every(o=>text(o.project.noticeId)&&o.project.noticeStatus==='open'&&o.project.officialStatusCheckedOn===asOf&&o.project.addendaCheckedOn===asOf&&o.project.procurementMethod==='competitive'&&day(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&new Set(notices.map(o=>o.project.noticeId)).size===1&&new Set(notices.map(o=>o.project.noticeDeadline)).size===1;
  const currentClosed=exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
@@ -112,8 +112,8 @@ export function qualificationText(q:Qualification){
  q.checkedOn?'Official status check '+q.checkedOn:'Official current status not checked',
  q.plannedWindow,q.deadline&&'Notice deadline '+q.deadline,q.nextMilestone&&'Documented milestone '+q.nextMilestone,
  q.incumbent&&'Incumbent '+q.incumbent,q.authority&&'Authority '+q.authority,q.projectContact&&'Project contact '+q.projectContact,
- q.funding?'Source-reported available funds '+money(q.funding.value)+' as of '+q.funding.asOf+(q.funding.current?'':' (historical)'):'Available funding unknown',
- q.remaining?'Source-reported remaining quantity '+q.remaining.value+' as of '+q.remaining.asOf+(q.remaining.current?'':' (historical)'):'Remaining quantity unknown',
+ q.funding?'Source-reported available funds '+money(q.funding.value)+' as of '+q.funding.asOf+(q.funding.current?'':' (historical)')+' · '+q.funding.basis:'Available funding unknown',
+ q.remaining?'Source-reported remaining quantity '+q.remaining.value+' as of '+q.remaining.asOf+(q.remaining.current?'':' (historical)')+' · '+q.remaining.basis:'Remaining quantity unknown',
  'Next action: '+q.nextAction,...q.limitations].filter(Boolean).join(' · ');
 }
 /** Payments and approvals join only by an explicit identical transaction ID.

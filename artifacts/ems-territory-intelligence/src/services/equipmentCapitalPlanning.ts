@@ -56,7 +56,9 @@ function categoryState(observations:Observation[],asOf:string):CapitalProjectSta
   // Multiple distinct notice IDs/deadlines are unresolved unless separately scoped.
   const notices=exact.filter(o=>o.project.stage==='solicitation-open');
   const signatures=new Set(notices.map(o=>[o.project.sourceRecordId,o.project.noticeDeadline,o.project.procurementMethod].join('|')));
-  const eligible=signatures.size===1&&notices.every(o=>o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&leading.officialStatusCheckedOn===asOf;
+  const scopes=new Set(exact.map(o=>o.project.scopeId));
+  const ids=new Set(notices.map(o=>o.project.noticeId));
+  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(o=>o.project.noticeStatus==='open'&&o.project.addendaCheckedOn===asOf&&o.project.officialStatusCheckedOn===asOf&&o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
   return eligible?'open-competitive-notice':'notice-status-review';
  }
  if(leading.stage==='solicitation-closed')return 'notice-status-review';

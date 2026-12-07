@@ -1,6 +1,6 @@
 import React from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {federalRetainedFields,federalMoneyFields,federalGeographicDetails,loadRetainedFederalAwardDetails,type RetainedFederalAwardDetail} from '../services/retainedFederalAwardDetail';
+import {federalRetainedFields,federalMoneyFields,federalGeographicDetails,federalCountyConflicts,loadRetainedFederalAwardDetails,type FederalCountyConflict,type RetainedFederalAwardDetail} from '../services/retainedFederalAwardDetail';
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const labels:Partial<Record<typeof federalRetainedFields[number],string>>={recipientUei:'Legal recipient UEI',recipientDuns:'Historical DUNS',recipientId:'Native recipient ID',recipientCountyFips:'Recipient address county FIPS',performanceCountyFips:'Place of performance county FIPS',totalObligation:'Reported award obligations',totalOutlay:'Reported total award outlay',accountObligation:'Reported account obligations',accountOutlay:'Reported account outlays',baseAllOptions:'Base and all options value',psc:'Product or service code',naics:'NAICS code'};
 export function RetainedFederalAwardFields({record}:{record:RetainedFederalAwardDetail}){
@@ -12,16 +12,19 @@ export function RetainedFederalAwardFields({record}:{record:RetainedFederalAward
  <a href={record.sourceUrl} target="_blank" rel="noreferrer">Original federal award detail</a>
  <p className="text-xs break-all">Retained payload digest: {record.payloadSha256}</p></details>;
 }
+export function FederalCountyConflictFields({record:r}:{record:FederalCountyConflict}){
+ return <details data-testid="retained-federal-county-conflict"><summary>Federal contract: recipient county conflict</summary><p>{r.recipientName} · {r.id} · UEI {r.recipientUei??'Not reported'}</p><p>{r.description??'Description not reported'}</p><p>Prior recipient county FIPS {r.originalCountyFips} (snapshot through {r.originalSnapshotThrough}); latest observed recipient county FIPS {r.reportedCountyFips} ({r.observedOn}). Reported performance: {r.performanceState??'Not reported'} / {r.performanceCountyFips??'Not reported'}.</p><p>Obligations: {r.obligation===null?'Not reported':money.format(r.obligation)}. Current end date: {r.currentEndDate??'Not reported'}. Potential end date: {r.potentialEndDate??'Not reported'}.</p><p>Neither county is an authorized provider assignment. Do not count this record twice or infer a new medical sale, delivery or exercised contract option.</p><a href={r.sourceUrl} target="_blank" rel="noreferrer">Original award detail</a></details>;
+}
 const useEdition=()=>useQuery({queryKey:['retained-federal-award-details'],queryFn:({signal})=>loadRetainedFederalAwardDetails(signal),staleTime:Infinity,retry:false});
 export function RetainedFederalAwardById({id}:{id:string}){
- const q=useEdition(),record=q.data?.records.find(r=>r.id===id);return record?<RetainedFederalAwardFields record={record}/>:null;
+ const q=useEdition(),record=q.data?.records.find(r=>r.id===id);const conflict=q.data?.heldCountyConflicts?.find(r=>r.id===id);return record?<RetainedFederalAwardFields record={record}/>:conflict?<FederalCountyConflictFields record={conflict}/>:null;
 }
 export function RetainedFederalGeography({state,county}:{state:string;county?:string}){
- const q=useEdition(),rows=q.data?federalGeographicDetails(q.data,state,county):[];
+ const q=useEdition(),rows=q.data?federalGeographicDetails(q.data,state,county):[],conflicts=q.data?federalCountyConflicts(q.data,state,county):[];
  return <details><summary>Retained federal award evidence · {rows.length} matching records</summary>
  {q.isPending&&<p role="status">Loading retained federal evidence…</p>}{q.isError&&<p role="alert">Retained federal detail source unavailable. <button onClick={()=>void q.refetch()}>Retry</button></p>}
  {q.data&&<><p>{q.data.records.length} exact award details retained from {q.data.retainedContractRows} prior contract search records nationally. Partial source coverage; no local spending total inferred.</p>
- {!rows.length&&<p>No retained detailed awards for this source geography. This is not evidence of no federal spending.</p>}
- {rows.map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><RetainedFederalAwardFields record={record}/></article>)}</>}
+ {!rows.length&&!conflicts.length&&<p>No retained detailed awards for this source geography. This is not evidence of no federal spending.</p>}
+ {rows.map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><RetainedFederalAwardFields record={record}/></article>)}{conflicts.map(({record,original,reported,performance})=><article key={record.id}><p>{original?'Prior recipient address observation in this geography. ':''}{reported?'Latest reported recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><FederalCountyConflictFields record={record}/></article>)}</>}
  </details>;
 }

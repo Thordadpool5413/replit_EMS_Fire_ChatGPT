@@ -1,0 +1,32 @@
+name: Official federal bulk evidence acquisition
+on:
+  push:
+    branches: [federal-bulk-acquisition-20261207]
+    paths: ['scripts/data/acquire_federal_bulk_evidence.py', '.github/workflows/federal-bulk-acquisition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          run-id: 47874764129
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/national-ledger
+      - name: Verify native CSV source contracts
+        run: python3 -m unittest discover -s scripts/data -p 'test_acquire_federal_bulk_evidence.py'
+      - name: Acquire official exact-ID downloads and independent annual assistance archive
+        run: python3 scripts/data/acquire_federal_bulk_evidence.py --ledger "${RUNNER_TEMP}/national-ledger/source-destination-record-exceptions.jsonl" --output generated-artifacts/federal-bulk-evidence
+      - name: Retain download receipts and exact source evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: federal-bulk-evidence-receipts
+          path: generated-artifacts/federal-bulk-evidence/
+          if-no-files-found: warn

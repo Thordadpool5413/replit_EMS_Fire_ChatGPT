@@ -45,7 +45,10 @@ test('shared public and workspace paths retain the same complete procurement obs
 
 test('Chicago payment summaries are linked to the award without claiming delivery', () => {
   const chicago = findProviderEvidenceByConfirmedKeys(['FDID:IL:CS931'])!;
-  const payments = chicago.funding!.filter(row => row.transactionId === chicago.procurement?.[0].transactionId);
+  const linked = chicago.funding!.filter(row => row.transactionId === chicago.procurement?.[0].transactionId);
+  const payments = linked.filter(row => row.status === 'Reported expenditure');
+  assert.equal(linked.filter(row => row.status === 'Awarded' && row.amount === 10000000).length, 1);
+  assert.equal(linked.length, 4);
   assert.equal(payments.length, 3);
   assert.ok(payments.every(row => row.status === 'Reported expenditure' && row.amount !== undefined && row.source.url.includes('/payments')));
   assert.equal(payments.reduce((sum, row) => sum + (row.amount ?? 0), 0), 9399198.4);

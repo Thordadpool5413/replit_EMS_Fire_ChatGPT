@@ -1,7 +1,20 @@
 import {boundedJson} from './publicIntelligenceDiscovery';
 import {FEDERAL_ENDPOINT,FEDERAL_PAGE_SIZE,FEDERAL_MAX_PAGE,parseFederalQuery,validateFederalPage,federalAwardUrl,exactFederalAwardId,FEDERAL_STATES,type FederalAwardDetails,type FederalQuery,type FederalPage,type FederalCandidate} from './federalDiscoveryContract';
 const keywords={defibrillator:'defibrillator',resuscitation:'resuscitation',ventilator:'ventilator',ambulance:'ambulance',epcr:'patient care reporting'} as const;
-export function federalRequest(q:FederalQuery,now=Date.now()){
+type FederalLocationFilter={country:string;state:string;county?:string};
+type FederalRequestFilters={
+ award_type_codes:string[];
+ time_period:{start_date:string;end_date:string}[];
+ recipient_locations?:FederalLocationFilter[];
+ recipient_scope?:string;
+ place_of_performance_locations?:FederalLocationFilter[];
+ place_of_performance_scope?:string;
+ award_ids?:string[];
+ program_numbers?:string[];
+ keywords?:string[];
+};
+type FederalAwardRequest={filters:FederalRequestFilters;fields:string[];page:number;limit:number;sort:string;order:string;spending_level:string};
+export function federalRequest(q:FederalQuery,now=Date.now()):FederalAwardRequest{
  if(!parseFederalQuery(q,now))throw Error('Invalid federal query.');
  const grant=q.topic==='grants';
  const throughDate=new Date(now).toISOString().slice(0,10);

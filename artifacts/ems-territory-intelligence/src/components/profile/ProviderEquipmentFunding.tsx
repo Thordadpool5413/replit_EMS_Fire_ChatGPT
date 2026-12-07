@@ -1,3 +1,4 @@
+import {ProviderCapitalPlanning} from './ProviderCapitalPlanning';
 import {ProviderAssetLifecycle} from './ProviderAssetLifecycle';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
 import {RecoveredEquipmentReferences} from '../RecoveredEquipmentReferences';
@@ -131,6 +132,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
         <p className="pr-muted">Dated provider-linked document text. Multiple fields, awards and revisions may describe the same equipment. Do not add counts or infer ownership, delivery or installed stock.</p>
         {textReferences.map(entry=><article key={entry.key} className="pr-panel"><strong>{entry.title}</strong><p>{entry.status} · {entry.role} · {entry.source.date}</p>{entry.recordId&&<p className="pr-muted">Source record: {entry.recordId}</p>}{(entry.contractStartsOn||entry.contractEndsOn)&&<p>Reported contract period: {entry.contractStartsOn??'Start unreported'} to {entry.contractEndsOn??'End unreported'} (not device warranty)</p>}<p className="pr-muted">Original field: {entry.originalText}</p><RecoveredEquipmentReferences reference={entry.reference}/><ProviderSourceLink source={entry.source}/></article>)}
       </details>}
+      <ProviderCapitalPlanning rows={evidence?.equipment}/>
       <ProviderAssetLifecycle evidence={evidence}/>
       <ProviderProcurementEvidence evidence={evidence} />
       <ProviderTransactionRelationships evidence={evidence}/>

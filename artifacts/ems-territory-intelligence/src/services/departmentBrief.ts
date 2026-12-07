@@ -1,3 +1,5 @@
+import {capitalProjectFacts} from './equipmentCapitalPlanning';
+import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
 import displayMapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
@@ -237,7 +239,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       value:
         [unit.manufacturer ?? unit.brand, unit.model].filter(Boolean).join(' ') || providerEquipmentLabels[unit.category],
       note: [
-        unit.quantity != null && unit.quantity + ' units',
+        equipmentQuantityLabel(unit),
         unit.supplier && 'Supplier ' + unit.supplier,
         unit.lastPurchasedOn && 'Purchased ' + unit.lastPurchasedOn,
         unit.deployment,
@@ -246,6 +248,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         .join(' · '),
       source: unit.source.label + ' · ' + unit.source.date,
     });
+  for(const p of capitalProjectFacts(evidence?.equipment??[]))facts.push({kind:'procurement',label:p.label,value:p.detail,source:p.source.label+' · '+p.source.date+' · '+p.source.url});
   for (const fund of evidence?.funding ?? [])
     facts.push({
       kind: 'funding',

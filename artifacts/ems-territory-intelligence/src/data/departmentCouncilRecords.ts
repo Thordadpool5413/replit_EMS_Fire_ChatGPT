@@ -82,7 +82,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         quantity: 12,
         status: 'Purchase approved',
         approvedOn: '2024-12-09',
-        assetContext:{scope:'department-allocation',quantityBasis:'authorized',serviceTerm:'Seven years of ProCare; start date unreported'},
+        assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:'lauderhill-24r-12-298',sourceRecordId:'24R-12-298',relationship:'exact-project',stage:'authorization',eventOn:'2024-12-09',fundingStatus:'authorized',packageAmount:822594.32,fundingBasis:'Maximum lease-purchase and service authorization; not current funds or expenditure.',procurementMethod:'sole-source',authority:'City Commission',limitation:'No delivery, service commencement or current open notice established.'},serviceTerm:'Seven years of ProCare; start date unreported'},
         details:
           'Commission-approved sole-source lease-purchase for the fire department with seven years of ProCare service. Service commencement and delivery dates were not specified.',
         source: lauderhill,

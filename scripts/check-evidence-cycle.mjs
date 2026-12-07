@@ -233,6 +233,15 @@ try {
   await wait('document.querySelector('+JSON.stringify(assetPanel)+')','Westbrook lifecycle evidence');
   const assetText=await ev('document.querySelector('+JSON.stringify(assetPanel)+').innerText');
   for(const value of ['Engine 3','Ladder 4','6 · Dated reported inventory','2 · Requested quantity','No verified station assignment'])assert.ok(assetText.includes(value),value);
+  const capitalPanel='[data-testid="provider-capital-planning"]';
+  await wait('document.querySelector('+JSON.stringify(capitalPanel)+')','Westbrook capital project');
+  assert.equal(await ev('document.querySelector('+JSON.stringify(capitalPanel+' [data-project-id="westbrook-fy2025-monitor-replacement"]')+').getAttribute("data-project-state")'),'proposal-review');
+  const brownCapital=new URL(base);brownCapital.searchParams.set('profile','TX/registry/usfa:TX:BV701');brownCapital.hash='equipment';
+  await send('Page.navigate',{url:brownCapital.href});await dismissOpeningSplash();
+  const brownProject=capitalPanel+' [data-project-id="brownsville-commission-2026-12-01-lp35"]';
+  await wait('document.querySelector('+JSON.stringify(brownProject)+')','Brownsville reconciled contract approval');
+  assert.equal(await ev('document.querySelector('+JSON.stringify(brownProject)+').getAttribute("data-project-state")'),'restricted-procurement');
+  results.push({kind:'capital-project-status-presentation',profile:'TX/registry/usfa:TX:BV701',passed:true});
   lifecycleUrl.hash='stations';
   await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
   const allocations='[data-testid="provider-asset-allocations"]';

@@ -112,7 +112,8 @@ export const municipalProcurementDecisions: ProviderEvidence[] = approvals.map((
 }) => ({
   registryKey,
   registryName,
-  equipment: device && [{ ...device, supplier, status: 'Purchase approved', approvedOn: source.date, details, source }],
+  equipment: device && [{ ...device, supplier, status: 'Purchase approved', approvedOn: source.date, details, source,
+    assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:transactionId,sourceRecordId:transactionId,relationship:'exact-project',stage:'authorization',eventOn:source.date,fundingStatus:'authorized',packageAmount:amount,fundingBasis:'Council or board authorization, not paid expenditure or current balance.',procurementMethod:transactionId==='cookeville-council-2026-03-19-6d'?'sole-source':/Sourcewell/.test(details)?'cooperative':'named-vendor',purpose:transactionId==='broken-arrow-council-26-1516'?'replacement':'unreported',authority:'Approving council or board identified in cited record',limitation:'Order, receipt, deployment and open competition not established.'}} }],
   procurement: [{
     evidenceId: `${transactionId}-approval`, transactionId, title, supplier, amount,
     status: 'Approved', eventDate: source.date, amountBasis: 'Authorization', details, source,

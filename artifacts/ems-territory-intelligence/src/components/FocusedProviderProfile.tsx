@@ -114,6 +114,7 @@ import { providerEvidenceNerisId, findProviderEvidence, findProviderEvidenceByCo
 import { registryIdentityKey, registryClaims } from '../services/registryAccountLink';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './profile/ProviderPublicSources';
+import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
 import { ProviderEquipmentFunding, ProviderProcurementEvidence } from './profile/ProviderEquipmentFunding';
 import { ProviderMetrics } from './profile/ProviderMetrics';
 import { ProviderCapabilities } from './profile/ProviderCapabilities';
@@ -1702,6 +1703,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'evidence' && <ProviderCapabilities evidence={publicEvidence} />}
           {activeSection === 'evidence' && !!publicEvidence?.medicalOversight?.length && <ProviderPeople evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderEvidenceStatus evidence={publicEvidence} />}
+          {activeSection === 'overview' && <ProviderCapitalPlanning rows={publicEvidence?.equipment}/>}
           {activeSection === 'overview' && <ProviderCardIntelligence agency={agency} />}
           {activeSection === 'overview' && <DepartmentFacilities key={rawAgency.id} agency={rawAgency} onReview={openProfileSources}/>}
 

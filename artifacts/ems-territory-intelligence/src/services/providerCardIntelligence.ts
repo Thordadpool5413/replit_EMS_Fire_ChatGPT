@@ -1,3 +1,4 @@
+import {buildCapitalProjects} from './equipmentCapitalPlanning';
 import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
 import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
@@ -169,7 +170,9 @@ export function providerCallQuestions(evidence?: ProviderEvidence, savedContract
   if (evidence?.quality?.some(metric => /cardiac arrest|ROSC/i.test(metric.label))) {
     questions.push('How does the EMS quality team review CPR events today, and what information is hard to capture?');
   }
-  if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
+  const capital=buildCapitalProjects(equipment);
+  if(capital.length)for(const p of capital)questions.push(p.projectId+': '+p.nextAction);
+  else if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
   questions.push(reportedFleet
     ? 'Which makes and models are in service today, and what are their service and replacement dates?'
     : 'Which devices are in service on front-line units, reserves, and public-access sites?');

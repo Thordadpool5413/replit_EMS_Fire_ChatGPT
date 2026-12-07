@@ -7,7 +7,7 @@ import type {ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 const records=(key:string)=>findProviderEvidenceByConfirmedKeys([key])?.equipment??[];
 test('retained Westbrook proposal and Pembroke authorization are distinct documentary signals, never active pipeline',()=>{
  const westbrook=records('FDID:ME:C0260').find(r=>r.status==='Proposed purchase')!;
- const pembroke=records('FDID:FL:06272').find(r=>r.model==='LIFEPAK 35')??records('FDID:FL:06272').find(r=>r.quantity===21);
+ const pembroke=records('FDID:FL:10082').find(r=>r.model==='LIFEPAK 35')!;
  assert.equal(replacementEvidence(westbrook).signals[0]?.label,'Replacement proposal documented');
  assert.equal(replacementEvidence(westbrook).currentOpportunityVerified,false);
  // Odessa and Muskegon have explicit authorization for replacement, not just purchases.
@@ -17,7 +17,8 @@ test('retained Westbrook proposal and Pembroke authorization are distinct docume
  const muskegon=records('FDID:MI:06110').find(r=>r.status==='Purchase approved')!;
  assert.equal(replacementEvidence(muskegon).hasDocumentedPlan,true);
  assert.equal(replacementEvidence(muskegon).currentOpportunityVerified,false);
- if(pembroke)assert.equal(replacementEvidence(pembroke).currentOpportunityVerified,false);
+ assert.equal(replacementEvidence(pembroke).signals[0]?.label,'Replacement authorization documented');
+ assert.equal(replacementEvidence(pembroke).currentOpportunityVerified,false);
 });
 test('historic service and acquisition dates cannot establish open replacement opportunity',()=>{
  const orange=records('FDID:FL:07252').find(r=>r.serviceEnds==='2025-07-30')!;
@@ -26,8 +27,10 @@ test('historic service and acquisition dates cannot establish open replacement o
  const normal=records('FDID:IL:MK332').find(r=>r.lastPurchasedOn==='2016')!;
  assert.deepEqual(replacementEvidence(normal).dates,[{label:'Purchase reported',date:'2016'}]);
  assert.equal(replacementEvidence(normal).currentOpportunityVerified,false);
- const flagler=records('FDID:FL:09000').find(r=>r.assetContext?.events?.some(e=>e.kind==='replacement-reported'));
- if(flagler)assert.equal(replacementEvidence(flagler).hasDocumentedPlan,false);
+ const flagler=records('FDID:FL:61091').find(r=>r.assetContext?.events?.some(e=>e.kind==='replacement-reported'));
+ assert.ok(flagler);
+ assert.equal(replacementEvidence(flagler).hasDocumentedPlan,false);
+ assert.equal(replacementEvidence(flagler).signals[0]?.label,'Replacement reported historically');
  const generic:ProviderEquipmentEvidence={category:'monitor',status:'Purchase approved',details:'Approved new monitors',source:{label:'Example',date:'2026-01-01',url:'https://example.gov/record'},approvedOn:'2026-01-01'};
  assert.equal(replacementEvidence(generic).hasDocumentedPlan,false);
  const ended:ProviderEquipmentEvidence={...generic,status:'Service agreement',warrantyEnds:'2024',serviceEnds:'2025'};

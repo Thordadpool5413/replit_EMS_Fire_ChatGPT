@@ -92,3 +92,15 @@ export function parseWaRateShard(value:unknown): WaRateShard {
   }
   return x;
 }
+
+/** Retained native record, including the source's own role and service geography.
+ * Never a current rate, reimbursement, verified operating territory or new identity. */
+export type WaRateObservation={role:'rate-setting'|'contractor';row:WaRate;observedOn:string;sourceUrl:string};
+export function waRateObservation(row:WaRate,role:WaRateObservation['role'],edition:{observedOn:string;sourceUrl:string}):WaRateObservation{
+ if(!validWaRate(row)||role==='contractor'&&row.rate_type!=='contract1'||edition.sourceUrl!=='https://data.wa.gov/d/r9b2-b8ff'||edition.observedOn!=='2026-12-02')throw Error('Invalid retained Washington rate observation');
+ return {role,row:{...row},observedOn:edition.observedOn,sourceUrl:edition.sourceUrl};
+}
+export function waReportedServiceCounties(row:WaRate,lookup:(state:string,label:string)=>string|undefined){
+ const labels=(row.service_counties??'').split(',').map(s=>s.trim()).filter(Boolean);
+ return [...new Set(labels.map(label=>lookup('WA',label)).filter((id):id is string=>!!id))].sort();
+}

@@ -94,3 +94,19 @@ test('geographic scope partitions same-county overlap and national-only rows wit
  assert.deepEqual(files['reconciliation-FL.json'].geographyScope.counties['12009'].test,{sourceOnly:0,routeOnly:0,both:1,neither:0});
  assert.deepEqual(files['reconciliation-FL.json'].geographyScope.counties['12095'].test,{sourceOnly:0,routeOnly:1,both:0,neither:0});
 });
+
+test('reported Washington rate service geography independently reaches multiple counties without any provider assignment',async()=>{
+ const e=new NationalReconciliation(['WA'],new Map([['53033','WA'],['53061','WA'],['53053','WA']]));
+ e.profile('WA','registry/usfa:WA:1',{counties:['53053'],sourceKeys:['FDID:WA:1']});
+ e.register('wa-rates','Published rates','native source row','fixture');
+ const observation={role:'rate-setting' as const,observedOn:'2026-12-02',sourceUrl:'https://data.wa.gov/d/r9b2-b8ff',row:{sourceRow:1,gaso_name:'Example',gaso_npi:'1234567890',rate_type:'resident' as const,effective_date:'2025-01-01T00:00:00.000',recorded_date:'2024-12-01T00:00:00.000',service_counties:'King, Snohomish'}};
+ e.add('wa-rates',{id:'1',status:'identity_unresolved',reason:'held',sourceState:'WA',sourceCounties:['53033','53061'],waRateObservation:observation,candidates:[{state:'WA',route:'registry/usfa:WA:1'}]});
+ assert.throws(()=>e.add('wa-rates',{id:'2',status:'identity_unresolved',reason:'held',sourceState:'WA',sourceCounties:['12009'],waRateObservation:observation}));
+ const files:Record<string,any>={};await e.publish(async(n,p)=>{files[n]=JSON.parse(p)});
+ assert.equal(files['reconciliation-national.json'].national['wa-rates'].records,1);
+ const wa=files['reconciliation-WA.json'];
+ assert.equal(wa.counties['53033']['wa-rates'].records,1);assert.equal(wa.counties['53061']['wa-rates'].records,1);
+ assert.deepEqual(wa.counties['53053'],{});assert.deepEqual(wa.providers['registry/usfa:WA:1'],{});
+ assert.equal(wa.geographyScope.counties['53061']['wa-rates'].sourceOnly,1);
+ assert.deepEqual(files['reconciliation-source-wa-rates.json'].records[0].waRateObservation,observation);
+});

@@ -11,6 +11,7 @@ import type {OrganizationBillingReference} from '../src/services/retainedOrganiz
 import type {PhysicianSourceRow} from '../src/services/providerPhysicianRelationships';
 import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
 import type {PracticeSourceObservation} from '../src/services/nppesMonthlySecondary';
+import type {WaRateObservation} from '../src/services/waAmbulanceRates';
 import type {StationSourceObservation} from '../src/services/stationHistory';
 type Destination={section:string;label:string;scope:string};
 const destinations:Record<string,Destination>=mapping.relationshipDestinations.datasets;
@@ -18,7 +19,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;
@@ -47,6 +48,7 @@ export class NationalReconciliation {
     assert.ok(row.id&&row.reason&&statuses.includes(row.status)&&!d.ids.has(row.id),'Invalid or duplicate source record '+dataset+'/'+row.id);
     assert.ok(Number.isSafeInteger(row.observations??1)&&(row.observations??1)>=0);
     assert.ok(!row.sourceCounty||this.countyState.has(row.sourceCounty),'Unknown source county');
+    if(row.sourceCounties){assert.ok(!row.sourceCounty&&row.sourceState==='WA'&&['wa-rates','wa-contractors'].includes(dataset)&&row.waRateObservation,'Multiple source counties require the retained Washington service-county record');assert.ok(new Set(row.sourceCounties).size===row.sourceCounties.length&&row.sourceCounties.every(c=>this.countyState.get(c)===row.sourceState),'Invalid source county set');}
     const linked=row.status==='linked'||row.status==='geography_unresolved';
     assert.equal(Boolean(row.routes?.length),linked,'Verified route/status mismatch '+dataset+'/'+row.id);
     // Preserve the source family and its existing verified/held routes. These
@@ -79,6 +81,7 @@ export class NationalReconciliation {
           const countyState=this.countyState.get(row.sourceCounty)!;
           stateSet.add(countyState);
         }
+        for(const county of row.sourceCounties??[]){countySet.add(county);stateSet.add(this.countyState.get(county)!);}
         const sourceStates=new Set(stateSet),sourceCounties=new Set(countySet),routeStates=new Set<string>(),routeCounties=new Set<string>();
         const seen=new Set<string>();
         for(const route of [...(row.routes??[]),...(row.candidates??[])]){
@@ -106,7 +109,7 @@ export class NationalReconciliation {
       const counties=Object.fromEntries(Object.entries(byCounty).filter(([c])=>this.countyState.get(c)===state));
       await write('reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,counts:byState[state],counties,providers:byProvider[state],geographyScope:{state:scopeStates[state],counties:Object.fromEntries(Object.keys(counties).map(c=>[c,scopeCounties[c]]))}}));
     }
-    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,geographyScope:{national:scopeNational,states:scopeStates},profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state, source-county jurisdiction and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Independent geography scope partitions each dataset at each destination into source-only, verified-route-only, both or neither; candidate routes never establish scope. These are not provider service areas or additive counts across geographies.','Private database and unadapted raw sources are not certified.']}));
+    await write('reconciliation-national.json',JSON.stringify({schemaVersion:1,scope:'Retained public source adapters only; not live production or complete acquisition',datasets:meta,national,states:byState,geographyScope:{national:scopeNational,states:scopeStates},profiles:this.profiles.size,countyCount:Object.keys(byCounty).length,limitations:['Source grains differ; never sum across datasets as unique providers or dollars.','Source-state, source-county jurisdiction and verified-route geography can overlap. Candidate routes do not contribute verified county or provider counts.','Records with no established source or route geography remain national only.','Independent geography scope partitions each dataset at each destination into source-only, verified-route-only, both or neither; candidate routes never establish scope. Washington rate rows may carry explicitly reported service-county context, not independently verified operating territory. Counts are nonadditive across geographies.','Private database and unadapted raw sources are not certified.']}));
   }
 }
 export function fundingStatus(status:string):Status{

@@ -1,6 +1,6 @@
 import React from 'react';
 import type {ProviderEvidence,ProviderStation,ProviderEvidenceSource} from '../../data/providerProfileEvidence';
-import {assetLifecycleObservations,assetScopeLabels,equipmentQuantityLabel,stationAllocationMatches} from '../../services/equipmentAssetLifecycle';
+import {assetLifecycleObservations,assetScopeLabels,equipmentQuantityLabel,stationAllocationMatches,replacementEvidence} from '../../services/equipmentAssetLifecycle';
 import {ProviderSourceLink} from './ProviderSourceLink';
 
 export function ProviderAssetAllocations({evidence,station,source}:{evidence?:ProviderEvidence;station?:ProviderStation;source?:ProviderEvidenceSource}){
@@ -20,7 +20,7 @@ export function ProviderAssetAllocations({evidence,station,source}:{evidence?:Pr
  </section>;
 }
 export function ProviderAssetLifecycle({evidence}:{evidence?:ProviderEvidence}){
- const rows=assetLifecycleObservations(evidence).filter(o=>o.row.assetContext);
+ const rows=assetLifecycleObservations(evidence).filter(o=>o.row.assetContext||replacementEvidence(o.row).dates.length);
  if(!rows.length)return null;
  return <section className="pr-panel" data-testid="provider-asset-lifecycle">
    <h2>Asset lifecycle and deployment evidence</h2>
@@ -29,6 +29,9 @@ export function ProviderAssetLifecycle({evidence}:{evidence?:ProviderEvidence}){
     <h3>{[o.row.manufacturer??o.row.brand,o.row.model??o.row.category].filter(Boolean).join(' ')}</h3>
     <p>{assetScopeLabels[o.scope]} · {o.row.status}</p>
     <p>{equipmentQuantityLabel(o.row)??'Quantity not reported'} · Source: {o.row.source.date}</p>
+    {replacementEvidence(o.row).dates.map(d=><p key={d.label}>{d.label}: {d.date}</p>)}
+    {replacementEvidence(o.row).signals.map((signal,i)=><p key={i}><strong>{signal.label}</strong> · {signal.date}. {signal.note}</p>)}
+    <p className="pr-muted">Current replacement opportunity not verified. Acquisition and service dates do not establish current possession or an active purchase.</p>
     {o.row.assetContext?.serviceTerm&&<p>Reported service term: {o.row.assetContext.serviceTerm}</p>}
     {o.events.length>0&&<ol>{o.events.map((event,i)=><li key={i}><strong>{event.date} · {event.kind}</strong><p>{event.note}</p></li>)}</ol>}
     <ProviderSourceLink source={o.row.source}/>

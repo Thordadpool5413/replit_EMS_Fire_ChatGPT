@@ -275,6 +275,11 @@ def validate(d):
                 equipment_counts[c+":evaluated"]+=1
                 equipment_counts[c+(":withEvidence" if selected else ":withoutEvidence")]+=1
                 if any(r["status"]=="In service reported" for r in selected):equipment_counts[c+":inServiceReported"]+=1
+            refs=p.get("documentReferenceFamilies",[])
+            assert len(refs)==len(set(refs)) and set(refs)<={"aed","monitor","cpr","ventilator"},key
+            for c in refs:equipment_counts[c+":documentReferences"]+=1
+            for c in refs:
+                if not any(r["category"]==c for r in observations):equipment_counts[c+":documentOnly"]+=1
             svc=p["serviceClassification"]
             obs=svc["observations"]
             assert set(svc["clinical"])=={v for o in obs for v in o.get("clinical",[])},key
@@ -552,6 +557,10 @@ def validate(d):
     equipment_reference_counts=Counter()
     equipment_reference_geography=Counter()
     equipment_reference_providers=set()
+    verified_equipment_award_projections=0
+    equipment_award_shards={}
+    equipment_source_delivery_shards={}
+    equipment_native_seen=set()
     for dataset,expected_count in expected.items():
         ledger=read(d/("reconciliation-source-"+dataset+".json"))
         assert ledger["dataset"]==dataset and ledger["schemaVersion"]==1
@@ -600,7 +609,30 @@ def validate(d):
                 equipment_reference_counts["recordsWithReferences"]+=1
                 equipment_reference_counts["records:"+dataset]+=1
                 equipment_reference_counts["providerLinkedRecords" if row.get("routes") else "providerUnlinkedRecords"]+=1
-                for target in row.get("routes",[]):equipment_reference_providers.add((target["state"],target["route"]))
+                for target in row.get("routes",[]):
+                    key=(target["state"],target["route"])
+                    equipment_reference_providers.add(key)
+                    state,route=key
+                    if row.get("stateEmsObservation"):
+                        native=row["stateEmsObservation"]
+                        if state not in equipment_award_shards:equipment_award_shards[state]=read(d/("awards-"+state+".json"))
+                        # All generated state award rows use exact native IDs.
+                        matched=[f for entries in equipment_award_shards[state]["byProvider"].values() for f in entries if f.get("evidenceId")==native["recordId"]]
+                        assert len(matched)==1,(dataset,row["id"],key)
+                        fund=matched[0]
+                        assert fund["equipmentSource"]=={"recordId":native["recordId"],"field":source_field,"text":source_text,"role":"grant-recipient"},row["id"]
+                        assert fund["identityReview"]["recordId"]==native["recordId"]
+                        # Validate target against native provider key, not merely a matching award somewhere in the state.
+                        target_id=route.split("/",1)[1]
+                        provider_key=target_id.replace("usfa:","FDID:",1) if target_id.startswith("usfa:") else target_id.replace("nppes:","NPI:",1) if target_id.startswith("nppes:") else "STATE-EMS:"+state+(":license:" if state in ("FL","MA") else ":agency-code:")+target_id
+                        assert fund["identityReview"]["providerKey"]==provider_key,(row["id"],key)
+                        assert {m["family"] for m in reference["mentions"]}<=set(equipment_population[key].get("documentReferenceFamilies",[])),key
+                        if state not in equipment_source_delivery_shards:equipment_source_delivery_shards[state]=read(d/("source-delivery-public-"+state+".json"))
+                        receipt=equipment_source_delivery_shards[state]["providers"][route]
+                        assert receipt["groupRows"].get("equipment-document-references",0)>=len(reference["mentions"]),key
+                        assert native["recordId"] not in equipment_native_seen
+                        equipment_native_seen.add(native["recordId"])
+                        verified_equipment_award_projections+=1
                 for state in row.get("sourceScopeStates",[]):equipment_reference_geography["sourceState:"+state]+=1
                 if row.get("sourceCounty"):equipment_reference_geography["sourceCountyRecords"]+=1
                 for m in reference["mentions"]:
@@ -615,9 +647,13 @@ def validate(d):
                         assert m["context"]=="equipment reference" and type(m["quantity"]) is int and 1<=m["quantity"]<=999
                         assert str(m["quantity"])==m["quantityText"]
                         prefix=encoded[:m["start"]*2].decode("utf-16-le")
-                        assert re.search(r"(?:^|\s)(?:\("+re.escape(m["quantityText"])+r"\)|"+re.escape(m["quantityText"])+r")\s+(?:x\s+)?$",prefix,re.I)
+                        suffix=encoded[m["end"]*2:].decode("utf-16-le")
+                        if m["quantityPosition"]=="before":
+                            assert re.search(r"(?:^|\s)(?:\("+re.escape(m["quantityText"])+r"\)|"+re.escape(m["quantityText"])+r")\s+(?:x\s+)?$",prefix,re.I)
+                        else:
+                            assert m["quantityPosition"]=="after" and re.match(r"^\s*\("+re.escape(m["quantityText"])+r"\)(?=\s*(?:$|[;,.)]))",suffix,re.I)
                         equipment_reference_counts["literalQuantityMentions"]+=1
-                    else:assert "quantityText" not in m
+                    else:assert "quantityText" not in m and "quantityPosition" not in m
             if dataset=="archive-contacts":
                 key=row["id"]
                 assert key not in contact_seen
@@ -855,6 +891,7 @@ def validate(d):
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     equipment_reference_counts["uniqueLinkedProviderRoutes"]=len(equipment_reference_providers)
+    equipment_reference_counts["stateAwardNativeProviderAndConsumerReceipts"]=verified_equipment_award_projections
     print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}

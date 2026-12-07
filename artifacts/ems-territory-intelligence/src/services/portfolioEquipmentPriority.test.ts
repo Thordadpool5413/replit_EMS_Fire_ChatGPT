@@ -111,3 +111,14 @@ test('full population includes unknown categories independently, without duplica
  const legacy={...snapshot};delete legacy.population;
  assert.equal(portfolioEquipmentCoverage(parsePortfolioEquipmentPriority(legacy)),undefined);
 });
+
+test('document references remain separate from installed and structured equipment coverage',()=>{
+ const a={...provider('10','FL',[]),documentReferenceFamilies:['aed','cpr'] as const};
+ const b={...provider('20','FL',[equipment('aed')]),documentReferenceFamilies:['aed'] as const};
+ const snapshot=buildPortfolioEquipmentPriority([{...a,documentReferenceFamilies:[...a.documentReferenceFamilies]},{...b,documentReferenceFamilies:[...b.documentReferenceFamilies]}]);
+ const national=portfolioEquipmentCoverage(parsePortfolioEquipmentPriority(snapshot))!;
+ assert.deepEqual(national.documentReferenceCoverage.aed,{withReferences:2,referenceOnly:1,withoutEither:0});
+ assert.equal(national.categories.aed.withEvidence,1);
+ assert.equal(national.categories.cpr.withEvidence,0);
+ assert.equal(national.documentReferenceCoverage.cpr.referenceOnly,1);
+});

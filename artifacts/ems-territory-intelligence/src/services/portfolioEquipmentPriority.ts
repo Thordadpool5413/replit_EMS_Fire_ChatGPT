@@ -19,6 +19,8 @@ export type PortfolioEquipmentProviderInput = {
   associatedCounties?: {fips:string;name:string}[];
   kind: 'ems' | 'fire' | 'combined';
   serviceClassification?:ProviderServiceClassification;
+  /** Documentary references are a separate research measure, never inventory. */
+  documentReferenceFamilies?:PrimaryEquipmentCategory[];
   equipment: ProviderEquipmentEvidence[];
 };
 
@@ -40,10 +42,15 @@ export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySn
     (county==='all'||equipmentDirectoryCounties({...p,equipment:[]}).some(c=>p.ref.state+'/'+c.fips===county))&&matchesProviderService(p.serviceClassification,clinical,transport));
   const evidence=new Map(snapshot.providers.map(p=>[p.evidenceKey,p.equipment]));
   const categories=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withEvidence:0,withoutEvidence:0,inServiceReported:0,inServiceQuantity:0,namedInServiceManufacturer:0,otherLifecycleOnly:0}])) as Record<PrimaryEquipmentCategory,EquipmentCategoryCoverage>;
+  const documentReferenceCoverage=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withReferences:0,referenceOnly:0,withoutEither:0}])) as Record<PrimaryEquipmentCategory,{withReferences:number;referenceOnly:number;withoutEither:number}>;
   for(const p of selected){
     const rows=evidence.get(portfolioProviderKey(p.ref))??[];
     for(const category of PRIMARY_EQUIPMENT_CATEGORIES){
       const c=categories[category],facts=rows.filter(r=>r.category===category),active=facts.filter(r=>r.status==='In service reported');
+      const doc=documentReferenceCoverage[category],hasReference=p.documentReferenceFamilies?.includes(category)??false;
+      if(hasReference)doc.withReferences++;
+      if(hasReference&&!facts.length)doc.referenceOnly++;
+      if(!hasReference&&!facts.length)doc.withoutEither++;
       if(facts.length)c.withEvidence++;else c.withoutEvidence++;
       if(active.length)c.inServiceReported++;
       if(active.some(r=>Number.isSafeInteger(r.quantity)&&r.quantity!>=0))c.inServiceQuantity++;
@@ -51,7 +58,7 @@ export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySn
       if(facts.length&&!active.length)c.otherLifecycleOnly++;
     }
   }
-  return {providerCount:selected.length,evaluationCount:selected.length*PRIMARY_EQUIPMENT_CATEGORIES.length,categories,providers:selected};
+  return {providerCount:selected.length,evaluationCount:selected.length*PRIMARY_EQUIPMENT_CATEGORIES.length,categories,documentReferenceCoverage,providers:selected};
 }
 export type PortfolioEquipmentProvider = PortfolioEquipmentProviderInput & {
   evidenceKey: string;
@@ -106,6 +113,7 @@ export function buildPortfolioEquipmentPriority(
     const key=portfolioProviderKey(provider.ref);
     if(population.has(key))throw new Error('Equipment priority contains a duplicate provider profile: '+key);
     if(!['ems','fire','combined'].includes(provider.kind)||equipmentDirectoryCounties(provider).some(c=>!/^\d{5}$/.test(c.fips)))throw new Error('Invalid equipment directory scope: '+key);
+    if(provider.documentReferenceFamilies&&(!Array.isArray(provider.documentReferenceFamilies)||new Set(provider.documentReferenceFamilies).size!==provider.documentReferenceFamilies.length||provider.documentReferenceFamilies.some(f=>!PRIMARY_EQUIPMENT_CATEGORIES.includes(f))))throw Error('Invalid equipment documentary reference families: '+key);
     const {equipment,...directory}=provider;
     population.set(key,{...directory,associatedCounties:equipmentDirectoryCounties(provider)});
     if(!equipment.length)continue;
@@ -165,7 +173,7 @@ export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipm
     if(byKey.size!==snapshot.providers.length)throw Error('Duplicate equipment evidence route');
     rebuilt=buildPortfolioEquipmentPriority(snapshot.population.map(p=>{
       const row=byKey.get(portfolioProviderKey(p.ref));
-      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||JSON.stringify(row.serviceClassification)!==JSON.stringify(p.serviceClassification)||
+      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||JSON.stringify(row.serviceClassification)!==JSON.stringify(p.serviceClassification)||JSON.stringify(row.documentReferenceFamilies)!==JSON.stringify(p.documentReferenceFamilies)||
         JSON.stringify(equipmentDirectoryCounties(row))!==JSON.stringify(equipmentDirectoryCounties({...p,equipment:[]}))))throw Error('Equipment evidence and directory scope disagree');
       return {...p,equipment:row?.equipment??[]};
     }));

@@ -55,3 +55,14 @@ test('missing source edition and malformed county are explicitly unreported',()=
  const o=build(project(practice('linked_operating_identity','invalid',''))).observations[0];
  assert.equal(o.source.date,'Source date unreported');assert.match(o.limitation,/county unresolved/);
 });
+
+test('a linked equipment document reference reaches bounded sales context without an installed asset claim',()=>{
+ const p=project(group('equipment-document-references','equipment',[{recordId:'award-1',sourceField:'stateEmsObservation.purpose',start:0,family:'aed',matchedText:'AED',quantity:4,role:'grant-recipient','source.label':'Grant','source.date':'2026-01-01','source.url':'https://example.gov/grant'}]));
+ const c=build(p);
+ assertProjectionDelivery(c,[p]);
+ assert.equal(c.preparation[0].groupId,'equipment-document-references');
+ assert.equal(c.observations[0].identityBasis,'native');
+ assert.match(c.preparation[0].limitation,/not installed stock/);
+ assert.match(c.preparation[0].question,/literal count 4/);
+ assert.match(formatSourceContext(c),/who owns them/);
+});

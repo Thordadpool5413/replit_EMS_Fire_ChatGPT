@@ -32,3 +32,14 @@ test('retained Medicare response edition metadata is mapped, not an unresolved s
  assert.equal(result.counts.mapped['medicare:schemaVersion'],1);
  assert.equal(result.counts.unmapped['medicare:schemaVersion'],undefined);
 });
+
+test('provider equipment text appears in the registered source context, with original role and no installed row',()=>{
+ const source={label:'Grant',date:'2026-01-01',url:'https://example.gov/award'};
+ const brief={payments:[],facts:[],evidence:{funding:[{title:'Grant for AEDs',status:'Awarded',basis:'Grant only',source,equipmentSource:{recordId:'row-1',field:'stateEmsObservation.purpose',text:'AED (4)',role:'grant-recipient'}}]}} as unknown as PublicBrief;
+ const result=projectPublicFields(brief);
+ const rows=result.groups.find(g=>g.id==='equipment-document-references')!.rows;
+ assert.equal(rows.length,1);
+ for(const [field,value] of [['recordId','row-1'],['family','aed'],['quantity',4],['quantityPosition','after'],['originalText','AED (4)']] as const)assert.equal(rows[0].find(f=>f.field===field)?.value,value);
+ assert.equal(result.counts.mapped['equipment:quantity'],undefined);
+ assert.equal(result.counts.unmapped['funding:equipmentSource.text'],undefined);
+});

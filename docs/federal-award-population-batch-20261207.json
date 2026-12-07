@@ -1,0 +1,64 @@
+{
+  "source": "USAspending",
+  "checked": "2026-12-07",
+  "base": "8d9c1b7dc8814c70453956d8277ab5f4c482da57",
+  "opening": 33,
+  "attempted": 20,
+  "accepted": [
+    "CONT_AWD_36C25523P0090_3600_-NONE-_-NONE-",
+    "CONT_AWD_36C25725K0340_3600_36C10G23D0063_3600",
+    "CONT_AWD_693JF723F00045N_6938_693JF723D000003_6938",
+    "CONT_AWD_70B02C24F00000186_7014_70B03C23A00000027_7014",
+    "CONT_AWD_70CMSW24FC0000050_7012_70B03C23A00000038_7014",
+    "CONT_AWD_N0018919PZ066_9700_-NONE-_-NONE-",
+    "CONT_AWD_15JA1124F00000014_1501_15JA0523A00000108_1501",
+    "CONT_AWD_15JA1126F00000017_1501_15JA0523A00000108_1501",
+    "CONT_AWD_15JA2125F00000005_1501_15JA0523A00000108_1501",
+    "CONT_AWD_15JA2126F00000012_1501_15JA0523A00000108_1501"
+  ],
+  "held": [
+    {
+      "id": "CONT_AWD_15JA2626F00000003_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA3825P00000063_1501_-NONE-_-NONE-",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA3826F00000007_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA3924F00000012_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6223F00000066_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6224F00000046_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6225F00000003_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6226F00000002_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6423F00000013_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    },
+    {
+      "id": "CONT_AWD_15JA6424F00000005_1501_15JA0523A00000108_1501",
+      "reason": "Error: No complete JSON"
+    }
+  ],
+  "closing": 43,
+  "sourceRows": 377,
+  "providerRelationshipsClosed": 0
+}

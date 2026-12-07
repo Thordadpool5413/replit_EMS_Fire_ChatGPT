@@ -60,8 +60,20 @@ try {
   };
   const openUntil = async (panelSelector, expression, label) => {
     for (let i = 0; i < 100; i++) {
-      if (await ev(`Boolean(${expression})`)) return;
-      await ev(`(()=>{const panel=document.querySelector(${JSON.stringify(panelSelector)});const summary=panel?.querySelector('summary');if(summary&&!panel.open)summary.click();})()`);
+      const ready = await ev(`(() => {
+        const panel = document.querySelector(${JSON.stringify(panelSelector)});
+        if (!panel) return false;
+        let closed;
+        for (let detail = panel.closest('details'); detail; detail = detail.parentElement?.closest('details')) {
+          if (!detail.open) closed = detail;
+        }
+        if (closed) {
+          closed.querySelector(':scope > summary')?.click();
+          return false;
+        }
+        return Boolean(${expression});
+      })()`);
+      if (ready) return;
       await pause(300);
     }
     throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
@@ -190,7 +202,7 @@ try {
     const rowSelector=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
     const dl=rowSelector+' [data-source-grain='+JSON.stringify(grain)+']';
     if(openSourceDetails)await openUntil(rowSelector+' details[data-operational-record]','document.querySelector('+JSON.stringify(rowSelector+' details[data-operational-record][open]')+')','original operational details '+row.id);
-    await wait('document.querySelector('+JSON.stringify(dl)+')','original retained source '+row.id);
+    await wait('document.querySelector('+JSON.stringify(dl)+')?.innerText.trim()','visible original retained source '+row.id);
     const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(dl)+');const tr=d.closest("tr");return {fields:Object.fromEntries([...d.querySelectorAll("dt")].map(t=>[t.innerText,t.nextElementSibling.innerText])),text:tr.innerText,providerLinks:tr.lastElementChild.querySelectorAll("a").length};})()');
     for(const [label,value] of Object.entries(expected))assert.equal(rendered.fields[label],value,'Original funding field '+label);
     if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held funding may not create a provider link');

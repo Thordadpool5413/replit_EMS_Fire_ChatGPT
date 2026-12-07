@@ -359,10 +359,17 @@ try {
       console.log('PASS ' + width + 'px / ' + topic);
       } catch (error) { failures.push(error.message); console.error('LAYOUT_FAILURE ' + error.message); }
     }
-    // Theme changes stay visual and must keep this profile readable.
-    await ev('document.documentElement.classList.add("dark")');
-    assert.equal(await ev('getComputedStyle(document.querySelector(".agency-command-profile")).backgroundColor'), 'rgb(246, 248, 251)');
-    await ev('document.documentElement.classList.remove("dark")');
+    // Exercise the application's theme control with the saved profile still open.
+    for (const [theme, background] of [['dark', 'rgb(16, 27, 32)'], ['daylight', 'rgb(246, 248, 251)']]) {
+      await ev(`(() => {
+        const select = document.querySelector('select[aria-label="Appearance theme"]');
+        select.value = ${JSON.stringify(theme)};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await waitFor(cdp, `document.documentElement.dataset.theme === ${JSON.stringify(theme)} &&
+        getComputedStyle(document.querySelector('.agency-command-profile')).backgroundColor === ${JSON.stringify(background)}`,
+        'saved profile ' + theme + ' theme');
+    }
   }
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');

@@ -90,7 +90,9 @@ try {
   for (const destination of [...destinations,...extra]) {
     await ev('document.querySelector(".pi-mobile-more").open=true');
     await ev('(()=>{const b=[...document.querySelectorAll(".pi-mobile-nav button")].find(b=>(b.getAttribute("aria-label")||b.textContent).trim()==='+JSON.stringify(destination)+');if(!b)throw Error("Missing destination");b.click()})()');
-    await ev('new Promise(r=>setTimeout(r,1000))');
+    await waitFor(cdp, `[...document.querySelectorAll('.pi-mobile-nav button[aria-current="page"]')]
+      .some(button => (button.getAttribute('aria-label') || button.textContent).trim() === ${JSON.stringify(destination)})`,
+      'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'workspace-'+destination.replace(/[^a-z0-9]+/gi,'-')+'.png'),Buffer.from(shot.result.data,'base64'));

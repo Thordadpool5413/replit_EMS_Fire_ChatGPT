@@ -2,6 +2,8 @@
 
 Start every development session by reading MASTER_DEVELOPMENT_DIRECTIVE.md, EXECUTION_ROADMAP.md, REQUIREMENTS_MATRIX.md, DATA_COVERAGE_REPORT.json, DATA_DISPLAY_MAPPING.json, RESEARCH_BACKLOG.md and VALIDATION_REPORT.md, along with this file. Inspect the current remote main and local changes before editing. These root files govern subsequent work. Preserve the supplied master text and appended interpretation instructions. Historical ATLAS text and its line-number matrix are archived under docs/history, not competing specifications. Incorporate future user-authorized amendments explicitly and retain their history. The directive takes precedence over conflicting historical project guidance.
 
+Apply the [national full-stack completion directive](docs/national-full-stack-completion-directive.md) to reconciliation work and use its [checkpoint](docs/national-full-stack-reconciliation.md) to resume from the latest verified evidence.
+
 Work the highest-priority open roadmap item with usable evidence. If a source is unavailable, enter its reason, affected population and next action in the research backlog and execute independent work. Preserve existing public routes, user records, permissions and historical records. Keep provider, station, billing entity, purchasing authority and geography distinct. Use the existing Replit deployment and GitHub repository.
 
 For each cycle:

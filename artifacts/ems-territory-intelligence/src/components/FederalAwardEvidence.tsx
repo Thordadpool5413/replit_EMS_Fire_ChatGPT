@@ -43,7 +43,7 @@ export function FederalAwardEvidenceLookup({awardNumber,sourceState,sourceRecipi
   if(!awardId)return;
   request.current?.abort();const controller=new AbortController();request.current=controller;
   setResult(undefined);setError('');setBusy(true);
-  try{const p=await loadFederalDiscovery({state:'all',fromYear:2000,topic:'grants',page,awardId},controller.signal);
+  try{const p=await loadFederalDiscovery({state:'all',fromYear:2008,topic:'grants',page,awardId},controller.signal);
    if(request.current===controller&&!controller.signal.aborted)setResult(p);
   }catch{if(request.current===controller&&!controller.signal.aborted)setError('Federal award lookup unavailable or invalid. No evidence was inferred.');}
   finally{if(request.current===controller)setBusy(false);}
@@ -53,7 +53,7 @@ export function FederalAwardEvidenceLookup({awardNumber,sourceState,sourceRecipi
   <button type="button" className="workspace-button" disabled={busy} onClick={()=>void run()}>{busy?'Checking federal award…':'Check exact federal award'}</button>
   {error&&<p role="alert">{error}</p>}
   {result&&<div>
-   <p>USAspending · {new Date(result.fetchedAt).toLocaleString()} · page {result.query.page}. AFG listing 97.044; domestic state/DC recipients; activity since 2000.</p>
+   <p>USAspending · {new Date(result.fetchedAt).toLocaleString()} · page {result.query.page}. AFG listing 97.044; domestic state/DC recipients; activity since January 2008. Older awards require separate historical acquisition.</p>
    <p>{result.sourceRows} source rows · {result.withheld} withheld · {result.duplicates} duplicates · {result.warnings} source messages.</p>
    {(result.nextPage!==null||result.scopeCapped||result.warnings>0||result.withheld>0)&&<p role="status">Incomplete or limited source scope. Do not treat a returned candidate as unique.</p>}
    {!result.candidates.length&&<p>No validated exact matches on this page. This does not establish absence of an award or funding.</p>}

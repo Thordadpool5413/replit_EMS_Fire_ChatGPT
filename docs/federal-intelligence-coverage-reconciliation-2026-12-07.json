@@ -1,0 +1,131 @@
+{
+  "baseCommit": "c5aac1bd9562e40e868cd6490aae20595e65d0ed",
+  "changedStates": [
+    "FL"
+  ],
+  "contractDetails": 376,
+  "definedPaths": 1140,
+  "grantDetails": 8,
+  "heldByDataset": {
+    "archive-contacts": {
+      "identity_unresolved": 9556
+    },
+    "funding-afg": {
+      "ambiguous": 1306,
+      "identity_unresolved": 39227
+    },
+    "funding-other": {
+      "ambiguous": 44,
+      "identity_unresolved": 697
+    },
+    "funding-pa": {
+      "ambiguous": 114,
+      "identity_unresolved": 1290
+    },
+    "funding-state-ems": {
+      "ambiguous": 3,
+      "identity_unresolved": 159,
+      "review_required": 58
+    },
+    "historical-stations": {
+      "identity_conflict": 10994,
+      "identity_unresolved": 26416
+    },
+    "neris-departments": {},
+    "neris-incidents": {
+      "identity_unresolved": 16
+    },
+    "nfirs-incidents": {
+      "identity_unresolved": 2986
+    },
+    "nppes-practices": {
+      "geography_unresolved": 28,
+      "identity_unresolved": 430
+    },
+    "official-credential": {
+      "identity_conflict": 3,
+      "identity_unresolved": 176,
+      "review_required": 14
+    },
+    "official-enrollment": {
+      "ambiguous": 164,
+      "identity_unresolved": 4724
+    },
+    "organization-billing": {
+      "identity_unresolved": 4756
+    },
+    "physician-annual": {},
+    "physician-cms": {},
+    "physician-measures": {},
+    "physician-procedures": {},
+    "physician-scores": {},
+    "provider-facts": {},
+    "provider-geography": {
+      "geography_unresolved": 269
+    },
+    "provider-identities": {},
+    "wa-contractors": {
+      "identity_unresolved": 17,
+      "review_required": 22
+    },
+    "wa-rates": {
+      "ambiguous": 23,
+      "identity_unresolved": 244,
+      "review_required": 39
+    }
+  },
+  "heldSourceRecords": 103775,
+  "nationalCoverageDifferences": {
+    "brief.equipment": {
+      "after": 59,
+      "before": 58
+    },
+    "brief.funding": {
+      "after": 8464,
+      "before": 8463
+    },
+    "brief.identity": {
+      "after": 45579,
+      "before": 45580
+    },
+    "brief.people": {
+      "after": 36409,
+      "before": 36410
+    },
+    "brief.procurement": {
+      "after": 28,
+      "before": 27
+    },
+    "brief.service": {
+      "after": 30153,
+      "before": 30154
+    },
+    "directoryCounty": {
+      "after": 45310,
+      "before": 45311
+    },
+    "manufacturer": {
+      "after": 48,
+      "before": 47
+    },
+    "profileMapPoint": {
+      "after": 38561,
+      "before": 38562
+    },
+    "profiles": {
+      "after": 45579,
+      "before": 45580
+    }
+  },
+  "observedPaths": 905,
+  "populationAfter": 45579,
+  "populationBefore": 45580,
+  "reports": {
+    "DATA_COVERAGE_REPORT.json": "19b7be0c2f02417ae83ea6b7a8f33e0aa29cd6698308e03bdc2ffc9712583bb1",
+    "INTELLIGENCE_ELIGIBILITY_REPORT.json": "f8cad9ff0b489c465092ea111c2f935b5e3f4e75b42828f8698c85b556264656"
+  },
+  "stateProfileDeltas": {
+    "FL": -1
+  },
+  "validatedHistoricalPurchaseScope": "nonmedical-communications"
+}

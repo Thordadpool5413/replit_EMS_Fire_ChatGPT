@@ -106,6 +106,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     counters.contractRows++;
     accept(names.get(normalizeAwardRecipientName(r.recipient)), {
       title: 'Federal contract recipient · ' + r.id,
+      equipmentSource:{recordId:'usaspending:'+r.id,field:'otherFundingObservation.record.description',text:r.description,role:'contract-recipient'},
       status: 'Awarded',
       ...(r.awardAmount != null ? { amount: r.awardAmount } : {}),
       basis:
@@ -134,6 +135,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
         counters.stateGrantRows++;
         accept(byCountyAndName.get(texasRecipientKey(row.recipient, row.county)), {
           title: 'Texas HB 2604 award · ' + row.purpose,
+          equipmentSource:{recordId:'texas:'+edition.date+':'+row.index+':'+row.page,field:'otherFundingObservation.record.purpose',text:row.purpose,role:'grant-recipient'},
           status: 'Awarded',
           fiscalYear: 2026,
           amount: row.amount,

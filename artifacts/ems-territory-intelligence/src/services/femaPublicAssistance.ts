@@ -101,6 +101,7 @@ function fundingEvidence(
 
   return {
     evidenceType: 'fema-public-assistance',
+    ...(row.projectTitle?{equipmentSource:{recordId:row.id,field:'paObservation.projectTitle',text:row.projectTitle,role:'assistance-applicant' as const}}:{}),
     evidenceId,
     documentId: row.applicantId,
     awardCode: `DR${row.disasterNumber}-PW${row.pwNumber}-v${version}`,

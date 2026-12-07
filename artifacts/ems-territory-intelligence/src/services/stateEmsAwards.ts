@@ -28,6 +28,7 @@ export function stateAwardFunding(row: StateEmsAward, link: ReviewedStateAwardLi
     priorFlorida[row.rowId];
   return {
     evidenceId: row.recordId, documentId: row.documentId, rowId: row.rowId,
+    equipmentSource:{recordId:row.recordId,field:'stateEmsObservation.purpose',text:row.purpose,role:'grant-recipient'},
     awardCycle: row.cycle, recipient: row.recipient, awardCode: row.awardCode ?? undefined,
     ...(row.reportedCounty ? { reportedCounty: row.reportedCounty } : {}),
     title: row.program + ' · ' + row.purpose, status: row.status, amount: row.reportedAward,

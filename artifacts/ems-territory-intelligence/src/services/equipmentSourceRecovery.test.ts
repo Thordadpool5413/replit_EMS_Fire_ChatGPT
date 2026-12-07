@@ -47,3 +47,14 @@ test('retained grant and federal descriptions preserve explicit maker without in
  const battery=equipmentTextMentions('3 LIFEPAK CR2 LITHIUM 4-YEAR BATTERY, PN: 11141-000165')[0];
  assert.equal(battery.context,'accessory, service or program reference');assert.equal(battery.quantity,undefined);
 });
+
+test('source native suffix quantities, plural monitor and model variants are not fleet counts',()=>{
+ for(const [text,quantity] of [['AED (4)',4],['Mechanical CPR (3)',3],['Lifepak 15 (2)',2]] as const){
+  const hit=equipmentTextMentions(text)[0];assert.equal(hit.quantity,quantity);assert.equal(hit.quantityPosition,'after');
+ }
+ assert.equal(equipmentTextMentions('2 AED (4)')[0].quantity,undefined);
+ assert.equal(equipmentTextMentions('LifePak 35s')[0].model,'LIFEPAK 35');
+ assert.equal(equipmentTextMentions('Zoll X-Series Cardiac Monitor')[0].model,'X Series');
+ assert.equal(equipmentTextMentions('2 LUCAS Chest Compression System')[0].quantity,2);
+ assert.equal(equipmentTextMentions('LIFEPAK AEDs')[0].family,'aed');
+});

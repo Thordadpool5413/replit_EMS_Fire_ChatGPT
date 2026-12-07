@@ -2830,6 +2830,1044 @@
       }
     },
     {
+      "id": "CONT_AWD_15JA1124F00000014_1501_15JA0523A00000108_1501",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_15JA1124F00000014_1501_15JA0523A00000108_1501/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 110361496,
+        "generated_unique_award_id": "CONT_AWD_15JA1124F00000014_1501_15JA0523A00000108_1501",
+        "piid": "15JA1124F00000014",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM",
+        "total_obligation": 5940,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2024-08-04",
+        "base_exercised_options": 11385,
+        "base_and_all_options": 11385,
+        "total_account_outlay": 11396.39,
+        "total_account_obligation": 11385,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 11396.39
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 11385
+          }
+        ],
+        "parent_award": {
+          "agency_id": 252,
+          "agency_name": "Department of Justice",
+          "agency_slug": "department-of-justice",
+          "sub_agency_id": "1501",
+          "sub_agency_name": "Offices, Boards and Divisions",
+          "award_id": 188488921,
+          "generated_unique_award_id": "CONT_IDV_15JA0523A00000108_1501",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "15JA0523A00000108",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "1501",
+          "referenced_idv_agency_desc": "OFFICES, BOARDS AND DIVISIONS",
+          "solicitation_identifier": "15JA0523Q00000033",
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "1",
+          "extent_competed": "G",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "R604",
+          "naics": "624230",
+          "naics_description": "EMERGENCY AND OTHER RELIEF SERVICES",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": "N",
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "NOT COMPETED UNDER SAP",
+          "other_than_full_and_open": "SP2",
+          "other_than_full_and_open_description": "SAP NON-COMPETITION (FAR 13)",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "SUPPORT- ADMINISTRATIVE: MAILING/DISTRIBUTION",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "N",
+          "construction_wage_rate_description": "NO",
+          "labor_standards_description": "NO",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": "NO",
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-CA(N) (USA11)"
+        },
+        "awarding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-CA(N) (USA11)"
+        },
+        "period_of_performance": {
+          "start_date": "2024-07-26",
+          "end_date": "2026-06-25",
+          "last_modified_date": "2025-06-26",
+          "potential_end_date": "2026-06-25 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-C",
+          "recipient_name": "GORESCUE BRANDS INC",
+          "recipient_uei": "ZWM2U7M5Z1D5",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-P",
+          "parent_recipient_name": "GORESCUE BRANDS INC",
+          "parent_recipient_uei": "ZWM2U7M5Z1D5",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "AL",
+            "state_name": "ALABAMA",
+            "city_name": "HOMEWOOD",
+            "county_code": "073",
+            "county_name": "JEFFERSON",
+            "address_line1": "211 SUMMIT PKWY",
+            "address_line2": "STE 100",
+            "address_line3": null,
+            "congressional_code": "07",
+            "zip4": "4751",
+            "zip5": "35209",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "073",
+          "county_name": "JEFFERSON",
+          "city_name": "BIRMINGHAM",
+          "state_code": "AL",
+          "state_name": "ALABAMA",
+          "congressional_code": "07",
+          "zip4": "4751",
+          "zip5": "35209",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {
+            "code": "R",
+            "description": "SUPPORT SVCS (PROF, ADMIN, MGMT)"
+          },
+          "midtier_code": {
+            "code": "R6",
+            "description": "ADMINISTRATIVE SUPPORT SERVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "R604",
+            "description": "SUPPORT- ADMINISTRATIVE: MAILING/DISTRIBUTION"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "62",
+            "description": "Health Care and Social Assistance"
+          },
+          "midtier_code": {
+            "code": "6242",
+            "description": "Community Food and Housing, and Emergency and Other Relief Services"
+          },
+          "base_code": {
+            "code": "624230",
+            "description": "Emergency and Other Relief Services"
+          }
+        },
+        "total_outlay": 11396.39
+      }
+    },
+    {
+      "id": "CONT_AWD_15JA1126F00000017_1501_15JA0523A00000108_1501",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_15JA1126F00000017_1501_15JA0523A00000108_1501/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 110361556,
+        "generated_unique_award_id": "CONT_AWD_15JA1126F00000017_1501_15JA0523A00000108_1501",
+        "piid": "15JA1126F00000017",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) MANAGEMENT PROGRAM BPA CALL ORDER FOR AHA HEARTSAVER ADULT CPR/AED/CHOKING/NARCAN COURSE & BLEEDING CONTROL TRAINING (IN-PERSON) FOR THE DOJ NDCA OFFICE. A TOTAL OF EIGHT (8) TRAININGS TO BE SCHEDULED.",
+        "total_obligation": 7000,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2026-08-03",
+        "base_exercised_options": 7000,
+        "base_and_all_options": 7000,
+        "total_account_outlay": 0,
+        "total_account_obligation": 0,
+        "account_outlays_by_defc": [],
+        "account_obligations_by_defc": [],
+        "parent_award": {
+          "agency_id": 252,
+          "agency_name": "Department of Justice",
+          "agency_slug": "department-of-justice",
+          "sub_agency_id": "1501",
+          "sub_agency_name": "Offices, Boards and Divisions",
+          "award_id": 188488921,
+          "generated_unique_award_id": "CONT_IDV_15JA0523A00000108_1501",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "15JA0523A00000108",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "1501",
+          "referenced_idv_agency_desc": "OFFICES, BOARDS AND DIVISIONS",
+          "solicitation_identifier": "15JA0523Q00000033",
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "3",
+          "extent_competed": "F",
+          "type_set_aside": "SBA",
+          "type_set_aside_description": "SMALL BUSINESS SET ASIDE - TOTAL",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "R499",
+          "naics": "624230",
+          "naics_description": "EMERGENCY AND OTHER RELIEF SERVICES",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "COMPETED UNDER SAP",
+          "other_than_full_and_open": null,
+          "other_than_full_and_open_description": null,
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "SUPPORT- PROFESSIONAL: OTHER",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "N",
+          "construction_wage_rate_description": "NO",
+          "labor_standards_description": "NO",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-CA(N) (USA11)"
+        },
+        "awarding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-CA(N) (USA11)"
+        },
+        "period_of_performance": {
+          "start_date": "2026-08-03",
+          "end_date": "2027-06-25",
+          "last_modified_date": "2026-08-04",
+          "potential_end_date": "2027-06-25 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-C",
+          "recipient_name": "GORESCUE BRANDS INC",
+          "recipient_uei": "ZWM2U7M5Z1D5",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-P",
+          "parent_recipient_name": "GORESCUE BRANDS INC",
+          "parent_recipient_uei": "ZWM2U7M5Z1D5",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "AL",
+            "state_name": "ALABAMA",
+            "city_name": "HOMEWOOD",
+            "county_code": "073",
+            "county_name": "JEFFERSON",
+            "address_line1": "211 SUMMIT PKWY",
+            "address_line2": "STE 100",
+            "address_line3": null,
+            "congressional_code": "07",
+            "zip4": "4751",
+            "zip5": "35209",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "073",
+          "county_name": "JEFFERSON",
+          "city_name": "BIRMINGHAM",
+          "state_code": "AL",
+          "state_name": "ALABAMA",
+          "congressional_code": "07",
+          "zip4": "4751",
+          "zip5": "35209",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {
+            "code": "R",
+            "description": "SUPPORT SVCS (PROF, ADMIN, MGMT)"
+          },
+          "midtier_code": {
+            "code": "R4",
+            "description": "PROFESSIONAL SERVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "R499",
+            "description": "SUPPORT- PROFESSIONAL: OTHER"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "62",
+            "description": "Health Care and Social Assistance"
+          },
+          "midtier_code": {
+            "code": "6242",
+            "description": "Community Food and Housing, and Emergency and Other Relief Services"
+          },
+          "base_code": {
+            "code": "624230",
+            "description": "Emergency and Other Relief Services"
+          }
+        },
+        "total_outlay": null
+      }
+    },
+    {
+      "id": "CONT_AWD_15JA2125F00000005_1501_15JA0523A00000108_1501",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_15JA2125F00000005_1501_15JA0523A00000108_1501/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 110364763,
+        "generated_unique_award_id": "CONT_AWD_15JA2125F00000005_1501_15JA0523A00000108_1501",
+        "piid": "15JA2125F00000005",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) DEVICES & SERVICES",
+        "total_obligation": 4625,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2025-06-26",
+        "base_exercised_options": 4625,
+        "base_and_all_options": 4625,
+        "total_account_outlay": 4625,
+        "total_account_obligation": 4625,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 4625
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 4625
+          }
+        ],
+        "parent_award": {
+          "agency_id": 252,
+          "agency_name": "Department of Justice",
+          "agency_slug": "department-of-justice",
+          "sub_agency_id": "1501",
+          "sub_agency_name": "Offices, Boards and Divisions",
+          "award_id": 188488921,
+          "generated_unique_award_id": "CONT_IDV_15JA0523A00000108_1501",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "15JA0523A00000108",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "1501",
+          "referenced_idv_agency_desc": "OFFICES, BOARDS AND DIVISIONS",
+          "solicitation_identifier": "15JA0523Q00000033",
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "1",
+          "extent_competed": "G",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "R499",
+          "naics": "624230",
+          "naics_description": "EMERGENCY AND OTHER RELIEF SERVICES",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "NOT COMPETED UNDER SAP",
+          "other_than_full_and_open": "SP2",
+          "other_than_full_and_open_description": "SAP NON-COMPETITION (FAR 13)",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "SUPPORT- PROFESSIONAL: OTHER",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "N",
+          "construction_wage_rate_description": "NO",
+          "labor_standards_description": "NO",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-GA(S) (USA21)"
+        },
+        "awarding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-GA(S) (USA21)"
+        },
+        "period_of_performance": {
+          "start_date": "2025-06-26",
+          "end_date": "2026-06-25",
+          "last_modified_date": "2026-07-17",
+          "potential_end_date": "2026-06-25 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-C",
+          "recipient_name": "GORESCUE BRANDS INC",
+          "recipient_uei": "ZWM2U7M5Z1D5",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-P",
+          "parent_recipient_name": "GORESCUE BRANDS INC",
+          "parent_recipient_uei": "ZWM2U7M5Z1D5",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "AL",
+            "state_name": "ALABAMA",
+            "city_name": "HOMEWOOD",
+            "county_code": "073",
+            "county_name": "JEFFERSON",
+            "address_line1": "211 SUMMIT PKWY",
+            "address_line2": "STE 100",
+            "address_line3": null,
+            "congressional_code": "07",
+            "zip4": "4751",
+            "zip5": "35209",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "073",
+          "county_name": "JEFFERSON",
+          "city_name": "BIRMINGHAM",
+          "state_code": "AL",
+          "state_name": "ALABAMA",
+          "congressional_code": "07",
+          "zip4": "4751",
+          "zip5": "35209",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {
+            "code": "R",
+            "description": "SUPPORT SVCS (PROF, ADMIN, MGMT)"
+          },
+          "midtier_code": {
+            "code": "R4",
+            "description": "PROFESSIONAL SERVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "R499",
+            "description": "SUPPORT- PROFESSIONAL: OTHER"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "62",
+            "description": "Health Care and Social Assistance"
+          },
+          "midtier_code": {
+            "code": "6242",
+            "description": "Community Food and Housing, and Emergency and Other Relief Services"
+          },
+          "base_code": {
+            "code": "624230",
+            "description": "Emergency and Other Relief Services"
+          }
+        },
+        "total_outlay": 4625
+      }
+    },
+    {
+      "id": "CONT_AWD_15JA2126F00000012_1501_15JA0523A00000108_1501",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_15JA2126F00000012_1501_15JA0523A00000108_1501/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 110364771,
+        "generated_unique_award_id": "CONT_AWD_15JA2126F00000012_1501_15JA0523A00000108_1501",
+        "piid": "15JA2126F00000012",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "AUTOMATIC EXTERNAL DEFIBRILLATOR (AED) ANNUAL LEASE",
+        "total_obligation": 3300,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2026-06-24",
+        "base_exercised_options": 3300,
+        "base_and_all_options": 3300,
+        "total_account_outlay": 825,
+        "total_account_obligation": 3300,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 825
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 3300
+          }
+        ],
+        "parent_award": {
+          "agency_id": 252,
+          "agency_name": "Department of Justice",
+          "agency_slug": "department-of-justice",
+          "sub_agency_id": "1501",
+          "sub_agency_name": "Offices, Boards and Divisions",
+          "award_id": 188488921,
+          "generated_unique_award_id": "CONT_IDV_15JA0523A00000108_1501",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "15JA0523A00000108",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "1501",
+          "referenced_idv_agency_desc": "OFFICES, BOARDS AND DIVISIONS",
+          "solicitation_identifier": "15JA0523Q00000033",
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "1",
+          "extent_competed": "F",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "R499",
+          "naics": "624230",
+          "naics_description": "EMERGENCY AND OTHER RELIEF SERVICES",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "COMPETED UNDER SAP",
+          "other_than_full_and_open": null,
+          "other_than_full_and_open_description": null,
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "SUPPORT- PROFESSIONAL: OTHER",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "N",
+          "construction_wage_rate_description": "NO",
+          "labor_standards_description": "NO",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-GA(S) (USA21)"
+        },
+        "awarding_agency": {
+          "id": 253,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Justice",
+            "code": "015",
+            "abbreviation": "DOJ",
+            "slug": "department-of-justice"
+          },
+          "subtier_agency": {
+            "name": "Offices, Boards and Divisions",
+            "code": "1501",
+            "abbreviation": null
+          },
+          "office_agency_name": "U.S. ATTORNEYS OFFICE-GA(S) (USA21)"
+        },
+        "period_of_performance": {
+          "start_date": "2026-06-26",
+          "end_date": "2027-06-25",
+          "last_modified_date": "2026-06-24",
+          "potential_end_date": "2027-06-25 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-C",
+          "recipient_name": "GORESCUE BRANDS INC",
+          "recipient_uei": "ZWM2U7M5Z1D5",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "a75de747-9089-cf17-fc98-ca39d98692fe-P",
+          "parent_recipient_name": "GORESCUE BRANDS INC",
+          "parent_recipient_uei": "ZWM2U7M5Z1D5",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "AL",
+            "state_name": "ALABAMA",
+            "city_name": "HOMEWOOD",
+            "county_code": "073",
+            "county_name": "JEFFERSON",
+            "address_line1": "211 SUMMIT PKWY",
+            "address_line2": "STE 100",
+            "address_line3": null,
+            "congressional_code": "07",
+            "zip4": "4751",
+            "zip5": "35209",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "073",
+          "county_name": "JEFFERSON",
+          "city_name": "BIRMINGHAM",
+          "state_code": "AL",
+          "state_name": "ALABAMA",
+          "congressional_code": "07",
+          "zip4": "4751",
+          "zip5": "35209",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {
+            "code": "R",
+            "description": "SUPPORT SVCS (PROF, ADMIN, MGMT)"
+          },
+          "midtier_code": {
+            "code": "R4",
+            "description": "PROFESSIONAL SERVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "R499",
+            "description": "SUPPORT- PROFESSIONAL: OTHER"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "62",
+            "description": "Health Care and Social Assistance"
+          },
+          "midtier_code": {
+            "code": "6242",
+            "description": "Community Food and Housing, and Emergency and Other Relief Services"
+          },
+          "base_code": {
+            "code": "624230",
+            "description": "Emergency and Other Relief Services"
+          }
+        },
+        "total_outlay": 825
+      }
+    },
+    {
       "id": "CONT_AWD_15JNSD23F00000014_1501_36F79723D0002_3600",
       "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_15JNSD23F00000014_1501_36F79723D0002_3600/",
       "observedOn": "2026-12-07",
@@ -5862,6 +6900,493 @@
       }
     },
     {
+      "id": "CONT_AWD_36C25523P0090_3600_-NONE-_-NONE-",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_36C25523P0090_3600_-NONE-_-NONE-/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 112395265,
+        "generated_unique_award_id": "CONT_AWD_36C25523P0090_3600_-NONE-_-NONE-",
+        "piid": "36C25523P0090",
+        "category": "contract",
+        "type": "B",
+        "type_description": "PURCHASE ORDER",
+        "description": "DEFIBRILLATOR WEARABLE LIFEVEST",
+        "total_obligation": 7200,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2022-11-21",
+        "base_exercised_options": 7200,
+        "base_and_all_options": 7200,
+        "total_account_outlay": 0,
+        "total_account_obligation": 0,
+        "account_outlays_by_defc": [],
+        "account_obligations_by_defc": [],
+        "parent_award": null,
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": null,
+          "referenced_idv_agency_desc": null,
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SSS",
+          "number_of_offers_received": "1",
+          "extent_competed": "C",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": "X",
+          "fed_biz_opps_description": "NOT APPLICABLE",
+          "small_business_competitive": false,
+          "product_or_service_code": "6515",
+          "naics": "334510",
+          "naics_description": "ELECTROMEDICAL AND ELECTROTHERAPEUTIC APPARATUS MANUFACTURING",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "X",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "C",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "ONLY ONE SOURCE",
+          "extent_competed_description": "NOT COMPETED",
+          "other_than_full_and_open": "URG",
+          "other_than_full_and_open_description": "URGENCY (FAR 6.302-2)",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "X",
+          "construction_wage_rate_description": "NOT APPLICABLE",
+          "labor_standards_description": "NOT APPLICABLE",
+          "materials_supplies": "X",
+          "materials_supplies_description": "NOT APPLICABLE",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "FOREIGN-OWNED BUSINESS INCORPORATED IN THE U.S.",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "Y",
+          "purchase_card_as_payment_method_description": "YES",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 561,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "036",
+            "abbreviation": "VA",
+            "slug": "department-of-veterans-affairs"
+          },
+          "subtier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "3600",
+            "abbreviation": "VA"
+          },
+          "office_agency_name": "589 KAN WESTERN ORBIT"
+        },
+        "awarding_agency": {
+          "id": 561,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "036",
+            "abbreviation": "VA",
+            "slug": "department-of-veterans-affairs"
+          },
+          "subtier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "3600",
+            "abbreviation": "VA"
+          },
+          "office_agency_name": "255-NETWORK CONTRACT OFFICE 15 (36C255)"
+        },
+        "period_of_performance": {
+          "start_date": "2022-11-21",
+          "end_date": "2024-10-11",
+          "last_modified_date": "2024-10-11",
+          "potential_end_date": "2024-10-11 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "e2a763bb-0cf5-c081-63f8-8d33cf9e4155-C",
+          "recipient_name": "ZOLL SERVICES LLC",
+          "recipient_uei": "JUNFLUEBGZ43",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "d3fe4953-c506-3266-cf61-d0e7856ee427-P",
+          "parent_recipient_name": "ZOLL SERVICES LLC",
+          "parent_recipient_uei": "SDCETLA3MJB5",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Foreign Owned",
+            "Foreign-Owned and U.S.-Incorporated Business",
+            "Not Designated a Small Business",
+            "Special Designations"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "PA",
+            "state_name": "PENNSYLVANIA",
+            "city_name": "PITTSBURGH",
+            "county_code": "003",
+            "county_name": "ALLEGHENY",
+            "address_line1": "121 GAMMA DR",
+            "address_line2": null,
+            "address_line3": null,
+            "congressional_code": "17",
+            "zip4": "2919",
+            "zip5": "15238",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "003",
+          "county_name": "ALLEGHENY",
+          "city_name": "PITTSBURGH",
+          "state_code": "PA",
+          "state_name": "PENNSYLVANIA",
+          "congressional_code": "17",
+          "zip4": "2919",
+          "zip5": "15238",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {},
+          "midtier_code": {
+            "code": "65",
+            "description": "MEDICAL/DENTAL/VETERINARY EQPT/SUPP"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "6515",
+            "description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "33",
+            "description": "Manufacturing"
+          },
+          "midtier_code": {
+            "code": "3345",
+            "description": "Navigational, Measuring, Electromedical, and Control Instruments Manufacturing"
+          },
+          "base_code": {
+            "code": "334510",
+            "description": "Electromedical and Electrotherapeutic Apparatus Manufacturing"
+          }
+        },
+        "total_outlay": null
+      }
+    },
+    {
+      "id": "CONT_AWD_36C25725K0340_3600_36C10G23D0063_3600",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_36C25725K0340_3600_36C10G23D0063_3600/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 112449976,
+        "generated_unique_award_id": "CONT_AWD_36C25725K0340_3600_36C10G23D0063_3600",
+        "piid": "36C25725K0340",
+        "category": "contract",
+        "type": "C",
+        "type_description": "DELIVERY ORDER",
+        "description": "EXPRESS REPORT: ACTICOR 7 VR-T DX DF4 PROMRI - DEFIBRILLATOR",
+        "total_obligation": 22300,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2025-02-25",
+        "base_exercised_options": 22300,
+        "base_and_all_options": 22300,
+        "total_account_outlay": 0,
+        "total_account_obligation": 0,
+        "account_outlays_by_defc": [],
+        "account_obligations_by_defc": [],
+        "parent_award": {
+          "agency_id": 561,
+          "agency_name": "Department of Veterans Affairs",
+          "agency_slug": "department-of-veterans-affairs",
+          "sub_agency_id": "3600",
+          "sub_agency_name": "Department of Veterans Affairs",
+          "award_id": 188536719,
+          "generated_unique_award_id": "CONT_IDV_36C10G23D0063_3600",
+          "idv_type_description": "IDC",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "36C10G23D0063",
+          "type_of_idc_description": "INDEFINITE DELIVERY / INDEFINITE QUANTITY"
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "3600",
+          "referenced_idv_agency_desc": "VETERANS AFFAIRS, DEPARTMENT OF",
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SSS",
+          "number_of_offers_received": null,
+          "extent_competed": "B",
+          "type_set_aside": null,
+          "type_set_aside_description": null,
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": "Y",
+          "fed_biz_opps_description": "YES",
+          "small_business_competitive": false,
+          "product_or_service_code": "6515",
+          "naics": "339113",
+          "naics_description": "SURGICAL APPLIANCE AND SUPPLIES MANUFACTURING",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": "N",
+          "domestic_or_foreign_entity": "C",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "G",
+          "multi_year_contract": "Y",
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "ONLY ONE SOURCE",
+          "extent_competed_description": "NOT AVAILABLE FOR COMPETITION",
+          "other_than_full_and_open": "OTH",
+          "other_than_full_and_open_description": "AUTHORIZED BY STATUTE (FAR 6.302-5(A)(2)(I))",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "N",
+          "construction_wage_rate_description": "NO",
+          "labor_standards_description": "NO",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": "NO",
+          "domestic_or_foreign_entity_description": "FOREIGN-OWNED BUSINESS INCORPORATED IN THE U.S.",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "COMMERCIAL SUBCONTRACT PLAN",
+          "multi_year_contract_description": "YES",
+          "purchase_card_as_payment_method": "Y",
+          "purchase_card_as_payment_method_description": "YES",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 561,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "036",
+            "abbreviation": "VA",
+            "slug": "department-of-veterans-affairs"
+          },
+          "subtier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "3600",
+            "abbreviation": "VA"
+          },
+          "office_agency_name": "504-AMARILLO (00504)"
+        },
+        "awarding_agency": {
+          "id": 561,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "036",
+            "abbreviation": "VA",
+            "slug": "department-of-veterans-affairs"
+          },
+          "subtier_agency": {
+            "name": "Department of Veterans Affairs",
+            "code": "3600",
+            "abbreviation": "VA"
+          },
+          "office_agency_name": "257-NETWORK CONTRACT OFFICE 17 (36C257)"
+        },
+        "period_of_performance": {
+          "start_date": "2025-02-25",
+          "end_date": "2025-06-30",
+          "last_modified_date": "2025-04-25",
+          "potential_end_date": "2025-06-30 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "ad0726f5-dd92-8560-6ba1-579b95a39b26-C",
+          "recipient_name": "BIOTRONIK INC",
+          "recipient_uei": "HYACK54HEMC7",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "b0d85936-f120-0a55-2df7-dff23deb01dc-P",
+          "parent_recipient_name": "BIOTRONIK SE & CO KG",
+          "parent_recipient_uei": "FBZEQUPNU8K6",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Foreign Owned",
+            "Foreign-Owned and U.S.-Incorporated Business",
+            "Not Designated a Small Business",
+            "Special Designations"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "OR",
+            "state_name": "OREGON",
+            "city_name": "LAKE OSWEGO",
+            "county_code": "005",
+            "county_name": "CLACKAMAS",
+            "address_line1": "6024 JEAN RD",
+            "address_line2": null,
+            "address_line3": null,
+            "congressional_code": "05",
+            "zip4": "5571",
+            "zip5": "97035",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "375",
+          "county_name": "POTTER",
+          "city_name": "AMARILLO",
+          "state_code": "TX",
+          "state_name": "TEXAS",
+          "congressional_code": "13",
+          "zip4": "1990",
+          "zip5": "79106",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {},
+          "midtier_code": {
+            "code": "65",
+            "description": "MEDICAL/DENTAL/VETERINARY EQPT/SUPP"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "6515",
+            "description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "33",
+            "description": "Manufacturing"
+          },
+          "midtier_code": {
+            "code": "3391",
+            "description": "Medical Equipment and Supplies Manufacturing"
+          },
+          "base_code": {
+            "code": "339113",
+            "description": "Surgical Appliance and Supplies Manufacturing"
+          }
+        },
+        "total_outlay": null
+      }
+    },
+    {
       "id": "CONT_AWD_47QSCC24F56KB_4732_47QSCC21A0004_4732",
       "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_47QSCC24F56KB_4732_47QSCC21A0004_4732/",
       "observedOn": "2026-12-07",
@@ -6368,6 +7893,276 @@
       }
     },
     {
+      "id": "CONT_AWD_693JF723F00045N_6938_693JF723D000003_6938",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_693JF723F00045N_6938_693JF723D000003_6938/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 124548150,
+        "generated_unique_award_id": "CONT_AWD_693JF723F00045N_6938_693JF723D000003_6938",
+        "piid": "693JF723F00045N",
+        "category": "contract",
+        "type": "C",
+        "type_description": "DELIVERY ORDER",
+        "description": "RRF LOGISTICS AND SPARE PARTS SUPPORT SERVICES - SBRF AUTOMATIC EMERGENCY DEFIBRILLATOR SETS",
+        "total_obligation": 9223.64,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2023-03-07",
+        "base_exercised_options": 9223.64,
+        "base_and_all_options": 9223.64,
+        "total_account_outlay": 9223.64,
+        "total_account_obligation": 9223.64,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 9223.64
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 9223.64
+          }
+        ],
+        "parent_award": {
+          "agency_id": 731,
+          "agency_name": "Department of Transportation",
+          "agency_slug": "department-of-transportation",
+          "sub_agency_id": "6938",
+          "sub_agency_name": "Maritime Administration",
+          "award_id": 188598324,
+          "generated_unique_award_id": "CONT_IDV_693JF723D000003_6938",
+          "idv_type_description": "IDC",
+          "multiple_or_single_aw_desc": "SINGLE AWARD",
+          "piid": "693JF723D000003",
+          "type_of_idc_description": "INDEFINITE DELIVERY / INDEFINITE QUANTITY"
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "6938",
+          "referenced_idv_agency_desc": "MARITIME ADMINISTRATION",
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SSS",
+          "number_of_offers_received": null,
+          "extent_competed": "C",
+          "type_set_aside": null,
+          "type_set_aside_description": null,
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": "X",
+          "fed_biz_opps_description": "NOT APPLICABLE",
+          "small_business_competitive": false,
+          "product_or_service_code": "R408",
+          "naics": "561210",
+          "naics_description": "FACILITIES SUPPORT SERVICES",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "X",
+          "cost_or_pricing_data": "W",
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": "N",
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "ONLY ONE SOURCE",
+          "extent_competed_description": "NOT COMPETED",
+          "other_than_full_and_open": "NS",
+          "other_than_full_and_open_description": "NATIONAL SECURITY (FAR 6.302-6)",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "SUPPORT- PROFESSIONAL: PROGRAM MANAGEMENT/SUPPORT",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "X",
+          "construction_wage_rate_description": "NOT APPLICABLE",
+          "labor_standards_description": "NOT APPLICABLE",
+          "materials_supplies": "N",
+          "materials_supplies_description": "NO",
+          "cost_or_pricing_data_description": "NOT OBTAINED - WAIVED",
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": "NO",
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 755,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Transportation",
+            "code": "069",
+            "abbreviation": "DOT",
+            "slug": "department-of-transportation"
+          },
+          "subtier_agency": {
+            "name": "Maritime Administration",
+            "code": "6938",
+            "abbreviation": "MARAD"
+          },
+          "office_agency_name": "693JF7 DOT  MARITIME ADMINISTRATION"
+        },
+        "awarding_agency": {
+          "id": 755,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Transportation",
+            "code": "069",
+            "abbreviation": "DOT",
+            "slug": "department-of-transportation"
+          },
+          "subtier_agency": {
+            "name": "Maritime Administration",
+            "code": "6938",
+            "abbreviation": "MARAD"
+          },
+          "office_agency_name": "693JF7 DOT  MARITIME ADMINISTRATION"
+        },
+        "period_of_performance": {
+          "start_date": "2023-03-07",
+          "end_date": "2023-05-01",
+          "last_modified_date": "2025-03-17",
+          "potential_end_date": "2023-05-01 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "d21e1e38-88f2-a3f5-1482-cc35db102e20-C",
+          "recipient_name": "ORION STRATEGIC SOLUTIONS, LLC",
+          "recipient_uei": "LA88FJNHVRY8",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "d21e1e38-88f2-a3f5-1482-cc35db102e20-P",
+          "parent_recipient_name": "ORION STRATEGIC SOLUTIONS, LLC",
+          "parent_recipient_uei": "LA88FJNHVRY8",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Hispanic American Owned Business",
+            "Limited Liability Corporation",
+            "Minority Owned Business",
+            "Self-Certified Small Disadvantaged Business",
+            "Service Disabled Veteran Owned Business",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business",
+            "Veteran Owned Business",
+            "Woman Owned Business",
+            "Women Owned Small Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "VA",
+            "state_name": "VIRGINIA",
+            "city_name": "VIRGINIA BEACH",
+            "county_code": "810",
+            "county_name": "VIRGINIA BEACH (CITY)",
+            "address_line1": "2001 EALING CRES",
+            "address_line2": null,
+            "address_line3": null,
+            "congressional_code": "02",
+            "zip4": "5004",
+            "zip5": "23454",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "095",
+          "county_name": "SOLANO",
+          "city_name": "BENICIA",
+          "state_code": "CA",
+          "state_name": "CALIFORNIA",
+          "congressional_code": "08",
+          "zip4": "1044",
+          "zip5": "94510",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {
+            "code": "R",
+            "description": "SUPPORT SVCS (PROF, ADMIN, MGMT)"
+          },
+          "midtier_code": {
+            "code": "R4",
+            "description": "PROFESSIONAL SERVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "R408",
+            "description": "SUPPORT- PROFESSIONAL: PROGRAM MANAGEMENT/SUPPORT"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "56",
+            "description": "Administrative and Support and Waste Management and Remediation Services"
+          },
+          "midtier_code": {
+            "code": "5612",
+            "description": "Facilities Support Services"
+          },
+          "base_code": {
+            "code": "561210",
+            "description": "Facilities Support Services"
+          }
+        },
+        "total_outlay": 9223.64
+      }
+    },
+    {
       "id": "CONT_AWD_6973GH22F01447_6920_6973GH19D00015_6920",
       "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_6973GH22F01447_6920_6973GH19D00015_6920/",
       "observedOn": "2026-12-07",
@@ -6627,6 +8422,528 @@
           }
         },
         "total_outlay": 112366.71
+      }
+    },
+    {
+      "id": "CONT_AWD_70B02C24F00000186_7014_70B03C23A00000027_7014",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_70B02C24F00000186_7014_70B03C23A00000027_7014/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 124684819,
+        "generated_unique_award_id": "CONT_AWD_70B02C24F00000186_7014_70B03C23A00000027_7014",
+        "piid": "70B02C24F00000186",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "ACQUIRE TWO (2) HEART RATE MONITOR AND DEFIBRILLATOR",
+        "total_obligation": 59896.98,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2024-03-01",
+        "base_exercised_options": 59896.98,
+        "base_and_all_options": 59896.98,
+        "total_account_outlay": 59896.98,
+        "total_account_obligation": 59896.98,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 59896.98
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 59896.98
+          }
+        ],
+        "parent_award": {
+          "agency_id": 766,
+          "agency_name": "Department of Homeland Security",
+          "agency_slug": "department-of-homeland-security",
+          "sub_agency_id": "7014",
+          "sub_agency_name": "U.S. Customs and Border Protection",
+          "award_id": 188601224,
+          "generated_unique_award_id": "CONT_IDV_70B03C23A00000027_7014",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "MULTIPLE AWARD",
+          "piid": "70B03C23A00000027",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "7014",
+          "referenced_idv_agency_desc": "U.S. CUSTOMS AND BORDER PROTECTION",
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "2",
+          "extent_competed": "F",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "6525",
+          "naics": "339113",
+          "naics_description": "SURGICAL APPLIANCE AND SUPPLIES MANUFACTURING",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "X",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "COMPETED UNDER SAP",
+          "other_than_full_and_open": null,
+          "other_than_full_and_open_description": null,
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "IMAGING EQUIPMENT AND SUPPLIES: MEDICAL, DENTAL, VETERINARY",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "X",
+          "construction_wage_rate_description": "NOT APPLICABLE",
+          "labor_standards_description": "NOT APPLICABLE",
+          "materials_supplies": "X",
+          "materials_supplies_description": "NOT APPLICABLE",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 778,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Homeland Security",
+            "code": "070",
+            "abbreviation": "DHS",
+            "slug": "department-of-homeland-security"
+          },
+          "subtier_agency": {
+            "name": "U.S. Customs and Border Protection",
+            "code": "7014",
+            "abbreviation": "CBP"
+          },
+          "office_agency_name": "OFFICE OF AIR AND MARINE OPERATIONS"
+        },
+        "awarding_agency": {
+          "id": 778,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Homeland Security",
+            "code": "070",
+            "abbreviation": "DHS",
+            "slug": "department-of-homeland-security"
+          },
+          "subtier_agency": {
+            "name": "U.S. Customs and Border Protection",
+            "code": "7014",
+            "abbreviation": "CBP"
+          },
+          "office_agency_name": "AIR AND MARINE CONTRACTING DIVISION"
+        },
+        "period_of_performance": {
+          "start_date": "2024-03-01",
+          "end_date": "2024-05-30",
+          "last_modified_date": "2024-03-06",
+          "potential_end_date": "2024-05-30 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "f7b1a433-f9d5-19c0-2fa9-26154993150e-C",
+          "recipient_name": "AVMEDICAL LLC",
+          "recipient_uei": "KHVGX8MWAZJ7",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "f7b1a433-f9d5-19c0-2fa9-26154993150e-P",
+          "parent_recipient_name": "AVMEDICAL LLC",
+          "parent_recipient_uei": "KHVGX8MWAZJ7",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Limited Liability Corporation",
+            "Service Disabled Veteran Owned Business",
+            "Small Business",
+            "Special Designations",
+            "U.S.-Owned Business",
+            "Veteran Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "TN",
+            "state_name": "TENNESSEE",
+            "city_name": "FRANKLIN",
+            "county_code": "187",
+            "county_name": "WILLIAMSON",
+            "address_line1": "4037 RURAL PLAINS CIR",
+            "address_line2": "STE 160",
+            "address_line3": null,
+            "congressional_code": "07",
+            "zip4": "1868",
+            "zip5": "37064",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "001",
+          "county_name": "DISTRICT OF COLUMBIA",
+          "city_name": "WASHINGTON",
+          "state_code": "DC",
+          "state_name": "DISTRICT OF COLUMBIA",
+          "congressional_code": "98",
+          "zip4": "1040",
+          "zip5": "20229",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {},
+          "midtier_code": {
+            "code": "65",
+            "description": "MEDICAL/DENTAL/VETERINARY EQPT/SUPP"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "6525",
+            "description": "IMAGING EQUIPMENT AND SUPPLIES: MEDICAL, DENTAL, VETERINARY"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "33",
+            "description": "Manufacturing"
+          },
+          "midtier_code": {
+            "code": "3391",
+            "description": "Medical Equipment and Supplies Manufacturing"
+          },
+          "base_code": {
+            "code": "339113",
+            "description": "Surgical Appliance and Supplies Manufacturing"
+          }
+        },
+        "total_outlay": 59896.98
+      }
+    },
+    {
+      "id": "CONT_AWD_70CMSW24FC0000050_7012_70B03C23A00000038_7014",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_70CMSW24FC0000050_7012_70B03C23A00000038_7014/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 124707789,
+        "generated_unique_award_id": "CONT_AWD_70CMSW24FC0000050_7012_70B03C23A00000038_7014",
+        "piid": "70CMSW24FC0000050",
+        "category": "contract",
+        "type": "A",
+        "type_description": "BPA CALL",
+        "description": "PURCHASING DEFIBRILLATOR AND AED FOR HSI TACTICAL EMERGENCY SERVICE (TEMS) TRAINING",
+        "total_obligation": 16992,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2024-05-28",
+        "base_exercised_options": 16992,
+        "base_and_all_options": 16992,
+        "total_account_outlay": 16992,
+        "total_account_obligation": 16992,
+        "account_outlays_by_defc": [
+          {
+            "code": "Q",
+            "amount": 16992
+          }
+        ],
+        "account_obligations_by_defc": [
+          {
+            "code": "Q",
+            "amount": 16992
+          }
+        ],
+        "parent_award": {
+          "agency_id": 766,
+          "agency_name": "Department of Homeland Security",
+          "agency_slug": "department-of-homeland-security",
+          "sub_agency_id": "7014",
+          "sub_agency_name": "U.S. Customs and Border Protection",
+          "award_id": 188601233,
+          "generated_unique_award_id": "CONT_IDV_70B03C23A00000038_7014",
+          "idv_type_description": "BPA",
+          "multiple_or_single_aw_desc": "MULTIPLE AWARD",
+          "piid": "70B03C23A00000038",
+          "type_of_idc_description": null
+        },
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": "7014",
+          "referenced_idv_agency_desc": "U.S. CUSTOMS AND BORDER PROTECTION",
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "4",
+          "extent_competed": "F",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": null,
+          "fed_biz_opps_description": null,
+          "small_business_competitive": false,
+          "product_or_service_code": "6515",
+          "naics": "339113",
+          "naics_description": "SURGICAL APPLIANCE AND SUPPLIES MANUFACTURING",
+          "sea_transportation": null,
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "X",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "COMPETED UNDER SAP",
+          "other_than_full_and_open": null,
+          "other_than_full_and_open_description": null,
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES",
+          "dod_claimant_program": null,
+          "dod_claimant_program_description": null,
+          "dod_acquisition_program": null,
+          "dod_acquisition_program_description": null,
+          "information_technology_commercial_item_category": null,
+          "information_technology_commercial_item_category_description": null,
+          "sea_transportation_description": null,
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "X",
+          "construction_wage_rate_description": "NOT APPLICABLE",
+          "labor_standards_description": "NOT APPLICABLE",
+          "materials_supplies": "X",
+          "materials_supplies_description": "NOT APPLICABLE",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 776,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Homeland Security",
+            "code": "070",
+            "abbreviation": "DHS",
+            "slug": "department-of-homeland-security"
+          },
+          "subtier_agency": {
+            "name": "U.S. Immigration and Customs Enforcement",
+            "code": "7012",
+            "abbreviation": "ICE"
+          },
+          "office_agency_name": "OFFICE OF TRAINING TACTICAL PROGRAMS"
+        },
+        "awarding_agency": {
+          "id": 776,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Homeland Security",
+            "code": "070",
+            "abbreviation": "DHS",
+            "slug": "department-of-homeland-security"
+          },
+          "subtier_agency": {
+            "name": "U.S. Immigration and Customs Enforcement",
+            "code": "7012",
+            "abbreviation": "ICE"
+          },
+          "office_agency_name": "MISSION SUPPORT WASHINGTON"
+        },
+        "period_of_performance": {
+          "start_date": "2024-05-28",
+          "end_date": "2024-08-26",
+          "last_modified_date": "2024-10-25",
+          "potential_end_date": "2024-08-26 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "4c15867b-0788-dc7c-0b48-892022f0cee3-C",
+          "recipient_name": "NAR MEDICAL DEPOT, LLC",
+          "recipient_uei": "HSSGPZY5H5A6",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "4c15867b-0788-dc7c-0b48-892022f0cee3-P",
+          "parent_recipient_name": "NAR MEDICAL DEPOT, LLC",
+          "parent_recipient_uei": "HSSGPZY5H5A6",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Limited Liability Corporation",
+            "Not Designated a Small Business",
+            "Partnership or Limited Liability Partnership",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "SC",
+            "state_name": "SOUTH CAROLINA",
+            "city_name": "GREER",
+            "county_code": "045",
+            "county_name": "GREENVILLE",
+            "address_line1": "35 TEDWALL CT",
+            "address_line2": null,
+            "address_line3": null,
+            "congressional_code": "04",
+            "zip4": "4791",
+            "zip5": "29650",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": "ANDREW  KING",
+              "amount": 347407
+            },
+            {
+              "name": "JAMES  FICKLING",
+              "amount": 103349
+            },
+            {
+              "name": "BRENT  BRONSON",
+              "amount": 381192
+            },
+            {
+              "name": "MATTHEW  CUPELLI",
+              "amount": 178397
+            },
+            {
+              "name": "STEPHANIE  COATES",
+              "amount": 246903
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "045",
+          "county_name": "GREENVILLE",
+          "city_name": "GREER",
+          "state_code": "SC",
+          "state_name": "SOUTH CAROLINA",
+          "congressional_code": "04",
+          "zip4": "4791",
+          "zip5": "29650",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {},
+          "midtier_code": {
+            "code": "65",
+            "description": "MEDICAL/DENTAL/VETERINARY EQPT/SUPP"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "6515",
+            "description": "MEDICAL AND SURGICAL INSTRUMENTS, EQUIPMENT, AND SUPPLIES"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "33",
+            "description": "Manufacturing"
+          },
+          "midtier_code": {
+            "code": "3391",
+            "description": "Medical Equipment and Supplies Manufacturing"
+          },
+          "base_code": {
+            "code": "339113",
+            "description": "Surgical Appliance and Supplies Manufacturing"
+          }
+        },
+        "total_outlay": 16992
       }
     },
     {
@@ -8392,6 +10709,244 @@
           "base_code": {
             "code": "339113",
             "description": "Surgical Appliance and Supplies Manufacturing"
+          }
+        },
+        "total_outlay": null
+      }
+    },
+    {
+      "id": "CONT_AWD_N0018919PZ066_9700_-NONE-_-NONE-",
+      "sourceUrl": "https://api.usaspending.gov/api/v2/awards/CONT_AWD_N0018919PZ066_9700_-NONE-_-NONE-/",
+      "observedOn": "2026-12-07",
+      "acquisition": "Public API JSON extracted from rendered response",
+      "payload": {
+        "id": 143648430,
+        "generated_unique_award_id": "CONT_AWD_N0018919PZ066_9700_-NONE-_-NONE-",
+        "piid": "N0018919PZ066",
+        "category": "contract",
+        "type": "B",
+        "type_description": "PURCHASE ORDER",
+        "description": "DEFIBRILLATOR",
+        "total_obligation": 3899.34,
+        "subaward_count": 0,
+        "total_subaward_amount": null,
+        "date_signed": "2019-02-01",
+        "base_exercised_options": 3899.34,
+        "base_and_all_options": 3899.34,
+        "total_account_outlay": 0,
+        "total_account_obligation": 0,
+        "account_outlays_by_defc": [],
+        "account_obligations_by_defc": [],
+        "parent_award": null,
+        "latest_transaction_contract_data": {
+          "idv_type_description": null,
+          "type_of_idc_description": null,
+          "referenced_idv_agency_iden": null,
+          "referenced_idv_agency_desc": null,
+          "solicitation_identifier": null,
+          "solicitation_procedures": "SP1",
+          "number_of_offers_received": "1",
+          "extent_competed": "G",
+          "type_set_aside": "NONE",
+          "type_set_aside_description": "NO SET ASIDE USED.",
+          "evaluated_preference": "NONE",
+          "fed_biz_opps": "X",
+          "fed_biz_opps_description": "NOT APPLICABLE",
+          "small_business_competitive": false,
+          "product_or_service_code": "7520",
+          "naics": "334510",
+          "naics_description": "ELECTROMEDICAL AND ELECTROTHERAPEUTIC APPARATUS MANUFACTURING",
+          "sea_transportation": "N",
+          "clinger_cohen_act_planning": "N",
+          "labor_standards": "N",
+          "cost_or_pricing_data": null,
+          "domestic_or_foreign_entity": "A",
+          "foreign_funding": "X",
+          "major_program": null,
+          "program_acronym": null,
+          "subcontracting_plan": "B",
+          "multi_year_contract": null,
+          "consolidated_contract": "D",
+          "type_of_contract_pricing": "J",
+          "national_interest_action": null,
+          "multiple_or_single_award_description": null,
+          "solicitation_procedures_description": "SIMPLIFIED ACQUISITION",
+          "extent_competed_description": "NOT COMPETED UNDER SAP",
+          "other_than_full_and_open": "SP2",
+          "other_than_full_and_open_description": "SAP NON-COMPETITION (FAR 13)",
+          "commercial_item_acquisition": "A",
+          "commercial_item_acquisition_description": "COMMERCIAL PRODUCTS/SERVICES",
+          "commercial_item_test_program": "N",
+          "commercial_item_test_program_description": "NO",
+          "evaluated_preference_description": "NO PREFERENCE USED",
+          "fair_opportunity_limited": null,
+          "fair_opportunity_limited_description": null,
+          "product_or_service_description": "OFFICE DEVICES AND ACCESSORIES",
+          "dod_claimant_program": "C9E",
+          "dod_claimant_program_description": "ALL OTHERS NOT IDENTIFIABLE TO ANY OTHER PROCUREMENT PROGRAM",
+          "dod_acquisition_program": "000",
+          "dod_acquisition_program_description": "NONE",
+          "information_technology_commercial_item_category": "Z",
+          "information_technology_commercial_item_category_description": "NOT IT PRODUCTS OR SERVICES",
+          "sea_transportation_description": "NO",
+          "clinger_cohen_act_planning_description": "NO",
+          "construction_wage_rate": "X",
+          "construction_wage_rate_description": "NOT APPLICABLE",
+          "labor_standards_description": "NO",
+          "materials_supplies": "X",
+          "materials_supplies_description": "NOT APPLICABLE",
+          "cost_or_pricing_data_description": null,
+          "domestic_or_foreign_entity_description": "U.S. OWNED BUSINESS",
+          "foreign_funding_description": "NOT APPLICABLE",
+          "interagency_contracting_authority": "X",
+          "interagency_contracting_authority_description": "NOT APPLICABLE",
+          "price_evaluation_adjustment": null,
+          "subcontracting_plan_description": "PLAN NOT REQUIRED",
+          "multi_year_contract_description": null,
+          "purchase_card_as_payment_method": "N",
+          "purchase_card_as_payment_method_description": "NO",
+          "consolidated_contract_description": "NOT CONSOLIDATED",
+          "type_of_contract_pricing_description": "FIRM FIXED PRICE",
+          "national_interest_action_description": null
+        },
+        "funding_agency": {
+          "id": 1174,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Defense",
+            "code": "097",
+            "abbreviation": "DOD",
+            "slug": "department-of-defense"
+          },
+          "subtier_agency": {
+            "name": "Department of the Navy",
+            "code": "1700",
+            "abbreviation": "USN"
+          },
+          "office_agency_name": "NAVSUP FLC NORFOLK ERP"
+        },
+        "awarding_agency": {
+          "id": 1174,
+          "has_agency_page": true,
+          "toptier_agency": {
+            "name": "Department of Defense",
+            "code": "097",
+            "abbreviation": "DOD",
+            "slug": "department-of-defense"
+          },
+          "subtier_agency": {
+            "name": "Department of the Navy",
+            "code": "1700",
+            "abbreviation": "USN"
+          },
+          "office_agency_name": "NAVSUP FLT LOG CTR NORFOLK"
+        },
+        "period_of_performance": {
+          "start_date": "2019-01-31",
+          "end_date": "2022-02-02",
+          "last_modified_date": "2024-06-18",
+          "potential_end_date": "2022-02-02 00:00:00"
+        },
+        "recipient": {
+          "recipient_hash": "36f52d4f-90c7-008c-9a20-96960a5cb01f-C",
+          "recipient_name": "PHYSIO-CONTROL INC",
+          "recipient_uei": "NX8PX4JNNLS6",
+          "recipient_unique_id": null,
+          "parent_recipient_hash": "26aa8e97-43ed-6854-a2a4-69cd900d6869-P",
+          "parent_recipient_name": "STRYKER CORPORATION",
+          "parent_recipient_uei": "LUKNHKAUQG65",
+          "parent_recipient_unique_id": null,
+          "business_categories": [
+            "Category Business",
+            "Corporate Entity Not Tax Exempt",
+            "Manufacturer of Goods",
+            "Not Designated a Small Business",
+            "Special Designations",
+            "U.S.-Owned Business"
+          ],
+          "location": {
+            "location_country_code": "USA",
+            "country_name": "UNITED STATES",
+            "state_code": "WA",
+            "state_name": "WASHINGTON",
+            "city_name": "REDMOND",
+            "county_code": "033",
+            "county_name": "KING",
+            "address_line1": "11811 WILLOWS RD NE",
+            "address_line2": null,
+            "address_line3": null,
+            "congressional_code": "01",
+            "zip4": "2003",
+            "zip5": "98052",
+            "foreign_postal_code": null,
+            "foreign_province": null
+          }
+        },
+        "executive_details": {
+          "officers": [
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            },
+            {
+              "name": null,
+              "amount": null
+            }
+          ]
+        },
+        "place_of_performance": {
+          "location_country_code": "USA",
+          "country_name": "UNITED STATES",
+          "county_code": "033",
+          "county_name": "KING",
+          "city_name": "REDMOND",
+          "state_code": "WA",
+          "state_name": "WASHINGTON",
+          "congressional_code": "01",
+          "zip4": "9706",
+          "zip5": "98073",
+          "address_line1": null,
+          "address_line2": null,
+          "address_line3": null,
+          "foreign_province": null,
+          "foreign_postal_code": null
+        },
+        "psc_hierarchy": {
+          "toptier_code": {},
+          "midtier_code": {
+            "code": "75",
+            "description": "OFFICE SUPPLIES AND DEVICES"
+          },
+          "subtier_code": {},
+          "base_code": {
+            "code": "7520",
+            "description": "OFFICE DEVICES AND ACCESSORIES"
+          }
+        },
+        "naics_hierarchy": {
+          "toptier_code": {
+            "code": "33",
+            "description": "Manufacturing"
+          },
+          "midtier_code": {
+            "code": "3345",
+            "description": "Navigational, Measuring, Electromedical, and Control Instruments Manufacturing"
+          },
+          "base_code": {
+            "code": "334510",
+            "description": "Electromedical and Electrotherapeutic Apparatus Manufacturing"
           }
         },
         "total_outlay": null

@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';
 import {nationalStates,type NationalSample} from '../services/nationalProcurementContract';
 import {loadNationalProcurement,linkedNationalGrantRows} from '../services/nationalProcurementResearch';
 import portals from '../../public/data/state-procurement-portals.json';
+import {LocalProcurementReview} from './LocalProcurementReview';
 import type {SourceContext} from '../services/providerSourceContextCore';
 export function NationalProcurementResearch({state,context}:{state?:string;context?:SourceContext}){
  const [selected,setSelected]=useState(state??'FL'),[sample,setSample]=useState<NationalSample>(),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
@@ -16,6 +17,7 @@ export function NationalProcurementResearch({state,context}:{state?:string;conte
   <h3>National recurring procurement research</h3><p className="text-xs">Scheduled first-page public grant and supplier award samples across 50 states and DC; equipment search topics rotate. Local capital plans, active bids and addenda require separately verified sources. No automatic provider association or sales stage.</p>
   {!state&&<label>Jurisdiction <select value={selected} onChange={e=>{request.current?.abort();setSelected(e.target.value);setSample(undefined);setMessage('');setBusy(false);}}>{nationalStates.map(s=><option key={s}>{s}</option>)}</select></label>}
   <details><summary>State procurement portals for manual verification</summary><p className="text-xs">GovSentry directory (CC BY 4.0); navigation only. Confirm official notices, addenda and access requirements independently.</p><ul>{((portals.byState as Record<string,{name:string;url:string}[]>)[selected]??[]).map(p=><li key={p.url}><a href={p.url} target="_blank" rel="noopener noreferrer">{p.name}</a></li>)}</ul></details>
+  <details><summary>Direct local procurement sources</summary><LocalProcurementReview key={selected+(context?.provider.key??'')} state={selected} context={context}/></details>
   <button className="workspace-button" type="button" disabled={busy} onClick={()=>void load()}>{busy?'Loading source sample…':'Review scheduled state sample'}</button>
   {message&&<p role="status">{message}</p>}
   {sample&&<><p>{sample.state} · run {sample.runAt}{Date.now()-Date.parse(sample.runAt)>48*3600000?' · stale scheduled sample':''}. A missing or stale row is not closure or absence of procurement.</p>

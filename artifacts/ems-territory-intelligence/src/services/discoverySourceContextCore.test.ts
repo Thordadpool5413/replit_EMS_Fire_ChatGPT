@@ -83,8 +83,8 @@ test('missing values, wrong locators, unknown labels and geographic scope cannot
 
 test('equipment category requests prioritize matching documentary references without attributing contractor inventory',()=>{
  const projection:Projection={groups:[makeGroup('equipment-document-references','equipment',[
-  {recordId:'contract-1',sourceField:'description',start:0,family:'aed',matchedText:'AED',quantity:4,role:'contract-recipient','source.label':'Contract','source.url':'https://example.gov/contract','source.date':'2026-01-01'},
   ...Array.from({length:15},(_,i)=>({recordId:'monitor-'+i,sourceField:'purpose',start:0,family:'monitor',matchedText:'LIFEPAK 15',role:'grant-recipient','source.label':'Grant','source.url':'https://example.gov/grant','source.date':'2026-01-01'})),
+  {recordId:'contract-1',sourceField:'description',start:0,family:'aed',matchedText:'AED',quantity:4,role:'contract-recipient','source.label':'Contract','source.url':'https://example.gov/contract','source.date':'2026-01-01'},
  ])],counts:{mapped:{},unmapped:{}}};
  const ctx=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:19182'),[projection]);
  const facts=mergeDiscoverySourceContext([],ref,ctx);

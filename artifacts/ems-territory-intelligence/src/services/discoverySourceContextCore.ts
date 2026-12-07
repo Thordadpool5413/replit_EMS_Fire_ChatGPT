@@ -20,7 +20,7 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
  const score=(f:DiscoveryContextFact)=>{
   const d=f.sourceContext&&operationalDimension(f.sourceContext);
   const family=f.sourceContext?.groupId==='equipment-document-references'?f.sourceContext.fields.find(v=>v.field==='family')?.value:undefined;
-  const matches=family==='aed'?/\b(aed|defibrillator|public access)\b/i.test(query):family==='monitor'?/\b(monitors?|defibrillators?|lifepak|zenix)\b/i.test(query):family==='cpr'?/\b(cpr|lucas|autopulse|compressions?)\b/i.test(query):family==='ventilator'?/\b(ventilat\w*|hamilton|z vent)\b/i.test(query):false;
+  const matches=family==='aed'?/\b(aeds?|defibrillators?|public access)\b/i.test(query):family==='monitor'?/\b(monitors?|defibrillators?|lifepak|zenix)\b/i.test(query):family==='cpr'?/\b(cpr|lucas|autopulse|compressions?)\b/i.test(query):family==='ventilator'?/\b(ventilat\w*|hamilton|z vent)\b/i.test(query):false;
   return (hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0);
  };
  // Retain all projected rows in the visible source catalog. Equivalent native

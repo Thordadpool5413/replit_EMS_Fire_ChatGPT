@@ -1,6 +1,6 @@
 import React from 'react';
 import type {ProviderEvidence,ProviderStation,ProviderEvidenceSource} from '../../data/providerProfileEvidence';
-import {assetLifecycleObservations,assetScopeLabels,equipmentQuantityLabel,stationAllocationMatches,replacementEvidence,manufacturerLifecycleContext} from '../../services/equipmentAssetLifecycle';
+import {assetLifecycleObservations,assetScopeLabels,equipmentQuantityLabel,stationAllocationMatches,replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps} from '../../services/equipmentAssetLifecycle';
 import {ProviderSourceLink} from './ProviderSourceLink';
 
 export function ProviderAssetAllocations({evidence,station,source}:{evidence?:ProviderEvidence;station?:ProviderStation;source?:ProviderEvidenceSource}){
@@ -31,6 +31,8 @@ export function ProviderAssetLifecycle({evidence}:{evidence?:ProviderEvidence}){
     <p>{equipmentQuantityLabel(o.row)??'Quantity not reported'} · Source: {o.row.source.date}</p>
     {replacementEvidence(o.row).dates.map(d=><p key={d.label}>{d.label}: {d.date}</p>)}
     {replacementEvidence(o.row).signals.map((signal,i)=><p key={i}><strong>{signal.label}</strong> · {signal.date}. {signal.note}</p>)}
+    {replacementEvidenceGaps(o.row).acquisitionYears!==undefined&&<p>Completed years since reported acquisition: {replacementEvidenceGaps(o.row).acquisitionYears} (not device age)</p>}
+    <details><summary>Evidence gaps to verify</summary><ul>{replacementEvidenceGaps(o.row).gaps.map(gap=><li key={gap}>{gap}</li>)}</ul></details>
     <p className="pr-muted">Current replacement opportunity not verified. Acquisition and service dates do not establish current possession or an active purchase.</p>
     {manufacturerLifecycleContext(o.row)&&<p><strong>Manufacturer lifecycle context:</strong> {manufacturerLifecycleContext(o.row)?.detail} {manufacturerLifecycleContext(o.row)?.limitation} <a className="pr-source-link" href={manufacturerLifecycleContext(o.row)?.sourceUrl} target="_blank" rel="noreferrer">June 2020 manufacturer notice</a></p>}
     {o.row.assetContext?.serviceTerm&&<p>Reported service term: {o.row.assetContext.serviceTerm}</p>}

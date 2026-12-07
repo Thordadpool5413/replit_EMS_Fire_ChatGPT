@@ -1,3 +1,4 @@
+import {commercialAction,commercialActionText} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities,qualificationText} from './opportunityQualification';
 import {capitalProjectFacts} from './equipmentCapitalPlanning';
 import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
@@ -12,7 +13,7 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):
   function add(topic:string, detail:string, source:ProviderEvidenceSource) { facts.push({topic,detail,source}); }
   if (identity) add('Registry',[identity.name,identity.identifier,identity.serviceLevel,identity.address,identity.city,identity.stateCode].filter(Boolean).join(' · '),{label:identity.sourceAuthority || identity.sourceName,date:identity.sourceDate || 'Source date unreported',url:identity.sourceUrl});
   if (!e) return facts;
-  for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',qualificationText(q),source);
+  for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',commercialActionText(commercialAction(q))+' · '+qualificationText(q),source);
   for(const project of capitalProjectFacts(e.equipment??[]))add('Capital planning',project.detail,project.source);
   for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
   for (const r of e.funding ?? []) add('Funding',[r.title,r.status,r.amount!=null && providerCurrency.format(r.amount),r.spendBy && 'Spend by '+r.spendBy,r.basis].filter(Boolean).join(' · '),r.source);

@@ -1,0 +1,14 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {providerProfileEvidence} from '../artifacts/ems-territory-intelligence/src/data/providerProfileEvidence';
+import {qualifyProviderOpportunities,commercialLabels} from '../artifacts/ems-territory-intelligence/src/services/opportunityQualification';
+import {validateDiscoveryFeed} from '../artifacts/ems-territory-intelligence/src/services/recurringDiscoveryContract';
+import {procurementMonitoringReport} from '../artifacts/ems-territory-intelligence/src/services/procurementLifecycleMonitoring';
+const [feedPath,outputPath]=process.argv.slice(2);
+if(!feedPath||!outputPath||feedPath===outputPath)throw Error('Distinct validated feed and report paths required');
+const now=Date.now(),asOf=new Date(now).toISOString().slice(0,10);
+const feed=validateDiscoveryFeed(JSON.parse(await readFile(feedPath,'utf8')),now);
+const providers=providerProfileEvidence.map(e=>({registryKey:e.registryKey,registryName:e.registryName,qualifications:qualifyProviderOpportunities(e.equipment??[],asOf)})).filter(e=>e.qualifications.length);
+const outcomeCounts=Object.fromEntries(Object.keys(commercialLabels).map(k=>[k,providers.filter(p=>p.qualifications.some(q=>q.outcome===k)).length]));
+const report={schemaVersion:1,asOf,scope:'Retained provider registry identities, not all canonical profiles or additive provider counts. Feed monitor observations are review leads only.',providerRegistryIdentities:providers.length,outcomeCounts,providers,monitoring:procurementMonitoringReport(feed,now)};
+await writeFile(outputPath,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+console.log('Procurement lifecycle audit generated for '+providers.length+' retained registry identities; no automatic pipeline or purchasing status writes.');

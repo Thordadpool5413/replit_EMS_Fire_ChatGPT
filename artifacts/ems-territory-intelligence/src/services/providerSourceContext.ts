@@ -1,3 +1,4 @@
+import {qualifyProviderOpportunities} from './opportunityQualification';
 import {departmentAliases,departmentProfile,profileSourceKey} from './departmentIdentity';
 import {loadDepartmentBrief} from './departmentBrief';
 import {loadProviderCatalog} from './providerCatalog';
@@ -18,7 +19,7 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  if(brief)assertBriefBinding(ref,brief);
  const projections=[...(brief?[projectPublicFields(brief)]:[]),...(supplemental?[projectSupplementalFields(supplemental)]:[])];
  const c=makeContext(ref,providerProfileHref(ref),projections,[...(brief?.unavailable??[]),...unavailable]);
- assertProjectionDelivery(c,projections);return c;
+ assertProjectionDelivery(c,projections);return {...c,commercialQualification:brief?qualifyProviderOpportunities(brief.evidence?.equipment??[]):undefined};
 }
 export async function loadProviderSourceContext(input:ProviderProfileRef){
  const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));

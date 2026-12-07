@@ -1,4 +1,4 @@
-import {buildCapitalProjects} from './equipmentCapitalPlanning';
+import {qualifyProviderOpportunities} from './opportunityQualification';
 import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
 import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
@@ -170,7 +170,7 @@ export function providerCallQuestions(evidence?: ProviderEvidence, savedContract
   if (evidence?.quality?.some(metric => /cardiac arrest|ROSC/i.test(metric.label))) {
     questions.push('How does the EMS quality team review CPR events today, and what information is hard to capture?');
   }
-  const capital=buildCapitalProjects(equipment);
+  const capital=qualifyProviderOpportunities(equipment).filter(q=>q.projectId);
   if(capital.length)for(const p of capital)questions.push(p.projectId+': '+p.nextAction);
   else if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
   questions.push(reportedFleet

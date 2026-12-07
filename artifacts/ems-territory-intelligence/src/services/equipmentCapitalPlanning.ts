@@ -57,7 +57,9 @@ function categoryState(observations:Observation[],asOf:string):CapitalProjectSta
   // Multiple distinct notice IDs/deadlines are unresolved unless separately scoped.
   const notices=exact.filter(o=>o.project.stage==='solicitation-open');
   const signatures=new Set(notices.map(o=>[o.project.sourceRecordId,o.project.noticeDeadline,o.project.procurementMethod].join('|')));
-  const eligible=signatures.size===1&&notices.every(o=>o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&leading.officialStatusCheckedOn===asOf;
+  const scopes=new Set(exact.map(o=>o.project.scopeId));
+  const ids=new Set(notices.map(o=>o.project.noticeId));
+  const eligible=signatures.size===1&&scopes.size===1&&!!leading.scopeId?.trim()&&ids.size===1&&!!leading.noticeId?.trim()&&notices.every(o=>o.project.noticeStatus==='open'&&o.project.addendaCheckedOn===asOf&&o.project.officialStatusCheckedOn===asOf&&o.project.procurementMethod==='competitive'&&isoDay(o.project.noticeDeadline)&&o.project.noticeDeadline>asOf)&&isoDay(leading.eventOn)&&!exact.some(o=>o.project.officialStatusCheckedOn===asOf&&['closed','cancelled'].includes(o.project.noticeStatus??''));
   return eligible?'open-competitive-notice':'notice-status-review';
  }
  if(leading.stage==='solicitation-closed')return 'notice-status-review';
@@ -111,7 +113,12 @@ export function capitalObservationFields(o:Observation):[string,string][]{
   ['Funding basis',p.fundingBasis],['Reported purchasing window',p.purchasingWindow],
   ['Procurement route',p.procurementMethod],['Incumbent manufacturer / model',[p.incumbentManufacturer,p.incumbentModel].filter(Boolean).join(' ')||undefined],
   ['Documented authority',p.authority],['Documented project contact',p.projectContact],
-  ['Notice deadline',p.noticeDeadline],['Official status checked',p.officialStatusCheckedOn],['Evidence limitation',p.limitation]
+  ['Notice deadline',p.noticeDeadline],['Official status checked',p.officialStatusCheckedOn],
+  ['Native scope',p.scopeId],['Document type',p.documentKind],['Notice identifier',p.noticeId],['Notice status',p.noticeStatus],['Addenda checked',p.addendaCheckedOn],
+  ['Estimated project start',p.plannedProjectStartsOn],['Estimated project end',p.plannedProjectEndsOn],['Planning fiscal year',p.plannedFiscalYear?.toString()],
+  ['Available funds as reported',typeof p.availableFundingAmount==='number'&&Number.isFinite(p.availableFundingAmount)?usd.format(p.availableFundingAmount):undefined],['Funds reported as of',p.availableFundingAsOf],['Funds evidence basis',p.availableFundingBasis],
+  ['Remaining purchasing quantity as reported',p.remainingPurchaseQuantity?.toString()],['Remaining quantity reported as of',p.remainingQuantityAsOf],['Remaining quantity basis',p.remainingQuantityBasis],
+  ['Documented milestone',p.nextMilestone],['Milestone date',p.nextMilestoneOn],['Evidence limitation',p.limitation]
  ];
  return fields.filter((x):x is [string,string]=>!!x[1]);
 }
@@ -120,7 +127,7 @@ export function capitalProjectGaps(project:CapitalProject){
  const gaps:string[]=[];
  if(!exact.some(o=>o.project.purchasingWindow||o.project.noticeDeadline))gaps.push('Purchasing window not documented');
  if(!exact.some(o=>o.project.fundingStatus&&o.project.fundingStatus!=='unknown'))gaps.push('Funding basis not verified');
- gaps.push('Current uncommitted funding balance not established');
+ if(!exact.some(o=>o.project.availableFundingAmount!==undefined&&o.project.availableFundingAsOf===project.asOf&&o.project.availableFundingBasis))gaps.push('Current uncommitted funding balance not established');
  for(const category of project.scopes.map(s=>s.category)){
   if(!exact.some(o=>o.equipment.category===category&&o.equipment.quantity!==undefined))gaps.push(category+': project quantity not reported');
   if(!exact.some(o=>o.equipment.category===category&&o.project.incumbentManufacturer))gaps.push(category+': incumbent manufacturer not reported for this project');

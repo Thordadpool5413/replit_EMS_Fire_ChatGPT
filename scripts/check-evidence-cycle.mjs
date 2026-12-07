@@ -241,6 +241,9 @@ try {
   const brownProject=capitalPanel+' [data-project-id="brownsville-commission-2026-12-01-lp35"]';
   await wait('document.querySelector('+JSON.stringify(brownProject)+')','Brownsville reconciled contract approval');
   assert.equal(await ev('document.querySelector('+JSON.stringify(brownProject)+').getAttribute("data-project-state")'),'restricted-procurement');
+  const commercial='[data-testid="commercial-opportunity-summary"]';
+  await wait('document.querySelector('+JSON.stringify(commercial+' [data-outcome="restricted-purchasing"]')+')','Brownsville restricted commercial classification');
+  assert.equal(await ev('document.querySelectorAll('+JSON.stringify(commercial+' [data-outcome="active-competitive"]')+').length'),0);
   results.push({kind:'capital-project-status-presentation',profile:'TX/registry/usfa:TX:BV701',passed:true});
   lifecycleUrl.hash='stations';
   await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();

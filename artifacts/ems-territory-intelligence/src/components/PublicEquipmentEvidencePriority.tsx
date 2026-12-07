@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import {useOpportunityDay} from '../hooks/useOpportunityDay';
+import {qualifyProviderOpportunities,commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
 import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
 import { replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps } from '../services/equipmentAssetLifecycle';
@@ -23,6 +25,7 @@ export function PublicEquipmentEvidencePriority({
 }: {
   initialSnapshot?: PortfolioEquipmentPrioritySnapshot;
 }) {
+  const day=useOpportunityDay();
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [error, setError] = useState('');
   const [state, setState] = useState('all');
@@ -32,6 +35,7 @@ export function PublicEquipmentEvidencePriority({
   const [transport,setTransport]=useState('all');
   const [replacementOnly,setReplacementOnly]=useState(false);
   const [capitalState,setCapitalState]=useState<CapitalProjectState|'all'|'any'>('all');
+  const [outcome,setOutcome]=useState<CommercialOutcome|'all'>('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -76,7 +80,8 @@ export function PublicEquipmentEvidencePriority({
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
-      const capital=buildCapitalProjects(row.equipment).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
+      if(outcome!=='all'&&!qualifyProviderOpportunities(row.equipment,day).some(q=>q.outcome===outcome&&(category==='all'||q.category===category)))return false;
+      const capital=buildCapitalProjects(row.equipment,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
       if(capitalState!=='all'&&!capital.some(p=>capitalState==='any'||p.state===capitalState))return false;
       if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
       const searchable = [
@@ -86,7 +91,7 @@ export function PublicEquipmentEvidencePriority({
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState]);
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
@@ -164,6 +169,7 @@ export function PublicEquipmentEvidencePriority({
       <div className="grid gap-2 sm:grid-cols-2"><label className="text-sm">Reported clinical service level<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Clinical service level" value={clinical} onChange={e=>{setClinical(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All levels</option><option value="unknown">Unknown</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label><label className="text-sm">Reported transport capability<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" aria-label="Transport capability" value={transport} onChange={e=>{setTransport(e.target.value);setPage(1);setMissingPage(1);}}><option value="all">All transport statuses</option><option value="unknown">Unknown</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}</select></label></div>
       <label className="text-sm flex gap-2 items-center"><input type="checkbox" checked={replacementOnly} onChange={e=>{setReplacementOnly(e.target.checked);setPage(1);}}/> Documented replacement proposal or authorization (historical status; verify current opportunity)</label>
       <label className="text-sm">Reconciled project status<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={capitalState} onChange={e=>{setCapitalState(e.target.value as typeof capitalState);setPage(1);}} data-testid="capital-project-filter"><option value="all">All equipment records</option><option value="any">Any linked capital project</option>{Object.entries(capitalProjectLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+      <label className="text-sm">Commercial opportunity classification<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={outcome} onChange={e=>{setOutcome(e.target.value as typeof outcome);setPage(1);}} data-testid="commercial-outcome-filter"><option value="all">All equipment records</option>{Object.entries(commercialLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
       {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>

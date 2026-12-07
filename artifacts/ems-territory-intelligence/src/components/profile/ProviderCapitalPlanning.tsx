@@ -1,13 +1,23 @@
-import type {ProviderEquipmentEvidence} from '../../data/providerProfileEvidence';
+import React from 'react';
+import {useOpportunityDay} from '../../hooks/useOpportunityDay';
+import type {ProviderEvidence,ProviderEquipmentEvidence} from '../../data/providerProfileEvidence';
 import {buildCapitalProjects,capitalObservationFields,capitalProjectGaps} from '../../services/equipmentCapitalPlanning';
+import {qualifyProviderOpportunities,exactProjectTransactions} from '../../services/opportunityQualification';
+import {monitoredProcurements} from '../../services/procurementLifecycleMonitoring';
+import {ProviderProcurementMonitor} from './ProviderProcurementMonitor';
+import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {ProviderSourceLink} from './ProviderSourceLink';
 
-export function ProviderCapitalPlanning({rows=[],category='all',showEmpty=true}:{rows?:readonly ProviderEquipmentEvidence[];category?:string;showEmpty?:boolean}){
- const projects=buildCapitalProjects(rows).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
- if(!projects.length&&!showEmpty)return null;
+export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],category='all',showEmpty=true}:{evidence?:ProviderEvidence;rows?:readonly ProviderEquipmentEvidence[];category?:string;showEmpty?:boolean}){
+ const day=useOpportunityDay();
+ const projects=buildCapitalProjects(rows,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
+ const qualified=qualifyProviderOpportunities(rows,day).filter(q=>category==='all'||q.category===category);
+ if(!projects.length&&!qualified.length&&!showEmpty)return null;
  return <section className="pr-panel min-w-0 space-y-2 break-words" aria-label="Capital planning and purchase verification" data-testid="provider-capital-planning">
   <h2>Capital planning &amp; replacement verification</h2>
   <p className="pr-muted">Exact provider-linked project evidence. A proposal, approved package, grant or inventory is not a qualified opportunity. Package amounts and quantities are not summed across stages or equipment categories.</p>
+  <CommercialOpportunitySummary items={qualified} showEmpty={showEmpty}/>
+  {evidence&&<details><summary>Recurring source monitoring</summary>{monitoredProcurements.some(b=>b.providerKey===evidence.registryKey)?<ProviderProcurementMonitor providerKey={evidence.registryKey}/>:<p>No exact recurring source reference is registered for this provider. Monitoring coverage is incomplete.</p>}</details>}
   {!projects.length&&<p>No linked capital project established. Current replacement need, purchasing window and authority require discovery; missing records do not prove no opportunity.</p>}
   {projects.map(p=><article className="pr-source-tile space-y-2" key={p.projectId} data-project-id={p.projectId} data-project-state={p.state}>
    <h3>{p.label}</h3><p>{p.projectId} · Status evaluated {p.asOf} UTC</p>
@@ -20,6 +30,7 @@ export function ProviderCapitalPlanning({rows=[],category='all',showEmpty=true}:
     <dl className="pr-evidence-fields">{capitalObservationFields(o).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <p className="pr-muted">Source record: {o.project.sourceRecordId}</p><ProviderSourceLink source={o.equipment.source}/>
    </li>)}</ol></details>
+   {exactProjectTransactions(evidence,p.projectId).length>0&&<details><summary>Exact transaction-linked funding and procurement records</summary><p className="pr-muted">Amounts are individual reported stages, not additive totals or available balances. Payment is not receipt.</p><ul>{exactProjectTransactions(evidence,p.projectId).map((r,i)=><li key={i}><strong>{r.title} · {r.status}</strong><p>{r.amount===undefined?'Amount not stated':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(r.amount)} · {r.source.date}</p><ProviderSourceLink source={r.source}/></li>)}</ul></details>}
    <details><summary>Unresolved purchasing questions</summary><ul>{capitalProjectGaps(p).map(g=><li key={g}>{g}</li>)}</ul></details>
   </article>)}
  </section>;

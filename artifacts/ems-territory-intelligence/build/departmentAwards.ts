@@ -1,3 +1,4 @@
+import {retainedFederalAwardDetailById} from './federalAwardDetails';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { profileSourceKey } from '../src/services/departmentIdentity';
@@ -106,6 +107,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     counters.contractRows++;
     accept(names.get(normalizeAwardRecipientName(r.recipient)), {
       title: 'Federal contract recipient · ' + r.id,
+      ...(retainedFederalAwardDetailById.has(r.id)?{federalAwardDetail:retainedFederalAwardDetailById.get(r.id)}:{}),
       equipmentSource:{recordId:'usaspending:'+r.id,field:'otherFundingObservation.record.description',text:r.description,role:'contract-recipient'},
       status: 'Awarded',
       ...(r.awardAmount != null ? { amount: r.awardAmount } : {}),

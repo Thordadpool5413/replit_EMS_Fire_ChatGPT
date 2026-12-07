@@ -31,7 +31,7 @@ test('a public purchase approval is shown on the card without claiming a complet
   const evidence = findProviderEvidence('FDID:FL:10082', 'Pembroke Pines Fire Rescue');
   const approval = buildProviderCardFacts(evidence).equipment.find(fact => fact.status === 'Purchase approved');
   assert.ok(approval);
-  assert.match(approval.value, /21 units.*Stryker LIFEPAK 35/);
+  assert.match(approval.value, /21 · Authorized quantity.*Stryker LIFEPAK 35/);
   assert.match(approval.detail ?? '', /Supplier Stryker Sales, LLC.*Approved 2026-08-05/i);
   assert.doesNotMatch(approval.detail ?? '', /Purchased 2026/);
 });

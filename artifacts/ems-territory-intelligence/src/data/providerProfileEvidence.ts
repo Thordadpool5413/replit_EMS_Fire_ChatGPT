@@ -37,7 +37,33 @@ export type ProviderEvidenceSource = {
 export type EquipmentCategory = 'aed' | 'monitor' | 'cpr' | 'ventilator' | 'supplies';
 export type EquipmentStatus = 'In service reported' | 'Documented historically' | 'Proposed purchase' | 'Purchase approved' | 'Purchase documented' | 'Service agreement';
 
+/** Source-reviewed asset scope, not a new asset identity or installed-unit estimate. */
+export type EquipmentAssetScope = 'response-fleet' | 'public-access' | 'municipal-mixed' | 'department-allocation' | 'leased-assets' | 'maintenance-scope' | 'unresolved';
+export type EquipmentQuantityBasis = 'dated-inventory' | 'purchase' | 'authorized' | 'requested' | 'service-covered' | 'allocation' | 'ordered-bundles' | 'leased-units' | 'replacement' | 'unresolved';
+export type EquipmentAssetEvent = {
+  kind: 'ordered' | 'received' | 'paid' | 'allocated' | 'installed' | 'in-service' | 'lease-start' | 'right-to-use' | 'replacement-proposed' | 'replacement-reported';
+  /** Preserve the actual precision and wording of the retained date. */
+  date: string;
+  note: string;
+};
+export type EquipmentAssetAllocation = {
+  kind: 'apparatus' | 'apparatus-group' | 'public-site' | 'department' | 'station';
+  label: string;
+  quantity?: number;
+  /** Only an explicitly reported station identity, never inferred from apparatus names. */
+  stationNumber?: string;
+  stationAddress?: string;
+  stationDirectoryUrl?: string;
+};
+export type EquipmentAssetContext = {
+  scope: EquipmentAssetScope;
+  quantityBasis: EquipmentQuantityBasis;
+  events?: EquipmentAssetEvent[];
+  allocations?: EquipmentAssetAllocation[];
+  serviceTerm?: string;
+};
 export type ProviderEquipmentEvidence = {
+  assetContext?: EquipmentAssetContext;
   category: EquipmentCategory;
   model?: string;
   manufacturer?: string;
@@ -360,17 +386,20 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         category: 'aed', status: 'In service reported',
         deployment: 'County public-access AED program', owner: 'Flagler County', maintainedBy: 'Flagler County Fire Rescue',
+        assetContext:{scope:'public-access',quantityBasis:'unresolved',events:[{kind:'replacement-reported',date:'2026-08-27',note:'Replacement reported in county announcement; installed model and quantity unspecified.'}]},
         details: 'The county reported replacing older AEDs with units compatible with cardiac monitors carried on Fire Rescue ambulances and engines. Installed model and quantity were not stated in the announcement.',
         source: flaglerDeployment,
       },
       {
         category: 'aed', quantity: 22, status: 'Proposed purchase',
+        assetContext:{scope:'public-access',quantityBasis:'requested'},
         deployment: 'County public buildings and parks',
         details: 'June replacement request. This quantity applies to the request.',
         source: flaglerBudget,
       },
       {
         category: 'monitor', quantity: 15, status: 'Documented historically',
+        assetContext:{scope:'response-fleet',quantityBasis:'replacement',events:[{kind:'replacement-reported',date:'2023',note:'Annual report records replacement of 15 department monitors, not a current inventory.'}]},
         deployment: 'Department cardiac monitor replacement',
         details: 'The 2023 county annual report records replacement of all 15 monitors. The current fleet, manufacturer, model and warranty remain unconfirmed.',
         source: flaglerAnnual,
@@ -415,6 +444,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     equipment: [{
       category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15', quantity: 137, owner: 'Orange County Fire Rescue Department',
       supplier: 'Stryker Medical', status: 'Service agreement', approvedOn: '2024-07-30', serviceEnds: '2025-07-30',
+      assetContext:{scope:'maintenance-scope',quantityBasis:'dated-inventory'},
       details: 'The county reported 137 department-owned units in its July 2024 staff memo and authorized extended warranty, repairs and preventive maintenance. The count belongs to that historical inventory snapshot.',
       source: orangeProCare,
     }, {
@@ -483,6 +513,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     publicAwardRecipients: ['City of Coral Springs', 'Coral Springs, City of'],
     equipment: [{
       category: 'aed', status: 'In service reported', deployment: 'City public-access program',
+      assetContext:{scope:'public-access',quantityBasis:'unresolved',allocations:[{kind:'public-site',label:'City Hall'},{kind:'public-site',label:'Cypress Park'},{kind:'public-site',label:'Mullins Park'}]},
       details: 'The city identifies ten parks and public facilities with AEDs, including City Hall, Cypress Park and Mullins Park. The source lists locations and an AED program contact.',
       source: coralPublicAeds,
     }],

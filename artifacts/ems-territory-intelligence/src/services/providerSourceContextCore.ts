@@ -95,6 +95,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Dated asset observation; reported scope: '+get(fields,'assetContext.scope')+'. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Public-access, municipal, lease, maintenance and response-fleet observations must not be combined or treated as current inventory. No replacement date or current ownership inferred.';
  if(g.id==='equipment-document-references')return 'Exact document text reference; '+(get(fields,'role')==='contract-recipient'?'contract recipient is not necessarily the equipment end user. ':'')+'A literal quantity is not installed stock. Contract periods are not device warranty or replacement dates. Do not infer delivery, ownership, purchase intent or combine quantities across records.';
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
@@ -119,6 +120,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Which assets in this '+get(fields,'assetContext.scope')+' observation are still in service, which were received or transferred, and what exact station/apparatus allocation, maintenance responsibility and replacement documentation confirms this?';
  if(g.id==='equipment-document-references'){
   const product=get(fields,'matchedText')||'the referenced equipment';
   const quantity=get(fields,'quantity');
@@ -181,7 +183,7 @@ function revisionFields(g:FieldGroup,row:FieldValue[]){
  return canonicalFields(g.id==='wa-contractor'?fields.map(v=>({...v,field:v.field.replace(/^row\./,''),path:v.path.replace(/^row\./,'')})):fields);
 }
 const priority:Record<string,number>={procurement:0,equipment:1,funding:2,quality:3,operations:4,people:5,claims:6,stations:7,service:8,license:9,identity:10,staff:11};
-const important=(f:FieldValue)=>/^(title|label|name|model|manufacturer|category|status|quantity|family|matchedText|sourceField|contractStartsOn|contractEndsOn|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
+const important=(f:FieldValue)=>f.field.startsWith('assetContext.')||/^(title|label|name|model|manufacturer|category|status|quantity|family|matchedText|sourceField|contractStartsOn|contractEndsOn|amount|amountBasis|eventDate|transactionId|evidenceId|reportingPeriod|value|unit|npi|year|credential|scope|role|sourceRow|row\.sourceRow|row\.rate_type|rate_type|effective_date|row\.effective_date|paidCents|claimLines)$/i.test(f.field);
 export function displayDetail(fields:FieldValue[]){
  const selected=[...fields.filter(important),...fields.filter(f=>!important(f)&&!/^(source\.|sourceUrl|row\.sourceUrl|corroboration|identityReview)/.test(f.field))];
  // Bound the summary, not the original values. Retain complete individual typed fields in the detail view.
@@ -209,9 +211,11 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
  for(const o of candidates){const d=operationalDimension(o);if(d&&!byDimension.has(d))byDimension.set(d,o);}
  const cats=new Set<string>();
  const documentReference=candidates.find(o=>o.groupId==='equipment-document-references');
- const breadthLimit=12-byDimension.size-(documentReference?1:0);
+ const assetReference=candidates.find(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'));
+ const breadthLimit=12-byDimension.size-(documentReference?1:0)-(assetReference?1:0);
  for(const o of candidates){if(preparation.length>=breadthLimit)break;if(cats.has(o.category))continue;if(select(o))cats.add(o.category);}
  if(documentReference)select(documentReference);
+ if(assetReference)select(assetReference);
  for(const d of operationalDimensions){if(preparation.length>=12)break;if(preparation.some(o=>operationalDimension(o)===d))continue;const o=byDimension.get(d);if(o&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;if(!cats.has(o.category)&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;select(o);}
@@ -227,6 +231,7 @@ export function assertProjectionDelivery(context:SourceContext,projections:reado
  const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});
  if(new Set(opKeys).size!==opKeys.length)throw Error('Duplicate operational preparation evidence');
  if(context.observations.some(o=>o.groupId==='equipment-document-references')&&!context.preparation.some(o=>o.groupId==='equipment-document-references'))throw Error('Equipment reference missing from bounded preparation');
+ if(context.observations.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'))&&!context.preparation.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope')))throw Error('Asset lifecycle observation missing from bounded preparation');
  const expectedDimensions=new Set(context.observations.map(operationalDimension).filter(Boolean));
  const deliveredDimensions=new Set(context.preparation.map(operationalDimension).filter(Boolean));
  for(const dimension of expectedDimensions)if(!deliveredDimensions.has(dimension))throw Error('Operational preparation dimension missing: '+dimension);

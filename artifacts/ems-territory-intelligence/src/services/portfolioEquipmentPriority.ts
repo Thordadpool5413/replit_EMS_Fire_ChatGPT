@@ -1,3 +1,4 @@
+import {assetEvidenceFlags} from './equipmentAssetLifecycle';
 import { matchesProviderService, type ProviderServiceClassification } from './providerServiceClassification';
 import type { ProviderEquipmentEvidence, ProviderEvidence } from '../data/providerProfileEvidence';
 import { parseProviderProfileRef, type ProviderProfileRef } from '../navigation/providerProfileUrl';
@@ -43,10 +44,13 @@ export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySn
   const evidence=new Map(snapshot.providers.map(p=>[p.evidenceKey,p.equipment]));
   const categories=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withEvidence:0,withoutEvidence:0,inServiceReported:0,inServiceQuantity:0,namedInServiceManufacturer:0,otherLifecycleOnly:0}])) as Record<PrimaryEquipmentCategory,EquipmentCategoryCoverage>;
   const documentReferenceCoverage=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,{withReferences:0,referenceOnly:0,withoutEither:0}])) as Record<PrimaryEquipmentCategory,{withReferences:number;referenceOnly:number;withoutEither:number}>;
+  const assetCoverage=Object.fromEntries(PRIMARY_EQUIPMENT_CATEGORIES.map(c=>[c,Object.fromEntries(Object.keys(assetEvidenceFlags([])).map(k=>[k,0]))])) as Record<PrimaryEquipmentCategory,Record<keyof ReturnType<typeof assetEvidenceFlags>,number>>;
   for(const p of selected){
     const rows=evidence.get(portfolioProviderKey(p.ref))??[];
     for(const category of PRIMARY_EQUIPMENT_CATEGORIES){
       const c=categories[category],facts=rows.filter(r=>r.category===category),active=facts.filter(r=>r.status==='In service reported');
+      const asset=assetEvidenceFlags(facts);
+      for(const k of Object.keys(asset) as (keyof typeof asset)[])if(asset[k])assetCoverage[category][k]++;
       const doc=documentReferenceCoverage[category],hasReference=p.documentReferenceFamilies?.includes(category)??false;
       if(hasReference)doc.withReferences++;
       if(hasReference&&!facts.length)doc.referenceOnly++;
@@ -58,7 +62,7 @@ export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySn
       if(facts.length&&!active.length)c.otherLifecycleOnly++;
     }
   }
-  return {providerCount:selected.length,evaluationCount:selected.length*PRIMARY_EQUIPMENT_CATEGORIES.length,categories,documentReferenceCoverage,providers:selected};
+  return {providerCount:selected.length,evaluationCount:selected.length*PRIMARY_EQUIPMENT_CATEGORIES.length,categories,documentReferenceCoverage,assetCoverage,providers:selected};
 }
 export type PortfolioEquipmentProvider = PortfolioEquipmentProviderInput & {
   evidenceKey: string;

@@ -82,6 +82,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         quantity: 12,
         status: 'Purchase approved',
         approvedOn: '2024-12-09',
+        assetContext:{scope:'department-allocation',quantityBasis:'authorized',serviceTerm:'Seven years of ProCare; start date unreported'},
         details:
           'Commission-approved sole-source lease-purchase for the fire department with seven years of ProCare service. Service commencement and delivery dates were not specified.',
         source: lauderhill,
@@ -108,6 +109,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         quantity: 6,
         status: 'Documented historically',
         deployment: 'Rescue units, Engine 3 and Ladder 4',
+        assetContext:{scope:'response-fleet',quantityBasis:'dated-inventory',allocations:[{kind:'apparatus-group',label:'Rescue units'},{kind:'apparatus',label:'Engine 3',quantity:1},{kind:'apparatus',label:'Ladder 4',quantity:1}]},
         details:
           'The January 2025 packet reports one monitor on each rescue unit and one on each of the two named fire apparatus.',
         source: westbrook,
@@ -118,6 +120,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         supplier: 'ZOLL Medical Corporation',
         quantity: 2,
         status: 'Proposed purchase',
+        assetContext:{scope:'response-fleet',quantityBasis:'requested'},
         details:
           'First-reading proposal for two replacement monitors with an $8,500 trade-in allowance for one replaced unit.',
         source: westbrook,

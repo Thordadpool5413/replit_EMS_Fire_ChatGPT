@@ -225,6 +225,23 @@ try {
   assert.ok(researchText.includes(recoveredNative.recordId));assert.ok(researchText.includes(recoveredNative.purpose));assert.match(researchText,/grant-recipient/);
   assert.match(researchText,/Do not add counts or infer ownership, delivery or installed stock/);
   results.push({kind:'retained-equipment-reference-provider-source-and-equipment-presentation',profile:recoveredRoute.state+'/'+recoveredRoute.route,passed:true});
+  // The exact retained Westbrook apparatus allocation must render without
+  // mapping Engine 3 to Station 3 or adding proposed replacements to inventory.
+  const lifecycleUrl=new URL(base);lifecycleUrl.searchParams.set('profile','ME/registry/usfa:ME:C0260');lifecycleUrl.hash='equipment';
+  await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
+  const assetPanel='[data-testid="provider-asset-lifecycle"]';
+  await wait('document.querySelector('+JSON.stringify(assetPanel)+')','Westbrook lifecycle evidence');
+  const assetText=await ev('document.querySelector('+JSON.stringify(assetPanel)+').innerText');
+  for(const value of ['Engine 3','Ladder 4','6 · Dated reported inventory','2 · Requested quantity','No verified station assignment'])assert.ok(assetText.includes(value),value);
+  lifecycleUrl.hash='stations';
+  await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
+  const allocations='[data-testid="provider-asset-allocations"]';
+  await wait('document.querySelector('+JSON.stringify(allocations)+')','Westbrook Stations apparatus allocations');
+  const allocationText=await ev('document.querySelector('+JSON.stringify(allocations)+').innerText');
+  for(const value of ['Engine 3','Ladder 4','No verified station assignment'])assert.ok(allocationText.includes(value),value);
+  assert.equal(await ev('document.querySelectorAll("[data-testid=station-asset-allocations]").length'),0);
+  results.push({kind:'retained-asset-lifecycle-and-apparatus-placement',profile:'ME/registry/usfa:ME:C0260',passed:true});
+
   const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
   await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
   const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';

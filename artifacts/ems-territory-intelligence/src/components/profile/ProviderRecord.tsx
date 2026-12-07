@@ -34,6 +34,7 @@ import fireArt from '../../assets/provider-fire-art.webp';
 import emsArt from '../../assets/provider-ems-art.webp';
 import { CmsAmbulanceEvidencePanel } from './CmsAmbulanceEvidencePanel';
 import { NppesPracticeLocationsPanel } from './NppesPracticeLocationsPanel';
+import {equipmentQuantityLabel} from '../../services/equipmentAssetLifecycle';
 import { ProviderEquipmentFunding, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { ProviderFootprint } from './ProviderFootprint';
 import { ProviderCallBrief } from './ProviderCallBrief';
@@ -186,7 +187,7 @@ function ProfileGlance({ evidence }: { evidence?: ProviderEvidence }) {
   const metric = evidence?.quality?.find(row => /ROSC/i.test(row.label)) ?? evidence?.operations?.[0] ?? evidence?.quality?.[0];
   const glance = [
     equipment && { anchor: 'equipment', label: 'Equipment', value: equipment.model ?? equipment.deployment ?? equipment.category,
-      note: [equipment.manufacturer, equipment.supplier, equipment.quantity != null && equipment.quantity + ' units', equipment.deployment, equipment.status, equipment.lastPurchasedOn ?? equipment.acquiredOn ?? equipment.paidOn ?? equipment.approvedOn ?? equipment.source.date].filter(Boolean).join(' · '), icon: ClipboardList },
+      note: [equipment.manufacturer, equipment.supplier, equipmentQuantityLabel(equipment), equipment.deployment, equipment.status, equipment.lastPurchasedOn ?? equipment.acquiredOn ?? equipment.paidOn ?? equipment.approvedOn ?? equipment.source.date].filter(Boolean).join(' · '), icon: ClipboardList },
     funding && { anchor: 'equipment', label: 'Funding & purchasing', value: funding.amount === undefined ? funding.title : providerCurrency.format(funding.amount),
       note: [funding.title, funding.status, funding.source.date, funding.spendBy && 'Spend by ' + funding.spendBy].filter(Boolean).join(' · '), icon: Landmark },
     person && { anchor: 'people', label: person.role, value: person.name, note: [person.phone ?? person.email, person.source.date].filter(Boolean).join(' · '), icon: Users },

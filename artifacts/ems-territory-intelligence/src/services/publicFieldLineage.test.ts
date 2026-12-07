@@ -43,3 +43,13 @@ test('provider equipment text appears in the registered source context, with ori
  assert.equal(result.counts.mapped['equipment:quantity'],undefined);
  assert.equal(result.counts.unmapped['funding:equipmentSource.text'],undefined);
 });
+
+test('asset allocation and lifecycle fields are preserved in the existing equipment projection',()=>{
+ const source={label:'Historical source',date:'2025-01-06',url:'https://example.gov/packet'};
+ const brief={payments:[],facts:[],evidence:{equipment:[{category:'monitor',status:'Documented historically',quantity:6,source,assetContext:{scope:'response-fleet',quantityBasis:'dated-inventory',allocations:[{kind:'apparatus',label:'Engine 3',quantity:1}],events:[{kind:'allocated',date:'2025-01',note:'Recorded at time'}]}}]}} as unknown as PublicBrief;
+ const result=projectPublicFields(brief);
+ assert.equal(result.counts.mapped['equipment:assetContext.scope'],1);
+ assert.equal(result.counts.mapped['equipment:assetContext.allocations[].label'],1);
+ assert.equal(result.counts.mapped['equipment:assetContext.events[].date'],1);
+ assert.equal(result.counts.unmapped['equipment:assetContext.quantityBasis'],undefined);
+});

@@ -197,7 +197,7 @@ const operationalFocus:Record<CallFocus,readonly OperationalDimension[]>={
 export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|undefined,expected:ProviderRef|undefined):CallPlan{
  if(plan.status!=='discovery'||!context||!expected||plan.stateCode!==expected.state||!sameProvider(context.provider.ref,expected))return plan;
  const family=({'installed-aed':'aed','installed-monitor':'monitor','installed-cpr':'cpr','installed-ventilator':'ventilator'} as Record<string,string>)[plan.focus];
- const reference=family&&context.observations.find(o=>o.groupId==='equipment-document-references'&&o.scope==='provider'&&o.fields.some(f=>f.field==='family'&&f.value===family));
+ const reference=family&&(context.observations.find(o=>o.groupId==='equipment'&&o.scope==='provider'&&o.fields.some(f=>f.field==='category'&&f.value===family)&&o.fields.some(f=>f.field==='assetContext.scope'))??context.observations.find(o=>o.groupId==='equipment-document-references'&&o.scope==='provider'&&o.fields.some(f=>f.field==='family'&&f.value===family)));
  if(reference)return {...plan,context:plan.context+' Published equipment research: '+reference.detail+' '+reference.limitation+' Source: '+reference.source.label+' · '+reference.sourceRecordId+'.',
   points:{...plan.points,questions:[reference.question,plan.points.questions[1],plan.points.questions[2]]},
   preparation:plan.preparation+' Confirm the exact document scope and current inventory with the responsible role.'};

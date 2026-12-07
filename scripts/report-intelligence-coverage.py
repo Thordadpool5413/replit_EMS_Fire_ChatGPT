@@ -110,9 +110,10 @@ def metric_counts(c,conditional=False):
     potential=sum(vals[:4]);present=sum(vals[5:9])
     target=(95*potential+99)//100
     return dict(zip(COLS,vals+[potential,present,target,max(0,target-present)]))
-def measure(directory,ledger_dir=None):
+def measure(directory,ledger_dir=None,coverage_path=None):
     policy=read(POLICY);assert policy['thresholdPercent']==95
-    coverage=read(ROOT/'DATA_COVERAGE_REPORT.json');as_of=iso(coverage['snapshotDate'])
+    coverage_path=coverage_path or ROOT/'DATA_COVERAGE_REPORT.json'
+    coverage=read(coverage_path);as_of=iso(coverage['snapshotDate'])
     assert as_of
     geog=read(ROOT/'scripts/fixtures/census-2026-county-identities.json')
     census={r['GEOID']:r['USPS'] for r in geog['counties'] if r['USPS'] in coverage['states']}
@@ -189,7 +190,7 @@ def measure(directory,ledger_dir=None):
             *[r['metrics'][m][c] for m in ids for c in COLS]]
     assert sum(a['profiles'] for a in unassigned.values())==coverage['national']['profiles']-coverage['national']['directoryCounty']
     return {'schemaVersion':1,'snapshotDate':as_of.isoformat(),'population':'Canonical public directory profiles; not independently verified active legal providers',
-        'policySha256':hashlib.sha256(POLICY.read_bytes()).hexdigest(),'coverageSha256':hashlib.sha256((ROOT/'DATA_COVERAGE_REPORT.json').read_bytes()).hexdigest(),
+        'policySha256':hashlib.sha256(POLICY.read_bytes()).hexdigest(),'coverageSha256':hashlib.sha256(coverage_path.read_bytes()).hexdigest(),
         'targetPercent':95,'certification':{'status':'not_certified','reason':policy['certification']['rule'],'unmeasured':policy['certification']['notMeasured']},
         'sourceRouteCount':len(source_routes),'geography':coverage['geography'],'scopeDefinitions':policy['scopeDefinitions'],
         'statusDefinitions':policy['statusDefinitions'],'metricDefinitions':metrics,

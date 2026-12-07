@@ -12,6 +12,7 @@
     "test:territory-url": "tsx --test src/navigation/territoryUrl.test.ts",
     "test:territory-links:browser": "node ../../scripts/check-shared-territory-links.mjs",
     "test:theme-readability": "node ../../scripts/check-theme-readability.mjs",
+    "test:home-county-themes": "HOME_COUNTY_THEMES_ONLY=1 node ../../scripts/check-theme-readability.mjs",
     "test:profile-layout": "PROFILE_LAYOUT_ONLY=1 node ../../scripts/check-profile-overflow.mjs",
     "test:mobile-provider-search": "MOBILE_PROVIDER_SEARCH_ONLY=1 node ../../scripts/check-profile-overflow.mjs",
     "test:profile-equipment-text": "PROFILE_POLISH_EQUIPMENT_TEXT_ONLY=1 node ../../scripts/check-profile-polish.mjs",

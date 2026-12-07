@@ -57,6 +57,12 @@ For a focused profile-topic layout check, open the profile directly on that topi
 
 **How to apply:** Keep the setup path limited to the topic being measured; test topic switching separately when navigation itself is in scope.
 
+On a fresh browser session, dismiss the opening splash and wait for it to unmount before checking application layout or navigation.
+
+**Why:** The app DOM can exist while the splash hides it; selector presence alone produced zero-sized controls and false missing-navigation failures.
+
+**How to apply:** Click the visible skip/continue control in the test browser, wait for the splash to be removed, then measure or interact with the page. Do not clear site data to bypass the splash.
+
 Avoid repeatedly polling `document.body.innerText` while the full territory app is still rendering.
 
 **Why:** In headless Chromium at desktop width, repeated full-body text reads during initial profile hydration stalled DevTools evaluations, even though a settled page rendered and passed the same content assertions.

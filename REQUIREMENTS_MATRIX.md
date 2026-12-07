@@ -1,5 +1,9 @@
 # Requirements matrix
 
+## December 6 responsive UI evidence for DESIGN-052
+
+The phone provider-search target, Home map controls across seven widths and county card/theme checks have targeted passing evidence in `VALIDATION_REPORT.md`. DESIGN-052 remains **In progress**: the county Google Maps frame assertion and full provider-profile layout matrix are not verified, and this bounded slice does not satisfy every desktop, tablet, mobile and PWA obligation.
+
 ## December 1 OpenFEMA AFG funding mapping
 
 The complete exact-program OpenFEMA Assistance to Firefighters Grants source

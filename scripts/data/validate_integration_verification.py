@@ -41,6 +41,40 @@ def native_key(ref):
         return "STATE-EMS:"+ref["state"]+":"+("license" if ref["state"] in ("FL","MA") else "agency-code")+":"+identifier
     return identifier
 
+def verify_historical_delivery(ledger, provider_routes, measure_sites):
+    """Reconcile both delivery paths at original source-row grain, without
+    treating identity-only records as operational station details."""
+    seen=set()
+    measured=set()
+    identity_only=0
+    for row in ledger:
+        source_id=row["id"]
+        assert source_id not in seen,source_id
+        seen.add(source_id)
+        identity=row.get("stationIdentity")
+        if row["status"] not in ("linked","geography_unresolved"):
+            assert identity is None and source_id not in measure_sites,source_id
+            continue
+        state=row["sourceState"]
+        assert source_id.startswith(state+"/") and source_id.split("/",1)[1].isdigit(),source_id
+        assert identity and identity["basis"] and row.get("stationObservation"),source_id
+        key=provider_routes[(state,identity["providerKey"])]
+        assert row["routes"]==[{"state":state,"route":key}],source_id
+        if identity["scope"]=="historical-site-identity-only":
+            assert row["reason"].split(" · ")[0]=="no_historical_measure",source_id
+            assert source_id not in measure_sites,source_id
+            identity_only+=1
+        else:
+            assert identity["scope"]=="historical-site-measures",source_id
+            actual_route,site=measure_sites[source_id]
+            assert actual_route==key and site["identityBasis"]==identity["basis"],source_id
+            assert site.get("stationId")==identity.get("stationId"),source_id
+            assert site["name"]==row["stationObservation"]["name"],source_id
+            assert site.get("phone") or site["figures"],source_id
+            measured.add(source_id)
+    assert measured==set(measure_sites),"Historical measures missing from verified ledger"
+    return identity_only
+
 def validate(root,receipt_check=None):
     national=read(root/"integration-verification-national.json")
     contract=read(Path("DATA_DISPLAY_MAPPING.json"))
@@ -63,6 +97,8 @@ def validate(root,receipt_check=None):
     visited=set()
     assert len(national["states"])==51
     rates=read(root/"wa-ambulance-rates.json")
+    historical_provider_routes={}
+    historical_measure_sites={}
     for state,summary in national["states"].items():
         shard=read(root/("integration-verification-"+state+".json"))
         directory=read(root/(state+".json"))
@@ -84,6 +120,13 @@ def validate(root,receipt_check=None):
                 "historical-station-details":[dict(r,sourceUrl="https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Critical_Infrastructure_Map_Service/FeatureServer/12") for r in stations.get(native_key(ref),[])],
                 "secondary-practice-details":by_route.get((state,key),[]),
             }
+            native=(state,native_key(ref))
+            assert native not in historical_provider_routes,native
+            historical_provider_routes[native]=key
+            for site in values["historical-station-details"]:
+                source_id=state+"/"+str(site["sourceId"])
+                assert source_id not in historical_measure_sites,source_id
+                historical_measure_sites[source_id]=(key,site)
             if receipt_check is not None:receipt_check(state,key,values,allowed)
             visited.add((state,key))
             expected={"rows":{k:len(v) for k,v in values.items() if v},"mapped":0,"unmapped":0,"reviewPaths":Counter()}
@@ -123,11 +166,14 @@ def validate(root,receipt_check=None):
         assert source_key not in contractor_rows
         same_profile+=1
     assert same_profile==sum(row["disposition"]=="same_rate_setting_profile" for row in audit.values())
+    historical_ledger=read(root/"reconciliation-source-historical-stations.json")["records"]
+    historical_identity_only=verify_historical_delivery(historical_ledger,historical_provider_routes,historical_measure_sites)
+    assert len(historical_measure_sites)==total["rows"]["historical-station-details"]
     for group,dataset in {"official-enrollments":"official-enrollment","official-credentials":"official-credential","wa-rate-owner":"wa-rates","wa-contractor":"wa-contractors","historical-station-details":"historical-stations","secondary-practice-details":"nppes-practices"}.items():
-        covered=same_profile if group=="wa-contractor" else 0
+        covered=same_profile if group=="wa-contractor" else historical_identity_only if group=="historical-station-details" else 0
         assert total["rows"][group]+covered==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
     assert sum(mapped_paths.values())==total['mapped']
-    return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile)
+    return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile,historicalIdentityOnlyRowsDeliveredInSourceLedger=historical_identity_only)
 
 if __name__=="__main__":
     root=Path("artifacts/ems-territory-intelligence/dist/public/data/providers")

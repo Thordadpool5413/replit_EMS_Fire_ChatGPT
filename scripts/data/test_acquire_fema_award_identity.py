@@ -26,6 +26,7 @@ class AwardIdentityTests(unittest.TestCase):
         self.assertEqual(body["filters"]["award_ids"], ['"'+AWARD+'"'])
         self.assertEqual(body["filters"]["program_numbers"], ["97.044"])
         self.assertFalse(body["subawards"])
+        self.assertEqual(body["filters"]["time_period"][0]["start_date"], "2007-10-01")
     def test_exact_award_not_provider(self):
         rows = verify_pages([page([record()])], AWARD)
         receipt = classify(ITEM, rows, [ITEM])

@@ -30,7 +30,7 @@ test('bundled agency records reconcile county-to-state totals with unresolved re
  const {readFileSync}=await import('node:fs');const {gunzipSync}=await import('node:zlib');
  const all=JSON.parse(gunzipSync(readFileSync(new URL('../data/all-counties-database.json.gz',import.meta.url))).toString()) as Array<{stateCode:string;stateName:string;countyFips:string;countyName:string}>;
  const allStates=[...new Map(all.map(c=>[c.stateCode,{code:c.stateCode,state:c.stateName}])).values()];
- for(const family of ['all','monitors','cpr','ventilators','software'] as const){
+ for(const family of ['all','aed','monitors','cpr','ventilators','software'] as const){
   const result=buildEquipmentGeography(INITIAL_AGENCIES,allStates,all,{presence:'zoll',family});
   const stateTotal=Object.values(result.byState).reduce((sum,c)=>sum+c.total,0);
   const countyTotal=Object.values(result.byCounty).reduce((sum,c)=>sum+c.total,0);

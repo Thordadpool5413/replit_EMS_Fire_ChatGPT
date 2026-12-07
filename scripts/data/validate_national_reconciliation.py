@@ -549,6 +549,9 @@ def validate(d):
     assert len(funding_geography)==sum(expected[k] for k in ("funding-afg","funding-pa","funding-other","funding-state-ems"))-len(funding["outsideDirectory"]["afg"])-len(funding["outsideDirectory"]["publicAssistance"])
     provider_counts=defaultdict(Counter)
     practice_original_seen=set()
+    equipment_reference_counts=Counter()
+    equipment_reference_geography=Counter()
+    equipment_reference_providers=set()
     for dataset,expected_count in expected.items():
         ledger=read(d/("reconciliation-source-"+dataset+".json"))
         assert ledger["dataset"]==dataset and ledger["schemaVersion"]==1
@@ -571,6 +574,50 @@ def validate(d):
         scope_county=defaultdict(scope_counts)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            # Reconstruct text from independently validated original-source fields.
+            source_field=None
+            source_text=None
+            if row.get("stateEmsObservation"):
+                source_field="stateEmsObservation.purpose"
+                source_text=row["stateEmsObservation"]["purpose"]
+            elif row.get("paObservation"):
+                source_field="paObservation.projectTitle"
+                source_text=row["paObservation"]["projectTitle"]
+            elif row.get("otherFundingObservation"):
+                original=row["otherFundingObservation"]
+                field="description" if original["kind"]=="federal-contract" else "purpose"
+                source_field="otherFundingObservation.record."+field
+                source_text=original["record"][field]
+            if source_field:
+                equipment_reference_counts["sourceRecordsScanned"]+=1
+                equipment_reference_counts["scanned:"+dataset]+=1
+            reference=row.get("equipmentReferences")
+            if reference:
+                assert source_field and reference["sourceField"]==source_field and source_text
+                assert reference["mentions"],(dataset,row["id"])
+                encoded=source_text.encode("utf-16-le")
+                last_end=0
+                equipment_reference_counts["recordsWithReferences"]+=1
+                equipment_reference_counts["records:"+dataset]+=1
+                equipment_reference_counts["providerLinkedRecords" if row.get("routes") else "providerUnlinkedRecords"]+=1
+                for target in row.get("routes",[]):equipment_reference_providers.add((target["state"],target["route"]))
+                for state in row.get("sourceScopeStates",[]):equipment_reference_geography["sourceState:"+state]+=1
+                if row.get("sourceCounty"):equipment_reference_geography["sourceCountyRecords"]+=1
+                for m in reference["mentions"]:
+                    assert m["family"] in ("aed","monitor","cpr","ventilator")
+                    assert type(m["start"]) is int and type(m["end"]) is int and last_end<=m["start"]<m["end"]<=len(encoded)//2
+                    assert encoded[m["start"]*2:m["end"]*2].decode("utf-16-le")==m["matchedText"]
+                    last_end=m["end"]
+                    equipment_reference_counts["mentions:"+m["family"]]+=1
+                    assert m["context"] in ("equipment reference","accessory, service or program reference")
+                    if m.get("model"):equipment_reference_counts["namedModelMentions"]+=1
+                    if "quantity" in m:
+                        assert m["context"]=="equipment reference" and type(m["quantity"]) is int and 1<=m["quantity"]<=999
+                        assert str(m["quantity"])==m["quantityText"]
+                        prefix=encoded[:m["start"]*2].decode("utf-16-le")
+                        assert re.search(r"(?:^|\s)(?:\("+re.escape(m["quantityText"])+r"\)|"+re.escape(m["quantityText"])+r")\s+(?:x\s+)?$",prefix,re.I)
+                        equipment_reference_counts["literalQuantityMentions"]+=1
+                    else:assert "quantityText" not in m
             if dataset=="archive-contacts":
                 key=row["id"]
                 assert key not in contact_seen
@@ -807,8 +854,10 @@ def validate(d):
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
+    equipment_reference_counts["uniqueLinkedProviderRoutes"]=len(equipment_reference_providers)
+    print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

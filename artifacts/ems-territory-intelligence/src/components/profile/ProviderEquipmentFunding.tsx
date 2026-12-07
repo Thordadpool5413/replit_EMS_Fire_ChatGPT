@@ -1,3 +1,5 @@
+import {RecoveredEquipmentReferences} from '../RecoveredEquipmentReferences';
+import {providerEquipmentTextReferences} from '../../services/equipmentSourceRecovery';
 import {ProviderTransactionRelationships} from './ProviderTransactionRelationships';
 import { useRef, type ReactNode } from 'react';
 import { Activity, ArrowDown, ArrowUpRight, BadgeCheck, BriefcaseMedical, CalendarClock, CircleDollarSign, ClipboardList, Clock3, HeartPulse, Monitor, Package, Receipt, ShieldCheck, Wind } from 'lucide-react';
@@ -98,6 +100,7 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
   const categories = equipmentCategories.map(category => ({
     ...category, records: evidence?.equipment?.filter(entry => entry.category === category.key) ?? [],
   }));
+  const textReferences=providerEquipmentTextReferences(evidence);
   const populated = categories.filter(category => category.records.length);
   const missing = categories.filter(category => !category.records.length);
   return <div className="pr-equipment">
@@ -121,6 +124,10 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
         <h3><BriefcaseMedical size={16} aria-hidden="true" /> Equipment categories without a published record</h3>
         <ul>{missing.map(({ key, label, icon: Icon }) => <li key={key}><Icon size={16} aria-hidden="true" />{label}</li>)}</ul>
       </section>}
+      {textReferences.length>0&&<details className="pr-panel" data-testid="provider-equipment-text-references"><summary><strong>Equipment references in funding and procurement ({textReferences.length})</strong></summary>
+        <p className="pr-muted">Dated provider-linked document text. Multiple fields, awards and revisions may describe the same equipment. Do not add counts or infer ownership, delivery or installed stock.</p>
+        {textReferences.map(entry=><article key={entry.key} className="pr-panel"><strong>{entry.title}</strong><p>{entry.status} · {entry.source.date}</p><RecoveredEquipmentReferences reference={entry.reference}/><ProviderSourceLink source={entry.source}/></article>)}
+      </details>}
       <ProviderProcurementEvidence evidence={evidence} />
       <ProviderTransactionRelationships evidence={evidence}/>
       {equipmentContext}

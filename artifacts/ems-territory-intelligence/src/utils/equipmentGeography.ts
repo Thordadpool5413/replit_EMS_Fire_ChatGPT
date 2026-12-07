@@ -58,6 +58,7 @@ export type StateEquipmentCoverage = Coverage & {
 };
 
 const EQUIPMENT_FAMILIES: Exclude<EquipmentFamily, 'all'>[] = [
+  'aed',
   'monitors',
   'cpr',
   'ventilators',
@@ -82,7 +83,7 @@ export const emptyCoverage = (includeAgencyRecords = false): Coverage => ({
   documentedEquipmentRecordCount: 0,
   unverifiedEquipmentRecordCount: 0,
   sourceFactRecordCount: 0,
-  notReportedByFamily: { monitors: 0, cpr: 0, ventilators: 0, software: 0 },
+  notReportedByFamily: { aed: 0, monitors: 0, cpr: 0, ventilators: 0, software: 0 },
   ...(includeAgencyRecords ? { agencyRecords: [] } : {}),
 });
 

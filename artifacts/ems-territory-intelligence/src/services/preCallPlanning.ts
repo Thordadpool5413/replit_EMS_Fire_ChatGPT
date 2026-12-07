@@ -7,6 +7,7 @@ import type {SharedEvidence} from './sharedEvidence';
 
 export const CALL_FOCUS_LABELS={
  recommended:'Recommended from evidence',discovery:'General account discovery',
+ 'installed-aed':'AEDs',
  'installed-monitor':'Cardiac monitors / defibrillators','installed-cpr':'Mechanical CPR',
  'installed-ventilator':'Transport ventilation','installed-epcr':'ePCR',
  'installed-cad':'Dispatch CAD','installed-billing':'Billing',
@@ -33,6 +34,15 @@ const review:TalkingPoints={
  commitment:'Obtain a reliable source or an authorized contact for verification before preparing a product-specific proposal.',
 };
 const equipment:Record<ProviderEquipmentKind,TalkingPoints>={
+ 'installed-aed':{
+  objective:'Confirm AED models, deployment, ownership, maintenance and replacement responsibilities.',
+  opening:'I would like to understand your AED program across response vehicles, stations and community sites, independently of your monitor fleet.',
+  questions:['Which AED models and quantities are documented, and at which locations?','Which organization owns and maintains each deployment, including pads, batteries and training?','Who evaluates replacement and standardization, and what inventory or purchasing source establishes the scope?'],
+  role:'Confirm AED program, operations, training, maintenance and purchasing responsibilities separately.',
+  objection:'We already have cardiac monitors.',
+  response:'Acknowledge the monitor fleet. Ask whether standalone AEDs are used in other response units, buildings or public access programs without assuming that they are.',
+  commitment:'Agree on an authorized AED inventory and program review if relevant.',
+ },
  'installed-monitor':{
   objective:'Confirm the monitor fleet, one workflow or service challenge, and the criteria for any future evaluation.',
   opening:'I would like to understand how your monitors support your crews in the field and during handoff, and what you would change if anything.',
@@ -174,6 +184,7 @@ export function buildPreCallPlan(agency:Agency,directory:Agency[],focus:CallFocu
 const operationalFocus:Record<CallFocus,readonly OperationalDimension[]>={
  recommended:['activity','staffing','services','fleet','stations'],
  discovery:['activity','staffing','services','fleet','stations'],
+ 'installed-aed':['stations','fleet','services'],
  'installed-monitor':['fleet','staffing','services'],
  'installed-cpr':['services','staffing','fleet'],
  'installed-ventilator':['services','fleet','staffing'],

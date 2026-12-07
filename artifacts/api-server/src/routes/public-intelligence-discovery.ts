@@ -6,6 +6,8 @@ import {createMunicipalDiscoveryService} from '../lib/municipalSpendingDiscovery
 import {parseMunicipalQuery} from '../lib/municipalDiscoveryContract';
 import {authorizedSamGateway,readSamConfig,createSamDiscoveryService,SamDiscoveryError} from '../lib/samSolicitationDiscovery';
 import {parseSamQuery} from '../lib/samDiscoveryContract';
+import {createNationalProcurementService} from '../lib/nationalProcurementCollector';
+import {nationalStates} from '../lib/nationalProcurementContract';
 import {createRecurringDiscoveryService} from '../lib/recurringDiscoveryService';
 import {createChicagoDiscoveryService} from '../lib/chicagoDiscovery';
 import {parseChicagoQuery} from '../lib/chicagoDiscoveryContract';
@@ -53,10 +55,12 @@ router.get('/discovery/sam',async(req,res)=>{
   req.log.warn('SAM.gov discovery unavailable');res.status(502).json({error:'SAM.gov could not confirm a notice page. No records were inferred.'});
  }
 });
-const recurringFeed=createRecurringDiscoveryService();
+const recurringFeed=createRecurringDiscoveryService(),nationalProcurement=createNationalProcurementService();
 router.get('/discovery/feed',async(req,res)=>{
  res.set('Cache-Control','no-store');
  try{
+  const state=req.query.state;
+  if(state!==undefined){if(typeof state!=='string'||!nationalStates.includes(state)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid national jurisdiction required.'});return;}res.json(await nationalProcurement(state));return;}
   res.json(await recurringFeed());
  }catch{req.log.warn('Recurring public discovery feed unavailable');res.status(502).json({error:'Discovery feed unavailable or invalid. No new records were inferred.'});}
 });

@@ -16,7 +16,7 @@ export type Qualification={
  key:string;projectId?:string;category:EquipmentCategory;outcome:CommercialOutcome;stage:CapitalProjectState|'unlinked-lifecycle';asOf:string;
  freshness:'checked-today'|'stale-check'|'not-checked';checkedOn?:string;
  reason:string;nextAction:string;plannedWindow?:string;deadline?:string;nextMilestone?:string;
- authority?:string;projectContact?:string;incumbent?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
+ authority?:string;projectContact?:string;incumbent?:string;incumbentManufacturer?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
  sources:ProviderEvidenceSource[];limitations:string[];
 };
 const day=(s:unknown):s is string=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -86,7 +86,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  if(stage==='related-deployment-review')nextAction='Confirm exact project closure and any genuinely remaining purchasing scope; do not reopen the historical proposal.';
  if(stage==='notice-status-review'||stage==='open-competitive-notice'&&outcome!=='active-competitive')nextAction='Recheck the official notice, addenda, deadline, cancellation and exact remaining scope before responding.';
  const milestone=consensus(exact,o=>day(o.project.nextMilestoneOn)&&o.project.nextMilestoneOn>=asOf&&text(o.project.nextMilestone)?o.project.nextMilestoneOn+' · '+o.project.nextMilestone:undefined);
- return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),funding:funding.value,remaining:remaining.value,sources:uniqueSources(all.map(o=>o.equipment.source)),limitations};
+ return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,sources:uniqueSources(all.map(o=>o.equipment.source)),limitations};
 }
 function eligibleResearch(row:ProviderEquipmentEvidence){
  const lifecycle=replacementEvidence(row);
@@ -101,7 +101,10 @@ export function qualifyProviderOpportunities(rows:readonly ProviderEquipmentEvid
  const unlinked=rows.filter(r=>!r.assetContext?.capitalProject&&eligibleResearch(r)&&/^https:\/\//i.test(r.source.url)&&(!day(r.source.date)||r.source.date<=asOf));
  for(const category of new Set(unlinked.map(r=>r.category))){
   const observations=unlinked.filter(r=>r.category===category);
-  items.push({key:'unlinked/'+category,category,outcome:'replacement-research',stage:'unlinked-lifecycle',asOf,freshness:'not-checked',reason:'Dated equipment, maintenance or lifecycle observations exist without an exact project link.',nextAction:'Confirm current installed equipment, condition, ownership, replacement planning and authorized purchasing process.',sources:uniqueSources(observations.map(r=>r.source)),limitations:['No exact capital project or live procurement established.']});
+  const dated=observations.filter(r=>r.status==='In service reported'&&day(r.source.date)&&r.source.date<=asOf&&['response-fleet','public-access','department-allocation'].includes(r.assetContext?.scope??''));
+  const makes=new Set(dated.map(r=>r.manufacturer?.trim()).filter(text));
+  const incumbentManufacturer=dated.length>0&&dated.every(r=>text(r.manufacturer))&&makes.size===1?[...makes][0]:undefined;
+  items.push({key:'unlinked/'+category,category,outcome:'replacement-research',stage:'unlinked-lifecycle',asOf,freshness:'not-checked',incumbentManufacturer,reason:'Dated equipment, maintenance or lifecycle observations exist without an exact project link.',nextAction:'Confirm current installed equipment, condition, ownership, replacement planning and authorized purchasing process.',sources:uniqueSources(observations.map(r=>r.source)),limitations:['No exact capital project or live procurement established.']});
  }
  const order=Object.keys(commercialLabels);
  return items.sort((a,b)=>order.indexOf(a.outcome)-order.indexOf(b.outcome)||a.key.localeCompare(b.key));

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import {commercialProviderPlan,compareCommercialActions,commercialBandLabels,commercialMotions,type CommercialMotion} from '../services/commercialTerritoryPlanning';
+import {NationalProcurementResearch} from './NationalProcurementResearch';
 import {useOpportunityDay} from '../hooks/useOpportunityDay';
-import {qualifyProviderOpportunities,commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
+import {commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
 import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
 import { replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps } from '../services/equipmentAssetLifecycle';
@@ -36,6 +38,8 @@ export function PublicEquipmentEvidencePriority({
   const [replacementOnly,setReplacementOnly]=useState(false);
   const [capitalState,setCapitalState]=useState<CapitalProjectState|'all'|'any'>('all');
   const [outcome,setOutcome]=useState<CommercialOutcome|'all'>('all');
+  const [motion,setMotion]=useState<CommercialMotion|'all'>('all');
+  const [sortByAction,setSortByAction]=useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
@@ -75,12 +79,13 @@ export function PublicEquipmentEvidencePriority({
   }, [snapshot, state]);
   const filtered = useMemo(() => {
     const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return (snapshot?.providers ?? []).filter(row => {
+    const plans=new Map((snapshot?.providers??[]).map(row=>[row.evidenceKey,commercialProviderPlan(row.equipment,day,category).filter(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion))]));
+    const result=(snapshot?.providers ?? []).filter(row => {
       if (state !== 'all' && row.ref.state !== state) return false;
       if (county !== 'all' && !equipmentDirectoryCounties(row).some(place=>`${row.ref.state}/${place.fips}`===county)) return false;
       if (!matchesProviderService(row.serviceClassification,clinical,transport)) return false;
       if (category !== 'all' && !row.equipment.some(item => item.category === category)) return false;
-      if(outcome!=='all'&&!qualifyProviderOpportunities(row.equipment,day).some(q=>q.outcome===outcome&&(category==='all'||q.category===category)))return false;
+      if((outcome!=='all'||motion!=='all')&&!plans.get(row.evidenceKey)?.length)return false;
       const capital=buildCapitalProjects(row.equipment,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
       if(capitalState!=='all'&&!capital.some(p=>capitalState==='any'||p.state===capitalState))return false;
       if(replacementOnly&&!row.equipment.some(item=>(category==='all'||item.category===category)&&replacementEvidence(item).hasDocumentedPlan))return false;
@@ -91,7 +96,8 @@ export function PublicEquipmentEvidencePriority({
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
-  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day]);
+    return sortByAction?result.sort((a,b)=>{const x=plans.get(a.evidenceKey)?.[0],y=plans.get(b.evidenceKey)?.[0];return x&&y?compareCommercialActions(x,y)||a.evidenceKey.localeCompare(b.evidenceKey):x?-1:y?1:a.evidenceKey.localeCompare(b.evidenceKey);}):result;
+  }, [snapshot, state, county, category, query,clinical,transport,replacementOnly,capitalState,outcome,day,motion,sortByAction]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
@@ -170,6 +176,9 @@ export function PublicEquipmentEvidencePriority({
       <label className="text-sm flex gap-2 items-center"><input type="checkbox" checked={replacementOnly} onChange={e=>{setReplacementOnly(e.target.checked);setPage(1);}}/> Documented replacement proposal or authorization (historical status; verify current opportunity)</label>
       <label className="text-sm">Reconciled project status<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={capitalState} onChange={e=>{setCapitalState(e.target.value as typeof capitalState);setPage(1);}} data-testid="capital-project-filter"><option value="all">All equipment records</option><option value="any">Any linked capital project</option>{Object.entries(capitalProjectLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <label className="text-sm">Commercial opportunity classification<select className="block w-full min-w-0 border rounded p-2 bg-transparent text-base" value={outcome} onChange={e=>{setOutcome(e.target.value as typeof outcome);setPage(1);}} data-testid="commercial-outcome-filter"><option value="all">All equipment records</option>{Object.entries(commercialLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+      <label className="text-sm">Commercial research motion<select className="block w-full border rounded p-2 bg-transparent" value={motion} onChange={e=>{setMotion(e.target.value as typeof motion);setPage(1);}}><option value="all">All motions</option>{Object.entries(commercialMotions).map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={sortByAction} onChange={e=>{setSortByAction(e.target.checked);setPage(1);}}/> Sort by commercial action priority</label>
+      <details><summary>State procurement source monitoring</summary><NationalProcurementResearch key={state} state={state==='all'?undefined:state}/></details>
       <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
       {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
@@ -197,6 +206,7 @@ export function PublicEquipmentEvidencePriority({
       {!filtered.length && <p>No matching profiles have equipment evidence in this selection. That does not establish that equipment is absent.</p>}
       <ul className="divide-y divide-slate-200 dark:divide-slate-700">
         {filtered.slice((currentPage - 1) * 8, currentPage * 8).map(row => {
+          const plan=commercialProviderPlan(row.equipment,day,category).find(a=>(outcome==='all'||a.outcome===outcome)&&(motion==='all'||a.motion===motion));
           const evidence = row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan));
           return <li key={row.evidenceKey} className="py-3 space-y-2 min-w-0" data-testid={`row-equipment-evidence-${row.ref.state}-${row.ref.id}`}>
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -210,6 +220,7 @@ export function PublicEquipmentEvidencePriority({
                 Open provider profile <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </div>
+            {plan&&<p className="text-sm" data-testid="commercial-territory-action"><strong>{commercialBandLabels[plan.band]}</strong> · {plan.nextAction}</p>}
             <ProviderCapitalPlanning rows={row.equipment} category={category} showEmpty={false}/>
             {evidence.map((item, index) => {
               const dates = [

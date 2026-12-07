@@ -1,5 +1,6 @@
 import React from 'react';
 import {useOpportunityDay} from '../../hooks/useOpportunityDay';
+import {commercialAction,commercialActionText,commercialBandLabels,commercialMotions} from '../../services/commercialTerritoryPlanning';
 import {commercialLabels,qualificationText,type Qualification} from '../../services/opportunityQualification';
 export function CommercialOpportunitySummary({items,showEmpty=true}:{items:readonly Qualification[];showEmpty?:boolean}){
  const day=useOpportunityDay();
@@ -12,7 +13,7 @@ export function CommercialOpportunitySummary({items,showEmpty=true}:{items:reado
   {visible.map(q=><article key={q.key} className="rounded border p-2 space-y-1 min-w-0" data-outcome={q.outcome} data-opportunity-key={q.key}>
    <strong>{commercialLabels[q.outcome]}</strong><p>{q.category} · {q.projectId??'Unlinked lifecycle research'}</p>
    <p>{q.reason}</p><p>Status evaluated {q.asOf} UTC · {q.checkedOn?'Official check '+q.checkedOn:'Official status not checked'}</p>
-   <p><strong>Next action:</strong> {q.nextAction}</p>
+   <p><strong>Next action:</strong> {q.nextAction}</p><p><strong>{commercialBandLabels[commercialAction(q,day).band]}</strong> · {commercialMotions[commercialAction(q,day).motion]}</p><details><summary>Product and TPS preparation</summary><p>{commercialActionText(commercialAction(q,day))}</p></details>
    <details><summary>Timing, funding, quantity, authority and source evidence</summary><p>{qualificationText(q)}</p>
     <ul>{q.sources.map(s=><li key={s.url+'|'+s.date+'|'+s.label}><a className="pr-source-link" href={s.url} target="_blank" rel="noopener noreferrer">{s.label} · {s.date}</a></li>)}</ul>
    </details>

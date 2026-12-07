@@ -1,3 +1,4 @@
+import {commercialAction} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
@@ -171,7 +172,7 @@ export function providerCallQuestions(evidence?: ProviderEvidence, savedContract
     questions.push('How does the EMS quality team review CPR events today, and what information is hard to capture?');
   }
   const capital=qualifyProviderOpportunities(equipment).filter(q=>q.projectId);
-  if(capital.length)for(const p of capital)questions.push(p.projectId+': '+p.nextAction);
+  if(capital.length)for(const p of capital){const plan=commercialAction(p);questions.push(p.projectId+': '+plan.nextAction,...plan.stakeholderQuestions);}
   else if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
   questions.push(reportedFleet
     ? 'Which makes and models are in service today, and what are their service and replacement dates?'

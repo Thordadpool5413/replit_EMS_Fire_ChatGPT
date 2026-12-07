@@ -1,3 +1,4 @@
+import {FederalAwardEvidenceLookup} from '../FederalAwardEvidence';
 import {ProviderCapitalPlanning} from './ProviderCapitalPlanning';
 import {ProviderAssetLifecycle} from './ProviderAssetLifecycle';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
@@ -94,6 +95,7 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
       <ul>{entry.identityReview.evidenceUrls.map(url => <li key={url}><a className="pr-source-link" href={url} target="_blank" rel="noreferrer">Identity review source</a></li>)}</ul>
     </details>}
     <ProviderSourceLink source={entry.source} />
+    {entry.evidenceType==='fema-afg'&&entry.awardCode&&<FederalAwardEvidenceLookup awardNumber={entry.awardCode} sourceRecipient={entry.recipient}/>}
   </li>;
 }
 

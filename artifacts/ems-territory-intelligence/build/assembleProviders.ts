@@ -1129,14 +1129,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
   for(const entry of stationDispositions){
     const row=entry.providerKey?directoryByKey.get(entry.providerKey):undefined;
     const target=row?{state,route:row.ref.source+'/'+row.ref.id}:undefined;
-    const status=entry.status==='linked'?'linked':entry.status==='identity_conflict'?'identity_conflict':entry.status==='unmatched'?'identity_unresolved':'excluded';
+    const status=entry.status==='linked'||entry.status==='no_historical_measure'?'linked':entry.status==='identity_conflict'?'identity_conflict':entry.status==='unmatched'?'identity_unresolved':'excluded';
     const candidates=(entry.candidateKeys??[]).flatMap(key=>{
       const r=directoryByKey.get(key);return r?[{state,route:r.ref.source+'/'+r.ref.id}]:[];
     });
     const original=historicSiteRows.get(state+'/'+entry.sourceId);
+    if(status==='linked')assert.ok(target&&entry.providerKey&&entry.basis,'Verified historical site lacks canonical route or basis');
     assert.ok(original,'Missing native historical station observation');
     const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
-    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
+    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(status==='linked'&&entry.providerKey&&entry.basis?{stationIdentity:{providerKey:entry.providerKey,basis:entry.basis,...(entry.stationId?{stationId:entry.stationId}:{}),scope:entry.status==='no_historical_measure'?'historical-site-identity-only':'historical-site-measures'}}:{}),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
   const enrollmentNative=new Map((officialEligibility.byState.get(state)??[]).map(row=>[row.enrollmentId,row]));
   for(const entry of official.audit){

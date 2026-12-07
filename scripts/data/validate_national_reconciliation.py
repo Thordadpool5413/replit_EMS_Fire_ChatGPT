@@ -78,6 +78,8 @@ def validate(d):
     station_bases=Counter()
     pa_recovered=0
     station_routes={}
+    station_identity_expected={}
+    station_identity_only=Counter()
     import zipfile
     import hashlib
     station_root=Path("scripts/data/evidence/primary-hifld-fire/2026-11-26")
@@ -194,8 +196,26 @@ def validate(d):
         assert len({v["sourceId"] for v in dispositions})==len(dispositions)
         assert set(emitted)=={v["sourceId"] for v in dispositions if v["status"]=="linked"}
         for entry in dispositions:
-            if entry["status"]!="linked":continue
-            provider,site=emitted[entry["sourceId"]]
+            if entry["status"] not in ("linked","no_historical_measure"):continue
+            original=station_original[st+"/"+str(entry["sourceId"])]
+            identity_only=entry["status"]=="no_historical_measure"
+            if identity_only:
+                provider=entry["providerKey"]
+                assert provider in native_routes and entry["basis"]
+                assert original["STATE"]==st
+                digits=re.sub(r"\D","",original.get("TELEPHONE") or "")
+                phone=original.get("PHONELOC")=="YES" and bool(re.fullmatch(r"(?:1)?[2-9]\d{2}[2-9]\d{6}",digits))
+                assert not phone
+                assert not any(isinstance(original.get(field),(int,float)) and not isinstance(original.get(field),bool) and original[field]>0 and original[field]<=9007199254740991 and int(original[field])==original[field] for field in ("NUMTRKS","NUMABUL","TOTAL_VEHI","FRST_MBRS","EMS_MBRS","TOTALPERS"))
+                assert entry["sourceId"] not in emitted
+                site={"identityBasis":entry["basis"],"stationId":entry.get("stationId"),"name":original["NAME"],"address":", ".join(v.strip() for v in (original["ADDRESS"],original["CITY"],original["STATE"],original["ZIP"]) if v and v.strip())}
+                station_identity_only["records"]+=1
+                station_identity_only["basis:"+entry["basis"]]+=1
+            else:
+                provider,site=emitted[entry["sourceId"]]
+            expected_identity={"providerKey":provider,"basis":entry["basis"],"scope":"historical-site-identity-only" if identity_only else "historical-site-measures"}
+            if entry.get("stationId"):expected_identity["stationId"]=entry["stationId"]
+            station_identity_expected[st+"/"+str(entry["sourceId"])]=expected_identity
             assert provider==entry["providerKey"]
             assert site["identityBasis"]==entry["basis"]
             assert site.get("stationId")==entry.get("stationId")
@@ -230,7 +250,38 @@ def validate(d):
                 assert {native_routes.get("NERIS:"+p["id"]) for p,c in matches}=={native_routes[provider]}
                 names=[c for p,c in matches if c.get("name") and words(c["name"])==words(original["NAME"])]
                 assert len(names)==1 and names[0]["id"]==site["stationId"]
-            station_bases[entry["basis"]]+=1
+            if entry["basis"]=="native_station_label_address_parent_unresolved_fdid":
+                assert entry.get("claimedKey") and entry["claimedKey"] not in native_routes and entry["candidateKeys"]==[provider]
+                assert original["STATE"]==st and re.fullmatch(r"\d{5}(?:-\d{4})?",original["ZIP"])
+                def w(value):return re.sub(r"[^a-z0-9]+"," ",(value or "").lower()).strip()
+                def op(value):
+                    value=re.sub(r"^(city|town|village) of ","",w(value))
+                    value=re.sub(r"\bdept\b","department",value)
+                    value=re.sub(r"\bvol\b","volunteer",value)
+                    return re.sub(r"\s+"," ",re.sub(r"\band\b"," ",value)).strip()
+                abbrev={"road":"rd","avenue":"ave","street":"st","boulevard":"blvd","drive":"dr","highway":"hwy","north":"n","south":"s","east":"e","west":"w"}
+                def address_key(street,city,zip_code):
+                    if not street or not re.match(r"^\d",street) or not city or not zip_code:return None
+                    return (" ".join(abbrev.get(part,part) for part in w(street).split()),w(city),zip_code[:5])
+                k=address_key(original["ADDRESS"],original["CITY"],original["ZIP"])
+                assert k
+                matches=[]
+                for parent in read(app_root/"public/registry/neris-stations"/(st+".json")):
+                    for child in parent["stations"]:
+                        a=child["address"]
+                        if child["parentNameConflict"] or not child["physicalStreetFormat"] or a[3]!=st:continue
+                        if address_key(a[0],a[2],a[4])==k:matches.append((parent,child))
+                assert len(matches)==1
+                parent,child=matches[0]
+                assert native_routes.get("NERIS:"+parent["id"])==native_routes[provider] and child["id"]==entry["stationId"]
+                owner=op(parent["name"]);source=op(original["NAME"]);current=op(child.get("name"))
+                assert re.search(r"\b(?:fire|rescue|ems)\b",owner) and re.search(r"[a-z]",re.sub(r"\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|of|the)\b","",owner))
+                assert source.startswith(owner+" ")
+                label=r"(?:fire )?station (?:(?:no|number) )?([0-9]+[a-z]?)"
+                a=re.fullmatch(label,source[len(owner)+1:])
+                b=re.fullmatch(label,current[len(owner)+1:] if current.startswith(owner+" ") else current)
+                assert a and b and a.group(1)==b.group(1)
+            if not identity_only:station_bases[entry["basis"]]+=1
             station_routes[st+"/"+str(entry["sourceId"])]=(st,native_routes[provider])
         pa_recovered+=sum(row.get("reason")=="same_applicant_id_jurisdiction_and_exact_name_candidate" and row["status"]=="linked" for row in f["sources"]["publicAssistance"])
         expected["nfirs-incidents"]+=len(read(d/("nfirs-"+st+".json")))
@@ -787,7 +838,9 @@ def validate(d):
                 basis="Census 2020 ZIP area" if zip_county is not None else "USGS and Census locality match"
                 if not county or county_state.get(county)!=original["STATE"] or original["STATE"] not in states:county,basis=None,None
                 assert row.get("sourceCounty")==county and row.get("sourceCountyBasis")==basis,key
+                assert row.get("stationIdentity")==station_identity_expected.get(key),key
                 station_delivery[row["status"]]+=1
+                if row.get("stationIdentity",{}).get("scope")=="historical-site-identity-only":station_delivery["identity_only"]+=1
                 if county:
                     station_delivery["source_county_total"]+=1
                     if row["status"] in ("identity_unresolved","identity_conflict","ambiguous"):station_delivery["held_with_source_county"]+=1
@@ -939,6 +992,8 @@ def validate(d):
     print('Retained state EMS, Texas and federal original value delivery: '+json.dumps(dict(funding_original_counts)))
     assert practice_original_seen==set(raw_practices)
     assert station_seen==set(station_original)
+    assert station_delivery["identity_only"]==station_identity_only["records"]
+    print("Retained historical station identity-only delivery: "+json.dumps(dict(station_identity_only)))
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
     assert pa_seen==set(pa_original)
     print('Retained FEMA PA original value delivery: '+json.dumps(dict(pa_delivery_counts)))
@@ -952,7 +1007,7 @@ def validate(d):
     equipment_reference_counts["stateAwardNativeProviderAndConsumerReceipts"]=verified_equipment_award_projections
     print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"national":index["national"],"scope":index["scope"]}
+    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

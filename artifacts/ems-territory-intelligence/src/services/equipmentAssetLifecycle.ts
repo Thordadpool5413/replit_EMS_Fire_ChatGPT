@@ -41,6 +41,22 @@ export function assetEvidenceFlags(rows:readonly ProviderEquipmentEvidence[]){
   namedApparatus:rows.some(r=>r.assetContext?.allocations?.some(a=>a.kind==='apparatus')),
   namedPublicSite:rows.some(r=>r.assetContext?.allocations?.some(a=>a.kind==='public-site')),
   serviceDate:rows.some(r=>!!r.serviceEnds||!!r.warrantyEnds),
+  datedAcquisition:rows.some(r=>!!(r.acquiredOn||r.lastPurchasedOn)),
+  datedWarrantyEnd:rows.some(r=>!!r.warrantyEnds),
+  datedServiceEnd:rows.some(r=>!!r.serviceEnds),
+  documentedReplacementProposal:rows.some(r=>r.assetContext?.events?.some(e=>e.kind==='replacement-proposed')),
+  documentedReplacementAuthorization:rows.some(r=>r.assetContext?.events?.some(e=>e.kind==='replacement-authorized')),
+  historicalReplacement:rows.some(r=>r.assetContext?.events?.some(e=>e.kind==='replacement-reported')),
   reviewedScope:rows.some(r=>!!r.assetContext&&r.assetContext.scope!=='unresolved'),
  };
+}
+
+/** Documentary signals are not a live pipeline. Do not infer dates, age or intent
+ * from equipment model introductions, generic ownership, awards or maintenance. */
+export function replacementEvidence(row:ProviderEquipmentEvidence){
+ const events=row.assetContext?.events??[];
+ const replacementEvents=events.filter(e=>e.kind==='replacement-proposed'||e.kind==='replacement-authorized'||e.kind==='replacement-reported');
+ const dates=[{label:'Acquisition reported',date:row.acquiredOn},{label:'Purchase reported',date:row.lastPurchasedOn},{label:'Warranty end reported',date:row.warrantyEnds},{label:'Service end reported',date:row.serviceEnds}].filter((d):d is {label:string;date:string}=>!!d.date);
+ const signals=replacementEvents.map(e=>({label:e.kind==='replacement-authorized'?'Replacement authorization documented':e.kind==='replacement-proposed'?'Replacement proposal documented':'Replacement reported historically',date:e.date,note:e.note}));
+ return {dates,signals,serviceTerm:row.assetContext?.serviceTerm,hasDocumentedPlan:replacementEvents.some(e=>e.kind==='replacement-proposed'||e.kind==='replacement-authorized'),currentOpportunityVerified:false as const};
 }

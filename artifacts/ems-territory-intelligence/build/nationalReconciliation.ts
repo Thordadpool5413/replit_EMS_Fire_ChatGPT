@@ -73,6 +73,8 @@ export class NationalReconciliation {
     for(const [id,d] of this.datasets){
       meta[id]={label:d.label,grain:d.grain,source:d.source,destination:destinations[id]};
       const total=national[id]=empty(),nationalScope=scopeNational[id]=emptyScope();
+      // Keep original observations once per supported state, never candidate geography.
+      const scoped:Record<string,LedgerRecord[]>=Object.fromEntries(this.states.map(state=>[state,[]]));
       for(const row of d.rows){
         bump(total,row);
         const stateSet=new Set<string>(),countySet=new Set<string>();
@@ -100,11 +102,15 @@ export class NationalReconciliation {
         row.sourceScopeStates=[...sourceStates].sort();
         row.verifiedRouteCounties=[...routeCounties].sort();
         nationalScope[scopeKind(sourceStates.size>0||sourceCounties.size>0,routeStates.size>0)]++;
-        for(const state of stateSet){bump(byState[state][id]??=empty(),row);(scopeStates[state][id]??=emptyScope())[scopeKind(sourceStates.has(state),routeStates.has(state))]++;}
+        for(const state of stateSet){scoped[state].push(row);bump(byState[state][id]??=empty(),row);(scopeStates[state][id]??=emptyScope())[scopeKind(sourceStates.has(state),routeStates.has(state))]++;}
         for(const county of countySet){bump(byCounty[county][id]??=empty(),row);(scopeCounties[county][id]??=emptyScope())[scopeKind(sourceCounties.has(county),routeCounties.has(county))]++;}
       }
       assert.equal(total.records,statuses.reduce((n,s)=>n+total[s],0));
       await write('reconciliation-source-'+id+'.json',JSON.stringify({schemaVersion:1,dataset:id,records:d.rows}));
+      for(const state of this.states){
+        assert.equal(scoped[state].length,byState[state][id]?.records??0,'Scoped source rows differ from state index');
+        await write('reconciliation-scope-'+state+'-'+id+'.json',JSON.stringify({schemaVersion:1,dataset:id,state,records:scoped[state]}));
+      }
     }
     for(const state of this.states){
       const counties=Object.fromEntries(Object.entries(byCounty).filter(([c])=>this.countyState.get(c)===state));

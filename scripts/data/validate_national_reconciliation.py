@@ -739,6 +739,7 @@ def validate(d):
     equipment_award_shards={}
     equipment_source_delivery_shards={}
     equipment_native_seen=set()
+    scoped_delivery=Counter()
     for dataset,expected_count in expected.items():
         ledger=read_compressed_asset(d/("reconciliation-source-"+dataset+".json"))
         assert ledger["dataset"]==dataset and ledger["schemaVersion"]==1
@@ -759,6 +760,7 @@ def validate(d):
         scope_national=scope_counts()
         scope_state=defaultdict(scope_counts)
         scope_county=defaultdict(scope_counts)
+        expected_state_rows=defaultdict(list)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
             # Reconstruct text from independently validated original-source fields.
@@ -1056,13 +1058,23 @@ def validate(d):
             for st in state_set:bump_scope(scope_state[st],st in source_states,st in route_states)
             for c in county_set:bump_scope(scope_county[c],c in source_counties,c in route_counties)
             assert sorted(county_set)==row["counties"]
-            for st in state_set:add(state_totals[st],row)
+            for st in state_set:
+                add(state_totals[st],row)
+                expected_state_rows[st].append(row)
             for c in county_set:add(county_totals[c],row)
             for target in targets:provider_counts[target][dataset]+=1
         assert dict(totals)==index["national"][dataset],dataset
         assert scope_national==index['geographyScope']['national'][dataset],dataset
         assert sum(scope_national.values())==totals['records'],dataset
         for st,shard in state_shards.items():
+            path=d/("reconciliation-scope-"+st+"-"+dataset+".json.gz")
+            with gzip.open(path,"rt",encoding="utf-8") as f:
+                scoped=json.load(f)
+            assert scoped=={"schemaVersion":1,"dataset":dataset,"state":st,"records":expected_state_rows[st]},("Original state scoped ledger differs",dataset,st)
+            assert not path.with_suffix("").exists(),("Unexpected uncompressed scoped asset",path.name)
+            scoped_delivery["verifiedStateDatasetAssets"]+=1
+            scoped_delivery["stateSourceAssociations"]+=len(scoped["records"])
+            scoped_delivery["compressedBytes"]+=path.stat().st_size
             assert shard["counts"].get(dataset,{})==states[st].get(dataset,{})
             assert dict(state_totals[st])==shard["counts"].get(dataset,dict(new_counts())),(st,dataset)
             assert scope_state[st]==shard['geographyScope']['state'].get(dataset,scope_counts())==index['geographyScope']['states'][st].get(dataset,scope_counts()),(st,dataset)
@@ -1110,7 +1122,9 @@ def validate(d):
     equipment_reference_counts["stateAwardNativeProviderAndConsumerReceipts"]=verified_equipment_award_projections
     print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
-    return {"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
+    assert scoped_delivery["verifiedStateDatasetAssets"]==len(states)*len(expected)
+    print("Exact state-scoped source ledger delivery: "+json.dumps(dict(scoped_delivery)))
+    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

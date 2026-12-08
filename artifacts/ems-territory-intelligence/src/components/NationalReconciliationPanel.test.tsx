@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,WaRateOriginalSourceFields,IndependentGeographyCounts,independentRowScope} from './NationalReconciliationPanel';
+import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,WaRateOriginalSourceFields,IndependentGeographyCounts,independentRowScope,retainedRowInDestination} from './NationalReconciliationPanel';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -144,4 +144,21 @@ test('Washington rate source values and independent multi-county scope remain vi
  assert.match(html,/<dd>0<\/dd>/);assert.match(html,/<dd>1105.26<\/dd>/);assert.match(html,/Not reported/);assert.match(html,/not actual paid claims/);
  const row={sourceScopeStates:['WA'],sourceCounties:['53033','53061'],verifiedRouteCounties:[]};
  assert.equal(independentRowScope(row,'WA','53033'),'sourceOnly');assert.equal(independentRowScope(row,'WA','53061'),'sourceOnly');assert.equal(independentRowScope(row,'WA','53053'),'neither');
+});
+
+
+test('source inspector membership follows native scope, never a candidate or unrelated provider',()=>{
+ const route='registry/usfa:FL:1';
+ const row={sourceScopeStates:['GA'],sourceCounty:'13121',counties:['13121','12009'],verifiedRouteCounties:['12009'],routes:[{state:'FL',route}]};
+ assert.equal(retainedRowInDestination(row,'all'),true);
+ assert.equal(retainedRowInDestination(row,'GA'),true);
+ assert.equal(retainedRowInDestination(row,'GA','13121'),true);
+ assert.equal(retainedRowInDestination(row,'FL','12009',route),true);
+ assert.equal(retainedRowInDestination(row,'GA','13121',route),false);
+ assert.equal(retainedRowInDestination(row,'FL','13121'),true); // state and county combination is separately validated by the destination index.
+ const held={sourceScopeStates:['GA'],sourceCounty:'13121',counties:['13121'],verifiedRouteCounties:[],routes:[]};
+ assert.equal(retainedRowInDestination(held,'GA','13121'),true);
+ assert.equal(retainedRowInDestination(held,'FL'),false);
+ assert.equal(retainedRowInDestination(held,'GA',undefined,route),false);
+ assert.equal(retainedRowInDestination({sourceScopeStates:[],counties:[],routes:[]},'all'),true);
 });

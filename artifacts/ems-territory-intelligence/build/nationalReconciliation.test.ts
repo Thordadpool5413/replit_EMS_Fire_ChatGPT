@@ -27,6 +27,9 @@ test('retained source rows conserve status counts and verified routes only',asyn
  assert.equal(fl.counties['12095'].test.records,1);
  assert.equal(fl.providers[a.route].test,1);
  assert.equal(files['reconciliation-source-test.json'].records.length,4);
+ assert.deepEqual(files['reconciliation-scope-FL-test.json'].records.map((r:{id:string})=>r.id),['1','2']);
+ assert.deepEqual(files['reconciliation-scope-GA-test.json'].records.map((r:{id:string})=>r.id),['1']);
+ assert.equal(files['reconciliation-scope-FL-test.json'].state,'FL');
 });
 test('reject duplicate identities, unverified assignments and phantom routes',async()=>{
  const e=fixture();
@@ -71,6 +74,8 @@ test('source county contributes to its state without creating a provider relatio
  assert.deepEqual(countyOnly.sourceScopeStates,['GA']);assert.deepEqual(countyOnly.verifiedRouteCounties,[]);
  assert.deepEqual(distinct.sourceScopeStates,['GA']);assert.deepEqual(distinct.verifiedRouteCounties,['12009','12095']);
  assert.deepEqual(candidate.verifiedRouteCounties,[]);
+ assert.deepEqual(files['reconciliation-scope-GA-test.json'].records,[countyOnly,distinct,candidate]);
+ assert.deepEqual(files['reconciliation-scope-FL-test.json'].records,[distinct]);
 });
 
 test('source funding jurisdiction is exact, state scoped and not inferred from provider',()=>{

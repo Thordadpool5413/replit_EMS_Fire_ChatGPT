@@ -170,7 +170,7 @@ export function requiredProviderCatalogAssets() {
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
   ].map(file=>'data/providers/'+file+'.json'), ...RECONCILIATION_SOURCES.flatMap(id => {
     const ledger = 'data/providers/reconciliation-source-' + id + '.json';
-    return [ledger, ledger + '.gz'];
+    return [ledger, ledger + '.gz', ...STATE_CODES.map(state=>'data/providers/reconciliation-scope-'+state+'-'+id+'.json.gz')];
   })];
 }
 export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {

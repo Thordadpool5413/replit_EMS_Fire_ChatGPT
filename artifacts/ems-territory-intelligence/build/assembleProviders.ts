@@ -102,6 +102,11 @@ async function publishSnapshot(name: string, payload: string) {
   generatedFiles.set('/data/providers/' + name, payload);
   if (process.argv[2]) {
     const output = path.join(process.argv[2], name);
+    // State-scoped ledger copies are served compressed only; keep the national originals unchanged.
+    if (name.startsWith('reconciliation-scope-')) {
+      await writeFile(output + '.gz', gzipSync(payload));
+      return;
+    }
     await writeFile(output, payload);
     if (name === 'equipment-evidence-priority.json' || name.startsWith('reconciliation-source-')) {
       await writeFile(output + '.gz', gzipSync(payload));

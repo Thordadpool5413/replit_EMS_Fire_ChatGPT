@@ -70,14 +70,14 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
     {sources.unavailable && <p role="status">Sources currently unavailable: {sources.unavailable}.</p>}
     {sources.partial && <p>Partial purchasing results.</p>}
     <label className="block">Public evidence <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">{category || 'All available records'} ({facts.length})</option>{facts.map((f,i)=><option key={i} value={factKey(f)}>{f.topic} · {f.detail.slice(0,70)} · {f.source.date}</option>)}</select></label>
-    {facts.length ? <details key={selected} open={selected!=='all'}><summary>{selected==='all'?'Latest dated evidence':'Selected record'}</summary>{(selected==='all'?facts.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
+    {facts.length ? <section key={selected} aria-label={selected==='all'?'Latest dated evidence':'Selected public evidence'} data-testid="discovery-visible-source-evidence" className="space-y-2 min-w-0"><h4>{selected==='all'?'Latest dated evidence':'Selected record'}</h4>{(selected==='all'?facts.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
       const link=safeLineageLink(f.source.url),context=f.sourceContext;
       return <div key={factKey(f)+':'+i} className="space-y-1 break-words" data-discovery-source-record={context?.sourceRecordId} data-observation-id={context?.observationId} data-revision-id={context?.revisionId}>
         <p>{f.detail}</p><small>{f.source.label} · {f.source.date}{link&&<> · <a href={link} target="_blank" rel="noreferrer">Original source</a></>}</small>
         {context&&<p className="text-xs">{context.limitation}</p>}
-        {selected!=='all'&&!!f.fields?.length&&<details><summary>Retained source values</summary><dl>{f.fields.map(field=><div key={field.path} data-source-field={field.field}><dt>{field.path}</dt><dd className="break-all">{String(field.value)}</dd></div>)}</dl></details>}
+        {selected!=='all'&&!!f.fields?.length&&<details open><summary>Retained source values</summary><dl>{f.fields.map(field=><div key={field.path} data-source-field={field.field}><dt>{field.path}</dt><dd className="break-all">{String(field.value)}</dd></div>)}</dl></details>}
       </div>;
-    })}</details>:<p>No matched public evidence is loaded for this assistant.</p>}
+    })}</section>:<p>No matched public evidence is loaded for this assistant.</p>}
     {ref&&sourceContext.data&&<p><a href={sourceContext.data.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
     <details className="discovery-fold"><summary><Scale aria-hidden="true"/>Compare equipment for a crew evaluation</summary>
     <label className="block">Documented equipment <select value={device} onChange={e=>setDevice(e.target.value)}><option value="">Select equipment</option>{allFacts.filter(f=>f.topic==='Equipment').map((f,i)=><option key={i} value={f.detail}>{f.detail.slice(0,90)}</option>)}</select></label>

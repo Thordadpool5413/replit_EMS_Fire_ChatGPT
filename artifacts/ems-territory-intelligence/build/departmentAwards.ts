@@ -1,3 +1,4 @@
+import {reviewedFemaRecipientLinks} from './reviewedFemaRecipients';
 import {buildFederalGrantArchive} from './federalGrantArchive';
 import {buildFederalGrantDetails} from './federalAfgAwardDetails';
 import {retainedFederalAwardDetailById} from './federalAwardDetails';
@@ -102,7 +103,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     counters.matched++;
     otherDispositions.push({...entry,status:'linked',providerKeys:[key]});
   }
-  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants);
+  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants,reviewedFemaRecipientLinks(state,rows,grants.records,federalGrantArchiveBySource));
   counters.grantRows = afgAwards.counters.sourceRows;
   counters.matched += afgAwards.counters.attachedRows;
   counters.ambiguous += afgAwards.counters.ambiguousRows;

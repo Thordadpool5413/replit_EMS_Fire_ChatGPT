@@ -1,3 +1,4 @@
+import React from 'react';
 import { Activity, Building2, ClipboardCheck, HeartPulse, Timer, Truck, Users } from 'lucide-react';
 import type { DepartmentMetric } from '../../data/providerProfileEvidence';
 import { formatProviderMetric } from '../../services/providerCardIntelligence';

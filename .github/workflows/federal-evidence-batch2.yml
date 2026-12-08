@@ -33,6 +33,15 @@ jobs:
           python3 scripts/data/promote_resumable_contract_batch2.py --artifact "$RUNNER_TEMP/prior-acquisition" --metadata "$RUNNER_TEMP/metadata.json"
           python3 scripts/data/promote_resumable_contract_batch2.py --artifact "$RUNNER_TEMP/prior-acquisition" --metadata "$RUNNER_TEMP/metadata.json" --apply
           git diff --check
+      - name: Preserve validated source replay separately from application certification
+        uses: actions/upload-artifact@v4
+        with:
+          name: replayed-contract-batch2-not-yet-certified
+          path: |
+            docs/contract-resumable-promotion-batch2-20261208.json
+            artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json
+            artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json
+          if-no-files-found: error
       - uses: pnpm/action-setup@v4
         with:
           version: 10

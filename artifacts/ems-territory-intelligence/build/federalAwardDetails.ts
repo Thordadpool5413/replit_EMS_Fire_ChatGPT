@@ -8,7 +8,7 @@ const read=(path:string)=>JSON.parse(readFileSync(new URL(path,import.meta.url),
 const snapshot=read('../public/data/national-aed-procurement.json') as {schemaVersion:number;source:string;byState:Record<string,{awards:{id:string;recipient:string;county:string}[]}>};
 const source=read('./data/federal-award-detail-source.json') as {schemaVersion:number;source:string;records:{id:string;sourceUrl:string;observedOn:string;payload:Record<string,unknown>}[]};
 const annualBytes=readFileSync(new URL('./data/federal-contract-annual-source.json',import.meta.url));
-assert.equal(createHash('sha256').update(annualBytes).digest('hex'),'f225dcffd48637a89e986d61e6e9194b2ea378266fb2194ca3b1a2a109bcac05');
+assert.equal(createHash('sha256').update(annualBytes).digest('hex'),'080bb140cba0a51b5d75099d6781be17511454f384106b3e74332282d2425b63');
 const annual=JSON.parse(annualBytes.toString('utf8')) as {schemaVersion:number;source:string;records:AnnualContractObservation[]};
 assert.equal(annual.schemaVersion,1);assert.equal(annual.source,'USAspending official CSV');
 const annualByAward=new Map<string,AnnualContractObservation[]>();

@@ -1,5 +1,6 @@
 import unittest
-from report_recipient_crosswalk import crosswalk, classify, REVIEW, read, SOURCE
+from report_recipient_crosswalk import crosswalk, classify, REVIEW, read, SOURCE, bind_beneficiary_reviews, BENEFICIARY_REVIEWS
+from copy import deepcopy
 
 class RecipientCrosswalkTest(unittest.TestCase):
     @classmethod
@@ -50,6 +51,24 @@ class RecipientCrosswalkTest(unittest.TestCase):
         self.assertEqual(classify(["CITY OF EXAMPLE"]),"municipal_name_candidate")
         self.assertEqual(classify(["RURAL FIRE DISTRICT"]),"district_name_candidate")
         self.assertEqual(classify(["VOLUNTEER FIRE COMPANY"]),"other_recipient")
+
+    def test_beneficiary_evidence_preserves_distinct_parties_and_amount_scope(self):
+        reviews = read(BENEFICIARY_REVIEWS)
+        bound = bind_beneficiary_reviews(self.rows, reviews)
+        self.assertEqual(len(bound),2)
+        regional = next(r for r in bound if r["state"]=="MA")
+        self.assertEqual(len(regional["reportedBeneficiaries"]),3)
+        self.assertIsNone(regional["reportedBeneficiaries"][2]["allocation"])
+        self.assertTrue(all(not r["providerAssignmentAuthorized"] and not r["activeOpportunityAuthorized"] for r in bound))
+        for key, value in [("signedFederalObligation","0"),("providerAssignmentAuthorized",True),("activeOpportunityAuthorized",True)]:
+            invalid = deepcopy(reviews)
+            invalid["records"][0][key]=value
+            with self.assertRaises(ValueError):
+                bind_beneficiary_reviews(self.rows, invalid)
+        invalid = deepcopy(reviews)
+        invalid["records"].append(invalid["records"][0])
+        with self.assertRaises(ValueError):
+            bind_beneficiary_reviews(self.rows, invalid)
 
 if __name__ == "__main__":
     unittest.main()

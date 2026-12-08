@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-08",
+  "scope": "Award-specific corroboration research; procurement authority and beneficiaries must remain distinct from legal recipient and current opportunities. No automated attribution or duplicated grant amounts.",
+  "records": [
+    {
+      "sourceId": "AZ/231/6c83377e-b6f6-4ece-9f87-a4af38758095",
+      "nativeTransactionKey": "7022_EMW-2024-FG-04978_EMW-2024-FG-04978-0_97.044_0",
+      "awardNumber": "EMW-2024-FG-04978",
+      "recipientUei": "E2Y8LRS18AU3",
+      "recipientName": "MESA CITY OF",
+      "state": "AZ",
+      "signedFederalObligation": "1369936.63",
+      "matchBasis": "Municipal identity, corresponding rounded federal award amount and AFG program; exact municipal award package not accessible.",
+      "beneficiaryStatus": "corroborated_program_context_exact_award_pending",
+      "reportedBeneficiaries": [
+        {
+          "name": "Mesa Fire and Medical Department",
+          "role": "named beneficiary of subsequent mechanical CPR procurement",
+          "providerKeyCandidate": "FDID:AZ:08183",
+          "allocation": null
+        }
+      ],
+      "purpose": "Cancer screenings and automatic CPR devices; separate subsequent CPR procurement partially AFG funded.",
+      "decisionSources": [
+        "https://mesa.legistar.com/LegislationDetail.aspx?GUID=84E428B3-D587-47CA-83E5-0819072CD5F5&ID=7694203&Options=&Search=",
+        "https://mesa.legistar.com/LegislationDetail.aspx?GUID=9015001F-D7D6-4212-944C-990BA2DD5013&ID=8156657&Options=&Search=",
+        "https://apps.mesaaz.gov/meetingarchive/ArchiveDocuments/ClerkDetailedMinutes/August%2017,%202026%20RGL.pdf"
+      ],
+      "commercialStatus": "named_vendor_award_not_active_opportunity",
+      "providerAssignmentAuthorized": false,
+      "activeOpportunityAuthorized": false
+    },
+    {
+      "sourceId": "MA/920/8eb94180-7ba7-4ff0-b067-60f3f05aa13b",
+      "nativeTransactionKey": "7022_EMW-2024-FG-08279_EMW-2024-FG-08279-0_97.044_0",
+      "awardNumber": "EMW-2024-FG-08279",
+      "recipientUei": "K7TXFNUZSYN7",
+      "recipientName": "CITY OF NEWBURYPORT",
+      "state": "MA",
+      "signedFederalObligation": "781818.18",
+      "matchBasis": "Municipal identity, joint AFG scope, award amount rounded to dollars; award identifier absent from cited documents.",
+      "beneficiaryStatus": "corroborated_regional_program_exact_award_pending",
+      "reportedBeneficiaries": [
+        {
+          "name": "Newburyport Fire Department",
+          "role": "joint applicant",
+          "allocation": {
+            "amount": 325650,
+            "basis": "Mayor's approximate anticipated allocation",
+            "verifiedPayment": false
+          }
+        },
+        {
+          "name": "North Reading Fire Department",
+          "role": "joint applicant",
+          "allocation": {
+            "amount": 375525,
+            "basis": "Department-reported planned grant allocation",
+            "verifiedPayment": false
+          }
+        },
+        {
+          "name": "Topsfield Fire Department",
+          "role": "joint applicant",
+          "allocation": null
+        }
+      ],
+      "purpose": "Self-contained breathing apparatus replacement, outside current ZOLL equipment categories.",
+      "decisionSources": [
+        "https://www.cityofnewburyport.com/sites/g/files/vyhlif12211/f/events/city_council_packet_10_07_2025.pdf#page=95",
+        "https://northreadingfire.org/2025/10/01/north-reading-fire-department-receives-375525-from-femas-assistance-to-firefighters-grant-program/"
+      ],
+      "commercialStatus": "non_target_equipment_historical_context",
+      "providerAssignmentAuthorized": false,
+      "activeOpportunityAuthorized": false
+    }
+  ]
+}

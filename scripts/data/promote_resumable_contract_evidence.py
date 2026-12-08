@@ -21,6 +21,15 @@ ARTIFACT_DIGEST="sha256:1022f3df3d7b9fb3a6f85315d99e5f4014da46976abc346f74a39bd6
 HISTORY_DIGEST="f9366089be3fc8d37f18b55ffe25f317586e79a692c03db193c10e55188c1cef"
 CHECKPOINT_DIGEST="0b5f1cbb0b2eae74ce4ec6597278b866bd4af338c2fde8f5e9866dd80cd959c4"
 ANNUAL=DATA/"federal-contract-annual-source.json"
+BUILD=DATA.parent/"federalAwardDetails.ts"
+TEST=DATA.parent/"federalAwardDetails.test.ts"
+OLD_ANNUAL_SHA="f225dcffd48637a89e986d61e6e9194b2ea378266fb2194ca3b1a2a109bcac05"
+NEW_ANNUAL_SHA="080bb140cba0a51b5d75099d6781be17511454f384106b3e74332282d2425b63"
+
+def exact_replacement(text, old, new):
+    require(text.count(old)==1,"Expected exactly one previous edition assertion: "+old)
+    return text.replace(old,new,1)
+
 
 def sha_file(path):
     h=hashlib.sha256()
@@ -86,9 +95,23 @@ def verify(folder,metadata,apply=False):
             combined[key]=r
     retain_existing(prior_csv,combined)
     receipt={"workflowRun":RUN,"artifactId":ARTIFACT,"artifactDigest":ARTIFACT_DIGEST,"acquisitionHead":HEAD,"checkpointDigest":CHECKPOINT_DIGEST,"historyCandidateDigest":HISTORY_DIGEST,"openingCompleteHistories":83,"completeHistories":counts["completeHistories"],"newCompleteHistories":8,"nativeRestTransactions":counts["uniqueTransactions"],"annualCsvObservationsReplayed":len(observed),"newAnnualCsvObservations":len(combined)-len(prior_csv),"retainedAnnualCsvObservations":len(combined),"archiveReceipts":receipts,"newProviderRelationships":0,"newActiveOpportunities":0,"scope":"Verified historical native records only; no production or live opportunity certification."}
+    combined_pack={**retained,"records":[combined[k] for k in sorted(combined)]}
+    require(sha_file(ANNUAL)==OLD_ANNUAL_SHA,"Previously approved annual file differs")
+    annual_bytes=(json.dumps(combined_pack,indent=2,sort_keys=True)+"\n").encode("utf-8")
+    require(hashlib.sha256(annual_bytes).hexdigest()==NEW_ANNUAL_SHA,"Independently replayed annual edition checksum differs")
+    require((counts["completeHistories"],len(combined),counts["uniqueTransactions"])==(91,10,202),"Verified promotion counts changed")
+    build=exact_replacement(BUILD.read_text(encoding="utf-8"),OLD_ANNUAL_SHA,NEW_ANNUAL_SHA)
+    test=exact_replacement(TEST.read_text(encoding="utf-8"),"assert.equal(all.length,2);","assert.equal(all.length,10);")
+    test=exact_replacement(test,"r.transactionHistory?.status==='retrieved').length,83);","r.transactionHistory?.status==='retrieved').length,91);")
+    receipt["annualSourceSha256"]=NEW_ANNUAL_SHA
+    receipt["previousAnnualSourceSha256"]=OLD_ANNUAL_SHA
     if apply:
         atomic(HISTORY,candidate)
-        atomic(ANNUAL,{**retained,"records":[combined[k] for k in sorted(combined)]})
+        atomic(ANNUAL,combined_pack)
+        require(sha_file(ANNUAL)==NEW_ANNUAL_SHA,"Written annual source differs")
+        BUILD.write_text(build,encoding="utf-8")
+        TEST.write_text(test,encoding="utf-8")
+        receipt["restSourceSha256"]=sha_file(HISTORY)
         atomic(Path("docs/contract-resumable-promotion-20261208.json"),receipt)
     print(json.dumps(receipt,sort_keys=True))
 

@@ -10,6 +10,11 @@ from pathlib import Path
 STATUS=("linked","geography_unresolved","identity_unresolved","ambiguous","identity_conflict","duplicate","excluded","review_required")
 def read(path):
     return json.loads(path.read_text())
+def read_compressed_asset(path):
+    raw = path.read_bytes()
+    with gzip.open(path.with_suffix(".json.gz"), "rb") as compressed:
+        assert compressed.read() == raw, f"Published gzip asset differs from the original JSON: {path.name}"
+    return json.loads(raw)
 def new_counts():
     return Counter(dict.fromkeys(("records","observations",*STATUS),0))
 def add(c,row):
@@ -376,10 +381,7 @@ def validate(d):
     federal_archive_expected=federal_archive_supplements(d,afg_original)
     federal_archive_seen=set()
     # Verify the complete public directory denominator independently of the equipment index.
-    equipment_bytes = (d / "equipment-evidence-priority.json").read_bytes()
-    with gzip.open(d / "equipment-evidence-priority.json.gz", "rb") as compressed:
-        assert compressed.read() == equipment_bytes, "Published gzip equipment snapshot differs from the original JSON"
-    equipment_index = json.loads(equipment_bytes)
+    equipment_index = read_compressed_asset(d / "equipment-evidence-priority.json")
     equipment_population={}
     equipment_rows={}
     for p in equipment_index["population"]:
@@ -738,7 +740,7 @@ def validate(d):
     equipment_source_delivery_shards={}
     equipment_native_seen=set()
     for dataset,expected_count in expected.items():
-        ledger=read(d/("reconciliation-source-"+dataset+".json"))
+        ledger=read_compressed_asset(d/("reconciliation-source-"+dataset+".json"))
         assert ledger["dataset"]==dataset and ledger["schemaVersion"]==1
         rows=ledger["records"]
         # NFIRS may include records from outside state/DC; retain those rows as well.

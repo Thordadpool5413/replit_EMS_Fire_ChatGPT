@@ -25,5 +25,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.ok(assets.includes('data/providers/integration-verification-national.json'));
   assert.ok(assets.includes('data/providers/source-delivery-public-national.json'));
   assert.ok(assets.includes('data/providers/source-delivery-supplemental-national.json'));
-  assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,23);
+  const ledgers = assets.filter(p=>p.includes('/reconciliation-source-') && p.endsWith('.json'));
+  assert.equal(ledgers.length, 23);
+  assert.ok(ledgers.every(ledger => assets.includes(ledger + '.gz')));
 });

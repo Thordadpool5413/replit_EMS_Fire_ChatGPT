@@ -1,0 +1,167 @@
+name: Integrate clinical provider evidence
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+    paths:
+      - '.github/workflows/integrate-clinical-provider-evidence.yml'
+      - 'scripts/data/integrate_clinical_app.py'
+      - 'scripts/data/clinical_app_templates/**'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: clinical-provider-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    if: github.ref == 'refs/heads/clinical-intelligence/national-acquisition-20261202'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-clinical-source-export
+          run-id: 46958647152
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: physician-resolution
+          run-id: 46959999413
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/identity
+      - uses: actions/download-artifact@v4
+        with:
+          name: canonical-clinical-directory
+          run-id: 46959999413
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/directory
+      - uses: actions/download-artifact@v4
+        with:
+          name: clinical-route-ledger
+          run-id: 46960921451
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: cms-bulk-provider-matches
+          run-id: 46962353819
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/cms-provider
+      - uses: actions/download-artifact@v4
+        with:
+          name: cms-bulk-service-matches
+          run-id: 46962353819
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/cms-service
+      - uses: actions/download-artifact@v4
+        with:
+          name: cms-bulk-quality-matches
+          run-id: 46962647090
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/clinical-input/cms-quality
+      - name: Generate and integrate source-attributed evidence
+        run: |
+          python scripts/data/integrate_clinical_app.py \
+            --source "$RUNNER_TEMP/clinical-input/source" \
+            --identity "$RUNNER_TEMP/clinical-input/identity" \
+            --ledger "$RUNNER_TEMP/clinical-input/ledger" \
+            --directory "$RUNNER_TEMP/clinical-input/directory" \
+            --cms-provider "$RUNNER_TEMP/clinical-input/cms-provider" \
+            --cms-service "$RUNNER_TEMP/clinical-input/cms-service" \
+            --cms-quality "$RUNNER_TEMP/clinical-input/cms-quality" \
+            --report "$RUNNER_TEMP/clinical-integration"
+          cp scripts/data/clinical_app_templates/*.tsx artifacts/ems-territory-intelligence/src/components/profile/
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Test profile mappings and rendered attribution
+        run: |
+          cat > "$RUNNER_TEMP/clinical-test-loader.mjs" <<'JS'
+          import { registerHooks } from 'node:module';
+          registerHooks({load(url, context, nextLoad) {
+            if (url.endsWith('.css')) return {format:'module',source:'export default {}',shortCircuit:true};
+            return nextLoad(url,context);
+          }});
+          JS
+          pnpm --filter @workspace/scripts exec tsx --tsconfig ../artifacts/ems-territory-intelligence/tsconfig.json --import "$RUNNER_TEMP/clinical-test-loader.mjs" --test ../artifacts/ems-territory-intelligence/src/components/profile/NationalClinicalIntegration.test.tsx
+      - name: Run complete EMS regression suite before publishing
+        run: node scripts/test-ems-unit.mjs
+      - name: Typecheck existing application
+        run: pnpm run typecheck
+      - name: Build actual production-compatible app
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Regenerate built coverage and verify retained procurement evidence
+        run: |
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+      - name: Rebuild all state provider routes and verify evidence is attached
+        run: |
+          mkdir -p "$RUNNER_TEMP/clinical-built"
+          pnpm --filter @workspace/scripts exec tsx ../artifacts/ems-territory-intelligence/build/assembleProviders.ts "$RUNNER_TEMP/clinical-built"
+          python - <<'PY'
+          import json,pathlib,os,re
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'clinical-built'
+          root=pathlib.Path('artifacts/ems-territory-intelligence/src/data')
+          rows=json.loads((root/'providerNationalClinicalEvidence.json').read_text())
+          actual={}
+          for f in p.glob('*.json'):
+              if not re.fullmatch(r'[A-Z]{2}\.json',f.name):continue
+              st=f.stem
+              presence=json.loads((p/('evidence-presence-'+st+'.json')).read_text())
+              for r in json.loads(f.read_text()):
+                  ref=r['ref'];s=ref['source'];id=ref['id']
+                  if s=='registry':k=id.replace('usfa:','FDID:',1).replace('nppes:','NPI:',1)
+                  elif s=='neris':k='NERIS:'+id
+                  elif s=='state-ems':k='STATE-EMS:'+st+':'+('license' if st in ('FL','MA') else 'agency-code')+':'+id
+                  elif s=='regional-ems':k=id
+                  else:raise ValueError(ref)
+                  assert k not in actual
+                  actual[k]=presence.get(s+'/'+id,[])
+          assert len(actual)==45580
+          for r in rows:
+              flags=actual[r['registryKey']]
+              assert 'medicalOversight' in flags,(r['registryKey'],flags)
+              if any(m['person'].get('npi') for m in r['medicalOversight']):
+                  assert 'resolvedOversightPhysician' in flags,(r['registryKey'],flags)
+              if r.get('quality'):assert 'providerClinicalObservation' in flags,(r['registryKey'],flags)
+          report={'profiles':len(actual),'integrated_profiles_verified':len(rows),'profiles_with_medical_oversight':sum('medicalOversight' in f for f in actual.values()),'profiles_with_resolved_oversight_npi':sum('resolvedOversightPhysician' in f for f in actual.values()),'profiles_with_clinical_observations':sum('providerClinicalObservation' in f for f in actual.values())}
+          print(report)
+          (pathlib.Path(os.environ['RUNNER_TEMP'])/'clinical-integration'/'built-mapping-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          pathlib.Path('docs/clinical-intelligence/2026-12-02-built-mapping-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          PY
+      - name: Commit only tested application changes to development branch
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add DATA_COVERAGE_REPORT.json artifacts/ems-territory-intelligence/src/data/providerNationalClinicalEvidence.json artifacts/ems-territory-intelligence/src/data/providerPhysicianCmsSnapshot.json artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts artifacts/ems-territory-intelligence/src/services/providerCardIntelligence.ts artifacts/ems-territory-intelligence/src/components/profile/ProviderMetrics.tsx artifacts/ems-territory-intelligence/src/components/profile/ProviderPublicSources.tsx artifacts/ems-territory-intelligence/src/components/profile/PhysicianCmsEvidence.tsx artifacts/ems-territory-intelligence/src/components/profile/NationalClinicalIntegration.test.tsx docs/clinical-intelligence/2026-12-02-app-integration-audit.json docs/clinical-intelligence/2026-12-02-built-mapping-audit.json
+          git diff --cached --check
+          if git diff --cached --quiet; then echo "No changes"; else
+            git commit -m "Integrate national medical director and physician clinical intelligence"
+            git push origin "HEAD:refs/heads/clinical-intelligence/national-acquisition-20261202"
+          fi
+          git rev-parse HEAD | tee "$RUNNER_TEMP/clinical-integration/commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinical-app-integration
+          path: ${{ runner.temp }}/clinical-integration
+          if-no-files-found: warn
+          retention-days: 30

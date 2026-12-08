@@ -3,12 +3,12 @@
    places panel, reference figures and provider shell (.county-geo).
    Domain colours mirror the profile topic tokens; an icon names a topic, never a judgement. */
 :is(.county-brief, .ci, .county-geo) {
-  --geo-id: #1f4fbf;
-  --geo-id-deep: #193f9c;
+  --geo-id: var(--pi-action);
+  --geo-id-deep: var(--pi-action-hover);
   --geo-id-ink: #ffffff;
-  --geo-id-sub: #d3e0ff;
+  --geo-id-sub: color-mix(in srgb, #fff 78%, var(--pi-action));
   /* County / state names on light surfaces: blue type, the one identity colour */
-  --geo-name: #1c47b0;
+  --geo-name: var(--pi-action-ink);
   --geo-hair: var(--pi-border);
   --geo-wash: color-mix(in srgb, var(--pi-topic-operations) 4%, var(--pi-surface-bg));
   --geo-ops: var(--pi-topic-operations);
@@ -16,7 +16,7 @@
   --geo-cardiac: var(--pi-topic-clinical);
   --geo-access: var(--pi-topic-planning);
   --geo-ref: var(--pi-topic-reference);
-  --geo-seat: #b7790f;
+  --geo-seat: #a36c13;
   --geo-radius: .75rem;
   --geo-pad: .8rem;
   --geo-fig: 20px;
@@ -27,10 +27,10 @@
   --geo-display: 'Manrope Variable', Manrope, system-ui, sans-serif;
 }
 .dark :is(.county-brief, .ci, .county-geo) {
-  --geo-id: #23477f;
-  --geo-id-deep: #1b3a69;
-  --geo-id-sub: #c3d4f2;
-  --geo-name: #9cbcff;
-  --geo-seat: #e8b04a;
-  --geo-wash: color-mix(in srgb, var(--pi-topic-operations) 6%, var(--pi-surface-bg));
+  --geo-id: var(--pi-action);
+  --geo-id-deep: var(--pi-action-hover);
+  --geo-id-sub: color-mix(in srgb, #fff 78%, var(--pi-action));
+  --geo-name: var(--pi-action-ink);
+  --geo-seat: #e4b75b;
+  --geo-wash: color-mix(in srgb, var(--pi-topic-operations) 8%, var(--pi-surface-bg));
 }

@@ -1,0 +1,151 @@
+# Research backlog
+
+## December 7 retained NERIS incident identity review
+
+The current adapter has 16 incident-summary records without a unique verified provider route. A targeted exact-ID query against the public NERIS department layer returned one department for those IDs. `FD53039264` names Klickitat County Fire District #1 in Trout Lake, WA, at 2415 Highway 141. The district confirms that address as its operating station. The retained USFA source names the same district under `FDID:WA:20D01` and reports 2483 Highway 141. The retained department, station, and map shards do not contain the NERIS identity. The candidate stays visible at source-state scope. Obtain direct crosswalk or dated address evidence before publishing a provider relationship, and preserve each source address under its reported scope. The other 15 exact IDs returned zero department rows in this public query. Retain their original incident summaries and seek a dated department edition or an explicit identifier-change record. [NERIS department layer](https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0) · [District source](https://www.klickitatfiredistrict1.gov/about)
+
+## December 7 retained billing contact field review
+
+The billing contact field review joined every billing-only contact association to the pinned NPPES organization extract by exact NPI. All 434 associations have a distinct original identity. The retained native extract provides practice address and telephone fields. It has no fax, mailing address, organization type, website, or emergency-management field for these identities. The five corresponding paths remain registered. Future verification can use the relevant original publication fields at billing scope when available, while USFA operational and fire department fields retain their own scope.
+
+## December 5 retained evidence delivery
+
+The shared context connects retained public evidence to preparation and coaching. No source acquisition or broad completeness claim is added. Six supplemental families have independent local value receipts; other upstream originals, original API responses, private workspace relationships and business calculations still need verification. Identity-held records remain held. Directory coverage and field occurrence counts do not establish equipment inventories or clinical completeness. See [the checkpoint](docs/intelligence-source-context-2026-12-05.md).
+
+## Nationwide ambulance source gaps · December 1, 2026
+
+The federal reconciliation leaves 3,497 cohort records unresolved across source, identity, locality and ambiguity categories. Their state dispositions are retained in the [nationwide checkpoint](docs/national-ambulance-provider-reconciliation.md). Resolve role and address conflicts before linking a billing entity to an operating department. Continue acquisition of equipment, clinical measures and decision authority in all jurisdictions.
+
+## North Carolina operating provider gaps · December 1, 2026
+
+The first reproducible county EMS cohort resolved 39 of 43 targeted roster rows. Caswell, Martin, Surry and Union remain open for an exact link or a standalone state source identity. Caswell publishes an EMS base. Martin lists a county ambulance service. Surry has multiple organizational billing names requiring an operator check. Union EMS reports a contracted manager, so public operating identity and billing representation require separate review. Review other roster naming formats, fire and EMS combinations, rescue squads and municipality-operated agencies after the county cohort.
+
+## OpenFEMA Assistance to Firefighters Grants recipient review · December 1, 2026
+
+The exact-program source edition contains **56,022** public records for
+FY2005–FY2024. In the current state/DC directories, **15,365 rows attach to
+7,615 unique profiles across 49 states**, **1,312 are ambiguous**, and
+**39,279 are unmatched**. The 55,956 row state/DC partition is checked by the
+build. The remaining 66 source rows from AS, GU, MP, PR and VI stay retained
+but unrouted. The local development profile build contains these source links;
+no production release has occurred.
+
+Next steps are to resolve held names with authoritative state/local identities
+without broad fuzzy or county matching, then acquire independently sourced
+itemized equipment, suppliers, receiving/payment, clinical and additional
+grant evidence. AFG recipient/award/amount fields do not identify the seller,
+purchased item, delivery, current inventory, service area or clinical outcome.
+See `SOURCE_REGISTRY.json` and `research/sources/afg-procurement-census-04-openfema-current.md`.
+
+## OpenFEMA Public Assistance category-E mapping · November 30, 2026
+
+Acquired 2,650 distinct public category-E project rows across 47
+state/territory jurisdictions. The app's 50-state/DC directories cover 2,534
+rows, of which 2,324 are eligible and obligated. Exact unique normalized
+applicant name and same-state canonical profile matching maps 902 observations
+to 432 profiles across 38 states; 132 ambiguous and 1,290 unmatched rows
+remain unattached. 116 territorial rows remain acquired but unrouted. FEMA's
+applicant county field remains source context and does not
+change provider county or service-area placement. Every linked row is labeled
+as a federal-share obligation for its own project version, not expenditure or
+equipment delivery. Negative adjustments are preserved and versions are never
+summed. Exact source details and retained counts:
+`research/sources/fema-public-assistance-category-e.md`.
+
+This adds public funding evidence, not itemized EMS/fire equipment, a last
+supplier, clinical outcomes or complete provider coverage. Review the held
+applicant identities and separately acquire itemized official receiving,
+payment, equipment, supplier, and provider-reported quality sources. Continue
+outside the 38 matched states and avoid assuming a missing source is zero.
+
+## Portfolio-relevant equipment priority · November 30, 2026
+
+The current public build has source-backed equipment evidence on **44 canonical provider profiles** across **68 equipment records**: AED on 30 profiles, monitor/defibrillator on 21, mechanical CPR on four, a ventilator on one and supplies on one. These overlapping category counts form the first evidence-review queue. Include all makers; do not restrict research to existing ZOLL records.
+
+The new queue retains each profile's exact assembled route and its source status. It is not a complete equipment census. Start follow-up with the AED records, then monitors/defibrillators, mechanical CPR and ventilators, then supplies; check supplier, quantity, owner, purchase and lifecycle details against the cited source. Continue broader acquisition only through attributable provider sources. Do not infer current inventory from grants, approvals, planned purchases or contract records.
+
+## Municipal equipment follow-up · November 30, 2026
+
+- Seek orders, receipts, payments and asset records for the nine decisions in the [procurement checkpoint](docs/procurement/2026-11-30-municipal-purchase-and-service.md). Request a signed agreement or issued order when an approval describes a service term or blanket package.
+- Broken Arrow items 26-1516 and 26-1517 are corroborated by the council's October 6 vote in the meeting minutes attached to November 3 file 26-19. Review the companion cot and loading-system records, 26-1514 and 26-1515, for purchase and service evidence on the same department.
+- Durham County approved the monitor and AED package in item 26-0145 and the EMS supplies amendment in item 26-0160. The county operating service, state directory ID and NPPES billing association are corroborated in the [Durham County EMS checkpoint](docs/procurement/2026-11-30-durham-county-ems.md). Obtain issued orders, signed agreements, receiving records and payments. Review the rest of the state directory against existing canonicals before adding new operators.
+- Dearborn resolution 1-47-26 and Shaker Heights ordinance 26-39 are mapped as authorizations. Executed contracts, invoices, receiving records, inventory placement and warranty dates still need evidence. Use each city's decision identifier when searching so that later stages can be linked to the same transaction.
+- El Paso item 23-59 is now corroborated by the adopted council motion and attached to the fire department under purchase reference 2023-0033. Track down the issued order, payment and receiving record for the next lifecycle stage.
+
+## Clinical evidence pending by jurisdiction · November 30, 2026
+
+- **Florida medical direction.** The published director document has 347 parsed rows. Of these, 298 have one exact candidate in the November 24 license roster and 49 require a different name or identifier path. Use Florida MQA provider relationship records to corroborate exact provider license identifiers. Ninety-seven Florida relationships are corroborated after the 87-record increment. The 20-physician MQA batch withheld 25 board/roster disagreements and four board rows lacking one exact roster candidate. The director PDF does not specify an edition date.
+- **Texas medical direction.** The November 5 editions contain 784 EMS provider rows and 676 first responder rows. Texas DSHS's posted copying permission is for noncommercial, unaltered redistribution. Establish permitted bulk use before adding derived roster records to the published bundle. Continue municipal and physician organization corroboration in parallel. Official credential namespace matches are screening results. See [observed counts](docs/clinical-intelligence/2026-11-30-roster-reconciliation.json).
+- **Agency clinical outcomes.** Continue with official named provider reports and separate regional context. Verify cohort, clinical stage, numerator and denominator before comparing or aggregating. The DC Council report contributes two department-scoped actuals. Prioritize directory profiles with no scoped observations.
+- **Nationwide eligibility.** States and counties represented in the directory are tracked in the coverage report. Applicable active provider denominators and independent oversight discovery dispositions remain open across jurisdictions.
+
+## Idaho source-linked awards · November 30, 2026
+
+The FY2022–FY2026 report contains 35 vehicle-award rows. Six FY2025 rows were
+verified duplicates of the previously imported schedule; 29 rows were retained,
+six linked by exact review, and 23 left as candidates. The detailed FY2025
+schedule now has 13 linked observations and 37 candidates. The six new links
+reach Bannock County Ambulance District, Blackfoot Fire Department, Cascade
+Rural Fire Protection District, Council Valley Ambulance, Garden Valley Fire
+Protection District and Hagerman Fire Protection District. This adds funding
+evidence only: equipment inventory, suppliers, delivery, payments and clinical
+results remain unsupported by these sources. Full joins and source boundaries:
+`research/idaho-emsave-multi-year-vehicle-integration.md`.
+
+Do not resolve co-located East Boise, Marsing or Lincoln County EMS NPI identities
+by name or proximity: each has more than one plausible same-locality record.
+Keep all remaining awards as candidates until an authoritative unique identity
+is available. Continue acquisition outside Idaho; neither these award reports
+nor the existing national registry establish nationwide equipment, supplier or
+clinical coverage.
+
+## Backend to display audit · November 29, 2026
+
+- **Source acquisition.** The current profile build has equipment evidence in 18 states and clinical measures in seven. Known missing evidence requires provider-level sources with a date, subject and operating scope. Published Medicare utilization has no denial rate. Existing aggregate state and county context stays at its published scope.
+- **Location attribution.** Review the 15 cross-state NERIS station entries without a county FIPS and the existing 242 provider profiles with no county candidate. Validate station coordinates and headquarters independently.
+- **Workspace parity.** Exercise real authorized workspace bindings before claiming production private coverage. Independently verify the source fields and rendering for each of the six snapshot types. Validate the public Claims and county station link changes again after Replit deploys the GitHub revision.
+
+## County and identity reconciliation · November 29, 2026
+
+The latest build reduces the nationwide population without a documented county candidate from 297 to 242. The original state and federal IDs remain supported. Published agency pages supply the two new county service associations and the retained station and contact details. The remaining no-candidate queue starts with Ohio (58), Texas (46), Pennsylvania (15), Illinois (12) and Georgia (11).
+
+Keep these separate on the next pass:
+- 27 profiles with competing county candidates and no other documented county association.
+- Separately governed organizations with a common address. Morrow County EMS and the NPPES-listed Morrow County Firefighters & Squadmens Association share a street address. An independent billing relationship still needs documentation.
+- Among the 242 exceptions, 149 have a retained address with no accepted registry geocode, 46 Ohio roster rows lack a street, and 14 are historical NPPES rows. Use authoritative street or station evidence before promoting any of these to a current location.
+- For remaining roster-only records, verify the provider and the location independently. Ohio prefixes may reflect reporting relationships. Texas out-of-state mailing locations require operating-base evidence.
+
+## Next executable evidence cycle
+
+The two successfully refreshed records in SOURCE_REGISTRY.json are historical approval/contract observations. Resolve receiving reports or itemized paid orders for `brevard-legistar-7981` and `chicago-243444`, keeping exact purchaser/operator identity and one transaction linkage. Acceptance: any newly established supplier, delivery, quantity or payment must reach the public and saved detail views with its own evidence and period; do not treat the existing ceiling or approval as new spend. A missing receiving source remains a research gap, not zero inventory.
+
+The procurement field registry now has 12 explicit scalar fields. Expand the same source-to-render contract to equipment lifecycle and station-specific observations next; other mappings remain category-level. Requirements for shared purchasing, cross-state operations, public/private field parity and physical-HQ adjudication remain open. No unattended acquisition job has been started.
+
+Use the state maps and county columns in DATA_COVERAGE_REPORT.json for the current affected populations. A zero in a presence column means no qualifying bundled evidence was found. Private records are outside the public snapshot.
+
+| Priority | Gap and population | Reason and research action | Acceptance evidence |
+|---|---|---|---|
+| 1 | 242 public profiles with no county candidate. Another 138 carry conflicting counties, including some that already have other documented places. | Start with Ohio (58), Texas (46), Pennsylvania (15), Illinois (12) and Georgia (11). Separate historical records, missing locality, out-of-state mailing addresses and conflicting jurisdictions. Query authoritative state rosters, department station directories, Census matches and state GIS. Preserve the full disputed queue. | Exact source key, location role, dated provenance and an internally displayed association. A service area may support directory placement while leaving HQ unresolved. |
+| 2 | 45,335 profiles without an equipment brief record. Only six profiles have an in-service quantity observation. | Research asset registers, check registers, council packets, bid awards and service agreements. Distinguish buyer, owner, operator and supplier. Prioritize counties containing several eligible providers under a shared public purchasing authority. | Retained item, date, reporting stage, attributable organization, units or amount as available. Render in Equipment & funding with corroborated identity. |
+| 3 | 45,374 profiles without a clinical brief measure. | Search the agency’s annual cardiac arrest and quality reports. Record cohort, period, counts and any exclusions. Preserve system-level outcomes at system scope. | Correct denominator and cohort shown directly in Quality & outcomes. |
+| 4 | Provider-specific payer denials, rates and payment mix. Three profiles have a named-payer denial figure. Ten have payment-source or payer-mix evidence. | Inspect published municipal billing reports and properly authorized aggregates when available. Missing denominators prevent rate calculation. Public CMS payment and service releases remain useful under their named payer. | Named payer, agency or billing identity, reporting period, units and numerator/denominator for any derived rate. |
+| 5 | Headquarters, station and authority coverage. Source-reported map points have multiple meanings. | Reconcile headquarters against physical-address evidence. Audit the 1,139 NERIS station records without a boundary county, including outside-state and missing points. Research professional contacts and purchasing delegations independently. | Distinct station ID and parent, location role, dated role or authority, and point evidence. Record historical sites separately. |
+| 6 | Public/private field parity, access, deployment and stale editions. | Trace each unregistered private import field and externally fetched fact to an in-app section. Test viewer and editor access using disposable data. Compare live shards after synchronization. | Field-level route, storage and permissions attestation, passing tests and live release comparison. |
+
+When an agency publishes nothing, retain the identity, source attempted, date, research outcome and next usable source. Never publish patient records or fill gaps from county totals. Update population counts after each build.
+
+## December 6 retained state EMS and federal procurement delivery increment
+
+Retained source delivery, not new acquisition. Confirm independent source-to-destination validation for all retained state award and federal/Texas funding records. Continue authoritative recipient identity review; recipient-address geography is not a purchasing agency or service territory. Federal search remains first-page/partial and does not establish national procurement completeness. Preserve the last verified national exception baseline until a successful fresh build. Following funding validation, resume retained clinical, billing and operational source mapping without making unresolved identities block supported geography.
+
+## December 6 retained physician and clinical original-value delivery
+
+Complete independent verification of the original-value clinical delivery, including exact reporting context and no-published-row receipts. Continue held medical-director identity review and independent agency-outcome report verification. The 333 retained clinician NPIs do not measure nationwide director coverage; do not infer county or provider performance from clinician practice geography. Organization-level billing source-value delivery is a separate pending vertical slice. Preserve the 103,846 last-established exception baseline until verified reconciliation.
+
+## December 6 retained organizational Medicare and Medicaid delivery
+
+Complete original retained billing value delivery verification, then audit billing-derived calculations, geographic summaries and operational consumers. Source-grain Medicare averages and Medicaid claim lines do not establish actual claims, trip counts, paid agency revenue, denials or outcomes. No annual Medicaid address is retained. Hold unsupported relationships; do not add exceptions or close them merely because the original value is rendered. Continue NERIS/NFIRS, credentials and clinical-report mapping independently.
+
+## December 6 retained NERIS and NFIRS operational intelligence delivery
+
+Verify every retained NERIS incident and department source row and NFIRS source row, including unresolved identities. Verify native parent/child station field conservation and source address state separately from derived point county. Retained NERIS incident aggregates do not include individual classifications, response intervals or full annual call counts. NFIRS has only primary and 300-series rescue/EMS report counts for CY2024. No apparatus-level identity, historic time series or incorporated municipal boundary is inferred. Existing source-locality filtering is not verified municipal jurisdiction. Audit remaining unresolved provider links independently; preserve the existing 103,846 last-established exception baseline until fresh results. Next retained credentials/authority and operational calculation verification.

@@ -183,7 +183,8 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
     if (!agency) return null;
     const reportedDefibCount = agency.installedFleet?.defibUnitsCount;
     if (reportedDefibCount == null || !Number.isFinite(reportedDefibCount) || reportedDefibCount <= 0) return null;
-    return calculateAgencyFleetTco(agency, 5, reportedDefibCount);
+    const model=calculateAgencyFleetTco(agency, 5, reportedDefibCount);
+    return model.unitCount>0?model:null;
   }, [agency]);
 
   // Derived Granular HCPCS Medicare & Commercial Denial Model
@@ -1436,14 +1437,14 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
               <div className="text-xs font-semibold text-slate-700 mb-2 flex items-center justify-between">
                 <span>5-year total cost of ownership: ZOLL upgrade vs. incumbent fleet</span>
                 <span className="print-planning-estimate font-medium text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-[10px] tabular-nums">
-                  Modeled estimate · net 5-year savings: {tcoModel ? formatTcoValue(tcoModel.totalSavingsIncludingTradeIn) : 'Not calculated'}
+                  Modeled estimate · 5-year operating difference: {tcoModel ? formatTcoValue(tcoModel.fiveYearOperatingSavings) : 'Not calculated'}
                 </span>
               </div>
               <p className="text-xs text-slate-500">
                 {tcoModel
-                  ? `Illustrative estimate, not reported agency spending. Inputs: ${tcoModel.unitCount} reported defibrillator units and five years; benchmark ${tcoModel.incumbentModel} vs ${tcoModel.zollModel}; per-unit annual service ${formatTcoValue(tcoModel.matchedIntel.incumbentAnnualServicePerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollAnnualServicePerUnit)}, 5-year batteries ${formatTcoValue(tcoModel.matchedIntel.incumbentBattery5YrCostPerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollBattery5YrCostPerUnit)}, annual consumables ${formatTcoValue(tcoModel.matchedIntel.incumbentConsumableAnnualPerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollConsumableAnnualPerUnit)}, and trade-in assumption ${formatTcoValue(tcoModel.matchedIntel.zollTradeInCreditPerUnit)}/unit. Method: five-year service, battery, and consumables cost difference plus modeled trade-in credit.`
+                  ? `Illustrative estimate, not reported agency spending. Inputs: ${tcoModel.unitCount} reported defibrillator units and five years; benchmark ${tcoModel.incumbentModel} vs ${tcoModel.zollModel}; per-unit annual service ${formatTcoValue(tcoModel.matchedIntel.incumbentAnnualServicePerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollAnnualServicePerUnit)}, 5-year batteries ${formatTcoValue(tcoModel.matchedIntel.incumbentBattery5YrCostPerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollBattery5YrCostPerUnit)}, annual consumables ${formatTcoValue(tcoModel.matchedIntel.incumbentConsumableAnnualPerUnit)} vs ${formatTcoValue(tcoModel.matchedIntel.zollConsumableAnnualPerUnit)}, and trade-in assumption ${formatTcoValue(tcoModel.matchedIntel.zollTradeInCreditPerUnit)}/unit. Method: five-year service, battery, and consumables cost difference. Trade-in is a separate capital assumption.`
                   : agency.installedFleet?.defibUnitsCount != null && Number.isFinite(agency.installedFleet.defibUnitsCount)
-                    ? 'Not calculated: 0 defibrillator units reported.'
+                    ? 'Not calculated: a positive whole monitor count and an unambiguous benchmark model are required.'
                     : 'Not calculated: defibrillator unit count not reported.'}
               </p>
               {hasTcoInputs ? <div className="overflow-x-auto border border-slate-200 rounded-lg">
@@ -1482,7 +1483,7 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 px-3 font-medium text-slate-900">ZOLL fleet trade-in credit allowance</td>
+                      <td className="py-2.5 px-3 font-medium text-slate-900">Separate hypothetical trade-in credit (excluded from operating total)</td>
                       <td className="py-2.5 px-3 text-slate-400 tabular-nums">{formatTcoValue(0)}</td>
                       <td className="py-2.5 px-3 text-emerald-700 font-semibold tabular-nums">
                         {hasTcoInputs ? `-${formatTcoValue(tcoModel!.totalTradeInCredit)}` : 'Not calculated'}
@@ -1492,11 +1493,11 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
                       </td>
                     </tr>
                     <tr className="bg-emerald-50/60 font-semibold border-t-2 border-emerald-300">
-                      <td className="py-3 px-3 text-emerald-950 font-semibold">Net 5-year financial advantage</td>
+                      <td className="py-3 px-3 text-emerald-950 font-semibold">5-year operating difference</td>
                       <td className="py-3 px-3 text-slate-700 tabular-nums">{formatTcoValue(tcoModel?.incumbentOperatingTotal)}</td>
                       <td className="py-3 px-3 text-emerald-900 tabular-nums">{formatTcoValue(tcoModel?.zollNetOperatingTotal)}</td>
                       <td className="py-3 px-3 text-right font-semibold text-emerald-700 text-sm tabular-nums">
-                        {hasTcoInputs ? `+${formatTcoValue(tcoModel!.totalSavingsIncludingTradeIn)} net savings` : 'Not calculated'}
+                        {hasTcoInputs ? `+${formatTcoValue(tcoModel!.fiveYearOperatingSavings)} operating difference` : 'Not calculated'}
                       </td>
                     </tr>
                   </tbody>

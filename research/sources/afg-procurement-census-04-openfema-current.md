@@ -85,6 +85,14 @@ If you have media inquiries about this dataset, please email the FEMA Press Offi
 
 Last updated June 5, 2026
 
+## Local retained AFG edition and profile mapping (2026-12-01)
+
+The app now retains a complete local source edition filtered to the exact `programName` value `Assistance to Firefighters Grants`. The public API is paginated in bounded pages of 500, with two concurrent requests; every page is schema-checked and the final source-native UUIDs are unique. The retained edition has **56,022 rows**, spans **FY2005–FY2024**, includes 56 reported state/territory codes, and has SHA-256 `579d2424bf69ce91fba87d8f918c31d971089d0e23f4f52038e35513a624d9d9`. The source metadata page reports a 2026-06-04 data refresh and annual update frequency.
+
+OpenFEMA defines `vendorName` here as the award recipient/grantee, not the equipment seller. `vendorState` describes where that awardee is located. The app only attaches a row when the normalized recipient uniquely matches one canonical provider name or alias in the same state. Common `twp`/`twnshp`/`townshp` abbreviations normalize to `township`; identity collisions remain ambiguous. It does not use county or proximity matching. The 50-state/DC directory accounts for its **55,956 in-scope rows** exactly: **15,365 attached rows across 7,615 profiles in 49 states**, **1,312 ambiguous**, and **39,279 unmatched**. The remaining **66 rows** are from AS, GU, MP, PR and VI and are retained but not routed because the current directory does not contain those jurisdictions.
+
+The per-state provider files are generated from `build/data/department-awards.json.gz` and served by the Replit app as public source evidence. The attached count is not a count of unique recipients. Award amounts can be de-obligated and are not proof of final expenditure, equipment item, seller, delivery, ownership, or current inventory. This source cannot establish provider county/service territory, clinical outcomes, or every provider’s grant history. No production database, private record, or production deployment was modified in this cycle.
+
 [Return to top](https://www.fema.gov/openfema-data-page/non-disaster-and-assistance-firefighter-grants-v1#)
 
 ![ Logo](https://www.fema.gov/profiles/femad8_gov/themes/fema_uswds/images/fema-logo-blue.svg)

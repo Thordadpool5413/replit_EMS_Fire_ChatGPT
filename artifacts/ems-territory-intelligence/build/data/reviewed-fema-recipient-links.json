@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "recordId": "7c0b4ad5-8163-4466-a80f-19ac6e78febd",
+      "awardNumber": "EMW-2019-FG-01093",
+      "recipient": "BJW FIRE CO",
+      "uei": "HNP7YL1QCPB3",
+      "state": "PA",
+      "county": "42033",
+      "city": "WOODLAND",
+      "providerKey": "FDID:PA:17016",
+      "providerName": "Bigler Jackson Woodland (BJW) Volunteer Fire Company",
+      "reviewedOn": "2026-12-07",
+      "method": "Exact retained FY2025 federal transaction reports BJW FIRE CO, UEI HNP7YL1QCPB3, Woodland and Clearfield County. Clearfield County lists BJW Fire Company, Station 16, PO Box 81, Woodland; Bradford Township independently identifies BJW Volunteer Fire Company at 2421 Pinetop Road, Woodland. Canonical FDID and NERIS identity must agree with the built directory. This is a grant recipient to operating organization relationship for this exact award only. It is not purchasing authority, expenditure, delivery or an active opportunity.",
+      "evidenceUrls": [
+        "https://clearfieldcountypa.gov/291/Fire",
+        "https://www.bradfordtwp.org/local-county-contact-information",
+        "https://firecares.nfors.org/departments/75087/bjw-volunteer-fire-company"
+      ],
+      "nativeNerisKey": "NERIS:FD42033099"
+    }
+  ]
+}

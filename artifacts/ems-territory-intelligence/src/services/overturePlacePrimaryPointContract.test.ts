@@ -5,6 +5,10 @@ import test from 'node:test';
 import {validateOverturePrimaryPoint} from './overturePrimaryPointContract';
 
 const filename=path.resolve('scripts/fixtures/overture-place-primary-point-examples.json');
+import test from 'node:test';
+import {validateOverturePrimaryPoint} from './overturePrimaryPointContract';
+
+const filename=new URL('../../../../scripts/fixtures/overture-place-primary-point-examples.json',import.meta.url);
 const examples=fs.existsSync(filename)?JSON.parse(fs.readFileSync(filename,'utf8')):[];
 test('replayed native Places examples retain all exact source fields',()=>{
   assert.ok(examples.length>0,'Generate the retained Places examples before this release test.');

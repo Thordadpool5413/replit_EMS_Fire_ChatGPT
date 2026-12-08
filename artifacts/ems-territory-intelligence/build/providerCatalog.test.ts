@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { requiredProviderCatalogAssets,providerCatalogRevisionMatches } from './providerCatalog';
+test('prebuilt catalogs require the same source commit and every state/DC provider shard',()=>{
+  const sha='a'.repeat(40);
+  assert.equal(providerCatalogRevisionMatches({schemaVersion:1,sourceCommitSha:sha},sha),true);
+  assert.equal(providerCatalogRevisionMatches({schemaVersion:1,sourceCommitSha:'b'.repeat(40)},sha),false);
+  assert.equal(providerCatalogRevisionMatches(null,sha),false);
+  const assets=requiredProviderCatalogAssets();
+  assert.equal(new Set(assets).size,assets.length);
+  for(const prefix of ['coverage-','official-eligibility-','clinical-linkage-','evidence-presence-','eligibility-facts-','ambulance-operators-','stations-','contacts-','awards-','nfirs-','practices-','funding-reconciliation-','operations-reconciliation-','reconciliation-','field-lineage-','integration-verification-','source-delivery-public-','source-delivery-supplemental-']){
+    assert.equal(assets.filter(p=>new RegExp('/'+prefix+'[A-Z]{2}\\.json$').test(p)).length,51);
+  }
+  for(let digit=0;digit<10;digit++) assert.ok(assets.includes('data/providers/medicare-2024-'+digit+'.json'));
+  assert.ok(assets.includes('data/providers/national-ambulance-reconciliation.json'));
+  assert.ok(assets.includes('data/providers/wa-ambulance-rates.json'));
+  assert.ok(assets.includes('data/providers/clinical-coverage-national.json'));
+  assert.ok(assets.includes('data/providers/billing-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/funding-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/operations-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/practice-reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/reconciliation-national.json'));
+  assert.ok(assets.includes('data/providers/field-lineage-national.json'));
+  assert.ok(assets.includes('data/providers/integration-verification-national.json'));
+  assert.ok(assets.includes('data/providers/source-delivery-public-national.json'));
+  assert.ok(assets.includes('data/providers/source-delivery-supplemental-national.json'));
+  assert.equal(assets.filter(p=>p.includes('/reconciliation-source-')).length,23);
+});

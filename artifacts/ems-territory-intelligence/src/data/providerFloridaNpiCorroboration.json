@@ -1,0 +1,70 @@
+{
+  "observedOn": "2026-12-04",
+  "source": "Official NPPES individual record lookup; exact state-specific physician license and compatible professional name",
+  "records": [
+    {
+      "boardName": "Victor Andres Sasson, MD",
+      "boardLicense": "ME87885",
+      "npi": "1902848203",
+      "firstName": "VICTOR",
+      "lastName": "SASSON",
+      "reportedLicense": "ME 87885",
+      "lastUpdated": "2026-07-13",
+      "enumerationType": "individual",
+      "nppesStatus": "A",
+      "credential": "MD",
+      "licenseState": "FL",
+      "taxonomyCode": "207P00000X",
+      "taxonomy": "Emergency Medicine",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1902848203"
+    },
+    {
+      "boardName": "Jessica Beth Daly, MD",
+      "boardLicense": "ME123153",
+      "npi": "1073990941",
+      "firstName": "JESSICA",
+      "lastName": "DALY",
+      "reportedLicense": "ME 123153.",
+      "lastUpdated": "2025-09-09",
+      "enumerationType": "individual",
+      "nppesStatus": "A",
+      "credential": "MD",
+      "licenseState": "FL",
+      "taxonomyCode": "207P00000X",
+      "taxonomy": "Emergency Medicine",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1073990941"
+    },
+    {
+      "boardName": "Christian Chastain Zuver, MD",
+      "boardLicense": "ME97144",
+      "npi": "1194843367",
+      "firstName": "CHRISTIAN",
+      "lastName": "ZUVER",
+      "reportedLicense": "ME0097144",
+      "lastUpdated": "2011-01-06",
+      "enumerationType": "individual",
+      "nppesStatus": "A",
+      "credential": "MD",
+      "licenseState": "FL",
+      "taxonomyCode": "207P00000X",
+      "taxonomy": "Emergency Medicine",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1194843367"
+    },
+    {
+      "boardName": "Kristin Bond Mccabe Kline, MD",
+      "boardLicense": "ME98422",
+      "npi": "1043245699",
+      "firstName": "KRISTIN",
+      "lastName": "MCCABE-KLINE",
+      "reportedLicense": "ME 98422",
+      "lastUpdated": "2023-03-07",
+      "enumerationType": "individual",
+      "nppesStatus": "A",
+      "credential": "MD",
+      "licenseState": "FL",
+      "taxonomyCode": "207P00000X",
+      "taxonomy": "Emergency Medicine",
+      "sourceUrl": "https://npiregistry.cms.hhs.gov/provider-view/1043245699"
+    }
+  ]
+}

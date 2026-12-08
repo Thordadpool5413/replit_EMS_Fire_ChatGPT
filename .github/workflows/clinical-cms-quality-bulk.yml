@@ -1,0 +1,71 @@
+name: CMS bulk clinician quality reconciliation
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+    paths:
+      - '.github/workflows/clinical-cms-quality-bulk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire complete CMS MIPS performance files
+        run: |
+          python - <<'PY'
+          import csv,hashlib,json,pathlib,subprocess,tempfile,collections,datetime,re,traceback
+          targets=set(pathlib.Path('docs/clinical-intelligence/cms-bulk-npi-targets-2026-12-02.txt').read_text().split())
+          assert len(targets)==528
+          out=pathlib.Path('cms-quality-output');out.mkdir()
+          sources={
+            'mips-measure':('7d6a-e7a6','https://data.cms.gov/provider-data/sites/default/files/resources/56a1d1a091721e42af801a74beb54408_1787091344/ec_public_reporting.csv',541422,['NPI','measure_cd','collection_type']),
+            'mips-overall':('a174-a962','https://data.cms.gov/provider-data/sites/default/files/resources/6b9e57db797c95853b034b329b1212b2_1787091345/ec_score_file.csv',None,['NPI','Org_PAC_ID'])
+          }
+          for kind,(dataset,url,expected,keys) in sources.items():
+            try:
+              with tempfile.TemporaryDirectory() as d:
+                f=pathlib.Path(d)/'data.csv'
+                subprocess.run(['curl','--fail','--location','--silent','--show-error','--retry','3','--retry-all-errors','--connect-timeout','15','--max-time','240','-o',str(f),url],check=True)
+                h=hashlib.sha256()
+                with f.open('rb') as x:
+                  for b in iter(lambda:x.read(2**20),b''):h.update(b)
+                matches=[];seen=set();row_count=0
+                with f.open(encoding='utf-8-sig',newline='') as x:
+                  reader=csv.DictReader(x)
+                  norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
+                  print(kind,'headers',repr(reader.fieldnames),'bytes',f.stat().st_size,flush=True)
+                  mapped={norm(k):k for k in reader.fieldnames}
+                  assert len(mapped)==len(reader.fieldnames), 'Duplicate normalized headers'
+                  assert all(norm(k) in mapped for k in keys), 'Missing fields '+str(keys)
+                  native_keys=[mapped[norm(k)] for k in keys]
+                  for r in reader:
+                    row_count+=1
+                    assert None not in r and all(v is not None for v in r.values()), 'Malformed CSV row '+str(row_count)
+                    if r[native_keys[0]].strip() not in targets:continue
+                    # Preserve full professional performance row and original grain.
+                    k=tuple(r[c].strip() for c in native_keys)
+                    if k in seen:raise ValueError('Duplicate target grain: '+str(k))
+                    seen.add(k);matches.append({**r,'NPI':k[0],**{a:b for a,b in zip(keys,k)}})
+                if row_count<100000 or (expected is not None and row_count!=expected):raise ValueError('Unexpected source row count '+str(row_count))
+                found={r['NPI'] for r in matches}
+                payload={'kind':kind,'source':{'url':url,'dataset':dataset,'year':2024},'source_bytes':f.stat().st_size,'source_sha256':h.hexdigest(),'source_rows':row_count,'target_count':len(targets),'matched_npis':len(found),'matched_rows':len(matches),'retrieved_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'rows':matches,'dispositions':{n:'published_individual' if n in found else 'no_published_row' for n in sorted(targets)}}
+                (out/(kind+'-matched.json')).write_text(json.dumps(payload,separators=(',',':')))
+                print(kind,row_count,len(found),len(matches),flush=True)
+            except Exception as e:
+              (out/(kind+'-error.json')).write_text(json.dumps({'kind':kind,'status':'error','error':str(e)}))
+              print(kind,'ERROR',repr(e),flush=True);traceback.print_exc()
+          if list(out.glob('*-error.json')):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cms-bulk-quality-matches
+          path: cms-quality-output/
+          retention-days: 30
+          if-no-files-found: error

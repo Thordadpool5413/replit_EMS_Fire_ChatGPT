@@ -14,6 +14,15 @@ interface AcsCountyDataset {
       poverty: string;
       householdIncome: string;
     };
+    limitations: {
+      countyFips: string;
+      countyName: string;
+      table: string;
+      field: string;
+      rawValue: string;
+      explanation: string;
+      sourceUrl: string;
+    }[];
   };
   counties: AcsCountyMetricRecord[];
 }

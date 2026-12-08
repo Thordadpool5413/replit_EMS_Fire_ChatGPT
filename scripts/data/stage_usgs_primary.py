@@ -331,6 +331,10 @@ def load_locations(directory):
         from primary_recovery_baseline import load_primary_baseline
         _, rows, baseline_hash = load_primary_baseline()
         return rows, baseline_hash
+    if directory.resolve() == (PUBLIC/'locations').resolve():
+        from primary_recovery_baseline import load_primary_baseline
+        _, rows, index_sha = load_primary_baseline()
+        return rows, index_sha
     raw = (directory / 'index.json').read_bytes()
     index = json.loads(raw)
     rows = []

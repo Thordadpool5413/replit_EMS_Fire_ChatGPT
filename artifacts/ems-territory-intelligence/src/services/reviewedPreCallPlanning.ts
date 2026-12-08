@@ -16,6 +16,7 @@ const fresh=(s:string,now:number)=>Number.isFinite(Date.parse(s))&&Date.parse(s)
 const recent=(date:string,today:string,days:number)=>validIsoDay(date)&&date<=today&&Date.parse(today)-Date.parse(date)<=days*DAY_MS;
 const focusFor=(kind:string):ProviderEquipmentKind|undefined=>{
  switch(kind){
+  case 'installed-aed':case 'aed':return 'installed-aed';
   case 'installed-monitor':case 'monitors':return 'installed-monitor';
   case 'installed-cpr':case 'cpr':return 'installed-cpr';
   case 'installed-ventilator':case 'ventilators':return 'installed-ventilator';

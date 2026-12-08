@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import type {Agency} from '../../types';
 import type {LifecycleSample} from '../../services/lifecycleTimeline';
 import {buildReplacementResearch,REPLACEMENT_WINDOWS,REPLACEMENT_FAMILIES,type ReplacementWindow,type ReplacementFamily,type ReplacementStatus} from '../../services/replacementResearch';
-const familyLabels:Record<ReplacementFamily,string>={monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Transport ventilator',software:'Software'};
+const familyLabels:Record<ReplacementFamily,string>={aed:'AED',monitors:'Monitor / defibrillator',cpr:'Mechanical CPR',ventilators:'Transport ventilator',software:'Software'};
 const statusLabels:Record<ReplacementStatus,string>={'verify-upcoming':'Verify upcoming reported coverage date','verify-past':'Verify current terms after reported past date',reconcile:'Reconcile differing dates / scope','date-gap':'Confirm model, maker or coverage dates',later:'Reported dates outside selected window'};
 const control='block w-full min-w-0 rounded border p-2 bg-transparent text-base';
 export function ReplacementResearchPanel({agency,directory,station,started}:{agency:Agency;directory:Agency[];station?:LifecycleSample;started:number}){

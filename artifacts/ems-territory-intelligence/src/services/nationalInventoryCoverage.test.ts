@@ -6,11 +6,12 @@ import {buildInventoryCoverage,INVENTORY_KINDS} from './nationalInventoryCoverag
 const now=Date.parse('2026-11-25T12:00:00Z');
 const a={id:'registry-FDID-FL-12345',name:'Fixture Fire',stateCode:'FL',registryIdentity:{sourceName:'USFA NFDR',identifier:'12345',stateCode:'FL',name:'Fixture Fire',sourceUrl:'https://apps.usfa.fema.gov/registry/search',retrievedAt:'2026-11-20'}} as Agency;
 const fact=(kind:typeof INVENTORY_KINDS[number],value:string,id:string,date='2026-11-01',source='City inventory')=>createIntelligenceFact(a,{kind,value,sourceName:source,sourceRecordId:id,sourceUrl:'https://example.gov/inventory/'+id,documentDate:date},id,now);
-test('six distinct categories distinguish unknown, old, conflicting and dated local manufacturer observations',()=>{
+test('seven distinct categories distinguish unknown, old, conflicting and dated local manufacturer observations',()=>{
  const sourceFacts=[fact('installed-monitor','LIFEPAK 15','monitor'),fact('installed-cpr','LUCAS 3','old','2023-01-01'),fact('installed-ventilator','Model A','vent'),fact('installed-epcr','ImageTrend','epcr'),fact('installed-epcr','ESO ePCR','other','2026-11-01','Other inventory')];
  const r=buildInventoryCoverage([{...a,sourceFacts}],'FL',now);
- assert.equal(r.eligible,1);assert.equal(r.rows.length,6);
+ assert.equal(r.eligible,1);assert.equal(r.rows.length,7);
  assert.equal(r.counts['installed-monitor'].documented,1);
+ assert.equal(r.counts['installed-aed']['not-documented'],1);
  assert.equal(r.counts['installed-cpr'].historical,1);
  assert.equal(r.counts['installed-ventilator']['manufacturer-review'],1);
  assert.equal(r.counts['installed-epcr']['review-required'],1);

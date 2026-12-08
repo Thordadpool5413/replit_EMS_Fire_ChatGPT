@@ -1,0 +1,61 @@
+name: Replay and promote exact resumable contract evidence
+on:
+  push:
+    branches: [intelligence/resumable-contract-promotion-20261208]
+    paths:
+      - '.github/workflows/resumable-contract-promotion.yml'
+      - 'scripts/data/promote_resumable_contract_evidence.py'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: resumable-contract-promotion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify exact acquisition artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16178596126" > "$RUNNER_TEMP/acquisition-artifact-metadata.json"
+          gh run download 48083300485 --repo "$GITHUB_REPOSITORY" --name resumable-contract-evidence --dir "$RUNNER_TEMP/acquisition-artifact"
+      - name: Replay original ZIP and validate the native REST pack
+        run: |
+          set -euo pipefail
+          python3 scripts/data/promote_resumable_contract_evidence.py --artifact "$RUNNER_TEMP/acquisition-artifact" --metadata "$RUNNER_TEMP/acquisition-artifact-metadata.json"
+          python3 scripts/data/promote_resumable_contract_evidence.py --artifact "$RUNNER_TEMP/acquisition-artifact" --metadata "$RUNNER_TEMP/acquisition-artifact-metadata.json" --apply
+          git diff --check
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-ems-unit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-contract-promotion
+          path: |
+            docs/contract-resumable-promotion-20261208.json
+            artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json
+            artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json
+          if-no-files-found: error
+      - name: Commit verified source packs on the dedicated review branch
+        run: |
+          set -euo pipefail
+          git add docs/contract-resumable-promotion-20261208.json artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain independently replayed contract history and annual transaction evidence'
+          git push origin HEAD:refs/heads/intelligence/resumable-contract-promotion-20261208

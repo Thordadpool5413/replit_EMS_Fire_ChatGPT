@@ -294,6 +294,8 @@ def report(root,out,contract,registry=REGISTRY):
                   "business_calculations":"not fully verified by this report",
                   "deployed_browser":"not verified by this report"},
     }
+    from intelligence_completion_matrix import build_completion_matrix
+    summary["completionMatrix"]=build_completion_matrix(root,out,contract,reconciliation,inventory)
     write(out/"source-destination-exception-summary.json",summary)
     print("Source destination exceptions "+json.dumps({k:v for k,v in summary.items() if k!="heldByDataset"}))
     return summary

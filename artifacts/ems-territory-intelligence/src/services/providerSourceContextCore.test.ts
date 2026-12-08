@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {makeContext,assertProjectionDelivery,sha256,sameProvider,uniqueProvider,publicSourceUrl,formatSourceContext,sourceContextSummary,type Projection,type FieldGroup,type Scalar,type ProviderRef} from './providerSourceContextCore';
+import {makeContext,assertProjectionDelivery,sha256,sameProvider,uniqueProvider,publicSourceUrl,formatSourceContext,selectCommercialPreparation,sourceContextSummary,type Projection,type FieldGroup,type Scalar,type ProviderRef} from './providerSourceContextCore';
 const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:19182'};
 const route=(r:ProviderRef)=>'?profile='+encodeURIComponent([r.state,r.source,r.id].join('/'));
 const row=(v:Record<string,Scalar>)=>Object.entries(v).map(([path,value])=>({field:path,path,value}));
@@ -65,4 +65,22 @@ test('a linked equipment document reference reaches bounded sales context withou
  assert.match(c.preparation[0].limitation,/not installed stock/);
  assert.match(c.preparation[0].question,/literal count 4/);
  assert.match(formatSourceContext(c),/who owns them/);
+});
+
+test('bounded shared sales brief ranks relevant projects ahead of historical rows and reports omissions',()=>{
+ const c=build(project(procurement()));
+ const asOf='2026-12-08',now=Date.parse(asOf+'T12:00:00Z');
+ const historic=Array.from({length:13},(_,i)=>({key:'closed-'+i,projectId:'closed-'+i,category:'monitor' as const,outcome:'completed-cancelled' as const,stage:'unlinked-lifecycle' as const,asOf,freshness:'not-checked' as const,reason:'Historical purchase',nextAction:'No pursuit',sources:[],limitations:[]}));
+ const future={...historic[0],key:'future',projectId:'future',outcome:'future-capital' as const,nextAction:'Develop future project'};
+ const context={...c,commercialQualification:[...historic,future]};
+ const result=selectCommercialPreparation(context,now);
+ assert.equal(result.actions[0].q.projectId,'future');
+ assert.equal(result.actions.length,12);
+ assert.equal(result.total.actions,14);
+ assert.equal(context.commercialQualification.length,14);
+ assert.equal(context.commercialQualification[0].projectId,'closed-0');
+ const text=formatSourceContext(context,now);
+ assert.match(text,/commercial qualifications 12\/14/);
+ assert.match(text,/omitted items are not evidence of absence/);
+ assert.match(text,/Develop future project/);
 });

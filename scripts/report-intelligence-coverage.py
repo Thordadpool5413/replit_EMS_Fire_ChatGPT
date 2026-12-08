@@ -153,7 +153,7 @@ def measure(directory,ledger_dir=None,coverage_path=None):
             for a in [national,state_areas[st],*(county_areas[c] for c in sorted(places))]:
                 update(a,scopes,fields,reasons,row,facts)
             if not places:update(unassigned[st],scopes,fields,reasons,row,facts)
-            ledger[nk]={'kind':row['kind'],'counties':sorted(places),'scope':scopes,
+            ledger[nk]={'route':k,'kind':row['kind'],'counties':sorted(places),'scope':scopes,
                 'presentMetrics':[m['id'] for m in metrics if fields.get(m['evidenceField'],False)],
                 'scopeReasons':[k for k,v in reasons.items() if v],
                 'nativeSourceKeys':[s['key'] for s in facts['sources']]}

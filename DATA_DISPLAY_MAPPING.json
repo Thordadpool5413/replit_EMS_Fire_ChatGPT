@@ -4699,7 +4699,13 @@
       "all_business_calculations",
       "deployed_browser"
     ],
-    "originalValueVerification": "scripts/data/validate_source_value_delivery.py independently reconstructs registered typed supplemental source values, source row counts and canonical destinations from shipped original shards."
+    "originalValueVerification": "scripts/data/validate_source_value_delivery.py independently reconstructs registered typed supplemental source values, source row counts and canonical destinations from shipped original shards.",
+    "populationCompletionMatrix": {
+      "scope": "Full public provider population, per route, state and county. Six exact supplemental families reconciled to native routes, including alternate delivery.",
+      "report": "generated-artifacts/provider-intelligence/completion-matrix/national.json",
+      "provider": "completion-matrix/{state}.jsonl",
+      "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
+    }
   },
   "sourceContextDelivery": {
     "schemaVersion": 1,
@@ -4777,6 +4783,10 @@
       "Financial amounts and clinical rates are not summed by this adapter.",
       "Equipment document reference fields are derived from provider-linked retained award and procurement text, not verified installed inventory. Grant, contractor and assistance roles remain distinct. Reported contract period is not a device service life.",
       "Asset lifecycle observations are historical source-reported evidence. Public-access, mixed municipal, leased and maintenance assets are not response-fleet inventory. No apparatus name implies station identity."
-    ]
+    ],
+    "boundedPreparation": {
+      "ranking": "Shared commercial action comparator evaluated at one time; selected project authority/lifecycle evidence prioritized; full arrays preserved.",
+      "disclosure": "Counts of selected and total qualifications, authority links, lifecycle projects and original observations."
+    }
   }
 }

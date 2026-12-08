@@ -56,11 +56,25 @@ test('exact final contract is retained separately and geographic disagreement is
 });
 
 test('official annual archive retains independent native action values and exact award scope',()=>{
- const all=federalAwardDetailEdition.records.flatMap(r=>r.annualObservations??[]);
+ const admitted=federalAwardDetailEdition.records.flatMap(r=>r.annualObservations??[]);
+ const held=(federalAwardDetailEdition.heldCountyConflicts??[]).flatMap(r=>r.annualObservations??[]);
+ const all=[...admitted,...held];
+ assert.equal(new Set(all.map(a=>a.nativeTransactionKey)).size,all.length);
+ if(all.length===26)assert.ok(held.length>0,'Expected held county conflict annual evidence to be preserved');
  assert.equal(all.length,10);
  const r=retainedFederalAwardDetailById.get('CONT_AWD_45310024F0035_4500_36F79723D0002_3600')!;
  assert.equal(r.annualObservations?.[0].values.federal_action_obligation,'64649.64');
  assert.match(r.annualObservations![0].values.transaction_description,/20\) AEDS/);
  assert.equal(federalAwardDetailEdition.records.filter(r=>r.transactionHistory?.status==='retrieved').length,91);
  assert.throws(()=>parseFederalAwardDetailEdition({...federalAwardDetailEdition,records:[{...r,annualObservations:[{...r.annualObservations![0],awardId:'UNRELATED'}]}]}));
+});
+
+test('held annual evidence remains separate and cross-award or duplicate observations fail closed',()=>{
+ const held=federalAwardDetailEdition.heldCountyConflicts![0];
+ const original=federalAwardDetailEdition.records.find(r=>r.annualObservations?.length)!;
+ const row=held.annualObservations?.[0]??original.annualObservations![0];
+ assert.equal(retainedFederalAwardDetailById.has(held.id),false);
+ assert.throws(()=>parseFederalAwardDetailEdition({...federalAwardDetailEdition,heldCountyConflicts:[{...held,annualObservations:[{...row,awardId:'UNRELATED'}]}]}));
+ const forged={...original.annualObservations![0],awardId:held.id,values:{...original.annualObservations![0].values,contract_award_unique_key:held.id}};
+ assert.throws(()=>parseFederalAwardDetailEdition({...federalAwardDetailEdition,heldCountyConflicts:[{...held,annualObservations:[forged]}]}));
 });

@@ -128,3 +128,13 @@ test('reviewed St Lucie state EMS license and NPI collapse to one canonical awar
  assert.deepEqual(Object.keys(result.byProvider),['NPI:1649261744']);
  assert.equal(new Set(result.byProvider['NPI:1649261744'].map(x=>x.evidenceId)).size,2);
 });
+
+test('exact reviewed award applies only to its own native record, never to similarly named recipients',()=>{
+ const agencies=[provider('reviewed','PA','Bigler Jackson Woodland Volunteer Fire Company')];
+ const reviewed=new Map([['first',{recordId:'first',providerKey:'reviewed',providerName:'Bigler Jackson Woodland Volunteer Fire Company',reviewedOn:'2026-12-07',method:'Reviewed award and operating identity',evidenceUrls:['https://clearfieldcountypa.gov/291/Fire','https://www.bradfordtwp.org/local-county-contact-information']}]]);
+ const input=edition([row({id:'first',vendorState:'PA',vendorName:'BJW FIRE CO'}),row({id:'second',vendorState:'PA',vendorName:'BJW FIRE CO'})]);
+ const result=resolveOpenFemaAfgAwards('PA',agencies,input,reviewed);
+ assert.equal(result.counters.attachedRows,1);assert.equal(result.counters.unmatchedRows,1);
+ assert.equal(result.byProvider.reviewed[0].identityReview?.recordId,'first');
+ assert.throws(()=>resolveOpenFemaAfgAwards('PA',[],input,reviewed),/Reviewed FEMA provider missing/);
+});

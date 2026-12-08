@@ -1,3 +1,5 @@
+import {reviewedFemaRecipientLinks} from './reviewedFemaRecipients';
+import {buildFederalGrantArchive} from './federalGrantArchive';
 import {buildFederalGrantDetails} from './federalAfgAwardDetails';
 import {retainedFederalAwardDetailById} from './federalAwardDetails';
 import { gunzipSync } from 'node:zlib';
@@ -43,6 +45,8 @@ if (
   throw new Error('Pinned OpenFEMA AFG source edition failed integrity checks');
 }
 export const federalGrantDetailEdition=buildFederalGrantDetails(grants);
+export const federalGrantArchiveEdition=buildFederalGrantArchive(grants);
+export const federalGrantArchiveBySource=new Map(federalGrantArchiveEdition.records.map(r=>[r.femaSourceUrl,r]));
 export const federalGrantDetailBySource=new Map(federalGrantDetailEdition.records.map(r=>[r.femaSourceUrl,r]));
 const purchases: { throughDate: string; fromYear:number; byState: Record<string, { awards: Contract[]; status: string }> } =
   JSON.parse(
@@ -99,13 +103,13 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     counters.matched++;
     otherDispositions.push({...entry,status:'linked',providerKeys:[key]});
   }
-  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants);
+  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants,reviewedFemaRecipientLinks(state,rows,grants.records,federalGrantArchiveBySource));
   counters.grantRows = afgAwards.counters.sourceRows;
   counters.matched += afgAwards.counters.attachedRows;
   counters.ambiguous += afgAwards.counters.ambiguousRows;
   counters.unmatched += afgAwards.counters.unmatchedRows;
   for (const [key, events] of Object.entries(afgAwards.byProvider))
-    byProvider[key] = [...(byProvider[key] ?? []), ...events.map(event=>{const detail=federalGrantDetailBySource.get(event.source.url);return detail?{...event,federalGrantDetail:detail}:event;})];
+    byProvider[key] = [...(byProvider[key] ?? []), ...events.map(event=>{const detail=federalGrantDetailBySource.get(event.source.url),archive=federalGrantArchiveBySource.get(event.source.url);return {...event,...(detail?{federalGrantDetail:detail}:{}),...(archive?{federalGrantArchive:archive}:{})};})];
   for (const r of purchases.byState[state]?.awards ?? []) {
     counters.contractRows++;
     accept(names.get(normalizeAwardRecipientName(r.recipient)), {

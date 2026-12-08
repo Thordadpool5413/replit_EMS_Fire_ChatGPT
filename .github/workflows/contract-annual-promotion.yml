@@ -1,0 +1,33 @@
+name: Promote verified contract histories and annual evidence
+on:
+  push:
+    branches: [contract-annual-archive-recovery-20261207]
+    paths: ['scripts/data/promote_contract_annual_archive.py','.github/workflows/contract-annual-promotion.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: contract-annual-archive-receipts
+          run-id: 47990819840
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/contract-archive
+      - run: python3 scripts/data/promote_contract_annual_archive.py "${RUNNER_TEMP}/contract-archive"
+      - name: Commit verified exact original source packs
+        run: |
+          git diff --check
+          git add artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json docs/contract-annual-source-promotion-20261207.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Promote 8 verified native contract histories and 2 exact annual CSV transactions'
+          git push origin HEAD:refs/heads/contract-annual-archive-recovery-20261207

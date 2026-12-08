@@ -54,3 +54,13 @@ test('exact final contract is retained separately and geographic disagreement is
  assert.ok(federalCountyConflicts(federalAwardDetailEdition,'NY','36085').find(r=>r.record.id===id)?.performance);
  assert.equal(federalCountyConflicts(federalAwardDetailEdition,'all').filter(r=>r.record.id===id).length,1);
 });
+
+test('official annual archive retains independent native action values and exact award scope',()=>{
+ const all=federalAwardDetailEdition.records.flatMap(r=>r.annualObservations??[]);
+ assert.equal(all.length,2);
+ const r=retainedFederalAwardDetailById.get('CONT_AWD_45310024F0035_4500_36F79723D0002_3600')!;
+ assert.equal(r.annualObservations?.[0].values.federal_action_obligation,'64649.64');
+ assert.match(r.annualObservations![0].values.transaction_description,/20\) AEDS/);
+ assert.equal(federalAwardDetailEdition.records.filter(r=>r.transactionHistory?.status==='retrieved').length,83);
+ assert.throws(()=>parseFederalAwardDetailEdition({...federalAwardDetailEdition,records:[{...r,annualObservations:[{...r.annualObservations![0],awardId:'UNRELATED'}]}]}));
+});

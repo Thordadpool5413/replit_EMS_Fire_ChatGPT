@@ -2,7 +2,13 @@ name: FEMA recipient identity review and measured coverage
 on:
   push:
     branches: [fema-recipient-reconciliation-20261207]
-    paths: ['scripts/data/report_fema_recipient_identity.py','artifacts/ems-territory-intelligence/build/data/reviewed-fema-recipient-links.json']
+    paths:
+      - '.github/workflows/fema-recipient-reconciliation.yml'
+      - 'scripts/data/report_fema_recipient_identity.py'
+      - 'artifacts/ems-territory-intelligence/build/data/reviewed-fema-recipient-links.json'
+      - 'artifacts/ems-territory-intelligence/build/reviewedFemaRecipients.ts'
+      - 'artifacts/ems-territory-intelligence/build/departmentAwards.ts'
+      - 'artifacts/ems-territory-intelligence/src/services/openFemaAfgAwards.ts'
 permissions:
   contents: read
 jobs:
@@ -38,7 +44,12 @@ jobs:
           python3 scripts/data/validate_integration_verification.py
           python3 scripts/data/validate_source_value_delivery.py
           python3 scripts/data/report_fema_recipient_identity.py --output generated-artifacts/fema-recipient-reconciliation
+          node --test scripts/full-stack-dependency-trace.test.mjs
+          node scripts/full-stack-inventory.mjs
+          node scripts/check-full-stack-inventory.mjs
           python3 scripts/data/report_source_destination_exceptions.py
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
       - uses: actions/upload-artifact@v4
         if: always()
         with:

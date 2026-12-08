@@ -1,4 +1,4 @@
-import {FederalGrantArchiveBySource} from '../RetainedFederalGrantArchive';
+import {FederalGrantArchiveFields} from '../RetainedFederalGrantArchive';
 import {FederalGrantDetailFields} from '../RetainedFederalGrantDetail';
 import {RetainedFederalAwardFields} from '../RetainedFederalAwardDetail';
 import {FederalAwardEvidenceLookup} from '../FederalAwardEvidence';
@@ -98,7 +98,7 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
       <ul>{entry.identityReview.evidenceUrls.map(url => <li key={url}><a className="pr-source-link" href={url} target="_blank" rel="noreferrer">Identity review source</a></li>)}</ul>
     </details>}
     <ProviderSourceLink source={entry.source} />
-    {entry.federalAwardDetail&&<RetainedFederalAwardFields record={entry.federalAwardDetail}/>} {entry.federalGrantDetail&&<FederalGrantDetailFields record={entry.federalGrantDetail}/>} {entry.evidenceType==='fema-afg'&&<FederalGrantArchiveBySource sourceUrl={entry.source.url} awardNumber={entry.awardCode}/>}  
+    {entry.federalAwardDetail&&<RetainedFederalAwardFields record={entry.federalAwardDetail}/>} {entry.federalGrantDetail&&<FederalGrantDetailFields record={entry.federalGrantDetail}/>} {entry.federalGrantArchive&&<FederalGrantArchiveFields record={entry.federalGrantArchive}/>} 
     {entry.evidenceType==='fema-afg'&&entry.awardCode&&<FederalAwardEvidenceLookup awardNumber={entry.awardCode} sourceRecipient={entry.recipient}/>}
   </li>;
 }

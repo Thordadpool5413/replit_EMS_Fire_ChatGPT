@@ -74,6 +74,108 @@
       "commercialStatus": "non_target_equipment_historical_context",
       "providerAssignmentAuthorized": false,
       "activeOpportunityAuthorized": false
+    },
+    {
+      "sourceId": "CA/1307/b3b6f9e6-4725-4a29-a45e-a9950c12c9c1",
+      "nativeTransactionKey": "7022_EMW-2024-FG-03703_EMW-2024-FG-03703-0_97.044_0",
+      "awardNumber": "EMW-2024-FG-03703",
+      "recipientUei": "HBLVLCJLFPJ9",
+      "recipientName": "CITY OF HAYWARD",
+      "state": "CA",
+      "signedFederalObligation": "1784580.00",
+      "matchBasis": "FY2024 AFG program, City of Hayward recipient, and council appropriation rounded to $1,785,000 ($420 above the retained federal obligation); award identifier absent.",
+      "beneficiaryStatus": "corroborated_program_context_exact_award_pending",
+      "reportedBeneficiaries": [
+        {
+          "name": "Hayward Fire Department",
+          "role": "municipal department named in approved grant purpose",
+          "allocation": null
+        }
+      ],
+      "purpose": "Paramedic school and licensure for 19 new recruits. The municipal approval is training funding, not a documented device acquisition.",
+      "decisionSources": [
+        "https://hayward.legistar.com/LegislationDetail.aspx?GUID=256215F3-61CE-4094-B474-5ECABCACB336&ID=7708364&Options=&Search=",
+        "https://www.hayward-ca.gov/your-government/departments/fire"
+      ],
+      "municipalDecision": {
+        "id": "CONS 25-473",
+        "date": "2025-10-21",
+        "status": "approved",
+        "reportedAuthorization": 1785000,
+        "reportedMatch": null,
+        "amountBasis": "Local authorization/context only; not a paid amount, remaining balance, or additional federal obligation."
+      },
+      "commercialStatus": "non_target_training_historical_context",
+      "providerAssignmentAuthorized": false,
+      "activeOpportunityAuthorized": false
+    },
+    {
+      "sourceId": "NY/3500/f74b9db1-f88e-40dd-a001-b75cdeec0b8d",
+      "nativeTransactionKey": "7022_EMW-2024-FG-03948_EMW-2024-FG-03948-0_97.044_0",
+      "awardNumber": "EMW-2024-FG-03948",
+      "recipientUei": "DA3CE2FN4MW1",
+      "recipientName": "CITY OF YONKERS",
+      "state": "NY",
+      "signedFederalObligation": "887061.81",
+      "matchBasis": "FY2024 AFG program, recipient municipality and exact $887,061.81 federal revenue in the adopted municipal grant budget. Exact federal award ID is not printed in these documents.",
+      "beneficiaryStatus": "corroborated_program_context_exact_award_pending",
+      "reportedBeneficiaries": [
+        {
+          "name": "City of Yonkers Fire Department",
+          "role": "municipal department named in approved grant purpose",
+          "allocation": null
+        }
+      ],
+      "purpose": "Training and firefighter health and safety services. No documented device purchase, balance or solicitation.",
+      "decisionSources": [
+        "https://www.yonkersny.gov/DocumentCenter/View/15895/10142025-City-Council-Meeting-Agenda?bidId=#page=11",
+        "https://www.yonkersny.gov/AgendaCenter/ViewFile/Agenda/_10142025-1354#page=6"
+      ],
+      "municipalDecision": {
+        "id": "SO.48-2025",
+        "date": "2025-10-14",
+        "status": "approved",
+        "reportedAuthorization": 975768,
+        "reportedMatch": 88706.19,
+        "amountBasis": "Local authorization/context only; not a paid amount, remaining balance, or additional federal obligation."
+      },
+      "commercialStatus": "non_target_training_historical_context",
+      "providerAssignmentAuthorized": false,
+      "activeOpportunityAuthorized": false
+    },
+    {
+      "sourceId": "WA/353/4e7f8153-0f26-4d85-845c-68877a616fad",
+      "nativeTransactionKey": "7022_EMW-2024-FG-01144_EMW-2024-FG-01144-0_97.044_0",
+      "awardNumber": "EMW-2024-FG-01144",
+      "recipientUei": "V6NCY5EV6AY6",
+      "recipientName": "SEATTLE, CITY OF",
+      "state": "WA",
+      "signedFederalObligation": "531504.56",
+      "matchBasis": "Recipient municipality, DHS grant authority and rounded federal amount $531,505 agree with the retained obligation; exact AFG award ID is not printed in the municipal record.",
+      "beneficiaryStatus": "corroborated_program_context_exact_award_pending",
+      "reportedBeneficiaries": [
+        {
+          "name": "Seattle Fire Department",
+          "role": "municipal department named in approved grant purpose",
+          "allocation": null
+        }
+      ],
+      "purpose": "Firefighter mental wellness and fitness equipment; performance period 2025-09-30 through 2027-09-29 per fiscal detail. No target medical equipment or available purchasing balance established.",
+      "decisionSources": [
+        "https://seattle.legistar.com/LegislationDetail.aspx?FullText=1&GUID=1B9830A8-7553-4A18-9761-A11D90AA561C&ID=7964170",
+        "https://seattle.legistar.com/View.ashx?G=undefined&GUID=AC1DCD87-5B68-45A9-88E1-EA5D64CCD1C1&ID=1404462&M=PA#page=80"
+      ],
+      "municipalDecision": {
+        "id": "CB 121187 / Ord 127420, item 1.15/2.15",
+        "date": "2026-04-14",
+        "status": "approved",
+        "reportedAuthorization": 531505,
+        "reportedMatch": 53150,
+        "amountBasis": "Local authorization/context only; not a paid amount, remaining balance, or additional federal obligation."
+      },
+      "commercialStatus": "non_target_wellness_historical_context",
+      "providerAssignmentAuthorized": false,
+      "activeOpportunityAuthorized": false
     }
   ]
 }

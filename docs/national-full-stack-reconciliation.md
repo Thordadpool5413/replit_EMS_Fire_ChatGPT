@@ -76,3 +76,17 @@ Each row points to the existing evidence and the remaining acceptance work. The 
 - On December 6, 2026 Eastern time, Replit reported successful deployment `9897001a-0a1d-4af0-a4cc-7cb88fb8d5af`. The live revision was `3bad175ae984d5f6bffbf990ce32677ce8969038`, 32 first-parent commits behind the audited `main`. The existing published-commit verifier returned `MISMATCH`. The published equipment priority artifact contained 56 profiles and 83 records and lacked the full-population field expected by current `main`. [Published revision](https://territory-intelligence-EMS-fire.replit.app/source-revision.json)
 - Live `/api/healthz` and `/api/readyz` each returned HTTP 200 JSON. The deployed readiness code selects zero rows from eight relations, including `facility_notes`, `facility_equipment_observations`, `agency_authority_observations`, `working_pipeline`, `working_pipeline_history`, and `provider_source_snapshots`. This establishes queryability for the checked tables and columns at probe time. Full production schema and relationship integrity, the Replit development working tree, a restorable production recovery point, and a successful staging restore remain unverified. [Production readiness](https://territory-intelligence-EMS-fire.replit.app/api/readyz)
 - The Replit connector exposed deployment status. Its workspace editor returned an access-restricted page in the shared browser. Verification of the working tree and production recovery records requires access to the authorized workspace. [Replit workspace](https://replit.com/@nicholaslynch4/Territory-Intelligence)
+
+## December 8 existing-intelligence delivery execution register
+
+The existing source-to-destination completion directive governs this increment. No broad acquisition, new database, or new provider matching rule is introduced.
+
+| Workstream | Implemented / current verification |
+|---|---|
+| Exact release baseline | `fe45847160fcfdc3f0bf337b141309b8a5254b4c`: profile presentation, continuity and native source workflows passed. |
+| Geographic and provider ledger delivery | State-scoped compressed ledger assets generated from the existing 23 adapters; exact state membership is reconstructed by the independent national validator. County/provider membership remains separately verified. |
+| Existing frontend | State/county/provider inspector loads its state's dataset, preserves all statuses, and checks unfiltered destination counts against the existing indexes; national ledger is still available for national inspection. |
+| Production | Replit synchronization to the earlier certified release was requested separately; exact workspace and published revision remain unconfirmed in this increment. |
+| Remaining | Complete exact PR checks, independent live delivery; continue forward/reverse tracing of unadapted sources, live APIs, private data and actual commercial consumers. |
+
+The new validator measures each generated state/dataset payload against the complete source records, rather than treating a file count as delivery. Browser checks also require the actual scoped request and destination receipt. These tests are not yet claimed to have passed for the proposed increment.

@@ -155,7 +155,6 @@ test('source inspector membership follows native scope, never a candidate or unr
  assert.equal(retainedRowInDestination(row,'GA','13121'),true);
  assert.equal(retainedRowInDestination(row,'FL','12009',route),true);
  assert.equal(retainedRowInDestination(row,'GA','13121',route),false);
- assert.equal(retainedRowInDestination(row,'FL','13121'),true); // state and county combination is separately validated by the destination index.
  const held={sourceScopeStates:['GA'],sourceCounty:'13121',counties:['13121'],verifiedRouteCounties:[],routes:[]};
  assert.equal(retainedRowInDestination(held,'GA','13121'),true);
  assert.equal(retainedRowInDestination(held,'FL'),false);

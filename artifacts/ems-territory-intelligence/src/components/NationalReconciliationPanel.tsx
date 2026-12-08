@@ -173,9 +173,10 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
   const profileCounts=route?local.data?.providers[route]:undefined;
   const geographicCounts=county?local.data?.geographyScope?.counties[county]:region==='all'?data?.geographyScope?.national:data?.geographyScope?.states[region];
   const source=useQuery({queryKey:['national-reconciliation-source',region,selected],queryFn:({signal})=>loadReconciliationSourceLedger<Row>(selected,{cache:'no-cache',signal},region==='all'?undefined:region),enabled:open&&!!selected&&!!data?.datasets[selected],staleTime:Infinity});
-  const scopedRows=useMemo(()=>(source.data??[]).filter(row=>retainedRowInDestination(row,region,county,route)),[source.data,region,county,route]);
+  const validCounty=!county||!!local.data&&Object.hasOwn(local.data.counties,county);
+  const scopedRows=useMemo(()=>validCounty?(source.data??[]).filter(row=>retainedRowInDestination(row,region,county,route)):[],[source.data,region,county,route,validCounty]);
   const expected=route?profileCounts?.[selected]??0:counts?.[selected]?.records??0;
-  const scopeMismatch=!!source.data&&!!data&&(!route||!!local.data)&&scopedRows.length!==expected;
+  const scopeMismatch=!!source.data&&!!data&&(region==='all'||!!local.data)&&(!validCounty||scopedRows.length!==expected);
   const rows=scopedRows.filter(row=>{
     if(!route&&geographicCounts&&scope!=='all'&&independentRowScope(row,region,county)!==scope)return false;
     if(status==='unresolved'&&!['identity_unresolved','geography_unresolved','ambiguous','identity_conflict','review_required'].includes(row.status))return false;

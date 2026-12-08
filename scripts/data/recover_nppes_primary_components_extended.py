@@ -16,6 +16,7 @@ from retain_federal_city_points import (EVIDENCE as CITY_EVIDENCE,verify as veri
  validate_federal_city_diagnostic_candidate)
 from stage_usgs_primary import distance_m
 
+EVIDENCE=ROOT/'scripts/data/evidence/primary-nppes-components-extended/2026-11-26'
 EVIDENCE=ROOT/'scripts/data/evidence/primary-nppes-components-qualified/2026-11-26'
 NAD_EVIDENCE=ROOT/'scripts/data/evidence/primary-nad-extended/2026-11-26'
 OVERTURE_EVIDENCE=ROOT/'scripts/data/evidence/primary-overture-native-variants/2026-11-26'
@@ -34,6 +35,7 @@ def adapted_nad_target(target):
 
 def bucket():
  return {'pointObservations':[],'rangeObservations':[],'rangePointObservations':[],
+         'pointConflicts':[],'pointBlocks':[],'rangeConflicts':[]}
          'pointConflicts':[],'pointBlocks':[],'rangeConflicts':[], 'qualifiedNadObservations':[]}
 
 def nad_rejection_class(row):
@@ -181,6 +183,7 @@ def collect_sources(snapshot,targets):
  for key,(candidate,native_candidate)in nad.items():
   observed=observation('nad',candidate,desired[key]);observed['sourceCandidateSha256']=sha(dump(native_candidate));observed['nativeTargetKey']=native_candidate['key']
   scopes[key]['pointObservations'].append(observed)
+ for row in nad_rejected:scopes[row['key']]['pointConflicts'].append(reject_binding('nad',row,desired[row['key']]))
  for row in nad_rejected:
   target=desired[row['key']];field=nad_rejection_class(row)
   scopes[row['key']][field].append(reject_binding('nad',row,target))
@@ -230,6 +233,10 @@ def collect_sources(snapshot,targets):
 def choose_location(scope,witnesses):
  selectable=[o for o in scope['pointObservations']if o['selectable']]
  if scope['pointConflicts']:return None,'qualified-native-source-conflict'
+ if selectable:
+  if not witnesses:raise ValueError('Accepted source point has no complete native endpoints')
+  if len({w['countyFips']for w in witnesses})!=1 or any(distance_m(a,b)>75 for i,a in enumerate(witnesses)for b in witnesses[i+1:]):
+   return None,'qualified-source-coordinate-disagreement'
  if witnesses and(len({w['countyFips']for w in witnesses})!=1 or any(distance_m(a,b)>75 for i,a in enumerate(witnesses)for b in witnesses[i+1:])):
   return None,'qualified-source-coordinate-disagreement'
  if selectable:
@@ -238,6 +245,7 @@ def choose_location(scope,witnesses):
                      o['candidate']['match']['point'].get('placement')in('Unknown','Other'),
                      POINT_ORDER[o['candidate']['match']['method']],o['source']))
   return ordered[0],'native-component-address-point'
+ if scope['pointObservations']:return None,'qualified-point-without-selectable-profile'
  if scope['pointObservations']or scope.get('qualifiedNadObservations'):return None,'qualified-point-without-selectable-profile'
  if scope['pointBlocks']:return None,'incomplete-or-unqualified-native-point-source'
  if scope['rangeConflicts']:return None,'native-range-source-conflict'
@@ -276,11 +284,13 @@ def generate(snapshot,targets,native,scopes,digests):
    countyFips=source['countyFips'],match=copy.deepcopy(source['match']),primaryAddressEvidence=component_proof(records[key],target,snapshot))
   if old.get('sourceCounty')and old['sourceCounty']!=candidate['countyFips']:raise ValueError('Selected native component violated original county')
   candidates.append(candidate)
+ return {'schemaVersion':2,'source':'nppes-native-primary-components-extended','method':METHOD,
  return {'schemaVersion':3,'source':'nppes-native-primary-components-qualified','method':METHOD,
   'originalPrimaryCount':46791,'baselineIndexSha256':snapshot['baselineIndexSha256'],
   'nativeTargetsSha256':target_sha,'nativeReportSha256':native_sha,'nativeTargetCount':609,
   'auditedSources':sorted(digests),'sourceReportDigests':copy.deepcopy(digests),'candidates':candidates,'rejected':rejected,
   'selectionDecisions':decisions,'outcomes':dict(sorted(outcomes.items())),
+  'interpretation':'Native registered primary-practice address component. Every qualified native address-point endpoint must agree; retained numeric street-range interpolation is only a clean point-absence fallback. Source roles and actual precision remain unchanged.'}
   'interpretation':'Native registered primary-practice address component. Every qualified native address-point endpoint must agree, including eligible native NAD points retained in an otherwise unqualified cluster. Unsupported NAD point rows block range fallback but do not contradict an independently qualified point. Rejected NAD clusters remain nonselectable. Source roles and actual precision remain unchanged.'}
 
 def dependencies():
@@ -353,6 +363,7 @@ def primary_component_witnesses(entry):
  if not validate_nppes_extended_component_primary_entry(entry):raise ValueError('Unvalidated extended native component entry')
  decision=runtime_indexes()[3][entry['key']]
  if decision['outcome']=='native-component-range-fallback':return copy.deepcopy(decision['rangePointObservations'])
+ return [copy.deepcopy(o['candidate']['match'])for o in decision['pointObservations']]
  return([copy.deepcopy(o['candidate']['match'])for o in decision['pointObservations']]+
         [copy.deepcopy(o['match'])for o in decision['qualifiedNadObservations']])
 

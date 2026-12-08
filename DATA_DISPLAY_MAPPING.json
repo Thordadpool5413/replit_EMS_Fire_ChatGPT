@@ -4759,6 +4759,13 @@
         "service": "src/services/providerSourceContext.ts",
         "route": "Saved provider Visit plan / working discovery plan",
         "delivery": "Shared provider evidence on the existing stakeholder and authority plan; unique canonical saved account binding; role questions only, never inferred purchasing authority or automatic pipeline changes"
+      },
+      {
+        "id": "provider-overview-preparation",
+        "module": "src/components/profile/ProviderOverviewPreparation.tsx",
+        "service": "src/components/profile/useProviderSourceContext.ts",
+        "route": "Canonical public Overview and linked saved Overview",
+        "delivery": "Existing canonical preparation observations regardless of equipment or grant presence; explicit scope, source dates, limitations and customer questions; complete evidence link; bounded preparation remains distinct from total projected observations."
       }
     ],
     "reports": {

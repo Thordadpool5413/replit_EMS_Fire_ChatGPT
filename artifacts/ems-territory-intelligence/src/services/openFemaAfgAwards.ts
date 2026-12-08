@@ -1,3 +1,4 @@
+import type { ReviewedStateAwardLink } from '../data/stateEmsAwardTypes';
 import type { ProviderFundingEvidence } from '../data/providerProfileEvidence';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
 import type { DirectoryProvider } from './providerCatalog';
@@ -49,6 +50,7 @@ export function resolveOpenFemaAfgAwards(
   state: string,
   providers: DirectoryProvider[],
   edition: Pick<OpenFemaAfgEdition, 'checked' | 'records' | 'firstFiscalYear' | 'lastFiscalYear'>,
+  reviewed:ReadonlyMap<string,ReviewedStateAwardLink>=new Map(),
 ) {
   const names = new Map<string, Set<string>>();
   for (const provider of providers) {
@@ -89,7 +91,10 @@ export function resolveOpenFemaAfgAwards(
       dispositions.push({...entry,status:'unmatched',providerKeys:[]});
       continue;
     }
-    const owners = names.get(normalizeAwardRecipientName(row.vendorName));
+    const review=reviewed.get(row.id);
+    if(review&&review.recordId!==row.id)throw Error('Reviewed FEMA award identity differs');
+    if(review&&!providers.some(p=>p.ref.state===state&&profileSourceKey(departmentProfile(p.ref))===review.providerKey))throw Error('Reviewed FEMA provider missing');
+    const owners = review?new Set([review.providerKey]):names.get(normalizeAwardRecipientName(row.vendorName));
     if (!owners?.size) {
       counters.unmatchedRows++;
       dispositions.push({...entry,status:'unmatched',providerKeys:[]});
@@ -110,6 +115,7 @@ export function resolveOpenFemaAfgAwards(
       'OpenFEMA-reported award amount. FEMA notes funds may be de-obligated and the amount is not final until the award is closed.';
     const evidence: ProviderFundingEvidence = {
       evidenceType: 'fema-afg',
+      ...(review?{identityReview:review}:{}),
       evidenceId,
       documentId: row.id,
       awardCode: row.awardNumber,
@@ -137,7 +143,7 @@ export function resolveOpenFemaAfgAwards(
     (byProvider[key] ??= []).push(evidence);
     profiles.add(key);
     counters.attachedRows++;
-    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId});
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId,...(review?{reason:'exact reviewed federal recipient relationship'}:{})});
   }
   counters.profileCount = profiles.size;
   return { byProvider, counters, dispositions };

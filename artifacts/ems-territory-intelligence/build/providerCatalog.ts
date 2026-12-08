@@ -118,7 +118,7 @@ export function providerCatalog(root: string): Plugin {
         void cleanup();
       });
       server.middlewares.use(async (req, res, next) => {
-        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json|equipment-evidence-priority\.json\.gz)(?:\?.*)?$/.exec(
+        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json(?:\.gz)?)(?:\?.*)?$/.exec(
           req.url ?? '',
         );
         if (!match) return next();
@@ -153,6 +153,7 @@ export function providerCatalog(root: string): Plugin {
 }
 
 const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const RECONCILIATION_SOURCES = ['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'];
 export function requiredProviderCatalogAssets() {
   const stateAssets=STATE_CODES.flatMap(state=>[
     state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
@@ -167,8 +168,10 @@ export function requiredProviderCatalogAssets() {
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
-    ...['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'].map(id=>'reconciliation-source-'+id),
-  ].map(file=>'data/providers/'+file+'.json')];
+  ].map(file=>'data/providers/'+file+'.json'), ...RECONCILIATION_SOURCES.flatMap(id => {
+    const ledger = 'data/providers/reconciliation-source-' + id + '.json';
+    return [ledger, ledger + '.gz'];
+  })];
 }
 export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {
   const value=metadata as {schemaVersion?:number;sourceCommitSha?:string}|null;

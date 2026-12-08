@@ -100,7 +100,13 @@ globalThis.fetch = async (input) => {
 
 async function publishSnapshot(name: string, payload: string) {
   generatedFiles.set('/data/providers/' + name, payload);
-  if (process.argv[2]) await writeFile(path.join(process.argv[2], name), payload);
+  if (process.argv[2]) {
+    const output = path.join(process.argv[2], name);
+    await writeFile(output, payload);
+    if (name === 'equipment-evidence-priority.json' || name.startsWith('reconciliation-source-')) {
+      await writeFile(output + '.gz', gzipSync(payload));
+    }
+  }
 }
 await publishSnapshot('federal-award-details.json',JSON.stringify(federalAwardDetailEdition));
 await publishSnapshot('federal-afg-award-details.json',JSON.stringify(federalGrantDetailEdition));
@@ -1398,11 +1404,7 @@ assert.equal(
   'Portfolio equipment queue must cover every public profile with equipment evidence',
 );
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
-const equipmentEvidencePriorityJson = JSON.stringify(equipmentEvidencePriority);
-await publishSnapshot('equipment-evidence-priority.json', equipmentEvidencePriorityJson);
-if (process.argv[2]) {
-  await writeFile(path.join(process.argv[2], 'equipment-evidence-priority.json.gz'), gzipSync(equipmentEvidencePriorityJson));
-}
+await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');
 assert.equal(commercialCoverage.total.providers,counts.profiles);

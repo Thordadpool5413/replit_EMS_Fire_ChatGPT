@@ -1,3 +1,5 @@
+import { loadReconciliationSourceLedger } from './providerCatalogAssets';
+
 export type ArchivedStation = {
   sourceId: number;
   name: string;
@@ -37,9 +39,7 @@ export function filterStationSourceRecords(rows:readonly StationSourceRecord[],s
  return rows.filter(row=>row.stationObservation&&(state==='all'||row.sourceState===state)&&(!county||row.sourceCounty===county));
 }
 export async function loadStationSourceRecords():Promise<StationSourceRecord[]>{
- const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/reconciliation-source-historical-stations.json',{signal:AbortSignal.timeout(30000)});
- if(!response.ok)throw Error('Retained historical station observations unavailable');
- const data=await response.json();
- if(data.schemaVersion!==1||data.dataset!=='historical-stations'||!Array.isArray(data.records)||data.records.some((r:StationSourceRecord)=>!r.stationObservation))throw Error('Incomplete historical station observations');
- return data.records;
+ const records=await loadReconciliationSourceLedger<StationSourceRecord>('historical-stations',{signal:AbortSignal.timeout(30000)});
+ if(records.some(row=>!row?.stationObservation))throw Error('Incomplete historical station observations');
+ return records;
 }

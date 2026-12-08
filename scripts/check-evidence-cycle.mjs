@@ -257,6 +257,22 @@ try {
   await wait('document.querySelector('+JSON.stringify(commercial+' [data-outcome="restricted-purchasing"]')+')','Brownsville restricted commercial classification');
   assert.equal(await ev('document.querySelectorAll('+JSON.stringify(commercial+' [data-outcome="active-competitive"]')+').length'),0);
   results.push({kind:'capital-project-status-presentation',profile:'TX/registry/usfa:TX:BV701',passed:true});
+  // Exact new Mesa evidence, with the same restricted qualification used by account preparation.
+  const mesaUrl=new URL(base);mesaUrl.searchParams.set('profile','AZ/registry/usfa:AZ:08183');mesaUrl.hash='equipment';
+  await send('Page.navigate',{url:mesaUrl.href});await dismissOpeningSplash();
+  const mesaProject=capitalPanel+' [data-project-id="mesa-council-26-0725"]';
+  const mesaQualification=commercial+' [data-opportunity-key="mesa-council-26-0725/cpr"]';
+  await wait('document.querySelector('+JSON.stringify(mesaProject)+')','Mesa exact council project');
+  await wait('document.querySelector('+JSON.stringify(mesaQualification)+')','Mesa commercial disposition');
+  assert.equal(await ev('document.querySelector('+JSON.stringify(mesaQualification)+').dataset.outcome'),'restricted-purchasing');
+  await ev('document.querySelector('+JSON.stringify(mesaQualification)+').querySelectorAll("details").forEach(d=>d.open=true)');
+  const mesaText=await ev('document.querySelector('+JSON.stringify(mesaQualification)+').innerText');
+  assert.match(mesaText,/876,500/);
+  assert.match(mesaText,/Available funding unknown/i);
+  assert.match(mesaText,/Remaining quantity unknown/i);
+  assert.match(mesaText,/Monitor committed or restricted purchase/i);
+  results.push({kind:'mesa-provider-commercial-delivery',profile:'AZ/registry/usfa:AZ:08183',passed:true});
+
   lifecycleUrl.hash='stations';
   await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
   const allocations='[data-testid="provider-asset-allocations"]';

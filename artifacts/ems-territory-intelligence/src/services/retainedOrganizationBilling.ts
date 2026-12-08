@@ -2,6 +2,33 @@ import {loadRetainedMedicareSnapshot,medicareSnapshotDataset,type MedicareEditio
 import {validateNpiCheckDigit} from './npiVerificationService';
 
 export type MedicaidYears=Record<string,[number,number]>;
+export const retainedMedicaidSource='https://opendata.hhs.gov/datasets/medicaid-provider-spending';
+export function isMedicaidYearTuple(year:string,tuple:unknown):tuple is [number,number]{
+ return /^\d{4}$/.test(year)&&Array.isArray(tuple)&&tuple.length===2&&tuple.every(Number.isSafeInteger);
+}
+/** Validate the selected original billing organization's entire retained history.
+ * An invalid row fails the source, never silently becoming zero or absent.
+ */
+export function parseRetainedMedicaidYears(raw:unknown):MedicaidYears{
+ if(raw===null||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid retained Medicaid history');
+ const entries=Object.entries(raw);
+ if(entries.some(([year,row])=>!isMedicaidYearTuple(year,row)))throw Error('Invalid retained Medicaid annual fields');
+ return Object.fromEntries(entries) as MedicaidYears;
+}
+export function retainedMedicaidRows(years:MedicaidYears){
+ const checked=parseRetainedMedicaidYears(years);
+ return Object.entries(checked).sort(([a],[b])=>b.localeCompare(a)).map(([year,[claimLines,paidCents]])=>{
+  const previous=checked[String(Number(year)-1)];
+  const change=(value:number,prior:number|undefined)=>prior!==undefined&&prior>0?(value-prior)/prior:undefined;
+  return {year,claimLines,paidCents,lineChange:change(claimLines,previous?.[0]),paymentChange:change(paidCents,previous?.[1])};
+ });
+}
+export function medicaidDiscoveryFacts(npi:string,years:MedicaidYears){
+ return retainedMedicaidRows(years).map(({year,claimLines,paidCents})=>({
+  topic:'Medicaid',detail:'Billing NPI '+npi+' · '+claimLines.toLocaleString('en-US')+' published transport and mileage claim lines · '+(paidCents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})+' paid. Small cells suppressed; not operating-provider revenue or unique transports.',
+  source:{date:year,label:'HHS Medicaid provider spending',url:retainedMedicaidSource}
+ }));
+}
 export type OrganizationBillingReference={
  npi:string;
  medicare?:{shard:string;dataset:string;checked:string;rowCount:number};
@@ -25,7 +52,8 @@ export async function loadRetainedMedicaidYears(npi:string):Promise<MedicaidYear
   }).catch(error=>{medicaidCache.delete(path);throw error;});
   medicaidCache.set(path,pending);
  }
- return (await pending)[npi]??{};
+ const shard=await pending;
+ return Object.hasOwn(shard,npi)?parseRetainedMedicaidYears(shard[npi]):{};
 }
 export function validateBillingReference(ref:OrganizationBillingReference,medicare?:RetainedMedicareEvidence,medicaid?:MedicaidYears):OrganizationBillingValues{
  if(!validateNpiCheckDigit(ref.npi).isValid||(!ref.medicare&&!ref.medicaid))throw Error('Invalid retained billing identity');
@@ -39,7 +67,7 @@ export function validateBillingReference(ref:OrganizationBillingReference,medica
  if(ref.medicaid){
   if(ref.medicaid.shard!==medicaidBillingShard(ref.npi)||!medicaid||JSON.stringify(Object.keys(medicaid).sort())!==JSON.stringify(ref.medicaid.years))throw Error('Medicaid retained years mismatch');
   for(const [year,row] of Object.entries(medicaid)){
-   if(!/^\d{4}$/.test(year)||!Array.isArray(row)||row.length!==2||!row.every(Number.isSafeInteger))throw Error('Invalid retained Medicaid annual fields');
+   if(!isMedicaidYearTuple(year,row))throw Error('Invalid retained Medicaid annual fields');
   }
  }else if(medicaid)throw Error('Unexpected Medicaid observation');
  return {npi:ref.npi,...(medicare?{medicare}:{}),...(medicaid?{medicaid}:{})};

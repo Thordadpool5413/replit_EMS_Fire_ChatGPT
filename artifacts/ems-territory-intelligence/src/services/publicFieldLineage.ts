@@ -2,6 +2,7 @@ import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import type {loadDepartmentBrief} from './departmentBrief';
+import {isMedicaidYearTuple} from './retainedOrganizationBilling';
 
 export type PublicBrief=Awaited<ReturnType<typeof loadDepartmentBrief>>;
 export type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
@@ -22,7 +23,7 @@ function read(root:unknown,path:string){
 export function projectPublicFields(brief:PublicBrief){
   // Project only data already exposed by the public brief. Never accept an Agency,
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
-  const validYearTuple=(year:string,tuple:unknown):tuple is [number,number]=>/^[0-9]{4}$/.test(year)&&Array.isArray(tuple)&&tuple.length===2&&tuple.every(n=>typeof n==='number'&&Number.isFinite(n));
+  const validYearTuple=isMedicaidYearTuple;
   const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1]}]:[]):[]);
   const paymentIdentityRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'?[{npi:p.npi,hasRetainedYears:object(p.years)&&Object.entries(p.years).some(([year,tuple])=>validYearTuple(year,tuple))}]:[]);
   const relatedRows=providerPhysicianRows(brief.evidence);

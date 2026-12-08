@@ -204,6 +204,14 @@ try {
     if(openSourceDetails)await openUntil(rowSelector+' details[data-operational-record]','document.querySelector('+JSON.stringify(rowSelector+' details[data-operational-record][open]')+')','original operational details '+row.id);
     await wait('document.querySelector('+JSON.stringify(dl)+')?.innerText.trim()','visible original retained source '+row.id);
     const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(dl)+');const tr=d.closest("tr");return {fields:Object.fromEntries([...d.querySelectorAll("dt")].map(t=>[t.innerText,t.nextElementSibling.innerText])),text:tr.innerText,providerLinks:tr.lastElementChild.querySelectorAll("a").length};})()');
+    // Check the actual frontend network destination, not only the built payload.
+    const destination=await ev('(()=>{const p=document.querySelector('+JSON.stringify(selector)+');const count=p.querySelector("[data-testid=scoped-source-count]");return {state:p.dataset.reconciliationState,county:p.dataset.reconciliationCounty,route:p.dataset.reconciliationRoute,count:count?.innerText,scope:count?.dataset.sourceScope,requests:performance.getEntriesByType("resource").map(e=>new URL(e.name).pathname)};})()');
+    const scopedName=destination.state==='all'?'reconciliation-source-'+dataset+'.json.gz':'reconciliation-scope-'+destination.state+'-'+dataset+'.json.gz';
+    assert.equal(destination.scope,destination.state,'Evidence count identifies the actual destination');
+    assert.match(destination.count,/retained at this destination/);
+    assert.ok(destination.requests.some(p=>p.endsWith('/'+scopedName)),'Actual browser must fetch '+scopedName);
+    if(destination.state!=='all')assert.ok(!destination.requests.some(p=>p.endsWith('/reconciliation-source-'+dataset+'.json.gz')),'Local inspector must not download the national compressed ledger');
+    results.push({kind:'scoped-retained-ledger-browser-delivery',state:destination.state,county:destination.county,route:destination.route,dataset,asset:scopedName,passed:true});
     for(const [label,value] of Object.entries(expected))assert.equal(rendered.fields[label],value,'Original funding field '+label);
     if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held funding may not create a provider link');
     return rendered;

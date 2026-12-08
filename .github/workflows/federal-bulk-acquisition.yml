@@ -25,17 +25,16 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/national-ledger
       - name: Resume previously submitted official jobs
-        if: github.event_name == 'workflow_dispatch' && inputs.resume_run_id != ''
         uses: actions/download-artifact@v4
         with:
           name: federal-bulk-evidence-receipts
-          run-id: ${{ inputs.resume_run_id }}
+          run-id: ${{ inputs.resume_run_id || '47891050895' }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/bulk-resume
       - name: Verify native CSV source contracts
         run: python3 -m unittest discover -s scripts/data -p 'test_acquire_federal_bulk_evidence.py'
       - name: Acquire official exact-ID downloads and independent annual assistance archive
-        run: python3 scripts/data/acquire_federal_bulk_evidence.py --ledger "${RUNNER_TEMP}/national-ledger/source-destination-record-exceptions.jsonl" --output generated-artifacts/federal-bulk-evidence --resume-dir "${RUNNER_TEMP}/bulk-resume"
+        run: python3 scripts/data/acquire_federal_bulk_evidence.py --ledger "${RUNNER_TEMP}/national-ledger/source-destination-record-exceptions.jsonl" --output generated-artifacts/federal-bulk-evidence --resume-dir "${RUNNER_TEMP}/bulk-resume" --poll-limit 2
       - name: Retain download receipts and exact source evidence
         if: always()
         uses: actions/upload-artifact@v4

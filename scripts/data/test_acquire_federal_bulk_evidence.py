@@ -53,9 +53,22 @@ class BulkEvidenceTests(unittest.TestCase):
             self.assertEqual(len(calls),2)
     def test_archive_uses_exact_agency_reference(self):
         def fetch(endpoint,body=None):
-            if body is None:return {"results":[{"agency_id":766,"toptier_code":"070","agency_name":"Department of Homeland Security"}]}
-            self.assertEqual(body,{"agency":766,"fiscal_year":2025,"type":"assistance"})
+            if endpoint.endswith("/list_agencies/"):
+                self.assertEqual(body,{"type":"award_agencies"})
+                return {"agencies":{"cfo_agencies":[{"toptier_agency_id":88,"toptier_code":"070","name":"Department of Homeland Security"}],"other_agencies":[],"sub_agencies":[]}}
+            self.assertEqual(body,{"agency":88,"fiscal_year":2025,"type":"assistance"})
             return {"monthly_files":[{"agency_name":"Department of Homeland Security","type":"assistance","fiscal_year":2025,"file_name":"FY2025_DHS_Assistance_Full_test.zip","updated_date":"2026-01-01","url":"https://files.usaspending.gov/FY2025_DHS_Assistance_Full_test.zip"}]}
         receipt,rows=archive_manifest(2025,fetch)
-        self.assertEqual(receipt["request"]["agency"],766);self.assertEqual(len(rows),1)
+        self.assertEqual(receipt["request"]["agency"],88);self.assertEqual(len(rows),1)
+    def test_terminal_failure_remains_terminal_on_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)
+            file="sample.zip";url=API+"/api/v2/download/status?file_name="+file
+            def fetch(endpoint,body=None):
+                if body is not None:return {"file_name":file,"status_url":url,"download_request":body}
+                return {"file_name":file,"status":"failed","message":"An error occurred."}
+            path,receipt=download_batch("contracts",["TEST"],out,"contracts-1",fetch=fetch,sleep=lambda _:None,poll_limit=1)
+            self.assertIsNone(path);self.assertEqual(receipt["status"],"terminal_failed")
+            path,second=download_batch("contracts",["TEST"],out,"contracts-1",fetch=lambda *_:self.fail("Terminal job must not be resubmitted"),poll_limit=1)
+            self.assertIsNone(path);self.assertEqual(second,receipt)
 if __name__=="__main__":unittest.main()

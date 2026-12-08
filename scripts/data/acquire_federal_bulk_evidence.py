@@ -66,7 +66,7 @@ def bytes_download(url,target):
         temp.replace(target);return h.hexdigest(),n
     finally:
         if temp.exists():temp.unlink()
-AGENCY_REFERENCE=API+"/api/v2/references/toptier_agencies/"
+AGENCY_REFERENCE=API+"/api/v2/bulk_download/list_agencies/"
 def validate_submission(kind,keys,response):
     body=request_body(kind,keys)
     file=filename(response["file_name"]);echo=response["download_request"]["filters"]
@@ -88,6 +88,13 @@ def download_batch(kind,keys,out,label,fetch=request_json,downloader=bytes_downl
         require(previous["kind"]==kind and previous["label"]==label and previous["endpoint"]==endpoint and previous["request"]==body,"Resumed job scope differs")
         receipt=dict(previous)
         response=receipt["submission"]
+        # A terminal source failure is evidence, not a new download request.
+        # Preserve the validated native receipt and continue other workstreams.
+        if receipt.get("status")=="terminal_failed":
+            file,status_url=validate_submission(kind,keys,response)
+            require(receipt.get("fileName")==file and receipt.get("statusUrl")==status_url and receipt.get("lastStatus",{}).get("status")=="failed" and receipt["lastStatus"].get("file_name")==file,"Invalid terminal job checkpoint")
+            atomic(checkpoint,receipt)
+            return None,receipt
     else:
         response=fetch(endpoint,body)
         receipt={"kind":kind,"endpoint":endpoint,"request":body,"observedOn":utcnow().date().isoformat(),"label":label,"submission":response,"polls":[]}
@@ -128,11 +135,20 @@ def download_batch(kind,keys,out,label,fetch=request_json,downloader=bytes_downl
 
 def archive_manifest(year,fetch=request_json):
     require(2000<=year<=2100,"Invalid archive fiscal year")
-    agencies=fetch(AGENCY_REFERENCE)
-    matches=[x for x in agencies.get("results",[]) if x.get("toptier_code")=="070" and normalize(x.get("agency_name"))=="DEPARTMENT OF HOMELAND SECURITY" and type(x.get("agency_id")) is int]
-    require(len(matches)==1,"DHS top-tier agency reference unresolved")
+    # The archive endpoint uses the archive catalog's top-tier agency ID.
+    # The public agency profile reference returns a different identity grain.
+    agency_request={"type":"award_agencies"}
+    agencies=fetch(AGENCY_REFERENCE,agency_request)
+    groups=agencies.get("agencies")
+    require(isinstance(groups,dict),"Invalid archive agency catalog")
+    candidates=[]
+    for group in ("cfo_agencies","other_agencies"):
+        require(isinstance(groups.get(group),list),"Missing archive agency catalog group")
+        candidates.extend(groups[group])
+    matches=[x for x in candidates if x.get("toptier_code")=="070" and normalize(x.get("name"))=="DEPARTMENT OF HOMELAND SECURITY" and type(x.get("toptier_agency_id")) is int]
+    require(len(matches)==1,"DHS archive top-tier agency identity unresolved")
     agency=matches[0]
-    request={"agency":agency["agency_id"],"fiscal_year":year,"type":"assistance"}
+    request={"agency":agency["toptier_agency_id"],"fiscal_year":year,"type":"assistance"}
     response=fetch(ARCHIVE,request)
     require(isinstance(response.get("monthly_files"),list),"Invalid official archive manifest")
     candidates=[]
@@ -145,7 +161,7 @@ def archive_manifest(year,fetch=request_json):
         require(urlsplit(url).path.rsplit("/",1)[-1]==name,"Official archive filename differs")
         candidates.append(row)
     candidates.sort(key=lambda r:r["updated_date"],reverse=True)
-    return {"endpoint":ARCHIVE,"agencyReferenceUrl":AGENCY_REFERENCE,"agencyReference":agency,"request":request,"response":response},candidates
+    return {"endpoint":ARCHIVE,"agencyReferenceUrl":AGENCY_REFERENCE,"agencyReferenceRequest":agency_request,"agencyReference":agency,"request":request,"response":response},candidates
 
 def csv_rows(path,kind):
     """Stream only prime award CSV files; never extract arbitrary ZIP members."""

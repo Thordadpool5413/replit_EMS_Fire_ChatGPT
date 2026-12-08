@@ -13,7 +13,7 @@ import { ArrowUpRight, Search } from 'lucide-react';
 import { CLINICAL_SERVICE_LEVELS, TRANSPORT_SERVICE_LEVELS, matchesProviderService } from '../services/providerServiceClassification';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
 import {
-  parsePortfolioEquipmentPriority,
+  loadPortfolioEquipmentPriority,
   equipmentDirectoryCounties,
   portfolioEquipmentCoverage,
   portfolioProviderKey,
@@ -23,7 +23,7 @@ import {
 } from '../services/portfolioEquipmentPriority';
 
 const categoryLabels = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(item => [item.category, item.label]));
-const evidencePath = (import.meta.env?.BASE_URL ?? '/') + 'data/providers/equipment-evidence-priority.json';
+const evidencePath = (import.meta.env?.BASE_URL ?? '/') + 'data/providers/equipment-evidence-priority.json.gz';
 
 export function PublicEquipmentEvidencePriority({
   initialSnapshot,
@@ -53,11 +53,7 @@ export function PublicEquipmentEvidencePriority({
   useEffect(() => {
     if (initialSnapshot) return;
     const controller = new AbortController();
-    fetch(evidencePath, { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error('Provider equipment evidence is unavailable.');
-        return parsePortfolioEquipmentPriority(await response.json());
-      })
+    loadPortfolioEquipmentPriority(evidencePath, controller.signal)
       .then(result => {
         if (!controller.signal.aborted) {
           setSnapshot(result);

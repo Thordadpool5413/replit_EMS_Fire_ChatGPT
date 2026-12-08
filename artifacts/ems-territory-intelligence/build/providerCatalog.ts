@@ -118,7 +118,7 @@ export function providerCatalog(root: string): Plugin {
         void cleanup();
       });
       server.middlewares.use(async (req, res, next) => {
-        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json)(?:\?.*)?$/.exec(
+        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json|equipment-evidence-priority\.json\.gz)(?:\?.*)?$/.exec(
           req.url ?? '',
         );
         if (!match) return next();
@@ -126,7 +126,7 @@ export function providerCatalog(root: string): Plugin {
           const revision=currentCommit();
           if(revision!==catalogCommit){catalogCommit=revision;invalidate();}
           const bytes = await readFile(path.join(await generate(), match[1]));
-          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/gzip' : 'application/json');
           res.setHeader('Cache-Control','no-store');
           res.setHeader('X-Provider-Catalog-Commit',revision);
           res.end(bytes);
@@ -163,7 +163,7 @@ export function requiredProviderCatalogAssets() {
   // The same assembler emits all of these shards. A partial prebuilt directory must
   // be regenerated rather than quietly hiding previously acquired evidence.
   const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
-  return ['index.html','source-revision.json',...[
+  return ['index.html','source-revision.json','data/providers/equipment-evidence-priority.json.gz',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
     'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',

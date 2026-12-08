@@ -376,7 +376,10 @@ def validate(d):
     federal_archive_expected=federal_archive_supplements(d,afg_original)
     federal_archive_seen=set()
     # Verify the complete public directory denominator independently of the equipment index.
-    equipment_index=read(d/"equipment-evidence-priority.json")
+    equipment_bytes = (d / "equipment-evidence-priority.json").read_bytes()
+    with gzip.open(d / "equipment-evidence-priority.json.gz", "rb") as compressed:
+        assert compressed.read() == equipment_bytes, "Published gzip equipment snapshot differs from the original JSON"
+    equipment_index = json.loads(equipment_bytes)
     equipment_population={}
     equipment_rows={}
     for p in equipment_index["population"]:

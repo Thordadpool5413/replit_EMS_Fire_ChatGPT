@@ -1,3 +1,4 @@
+import { gunzipSync, strFromU8 } from 'fflate';
 import {assetEvidenceFlags} from './equipmentAssetLifecycle';
 import { matchesProviderService, type ProviderServiceClassification } from './providerServiceClassification';
 import type { ProviderEquipmentEvidence, ProviderEvidence } from '../data/providerProfileEvidence';
@@ -197,6 +198,14 @@ export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipm
     throw new Error('Equipment evidence priority totals or ordering do not match its provider rows.');
   }
   return rebuilt;
+}
+
+export async function loadPortfolioEquipmentPriority(href: string, signal: AbortSignal) {
+  const response = await fetch(href, { signal });
+  if (!response.ok) throw new Error('Provider equipment evidence is unavailable.');
+  const payload = new Uint8Array(await response.arrayBuffer());
+  const compressed = payload[0] === 0x1f && payload[1] === 0x8b;
+  return parsePortfolioEquipmentPriority(JSON.parse(strFromU8(compressed ? gunzipSync(payload) : payload)));
 }
 
 export function portfolioEquipmentRows(evidence?: ProviderEvidence): ProviderEquipmentEvidence[] {

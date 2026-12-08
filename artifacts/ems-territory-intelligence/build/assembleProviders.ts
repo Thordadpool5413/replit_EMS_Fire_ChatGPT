@@ -28,7 +28,7 @@ import { historicSites, historicStationObservation, matchHistoricStations, type 
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1398,7 +1398,11 @@ assert.equal(
   'Portfolio equipment queue must cover every public profile with equipment evidence',
 );
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
-await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
+const equipmentEvidencePriorityJson = JSON.stringify(equipmentEvidencePriority);
+await publishSnapshot('equipment-evidence-priority.json', equipmentEvidencePriorityJson);
+if (process.argv[2]) {
+  await writeFile(path.join(process.argv[2], 'equipment-evidence-priority.json.gz'), gzipSync(equipmentEvidencePriorityJson));
+}
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');
 assert.equal(commercialCoverage.total.providers,counts.profiles);

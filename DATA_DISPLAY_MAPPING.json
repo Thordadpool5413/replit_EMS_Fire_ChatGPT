@@ -4705,6 +4705,11 @@
       "report": "generated-artifacts/provider-intelligence/completion-matrix/national.json",
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
+    },
+    "metricPresentationConservation": {
+      "scope": "Shared ProviderMetrics for public and saved Operations/Quality sections. Preserve all original input metrics exactly once across cards, period comparisons and apparatus groupings.",
+      "validation": "src/components/profile/ProviderMetrics.test.tsx; original ordinal conservation including zero, bounds, duplicate labels, undated and distinct cohorts.",
+      "limitations": "Grouping requires explicit common measurement definition and source; no cross-source trend inferred."
     }
   },
   "sourceContextDelivery": {
@@ -4765,7 +4770,7 @@
         "module": "src/components/profile/ProviderOverviewPreparation.tsx",
         "service": "src/components/profile/useProviderSourceContext.ts",
         "route": "Canonical public Overview and linked saved Overview",
-        "delivery": "Existing canonical preparation observations regardless of equipment or grant presence; explicit scope, source dates, limitations and customer questions; complete evidence link; bounded preparation remains distinct from total projected observations."
+        "delivery": "Existing canonical preparation observations regardless of equipment or grant presence; explicit scope, source dates, limitations and customer questions; complete evidence link; bounded preparation remains distinct from total projected observations. Prioritized commercial classifications use the same time-sensitive qualification and territory ranking as shared preparation; bounded selection disclosed."
       }
     ],
     "reports": {

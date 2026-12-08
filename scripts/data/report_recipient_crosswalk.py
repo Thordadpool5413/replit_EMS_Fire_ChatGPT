@@ -14,10 +14,12 @@ SOURCE = Path("artifacts/ems-territory-intelligence/build/data/federal-afg-archi
 PIN = "1cd97562e0239cbce6a22321b57b74021a9174211470d1f08c212a758c48d11a"
 MUNICIPAL = re.compile(r"\b(CITY|COUNTY|TOWN|TOWNSHIP|VILLAGE|BOROUGH|MUNICIPAL|PARISH)\b", re.I)
 DISTRICT = re.compile(r"\bDISTRICT\b", re.I)
+NARROW_MUNICIPAL = re.compile(r"^(CITY|COUNTY|TOWN|TOWNSHIP|VILLAGE|BOROUGH|MUNICIPAL|PARISH)\b|\b(CITY|COUNTY|TOWN|TOWNSHIP|VILLAGE|BOROUGH|MUNICIPAL|PARISH)\s*(OF|,|$)", re.I)
 UEI = re.compile(r"[A-Z0-9]{12}")
 BASELINE = 851
 REVIEW = {
-    "sourceId": "TX",  # The exact FEMA URL and award key below select the retained record.
+    "sourceId": "TX/1537/ff167609-3950-4525-8546-6aee302fd452",
+    "recipientState": "TX",
     "femaSourceUrl": "https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/ff167609-3950-4525-8546-6aee302fd452",
     "awardNumber": "EMW-2024-FG-05533",
     "recipientUei": "ENS6MKS1ZL18",
@@ -33,6 +35,16 @@ REVIEW = {
     "relationshipType": "corroborated_municipal_grant_approval",
     "joinBasis": "Matching legal municipality, AFG FY2024 program, and exact federal amount; council listing does not state the federal award ID.",
     "beneficiaryStatus": "not_independently_established",
+    "organizationalRelationship": {
+        "operator": "Fort Worth Fire Department",
+        "relationship": "municipal_ems_operator",
+        "scope": "City and participating member municipalities; not an award-specific beneficiary determination",
+        "effectiveDate": "2025-07-01",
+        "evidenceUrls": [
+            "https://www.fortworthtexas.gov/departments/fire/services/ems",
+            "https://www.fortworthtexas.gov/departments/fire/fire-about/service-area",
+        ],
+    },
     "providerRoute": None,
     "purchasingAuthorityStatus": "not_independently_established",
     "opportunityStatus": "historical_context_only",
@@ -114,7 +126,7 @@ def crosswalk(rows, worklist=None, review=REVIEW):
         }
         by_uei[uei].append(observation)
         if review and row["femaSourceUrl"] == review["femaSourceUrl"]:
-            if (v["award_id_fain"], uei, v["recipient_name"], v["federal_action_obligation"], row["recipientState"]) != (review["awardNumber"], review["recipientUei"], review["recipientName"], review["federalObligation"], review["sourceId"]):
+            if (v["award_id_fain"], uei, v["recipient_name"], v["federal_action_obligation"], row["recipientState"], row["sourceId"]) != (review["awardNumber"], review["recipientUei"], review["recipientName"], review["federalObligation"], review["recipientState"], review["sourceId"]):
                 raise ValueError("Municipal corroboration source changed")
             corroborations.append({**review, "sourceId": row["sourceId"], "nativeTransactionKey": key})
     if worklist is not None and keys != set(routes):
@@ -131,6 +143,7 @@ def crosswalk(rows, worklist=None, review=REVIEW):
         identities.append({
             "uei": uei, "legalNames": names, "states": states,
             "researchClass": group,
+            "narrowMunicipalNameCandidate": any(NARROW_MUNICIPAL.search(n) for n in names),
             "reviewPriority": 1 if group == "municipal_name_candidate" else 2 if group == "district_name_candidate" else 3,
             "multipleReportedNames": len({norm(n) for n in names}) > 1,
             "multipleReportedStates": len(states) > 1,
@@ -151,11 +164,14 @@ def crosswalk(rows, worklist=None, review=REVIEW):
         "reportedPriorMunicipalBaseline": BASELINE,
         "differenceFromPriorBaseline": classes["municipal_name_candidate"] - BASELINE,
         "priorBaselineMethodologyVerified": False,
+        "narrowMunicipalNameCandidates": sum(i["narrowMunicipalNameCandidate"] for i in identities),
+        "municipalClassificationRules": {"broad": MUNICIPAL.pattern, "narrow": NARROW_MUNICIPAL.pattern, "district": DISTRICT.pattern},
         "distinctParentObservations": len(parent_rows),
         "recipientIdentitiesWithDistinctParent": len({r["recipientUei"] for r in parent_rows}),
         "parentObservationsWithParentInWorklist": sum(r["reportedParentUei"] in by_uei for r in parent_rows),
         "builtWorklistJoined": worklist is not None,
         "corroboratedMunicipalDecisions": len(corroborations),
+        "documentedMunicipalOperatorRelationships": sum("organizationalRelationship" in c for c in corroborations),
         "newProviderLinksPromoted": 0,
         "newActiveOpportunities": 0,
         "scope": "Read-only research classification and source-specific corroboration. No automatic beneficiary assignment, current equipment inference, or opportunity promotion.",

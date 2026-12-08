@@ -117,6 +117,12 @@ try {
   };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  const overviewReceipts=new Map();
+  const overviewReceipt=async()=>{
+    const selector='[data-testid="overview-preparation-ready"]';
+    await wait('document.querySelector('+JSON.stringify(selector)+')','overview canonical account preparation');
+    return ev('(()=>{const p=document.querySelector('+JSON.stringify(selector)+');return {observations:[...p.querySelectorAll("[data-overview-observation]")].map(e=>({id:e.dataset.overviewObservation,revision:e.dataset.revisionId,source:e.dataset.sourceRecordId})),link:p.querySelector("a[href$=\\"#sources\\"]")?.getAttribute("href"),overflow:p.scrollWidth>p.clientWidth+2};})()');
+  };
   const cases = [
     { profile: 'FL/registry/usfa:FL:19182', name: 'Brevard County Fire Rescue',
       terms: ['$397,667.78', 'Authorization', 'brevard-legistar-7981', '2025-05-20'], id: '19182', state: 'FL' },
@@ -173,6 +179,14 @@ try {
         fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))
       };})()`));
       results.push({kind:'public-source-context',profile:item.profile,width,observations:receipt.items.length,originalValuesVerified:true,passed:true});
+      url.hash='overview';
+      await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      const overview=await overviewReceipt();
+      assert.ok(overview.observations.length&&overview.observations.every(o=>o.id&&o.source&&o.revision));
+      assert.equal(overview.link,receipt.detailLink);
+      assert(!overview.overflow,'Public overview account preparation overflow');
+      overviewReceipts.set(item.profile+'/'+width,overview);
+      results.push({kind:'public-overview-preparation',profile:item.profile,width,observations:overview.observations.length,passed:true});
       url.hash='discovery';
       await send('Page.navigate',{url:url.href});
       await dismissOpeningSplash();
@@ -518,6 +532,13 @@ try {
     await ev(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].find(e=>e.innerText.includes(${JSON.stringify(item.name)}))).click()`);
     await wait('Boolean(document.querySelector(".profile-redesign .acp-header"))', 'saved profile');
     if(item!==geography){
+    const overview=await overviewReceipt();
+    const expectedOverview=overviewReceipts.get(item.profile+'/'+width);
+    assert.ok(expectedOverview,'Public overview preparation receipt missing');
+    assert.deepEqual(overview.observations,expectedOverview.observations,'Saved and public overview must use the same exact source observations and revisions');
+    assert.equal(overview.link,expectedOverview.link);
+    assert(!overview.overflow,'Saved overview account preparation overflow');
+    results.push({kind:'saved-overview-preparation',profile:item.profile,width,observations:overview.observations.length,passed:true});
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Purchasing'))).click()`);
     await wait(`document.querySelector('[aria-label="Documented procurement"]')?.innerText.includes(${JSON.stringify(item.terms[0])})`, 'saved procurement');
     for (const dark of [false, true]) {

@@ -178,6 +178,47 @@ def crosswalk(rows, worklist=None, review=REVIEW):
     }
     return identities, corroborations, summary
 
+BENEFICIARY_REVIEWS = Path("scripts/data/evidence/municipal-beneficiary-review-20261208.json")
+
+def bind_beneficiary_reviews(rows, reviews):
+    """Corroboration only; no automatic provider, allocation or opportunity assignment."""
+    if reviews["schemaVersion"] != 1:
+        raise ValueError("Unexpected municipal review schema")
+    source = {r["nativeObservationKey"]: r for r in rows}
+    if len(source) != len(rows):
+        raise ValueError("Duplicate native source key")
+    seen = set()
+    retained = []
+    for review in reviews["records"]:
+        key = review["nativeTransactionKey"]
+        if key in seen or key not in source:
+            raise ValueError("Duplicate or missing reviewed native key")
+        seen.add(key)
+        row = source[key]
+        v = row["values"]
+        expected = (row["sourceId"], v["award_id_fain"], v["recipient_uei"], v["recipient_name"], row["recipientState"], v["federal_action_obligation"])
+        actual = tuple(review[k] for k in ("sourceId","awardNumber","recipientUei","recipientName","state","signedFederalObligation"))
+        if expected != actual:
+            raise ValueError("Reviewed federal context changed")
+        if review["providerAssignmentAuthorized"] is not False or review["activeOpportunityAuthorized"] is not False:
+            raise ValueError("Corroboration is not assignment or opportunity authorization")
+        if len(review["decisionSources"]) < 2 or not all(u.startswith("https://") for u in review["decisionSources"]):
+            raise ValueError("Insufficient source evidence")
+        names = set()
+        for party in review["reportedBeneficiaries"]:
+            name = party["name"]
+            if not name or name in names:
+                raise ValueError("Missing or repeated beneficiary")
+            names.add(name)
+            allocation = party["allocation"]
+            if allocation is not None:
+                if allocation["verifiedPayment"] is not False or type(allocation["amount"]) not in (int,float) or allocation["amount"] < 0 or not allocation["basis"]:
+                    raise ValueError("Invalid reported allocation")
+        if not names:
+            raise ValueError("No documented party")
+        retained.append(review)
+    return retained
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)
@@ -194,9 +235,20 @@ def main():
     if (summary["uniqueUeis"], summary["transactions"]) != (1280, 1376):
         raise ValueError("Pinned population differs")
     args.output.mkdir(parents=True, exist_ok=True)
+    write(args.output / "municipal-decision-corroborations.json", decisions)
+    beneficiary_evidence = bind_beneficiary_reviews(pack["records"], read(BENEFICIARY_REVIEWS))
+    evidence_by_key = {r["nativeTransactionKey"]: r for r in beneficiary_evidence}
+    for identity in identities:
+        for observation in identity["observations"]:
+            evidence = evidence_by_key.get(observation["nativeTransactionKey"])
+            if evidence:
+                observation["municipalBeneficiaryReview"] = evidence
+    summary["additionalBeneficiaryReviews"] = len(beneficiary_evidence)
+    summary["reportedBeneficiaryParties"] = sum(len(r["reportedBeneficiaries"]) for r in beneficiary_evidence)
+    summary["regionalMultiBeneficiaryReviews"] = sum(len(r["reportedBeneficiaries"]) > 1 for r in beneficiary_evidence)
     write(args.output / "recipient-crosswalk.json", identities)
     write(args.output / "municipal-review-worklist.json", [x for x in identities if x["reviewPriority"] <= 2])
-    write(args.output / "municipal-decision-corroborations.json", decisions)
+    write(args.output / "award-beneficiary-corroborations.json", beneficiary_evidence)
     write(args.output / "recipient-crosswalk-summary.json", summary)
     print(json.dumps(summary, sort_keys=True))
 

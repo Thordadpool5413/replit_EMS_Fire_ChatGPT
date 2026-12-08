@@ -4252,6 +4252,291 @@
       "payloadSha256": "bbb9060b684226946b91a5747d4c6acf6ec3a8d3b2bf1e17193ba10999ee3cd2",
       "status": "retrieved",
       "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C24W26N0045_3600_36F79724D0071_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-09-08",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "ZOLL R SERIES AUTOMATED EXTERNAL DEFIBRILLATORS (AED)",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 162659.51,
+              "id": "CONT_TX_3600_3600_36C24W26N0045_0_36F79724D0071_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "0456e326549c2a986e69011e1bbea2ac01890633f3ca050ba33b14fa4999612c",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C24W26P0016_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-04-30",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "AUTOMATED EXTERNAL DEFIBRILLATORS - AED",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 15375.0,
+              "id": "CONT_TX_3600_-NONE-_36C24W26P0016_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2026-06-05",
+              "action_type": "B",
+              "action_type_description": "SUPPLEMENTAL AGREEMENT FOR WORK WITHIN SCOPE",
+              "description": "AUTOMATED EXTERNAL DEFIBRILLATORS - AED",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -12500.0,
+              "id": "CONT_TX_3600_-NONE-_36C24W26P0016_P00001_-NONE-_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "480bec884d223223f220b5a40ad6dbd53d9daeb2ca944641bf42562a10a6628f",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_36C25024F0969_3600_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-07-10",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "LIFEPAK 15 DEFIBRILLATORS",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 43610.0,
+              "id": "CONT_TX_3600_3600_36C25024F0969_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "a04d1164aac77f604fbb80b087dd55415d809d80be93369ac5e66df12eb20bb9",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25024P0980_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-04-04",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATORS AND AED",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 510631.06,
+              "id": "CONT_TX_3600_-NONE-_36C25024P0980_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "12336db1a2634218687e8133e4f54dae8abfa5b452049fc21df6c70227108b5b",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25025F0476_3600_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-02-27",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 39405.93,
+              "id": "CONT_TX_3600_3600_36C25025F0476_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "fa08e2d45b7d407a8d3e99ee2913ca807f8835708c68c729bc465f9b53a05d35",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25025F0686_3600_36F79724D0071_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-05-14",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "R SERIES PLUS DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 103676.71,
+              "id": "CONT_TX_3600_3600_36C25025F0686_0_36F79724D0071_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "8213ecfd0a8f71c8451ef474d43c86a903a20c99184a735803867808b0d0a185",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25026N0227_3600_36F79724D0071_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-12-22",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "ZOLL R SERIES PLUS DEFIBRILLATORS",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 147209.41,
+              "id": "CONT_TX_3600_3600_36C25026N0227_0_36F79724D0071_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "eb3bd60009d13ac831213661ab4e140a78a9811e935437ecb10e59f292c6c22d",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25026N0663_3600_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-07-22",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "LIFEPACK DEFIBRILLATORS",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 114652.67,
+              "id": "CONT_TX_3600_3600_36C25026N0663_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "dca8f51adf753ea93307206114c5d89ed9e8f2c11786b1ba5baeff5cacef5cf4",
+      "status": "retrieved",
+      "transactionRows": 1
     }
   ],
   "schemaVersion": 1,

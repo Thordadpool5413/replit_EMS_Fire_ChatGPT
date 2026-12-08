@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, loadPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -67,6 +68,23 @@ test('snapshot parsing rejects mismatched totals and preserves deterministic ord
   ]);
   assert.deepEqual(parsePortfolioEquipmentPriority(snapshot).providers.map(row => row.evidenceKey), snapshot.providers.map(row => row.evidenceKey));
   assert.throws(() => parsePortfolioEquipmentPriority({ ...snapshot, providerCount: 9 }), /totals or ordering/);
+});
+
+test('the public equipment loader preserves the complete population from gzip', async t => {
+  const snapshot = buildPortfolioEquipmentPriority([
+    provider('10', 'FL', [equipment('aed', 'Philips')]),
+    provider('20', 'FL', []),
+  ]);
+  const href = '/data/providers/equipment-evidence-priority.json.gz';
+  const signal = new AbortController().signal;
+  const gzip = new Uint8Array(gzipSync(JSON.stringify(snapshot)));
+  const request = t.mock.method(globalThis, 'fetch', async () => new Response(gzip));
+
+  assert.deepEqual(await loadPortfolioEquipmentPriority(href, signal), snapshot);
+  assert.deepEqual(request.mock.calls[0].arguments, [href, { signal }]);
+
+  request.mock.mockImplementation(async () => Response.json(snapshot));
+  assert.deepEqual(await loadPortfolioEquipmentPriority(href, signal), snapshot);
 });
 
 test('all directory county associations are retained without duplicating equipment evidence',()=>{

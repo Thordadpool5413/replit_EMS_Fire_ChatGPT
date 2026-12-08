@@ -13,6 +13,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   }
   for(let digit=0;digit<10;digit++) assert.ok(assets.includes('data/providers/medicare-2024-'+digit+'.json'));
   assert.ok(assets.includes('data/providers/national-ambulance-reconciliation.json'));
+  assert.ok(assets.includes('data/providers/equipment-evidence-priority.json.gz'));
   assert.ok(assets.includes('data/providers/wa-ambulance-rates.json'));
   assert.ok(assets.includes('data/providers/clinical-coverage-national.json'));
   assert.ok(assets.includes('data/providers/billing-reconciliation-national.json'));

@@ -19,8 +19,8 @@ export const providerCurrency = new Intl.NumberFormat('en-US', {
 });
 
 export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format' | 'reportedComparison'>) {
-  if (metric.format === 'currency') return providerCurrency.format(metric.value);
-  if (metric.format === 'duration') return Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
+  if (metric.format === 'currency') return (metric.reportedComparison ?? '') + providerCurrency.format(metric.value);
+  if (metric.format === 'duration') return (metric.reportedComparison ?? '') + Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
   return (metric.reportedComparison ?? '') + metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
 }
 

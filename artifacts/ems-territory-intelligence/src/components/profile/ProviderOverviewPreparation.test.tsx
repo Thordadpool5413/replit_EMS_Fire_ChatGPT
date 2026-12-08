@@ -32,3 +32,14 @@ test('source unavailability and empty results are not represented as absent prov
  assert.match(fail,/Account evidence could not be loaded/);
  assert.doesNotMatch(fail,/No eligible preparation observations/);
 });
+
+test('overview exposes qualified purchasing action even without raw preparation items',()=>{
+ const c=context(empty);
+ const q={key:'restricted-project',projectId:'restricted-project',category:'cpr' as const,outcome:'restricted-purchasing' as const,stage:'unlinked-lifecycle' as const,asOf:'2026-12-08',freshness:'not-checked' as const,reason:'Documented restricted purchase',nextAction:'Confirm execution through permitted channels',sources:[],limitations:[]};
+ const html=renderToStaticMarkup(<ProviderOverviewPreparationView context={{...c,commercialQualification:[q]}}/>);
+ assert.match(html,/overview-commercial-preparation/);
+ assert.match(html,/data-outcome="restricted-purchasing"/);
+ assert.match(html,/restricted-project/);
+ assert.match(html,/No acquisition pursuit/);
+ assert.doesNotMatch(html,/data-outcome="active-competitive"/);
+});

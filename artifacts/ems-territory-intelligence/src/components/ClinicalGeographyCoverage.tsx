@@ -3,6 +3,7 @@ import './ClinicalGeographyCoverage.css';
 import {ClinicalEvidenceDirectory} from './ClinicalEvidenceDirectory';
 import {HeldClinicalRosterDirectory} from './HeldClinicalRosterDirectory';
 import { HistoricalStationSourceRecords } from './HistoricalStationSourceRecords';
+import {FederalGrantArchiveGeography} from './RetainedFederalGrantArchive';
 import {RetainedFederalGrantGeography} from './RetainedFederalGrantDetail';
 import {RetainedFederalGeography} from './RetainedFederalAwardDetail';
 import {FederalSpendingDiscovery} from './FederalSpendingDiscovery';
@@ -74,6 +75,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <NationalReconciliationPanel state={state} county={county}/>
     <RetainedFederalGeography state={state} county={county}/>
     <RetainedFederalGrantGeography state={state} county={county}/>
+    <FederalGrantArchiveGeography state={state} county={county}/>
     <details><summary>Federal awards and spending research for this geography</summary><FederalSpendingDiscovery key={state+':'+(county??'')} agencies={[]} scope={{state,county}}/></details>
     {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
     </div>

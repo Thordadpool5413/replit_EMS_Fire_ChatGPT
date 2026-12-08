@@ -13,7 +13,7 @@ import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceC
 import {providerEquipmentReferenceRows} from '../src/services/equipmentSourceRecovery';
 import {stateEmsSourceObservation,retainedFederalRecipientCounty} from '../src/services/retainedFundingSource';
 import {federalAwardDetailEdition} from './federalAwardDetails';
-import { departmentAwards, openFemaAfgEdition, federalGrantDetailEdition, federalGrantDetailBySource } from './departmentAwards';
+import { departmentAwards, openFemaAfgEdition, federalGrantDetailEdition, federalGrantDetailBySource, federalGrantArchiveEdition, federalGrantArchiveBySource } from './departmentAwards';
 import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
 const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]));
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
@@ -104,7 +104,8 @@ async function publishSnapshot(name: string, payload: string) {
 }
 await publishSnapshot('federal-award-details.json',JSON.stringify(federalAwardDetailEdition));
 await publishSnapshot('federal-afg-award-details.json',JSON.stringify(federalGrantDetailEdition));
-function afgWithFederalDetail(row:Parameters<typeof afgSourceObservation>[0]){const o=afgSourceObservation(row,openFemaAfgEdition.checked);const detail=federalGrantDetailBySource.get(o.sourceUrl);return detail?{...o,federalGrantDetail:detail}:o;}
+await publishSnapshot('federal-afg-archive.json',JSON.stringify(federalGrantArchiveEdition));
+function afgWithFederalDetail(row:Parameters<typeof afgSourceObservation>[0]){const o=afgSourceObservation(row,openFemaAfgEdition.checked);const detail=federalGrantDetailBySource.get(o.sourceUrl),archive=federalGrantArchiveBySource.get(o.sourceUrl);return {...o,...(detail?{federalGrantDetail:detail}:{}),...(archive?{federalGrantArchive:archive}:{})};}
 const readArchive = async (filename: string) =>
   gunzipSync(await readFile(new URL('./data/' + filename + '.json.gz', import.meta.url))).toString();
 const nfirsArchive=await readFile(new URL('./data/nfirs-2024.json.gz',import.meta.url));

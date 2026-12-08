@@ -66,6 +66,39 @@ def validate_reviewed_geography(d, profiles, county_state):
     assert seen==set(expected)
     return {"retained":len(raw),"delivered":len(seen),"countyAssignmentsAuthorized":0,"exceptionClosuresAuthorized":0,"scope":receipt["scope"]}
 
+def federal_archive_supplements(d, originals):
+    import hashlib
+    path=Path("artifacts/ems-territory-intelligence/build/data/federal-afg-archive-source.json")
+    assert hashlib.sha256(path.read_bytes()).hexdigest()=="ece2e312814defa3d9319fc2230a777e2514ca42c6dc946c81c2a41d2d4a2f05"
+    raw=read(path);assert raw["schemaVersion"]==1 and raw["source"]=="USAspending official CSV"
+    counties=read(Path("scripts/fixtures/census-2026-county-identities.json"))["counties"]
+    def name(x):return " ".join(x.upper().split())
+    def short(x):return re.sub(r" (CITY AND BOROUGH|CENSUS AREA|COUNTY|PARISH|BOROUGH|MUNICIPALITY)$","",name(x))
+    def county_for(state,value):
+        if not value.strip():return None
+        scoped=[c for c in counties if c["USPS"]==state]
+        exact=[c for c in scoped if name(c["NAME"])==name(value)]
+        if len(exact)==1:return exact[0]["GEOID"]
+        reduced=[c for c in scoped if short(c["NAME"])==short(value)]
+        return reduced[0]["GEOID"] if len(reduced)==1 else None
+    expected={};keys=set()
+    for row in raw["records"]:
+        v=row["values"];rid=row["sourceId"].rsplit("/",1)[-1];o=originals[rid]
+        assert row["grain"]=="transaction" and row["awardId"]==v["assistance_award_unique_key"] and row["nativeObservationKey"]==v["assistance_transaction_unique_key"] not in keys
+        assert o["awardNumber"]==v["award_id_fain"] and name(o["vendorName"])==name(v["recipient_name"]) and o["vendorState"]==v["recipient_state_code"]
+        assert v["cfda_number"]=="97.044" and v["awarding_sub_agency_name"]=="Federal Emergency Management Agency"
+        g=expected.setdefault(rid,{"femaSourceUrl":"https://www.fema.gov/api/open/v1/NonDisasterAssistanceFirefighterGrants/"+rid,"awardNumber":o["awardNumber"],"recipient":o["vendorName"],"state":o["vendorState"],"recipientCountyFips":[],"rows":[]})
+        county=county_for(g["state"],v["recipient_county_name"])
+        if county and county not in g["recipientCountyFips"]:g["recipientCountyFips"].append(county)
+        g["rows"].append(row);keys.add(row["nativeObservationKey"])
+    for g in expected.values():g["recipientCountyFips"].sort()
+    edition=read(d/"federal-afg-archive.json")
+    assert edition["schemaVersion"]==1 and edition["source"]=="USAspending official CSV"
+    actual={g["femaSourceUrl"]:g for g in edition["records"]}
+    assert len(actual)==len(edition["records"]) and actual=={g["femaSourceUrl"]:g for g in expected.values()}
+    assert len(expected)==1370 and len(keys)==1376
+    return expected
+
 def federal_grant_supplements(d, originals, county_state):
     """Reconstruct the supplement from the original FEMA and federal observations."""
     import subprocess
@@ -339,6 +372,8 @@ def validate(d):
     geography_review=validate_reviewed_geography(d, profiles, county_state)
     federal_afg_expected=federal_grant_supplements(d,afg_original,county_state)
     federal_afg_seen=set()
+    federal_archive_expected=federal_archive_supplements(d,afg_original)
+    federal_archive_seen=set()
     # Verify the complete public directory denominator independently of the equipment index.
     equipment_index=read(d/"equipment-evidence-priority.json")
     equipment_population={}
@@ -910,6 +945,9 @@ def validate(d):
                 if native_id in federal_afg_expected:
                     expected_afg["federalGrantDetail"]=federal_afg_expected[native_id]
                     federal_afg_seen.add(native_id)
+                if native_id in federal_archive_expected:
+                    expected_afg["federalGrantArchive"]=federal_archive_expected[native_id]
+                    federal_archive_seen.add(native_id)
                 assert row["fundingObservation"]==expected_afg,native_id
                 afg_delivery_counts[row["status"]]+=1
             else:assert "fundingObservation" not in row,dataset
@@ -1056,6 +1094,8 @@ def validate(d):
     print('Retained Washington rate source values and service county associations: '+json.dumps({'rows':dict(wa_delivered),'countyAssociations':dict(wa_county_associations)}))
     assert afg_seen==set(afg_original)
     assert federal_afg_seen==set(federal_afg_expected),"Missing exact federal grant supplements"
+    assert federal_archive_seen==set(federal_archive_expected),"Missing original FEMA archive supplements"
+    print("Independently verified FEMA archive source relationships:",len(federal_archive_seen))
     print("Independently verified original federal grant supplement values:",len(federal_afg_seen))
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))
     print("Retained practice source geography delivery: "+json.dumps(dict(practice_scope_counts)))

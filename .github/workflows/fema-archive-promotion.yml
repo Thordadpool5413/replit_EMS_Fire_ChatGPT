@@ -1,0 +1,35 @@
+name: Promote verified FEMA archive evidence
+on:
+  push:
+    branches: [verified-fema-archive-promotion-20261208]
+    paths: ['scripts/data/promote_fema_archive.py','.github/workflows/fema-archive-promotion.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/verified-fema-archive-promotion-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: federal-bulk-evidence-receipts
+          run-id: 47973926478
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/fema-archive
+      - name: Verify every selected row against original archived CSV and pinned FEMA identity
+        run: python3 scripts/data/promote_fema_archive.py "${RUNNER_TEMP}/fema-archive"
+      - name: Commit validated permanent source pack only
+        run: |
+          git diff --check
+          git add artifacts/ems-territory-intelligence/build/data/federal-afg-archive-source.json docs/fema-archive-permanent-promotion-2026-12-08.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain 1376 verified original DHS assistance transaction observations'
+          git push origin HEAD:refs/heads/verified-fema-archive-promotion-20261208

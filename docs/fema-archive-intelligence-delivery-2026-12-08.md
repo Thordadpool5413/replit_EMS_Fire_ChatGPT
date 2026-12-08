@@ -1,0 +1,6 @@
+# FY2025 FEMA archive delivery
+
+1376 exact CSV transaction observations for 1370 original FEMA source records across 50 jurisdictions (HI not represented) were retained after independent byte and CSV row validation. Original source IDs, native keys, dates, signed obligations, leading zeros, UEIs and all selected original CSV strings are preserved. The same source pack is projected into the existing national/state/county intelligence library, original FEMA reconciliation row and already verified provider funding evidence when applicable. Exact unique Census county-name matches describe the recipient location only; absent or ambiguous matches stay unresolved. Performance county and city remain literal because the retained CSV lacks a performance state. No geographic record becomes provider ownership, complete history, delivery, installed stock or active opportunity. A separately verified existing provider relationship is required for provider preparation. National reconciliation independently reconstructs all 1370 groups and asserts their full original values. No source exceptions are closed by this increment.
+
+Artifact: https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/47973926478/artifacts/16129381450
+Promotion: https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/47975535212

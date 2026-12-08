@@ -12,7 +12,7 @@ const heldIds=new Set(conflicts.records.map(r=>r.id));
 assert.equal(heldIds.size,conflicts.records.length);
 assert.ok(source.records.every(r=>!heldIds.has(r.id)),'Admitted and held award identities overlap');
 const annualBytes=readFileSync(new URL('./data/federal-contract-annual-source.json',import.meta.url));
-assert.equal(createHash('sha256').update(annualBytes).digest('hex'),'080bb140cba0a51b5d75099d6781be17511454f384106b3e74332282d2425b63');
+assert.equal(createHash('sha256').update(annualBytes).digest('hex'),'07af26a1f621a708397c72bd8c6ff6254f3b8a2d660a8021fa1de574d22d3ae6');
 const annual=JSON.parse(annualBytes.toString('utf8')) as {schemaVersion:number;source:string;records:AnnualContractObservation[]};
 assert.equal(annual.schemaVersion,1);assert.equal(annual.source,'USAspending official CSV');
 const annualByAward=new Map<string,AnnualContractObservation[]>();

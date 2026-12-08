@@ -61,11 +61,11 @@ test('official annual archive retains independent native action values and exact
  const all=[...admitted,...held];
  assert.equal(new Set(all.map(a=>a.nativeTransactionKey)).size,all.length);
  if(all.length===26)assert.ok(held.length>0,'Expected held county conflict annual evidence to be preserved');
- assert.equal(all.length,10);
+ assert.equal(all.length,26);
  const r=retainedFederalAwardDetailById.get('CONT_AWD_45310024F0035_4500_36F79723D0002_3600')!;
  assert.equal(r.annualObservations?.[0].values.federal_action_obligation,'64649.64');
  assert.match(r.annualObservations![0].values.transaction_description,/20\) AEDS/);
- assert.equal(federalAwardDetailEdition.records.filter(r=>r.transactionHistory?.status==='retrieved').length,91);
+ assert.equal(federalAwardDetailEdition.records.filter(r=>r.transactionHistory?.status==='retrieved').length,99);
  assert.throws(()=>parseFederalAwardDetailEdition({...federalAwardDetailEdition,records:[{...r,annualObservations:[{...r.annualObservations![0],awardId:'UNRELATED'}]}]}));
 });
 

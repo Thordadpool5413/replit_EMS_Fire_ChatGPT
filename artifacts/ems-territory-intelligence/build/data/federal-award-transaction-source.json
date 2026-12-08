@@ -4537,6 +4537,304 @@
       "payloadSha256": "dca8f51adf753ea93307206114c5d89ed9e8f2c11786b1ba5baeff5cacef5cf4",
       "status": "retrieved",
       "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25026N0667_3600_36C10G24D0037_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2026-07-17",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "CARDIOVERTER DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 22861.88,
+              "id": "CONT_TX_3600_3600_36C25026N0667_0_36C10G24D0037_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "ee9d30d071a5d83800fe9e643d2c008fff0545807c7a46d486c747dc640c3b10",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25224F0206_3600_36F79724D0071_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-08-05",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 720747.43,
+              "id": "CONT_TX_3600_3600_36C25224F0206_0_36F79724D0071_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "4fbe37ca4322a7fd244e6a4bce88336f78b6d076589ccaffbacafc872e9e5f6d",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25224F0222_3600_36F79721D0021_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-08-22",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATORS FOR THE JESSE BROWN VAMC",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 114328.32,
+              "id": "CONT_TX_3600_3600_36C25224F0222_0_36F79721D0021_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "6b0c973a4a8113c07f01b4ac25a6503363e54119786d92f771ce161a186064ec",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25523P0090_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2022-11-21",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATOR WEARABLE LIFEVEST",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 10800.0,
+              "id": "CONT_TX_3600_-NONE-_36C25523P0090_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2024-10-11",
+              "action_type": "C",
+              "action_type_description": "FUNDING ONLY ACTION",
+              "description": "DEFIBRILLATOR WEARABLE LIFEVEST",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": -3600.0,
+              "id": "CONT_TX_3600_-NONE-_36C25523P0090_P00001_-NONE-_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "42e801a27839e94290af1d70f6934a4315cabe07c8a9de83f27ad2be766e983a",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_36C25524N0287_3600_36F79724D0071_3600",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-05-30",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 149540.1,
+              "id": "CONT_TX_3600_3600_36C25524N0287_0_36F79724D0071_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "C",
+              "type_description": "DELIVERY ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "f3d29df746473a93c871282f32a0e0536ff1af8b93769a542927084ed7ca29a4",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25524P0217_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2024-02-11",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "LIFEVEST DEFIBRILLATOR",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 10800.0,
+              "id": "CONT_TX_3600_-NONE-_36C25524P0217_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "4fd4b67805013e97b62e0297308c1736afe5bf97441ee88c50d279ced9650dfb",
+      "status": "retrieved",
+      "transactionRows": 1
+    },
+    {
+      "awardId": "CONT_AWD_36C25525P0208_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-02-20",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "ZOLL LIFE VEST DEFIBRILLATOR RENTAL 90 DAYS 2/20/2025-05/20/2025",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 10800.0,
+              "id": "CONT_TX_3600_-NONE-_36C25525P0208_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            },
+            {
+              "action_date": "2025-02-26",
+              "action_type": "M",
+              "action_type_description": "OTHER ADMINISTRATIVE ACTION",
+              "description": "ZOLL LIFE VEST DEFIBRILLATOR RENTAL 90 DAYS 2/20/2025-05/20/2025 ADDED LINE ITEMS THAT WERE MISSED IN ORIGINAL AWARD. NO COST.",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 0.0,
+              "id": "CONT_TX_3600_-NONE-_36C25525P0208_P00001_-NONE-_0",
+              "modification_number": "P00001",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "d7afd3b403dff8f81cac655aec4178ab1d532b9635d7069b7f676c6442c22dc1",
+      "status": "retrieved",
+      "transactionRows": 2
+    },
+    {
+      "awardId": "CONT_AWD_36C25525P0211_3600_-NONE-_-NONE-",
+      "endpoint": "https://api.usaspending.gov/api/v2/transactions/",
+      "observedOn": "2026-12-08",
+      "pages": [
+        {
+          "page_metadata": {
+            "hasNext": false,
+            "hasPrevious": false,
+            "next": null,
+            "page": 1,
+            "previous": null
+          },
+          "results": [
+            {
+              "action_date": "2025-03-31",
+              "action_type": null,
+              "action_type_description": null,
+              "description": "DEFIBRILLATORS",
+              "face_value_loan_guarantee": 0.0,
+              "federal_action_obligation": 1047311.27,
+              "id": "CONT_TX_3600_-NONE-_36C25525P0211_0_-NONE-_0",
+              "modification_number": "0",
+              "original_loan_subsidy_cost": 0.0,
+              "type": "B",
+              "type_description": "PURCHASE ORDER"
+            }
+          ]
+        }
+      ],
+      "payloadSha256": "a84b1dbba9ad76bd9e68d8948eb36a95d3de9f1a710e9a7c782e8ab5144cbc0f",
+      "status": "retrieved",
+      "transactionRows": 1
     }
   ],
   "schemaVersion": 1,

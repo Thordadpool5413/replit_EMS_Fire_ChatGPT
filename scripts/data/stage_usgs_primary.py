@@ -327,10 +327,6 @@ def make_match(feature, page, inventory, county):
 
 
 def load_locations(directory):
-    if pathlib.Path(directory).resolve() == (PUBLIC / 'locations').resolve():
-        from primary_recovery_baseline import load_primary_baseline
-        _, rows, baseline_hash = load_primary_baseline()
-        return rows, baseline_hash
     if directory.resolve() == (PUBLIC/'locations').resolve():
         from primary_recovery_baseline import load_primary_baseline
         _, rows, index_sha = load_primary_baseline()

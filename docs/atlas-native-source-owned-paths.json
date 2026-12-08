@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "sourceRef": "edb235c111980619e14b96f514c3ebfb74635d6c",
-  "sourceRef": "566528a49af1e14c3a0bb3c0ff5d1e6ce854d62a",
   "purpose": "Exact owned paths for root integration; central/shared and other-agent dependencies are excluded.",
   "files": [
     "scripts/data/recover_nppes_native_primary.py",
@@ -43,7 +42,6 @@
     "scripts/test-native-phone-contracts.cjs",
     "scripts/data/diagnose_nppes_hifld_phone_sites.py",
     "scripts/data/run_nppes_final_phone_review.py"
-    "scripts/data/audit_tiger_range_exclusions.py"
   ],
   "generatedContractFiles": [
     "artifacts/ems-territory-intelligence/src/services/federalCityPointPins.ts",
@@ -59,7 +57,6 @@
     "scripts/fixtures/nppes-primary-component-examples.json",
     "scripts/fixtures/nppes-phone-site-examples.json",
     "scripts/fixtures/primary-phone-final-donor.json"
-    "scripts/fixtures/nppes-primary-component-examples.json"
   ],
   "evidencePrefixes": [
     "scripts/data/evidence/primary-nppes-native/",
@@ -74,7 +71,6 @@
     "scripts/data/evidence/primary-nppes-phone-dba-identity/",
     "scripts/data/evidence/primary-tiger-alias-review/",
     "scripts/data/evidence/primary-nppes-hifld-phone-diagnostic/"
-    "scripts/data/evidence/primary-nppes-phone-sites/"
   ],
   "workflows": [
     ".github/workflows/recover-native-cms.yml",
@@ -91,7 +87,6 @@
     ".github/workflows/audit-native-tiger-aliases.yml",
     ".github/workflows/diagnose-native-hifld-phone.yml",
     ".github/workflows/replay-final-native-phone-sites.yml"
-    ".github/workflows/audit-native-range-exclusions.yml"
   ],
   "additionalOwnedLoaderFix": "scripts/data/stage_usgs_primary.py default load_locations now uses immutable baseline; compare with root before adopting."
 }

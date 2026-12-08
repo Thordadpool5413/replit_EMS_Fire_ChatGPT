@@ -1,0 +1,104 @@
+{
+  "activeOpportunitiesQualified": 0,
+  "annualCsvObservations": 2,
+  "archiveReceipts": [
+    {
+      "archive": "contract-045-FY2026.zip",
+      "archiveBytes": 134822,
+      "archiveSha256": "ddc28c79d4265c75a4d784cb7af182ec5c7250041a12383f3103f71931b7fcb2",
+      "csvCounts": {
+        "scanned": 537,
+        "selected": 0
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2026_045_Contracts_Full_20261106.zip",
+      "label": "contract-045-FY2026",
+      "officialArchiveMetadata": {
+        "agency_acronym": "EEOC",
+        "agency_name": "Equal Employment Opportunity Commission",
+        "file_name": "FY2026_045_Contracts_Full_20261106.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2026_045_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-045-FY2025.zip",
+      "archiveBytes": 251005,
+      "archiveSha256": "dac98f37564fde0c22f21f0636158eda1ebefcfe9aa55ee87ba078c6e55ca529",
+      "csvCounts": {
+        "scanned": 937,
+        "selected": 0
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2025_045_Contracts_Full_20261106.zip",
+      "label": "contract-045-FY2025",
+      "officialArchiveMetadata": {
+        "agency_acronym": "EEOC",
+        "agency_name": "Equal Employment Opportunity Commission",
+        "file_name": "FY2025_045_Contracts_Full_20261106.zip",
+        "fiscal_year": 2025,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2025_045_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-045-FY2024.zip",
+      "archiveBytes": 238452,
+      "archiveSha256": "52f53a9c92dc6f490c36999330b4cbcd475642fb18c04b1048b66f03954baed3",
+      "csvCounts": {
+        "scanned": 894,
+        "selected": 1
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2024_045_Contracts_Full_20261106.zip",
+      "label": "contract-045-FY2024",
+      "officialArchiveMetadata": {
+        "agency_acronym": "EEOC",
+        "agency_name": "Equal Employment Opportunity Commission",
+        "file_name": "FY2024_045_Contracts_Full_20261106.zip",
+        "fiscal_year": 2024,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2024_045_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-050-FY2026.zip",
+      "archiveBytes": 428101,
+      "archiveSha256": "0f5d0e1a6e90c091fc5ac87e6a39fd14613392a38bea6022c0fc0a098e7f68df",
+      "csvCounts": {
+        "scanned": 1499,
+        "selected": 1
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2026_050_Contracts_Full_20261106.zip",
+      "label": "contract-050-FY2026",
+      "officialArchiveMetadata": {
+        "agency_acronym": "SEC",
+        "agency_name": "Securities and Exchange Commission",
+        "file_name": "FY2026_050_Contracts_Full_20261106.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2026_050_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    }
+  ],
+  "artifactId": 16135789778,
+  "completeHistories": 83,
+  "nativeRestTransactions": 193,
+  "newCompleteHistories": 8,
+  "originalArtifactSha256": "af43d81f1d23a20cbab1eeb51a17a481e5dbd6f2d02856c2a5d4fa8a5a98e393",
+  "providerRelationshipsClosed": 0,
+  "sourceFileHashes": {
+    "contract-annual-observations.json": "f225dcffd48637a89e986d61e6e9194b2ea378266fb2194ca3b1a2a109bcac05",
+    "contract-archive-receipts.json": "1b16826adab1b4d62d6c2b88ddcaacf07d2d5053fb43fc89798f379275f156e0",
+    "contract-archive-summary.json": "0f7b07a6e55d75fb42ec359aa8b38171e43fe3e6571c3950a9666fea192651c2",
+    "contract-rest-attempts.json": "4b3dbcf2ca842e6b13f5e11ab79efd7a1509e853228b64f003ac5979e1d72cfa",
+    "contract-rest-history-candidate.json": "0f45022d542a14b7102499d8b6800b92394cf8bd74b99dbbed754328935822c3"
+  },
+  "workflowRun": 47990819840
+}

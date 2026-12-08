@@ -25,7 +25,7 @@ export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],c
  return <section className="pr-panel min-w-0 space-y-2 break-words" aria-label="Capital planning and purchase verification" data-testid="provider-capital-planning">
   <h2>Capital planning &amp; replacement verification</h2>
   <p className="pr-muted">Exact provider-linked project evidence. A proposal, approved package, grant or inventory is not a qualified opportunity. Package amounts and quantities are not summed across stages or equipment categories.</p>
-  <CommercialOpportunitySummary items={qualified} showEmpty={showEmpty}/>
+  <CommercialOpportunitySummary items={qualified} showEmpty={showEmpty} projectRecords={rows}/>
   <ProcurementAuthorityLifecycle links={authorityLinks} projects={lifecycle}/>
   {evidence&&localStates.map(state=><details key={state}><summary>Direct local purchasing source verification</summary><LocalProcurementReview state={state} evidence={evidence}/></details>)}
   {evidence&&<details><summary>Recurring source monitoring</summary>{monitoredProcurements.some(b=>b.providerKey===evidence.registryKey)?<ProviderProcurementMonitor providerKey={evidence.registryKey}/>:<p>No exact recurring source reference is registered for this provider. Monitoring coverage is incomplete.</p>}</details>}

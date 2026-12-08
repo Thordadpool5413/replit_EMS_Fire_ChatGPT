@@ -8,7 +8,7 @@ export type Scope='provider'|'billing-organization'|'physician'|'station'|'geogr
 export type Kind='observation'|'summary'|'metadata';
 export type SourceObservation={groupId:string;category:string;subject:string;scope:Scope;kind:Kind;sourceRecordId:string;associationId:string;observationId:string;revisionId:string;identityBasis:'native'|'content';source:{label:string;date:string;url:string};fields:FieldValue[];detail:string;limitation:string;question:string};
 import {cooperativeOptions,cooperativeText} from './cooperativePurchasing';
-import {commercialAction,commercialActionText} from './commercialTerritoryPlanning';
+import {commercialAction,commercialActionText,compareCommercialActions} from './commercialTerritoryPlanning';
 import {authorityLinkText,type AuthorityLink} from './procurementAuthorityInventory';
 import {lifecycleText,type PurchasingLifecycle} from './purchasingLifecycleResolution';
 import type {Qualification} from './opportunityQualification';
@@ -253,4 +253,27 @@ export function sourceContextSummary(c:SourceContext){
  const count=(kind:Kind)=>c.observations.filter(o=>o.kind===kind).length;
  return {projectionRows:c.observations.length,sourceRows:count('observation'),summaryRows:count('summary'),metadataRows:count('metadata'),preparationItems:c.preparation.length,registeredFields:c.observations.reduce((n,o)=>n+o.fields.length,0),unmappedFields:Object.values(c.counts.unmapped).reduce((a,b)=>a+b,0),sourceRevisions:new Set(c.observations.filter(o=>o.kind==='observation').map(o=>o.revisionId)).size,contentFallbackRows:c.observations.filter(o=>o.kind==='observation'&&o.identityBasis==='content').length,unavailable:c.unavailable.length};
 }
-export function formatSourceContext(c:SourceContext|undefined){if(!c)return '';return ['','Published provider context (research only; verify original scope and status)',...(c.commercialQualification??[]).slice(0,12).map(q=>commercialActionText(commercialAction(q,new Date().toISOString().slice(0,10)))+'\n'+q.sources.map(s=>s.label+' | '+s.date+' | '+s.url).join('\n')),...(c.procurementAuthorities??[]).slice(0,16).map(l=>authorityLinkText(l)+'\n'+l.source.label+' | '+l.source.date+' | '+l.source.url),...cooperativeOptions(c.procurementAuthorities??[],new Date().toISOString().slice(0,10)).filter(o=>o.historicalProjects.length).map(o=>cooperativeText(o)+'\n'+o.sourceUrl+' | '+o.programUrl),...(c.purchasingLifecycle??[]).slice(0,12).map(p=>lifecycleText(p)+'\n'+[...new Set(p.events.map(e=>e.source.label+' | '+e.source.date+' | '+e.source.url))].join('\n')),...c.preparation.map(o=>`${o.category}: ${o.detail}\n${o.source.label} | ${o.source.date} | ${o.source.url||'Source locator unreported'}\n${o.sourceRecordId} | ${o.observationId} | ${o.revisionId}\n${o.limitation}\nQuestion: ${o.question}`),c.unavailable.length?'Unavailable sources: '+c.unavailable.join('; '):'',`Complete original observations: ${c.provider.route}#sources`].filter(Boolean).join('\n\n');}
+/** Rank the bounded brief by the current qualification shared with territory planning. */
+export function selectCommercialPreparation(c:SourceContext,now=Date.now()){
+ const asOf=new Date(now).toISOString().slice(0,10);
+ const allActions=(c.commercialQualification??[]).map(q=>commercialAction(q,asOf,now)).sort(compareCommercialActions);
+ const actions=allActions.slice(0,12),projectRanks=new Map<string,number>();
+ actions.forEach((a,i)=>{if(a.q.projectId&&!projectRanks.has(a.q.projectId))projectRanks.set(a.q.projectId,i);});
+ const rank=(id:string)=>projectRanks.get(id)??Number.MAX_SAFE_INTEGER;
+ const allAuthorities=[...(c.procurementAuthorities??[])],allLifecycle=[...(c.purchasingLifecycle??[])];
+ const authorities=allAuthorities.sort((a,b)=>rank(a.projectId)-rank(b.projectId)||cmp(a.projectId,b.projectId)||cmp(a.authorityId,b.authorityId)).slice(0,16);
+ const lifecycle=allLifecycle.sort((a,b)=>rank(a.projectId)-rank(b.projectId)||cmp(a.projectId,b.projectId)).slice(0,12);
+ return {asOf,actions,authorities,lifecycle,total:{actions:allActions.length,authorities:allAuthorities.length,lifecycle:allLifecycle.length,observations:c.observations.filter(o=>o.kind==='observation').length}};
+}
+export function formatSourceContext(c:SourceContext|undefined,now=Date.now()){
+ if(!c)return '';
+ const p=selectCommercialPreparation(c,now);
+ const scope='Preparation summary coverage: commercial qualifications '+p.actions.length+'/'+p.total.actions+'; authority links '+p.authorities.length+'/'+p.total.authorities+'; purchasing lifecycle projects '+p.lifecycle.length+'/'+p.total.lifecycle+'; original observation items '+c.preparation.length+'/'+p.total.observations+'. Summary selection is bounded; omitted items are not evidence of absence. Open the complete source observations for detailed evidence.';
+ return ['','Published provider context (research only; verify original scope and status)',scope,
+ ...p.actions.map(a=>commercialActionText(a,now)+'\n'+a.q.sources.map(s=>s.label+' | '+s.date+' | '+s.url).join('\n')),
+ ...p.authorities.map(l=>authorityLinkText(l)+'\n'+l.source.label+' | '+l.source.date+' | '+l.source.url),
+ ...cooperativeOptions(c.procurementAuthorities??[],p.asOf).filter(o=>o.historicalProjects.length).map(o=>cooperativeText(o)+'\n'+o.sourceUrl+' | '+o.programUrl),
+ ...p.lifecycle.map(v=>lifecycleText(v)+'\n'+[...new Set(v.events.map(e=>e.source.label+' | '+e.source.date+' | '+e.source.url))].join('\n')),
+ ...c.preparation.map(o=>o.category+': '+o.detail+'\n'+o.source.label+' | '+o.source.date+' | '+(o.source.url||'Source locator unreported')+'\n'+o.sourceRecordId+' | '+o.observationId+' | '+o.revisionId+'\n'+o.limitation+'\nQuestion: '+o.question),
+ c.unavailable.length?'Unavailable sources: '+c.unavailable.join('; '):'','Complete original observations: '+c.provider.route+'#sources'].filter(Boolean).join('\n\n');
+}

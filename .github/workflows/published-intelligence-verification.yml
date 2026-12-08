@@ -1,0 +1,27 @@
+name: Published intelligence read-only verification
+on:
+  push:
+    branches: [published-intelligence-verification-20261207]
+    paths: ['scripts/data/verify_published_intelligence.py','.github/workflows/published-intelligence-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install isolated browser test dependencies
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Verify exact deployed revision, source data and public browser destinations
+        run: python3 scripts/data/verify_published_intelligence.py --expected 1568b192882d6f8d6499bf8046190d1d3cde92af --output generated-artifacts/published-intelligence
+      - name: Retain read-only live verification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-intelligence-verification
+          path: generated-artifacts/published-intelligence/
+          if-no-files-found: warn

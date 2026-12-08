@@ -14,8 +14,9 @@ import re
 import time
 import zipfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs, urlencode
+from urllib.parse import urlsplit, parse_qs, urlencode, urljoin
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError
 from decimal import Decimal, InvalidOperation
@@ -65,35 +66,89 @@ def bytes_download(url,target):
         temp.replace(target);return h.hexdigest(),n
     finally:
         if temp.exists():temp.unlink()
-def download_batch(kind,keys,out,label,fetch=request_json,downloader=bytes_download,sleep=time.sleep):
-    body=request_body(kind,keys);endpoint=API+"/api/v2/download/"+("transactions/" if kind=="contracts" else "awards/")
-    receipt={"kind":kind,"endpoint":endpoint,"request":body,"observedOn":utcnow().date().isoformat(),"label":label}
-    response=fetch(endpoint,body)
+AGENCY_REFERENCE=API+"/api/v2/bulk_download/list_agencies/"
+def validate_submission(kind,keys,response):
+    body=request_body(kind,keys)
     file=filename(response["file_name"]);echo=response["download_request"]["filters"]
     require(set(echo["award_ids"])==set(body["filters"]["award_ids"]),"Download scope echo differs")
     require(set(echo.get("award_type_codes",[]))==set(body["filters"]["award_type_codes"]),"Download award type echo differs")
     if kind=="grants":require(echo.get("program_numbers")==["97.044"],"Download assistance program echo differs")
-    status_url=safe_url(response["status_url"],"api.usaspending.gov")
+    status_url=safe_url(urljoin(API+"/",response["status_url"]),"api.usaspending.gov")
     p=urlsplit(status_url)
-    require(p.path.rstrip("/") in ("/api/v2/download/status","/api/v2/bulk_download/status") and parse_qs(p.query).get("file_name")==[file],"Unexpected status scope")
-    receipt["submission"]=response
-    for _ in range(15):
-        status=fetch(status_url)
-        require(status.get("file_name")==file,"Download filename changed")
-        if status.get("status")=="finished":break
-        if status.get("status")=="failed":raise ValueError("Official download generation failed")
-        require(status.get("status") in ("ready","running"),"Unexpected download status")
-        sleep(4)
-    else:raise TimeoutError("Official download generation has not finished")
-    require(type(status.get("total_rows")) is int and 0<=status["total_rows"]<LIMIT,"Missing or capped row count")
-    url=safe_url(status["file_url"]);require(urlsplit(url).path.rsplit("/",1)[-1]==file,"Download URL filename differs")
-    archive=out/(label+".zip")
-    sha,size=downloader(url,archive)
-    receipt.update({"status":"downloaded","terminalStatus":status,"archiveSha256":sha,"archiveBytes":size,"archive":archive.name,"fileUrl":url})
-    return archive,receipt
+    require(p.path.rstrip("/") in ("/api/v2/download/status","/api/v2/bulk_download/status") and parse_qs(p.query)=={"file_name":[file]},"Unexpected status scope")
+    return file,status_url
+
+def download_batch(kind,keys,out,label,fetch=request_json,downloader=bytes_download,sleep=time.sleep,poll_limit=36,resume=None):
+    """Persist the actual submitted job before polling, including all bounded status attempts."""
+    require(1<=poll_limit<=60 and re.fullmatch(r"(contracts|grants)-[0-9]+",label),"Invalid download budget or label")
+    body=request_body(kind,keys);endpoint=API+"/api/v2/download/"+("transactions/" if kind=="contracts" else "awards/")
+    checkpoint=out/(label+"-job.json")
+    previous=load(checkpoint) if checkpoint.exists() else resume
+    if previous:
+        require(previous["kind"]==kind and previous["label"]==label and previous["endpoint"]==endpoint and previous["request"]==body,"Resumed job scope differs")
+        receipt=dict(previous)
+        response=receipt["submission"]
+        # A terminal source failure is evidence, not a new download request.
+        # Preserve the validated native receipt and continue other workstreams.
+        if receipt.get("status")=="terminal_failed":
+            file,status_url=validate_submission(kind,keys,response)
+            require(receipt.get("fileName")==file and receipt.get("statusUrl")==status_url and receipt.get("lastStatus",{}).get("status")=="failed" and receipt["lastStatus"].get("file_name")==file,"Invalid terminal job checkpoint")
+            atomic(checkpoint,receipt)
+            return None,receipt
+    else:
+        response=fetch(endpoint,body)
+        receipt={"kind":kind,"endpoint":endpoint,"request":body,"observedOn":utcnow().date().isoformat(),"label":label,"submission":response,"polls":[]}
+    file,status_url=validate_submission(kind,keys,response)
+    receipt.update({"status":"submitted","statusUrl":status_url,"fileName":file})
+    atomic(checkpoint,receipt)
+    for _ in range(poll_limit):
+        try:
+            status=fetch(status_url)
+            require(status.get("file_name")==file,"Download filename changed")
+            require(status.get("status") in ("ready","running","finished","failed"),"Unexpected download status")
+            receipt["polls"]=(receipt.get("polls",[])+[{"observedAt":utcnow().isoformat(),"response":status}])[-240:]
+            receipt["lastStatus"]=status
+            receipt["status"]="pending_download" if status["status"] in ("ready","running") else "terminal_"+status["status"]
+            atomic(checkpoint,receipt)
+            if status["status"]=="failed":
+                return None,receipt
+            if status["status"]=="finished":
+                require(type(status.get("total_rows")) is int and 0<=status["total_rows"]<LIMIT,"Missing or capped row count")
+                url=safe_url(urljoin(API+"/",status["file_url"]))
+                require(urlsplit(url).path.rsplit("/",1)[-1]==file,"Download URL filename differs")
+                archive=out/(label+".zip")
+                sha,size=downloader(url,archive)
+                receipt.update({"status":"downloaded","terminalStatus":status,"archiveSha256":sha,"archiveBytes":size,"archive":archive.name,"fileUrl":url})
+                atomic(checkpoint,receipt)
+                return archive,receipt
+            sleep(10)
+        except (OSError,ValueError,KeyError,TypeError) as e:
+            receipt["lastError"]=err(e)
+            # Preserve the native job for another authorized status request,
+            # including if the source denies access. Never resubmit silently.
+            receipt["status"]="pending_or_unverified"
+            atomic(checkpoint,receipt)
+            return None,receipt
+    receipt["status"]="pending_download"
+    atomic(checkpoint,receipt)
+    return None,receipt
+
 def archive_manifest(year,fetch=request_json):
     require(2000<=year<=2100,"Invalid archive fiscal year")
-    request={"agency":"all","fiscal_year":year,"type":"assistance"}
+    # The archive endpoint uses the archive catalog's top-tier agency ID.
+    # The public agency profile reference returns a different identity grain.
+    agency_request={"type":"award_agencies"}
+    agencies=fetch(AGENCY_REFERENCE,agency_request)
+    groups=agencies.get("agencies")
+    require(isinstance(groups,dict),"Invalid archive agency catalog")
+    candidates=[]
+    for group in ("cfo_agencies","other_agencies"):
+        require(isinstance(groups.get(group),list),"Missing archive agency catalog group")
+        candidates.extend(groups[group])
+    matches=[x for x in candidates if x.get("toptier_code")=="070" and normalize(x.get("name"))=="DEPARTMENT OF HOMELAND SECURITY" and type(x.get("toptier_agency_id")) is int]
+    require(len(matches)==1,"DHS archive top-tier agency identity unresolved")
+    agency=matches[0]
+    request={"agency":agency["toptier_agency_id"],"fiscal_year":year,"type":"assistance"}
     response=fetch(ARCHIVE,request)
     require(isinstance(response.get("monthly_files"),list),"Invalid official archive manifest")
     candidates=[]
@@ -106,7 +161,8 @@ def archive_manifest(year,fetch=request_json):
         require(urlsplit(url).path.rsplit("/",1)[-1]==name,"Official archive filename differs")
         candidates.append(row)
     candidates.sort(key=lambda r:r["updated_date"],reverse=True)
-    return {"endpoint":ARCHIVE,"request":request,"response":response},candidates
+    return {"endpoint":ARCHIVE,"agencyReferenceUrl":AGENCY_REFERENCE,"agencyReferenceRequest":agency_request,"agencyReference":agency,"request":request,"response":response},candidates
+
 def csv_rows(path,kind):
     """Stream only prime award CSV files; never extract arbitrary ZIP members."""
     key="contract_award_unique_key" if kind=="contracts" else "assistance_award_unique_key"
@@ -175,6 +231,8 @@ def main():
     p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     p.add_argument("--grant-per-state",type=int,default=4);p.add_argument("--grant-offset",type=int,default=0)
     p.add_argument("--archive-year",type=int,default=2025)
+    p.add_argument("--resume-dir",type=Path)
+    p.add_argument("--poll-limit",type=int,default=36)
     a=p.parse_args();require(1<=a.grant_per_state<=10 and a.grant_offset>=0,"Invalid source window")
     a.output.mkdir(parents=True,exist_ok=True)
     snapshot=load(SNAPSHOT);contracts=load(CONTRACT);history=load(HISTORY);grants=load(GRANT)
@@ -184,21 +242,29 @@ def main():
     selected,excluded,populations=select_grants(held,index(grants["records"],"sourceId"),a.grant_per_state,a.grant_offset)
     grant_targets={x["femaAwardNumber"]:x for x in selected}
     receipts=[];tx_rows=[];grant_rows=[]
-    for kind,keys,dest,lookup in [("contracts",sorted({x["piid"] for x in targets.values()}),tx_rows,targets),("grants",sorted(grant_targets),grant_rows,grant_targets)]:
-        blocked=False
+    tasks=[]
+    for kind,keys,lookup in [("contracts",sorted({x["piid"] for x in targets.values()}),targets),("grants",sorted(grant_targets),grant_targets)]:
         for i,keys_batch in enumerate(chunks(keys,100),1):
-            label=kind+"-"+str(i)
-            if blocked:
-                receipts.append({"label":label,"kind":kind,"status":"not_attempted_after_source_access_failure","keys":len(keys_batch)});continue
-            try:
-                path,receipt=download_batch(kind,keys_batch,a.output,label)
+            tasks.append((kind,keys_batch,lookup,kind+"-"+str(i)))
+    def process(task):
+        kind,keys_batch,lookup,label=task
+        try:
+            resume_file=a.resume_dir/(label+"-job.json") if a.resume_dir else None
+            prior=load(resume_file) if resume_file and resume_file.is_file() else None
+            path,receipt=download_batch(kind,keys_batch,a.output,label,poll_limit=a.poll_limit,resume=prior)
+            rows=[]
+            if path:
                 scope={k:v for k,v in lookup.items() if (v["piid"] if kind=="contracts" else k) in keys_batch}
-                rows,counts=select_rows(path,kind,scope,receipt);dest.extend(rows)
-                receipt["csvCounts"]=counts
-            except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile) as e:
-                receipt={"label":label,"kind":kind,"keys":len(keys_batch),**err(e)}
-                if isinstance(e,HTTPError) and e.code in (403,429):blocked=True
-            receipts.append(receipt);atomic(a.output/"bulk-download-attempts.json",receipts)
+                rows,counts=select_rows(path,kind,scope,receipt);receipt["csvCounts"]=counts
+            return receipt,rows
+        except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile) as e:
+            return {"label":label,"kind":kind,"keys":len(keys_batch),**err(e)},[]
+    # At most two outstanding polling workers; jobs are checkpointed independently.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for receipt,rows in pool.map(process,tasks):
+            receipts.append(receipt)
+            (tx_rows if receipt["kind"]=="contracts" else grant_rows).extend(rows)
+            atomic(a.output/"bulk-download-attempts.json",receipts)
     # Independent official archive pathway. A full annual source is filtered by
     # exact retained FEMA award identities, not the small pilot subset.
     try:

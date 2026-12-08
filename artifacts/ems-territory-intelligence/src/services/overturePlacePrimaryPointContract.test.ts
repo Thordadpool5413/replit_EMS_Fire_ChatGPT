@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import {validateOverturePrimaryPoint} from './overturePrimaryPointContract';
+
+const filename=path.resolve('scripts/fixtures/overture-place-primary-point-examples.json');
 import test from 'node:test';
 import {validateOverturePrimaryPoint} from './overturePrimaryPointContract';
 

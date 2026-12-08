@@ -5,7 +5,8 @@
     "url": "https://apps.usfa.fema.gov/registry/download",
     "publishedDate": null,
     "tier": 1,
-    "evidencePath": "research/sources/agency-identity-01-usfa-registry-download.md"
+    "evidencePath": "research/sources/identity-03-usfa-registry-download.md",
+    "observedAt": "2026-11-29"
   },
   {
     "key": "cms-nppes-api",
@@ -53,7 +54,8 @@
     "url": "https://nemsis.org/using-ems-data/request-research-data",
     "publishedDate": null,
     "tier": 1,
-    "evidencePath": "research/sources/ems-volume-acuity-nemsis-01-nemsis-public-release.md"
+    "evidencePath": "research/sources/identity-02-nemsis-public-release.md",
+    "observedAt": "2026-11-29"
   },
   {
     "key": "nemsis-public-dashboards",
@@ -77,7 +79,8 @@
     "url": "https://www.floridahealth.gov/statistics-data/emergency-medical-services-ems-data-systems/ems-data-reports-research",
     "publishedDate": null,
     "tier": 1,
-    "evidencePath": "research/sources/florida-01-ems-data-reports.md"
+    "evidencePath": "research/sources/clinical-02-florida-ems-data.md",
+    "observedAt": "2026-11-29"
   },
   {
     "key": "florida-ems-license",
@@ -302,5 +305,365 @@
     "publishedDate": null,
     "tier": 1,
     "evidencePath": "research/sources/google-maps-03-data-driven-boundaries.md"
+  },
+  {
+    "key": "provider-aed-1",
+    "title": "District of Columbia - Automated External Defibrillator",
+    "url": "https://catalog.data.gov/dataset/automated-external-defibrillator",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-01-dc-registry.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-2",
+    "title": "NYC Automated External Defibrillator (AED) Inventory",
+    "url": "https://catalog.data.gov/dataset/new-york-city-automated-external-defibrillator-aed-inventory",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-02-nyc-inventory.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-3",
+    "title": "About Maryland AED Registry",
+    "url": "https://www.marylandaedregistry.org/about",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-03-maryland-about.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-4",
+    "title": "AED Registry | Maine Emergency Medical Services",
+    "url": "https://www.maine.gov/ems/AEDregistry",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-5",
+    "title": "Register an AED | Hillsborough County, FL",
+    "url": "https://hcfl.gov/residents/public-safety/fire-rescue/register-an-aed",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-6",
+    "title": "King County EMS registered AED owners",
+    "url": "https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/emergency-medical-services/community-programs/automated-external-defibrillator/registered-owners",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-aed-7",
+    "title": "Maryland AED Registry homepage",
+    "url": "https://marylandaedregistry.org/",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/aed-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-8",
+    "title": "National EMS Database: 2024 NEMSIS Public Release Research Data Set User Manual v3.5.0",
+    "url": "https://nemsis.org/wp-content/uploads/2025/09/2024-NEMSIS-RDS-350-User-Manual-v3.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/clinical-01-nemsis-rds-manual.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-10",
+    "title": "King County Emergency Medical Services 2025 Annual Report",
+    "url": "https://cdn.kingcounty.gov/-/media/king-county/depts/dph/documents/health-safety/health-programs-services/emergency-medical-services/reports/2025-annual-report.pdf?rev=8760dc07cbbd485a962fc7e359a5ae73",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/clinical-03-king-county-2025-report.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-11",
+    "title": "CARES Data Sharing User Guide",
+    "url": "https://mycares.net/sitepages/uploads/Data%20Sharing%20User%20Guide.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 2,
+    "evidencePath": "research/sources/clinical-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-12",
+    "title": "CARES Reports User Guide",
+    "url": "https://mycares.net/sitepages/uploads/2021/Reports%20User%20Guide.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 2,
+    "evidencePath": "research/sources/clinical-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-13",
+    "title": "Biospatial – EMS Performance Measures (Florida Specific Measures), Version 2.0",
+    "url": "http://www.floridaemstars.com/docs/Biospatial-Florida-EMS-Performance-Measures.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/clinical-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-14",
+    "title": "City of Chicago, Procurement Services",
+    "url": "https://webapps1.chicago.gov/vcsearch/city/contracts/243444",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-02-chicago-contract.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-15",
+    "title": "The School Board of Brevard County, Florida",
+    "url": "https://procurement.opengov.com/portal/brevardschools/projects/288371/document?section=all",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-01-brevard-aed.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-16",
+    "title": "Florida Department of Financial Services (FACTS)",
+    "url": "https://facts.fldfs.com/Search/ContractSearch.aspx",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-17",
+    "title": "Florida Department of Financial Services (FACTS)",
+    "url": "https://facts.fldfs.com/Search/ContractDetail.aspx?AgencyId=430000&ContractId=D2829",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-18",
+    "title": "County of Stanislaus / Board of Supervisors",
+    "url": "https://www.stancounty.com/bos/agenda/2026/20260224/C02.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-03-sourcewell-purchase.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-19",
+    "title": "City of Chicago, Procurement Services",
+    "url": "https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-20",
+    "title": "County of Stanislaus / Board of Supervisors",
+    "url": "https://www.stancounty.com/bos/agenda/2026/20260929/C01.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/procurement-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-21",
+    "title": "Federal Emergency Management Agency (FEMA)",
+    "url": "https://www.fema.gov/openfema-data-page/non-disaster-and-assistance-firefighter-grants-v1",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-corrected-source-snippet.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-22",
+    "title": "Federal Emergency Management Agency (FEMA)",
+    "url": "https://www.fema.gov/grants/preparedness/firefighters/assistance-grants?format=csv",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-23",
+    "title": "USAspending.gov / U.S. Treasury",
+    "url": "https://api.usaspending.gov/docs/endpoints/recipient-awards",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-24",
+    "title": "Florida Department of Health",
+    "url": "http://floridahealth.gov/wp-content/uploads/2026/02/ems-matching-grants-awarded.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-02-florida-ems-matching-awards.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-25",
+    "title": "Florida Department of Health",
+    "url": "https://www.floridahealth.gov/funding-grants/emergency-medical-services-grants",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-26",
+    "title": "Virginia Department of Health, Office of Emergency Medical Services",
+    "url": "https://www.vdh.virginia.gov/content/uploads/sites/23/egift_awards_060826.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-03-virginia-rsaf-awards.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-27",
+    "title": "Virginia Department of Health, Office of Emergency Medical Services",
+    "url": "https://www.vdh.virginia.gov/emergency-medical-services/administration-finance/rsaf-grants-program",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/grants-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-identity-28",
+    "title": "NERIS Public Fire Departments | ArcGIS Hub",
+    "url": "https://hub.arcgis.com/datasets/0ac459746be44023a1b33ba00bb5f628",
+    "publishedDate": "2025-12-04",
+    "tier": 1,
+    "evidencePath": "research/sources/identity-01-neris-public-departments.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-identity-31",
+    "title": "The National Provider Identifier (NPI) Fact Sheet",
+    "url": "https://www.cms.gov/files/document/npi-fact-sheet.pdf",
+    "publishedDate": "December 2024",
+    "tier": 1,
+    "evidencePath": "research/sources/identity-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-identity-32",
+    "title": "NPPES NPI Registry",
+    "url": "https://npiregistry.cms.hhs.gov/",
+    "publishedDate": "Undated live page; query-limit notice effective 2024-06-25",
+    "tier": 1,
+    "evidencePath": "research/sources/identity-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-identity-33",
+    "title": "NPI: What You Need to Know",
+    "url": "https://www.cms.gov/files/document/icn902603npibookletpdf",
+    "publishedDate": "Not stated in saved search excerpt",
+    "tier": 1,
+    "evidencePath": "research/sources/identity-2026-snippets.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-clinical-34",
+    "title": "Coral Springs–Parkland Fire Department FY2025 Annual Report",
+    "url": "https://www.coralsprings.gov/files/content/public/v/82/government/departments/fire-department/fd-annual-report-2025-final__20260114.pdf",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/followup-coral.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-procurement-35",
+    "title": "Brevard Fire Rescue adopted purchase, file 7981",
+    "url": "https://brevardfl.legistar.com/LegislationDetail.aspx?GUID=9F254495-784C-45CB-99E8-095777FDD297&ID=7398381",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/followup-brevard-action.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-identity-36",
+    "title": "NERIS Public Incident Basics release",
+    "url": "https://neris.fsri.org/blog/incident-basics",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/followup-neris-update.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-37",
+    "title": "OpenFEMA grant field dictionary",
+    "url": "https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?%24filter=openFemaDataSet%20eq%20'NonDisasterAssistanceFirefighterGrants'%20and%20datasetVersion%20eq%201",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/followup-fema-fields.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "provider-grants-38",
+    "title": "OpenFEMA changelog",
+    "url": "https://www.fema.gov/about/openfema/changelog",
+    "publishedDate": "Not established; use reporting period separately",
+    "tier": 1,
+    "evidencePath": "research/sources/followup-fema-changelog.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "brevard-7981-meeting-action",
+    "title": "Brevard County Board of County Commissioners meeting, May 20, 2025",
+    "url": "https://brevardfl.legistar.com/MeetingDetail.aspx?ID=1237313&GUID=511C93D6-8E29-4655-B5F3-6D204AD51904&Options=&Search=",
+    "publishedDate": "2025-05-20",
+    "tier": 1,
+    "evidencePath": "research/sources/brevard-7981-meeting-action.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-243444-payment-details",
+    "title": "Payment Details for Contract 243444",
+    "url": "https://webapps1.chicago.gov/vcsearch/city/vendors/31286790H/contracts/243444/payments",
+    "publishedDate": "Not established; latest dated row 2026-10-15",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-02-payment-detail.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-payment-search-rules",
+    "title": "City of Chicago Vendor Payments search and reporting details",
+    "url": "https://webapps1.chicago.gov/vcsearch/payments",
+    "publishedDate": "Not established; retrieved 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-04-payment-search-methodology.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-243444-payment-rows",
+    "title": "City of Chicago vendor payments filtered to contract 243444",
+    "url": "https://data.cityofchicago.org/resource/s4vu-giwb.json?$where=contract_number%3D%27243444%27&$limit=1000",
+    "publishedDate": "Latest dated payment 2026-10-15; retrieved 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-05-open-data-payment-rows.md",
+    "observedAt": "2026-11-29"
+  },
+  {
+    "key": "chicago-payments-dataset-method",
+    "title": "City of Chicago Payments dataset metadata",
+    "url": "https://data.cityofchicago.org/api/views/s4vu-giwb.json",
+    "publishedDate": "Originally published 2018-12-20; data updated 2026-11-29",
+    "tier": 1,
+    "evidencePath": "research/sources/chicago-243444-06-open-data-metadata.md",
+    "observedAt": "2026-11-29"
   }
 ]

@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "sourceUrl": "https://lPbcyJOcoLyZmvo6.svcs5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Incident%20Basics/FeatureServer/0",
+  "referenceUrl": "https://hub.arcgis.com/datasets/241c7985c3b14da39ae67d2925a677e0_0/about",
+  "retrievedAt": "2026-11-29T21:57:34.306Z",
+  "sourceModifiedAt": "2026-11-28T21:21:19.070Z",
+  "states": {
+    "AK": {
+      "file": "AK-493580ed8a2b.json.gz",
+      "sha256": "493580ed8a2b4fae223d64b6c36d02a9443712295621589601d46ff6284da87c",
+      "decodedSha256": "e88a946944dad5b9bbe35d297f8d6386875ff67f41189a1092ba4eff519ece38",
+      "directorySha256": "3475c32963afad08f067dc6f63fe7b864b9a6c33e0506950b8c6e0a948190819",
+      "departments": 56,
+      "linkedDepartments": 56,
+      "reportRows": 52459
+    },
+    "AL": {
+      "file": "AL-172947bfafd6.json.gz",
+      "sha256": "172947bfafd69f87de3399227f585c401158606bd7bb39409c35812510996fd5",
+      "decodedSha256": "8b6f50b966f474ab02afcbb84da7f31bc5d38a82ad52228e729c0de411c27d81",
+      "directorySha256": "8045779923f4d2586ef82731ee8d70369f36ad67f6121f9b8dffa34c8c2bd9e1",
+      "departments": 533,
+      "linkedDepartments": 533,
+      "reportRows": 493615
+    },
+    "AR": {
+      "file": "AR-8544b73a49ef.json.gz",
+      "sha256": "8544b73a49ef831ba62cdd5165a627c8b1178df7ae24288186f4c46573ba5ede",
+      "decodedSha256": "a56707ae3d10f54307eea4658e1e2055a34f8e085dde53472b4766abd7a44754",
+      "directorySha256": "7f6a32167bf86d6af3b43c406c9dc0734f9b16607d6afbcb7fcb9c303380f108",
+      "departments": 398,
+      "linkedDepartments": 398,
+      "reportRows": 223299
+    },
+    "AZ": {
+      "file": "AZ-6a1e07d7517e.json.gz",
+      "sha256": "6a1e07d7517eb4f294ced0ab7aca1af3e29275f6060487ddad554172fcedcb49",
+      "decodedSha256": "72a7157d6014d686c8c277b6b7cfa0b2796c5a136157c38de0ca3d6b59a8750b",
+      "directorySha256": "9951a6e371f2e83bb00eec6beaa59204592386b8a37e747663472fb175854d29",
+      "departments": 126,
+      "linkedDepartments": 126,
+      "reportRows": 672391
+    },
+    "CA": {
+      "file": "CA-4180354e6821.json.gz",
+      "sha256": "4180354e68213802e2b7990db4c0a940a3fcc7a43b81aab22605fc784224ef6f",
+      "decodedSha256": "e4fd992590130c35e9f829f33f47cbd8a4c8a8d222422583cd8def38b32cb44a",
+      "directorySha256": "25c96f50eb4596a1d846d7935bede3a0dc575406770032f3f9d2e49c1980b44c",
+      "departments": 506,
+      "linkedDepartments": 504,
+      "reportRows": 2401072
+    },
+    "CO": {
+      "file": "CO-c8631ba200ac.json.gz",
+      "sha256": "c8631ba200ac9eb46df48450369cc890ad96db8c7cc1a7e31fab63ff1f566431",
+      "decodedSha256": "e49890da49282a58d668de1c544f94f8f07f7ddaa834bb95ca702630b7f77c23",
+      "directorySha256": "049d35ac8b6b12eb15994143327253f514a25871c15d19245d04f2a3eb84157c",
+      "departments": 218,
+      "linkedDepartments": 218,
+      "reportRows": 546405
+    },
+    "CT": {
+      "file": "CT-a4eea620d8d7.json.gz",
+      "sha256": "a4eea620d8d7556166d6bf813d3fdd79f4cb66d1ff5aaf3bdabf3b64a6e49c5f",
+      "decodedSha256": "248b5911cd19e433507084545e00b1ce1c2b5d1a1fc9202225200f1720d2b61e",
+      "directorySha256": "8b56ff25f998178e9b0dfeac12f106eb01f805f30be89b8364ed92451c541c1b",
+      "departments": 232,
+      "linkedDepartments": 232,
+      "reportRows": 363422
+    },
+    "DC": {
+      "file": "DC-ade1daffdc57.json.gz",
+      "sha256": "ade1daffdc57968b747eeb60885ef38e74e157729a41cc981cecc7b373d59d63",
+      "decodedSha256": "ca9599ec02b724d13ea2d35b164bb37b53e79d93bcc342e7353e191cf8a1503e",
+      "directorySha256": "221686bc5d9b2274458521d829e87bd1713532870261d28ea8c640a2b451aa66",
+      "departments": 1,
+      "linkedDepartments": 1,
+      "reportRows": 170455
+    },
+    "DE": {
+      "file": "DE-6ec047c68610.json.gz",
+      "sha256": "6ec047c6861024f825fa7d6426c2a93108a98237ad81ce1aac2ae1ad3309e88c",
+      "decodedSha256": "fae4673d0cbefa5293ae8d5676cba323cc196fb958a87a076372734aa6b1ca3f",
+      "directorySha256": "e452c0c1be90e485f4db362c5c5c26d1aa014f9e3596a7b92b140f2cbaaa0a8d",
+      "departments": 61,
+      "linkedDepartments": 61,
+      "reportRows": 66532
+    },
+    "FL": {
+      "file": "FL-883ace4d56af.json.gz",
+      "sha256": "883ace4d56af360c28b739cc3ed06b630ca061d92ca70362da60fa6fc842afd5",
+      "decodedSha256": "2645a0636f8f01c6fe194a0da7d72fab51109ee71746ccb294cd34ef77b9095e",
+      "directorySha256": "dfd2747b3e983249f5d402c1c7e9c8f826fe86674caebe88422c70c68aafd657",
+      "departments": 335,
+      "linkedDepartments": 334,
+      "reportRows": 3084609
+    },
+    "GA": {
+      "file": "GA-265f9926b393.json.gz",
+      "sha256": "265f9926b3939021e2a5c78965817cc929005428fe657be96ffb669963734873",
+      "decodedSha256": "56ec9703298bf79f391c0de6c146adf6914701304b639c2c7062368b11ba5e55",
+      "directorySha256": "91421df0c40dbc21d9dcaac81ebc4e528b805bae28b5f4267fa3b5d9f288ca86",
+      "departments": 365,
+      "linkedDepartments": 365,
+      "reportRows": 846510
+    },
+    "HI": {
+      "file": "HI-f40cb0b4e799.json.gz",
+      "sha256": "f40cb0b4e7995a8d86b4f343b491bfed4d4b2956c29c5aa59e269f60b12f943f",
+      "decodedSha256": "acb63b57ae57de2ce5c532f3585eb15daf7d5cc5fbeabbb768992d3519ee703a",
+      "directorySha256": "dff69b703c712f27b0f043769cc528044c708ee016a0d5c9c4a1bddcd3a67236",
+      "departments": 3,
+      "linkedDepartments": 3,
+      "reportRows": 92222
+    },
+    "IA": {
+      "file": "IA-eb12c9a80069.json.gz",
+      "sha256": "eb12c9a8006943f18b16ae30410c3ca44ea464bdf294d5fa12b7bc57e9f5e881",
+      "decodedSha256": "2cd560e7a86c3315f95fae7f2674e4650f8896cdf773b0a2d6b8a8b6ac7a2f51",
+      "directorySha256": "22534bb20f5e11b02554e2f2f04eee0e1367226235bf555ae48ede65a4ab03ab",
+      "departments": 617,
+      "linkedDepartments": 617,
+      "reportRows": 223525
+    },
+    "ID": {
+      "file": "ID-986010976db4.json.gz",
+      "sha256": "986010976db4a039e431022c31c12259dcde51bc839f2994d5d104255e44379d",
+      "decodedSha256": "53e1b66b6ee818cbef2077d7a419344950fe3dc9c89d71940d02f75a2d2d76dd",
+      "directorySha256": "c0701ae9d538c141751b066a5608ae248beb0a1f062dca390ba180dbf6a389a9",
+      "departments": 109,
+      "linkedDepartments": 109,
+      "reportRows": 122415
+    },
+    "IL": {
+      "file": "IL-556769dce2db.json.gz",
+      "sha256": "556769dce2dbc8d7fed7caff7552d892e75df790b8120eb85394e85a9aad3add",
+      "decodedSha256": "068cc455eb0327654809ed2f0ec6fd669521f684ce8f0a7307607551e50ded43",
+      "directorySha256": "1628edd189be97c1197b5451a000fb82e928caa5a1c5c9787801f8783d8aee77",
+      "departments": 871,
+      "linkedDepartments": 871,
+      "reportRows": 1364755
+    },
+    "IN": {
+      "file": "IN-2df3d689551e.json.gz",
+      "sha256": "2df3d689551eeeb5deae273a1c88c57b03926e252babf88d179ee4a566f968d2",
+      "decodedSha256": "f3b3cd7777454fd6043e9e08949893b98d42c2e5ae9e9a5cbaa42010976095c2",
+      "directorySha256": "eefcb01a7f77e637cac93085554e340dd1c194fbf9787e67bbe620fd384dd479",
+      "departments": 508,
+      "linkedDepartments": 508,
+      "reportRows": 507561
+    },
+    "KS": {
+      "file": "KS-c69976b64822.json.gz",
+      "sha256": "c69976b648229a09dc82de700334b49a38008c85e85a38989cb5b9f4e617737e",
+      "decodedSha256": "b8b62833146a13273147946c7b2894f1d8cf13c5cee18096da998c2c0e2a8d11",
+      "directorySha256": "c4fe036c2519297b9f0477ed3b37a137c0cb39e21e92aab4868c7f16fda968f2",
+      "departments": 319,
+      "linkedDepartments": 319,
+      "reportRows": 283172
+    },
+    "KY": {
+      "file": "KY-2d67e967d3cc.json.gz",
+      "sha256": "2d67e967d3cc8b6d276a3fab71d4213a0e6fd4d18961d96b23a8309c59d8ab4e",
+      "decodedSha256": "87181a3d9ad356e2cabf32e0d3a8453f7323fac6b05e4d7b80df70e2779d2d8f",
+      "directorySha256": "48c6a70b31d5d148b200401588458aa0b736a66ac1a08509bdf7f3fe3c8b4d0d",
+      "departments": 351,
+      "linkedDepartments": 351,
+      "reportRows": 284648
+    },
+    "LA": {
+      "file": "LA-f3ab2d77b31c.json.gz",
+      "sha256": "f3ab2d77b31c65c32d2cec2d75e54c14bfa05c0afac1e3a2524ad8692d2c0ae9",
+      "decodedSha256": "dd672415f4c93b6800dca32304c6570b5fb2101f7dc3fa8b9969506d700f8ce5",
+      "directorySha256": "8129ab7231ab48c3cbbe02b98854c216657960a504b42f8a7347e6f28e0461f5",
+      "departments": 342,
+      "linkedDepartments": 342,
+      "reportRows": 397739
+    },
+    "MA": {
+      "file": "MA-0f8db6939460.json.gz",
+      "sha256": "0f8db6939460a2b033e01b914b6d0a3509350a572e19b14a807c405247bbe326",
+      "decodedSha256": "01dbfaef367ca538c0dc4fbdf93f9c7f0da01e2d560e1fd90611088045c59e53",
+      "directorySha256": "afc89af4ede1916971752493c98814fb040a183337fff776fd41154545d82a02",
+      "departments": 339,
+      "linkedDepartments": 339,
+      "reportRows": 929802
+    },
+    "MD": {
+      "file": "MD-128ab66ca82d.json.gz",
+      "sha256": "128ab66ca82d8a5f4bc09af041478388d4ff2a041d170035bc8e4a60a5c5500a",
+      "decodedSha256": "a90a1d077f08ff3687015b7b02a5a93a8c3232cdd0390d7540e978a42eab416e",
+      "directorySha256": "5244ae33d536f123da935da208dee15c13714594db387c7839fe4652aeda12e1",
+      "departments": 185,
+      "linkedDepartments": 185,
+      "reportRows": 403593
+    },
+    "ME": {
+      "file": "ME-ecc8a2594705.json.gz",
+      "sha256": "ecc8a259470518869e6c9746ec0c95aa1c42b4e8f56c028b39813c282468aea2",
+      "decodedSha256": "7858fd463c8b6fb89103ad29fa3dedde32efc6f46b36af4d6e858e3bfe93cf9a",
+      "directorySha256": "9693fc7b67beee7d020c31867dd4d6c92234905b33ebd170baf2dd0926fba105",
+      "departments": 267,
+      "linkedDepartments": 267,
+      "reportRows": 133156
+    },
+    "MI": {
+      "file": "MI-3e408b5ccc9d.json.gz",
+      "sha256": "3e408b5ccc9d454e6bd8e3b8965e6710607e490c7d02e2019a6cb35cac8c4036",
+      "decodedSha256": "0a717ed2b9e8d9b4653447114debd15105914f1567fa67daae706929947021c7",
+      "directorySha256": "f6a3a20173943b9504c3041a4a10994fa77a70a6006fc14484614f10d6228564",
+      "departments": 816,
+      "linkedDepartments": 815,
+      "reportRows": 796549
+    },
+    "MN": {
+      "file": "MN-b471497dd23b.json.gz",
+      "sha256": "b471497dd23b3be46e6bba4f507e0b2eb453f8fb7fc71a9dceac1b9756251f7c",
+      "decodedSha256": "b36bbe40892d5f05d382cf6cfdd8d01ebd6c82b489fd6d3fdee15a239e22dead",
+      "directorySha256": "34ca188249f0ad9b9c3925cc5dd32d59ae08ac7872cac8ca3a1ac3d179474f99",
+      "departments": 512,
+      "linkedDepartments": 511,
+      "reportRows": 265355
+    },
+    "MO": {
+      "file": "MO-802f91b79cea.json.gz",
+      "sha256": "802f91b79cea305d756376de67887a7930f4716a84181a39c183518df67ff93f",
+      "decodedSha256": "ae36386316ce3091f260b1237d94db78d67933a2b57fbf79158222ab7bc135a6",
+      "directorySha256": "5c1dabf747646f8d3f94d8d0e2cd3d057b3dfefec85b84f233fe200deb3e84b5",
+      "departments": 436,
+      "linkedDepartments": 436,
+      "reportRows": 594690
+    },
+    "MS": {
+      "file": "MS-ec98b85d912c.json.gz",
+      "sha256": "ec98b85d912c1acc1d9a72b69681c42a6b7b85b44628e1543d6c3d0bc0d93c60",
+      "decodedSha256": "a27752298d569f56cb23a0fd00925bca453841335f732aa08ed0153745705d99",
+      "directorySha256": "52df4a477a4c08bc1c54cbd7bd126013cb5b66b0dfa241e74d0b7fe836445fc2",
+      "departments": 621,
+      "linkedDepartments": 621,
+      "reportRows": 142105
+    },
+    "MT": {
+      "file": "MT-6f55789d4e45.json.gz",
+      "sha256": "6f55789d4e450932e0badfa32fec4c8edb365d198229a9c91554c804e9d75778",
+      "decodedSha256": "7c626f47213ebd05afda9e43425e9949c2b62d74b335852d0c495d47168243e5",
+      "directorySha256": "40ba06d51f2c692e8e08e0345f4c07c33485d8f5f5245c7e903f1132069ca2f9",
+      "departments": 117,
+      "linkedDepartments": 117,
+      "reportRows": 72769
+    },
+    "NC": {
+      "file": "NC-302ea52b956d.json.gz",
+      "sha256": "302ea52b956dd82c2014947f0419e756b778d8360ac069524cd2069e1a282280",
+      "decodedSha256": "4fca91ea8187723df19a76e3fe2ac8352628d37637df744c63f94e8e4b94956d",
+      "directorySha256": "892d966492cb194d0fbe44ba3169518d21dbde630c696b6a768788c93064f635",
+      "departments": 837,
+      "linkedDepartments": 837,
+      "reportRows": 785108
+    },
+    "ND": {
+      "file": "ND-c5d7fca31dba.json.gz",
+      "sha256": "c5d7fca31dba766ed431ba3593f2a6dbeb0fe1e0607f6c53251a14318ff4a18e",
+      "decodedSha256": "ca76f59c1eb655017c20202500a0dc78dcd5a55218b7f6ea29752a239912ed6f",
+      "directorySha256": "9aa2d80ceeae6dab8dfedad7b137ce4dc431c3ba78eac59a912090e19f93df28",
+      "departments": 125,
+      "linkedDepartments": 125,
+      "reportRows": 38411
+    },
+    "NE": {
+      "file": "NE-dd180e935c2e.json.gz",
+      "sha256": "dd180e935c2eb2bb5166b887166286da53f4bfafaedc891e7878166f296b1969",
+      "decodedSha256": "7a53df8de9b8d9afce203df2bc89f5e3472b865b37e8f8c909df476685c799fd",
+      "directorySha256": "db142a3dd5273b613e8e3cf7eaad0188281ab76d705a3fa200e37609f43907d4",
+      "departments": 134,
+      "linkedDepartments": 134,
+      "reportRows": 132328
+    },
+    "NH": {
+      "file": "NH-ef00092fa78b.json.gz",
+      "sha256": "ef00092fa78bb6965d463830a18b23e480fabfd1a4363c4d8c55587fe4372620",
+      "decodedSha256": "b6fd6ae0b2131e63e02281b27c6817b4a14eeb0514ef2da82267e8e03d6ab9b9",
+      "directorySha256": "814c2e61947a9a0cc81c6ebfe83a5dacbda25b52c1d7fc1b7ab7a89ca0305270",
+      "departments": 213,
+      "linkedDepartments": 213,
+      "reportRows": 168380
+    },
+    "NJ": {
+      "file": "NJ-ae9981f7ed3b.json.gz",
+      "sha256": "ae9981f7ed3b461f01f9e36536b2ab644600198a759963744bb551d54487d000",
+      "decodedSha256": "36cf52ba18f99985bc33eb9966072cfd10a3b9c321fc4dcf916342c45b469a1a",
+      "directorySha256": "0c89ca325fa0323e6151a269ca815363745cb6b419a1bf695220748c4350e28e",
+      "departments": 588,
+      "linkedDepartments": 588,
+      "reportRows": 382008
+    },
+    "NM": {
+      "file": "NM-be5523a85f44.json.gz",
+      "sha256": "be5523a85f441c36d01b9aaf15244b3e9110d3562b5785df4355d1dc59f2ce39",
+      "decodedSha256": "02e4eb68983ab47e7aaf55e9efa460b59a70908f272a5ff07f33b6cf2fa79872",
+      "directorySha256": "04b5ad3954762d98943bb0e13170582226d82a8b4e2cfbe372c4ffb63a1dcb92",
+      "departments": 240,
+      "linkedDepartments": 238,
+      "reportRows": 226557
+    },
+    "NV": {
+      "file": "NV-dfe69d787aa7.json.gz",
+      "sha256": "dfe69d787aa7331ec3edaae5b08f81d870d65fe355f6018d1d816d3efc8771dc",
+      "decodedSha256": "3334b59fcfb13620fe5346616eb40a81bad5a7e6317c359e7f626a1942c1f19b",
+      "directorySha256": "98ea2c74993a1c89d3668350e0225a6f0f5ab218c4102b7cdf8e1ebdf2919645",
+      "departments": 33,
+      "linkedDepartments": 33,
+      "reportRows": 300189
+    },
+    "NY": {
+      "file": "NY-f1229e55ef96.json.gz",
+      "sha256": "f1229e55ef962fe7c21cf0a3e3e7a0566f3908fc35d90118709a7a7126187d11",
+      "decodedSha256": "17aeb42e7fa58e68b4e559e79c25c584dea72e3712bce45071d21c44d2fcd625",
+      "directorySha256": "92be3d4ed1200fbab58b7e4b639c7d2061577bd101e641c494deb868ae43aee5",
+      "departments": 1368,
+      "linkedDepartments": 1368,
+      "reportRows": 1227453
+    },
+    "OH": {
+      "file": "OH-9f271e5a3974.json.gz",
+      "sha256": "9f271e5a397425b36f013557556f079438bb247f21a6bb624f9950f546e5715a",
+      "decodedSha256": "dd8104aad6d6fa51baa7b4c43634cf3ef5e537075677f9786b9c0231167e589d",
+      "directorySha256": "dc226e87136c30b4aea54939dcc704d2eea7c69db941a790b54f83e5f6b76675",
+      "departments": 13,
+      "linkedDepartments": 13,
+      "reportRows": 24912
+    },
+    "OK": {
+      "file": "OK-55a8b65a86d3.json.gz",
+      "sha256": "55a8b65a86d35f38535fcdc11265068bcf7fc79a3521924b1e14b408a76823a7",
+      "decodedSha256": "8a3bfd93cdc4682fe43940d058922a961770967de2876f1e6ea08a5ed948f17d",
+      "directorySha256": "f9260e779c73a1113dc268660858268341cae6f7e0c709887980765b78063577",
+      "departments": 530,
+      "linkedDepartments": 530,
+      "reportRows": 399017
+    },
+    "OR": {
+      "file": "OR-c77256c344b4.json.gz",
+      "sha256": "c77256c344b4d46e9161b1eb8d72a41acac31767429881a4cd34f971b6f7469f",
+      "decodedSha256": "04781dca83129a82ee08fba8334fc4569b86a745d542b60e6822ef9d5adf2bed",
+      "directorySha256": "0de8bc38ef18107783f6727a568ddc483d7ed2575815955226eed2fc78e5ba5a",
+      "departments": 221,
+      "linkedDepartments": 219,
+      "reportRows": 379477
+    },
+    "PA": {
+      "file": "PA-328d9a169b28.json.gz",
+      "sha256": "328d9a169b285408e28a2fba2962a0cbf922186b78354d6ee8fa11b204e9252a",
+      "decodedSha256": "94fb147c159d5ad1c0816e5e9d1a6996b54a42bb8092d2d7e46c1d4a82b422c2",
+      "directorySha256": "65093c889462eb671321d3676e5e17afdc02d6530ce7309758694e92a72f620b",
+      "departments": 1460,
+      "linkedDepartments": 1454,
+      "reportRows": 609796
+    },
+    "RI": {
+      "file": "RI-6b872feecd1e.json.gz",
+      "sha256": "6b872feecd1e91e6a8ad1458e7a8d2347bac59161d4db2138063a9b41da0bcf8",
+      "decodedSha256": "f63129bd9a9a946d0e4c0ed3374cf807dc698b74811c6b3cb7daa83ed3eeff18",
+      "directorySha256": "dee32f7352ec999eb882db90ccd063153713bc57d68171ef426da11bae13ffb4",
+      "departments": 57,
+      "linkedDepartments": 57,
+      "reportRows": 175362
+    },
+    "SC": {
+      "file": "SC-f5060c049410.json.gz",
+      "sha256": "f5060c0494105c73b3649f8f2238b94fcb71bac30a8f583989974731c0887e39",
+      "decodedSha256": "5dd08e335e388b72d6e7ee5b387ab371d1db64ea718778c13960eb4aea9d0b83",
+      "directorySha256": "c09c0fac3aa1d7384ffa3ec9977ff36a1347ccc60f9685e7d72d0265f60a7c58",
+      "departments": 420,
+      "linkedDepartments": 420,
+      "reportRows": 559750
+    },
+    "SD": {
+      "file": "SD-ff5004601e1b.json.gz",
+      "sha256": "ff5004601e1b8f71fa0d711ae3e9b525661a7cfbd1d123a56ae08e61c408e9c2",
+      "decodedSha256": "8678b02a56204a1f9ea7d8df4cae0628aef88e1aa39cda92e21afb062231dfdf",
+      "directorySha256": "b9039159f98150508d24b71eee5db2d4d3e10915873c147479727fed6e403044",
+      "departments": 118,
+      "linkedDepartments": 118,
+      "reportRows": 40979
+    },
+    "TN": {
+      "file": "TN-cf550f972b5f.json.gz",
+      "sha256": "cf550f972b5f0776b87f918ffe38b5a57c5fc4c2beb56bad5370aaa07757e4fe",
+      "decodedSha256": "8406e5b89235760ad0f70eada7ed5ea9976664a2909303c77a66b5863345d0aa",
+      "directorySha256": "066cd3f2bffb95d35bf417804489df3f4171f5d68131366de017692ce7bf5066",
+      "departments": 539,
+      "linkedDepartments": 539,
+      "reportRows": 702935
+    },
+    "TX": {
+      "file": "TX-b693309a9af2.json.gz",
+      "sha256": "b693309a9af23e4534882ce5c3bac1151fc665a310450f0d50d7f5a673442561",
+      "decodedSha256": "4540fe9fbba06f756d06f42bf4917d69c3fa0965168267a424d16415911c084a",
+      "directorySha256": "ac378ccf3def318f1fa0528c349ced92320869e86b79b629cd0d7a390bae15fd",
+      "departments": 932,
+      "linkedDepartments": 932,
+      "reportRows": 1989414
+    },
+    "UT": {
+      "file": "UT-c2f65bf1c336.json.gz",
+      "sha256": "c2f65bf1c336b01f1145ad554d07a72da9c4cbe474ac0540221b9eaeb31b76d6",
+      "decodedSha256": "8ec66b4bfd90c49427a335a258e0bb48d845219c4748f9c4dc5680f722cc2c06",
+      "directorySha256": "d31724059043c4ff2e15efef6810fbba372d26e10b7cf5fe0f0fcfcbdb059ce3",
+      "departments": 109,
+      "linkedDepartments": 109,
+      "reportRows": 164577
+    },
+    "VA": {
+      "file": "VA-98c76d5e7f3c.json.gz",
+      "sha256": "98c76d5e7f3cc83674ab95481dab447f69ddb086967cc7f720f8641372012633",
+      "decodedSha256": "e2763e8479f2025fa6b36db7dba0147378a127557c81e525ab7f52f1dbab1f86",
+      "directorySha256": "0c86dbe76c97cff261e6ad9af7569b5d2932fa1b9fbf62b9d40955387b488eb1",
+      "departments": 402,
+      "linkedDepartments": 402,
+      "reportRows": 858382
+    },
+    "VT": {
+      "file": "VT-52dd221c6db3.json.gz",
+      "sha256": "52dd221c6db324f959899a9a2174dccb4ebe16c75fa88721cb33b29712d8dcdd",
+      "decodedSha256": "2704a4429e908111bd76678ccd5551b278698da0b58d3d763590dfd70e6cdff5",
+      "directorySha256": "07092636c3389ec2c6ff1e2d79403f7f2134b690246551a1d06c573d698597d1",
+      "departments": 105,
+      "linkedDepartments": 105,
+      "reportRows": 42827
+    },
+    "WA": {
+      "file": "WA-a8863af4773e.json.gz",
+      "sha256": "a8863af4773eea6dc145ee490802585089f6e9a14919633c105a7babdcae6c13",
+      "decodedSha256": "2bd55bd658b6b278dbf682a659fd6a982dcb1d57d95f23e3d0a7ff70a1195536",
+      "directorySha256": "14b5b4ba547a41dacf963668ec48c3d92b840a21d81875237fc8988a3872459d",
+      "departments": 266,
+      "linkedDepartments": 265,
+      "reportRows": 705416
+    },
+    "WI": {
+      "file": "WI-8f9255b49ee0.json.gz",
+      "sha256": "8f9255b49ee0433c248349e22008a69253da706e647bb1c5b81d9e86dc01b733",
+      "decodedSha256": "265106059fe0cbcd4f52e07c15fc1d3f73b46759081bd81d44dcb25ccdc98e45",
+      "directorySha256": "dd24dd569ed3b46c15c47a69be07521f42276d60c291d8d744e610a8d56126a6",
+      "departments": 607,
+      "linkedDepartments": 607,
+      "reportRows": 386167
+    },
+    "WV": {
+      "file": "WV-7199ab9a3425.json.gz",
+      "sha256": "7199ab9a342561f6e57aaa9286e9ec174696bf71b942288ca99978360664a6cf",
+      "decodedSha256": "499f96c4da91fec98130229d9b5734007eef101227ec19d1a022a18161623e7c",
+      "directorySha256": "0c692a7582d9fad5be2c54be61784b947ec65bec08e1c38eaa4c770b1e067355",
+      "departments": 379,
+      "linkedDepartments": 379,
+      "reportRows": 156068
+    },
+    "WY": {
+      "file": "WY-fc0eb7200780.json.gz",
+      "sha256": "fc0eb7200780ee5f252594e29efbfa4b0b2a8e9c32d89470522d13468fad53c6",
+      "decodedSha256": "8204371440e08043c2a1eeaf02bfa35bb179e33dd66416b5651e27c37a5dcfbd",
+      "directorySha256": "f12b4ac9f010ce544089b5595c492446268b471d7f51faf677582338b3d24c4a",
+      "departments": 68,
+      "linkedDepartments": 68,
+      "reportRows": 37040
+    }
+  }
+}

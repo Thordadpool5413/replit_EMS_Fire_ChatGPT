@@ -1,0 +1,179 @@
+import type { Plugin } from 'vite';
+import { execFile, execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+
+export function providerCatalog(root: string): Plugin {
+  let directory: Promise<string> | undefined;
+  let dev = false;
+  const temporaryDirectories = new Set<string>();
+  let catalogCommit: string | undefined;
+  let prebuiltCheck: Promise<string | undefined> | undefined;
+  const newestMtime = async (target: string): Promise<number> => {
+    let entries;
+    try {
+      entries = await readdir(target, { withFileTypes: true });
+    } catch {
+      try {
+        return (await stat(target)).mtimeMs;
+      } catch {
+        return 0;
+      }
+    }
+    const values = await Promise.all(entries.map((entry) =>
+      newestMtime(path.join(target, entry.name)),
+    ));
+    return Math.max(0, ...values);
+  };
+  const currentCommit = () => execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+  const invalidate = () => { directory=undefined; prebuiltCheck=undefined; };
+  const currentPrebuilt = () => (prebuiltCheck ??= (async () => {
+    const publicDir = path.join(root, 'dist/public');
+    const providersDir = path.join(publicDir, 'data/providers');
+    const required = requiredProviderCatalogAssets();
+    const revision = catalogCommit ?? currentCommit();
+    try {
+      const metadata=JSON.parse(await readFile(path.join(publicDir,'source-revision.json'),'utf8'));
+      if(!providerCatalogRevisionMatches(metadata,revision))return undefined;
+      await Promise.all(required.map(async file => {
+        const entry=await stat(path.join(publicDir,file));
+        if(!entry.isFile()||entry.size===0)throw Error('Invalid prebuilt provider asset '+file);
+      }));
+    } catch {
+      return undefined;
+    }
+    const latestSource = Math.max(...await Promise.all([
+      'src',
+      'build',
+      'public/registry',
+      'public/data',
+      'vite.config.ts',
+      'package.json',
+      '../../research/clinical-intelligence/pecos-q4-2026',
+      '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+      '../../research/clinical-intelligence/mo-medical-direction-2026-12-02.json',
+      '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
+      '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
+      '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
+      '../../DATA_DISPLAY_MAPPING.json',
+    ].map((file) => newestMtime(path.join(root, file)))));
+    if ((await stat(path.join(publicDir, 'index.html'))).mtimeMs < latestSource) return undefined;
+    return providersDir;
+  })());
+  const generate = () =>
+    (directory ??= (async () => {
+      if (dev) {
+        const prebuilt = await currentPrebuilt();
+        if (prebuilt) return prebuilt;
+      }
+      const output = await mkdtemp(path.join(tmpdir(), 'ems-provider-directory-'));
+      temporaryDirectories.add(output);
+      try {
+        const workspaceScripts = path.resolve(root, '../../scripts');
+        const require = createRequire(path.join(workspaceScripts, 'package.json'));
+        const result = await promisify(execFile)(
+          process.execPath,
+          ['--import', require.resolve('tsx'), path.join(root, 'build/assembleProviders.ts'), output],
+          { cwd: root },
+        );
+        console.info(result.stdout.trim());
+        return output;
+      } catch (error) {
+        await rm(output, { recursive: true, force: true });
+        temporaryDirectories.delete(output);
+        directory = undefined;
+        throw error;
+      }
+    })());
+  const cleanup = async () => {
+    if (directory) await directory.catch(()=>undefined);
+    await Promise.all([...temporaryDirectories].map(dir=>rm(dir,{recursive:true,force:true})));
+    temporaryDirectories.clear();
+  };
+  return {
+    name: 'department-profile-directory',
+    configureServer(server) {
+      dev = true;
+      catalogCommit=currentCommit();
+      // Replit may pull source changes while the Vite process remains alive. A generated
+      // provider shard must never be served from a different repository revision.
+      const dependencies=['src/data','src/services','build','public/registry','public/data',
+        '../../research/clinical-intelligence/pecos-q4-2026',
+        '../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',
+        '../../research/clinical-intelligence/mo-medical-direction-2026-12-02.json',
+        '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
+        '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
+        '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
+        '../../DATA_DISPLAY_MAPPING.json'].map(file=>path.resolve(root,file));
+      server.watcher.add(dependencies.filter(file=>!file.startsWith(root+path.sep)));
+      server.watcher.on('all',(event,file)=>{
+        if(!['add','change','unlink','addDir','unlinkDir'].includes(event))return;
+        const absolute=path.resolve(root,file);
+        if(dependencies.some(dep=>absolute===dep||absolute.startsWith(dep+path.sep)))invalidate();
+      });
+      server.httpServer?.once('close', () => {
+        void cleanup();
+      });
+      server.middlewares.use(async (req, res, next) => {
+        const match = /\/data\/providers\/([A-Za-z0-9-]+\.json(?:\.gz)?)(?:\?.*)?$/.exec(
+          req.url ?? '',
+        );
+        if (!match) return next();
+        try {
+          const revision=currentCommit();
+          if(revision!==catalogCommit){catalogCommit=revision;invalidate();}
+          const bytes = await readFile(path.join(await generate(), match[1]));
+          res.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/gzip' : 'application/json');
+          res.setHeader('Cache-Control','no-store');
+          res.setHeader('X-Provider-Catalog-Commit',revision);
+          res.end(bytes);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') return next();
+          next(error);
+        }
+      });
+    },
+    async generateBundle() {
+      const output = await generate();
+      for (const file of await readdir(output)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'data/providers/' + file,
+          source: await readFile(path.join(output, file)),
+        });
+      }
+    },
+    async closeBundle() {
+      if (!dev) await cleanup();
+    },
+  };
+}
+
+const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+const RECONCILIATION_SOURCES = ['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'];
+export function requiredProviderCatalogAssets() {
+  const stateAssets=STATE_CODES.flatMap(state=>[
+    state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
+    'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
+    'ambulance-operators-'+state,'stations-'+state,'contacts-'+state,
+    'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,'operations-reconciliation-'+state,'reconciliation-'+state,'field-lineage-'+state,'integration-verification-'+state,'source-delivery-public-'+state,'source-delivery-supplemental-'+state,
+  ]);
+  // The same assembler emits all of these shards. A partial prebuilt directory must
+  // be regenerated rather than quietly hiding previously acquired evidence.
+  const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
+  return ['index.html','source-revision.json','data/providers/equipment-evidence-priority.json.gz',...[
+    ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
+    'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
+    'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
+  ].map(file=>'data/providers/'+file+'.json'), ...RECONCILIATION_SOURCES.flatMap(id => {
+    const ledger = 'data/providers/reconciliation-source-' + id + '.json';
+    return [ledger, ledger + '.gz'];
+  })];
+}
+export function providerCatalogRevisionMatches(metadata: unknown, expected: string) {
+  const value=metadata as {schemaVersion?:number;sourceCommitSha?:string}|null;
+  return Boolean(value&&value.schemaVersion===1&&/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(expected)&&value.sourceCommitSha===expected.toLowerCase());
+}

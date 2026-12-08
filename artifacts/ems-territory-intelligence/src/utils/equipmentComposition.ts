@@ -20,8 +20,8 @@ export function recordedVendorPenetration(coverage:Coverage|undefined,family:str
  const ranked=Object.entries(coverage?.vendorCounts??{}).filter(([id,count])=>id!=='zoll'&&count>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const leader=ranked[0];const zoll=coverage?.vendorCounts.zoll??0;
  return {denominator,zoll,topCompetitor:leader?{id:leader[0],count:leader[1],tied:ranked.filter(([,n])=>n===leader[1]).map(([id])=>id)}:null,
-  zollPercent:family!=='all'&&denominator>0?zoll/denominator*100:null,
-  competitorPercent:family!=='all'&&denominator>0&&leader?leader[1]/denominator*100:null,
+  zollPercent:family!=='all'&&denominator>0&&Boolean(coverage?.reported)?zoll/denominator*100:null,
+  competitorPercent:family!=='all'&&denominator>0&&Boolean(coverage?.reported)&&leader?leader[1]/denominator*100:null,
   evidenceStatus:!coverage?.reported?'no-equipment-evidence':'partial-recorded-evidence',
   statewideMarketShareEstablished:false as const,
  };

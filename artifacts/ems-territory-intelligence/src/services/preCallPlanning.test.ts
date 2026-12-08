@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {Agency} from '../types';
 import {createIntelligenceFact,type IntelligenceKind} from './documentedIntelligence';
-import {buildPreCallPlan,formatPreCallPlan,CALL_FOCUS_LABELS,type CallFocus} from './preCallPlanning';
+import {buildPreCallPlan,applyOperationalCallContext,formatPreCallPlan,CALL_FOCUS_LABELS,type CallFocus} from './preCallPlanning';
+import {makeContext,type Projection,type ProviderRef,type Scalar} from './providerSourceContextCore';
 const now=Date.parse('2026-11-24T12:00:00Z'),day=86400000;
 const a={id:'registry-FDID-FL-12345',name:'Example Fire Department',stateCode:'FL',registryIdentity:{sourceName:'USFA NFDR',identifier:'12345',stateCode:'FL',name:'Example Fire Department',sourceUrl:'https://apps.usfa.fema.gov/registry/search',retrievedAt:'2026-11-20'}} as Agency;
 const fact=(id:string,kind:IntelligenceKind,value:string,documentDate='2026-11-01',record='record-'+id,dueDate?:string)=>createIntelligenceFact(a,{kind,value,documentDate,sourceName:'Example City',sourceRecordId:record,sourceUrl:'https://example.gov/'+record,dueDate},id,now);
@@ -58,4 +59,41 @@ test('all focus options give three distinct questions, an objective, hypothetica
 test('contract, grant, capital and award plans remain verification questions not confirmed purchasing commitments',()=>{
  const cases=[['contract-expiration','2027-01-01','Contract review'],['grant-awarded','$10000','Grant scope'],['capital-approved','Monitor capital approval','Capital planning'],['procurement-awarded','Awarded purchase','Award follow-up']] as const;
  for(const [kind,value,topic] of cases){const p=plan(withDocs(fact('doc',kind,value)));assert.equal(p.topic,topic);assert.equal(p.status,'document-led');assert.ok(p.source);assert.equal(p.points.questions.length,3);}
+});
+
+test('confirmed operational context informs the actual exploratory plan without changing priority or commercial status',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const row:Record<string,Scalar>={label:'NERIS registered units (all types)',value:14,'source.label':'NERIS department directory · FD12345678','source.url':'https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?'+new URLSearchParams({where:"neris_id = 'FD12345678'"}),'source.date':'2026-11-29',reportingPeriod:'Source exported 2026-11-29'};
+ const projection:Projection={groups:[{id:'operations',category:'operations',subject:'Registered units',storage:'Fixture',rows:[Object.entries(row).map(([field,value])=>({field,path:field,value}))]}],counts:{mapped:{},unmapped:{}}};
+ const context=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:12345'),[projection]);
+ const base=plan(a,'installed-monitor'),enriched=applyOperationalCallContext(base,context,ref);
+ assert.equal(base.status,'discovery');assert.equal(enriched.status,base.status);
+ assert.equal(enriched.priority,base.priority);assert.equal(enriched.source,base.source);
+ assert.equal(enriched.points.questions[0],base.points.questions[0]);
+ assert.equal(enriched.points.questions[2],base.points.questions[2]);
+ assert.match(enriched.points.questions[1],/which registered units are active/);
+ assert.match(enriched.context,/registered units \(all types\): 14/);
+ assert.match(enriched.context,/not individual apparatus/);
+ assert.match(enriched.context,/2026-11-29/);
+ assert.match(formatPreCallPlan(enriched,context),/which registered units are active/);
+ assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
+ assert.equal(applyOperationalCallContext(base,context,undefined),base);
+ const documented=plan(withDocs(fact('fleet','installed-monitor','ZOLL X Series')),'installed-monitor');
+ assert.equal(applyOperationalCallContext(documented,context,ref),documented);
+ const reviewing=plan({...a,registryIdentity:undefined});
+ assert.equal(applyOperationalCallContext(reviewing,context,ref),reviewing);
+});
+
+test('product-specific grant evidence guides discovery questions without changing commercial status',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const row:Record<string,Scalar>={recordId:'grant-1',sourceField:'stateEmsObservation.purpose',start:0,family:'aed',matchedText:'AED',quantity:4,role:'grant-recipient','source.label':'Grant','source.url':'https://example.gov/grant','source.date':'2026-01-01'};
+ const p:Projection={groups:[{id:'equipment-document-references',category:'equipment',subject:'Grant reference',storage:'Fixture',rows:[Object.entries(row).map(([field,value])=>({field,path:field,value}))]}],counts:{mapped:{},unmapped:{}}};
+ const context=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:12345'),[p]);
+ const base=plan(a,'installed-aed'),enriched=applyOperationalCallContext(base,context,ref);
+ assert.equal(enriched.status,base.status);assert.equal(enriched.priority,base.priority);assert.equal(enriched.source,base.source);
+ assert.match(enriched.points.questions[0],/literal count 4/);
+ assert.match(enriched.context,/not installed stock/);
+ assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
+ const monitor=plan(a,'installed-monitor');
+ assert.equal(applyOperationalCallContext(monitor,context,ref),monitor);
 });

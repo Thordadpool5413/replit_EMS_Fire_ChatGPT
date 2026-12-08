@@ -1,0 +1,14 @@
+{
+  "artifactId": 16088183674,
+  "completeHistories": 15,
+  "contractPackDigest": "5f2ed7dc338aa8967148507322f1d4adb802a83ec739b65cf86c6bb01f5bf58c",
+  "contractRecords": 63,
+  "grantPackDigest": "2a041295eeff4a35eb1f781ede2f6691b64165683978d21084ff06119ae1abe3",
+  "grantRecords": 8,
+  "histories": 15,
+  "providerRelationshipsClosed": 0,
+  "sourceContractPopulation": 377,
+  "transactionPackDigest": "962b3c52704920911bc29a9e94287fad051810d7b2907af4b6cce2d12e65f78a",
+  "uniqueTransactions": 36,
+  "workflowRun": 47884800543
+}

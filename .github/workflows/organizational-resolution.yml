@@ -1,0 +1,105 @@
+name: Organizational crosswalk and resumable federal evidence
+on:
+  push:
+    branches: [intelligence/organizational-resolution-20261208]
+    paths:
+      - '.github/workflows/organizational-resolution.yml'
+      - 'scripts/data/report_recipient_crosswalk.py'
+      - 'scripts/data/test_report_recipient_crosswalk.py'
+      - 'scripts/data/acquire_contract_annual_archive.py'
+      - 'scripts/data/test_acquire_contract_annual_archive.py'
+  workflow_dispatch:
+    inputs:
+      refresh_archives:
+        description: 'Allow rescanning already examined archive target sets'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: organizational-resolution-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  crosswalk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Test exact source population and crosswalk guards
+        run: |
+          python3 -m unittest discover -s scripts/data -p 'test_report_recipient_crosswalk.py'
+          python3 scripts/data/report_recipient_crosswalk.py --output generated-artifacts/recipient-source-audit
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-ems-unit.mjs
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Verify source-to-built-provider relationship reconciliation
+        run: |
+          python3 scripts/data/report_fema_recipient_identity.py --output generated-artifacts/fema-recipient-reconciliation
+          python3 scripts/data/report_recipient_crosswalk.py --built-worklist generated-artifacts/fema-recipient-reconciliation/fema-recipient-identity-worklist.json --output generated-artifacts/recipient-crosswalk
+          python3 scripts/data/validate_national_reconciliation.py
+          python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_source_value_delivery.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: organizational-crosswalk-evidence
+          path: |
+            generated-artifacts/recipient-source-audit/
+            generated-artifacts/fema-recipient-reconciliation/
+            generated-artifacts/recipient-crosswalk/
+          if-no-files-found: warn
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - run: python3 -m unittest discover -s scripts/data -p 'test_acquire_contract_annual_archive.py'
+      - name: Recover last successful same-branch acquisition checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          CURRENT_RUN: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$BRANCH" -f status=completed -F per_page=100 --jq '.workflow_runs[] | select(.name == "Organizational crosswalk and resumable federal evidence") | .id')
+          for run_id in $ids; do
+            if [ "$run_id" = "$CURRENT_RUN" ]; then continue; fi
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs" --jq '[.jobs[] | select(.name == "acquisition" and .conclusion == "success")] | length')
+            if [ "$ok" -eq 1 ]; then
+              gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name resumable-contract-evidence --dir "$RUNNER_TEMP/prior-contract-evidence"
+              test -s "$RUNNER_TEMP/prior-contract-evidence/contract-acquisition-checkpoint.json"
+              break
+            fi
+          done
+      - name: Run independent bounded archive and direct native history acquisition
+        env:
+          REFRESH_ARCHIVES: ${{ inputs.refresh_archives }}
+        run: |
+          set -euo pipefail
+          args=()
+          prior="$RUNNER_TEMP/prior-contract-evidence/contract-acquisition-checkpoint.json"
+          if [ -f "$prior" ]; then args+=(--checkpoint "$prior"); fi
+          if [ "$REFRESH_ARCHIVES" = "true" ]; then args+=(--refresh-archives); fi
+          python3 scripts/data/acquire_contract_annual_archive.py --output generated-artifacts/contract-annual-archive --limit 4 --rest-limit 8 "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resumable-contract-evidence
+          path: generated-artifacts/contract-annual-archive/
+          if-no-files-found: warn

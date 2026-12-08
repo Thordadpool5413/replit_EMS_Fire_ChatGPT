@@ -59,7 +59,7 @@ export const nerisAddressText=(a:Address)=>a.filter(Boolean).join(', ');
 export const nerisCatalogDate=DATE;
 export function nerisObjectUrl(layer:0|1,oid:number){return SOURCE+'/'+layer+'/query?'+new URLSearchParams({where:'OBJECTID='+oid,outFields:'OBJECTID,neris_id,export_date',returnGeometry:'true',outSR:'4326',f:'pjson'});}
 export async function loadNerisStateCatalog(s:string){
- const i=await loadIndex(),c=i.chunks.find(c=>c.state===s);return {retrievedAt:i.retrievedAt,departments:c?await loadShard(c):[]};
+ const i=await loadIndex(),c=i.chunks.find(c=>c.state===s);return {retrievedAt:i.retrievedAt,sha256:c?.sha256,departments:c?await loadShard(c):[]};
 }
 export async function loadNerisDepartment(id:string){
  if(!native.test(id))throw Error('Invalid NERIS identifier');

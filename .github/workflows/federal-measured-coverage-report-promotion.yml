@@ -1,0 +1,36 @@
+name: Promote measured federal coverage reports
+on:
+  push:
+    branches: [federal-measured-coverage-report-promotion-20261207]
+    paths: ['.github/workflows/federal-measured-coverage-report-promotion.yml','scripts/data/promote_measured_federal_coverage.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/federal-measured-coverage-report-promotion-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: federal-intelligence-coverage-reconciliation
+          run-id: 47887091251
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/coverage-rebuild
+      - name: Validate exact measured candidate and permitted source changes
+        run: python3 scripts/data/promote_measured_federal_coverage.py "${RUNNER_TEMP}/coverage-rebuild"
+      - name: Commit reviewed reports only; full CI remains required
+        run: |
+          git diff --check
+          git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json docs/federal-measured-coverage-promotion-2026-12-07.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain exact measured canonical coverage reports from verified artifact bytes'
+          git push origin HEAD:refs/heads/federal-measured-coverage-report-promotion-20261207

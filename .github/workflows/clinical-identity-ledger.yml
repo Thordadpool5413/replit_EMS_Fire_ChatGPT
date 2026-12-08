@@ -1,0 +1,100 @@
+name: Clinical exact identity ledger
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+    paths:
+      - '.github/workflows/clinical-identity-ledger.yml'
+      - 'scripts/data/export_clinical_identity_ledger.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: python scripts/data/export_clinical_identity_ledger.py
+      - run: |
+          mkdir -p "$RUNNER_TEMP/clinical-directory"
+          pnpm --filter @workspace/scripts exec tsx ../artifacts/ems-territory-intelligence/build/assembleProviders.ts "$RUNNER_TEMP/clinical-directory"
+      - name: Validate and export exact source identities
+        run: |
+          python - <<'PY'
+          import json, pathlib, os, re, shutil
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'clinical-directory'
+          out=pathlib.Path('clinical-route-ledger');out.mkdir()
+          routes=[];profiles=set()
+          def key(ref):
+              st=ref['state'];id=ref['id']
+              if ref['source']=='neris':return 'NERIS:'+id
+              if ref['source']=='state-ems':return 'STATE-EMS:'+st+':'+('license' if st in ('FL','MA') else 'agency-code')+':'+id
+              return id.replace('usfa:','FDID:',1).replace('nppes:','NPI:',1)
+          files=sorted(src.glob('clinical-routes-*.json'))
+          assert len(files)==51
+          for p in files:
+              st=p.stem[-2:]
+              raw=json.loads((src/(st+'.json')).read_text())
+              canonical={(st,key(r['ref'])) for r in raw}
+              assert len(canonical)==len(raw)
+              profiles.update(canonical)
+              rr=json.loads(p.read_text())
+              assert all(r['state']==st and (st,r['providerKey']) in canonical for r in rr)
+              assert len({r['sourceKey'] for r in rr})==len(rr)
+              routes.extend(rr)
+              shutil.copyfile(p,out/p.name)
+          assert len({(r['state'],r['sourceKey']) for r in routes})==len(routes)
+          assert {(r['state'],r['providerKey']) for r in routes}==profiles
+          print('Validated source routes',len(routes),'canonical profiles',len(profiles))
+          (out/'manifest.json').write_text(json.dumps({'states':51,'source_routes':len(routes),'profiles':len(profiles),'commit':os.environ['GITHUB_SHA']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clinical-route-ledger
+          path: clinical-route-ledger/
+          retention-days: 7
+          if-no-files-found: error
+  additional-state-registries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acquire Missouri air ambulance roster and public agency location schemas
+        run: |
+          python - <<'PY'
+          import pathlib,json,urllib.request,urllib.parse,hashlib
+          out=pathlib.Path('clinical-extra-state-sources');out.mkdir()
+          def fetch(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'EMS public data reconciliation','Accept':'application/json'}),timeout=35) as r:return json.load(r)
+          logs={}
+          try:
+              url='https://data.mo.gov/resource/6xq5-em5d.json?$limit=10000'
+              rows=fetch(url);assert isinstance(rows,list) and len(rows)<10000
+              fields={'service_classification','service_name','service_license_number','service_city','service_county','service_user_position','user_full_name'}
+              (out/'MO-air.json').write_text(json.dumps({'url':url,'rows':[{k:v for k,v in r.items() if k in fields} for r in rows]}))
+              logs['MO-air']={'status':'retrieved','rows':len(rows)}
+          except Exception as e:logs['MO-air']={'status':'error','detail':str(e)}
+          for st,layer in [('CO','https://www.cohealthmaps.dphe.state.co.us/arcgis/rest/services/OPEN_DATA/cdphe_ems_ambulance_agencies/MapServer/0'),('MO','https://services6.arcgis.com/r9ddpXHABk7voAmS/arcgis/rest/services/Ambulance_Services/FeatureServer/0')]:
+              try:
+                  schema=fetch(layer+'?f=json')
+                  fields=[{'name':f['name'],'alias':f.get('alias'),'type':f.get('type')} for f in schema['fields']]
+                  count=fetch(layer+'/query?'+urllib.parse.urlencode({'where':'1=1','returnCountOnly':'true','f':'json'}))['count']
+                  (out/(st+'-agency-schema.json')).write_text(json.dumps({'url':layer,'fields':fields,'record_count':count}))
+                  logs[st+'-agency-location']={'status':'schema_and_count_retrieved','rows':count}
+              except Exception as e:logs[st+'-agency-location']={'status':'error','detail':str(e)}
+          (out/'additional-acquisition-log.json').write_text(json.dumps(logs))
+          print(logs)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clinical-extra-state-sources
+          path: clinical-extra-state-sources/
+          retention-days: 7
+          if-no-files-found: error

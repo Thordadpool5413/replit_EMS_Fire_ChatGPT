@@ -21,11 +21,11 @@ export const TcoCumulativeSavingsChart: React.FC<TcoCumulativeSavingsChartProps>
   const reportedUnits = agency.installedFleet?.defibUnitsCount;
   const hasReportedUnits = typeof reportedUnits === 'number' && Number.isFinite(reportedUnits);
   const tco = calculateAgencyFleetTco(agency, 5);
-  if (!hasReportedUnits || reportedUnits <= 0) {
+  if (!hasReportedUnits || reportedUnits <= 0 || tco.unitCount<=0) {
     return (
       <div role="status" className={`rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 ${className}`}>
         {hasReportedUnits
-          ? 'TCO estimate not calculated: 0 defibrillator units reported.'
+          ? 'TCO estimate not calculated: a positive whole monitor count and an unambiguous benchmark model are required.'
           : 'TCO estimate not calculated: defibrillator unit count not reported.'}
       </div>
     );
@@ -42,8 +42,8 @@ export const TcoCumulativeSavingsChart: React.FC<TcoCumulativeSavingsChartProps>
     const zollService = Math.round(units * (tco.zollServiceTotal / (5 * units)) * yr);
     const zollBatteries = Math.round(units * (tco.zollBatteryTotal / (5 * units)) * yr);
     const zollConsumables = Math.round(units * (tco.zollConsumablesTotal / (5 * units)) * yr);
-    // Trade-in credit applies in Year 1
-    const zollTotal = Math.max(0, (zollService + zollBatteries + zollConsumables) - tco.totalTradeInCredit);
+    // Capital credit is outside the operating trajectory.
+    const zollTotal = zollService + zollBatteries + zollConsumables;
 
     const cumulativeSavings = incumbentTotal - zollTotal;
 
@@ -76,17 +76,17 @@ export const TcoCumulativeSavingsChart: React.FC<TcoCumulativeSavingsChartProps>
             <span>Illustrative 5-Year TCO Benchmark</span>
           </h3>
           <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Not reported agency spending. Inputs: {units} reported defibrillator units and five years; benchmark {tco.incumbentModel} vs {tco.zollModel}; per-unit annual service {formatCurrency(tco.matchedIntel.incumbentAnnualServicePerUnit)} vs {formatCurrency(tco.matchedIntel.zollAnnualServicePerUnit)}, 5-year batteries {formatCurrency(tco.matchedIntel.incumbentBattery5YrCostPerUnit)} vs {formatCurrency(tco.matchedIntel.zollBattery5YrCostPerUnit)}, annual consumables {formatCurrency(tco.matchedIntel.incumbentConsumableAnnualPerUnit)} vs {formatCurrency(tco.matchedIntel.zollConsumableAnnualPerUnit)}, and trade-in assumption {formatCurrency(tco.matchedIntel.zollTradeInCreditPerUnit)}/unit. Method: five-year service, battery, and consumables cost difference plus modeled trade-in credit.
+            Not reported agency spending. Inputs: {units} reported defibrillator units and five years; benchmark {tco.incumbentModel} vs {tco.zollModel}; per-unit annual service {formatCurrency(tco.matchedIntel.incumbentAnnualServicePerUnit)} vs {formatCurrency(tco.matchedIntel.zollAnnualServicePerUnit)}, 5-year batteries {formatCurrency(tco.matchedIntel.incumbentBattery5YrCostPerUnit)} vs {formatCurrency(tco.matchedIntel.zollBattery5YrCostPerUnit)}, annual consumables {formatCurrency(tco.matchedIntel.incumbentConsumableAnnualPerUnit)} vs {formatCurrency(tco.matchedIntel.zollConsumableAnnualPerUnit)}, and trade-in assumption {formatCurrency(tco.matchedIntel.zollTradeInCreditPerUnit)}/unit. Method: five-year service, battery, and consumables cost difference; trade-in is not included.
           </p>
         </div>
 
         {/* Unboxed Tabular Total 5-Year Net Savings Readout */}
         <div className="text-left sm:text-right border-l-2 sm:border-l-0 sm:border-r-2 border-emerald-600 pl-3 sm:pl-0 sm:pr-3">
           <span className="text-[10px] uppercase text-slate-500 dark:text-slate-400 font-semibold block">
-            5-Yr Net Cash Savings (Incl. {formatCurrency(tco.totalTradeInCredit, { compact: false })} Trade-In)
+            5-Yr Illustrative Operating Difference
           </span>
           <span className="pi-metric-large font-bold text-emerald-700 dark:text-emerald-400">
-            +{formatCurrency(tco.totalSavingsIncludingTradeIn, { compact: false })}
+            +{formatCurrency(tco.fiveYearOperatingSavings, { compact: false })}
           </span>
         </div>
       </div>
@@ -187,7 +187,7 @@ export const TcoCumulativeSavingsChart: React.FC<TcoCumulativeSavingsChartProps>
           </div>
           <div className="flex items-baseline justify-between gap-2 pt-2">
             <span className="text-slate-700 dark:text-slate-300 font-medium shrink-0">
-              {tco.zollModel} Contracted Burden (Net of {formatCurrency(tco.totalTradeInCredit, { compact: false })} Trade-In)
+              {tco.zollModel} Illustrative Operating Cost
             </span>
             <span className="flex-1 border-b border-dotted border-slate-300 dark:border-slate-700 mx-2" />
             <span className="pi-metric-table font-semibold text-slate-900 dark:text-white text-right shrink-0">

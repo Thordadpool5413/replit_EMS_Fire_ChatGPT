@@ -6,13 +6,16 @@ import {createMunicipalDiscoveryService} from '../lib/municipalSpendingDiscovery
 import {parseMunicipalQuery} from '../lib/municipalDiscoveryContract';
 import {authorizedSamGateway,readSamConfig,createSamDiscoveryService,SamDiscoveryError} from '../lib/samSolicitationDiscovery';
 import {parseSamQuery} from '../lib/samDiscoveryContract';
-import {boundedJson} from '../lib/publicIntelligenceDiscovery';
-import {FEED_SOURCE_URL,validateDiscoveryFeed} from '../lib/recurringDiscoveryContract';
+import {createNationalProcurementService} from '../lib/nationalProcurementCollector';
+import {nationalStates} from '../lib/nationalProcurementContract';
+import {createLocalProcurementService} from '../lib/localProcurementCollector';
+import {localStates,localScopeIds} from '../lib/localProcurementContract';
+import {createRecurringDiscoveryService} from '../lib/recurringDiscoveryService';
 import {createChicagoDiscoveryService} from '../lib/chicagoDiscovery';
 import {parseChicagoQuery} from '../lib/chicagoDiscoveryContract';
 import {fetchNppesLocation,fetchCensusLocation,boundedLocationService} from '../lib/providerLocation';
 import {validNpi,parseStreetAddress,isPhysicalStreet,addressKey} from '../lib/providerLocationContract';
-import {fetchCmsAmbulanceEvidence} from '../lib/cmsAmbulanceEvidence';
+import {fetchCmsAmbulanceEvidence, type CmsAmbulanceYear} from '../lib/cmsAmbulanceEvidence';
 import {fetchNppesPracticeEvidence} from '../lib/nppesPracticeEvidence';
 const router:IRouter=Router();
 const discover=createFemaDiscoveryService();
@@ -54,15 +57,15 @@ router.get('/discovery/sam',async(req,res)=>{
   req.log.warn('SAM.gov discovery unavailable');res.status(502).json({error:'SAM.gov could not confirm a notice page. No records were inferred.'});
  }
 });
+const recurringFeed=createRecurringDiscoveryService(),nationalProcurement=createNationalProcurementService(),localProcurement=createLocalProcurementService();
 router.get('/discovery/feed',async(req,res)=>{
  res.set('Cache-Control','no-store');
  try{
-  const response=await fetch(FEED_SOURCE_URL,{headers:{Accept:'application/json, text/plain'},redirect:'error',signal:AbortSignal.timeout(10_000)});
-  if(response.status===404){res.status(503).json({error:'The recurring discovery feed has not been initialized.'});return;}
-  if(!response.ok)throw Error('Feed unavailable.');
-  // GitHub raw serves JSON as text/plain. Preserve the shared streaming size limit.
-  const page=await boundedJson(new Response(response.body,{status:response.status,headers:{'content-type':'application/json','content-length':response.headers.get('content-length')??'0'}}),'ATLAS feed');
-  res.json(validateDiscoveryFeed(page));
+  const local=req.query.local;
+  if(local!==undefined){if(typeof local!=='string'||!localStates.includes(local)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid local jurisdiction required.'});return;}if(!localScopeIds(local).length){res.status(404).json({error:'No direct local source adapter configured for this jurisdiction.'});return;}res.json(await localProcurement(local));return;}
+  const state=req.query.state;
+  if(state!==undefined){if(typeof state!=='string'||!nationalStates.includes(state)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid national jurisdiction required.'});return;}res.json(await nationalProcurement(state));return;}
+  res.json(await recurringFeed());
  }catch{req.log.warn('Recurring public discovery feed unavailable');res.status(502).json({error:'Discovery feed unavailable or invalid. No new records were inferred.'});}
 });
 const chicago=createChicagoDiscoveryService();
@@ -83,11 +86,19 @@ router.get('/discovery/address-location',async(req,res)=>{
  if(!a||!a.zip||Object.keys(req.query).some(k=>!['street','city','state','zip'].includes(k))||!isPhysicalStreet(a.street)){res.status(400).json({error:'A complete physical street address is required.'});return;}
  try{res.json(await streetLocation(a));}catch{req.log.warn('Street location lookup unavailable');res.status(502).json({error:'Street location service unavailable.'});}
 });
-const cmsAmbulance=boundedLocationService((npi:string)=>fetchCmsAmbulanceEvidence(npi),npi=>npi);
+const cmsAmbulance=boundedLocationService(
+ ({ npi, year }: { npi: string; year: CmsAmbulanceYear })=>fetchCmsAmbulanceEvidence(npi,fetch,Date.now,year),
+ ({npi,year})=>npi+':'+year,
+);
 router.get('/discovery/cms-ambulance-services',async(req,res)=>{
  res.set('Cache-Control','no-store');const npi=req.query.npi;
- if(!validNpi(npi)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid NPI required.'});return;}
- try{res.json(await cmsAmbulance(npi));}catch{req.log.warn('CMS public ambulance service lookup unavailable');res.status(502).json({error:'CMS service evidence unavailable; no records inferred.'});}
+ const rawYear = req.query.year;
+ const year = rawYear === '2023' ? 2023 : 2024;
+ if(!validNpi(npi)||Object.keys(req.query).some(key=>key!=='npi'&&key!=='year')||
+  (rawYear!==undefined&&rawYear!=='2023'&&rawYear!=='2024')){
+  res.status(400).json({error:'Valid NPI and supported reporting year required.'});return;
+ }
+ try{res.json(await cmsAmbulance({npi,year}));}catch{req.log.warn('CMS public ambulance service lookup unavailable');res.status(502).json({error:'CMS service evidence unavailable; no records inferred.'});}
 });
 const nppesPractice=boundedLocationService((npi:string)=>fetchNppesPracticeEvidence(npi),npi=>npi);
 router.get('/discovery/nppes-practice-locations',async(req,res)=>{

@@ -1,5 +1,5 @@
 import type {Agency} from '../types';
-import {FEDERAL_STATES,FEDERAL_TOPICS,type FederalTopic,type FederalPage} from './federalDiscoveryContract';
+import {FEDERAL_STATES,FEDERAL_TOPICS,type FederalTopic,type FederalPage,type FederalAwardDetails} from './federalDiscoveryContract';
 import {municipalKind,nycDay,type MunicipalPage,type MunicipalTopic} from './municipalDiscoveryContract';
 import {chicagoAmountNote,type ChicagoPage} from './chicagoDiscoveryContract';
 import type {DiscoveryPage} from './publicIntelligenceDiscovery';
@@ -13,10 +13,10 @@ export const NYC_TOPIC:Record<NationalTopic,MunicipalTopic>={defibrillator:'card
 export const NATIONAL_STATES=FEDERAL_STATES;
 export type ResearchSource='fema'|'federal-grants'|'federal-contracts'|'municipal'|'chicago';
 export const RESEARCH_SOURCES:Record<ResearchSource,string>={fema:'OpenFEMA assistance', 'federal-grants':'USAspending assistance','federal-contracts':'USAspending supplier awards',municipal:'NYC procurement notices',chicago:'Chicago purchase orders and revisions'};
-export type ResearchCandidate={key:string;source:ResearchSource;nativeId:string;number:string|null;organization:string;state:string;role:'grant-recipient'|'supplier'|'notice-issuer'|'contracting-department';title:string;description:string|null;vendor:string|null;amount:number|null;fiscalYear:number|null;publishedDay:string|null;periodStart:string|null;periodEnd:string|null;deadlineLocal:string|null;sourceUrl:string;sourceType:string;contractRevision?:string|null;amountNote?:string};
+export type ResearchCandidate={key:string;source:ResearchSource;nativeId:string;number:string|null;organization:string;state:string;role:'grant-recipient'|'supplier'|'notice-issuer'|'contracting-department';title:string;description:string|null;vendor:string|null;amount:number|null;fiscalYear:number|null;publishedDay:string|null;periodStart:string|null;periodEnd:string|null;deadlineLocal:string|null;sourceUrl:string;sourceType:string;contractRevision?:string|null;amountNote?:string;federalDetails?:FederalAwardDetails};
 export type ResearchScope={source:ResearchSource;status:'retrieved'|'partial'|'unavailable'|'not-covered';fetchedAt:string|null;sourceRows:number;withheld:number;duplicates:number;hasMore:boolean;candidates:ResearchCandidate[]};
 export type StateResearch={state:string;topic:NationalTopic;fromYear:number;checkedAt:string;scopes:ResearchScope[]};
-type Mention={brand:string;family:'monitors'|'cpr'|'ventilators'|'software'|'unspecified';term:string};
+type Mention={brand:string;family:'aed'|'monitors'|'cpr'|'ventilators'|'software'|'unspecified';term:string};
 type Rule={brand:string;family:Mention['family'];pattern:RegExp};
 // Explicit product/name tokens only. No inference from search query, account, award amount or manufacturer-like personal names.
 const rules:Rule[]=[
@@ -25,11 +25,14 @@ const rules:Rule[]=[
  {brand:'ZOLL',family:'ventilators',pattern:/\bz[\s-]?vent\b/i},
  {brand:'ZOLL',family:'software',pattern:/\b(?:rescuenet|emscharts)\b/i},
  {brand:'ZOLL',family:'unspecified',pattern:/\bzoll\b/i},
- {brand:'Stryker / Physio-Control',family:'monitors',pattern:/\blifepak(?:[\s-]?(?:12|15|20e?|35|1000|cr2))?\b|\bheartsine\b/i},
+ {brand:'Stryker / Physio-Control',family:'monitors',pattern:/\blifepak[\s-]?(?:12|15|20e?|35)\b/i},
+ {brand:'Stryker / Physio-Control',family:'aed',pattern:/\blifepak[\s-]?(?:1000|cr2|cr\s+plus)\b|\bheartsine\b/i},
+ {brand:'ZOLL',family:'aed',pattern:/\b(?:zoll\s+)?aed\s+(?:plus|pro)\b|\bzoll\s+aed\s*3\b/i},
  {brand:'Stryker / Physio-Control',family:'cpr',pattern:/\blucas[\s-]?(?:2|3)\b|\blucas\s+(?:device|chest compression|mechanical cpr)\b/i},
  {brand:'Stryker / Physio-Control',family:'software',pattern:/\blifenet\b|\bcode[\s-]stat\b/i},
  {brand:'Stryker / Physio-Control',family:'unspecified',pattern:/\bphysio[\s-]?control\b|\bstryker\b/i},
- {brand:'Philips',family:'monitors',pattern:/\bphilips\s+(?:heartstart|tempus)\b|\bheartstart\b/i},
+ {brand:'Philips',family:'monitors',pattern:/\b(?:philips\s+)?(?:heartstart\s+(?:mrx|xl)|tempus\s+pro)\b/i},
+ {brand:'Philips',family:'aed',pattern:/\b(?:philips\s+)?heartstart\s+(?:frx|fr3|fr2|onsite|hs1)\b/i},
  {brand:'Philips',family:'unspecified',pattern:/\bphilips\b/i},
  {brand:'Corpuls',family:'monitors',pattern:/\bcorpuls[\s-]?(?:3|1)\b/i},
  {brand:'Corpuls',family:'unspecified',pattern:/\bcorpuls\b/i},
@@ -68,7 +71,7 @@ export function femaResearch(p:DiscoveryPage):ResearchScope{
 }
 export function federalResearch(p:FederalPage):ResearchScope{
  const grant=p.query.topic==='grants',source=grant?'federal-grants':'federal-contracts';
- return retrieved(source,p,hasMore(p.nextPage,p.scopeCapped),p.candidates.map(c=>({...blank,key:'usaspending:'+c.id,source,nativeId:c.id,number:c.awardNumber,organization:c.recipient,state:c.state,role:grant?'grant-recipient':'supplier',title:grant?'Federal assistance award':'Federal contract award',description:c.description,amount:c.awardAmount,periodStart:c.startDate,periodEnd:c.endDate,sourceType:grant?'Grant recipient':'Contract recipient / supplier',sourceUrl:c.sourceUrl})),p.warnings);
+ return retrieved(source,p,hasMore(p.nextPage,p.scopeCapped),p.candidates.map(c=>({...blank,key:'usaspending:'+c.id,source,nativeId:c.id,number:c.awardNumber,organization:c.recipient,state:c.state,role:grant?'grant-recipient':'supplier',title:grant?'Federal assistance award':'Federal contract award',description:c.description,amount:c.awardAmount,periodStart:c.startDate,periodEnd:c.endDate,sourceType:grant?'Grant recipient':'Contract recipient / supplier',sourceUrl:c.sourceUrl,...(c.details?{federalDetails:c.details}:{})})),p.warnings);
 }
 export function municipalResearch(p:MunicipalPage):ResearchScope{
  return retrieved('municipal',p,hasMore(p.nextPage,p.scopeCapped),p.notices.map(n=>({...blank,key:'nyc-city-record:'+n.id,source:'municipal',nativeId:n.id,number:n.pin,organization:n.issuingAgency,state:'NY',role:'notice-issuer',title:n.title,vendor:n.vendor,amount:n.contractAmount,publishedDay:n.publishedDate,deadlineLocal:n.dueLocal,sourceType:n.noticeType,sourceUrl:n.sourceUrl})));
@@ -98,7 +101,7 @@ export function commercialResearchStatus(c:ResearchCandidate,now=Date.now()):Com
 export function loadedResearchCoverage(agencies:Agency[],now=Date.now()){
  const ids=new Map<string,number>(),keys=new Map<string,number>(),claims=registryClaimIndex(agencies);
  for(const a of agencies){if(a.id)ids.set(a.id,(ids.get(a.id)??0)+1);const key=sharedAgencyKey(a);if(key)keys.set(key,(keys.get(key)??0)+1);}
- const states=new Map(NATIONAL_STATES.map(s=>[s,{loaded:0,eligible:0,excluded:0,documented:{monitors:0,cpr:0,ventilators:0,software:0}}]));
+ const states=new Map(NATIONAL_STATES.map(s=>[s,{loaded:0,eligible:0,excluded:0,documented:{aed:0,monitors:0,cpr:0,ventilators:0,software:0}}]));
  const eligible:Agency[]=[];
  for(const a of agencies){
   const state=states.get(a.stateCode);if(!state)continue;
@@ -107,7 +110,7 @@ export function loadedResearchCoverage(agencies:Agency[],now=Date.now()){
   if(!key||!identity||keys.get(key)!==1||claims.counts.get(key)!==1||claims.byAccount.get(a)?.invalid.length||claims.byAccount.get(a)?.conflicts.length||ids.get(a.id)!==1||!canCreateRegistryAccount(identity)||identity.headquartersState&&identity.headquartersState!==a.stateCode){state.excluded++;continue;}
   state.eligible++;eligible.push(a);
   const families=new Set(equipmentObservationFacts(a,now).map(f=>definitionFor(f.intelligence.kind)?.family));
-  for(const family of ['monitors','cpr','ventilators','software'] as const)if(families.has(family))state.documented[family]++;
+  for(const family of ['aed','monitors','cpr','ventilators','software'] as const)if(families.has(family))state.documented[family]++;
  }
  return {states,eligible};
 }

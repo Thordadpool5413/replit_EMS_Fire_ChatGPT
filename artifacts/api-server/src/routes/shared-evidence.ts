@@ -15,7 +15,7 @@ const workspaceIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 const agencyKeyPattern = /^(?:NPI:\d{10}|NERIS:[A-Z0-9.-]{1,80}|FDID:[A-Z]{2}:[A-Z0-9.-]{1,80}|STATE-EMS:[A-Z]{2}:(?:agency-code|license):[A-Z0-9.-]{1,80})$/;
 const factIdPattern = /^[A-Za-z0-9_-]{1,100}$/;
 const evidenceKinds = new Set([
-  "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
+  "installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
   "contract-expiration", "procurement-open", "procurement-awarded", "procurement-closed", "grant-awarded", "capital-approved",
 ]);
 const decisionReasons = {
@@ -83,7 +83,7 @@ function readEvidence(value: unknown, now = Date.now()): EvidencePayload | undef
       !text(record.enteredAt, 40) || !Number.isFinite(Date.parse(record.enteredAt)) || Date.parse(record.enteredAt) > now ||
       record.documentDate > record.enteredAt.slice(0, 10)) return undefined;
   if ((agencyKey.startsWith("FDID:") || agencyKey.startsWith("STATE-EMS:")) && agencyKey.split(":")[1] !== stateCode) return undefined;
-  if (["installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(kind) &&
+  if (["installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(kind) &&
       /\b(?:unknown|no|without|not|proposed|recommended|considering|planned|requested|bid solicitation|previously used|formerly|retired|removed|out of service|decommissioned|discontinued|replaced|disposed|sold|surplus|trade.in|demonstration|demo|loaner)\b/i.test(record.value)) return undefined;
   if (kind === "contract-expiration" && (!validDay(record.value) || record.value < record.documentDate)) return undefined;
   if (kind === "procurement-open" && (!validDay(record.dueDate) || record.dueDate < record.documentDate)) return undefined;

@@ -1,0 +1,560 @@
+/** Read-only source-to-render checks. All non-loopback traffic and all writes are blocked. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFile, writeFile, mkdtemp, mkdir, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
+const base = process.env.PROFILE_TEST_URL || 'http://127.0.0.1:5173/';
+assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Local preview only');
+const home = await mkdtemp(path.join(os.tmpdir(), 'evidence-render-'));
+const output = path.resolve('generated-artifacts/evidence-cycle');
+await mkdir(output, { recursive: true });
+const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+  '--remote-debugging-port=0', `--user-data-dir=${home}`, 'about:blank'],
+{ env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home }, stdio: 'ignore' });
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+let socket;
+const results = [];
+const publicContextReceipts = new Map();
+const procurementReceipts = new Map();
+let blockedExternal = 0, blockedWrites = 0;
+try {
+  let port;
+  for (let i = 0; i < 80; i++) {
+    try { port = (await readFile(path.join(home, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; break; }
+    catch { await pause(150); }
+  }
+  assert(port);
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  socket = new WebSocket(targets.find(row => row.type === 'page' && row.url === 'about:blank').webSocketDebuggerUrl);
+  await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }));
+  let nextId = 0;
+  const pending = new Map();
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++nextId;
+    const timeout = setTimeout(() => { pending.delete(id); reject(Error(method + ' timeout')); }, 30000);
+    pending.set(id, message => { clearTimeout(timeout); message.error ? reject(Error(JSON.stringify(message.error))) : resolve(message.result); });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (message.id) { pending.get(message.id)?.(message); pending.delete(message.id); return; }
+    if (message.method === 'Fetch.requestPaused') {
+      const { request, requestId } = message.params;
+      const url = new URL(request.url);
+      if (url.origin !== new URL(base).origin || request.method !== 'GET') {
+        if (request.method !== 'GET') blockedWrites++; else blockedExternal++;
+        void send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+      } else void send('Fetch.continueRequest', { requestId }).catch(() => {});
+    }
+  });
+  const ev = async expression => {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    assert(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
+    return result.result.value;
+  };
+  const wait = async (expression, label) => {
+    for (let i = 0; i < 100; i++) { if (await ev(`Boolean(${expression})`)) return; await pause(300); }
+    throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
+  };
+  const openUntil = async (panelSelector, expression, label) => {
+    for (let i = 0; i < 100; i++) {
+      const ready = await ev(`(() => {
+        const panel = document.querySelector(${JSON.stringify(panelSelector)});
+        if (!panel) return false;
+        let closed;
+        for (let detail = panel.closest('details'); detail; detail = detail.parentElement?.closest('details')) {
+          if (!detail.open) closed = detail;
+        }
+        if (closed) {
+          closed.querySelector(':scope > summary')?.click();
+          return false;
+        }
+        return Boolean(${expression});
+      })()`);
+      if (ready) return;
+      await pause(300);
+    }
+    throw Error('Not rendered: ' + label + ' ' + await ev('document.body.innerText.slice(-500)'));
+  };
+  const dismissOpeningSplash = async () => {
+    for (let i = 0; i < 100; i++) {
+      const state = await ev(`(()=>{const splash=document.querySelector('.opening-splash');const skip=splash?.querySelector('.opening-splash__skip');if(skip&&skip.getBoundingClientRect().height>0){skip.click();return 'dismissed';}if(splash)return 'waiting';return document.readyState==='complete'&&document.querySelector('main')?'ready':'waiting';})()`);
+      if (state === 'dismissed') {
+        await wait('!document.querySelector(".opening-splash")', 'opening splash dismissal');
+        await wait('Boolean(document.querySelector("main"))', 'workspace after opening splash');
+        return;
+      }
+      if (state === 'ready') return;
+      await pause(300);
+    }
+    throw Error('Opening splash did not settle ' + await ev('document.body.innerText.slice(-500)'));
+  };
+  const sourceReceipt = (selector='[aria-label="Provider source context"]') => ev(`(() => {
+    const panel=document.querySelector(${JSON.stringify(selector)});
+    return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
+      id:row.dataset.sourceContextItem,sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,
+      revisionId:row.dataset.revisionId,text:row.innerText,
+      sources:[...row.querySelectorAll('a')].map(link=>link.href)
+    })),detailLink:[...panel.querySelectorAll('a')].find(link=>link.innerText==='Open all provider source observations')?.getAttribute('href'),
+      overflow:panel.scrollWidth>panel.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};
+  })()`);
+  const verifyDiscovery = async (item, width, kind) => {
+    const expected=procurementReceipts.get(item.profile+'/'+width);
+    await wait(`document.querySelector('.discovery-room option[value=${JSON.stringify(expected.observationId)}]')`, 'discovery source association');
+    await ev(`(() => {const option=document.querySelector('.discovery-room option[value=${JSON.stringify(expected.observationId)}]');const select=option.parentElement;select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(`document.querySelector('[data-discovery-source-record][data-observation-id=${JSON.stringify(expected.observationId)}]')`, 'selected discovery source');
+    await ev(`document.querySelectorAll('[data-discovery-source-record] details').forEach(row=>{row.open=true;})`);
+    const actual=await ev(`(() => {const row=document.querySelector('[data-discovery-source-record][data-observation-id=${JSON.stringify(expected.observationId)}]');return {
+      sourceRecordId:row.dataset.discoverySourceRecord,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,
+      fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText})),
+      overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2
+    };})()`);
+    assert.deepEqual({...actual,overflow:undefined},{...expected,overflow:undefined},'Discovery must retain the exact source association, revision and every original procurement field');
+    assert(!actual.overflow,'Discovery source values overflow');
+    results.push({kind,profile:item.profile,width,sourceFields:actual.fields.length,parityVerified:true,passed:true});
+  };
+  await send('Page.enable'); await send('Runtime.enable');
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  const cases = [
+    { profile: 'FL/registry/usfa:FL:19182', name: 'Brevard County Fire Rescue',
+      terms: ['$397,667.78', 'Authorization', 'brevard-legistar-7981', '2025-05-20'], id: '19182', state: 'FL' },
+    { profile: 'IL/registry/usfa:IL:CS931', name: 'Chicago Fire Department',
+      terms: ['$10,000,000', 'Contract ceiling', 'ZOLL MEDICAL CORP', '2023-12-20', '2028-12-19'], id: 'CS931', state: 'IL' },
+  ];
+  const geography={profile:'IA/registry/usfa:IA:85010',name:'Nevada Fire Department',id:'85010',state:'IA',terms:['19169','19095','1209 6th St','candidate_pending_reconciliation']};
+  // The isolated saved-account fixtures exist only in this temporary browser; no server writes.
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json', import.meta.url)))[0];
+  const entries = [...cases,geography].map(item => {
+    const record = structuredClone(fixture);
+    Object.assign(record, { id: 'qa-evidence-' + item.id, name: item.name, stateCode: item.state, fdid: item.id,
+      registryIdentity: { sourceName: 'USFA NFDR', stateCode: item.state, identifier: item.id, name: item.name,
+        sourceUrl: 'https://apps.usfa.fema.gov/registry/search' } });
+    return [record.id, { record }];
+  });
+  for (const width of [390, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 700 });
+    for (const item of cases) {
+      const url = new URL(base); url.searchParams.set('profile', item.profile); url.hash = 'equipment';
+      await send('Page.navigate', { url: url.href });
+      await dismissOpeningSplash();
+      await wait('document.querySelector(\'[aria-label="Documented procurement"]\')', item.profile);
+      await ev('document.fonts.ready.then(()=>true)');
+      for (const dark of [false, true]) {
+        await ev(`document.documentElement.classList.toggle('dark', ${dark})`);
+        const data = await ev(`(() => {const panel=document.querySelector('[aria-label="Documented procurement"]');
+          return {text:panel.innerText, overflow:panel.scrollWidth>panel.clientWidth+2 || document.documentElement.scrollWidth>innerWidth+2};})()`);
+        for (const term of item.terms) assert(data.text.includes(term), item.profile + ' missing ' + term);
+        assert(!data.overflow, 'Public procurement overflow');
+        results.push({ kind: 'public', profile: item.profile, width, dark, passed: true });
+      }
+      await ev(`document.querySelector('[aria-label="Documented procurement"]').scrollIntoView({block:'start',behavior:'instant'})`);
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      await writeFile(path.join(output, `${item.state}-${width}.png`), Buffer.from(shot.data, 'base64'));
+      url.hash='sources';
+      await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
+      await wait('document.querySelector(\'[aria-label="Provider source observations"]\')', 'public source observations');
+      await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
+      await wait('document.querySelector(\'[aria-label="Provider source context"] [data-source-context-item]\')', 'public source context');
+      await ev(`(() => {const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='procurement';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait('document.querySelector(\'[data-field-group="procurement"]\')', 'original procurement values');
+      await ev(`document.querySelectorAll('[data-field-group="procurement"]').forEach(row=>{row.open=true;})`);
+      const originalValues=await ev(`[...document.querySelectorAll('[data-field-group="procurement"]')].map(row=>row.innerText).join('\\n')`);
+      for(const term of item.terms.filter(term=>!term.startsWith('$')))assert(originalValues.includes(term),'Original source field missing '+item.profile+' '+term);
+      assert(originalValues.includes(item.state==='FL'?'397667.78':'10000000'),'Original amount must survive field projection');
+      const receipt=await sourceReceipt();
+      assert(receipt.items.length>0&&receipt.items.every(row=>row.id&&row.sourceRecordId&&row.observationId&&row.revisionId),'Source context requires observation and revision identities');
+      assert(!receipt.overflow,'Public source context overflow');
+      publicContextReceipts.set(item.profile+'/'+width,receipt);
+      procurementReceipts.set(item.profile+'/'+width,await ev(`(() => {const row=document.querySelector('[data-field-group="procurement"]');return {
+        sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,
+        fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))
+      };})()`));
+      results.push({kind:'public-source-context',profile:item.profile,width,observations:receipt.items.length,originalValuesVerified:true,passed:true});
+      url.hash='discovery';
+      await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
+      await verifyDiscovery(item,width,'public-discovery-source-context');
+    }
+  }
+
+  // Verify real built funding observations, not synthetic display fixtures.
+  // Only exact provider routes may appear as provider-linked records.
+  const fundingLedger=async dataset=>ev("fetch('/data/providers/reconciliation-source-"+dataset+".json',{cache:'no-store'}).then(async r=>({status:r.status,type:r.headers.get('content-type'),body:await r.json()}))");
+  const stateFunding=await fundingLedger('funding-state-ems');
+  const otherFunding=await fundingLedger('funding-other');
+  for(const response of [stateFunding,otherFunding]){assert.equal(response.status,200);assert.match(response.type,/application\/json/);}
+  const award=stateFunding.body.records.find(r=>r.stateEmsObservation&&r.status==='linked'&&r.routes?.length);
+  const contract=otherFunding.body.records.find(r=>r.otherFundingObservation?.kind==='federal-contract'&&r.sourceState==='FL'&&r.sourceCounty==='12031'&&!r.routes?.length);
+  assert(award,'A verified state grant provider route is required');assert(contract,'A retained recipient-only Duval federal record is required');
+  const inspectFunding=async(selector,dataset,row,grain,expected,openSourceDetails=false)=>{
+    const select=selector+' select[aria-label="Retained source dataset"]';
+    await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','funding reconciliation controls');
+    const changeSelect=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await changeSelect(select,dataset);
+    const statusSelector=selector+' select[aria-label="Retained source status"]';
+    await wait('document.querySelector('+JSON.stringify(statusSelector)+')','funding status selector');
+    await changeSelect(statusSelector,'all');
+    const search=selector+' input[aria-label="Search retained source records"]';
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(search)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(row.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    const rowSelector=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
+    const dl=rowSelector+' [data-source-grain='+JSON.stringify(grain)+']';
+    if(openSourceDetails)await openUntil(rowSelector+' details[data-operational-record]','document.querySelector('+JSON.stringify(rowSelector+' details[data-operational-record][open]')+')','original operational details '+row.id);
+    await wait('document.querySelector('+JSON.stringify(dl)+')?.innerText.trim()','visible original retained source '+row.id);
+    const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(dl)+');const tr=d.closest("tr");return {fields:Object.fromEntries([...d.querySelectorAll("dt")].map(t=>[t.innerText,t.nextElementSibling.innerText])),text:tr.innerText,providerLinks:tr.lastElementChild.querySelectorAll("a").length};})()');
+    for(const [label,value] of Object.entries(expected))assert.equal(rendered.fields[label],value,'Original funding field '+label);
+    if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held funding may not create a provider link');
+    return rendered;
+  };
+  const money=v=>v==null?'Not reported':v.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+  const grantRoute=award.routes[0],grant=award.stateEmsObservation;
+  const grantUrl=new URL(base);grantUrl.searchParams.set('profile',grantRoute.state+'/'+grantRoute.route);grantUrl.hash='sources';
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:950,deviceScaleFactor:1,mobile:false});
+  await send('Page.navigate',{url:grantUrl.href});await dismissOpeningSplash();
+  const providerSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(grantRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(providerSelector)+')','state grant provider reconciliation');
+  await inspectFunding(providerSelector,'funding-state-ems',award,'state-ems-award',{'Source record ID':grant.recordId,'Recipient as reported':grant.recipient,'Purpose as reported':grant.purpose,'Reported award':money(grant.reportedAward),'Local match':money(grant.localMatch)});
+  results.push({kind:'retained-state-grant-provider-original-values',profile:grantRoute.state+'/'+grantRoute.route,passed:true});
+  // New row-level identity review: test the original source in reconciliation
+  // and the actual provider Equipment presentation without promoting the grant.
+  const recoveredAward=stateFunding.body.records.find(r=>r.stateEmsObservation?.recordId.endsWith(':BR-C03/06-26:item-1')&&r.status==='linked'&&r.routes?.length===1);
+  assert(recoveredAward?.equipmentReferences?.mentions.some(m=>m.family==='ventilator'&&m.quantity===1),'New Bedford grant review and original ventilator count must be published');
+  const recoveredRoute=recoveredAward.routes[0],recoveredNative=recoveredAward.stateEmsObservation;
+  const recoveredUrl=new URL(base);recoveredUrl.searchParams.set('profile',recoveredRoute.state+'/'+recoveredRoute.route);recoveredUrl.hash='sources';
+  await send('Page.navigate',{url:recoveredUrl.href});await dismissOpeningSplash();
+  const recoveredSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(recoveredRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(recoveredSelector)+')','new equipment award provider source reconciliation');
+  const recoveredReceipt=await inspectFunding(recoveredSelector,'funding-state-ems',recoveredAward,'state-ems-award',{'Source record ID':recoveredNative.recordId,'Purpose as reported':recoveredNative.purpose});
+  assert.match(recoveredReceipt.text,/Equipment text references/);assert.match(recoveredReceipt.text,/Literal count in source text: 1/);
+  recoveredUrl.hash='equipment';
+  await send('Page.navigate',{url:recoveredUrl.href});await dismissOpeningSplash();
+  const refPanel='details[data-testid="provider-equipment-text-references"]';
+  await wait('document.querySelector('+JSON.stringify(refPanel)+')','provider equipment original research references');
+  await openUntil(refPanel,'document.querySelector('+JSON.stringify(refPanel+'[open]')+')','equipment reference details');
+  const researchText=await ev('document.querySelector('+JSON.stringify(refPanel)+').innerText');
+  assert.ok(researchText.includes(recoveredNative.recordId));assert.ok(researchText.includes(recoveredNative.purpose));assert.match(researchText,/grant-recipient/);
+  assert.match(researchText,/Do not add counts or infer ownership, delivery or installed stock/);
+  results.push({kind:'retained-equipment-reference-provider-source-and-equipment-presentation',profile:recoveredRoute.state+'/'+recoveredRoute.route,passed:true});
+  // The exact retained Westbrook apparatus allocation must render without
+  // mapping Engine 3 to Station 3 or adding proposed replacements to inventory.
+  const lifecycleUrl=new URL(base);lifecycleUrl.searchParams.set('profile','ME/registry/usfa:ME:C0260');lifecycleUrl.hash='equipment';
+  await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
+  const assetPanel='[data-testid="provider-asset-lifecycle"]';
+  await wait('document.querySelector('+JSON.stringify(assetPanel)+')','Westbrook lifecycle evidence');
+  const assetText=await ev('document.querySelector('+JSON.stringify(assetPanel)+').innerText');
+  for(const value of ['Engine 3','Ladder 4','6 · Dated reported inventory','2 · Requested quantity','No verified station assignment'])assert.ok(assetText.includes(value),value);
+  const capitalPanel='[data-testid="provider-capital-planning"]';
+  await wait('document.querySelector('+JSON.stringify(capitalPanel)+')','Westbrook capital project');
+  assert.equal(await ev('document.querySelector('+JSON.stringify(capitalPanel+' [data-project-id="westbrook-fy2025-monitor-replacement"]')+').getAttribute("data-project-state")'),'proposal-review');
+  const brownCapital=new URL(base);brownCapital.searchParams.set('profile','TX/registry/usfa:TX:BV701');brownCapital.hash='equipment';
+  await send('Page.navigate',{url:brownCapital.href});await dismissOpeningSplash();
+  const brownProject=capitalPanel+' [data-project-id="brownsville-commission-2026-12-01-lp35"]';
+  await wait('document.querySelector('+JSON.stringify(brownProject)+')','Brownsville reconciled contract approval');
+  assert.equal(await ev('document.querySelector('+JSON.stringify(brownProject)+').getAttribute("data-project-state")'),'restricted-procurement');
+  const commercial='[data-testid="commercial-opportunity-summary"]';
+  await wait('document.querySelector('+JSON.stringify(commercial+' [data-outcome="restricted-purchasing"]')+')','Brownsville restricted commercial classification');
+  assert.equal(await ev('document.querySelectorAll('+JSON.stringify(commercial+' [data-outcome="active-competitive"]')+').length'),0);
+  results.push({kind:'capital-project-status-presentation',profile:'TX/registry/usfa:TX:BV701',passed:true});
+  lifecycleUrl.hash='stations';
+  await send('Page.navigate',{url:lifecycleUrl.href});await dismissOpeningSplash();
+  const allocations='[data-testid="provider-asset-allocations"]';
+  await wait('document.querySelector('+JSON.stringify(allocations)+')','Westbrook Stations apparatus allocations');
+  const allocationText=await ev('document.querySelector('+JSON.stringify(allocations)+').innerText');
+  for(const value of ['Engine 3','Ladder 4','No verified station assignment'])assert.ok(allocationText.includes(value),value);
+  assert.equal(await ev('document.querySelectorAll("[data-testid=station-asset-allocations]").length'),0);
+  results.push({kind:'retained-asset-lifecycle-and-apparatus-placement',profile:'ME/registry/usfa:ME:C0260',passed:true});
+
+  const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county public source coverage');
+  const federalRecord=contract.otherFundingObservation.record;
+  const fields={'Federal award identifier':federalRecord.id,'Award recipient / contractor':federalRecord.recipient,'Recipient-address county FIPS':federalRecord.county,'Federal award amount':money(federalRecord.awardAmount)};
+  const countyReceipt=await inspectFunding(countySelector,'funding-other',contract,'federal-contract-recipient',fields);
+  assert.match(countyReceipt.text,/Source geography only/);
+  assert.match(countyReceipt.text,/not the purchasing agency/);
+  results.push({kind:'retained-federal-recipient-county-original-values',county:'12031',passed:true});
+  // The top-level geographic panel now follows the selected county, so explicitly return to state scope.
+  const stateUrl=new URL(base);stateUrl.search=new URLSearchParams({state:'FL'});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
+  const stateSelector='[data-testid="national-reconciliation"][data-reconciliation-state="FL"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  await wait('document.querySelector('+JSON.stringify(stateSelector)+')','state reconciliation');
+  await inspectFunding(stateSelector,'funding-other',contract,'federal-contract-recipient',fields);
+  results.push({kind:'retained-federal-recipient-state-original-values',state:'FL',passed:true});
+
+  const physicianAnnual=await fundingLedger('physician-annual');
+  assert.equal(physicianAnnual.status,200);assert.match(physicianAnnual.type,/application\/json/);
+  const clinician=physicianAnnual.body.records.find(r=>r.physicianObservation&&r.routes?.length);
+  assert(clinician,'A linked retained clinician row is required');
+  const clinicianRoute=clinician.routes[0],obs=clinician.physicianObservation;
+  const clinicianUrl=new URL(base);clinicianUrl.searchParams.set('profile',clinicianRoute.state+'/'+clinicianRoute.route);clinicianUrl.hash='sources';
+  await send('Page.navigate',{url:clinicianUrl.href});await dismissOpeningSplash();
+  const clinicianSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(clinicianRoute.route)+']';
+  await wait('document.querySelector('+JSON.stringify(clinicianSelector)+')','physician source reconciliation');
+  const expectedNative=Object.fromEntries(Object.entries(obs.values).map(([k,v])=>[k,v==null||v===''?'Not reported':String(v)]));
+  const clinicianReceipt=await inspectFunding(clinicianSelector,'physician-annual',clinician,'physician-cms-source-row',{'Physician NPI':obs.npi,'Source record ID':obs.sourceId,...expectedNative});
+  assert.match(clinicianReceipt.text,/not agency claims/);
+  results.push({kind:'retained-physician-provider-original-values',profile:clinicianRoute.state+'/'+clinicianRoute.route,nativeFields:Object.keys(expectedNative).length,passed:true});
+  const clinicalSummary=await ev("fetch('/data/providers/clinical-coverage-national.json',{cache:'no-store'}).then(r=>r.json())");
+  assert.equal(clinicalSummary.physicianApiQueries.length,8);
+  assert.equal(clinicalSummary.physicianApiQueries.filter(q=>q.matchedRows===0).length,2);
+
+  // Inspect actual published organizational billing shards and confirm source-to-render parity.
+  const billingResponse=await fundingLedger('organization-billing');
+  assert.equal(billingResponse.status,200);assert.match(billingResponse.type,/application\/json/);
+  const billingRows=billingResponse.body.records;
+  const linkedBilling=billingRows.find(r=>r.billingReference?.medicare&&r.billingReference?.medicaid&&r.routes?.some(t=>t.state==='FL')&&r.verifiedRouteCounties?.includes('12031'));
+  assert(linkedBilling,'A retained Duval billing identity with both payer sources is required');
+  const heldBilling=billingRows.find(r=>r.billingReference?.medicare&&r.sourceState==='FL'&&!r.routes?.length);
+  assert(heldBilling,'An unresolved retained Florida billing identity is required');
+  const heldMedicaid=billingRows.find(r=>r.billingReference?.medicaid&&!r.billingReference?.medicare&&!r.routes?.length);
+  assert(heldMedicaid,'A Medicaid-only retained identity without a provider route is required');
+  const billingSelect=async(selector,row)=>{
+    const select=selector+' select[aria-label="Retained source dataset"]';
+    await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','billing reconciliation controls');
+    const change=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await change(select,'organization-billing');
+    const status=selector+' select[aria-label="Retained source status"]';
+    await wait('document.querySelector('+JSON.stringify(status)+')','billing status');await change(status,'all');
+    const search=selector+' input[aria-label="Search retained source records"]';
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(search)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(row.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    const record=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
+    const detail=record+' details[data-billing-reference='+JSON.stringify(row.id)+']';
+    const grain=detail+' [data-source-grain="organization-billing-values"]';
+    await openUntil(detail,'document.querySelector('+JSON.stringify(grain)+')','retained original billing '+row.id);
+    const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(grain)+');return {text:d.innerText,rows:Object.fromEntries([...d.querySelectorAll("tr[data-billing-source-row]")].map(t=>[t.dataset.billingSourceRow,[...t.cells].map(c=>c.innerText)])),providerLinks:d.closest("tr[data-reconciliation-record]").lastElementChild.querySelectorAll("a").length};})()');
+    const expected={};const ref=row.billingReference;const value=v=>v==null||v===''?'Not reported':String(v);
+    if(ref.medicare){
+      const m=await ev("fetch('/"+ref.medicare.shard+"',{cache:'no-store'}).then(r=>r.json())");
+      const p=m.providers[row.id];
+      assert.equal(m.dataset,ref.medicare.dataset);assert.equal(m.checked,ref.medicare.checked);
+      assert.equal(p[4].length,ref.medicare.rowCount);
+      for(const r of p[4])expected['medicare/'+row.id+'/'+r[0]+'/'+r[1]]=[r[0],m.codes[r[0]],...r.slice(1)].map(value);
+    }
+    if(ref.medicaid){
+      const m=await ev("fetch('/"+ref.medicaid.shard+"',{cache:'no-store'}).then(r=>r.json())");
+      assert.deepEqual(Object.keys(m[row.id]).sort(),ref.medicaid.years);
+      for(const [year,[lines,cents]] of Object.entries(m[row.id]))expected['medicaid/'+row.id+'/'+year]=[year,String(lines),String(cents),money(cents/100)];
+    }
+    assert.deepEqual(rendered.rows,expected,'Retained billing rendered values mismatch '+row.id);
+    assert.match(rendered.text,/not individual physician claims/);
+    if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held billing identity may not establish a provider route');
+    return Object.keys(expected).length;
+  };
+  const billingRoute=linkedBilling.routes.find(t=>t.state==='FL');
+  const billingUrl=new URL(base);billingUrl.searchParams.set('profile',billingRoute.state+'/'+billingRoute.route);billingUrl.hash='sources';
+  await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+  const billingProviderSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(billingRoute.route)+']';
+  const providerBillingRows=await billingSelect(billingProviderSelector,linkedBilling);
+  results.push({kind:'retained-organization-billing-provider-original-values',profile:billingRoute.state+'/'+billingRoute.route,rows:providerBillingRows,passed:true});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county billing evidence coverage');
+  const countyBillingRows=await billingSelect(countySelector,linkedBilling);
+  results.push({kind:'retained-organization-billing-county-original-values',county:'12031',rows:countyBillingRows,passed:true});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
+  const stateBillingRows=await billingSelect(stateSelector,heldBilling);
+  results.push({kind:'retained-organization-billing-state-held-original-values',state:'FL',rows:stateBillingRows,passed:true});
+  const nationalBillingSelector='[data-testid="national-reconciliation"][data-reconciliation-state="all"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  // Home is intentionally map-only. Enter the actual national evidence route,
+  // independent of whether the authenticated saved-agency directory is available.
+  const openNationalIntelligence=async()=>{
+    await send('Page.navigate',{url:base});await dismissOpeningSplash();
+    const entry='[data-testid="button-national-intelligence"]';
+    await wait('document.querySelector('+JSON.stringify(entry)+')','national intelligence navigation entry');
+    await ev('(()=>{const button=document.querySelector('+JSON.stringify(entry)+');if(!button.getClientRects().length){const browse=document.querySelector(".home-map-browse-toggle");if(browse&&browse.getAttribute("aria-expanded")!=="true")browse.click();}})()');
+    await wait('document.querySelector('+JSON.stringify(entry)+')?.getClientRects().length>0','visible national intelligence entry');
+    await ev('document.querySelector('+JSON.stringify(entry)+').click()');
+    await wait('document.querySelector('+JSON.stringify(nationalBillingSelector)+')','national reconciliation route');
+    assert.equal(await ev('document.querySelectorAll('+JSON.stringify(nationalBillingSelector)+').length'),1,'Exactly one national reconciliation panel is required');
+  };
+  await openNationalIntelligence();
+  const nationalBillingRows=await billingSelect(nationalBillingSelector,heldMedicaid);
+  results.push({kind:'retained-organization-billing-national-held-original-values',rows:nationalBillingRows,passed:true});
+
+  // Retained source values at all four geographic/provider levels; no synthetic rows.
+  const incidents=await fundingLedger('neris-incidents');
+  const departments=await fundingLedger('neris-departments');
+  const historical=await fundingLedger('nfirs-incidents');
+  for(const result of [incidents,departments,historical]){assert.equal(result.status,200);assert.match(result.type,/application\/json/);}
+  const opsRow=departments.body.records.find(r=>r.operationalObservation?.kind==='neris-departments'&&r.routes?.some(t=>t.state==='FL')&&r.verifiedRouteCounties?.includes('12031')&&Object.keys(r.operationalObservation.row.counts).length>0);
+  const reportRow=incidents.body.records.find(r=>r.operationalObservation?.kind==='neris-incidents'&&r.sourceState==='FL');
+  const historicRow=historical.body.records.find(r=>r.operationalObservation?.kind==='nfirs-incidents'&&r.sourceState==='FL');
+  assert(opsRow&&reportRow&&historicRow,'Actual retained operational source fixtures required');
+  const origValue=v=>v==null||v===''?'Not reported':String(v);
+  const stamp=v=>v===null?'Not reported':new Date(v).toISOString()+' (epoch ms '+v+')';
+  const deptNames={station_count:'NERIS reported stations',unit_count:'NERIS registered units (all types)',ems_only_career_ft:'Full-time EMS-only personnel',ems_only_career_pt:'Part-time EMS-only personnel',ems_only_volunteer:'Volunteer EMS-only personnel',firefighters_career_ft:'Full-time firefighters',firefighters_career_pt:'Part-time firefighters',firefighters_volunteer:'Volunteer firefighters',civilians_career_ft:'Full-time civilian personnel',civilians_career_pt:'Part-time civilian personnel',civilians_volunteer:'Volunteer civilian personnel',ems_services:'NERIS reported EMS capabilities',fire_services:'NERIS reported fire capabilities'};
+  const operationalFields=o=>({
+   ...(o.kind==='nfirs-incidents'?{'State FDID':o.nativeId}:{'NERIS department ID':o.nativeId}),
+   'Source department state':o.state,
+   ...(o.kind==='neris-incidents'?{'Public report rows':String(o.row[0]),'First call timestamp':stamp(o.row[1]),'Last call timestamp':stamp(o.row[2])}:o.kind==='nfirs-incidents'?{'Reporting year':'2024','Primary incident report rows':String(o.row[0]),'Rescue and EMS report rows (300 series)':String(o.row[1])}:{
+     ...Object.fromEntries(Object.entries(deptNames).map(([k,label])=>[label+' ('+k+')',origValue(o.row.counts[k]??o.row.capabilities[k])])),
+     'Source-reported website':origValue(o.row.website),'Department export timestamp':stamp(o.row.exportDate)
+   })
+  });
+  const opRoute=opsRow.routes.find(t=>t.state==='FL'),opUrl=new URL(base);
+  opUrl.searchParams.set('profile',opRoute.state+'/'+opRoute.route);opUrl.hash='sources';
+  await send('Page.navigate',{url:opUrl.href});await dismissOpeningSplash();
+  const opSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(opRoute.route)+']';
+  const providerOps=await inspectFunding(opSelector,'neris-departments',opsRow,'operational-source-row',operationalFields(opsRow.operationalObservation),true);
+  assert.match(providerOps.text,/not validated current inventory/);
+  results.push({kind:'retained-neris-department-provider-original-values',profile:opRoute.state+'/'+opRoute.route,passed:true});
+  await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county operational evidence coverage');
+  const countyOps=await inspectFunding(countySelector,'neris-departments',opsRow,'operational-source-row',operationalFields(opsRow.operationalObservation),true);
+  assert.match(countyOps.text,/not incident locations or a service area/);
+  results.push({kind:'retained-neris-department-county-original-values',county:'12031',passed:true});
+  await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
+  const stateOps=await inspectFunding(stateSelector,'neris-incidents',reportRow,'operational-source-row',operationalFields(reportRow.operationalObservation),true);
+  assert.match(stateOps.text,/not unique incidents/);
+  results.push({kind:'retained-neris-incident-state-original-values',state:'FL',passed:true});
+  await openNationalIntelligence();
+  const nationalOps=await inspectFunding(nationalBillingSelector,'nfirs-incidents',historicRow,'operational-source-row',operationalFields(historicRow.operationalObservation),true);
+  assert.match(nationalOps.text,/not an additional total/);
+  results.push({kind:'retained-nfirs-national-original-values',passed:true});
+
+  // Inspect exact retained enrollment and credential values. The independent
+  // Python verifier reconstructs the ledger payload from original source files.
+  const enrollmentLedger=await fundingLedger('official-enrollment'),credentialLedger=await fundingLedger('official-credential');
+  for(const result of [enrollmentLedger,credentialLedger]){assert.equal(result.status,200);assert.match(result.type,/application\/json/);}
+  const heldEnrollment=enrollmentLedger.body.records.find(r=>r.eligibilityObservation?.kind==='enrollment'&&r.sourceState==='FL'&&!r.routes?.length);
+  const linkedCredential=credentialLedger.body.records.find(r=>r.eligibilityObservation?.kind==='credential'&&r.routes?.some(t=>t.state==='MO'));
+  const heldCredential=credentialLedger.body.records.find(r=>r.eligibilityObservation?.kind==='credential'&&r.eligibilityObservation.scope==='air'&&r.sourceCounty==='29097'&&!r.routes?.length);
+  assert(heldEnrollment&&linkedCredential&&heldCredential,'Actual retained enrollment and Missouri credential source fixtures required');
+  const eligibilityFields=o=>({
+    ...(o.kind==='enrollment'?{'Enrollment state':o.state,'CMS extract date':o.extractDate}:{'Credential directory scope':o.scope,'Directory observation date':o.observedOn}),
+    ...Object.fromEntries((o.kind==='enrollment'?['NPI','ENRLMT_ID','PECOS_ASCT_CNTL_ID','ORG_NAME','MULTIPLE_NPI_FLAG']:[o.identifierField,'service_classification','service_name','service_street_1','service_city','service_state','service_postal_code','service_county']).map(k=>[k,o.values[k]===undefined?'Not retained':o.values[k]===''?'Not reported':o.values[k]]))
+  });
+  await openNationalIntelligence();
+  const enrollmentReceipt=await inspectFunding(nationalBillingSelector,'official-enrollment',heldEnrollment,'official-eligibility-source-row',eligibilityFields(heldEnrollment.eligibilityObservation));
+  assert.match(enrollmentReceipt.text,/not a state operating license/);
+  results.push({kind:'retained-official-enrollment-national-held-original-values',passed:true});
+  const moState=new URL(base);moState.search=new URLSearchParams({state:'MO'});
+  await send('Page.navigate',{url:moState.href});await dismissOpeningSplash();
+  const moStateSelector='[data-testid="national-reconciliation"][data-reconciliation-state="MO"][data-reconciliation-county=""][data-reconciliation-route=""]';
+  const credentialStateReceipt=await inspectFunding(moStateSelector,'official-credential',heldCredential,'official-eligibility-source-row',eligibilityFields(heldCredential.eligibilityObservation));
+  assert.match(credentialStateReceipt.text,/active status and expiration are not reported/);
+  results.push({kind:'retained-official-credential-state-held-original-values',passed:true});
+  const jasperUrl=new URL(base);jasperUrl.search=new URLSearchParams({state:'MO',county:'Jasper County'});
+  await send('Page.navigate',{url:jasperUrl.href});await dismissOpeningSplash();
+  const jasperSelector='[data-testid="national-reconciliation"][data-reconciliation-county="29097"]';
+  await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(jasperSelector)+')','independent credential county evidence');
+  const credentialCountyReceipt=await inspectFunding(jasperSelector,'official-credential',heldCredential,'official-eligibility-source-row',eligibilityFields(heldCredential.eligibilityObservation));
+  assert.match(credentialCountyReceipt.text,/Source geography only/);
+  assert.match(credentialCountyReceipt.text,/not a provider service area/);
+  results.push({kind:'retained-official-credential-county-held-original-values',county:'29097',passed:true});
+  const credentialRoute=linkedCredential.routes.find(t=>t.state==='MO'),credentialUrl=new URL(base);
+  credentialUrl.searchParams.set('profile',credentialRoute.state+'/'+credentialRoute.route);credentialUrl.hash='sources';
+  await send('Page.navigate',{url:credentialUrl.href});await dismissOpeningSplash();
+  const credentialProviderSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(credentialRoute.route)+']';
+  const credentialProviderReceipt=await inspectFunding(credentialProviderSelector,'official-credential',linkedCredential,'official-eligibility-source-row',eligibilityFields(linkedCredential.eligibilityObservation));
+  assert.match(credentialProviderReceipt.text,/does not establish present operating authority/);
+  results.push({kind:'retained-official-credential-provider-original-values',profile:credentialRoute.state+'/'+credentialRoute.route,passed:true});
+
+  const geographyDelivery=await ev(`fetch('/data/providers/reviewed-geography-delivery-national.json',{cache:'no-store'}).then(async response=>({status:response.status,contentType:response.headers.get('content-type'),payload:await response.json()}))`);
+  assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
+  assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');
+  const geographyRows=geographyDelivery.payload.rows;
+  assert.equal(geographyRows.length,14,'All reviewed geography records must be delivered');
+  assert.equal(new Set(geographyRows.map(row=>row.route)).size,14,'Reviewed geography provider routes must be unique');
+  const geographySourceIds=geographyRows.map(row=>row.fields.find(field=>field.field==='sourceId')?.value);
+  assert.equal(new Set(geographySourceIds).size,14,'Reviewed geography source identities must be unique');
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    for(const candidate of geographyRows){
+      const profile=candidate.route;
+      const sourceId=candidate.fields.find(field=>field.field==='sourceId')?.value;
+      assert.equal(sourceId,profile,'Each geography record must use its exact provider route');
+      const packagedFields=new Map(candidate.fields.map(field=>[field.field,field.value]));
+      assert.equal(packagedFields.get('exceptionClosed'),false,'Geography exceptions remain open');
+      assert.equal(packagedFields.get('countyAssignmentChanged'),false,'Candidate evidence must not assign a county');
+      assert.equal(packagedFields.get('productionVerified'),false,'Local candidates are not production-verified');
+      const url=new URL(base);url.searchParams.set('profile',profile);url.hash='sources';
+      await send('Page.navigate',{url:url.href});
+      await dismissOpeningSplash();
+      await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
+      await ev('navigator.serviceWorker?.ready?.then(()=>true)??Promise.resolve(true)');
+      await openUntil('[aria-label="Provider source observations"]','document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
+      await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
+      await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
+      const rendered=await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');const fields=[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}));return {text:row.innerText,fields,overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};})()`);
+      assert.deepEqual(rendered.fields,candidate.fields.map(field=>({field:field.field,path:field.path,value:String(field.value)})),'Rendered geography fields must exactly match the compiled evidence');
+      assert(rendered.fields.some(field=>field.field==='sourceId'&&field.value===sourceId),'Rendered geography source ID must match its exact record');
+      for(const requiredField of ['exceptionClosed','countyAssignmentChanged','productionVerified'])assert(rendered.fields.some(field=>field.field===requiredField),'Missing geography status field '+requiredField);
+      assert(rendered.text.includes('Not an assigned provider county'),'Candidate limitation is missing');
+      if(sourceId===geography.profile)for(const term of geography.terms)assert(rendered.text.includes(term),'Geography original missing '+term);
+      assert(!rendered.overflow,'Geography context overflow');
+      await wait('document.querySelector(\'[data-geography-review="candidate"]\')','shared candidate preparation');
+      const receipt=await sourceReceipt();
+      assert(receipt.items.length>0&&receipt.items.every(row=>row.id&&row.sourceRecordId&&row.observationId&&row.revisionId),'Geography source context requires observation and revision identities');
+      assert(!receipt.overflow,'Geography source context overflow');
+      publicContextReceipts.set(profile+'/'+width,receipt);
+      procurementReceipts.set(profile+'/'+width,await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');return {sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}))};})()`));
+      results.push({kind:'public-geography-original-context',profile,width,passed:true});
+      url.hash='discovery';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      await verifyDiscovery({profile},width,'public-discovery-geography');
+    }
+  }
+  await send('Page.addScriptToEvaluateOnNewDocument', { source:
+    `if(location.origin===${JSON.stringify(new URL(base).origin)})localStorage.setItem("zoll_pulseiq_custom_agencies_v8",${JSON.stringify(JSON.stringify(entries))});` });
+  for (const width of [390, 1440]) for (const item of [...cases,geography]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 700 });
+    await send('Page.navigate', { url: base });
+    await dismissOpeningSplash();
+    await wait('Boolean(document.querySelector("main"))', 'workspace');
+    await wait(`([...document.querySelectorAll('button')].some(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies' && b.getBoundingClientRect().height>0))`, 'visible Agencies navigation');
+    await ev(`([...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies' && b.getBoundingClientRect().height>0)).click()`);
+    await wait(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].some(e=>e.innerText.includes(${JSON.stringify(item.name)})))`, 'saved fixture');
+    await ev(`([...document.querySelectorAll('.agency-lead-cards-grid > div')].find(e=>e.innerText.includes(${JSON.stringify(item.name)}))).click()`);
+    await wait('Boolean(document.querySelector(".profile-redesign .acp-header"))', 'saved profile');
+    if(item!==geography){
+    await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Purchasing'))).click()`);
+    await wait(`document.querySelector('[aria-label="Documented procurement"]')?.innerText.includes(${JSON.stringify(item.terms[0])})`, 'saved procurement');
+    for (const dark of [false, true]) {
+      await ev(`document.documentElement.classList.toggle('dark', ${dark})`);
+      const data = await ev(`(() => {const panel=document.querySelector('[aria-label="Documented procurement"]');return {text:panel.innerText,overflow:panel.scrollWidth>panel.clientWidth+2};})()`);
+      for (const term of item.terms) assert(data.text.includes(term), 'Saved profile missing ' + term);
+      assert(!data.overflow, 'Saved procurement overflow');
+      results.push({ kind: 'isolated-saved-fixture', profile: item.profile, width, dark, passed: true });
+    }
+    }
+    await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Visit plan'))).click()`);
+    await wait('document.querySelector(\'[data-testid="provider-precall-planner"]\')', 'saved preparation');
+    const savedPanel='[data-testid="provider-precall-planner"] [aria-label="Provider source context"]';
+    const expected=publicContextReceipts.get(item.profile+'/'+width);
+    assert(expected?.items.length,'Public comparison receipt is missing');
+    await wait(`document.querySelector(${JSON.stringify(savedPanel)})`, 'saved source context');
+    await ev(`([...document.querySelectorAll('[data-testid="provider-precall-planner"] details')].find(row=>row.querySelector('summary')?.innerText==='Published provider context')).open=true`);
+    // A mounted panel is not a completed asynchronous query. Wait for the actual
+    // canonical context link or an explicit load error, then compare every value.
+    await wait(`(() => {const p=document.querySelector(${JSON.stringify(savedPanel)});return p&&(p.querySelector('a[href$="#sources"]')||p.querySelector('[role="alert"]'));})()`, 'saved source context settled '+item.profile);
+    const receipt=await sourceReceipt(savedPanel);
+    assert(receipt.items.length>0,'Saved provider source context failed or has no observations: '+await ev(`document.querySelector(${JSON.stringify(savedPanel)}).innerText.slice(0,1200)`));
+    assert.deepEqual(receipt.items,expected.items,'Public profile and saved preparation must use the same observations, values, source dates and revisions');
+    assert.equal(receipt.detailLink,expected.detailLink,'Saved preparation must link to the same canonical provider');
+    assert(!receipt.overflow,'Saved source context overflow');
+    results.push({kind:'saved-source-context',profile:item.profile,width,observations:receipt.items.length,parityVerified:true,passed:true});
+    const tpsPanel='[data-testid="tps-source-context"] [aria-label="Provider source context"]';
+    await wait('document.querySelector(\'[data-testid="tps-source-context"] details\')','TPS working plan');
+    await ev('document.querySelector(\'[data-testid="tps-source-context"] details\').open=true');
+    await wait(`(()=>{const p=document.querySelector(${JSON.stringify(tpsPanel)});return p&&(p.querySelector('a[href$="#sources"]')||p.querySelector('[role="alert"]'));})()`,'TPS shared evidence settled');
+    const tps=await sourceReceipt(tpsPanel);
+    assert.deepEqual(tps.items,expected.items,'TPS must preserve exactly the original provider evidence and revision');
+    assert.equal(tps.detailLink,expected.detailLink,'TPS must link to the same canonical provider');
+    assert(!tps.overflow,'TPS source context overflow');
+    results.push({kind:'saved-tps-source-context',profile:item.profile,width,observations:tps.items.length,parityVerified:true,passed:true});
+    await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Discovery'))).click()`);
+    await verifyDiscovery(item,width,'saved-discovery-source-context');
+  }
+  assert.equal(blockedWrites, 0, 'UI must not attempt background writes');
+  const report = { results, blockedExternal, blockedWrites, screenshots: output };
+  await writeFile(path.join(output, 'render-checks.json'), JSON.stringify(report, null, 2) + '\n');
+  console.log(JSON.stringify(report, null, 2));
+} finally {
+  socket?.close();
+  const exited = new Promise(resolve => chrome.once('exit', resolve));
+  chrome.kill('SIGKILL'); await exited;
+  await rm(path.join(home, 'Default'), { recursive: true, force: true, maxRetries: 3 });
+}

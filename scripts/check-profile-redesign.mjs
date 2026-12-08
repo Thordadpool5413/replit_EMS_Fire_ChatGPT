@@ -1,13 +1,15 @@
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile, readFile, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
 process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
 const base = process.env.PROFILE_TEST_URL || 'http://127.0.0.1:5173/';
+// Reconcile the same built public assets used by the responsive profile suite.
+execFileSync('python3', ['scripts/report-project-coverage.py', '--check'], { stdio: 'inherit' });
 const output = path.resolve('generated-artifacts/profile-redesign');
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(path.join(os.tmpdir(), 'profile-redesign-'));
@@ -17,6 +19,7 @@ let cdp;
 const results = [];
 const failures = [];
 const topics = ['overview', 'deal_story', 'equipment', 'decision_makers', 'purchasing', 'activity', 'evidence', 'operations', 'medicare', 'meeting'];
+const daylightCanvas = 'rgb(237, 242, 246)';
 try {
   await waitForJson('http://127.0.0.1:' + port + '/json/version');
   const pages = await fetch('http://127.0.0.1:' + port + '/json/list').then(r => r.json());
@@ -32,21 +35,243 @@ try {
   assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname),'Synthetic QA fixtures require loopback preview');
   // A clean, offline preview must not fabricate provider cards before QA injects fixtures.
   const ev = expression => evaluate(cdp, expression);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
   await cdp.send('Page.navigate',{url:base});
-  await waitFor(cdp,'Boolean(document.querySelector("main"))','clean app',60000);
-  await ev('(()=>{const button=[...document.querySelectorAll("button")].find(b=>(b.getAttribute("aria-label")||b.innerText).trim()==="Agencies"&&b.getBoundingClientRect().height>0);if(!button)throw Error("Missing Agencies");button.click()})()');
+  const agenciesButton = 'Array.from(document.querySelectorAll("button")).find(button => (button.getAttribute("aria-label") || button.innerText).trim() === "Agencies" && button.getBoundingClientRect().height > 0)';
+  const openAgencyDirectory = async () => {
+    await waitFor(cdp, 'Boolean(' + agenciesButton + ') && !document.querySelector(".opening-splash")', 'agency navigation', 60000);
+    await ev('(' + agenciesButton + ').click()');
+  };
+  await openAgencyDirectory();
   await waitFor(cdp,'Boolean(document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\'))','clean agency directory',60000);
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'No synthetic providers in clean directory');
   console.log('PASS: clean browser does not seed provider cards');
   // The actual bundled government directory must still work with cloud domains blocked.
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-search] select option[value=FL]"))','public registry index',60000);
   await ev('(()=>{const s=document.querySelector("[aria-label=\\"Public provider state\\"]");const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
-  await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-result]"))','real Florida public records without cloud access',60000);
-  await ev('document.querySelector("[data-testid=public-provider-result] button").click()');
+  const floridaSearch = 'document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\')';
+  await waitFor(cdp, 'Boolean(' + floridaSearch + ')', 'public provider name search');
+  await ev('(()=>{const input=' + floridaSearch + ';const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;set.call(input,"Cocoa Fire Department");input.dispatchEvent(new Event("input",{bubbles:true}))})()');
+  const cocoaCard = '[...document.querySelectorAll("[data-testid=public-provider-result]")].find(card => card.querySelector("h3")?.textContent.trim() === "Cocoa Fire Department")';
+  await waitFor(cdp, 'Boolean(' + cocoaCard + ')', 'Cocoa Fire Department in the Florida directory without cloud access', 60000);
+  await ev('(' + cocoaCard + ').querySelector(".dd-source-toggle").click()');
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-profile]"))','source provider profile',60000);
-  assert.ok((await ev('document.querySelector("[data-testid=public-provider-profile]").textContent')).includes('End-user validation required'));
+  const sourceDetails = await ev('document.querySelector("[data-testid=public-provider-profile]").innerText');
+  assert.match(sourceDetails, /USFA Fire Department Registry/, 'Registry authority is visible');
+  assert.match(sourceDetails, /FDID\s+19052/, 'Cocoa’s source identifier is visible');
+  assert.match(sourceDetails, /1740 Dixon Blvd/i, 'The recorded street address is visible');
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'Browsing source listings never creates saved accounts');
   console.log('PASS: public provider directory and source profile work with legacy cloud requests blocked');
+  // Exercise the same county cards, pins, and canonical profile that reps open.
+  await cdp.send('Page.navigate',{url:new URL('?state=FL&county=Brevard%20County',base).href});
+  await waitFor(cdp,'Boolean(document.querySelector(".dd-cards .db-lead strong"))','county department facts',60000);
+  assert.ok(await ev('document.querySelector(".cm-field").getBoundingClientRect().top < document.querySelector(".dd-cards").getBoundingClientRect().top'),'County geography appears before the cards');
+  assert.ok(!(await ev('document.body.innerText.includes("No saved agency profiles are in this directory yet.")')));
+  await waitFor(cdp,'Boolean(document.querySelector(".cm-field .county-single-map-svg path[d]") || document.querySelector(".cm-field .gm-style"))','county boundary map render',60000);
+  await ev('Array.from(document.querySelectorAll(".cm-layers button")).find(b=>b.textContent.startsWith("Stations")).click()');
+  await waitFor(cdp,'document.querySelector(".cm-inspect select")?.options.length > 1','reported station pins',60000);
+  const cocoa = new URL('?profile=FL/state-ems/518',base);
+  await cdp.send('Page.navigate',{url:cocoa.href});
+  await waitFor(cdp,'document.querySelector(".db-overview")?.textContent.includes("5,920")','City of Cocoa operational record',60000);
+  assert.equal(await ev('document.querySelector(".pr-hero h1").textContent'),'Cocoa Fire Department');
+  await waitFor(cdp,'document.querySelector(".db-overview .db-chart")?.textContent.includes("Career") && document.querySelector(".db-overview .db-facts")?.textContent.includes("48")','decoded Cocoa registry staffing',30000);
+  assert.equal(await ev('new URL(location.href).searchParams.get("profile")'),'FL/registry/usfa:FL:19052');
+  await ev('location.hash="people"');
+  await waitFor(cdp,'document.querySelector(".pr-detail")?.textContent.includes("Jonathan Lamm")','Cocoa named chief',60000);
+  await ev('location.hash="operations"');
+  await waitFor(cdp,'document.querySelector(".pr-detail")?.textContent.includes("3,966")','Cocoa medical incidents',60000);
+  console.log('PASS: county map, combined department identity, operations and contacts');
+  // The tab itself must expose the evidence, including rows beyond the old preview limit.
+  await ev('location.hash="overview"');
+  await waitFor(cdp, 'document.querySelector(".db-topic-card[data-topic=operations]")?.innerText.includes("5,920")', 'visible operational overview', 60000);
+  assert.equal(await ev('document.querySelectorAll(".db-topic-panel details").length'), 0, 'Department facts are visible without expanding topics');
+
+  const brevard = new URL('?profile=FL/registry/usfa:FL:19182#stations', base);
+  await cdp.send('Page.navigate', { url: brevard.href });
+  const stations = 'document.querySelector(".pr-detail [data-testid=neris-station-catalog]")';
+  await waitFor(cdp, stations + '?.querySelectorAll(".pr-source-grid > li").length > 8', 'all retained Brevard NERIS station rows', 60000);
+  assert.equal(await ev(stations + '.tagName'), 'SECTION', 'Federal roster is directly visible on the Stations tab');
+  const stationReceipt=await ev(`(async()=>{
+   const panel=${stations};
+   const detail=panel.querySelector('details[data-station-source-record]');
+   detail.querySelector('summary').click();
+   const id=detail.dataset.stationSourceRecord;
+   const fields=Object.fromEntries([...detail.querySelectorAll('dt')].map(t=>[t.innerText,t.nextElementSibling.innerText]));
+   const catalog=await fetch('/registry/neris-stations/FL.json').then(r=>r.json());
+   const parent=catalog.find(d=>d.stations.some(s=>s.id===id));
+   const row=parent.stations.find(s=>s.id===id);
+   return {fields,row,parentState:parent.state,open:detail.open};
+  })()`);
+  assert.equal(stationReceipt.open,true);
+  assert.equal(stationReceipt.fields['Native station ID'],stationReceipt.row.id);
+  assert.equal(stationReceipt.fields['Native parent ID'],stationReceipt.row.parentId);
+  assert.equal(stationReceipt.fields['Parent department state'],stationReceipt.parentState);
+  assert.equal(stationReceipt.fields['Reported station state'],stationReceipt.row.address[3]);
+  assert.equal(stationReceipt.fields['Source object ID'],String(stationReceipt.row.oid));
+  assert.equal(stationReceipt.fields['Source latitude'],stationReceipt.row.coordinates?String(stationReceipt.row.coordinates[0]):'Not reported');
+  assert.equal(stationReceipt.fields['Source longitude'],stationReceipt.row.coordinates?String(stationReceipt.row.coordinates[1]):'Not reported');
+  await ev('location.hash="overview"');
+  await waitFor(cdp, 'document.querySelector(".db-overview .db-lead")?.innerText.includes("Stryker LIFEPAK 15")', 'recorded equipment leads older proposals', 60000);
+
+  const plainfield = new URL('?profile=MI/registry/usfa:MI:04117#equipment', base);
+  await cdp.send('Page.navigate', { url: plainfield.href });
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column .pr-equipment-evidence")?.innerText.length > 30', 'Plainfield in-profile equipment facts', 60000);
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column .provider-events li")?.innerText.length > 15', 'visible equipment timeline', 60000);
+  assert.equal(await ev('document.querySelectorAll(".pr-equipment details.pr-evidence-excerpt").length'), 0, 'Supporting passages stay visible');
+  console.log('PASS: department facts, complete station roster and equipment history appear inline');
+  // Use a real provider route from this exact built source edition, not a mock physician.
+  const providerAssets=path.resolve('artifacts/ems-territory-intelligence/dist/public/data/providers');
+  const linkageFiles=(await readdir(providerAssets)).filter(file=>/^clinical-linkage-[A-Z]{2}\.json$/.test(file)).sort();
+  assert.equal(linkageFiles.length,51,'Every state/DC has a provider evidence index');
+  let clinicalCase;
+  for(const file of linkageFiles){
+    const state=file.match(/-([A-Z]{2})\.json$/)[1];
+    const links=JSON.parse(await readFile(path.join(providerAssets,file),'utf8'));
+    const match=Object.entries(links).find(([,entry])=>entry.flags.physicianAnnual&&entry.flags.physicianQuality&&entry.roles.some(role=>role.npi));
+    if(match){clinicalCase={state,route:match[0],entry:match[1]};break;}
+  }
+  assert.ok(clinicalCase,'Expected an actual retained director with clinician CMS evidence');
+  const clinicalUrl=new URL(base);
+  clinicalUrl.searchParams.set('profile',clinicalCase.state+'/'+clinicalCase.route);
+  clinicalUrl.hash='quality';
+  await cdp.send('Page.navigate',{url:clinicalUrl.href});
+  const relationship='document.querySelector(\'[aria-label="Medical director clinical and billing evidence"]\')';
+  await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician annual evidence on Quality',60000);
+  await waitFor(cdp,relationship+'?.innerText.includes("Physician Medicare")','actual provider physician CMS evidence',60000);
+  const clinicalText=await ev(relationship+'.innerText');
+  assert.ok(clinicalCase.entry.roles.some(role=>role.npi&&clinicalText.includes(role.npi)),'Exact source-linked physician NPI is visible');
+  assert.match(clinicalText,/not the EMS agency/i);
+  const networkNpi=clinicalCase.entry.roles.find(role=>role.npi&&clinicalCase.entry.physicianCms[role.npi])?.npi;
+  assert.ok(networkNpi);
+  const nationalClinical=JSON.parse(await readFile(path.join(providerAssets,'clinical-coverage-national.json'),'utf8'));
+  const network=nationalClinical.clinicalProfiles.filter(p=>p.roles.some(r=>r.person.npi===networkNpi));
+  assert.ok(network.some(p=>p.ref.state===clinicalCase.state&&p.ref.source+'/'+p.ref.id===clinicalCase.route));
+  const networkDetails='[data-testid="physician-provider-network"]';
+  await waitFor(cdp,'Boolean(document.querySelector('+JSON.stringify(networkDetails)+'))','reciprocal provider relationship disclosure',60000);
+  await ev('document.querySelector('+JSON.stringify(networkDetails)+').open=true');
+  await waitFor(cdp,'document.querySelector('+JSON.stringify(networkDetails)+')?.innerText.includes('+JSON.stringify('Physician NPI '+networkNpi+' · '+network.length+' documented provider')+')','actual reciprocal medical director provider links',60000);
+  console.log('PASS: exact retained physician network visible on public provider profile');
+  await ev('location.hash="claims"');
+  await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician billing evidence on Claims',60000);
+  console.log('PASS: exact retained medical director and physician CMS evidence visible on Quality and Claims');
+
+  const ouray = new URL('?profile=CO/registry/nppes:1457336489#equipment', base);
+  await cdp.send('Page.navigate', { url: ouray.href });
+  await waitFor(cdp, 'document.querySelector(".pr-hero h1")?.innerText === "Ouray County Emergency Medical Services"', 'reviewed municipal operating name', 60000);
+  await waitFor(cdp, 'document.querySelector(".pr-equipment-column")?.innerText.includes("LIFEPAK 35")', 'Ouray equipment from county records', 60000);
+
+  const jackson = new URL('?profile=MN/registry/nppes:1750133013#grants', base);
+  await cdp.send('Page.navigate', { url: jackson.href });
+  await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$98,887.01")', 'Jackson award on shared EMS profile', 60000);
+  assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/nppes:1811915648');
+
+  const falls = new URL('?profile=MN/registry/nppes:1386704674#grants', base);
+  await cdp.send('Page.navigate', { url: falls.href });
+  await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$235,512.6")', 'International Falls award on combined department profile', 60000);
+  assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/usfa:MN:36302');
+  console.log('PASS: reviewed municipal data is visible on canonical EMS and combined profiles');
+  const cayuga = new URL('?profile=TX/neris/FD48001286#stations', base);
+  await cdp.send('Page.navigate', { url: cayuga.href });
+  await waitFor(cdp, 'new URL(location.href).searchParams.get("profile") === "TX/registry/usfa:TX:AA302"', 'Bethel Cayuga has one profile across source IDs', 60000);
+
+
+
+  const publicTopics = [
+    ['CT/registry/nppes:1396718581', 'sources', ['Town of Westport EMS', 'CMS NPPES registered DBA', '1396718581']],
+    ['HI/registry/nppes:1205417243', 'sources', ['Honolulu EMS', 'CMS NPPES registered DBA', '1205417243']],
+    ['DE/registry/usfa:DE:20011', 'claims', ['1376522359', 'Exact fire organization name and practice address']],
+    ['DC/registry/usfa:DC:11001', 'claims', ['1992805022', 'Agency source for billing match', 'Published ambulance transport service units']],
+    ['MS/registry/usfa:MS:17012', 'claims', ['1245218742', 'Agency source for billing match']],
+    ['VT/registry/usfa:VT:04114', 'claims', ['1306870381', 'Agency source for billing match']],
+    ['NC/registry/nppes:1568419273', 'sources', ['Alexander County E.M.S.', 'North Carolina OSFM directory FDID', '00251', 'Alexander County']],
+    ['NC/registry/nppes:1922098029', 'sources', ['Wake Co. E.M.S.', 'North Carolina OSFM directory FDID', '09260', 'Wake County']],
+    ['NC/registry/nppes:1437159613', 'equipment', ['Durham County EMS', 'LIFEPAK 35', 'LIFEPAK CR2', '$2,779,569.38', 'Boundtree Medical', '$75,000']],
+    ['NC/registry/nppes:1437159613', 'sources', ['Durham County EMS', 'FDID 03252', '1437159613']],
+    ['OK/registry/usfa:OK:72002', 'equipment', ['LIFEPAK 35', 'LUCAS', '$642,760.12', '$48,410.67']],
+    ['TN/registry/usfa:TN:71333', 'equipment', ['ZOLL X Series', 'ZOLL Medical Corporation', '$45,728.94']],
+    ['CA/registry/usfa:CA:07090', 'equipment', ['LIFEPAK maintenance agreement', 'Stryker Sales, LLC', '$100,900']],
+    ['MI/registry/usfa:MI:08101', 'equipment', ['LUCAS', 'Stryker Medical', '$95,793.67']],
+    ['TX/registry/usfa:TX:GB803', 'equipment', ['ZOLL X Series', 'Zoll Medical Corporation', '$370,052.72']],
+    ['MI/registry/usfa:MI:08205', 'equipment', ['LIFEPAK 35', 'Stryker Sales, LLC', '$643,660']],
+    ['OH/registry/usfa:OH:18084', 'equipment', ['LIFEPAK 35', 'Stryker Corporation', '$349,793.4']],
+    ['FL/state-ems/3606', 'people', ['Benjamin N. Abo', 'OS13845', 'Provider license 3606']],
+    ['FL/state-ems/5003', 'people', ['Jeniel Parmar', 'ME130878', 'Provider license 5003']],
+    ['FL/state-ems/6407', 'people', ['Jessica Beth Daly', 'ME123153', 'Provider license 6407']],
+    ['DC/registry/usfa:DC:11001', 'quality', ['8.73%', '36.5%', 'Layperson CPR']],
+    ['FL/state-ems/304', 'people', ['Medical direction', 'Huan Minh-Ngo Vu', 'ME82406']],
+    ['FL/state-ems/4803', 'people', ['Christian Chastain Zuver', 'ME97144']],
+    ['FL/state-ems/501', 'people', ['Medical direction', 'John Ramey McPherson', 'ME58708']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'people', ['Mark Edward Escott', 'Austin and Travis County EMS system']],
+    ['TX/regional-ems/TX-DSHS:license:227007', 'quality', ['28.6%', '29.2%', 'Naloxone administered before EMS arrival']],
+    ['FL/registry/usfa:FL:06272', 'quality', ['10.4%', '5 of 52', 'Calendar 2025']],
+    ['IL/registry/usfa:IL:LB331', 'quality', ['61.9%', '13 of 21']],
+    ['VA/registry/usfa:VA:84000', 'equipment', ['LIFEPAK 15', '2015']],
+    ['VA/registry/usfa:VA:05900', 'claims', ['96.5%', '3.5%', 'FY2022']],
+    ['TX/regional-ems/TX-DSHS:license:1001118', 'operations', ['2,990', 'Units in service', 'Reserve units']],
+    ['TX/regional-ems/TX-DSHS:license:1001118', 'overview', ['Hays County', 'Documented service area']],
+  ];
+  for (const width of [390, 1440]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (const [identity, section, terms] of publicTopics) {
+      const url = new URL(base);
+      url.searchParams.set('profile', identity);
+      url.hash = section;
+      await cdp.send('Page.navigate', { url: url.href });
+      await waitFor(cdp, JSON.stringify(terms) + '.every(term => document.body?.innerText.includes(term))',
+        identity + ' ' + section + ' at ' + width, 60000);
+      assert.ok(await ev('document.documentElement.scrollWidth <= innerWidth + 1'), 'Public profile overflow: ' + identity);
+    }
+  }
+  await cdp.send('Emulation.clearDeviceMetricsOverride');
+  console.log(`PASS: ${publicTopics.length * 2} sourced public equipment, claims, outcome, people and service-area views`);
+
+  const districtProfiles = [
+    ['OH/state-ems/83-101', 'OH/registry/usfa:OH:83101', 'stations', ['735 Gardner Road', '925 South Main Street']],
+    ['OH/state-ems/24-E004', 'OH/registry/nppes:1417729773', 'people', ['Rodney List', '740-335-6137']],
+    ['OH/state-ems/59-E006', 'OH/state-ems/59-E006', 'stations', ['140 South Main Street', '7478 County Road 242']],
+    ['TX/regional-ems/TX-DSHS:license:1001135', 'TX/regional-ems/TX-DSHS:license:1001135', 'overview', ['101 Uhland Road', 'Hays County', 'Documented service area']],
+  ];
+  for (const [input, canonical, section, terms] of districtProfiles) {
+    const url = new URL(base);
+    url.searchParams.set('profile', input);
+    url.hash = section;
+    await cdp.send('Page.navigate', { url: url.href });
+    await waitFor(cdp, `new URL(location.href).searchParams.get('profile') === ${JSON.stringify(canonical)}
+      && ${JSON.stringify(terms)}.every(term => document.body?.innerText.includes(term))`,
+      input + ' resolves to the sourced ' + section + ' view', 60000);
+  }
+  console.log('PASS: four reviewed district routes render canonical agency, location and contact records');
+
+  const billingProfile = new URL('?profile=CA/registry/usfa:CA:17055#claims', base);
+  await cdp.send('Page.navigate', { url: billingProfile.href });
+  await waitFor(cdp, `document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('NPI 1730249640')
+    && document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('published ambulance HCPCS / place-of-service rows')`,
+    'exact billing crosswalk supplies the provider Claims tab', 60000);
+  assert.ok(await ev(`document.body.innerText.includes('Exact organization name, city, and ZIP')`));
+  assert.ok(!(await ev(`document.body.innerText.includes('No organization NPI linked')`)));
+
+  const stationArea = new URL(base);
+  stationArea.search = new URLSearchParams({ state: 'CT', county: 'Western Connecticut Planning Region' });
+  await cdp.send('Page.navigate', { url: stationArea.href });
+  const stationToggle = `Array.from(document.querySelectorAll('.cm-layers button')).find(button => button.textContent.startsWith('Stations'))`;
+  await waitFor(cdp, 'Boolean(' + stationToggle + ')', 'Connecticut county station layer', 60000);
+  await ev('(' + stationToggle + ').click()');
+  await waitFor(cdp, `Boolean(document.querySelector('.cm-inspect option[value="FD36047462S005"]'))`,
+    'Connecticut station reported under a New York parent', 60000);
+  await ev(`(() => {
+    const select = document.querySelector('.cm-inspect select');
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'FD36047462S005');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitFor(cdp, `document.querySelector('.cm-detail')?.textContent.includes('Parent department registered in NY')`,
+    'county pin describes the parent registration state', 60000);
+  const stationLink = await ev(`document.querySelector('.cm-detail a').href`);
+  assert.equal(new URL(stationLink).searchParams.get('profile'), 'NY/neris/FD36047462');
+  await cdp.send('Page.navigate', { url: stationLink });
+  await waitFor(cdp, `document.querySelector('.pr-hero h1')?.textContent.includes('Metro-North Railroad Fire Brigade')`,
+    'station opens the owning department profile', 60000);
+  console.log('PASS: exact billing data renders and cross-state county stations open their registered parent');
+
   await ev('sessionStorage.clear()');
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/profile-test-accounts.json',import.meta.url),'utf8'));
   const entries=fixtures.map(record=>[record.id,{record}]);
@@ -60,8 +285,7 @@ try {
     const { width } = scenario;
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 844 : 768, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Page.navigate', { url: base });
-    await waitFor(cdp, 'Boolean(document.querySelector("main"))', 'app', 60000);
-    await ev('(()=>{const button=[...document.querySelectorAll("button")].find(b=>(b.getAttribute("aria-label")||b.innerText).trim()==="Agencies"&&b.getBoundingClientRect().height>0);if(!button)throw Error("Missing Agencies");button.click()})()');
+    await openAgencyDirectory();
     await waitFor(cdp, 'Boolean(document.querySelector(".agency-lead-cards-grid > div"))', 'agency directory', 60000);
     if (scenario.agency) {
       await ev('(()=>{const input=document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;setter.call(input,' + JSON.stringify(scenario.agency) + ');input.dispatchEvent(new Event("input",{bubbles:true}))})()');
@@ -124,10 +348,10 @@ try {
       assert.equal(geometry.panels, 1, 'One topic panel');
       assert.equal(geometry.navigations, 1, 'One topic navigation');
       assert.ok(geometry.nameFont >= (width < 768 ? 22 : 26), 'Readable profile title');
-      assert.equal(geometry.background, 'rgb(246, 248, 251)', 'Cool neutral profile canvas on desktop and mobile');
+      assert.equal(geometry.background, daylightCanvas, 'Daylight profile canvas on desktop and mobile');
       assert.equal(geometry.headerBackground, 'rgb(255, 255, 255)', 'Profile agency header is white');
       assert.equal(geometry.navigationBackground, 'rgb(255, 255, 255)', 'Profile navigation is white');
-      assert.equal(geometry.profileAccent.toLowerCase(), '#1b66c9', 'All profile topics use the same restrained blue action accent');
+      assert.equal(geometry.profileAccent.toLowerCase(), '#2456c8', 'All profile topics use the Daylight action accent');
       if (width < 768) {
         assert.deepEqual(geometry.smallControls, [], 'Touch targets at least 44px: ' + JSON.stringify(geometry));
         assert.ok(geometry.overlayBottom >= 843 && geometry.dockBottom >= 842 && geometry.dockBottom <= 845, 'Phone dossier and action dock must reach the physical viewport bottom without exposing the underlying app: ' + JSON.stringify(geometry));
@@ -136,10 +360,17 @@ try {
       console.log('PASS ' + width + 'px / ' + topic);
       } catch (error) { failures.push(error.message); console.error('LAYOUT_FAILURE ' + error.message); }
     }
-    // Theme changes stay visual and must keep this profile readable.
-    await ev('document.documentElement.classList.add("dark")');
-    assert.equal(await ev('getComputedStyle(document.querySelector(".agency-command-profile")).backgroundColor'), 'rgb(246, 248, 251)');
-    await ev('document.documentElement.classList.remove("dark")');
+    // Exercise the application's theme control with the saved profile still open.
+    for (const [theme, background] of [['dark', 'rgb(16, 27, 32)'], ['daylight', daylightCanvas]]) {
+      await ev(`(() => {
+        const select = document.querySelector('select[aria-label="Appearance theme"]');
+        select.value = ${JSON.stringify(theme)};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await waitFor(cdp, `document.documentElement.dataset.theme === ${JSON.stringify(theme)} &&
+        getComputedStyle(document.querySelector('.agency-command-profile')).backgroundColor === ${JSON.stringify(background)}`,
+        'saved profile ' + theme + ' theme');
+    }
   }
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');

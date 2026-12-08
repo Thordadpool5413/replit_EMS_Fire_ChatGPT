@@ -1,0 +1,98 @@
+name: Independently promote second federal history batch
+on:
+  push:
+    branches: [intelligence/held-contract-and-commercial-closure-20261208]
+    paths:
+      - '.github/workflows/federal-evidence-batch2.yml'
+      - 'scripts/data/promote_resumable_contract_batch2.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: federal-evidence-batch2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Independently replay original archive and direct REST evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16178666837" > "$RUNNER_TEMP/metadata.json"
+          gh run download 48085185734 --repo "$GITHUB_REPOSITORY" --name next-resumable-contract-evidence --dir "$RUNNER_TEMP/prior-acquisition"
+          python3 scripts/data/promote_resumable_contract_batch2.py --artifact "$RUNNER_TEMP/prior-acquisition" --metadata "$RUNNER_TEMP/metadata.json"
+          python3 scripts/data/promote_resumable_contract_batch2.py --artifact "$RUNNER_TEMP/prior-acquisition" --metadata "$RUNNER_TEMP/metadata.json" --apply
+          git diff --check
+      - name: Preserve validated source replay separately from application certification
+        uses: actions/upload-artifact@v4
+        with:
+          name: replayed-contract-batch2-not-yet-certified
+          path: |
+            docs/contract-resumable-promotion-batch2-20261208.json
+            artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json
+            artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json
+          if-no-files-found: error
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - uses: ./.github/actions/setup-data-tests
+      - run: python3 -m unittest discover -s scripts/data -p 'test_*.py'
+      - run: python3 scripts/data/report_recipient_crosswalk.py --output generated-artifacts/recipient-crosswalk
+      - run: node scripts/test-ems-unit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-contract-batch2
+          path: |
+            generated-artifacts/recipient-crosswalk/
+            docs/contract-resumable-promotion-batch2-20261208.json
+            artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json
+            artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json
+            artifacts/ems-territory-intelligence/build/federalAwardDetails.ts
+            artifacts/ems-territory-intelligence/build/federalAwardDetails.test.ts
+          if-no-files-found: error
+      - name: Commit only verified evidence and corresponding application integrity updates
+        run: |
+          set -euo pipefail
+          git add docs/contract-resumable-promotion-batch2-20261208.json artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json artifacts/ems-territory-intelligence/build/data/federal-contract-annual-source.json artifacts/ems-territory-intelligence/build/federalAwardDetails.ts artifacts/ems-territory-intelligence/build/federalAwardDetails.test.ts
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain independently verified second federal history batch'
+          git push origin HEAD:refs/heads/intelligence/held-contract-and-commercial-closure-20261208
+  resume:
+    needs: promote
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Reconstruct verified baseline and resume exact checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16178666837" > "$RUNNER_TEMP/metadata.json"
+          gh run download 48085185734 --repo "$GITHUB_REPOSITORY" --name next-resumable-contract-evidence --dir "$RUNNER_TEMP/prior-acquisition"
+          python3 scripts/data/promote_resumable_contract_batch2.py --artifact "$RUNNER_TEMP/prior-acquisition" --metadata "$RUNNER_TEMP/metadata.json" --apply
+          python3 scripts/data/acquire_contract_annual_archive.py --checkpoint "$RUNNER_TEMP/prior-acquisition/contract-acquisition-checkpoint.json" --output generated-artifacts/contract-annual-archive --limit 4 --rest-limit 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: third-resumable-contract-evidence
+          path: generated-artifacts/contract-annual-archive/
+          if-no-files-found: warn

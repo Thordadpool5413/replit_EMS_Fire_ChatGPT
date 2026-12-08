@@ -101,7 +101,16 @@ def verify(folder,metadata,apply=False):
     annual_bytes=(json.dumps(combined_pack,indent=2,sort_keys=True)+"\n").encode("utf-8")
     require(sha_file(HISTORY)==OLD_REST_SHA,"Previously approved REST file differs")
     new_annual_sha=hashlib.sha256(annual_bytes).hexdigest()
-    require(counts["completeHistories"]==99 and len(combined)>=10 and counts["uniqueTransactions"]>=202,"Verified promotion counts changed")
+    require((counts["completeHistories"],len(combined),counts["uniqueTransactions"])==(99,26,212),"Independently replayed promotion counts changed")
+    require(new_annual_sha=="07af26a1f621a708397c72bd8c6ff6254f3b8a2d660a8021fa1de574d22d3ae6","Independently replayed annual edition checksum differs")
+    rest_bytes=(json.dumps(candidate,indent=2,sort_keys=True)+"\n").encode("utf-8")
+    require(hashlib.sha256(rest_bytes).hexdigest()=="7bf9def38643bbb50577ec9312bd502e032d598ef4edd5c64db4e0b8c2714e4d","Independently replayed REST edition checksum differs")
+    held_ids={r["id"] for r in load(DATA/"federal-award-geography-conflicts.json")["records"]}
+    admitted_ids={r["id"] for r in load(CONTRACT)["records"]}
+    require(not held_ids&admitted_ids and all(r["awardId"] in held_ids|admitted_ids for r in combined.values()),"Annual archive row has no exact retained award identity")
+    receipt["heldAnnualObservations"]=sum(r["awardId"] in held_ids for r in combined.values())
+    receipt["admittedAnnualObservations"]=len(combined)-receipt["heldAnnualObservations"]
+    require(receipt["heldAnnualObservations"]>0,"Expected original held county conflict archive evidence")
     build=exact_replacement(BUILD.read_text(encoding="utf-8"),OLD_ANNUAL_SHA,new_annual_sha)
     test=exact_replacement(TEST.read_text(encoding="utf-8"),"assert.equal(all.length,10);",f"assert.equal(all.length,{len(combined)});")
     test=exact_replacement(test,"r.transactionHistory?.status==='retrieved').length,91);","r.transactionHistory?.status==='retrieved').length,99);")

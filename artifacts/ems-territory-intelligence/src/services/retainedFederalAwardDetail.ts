@@ -6,11 +6,23 @@ type NativeField=typeof federalRetainedFields[number];
 export const annualContractFields=["action_date","action_type","action_type_code","award_id_piid","award_type","award_type_code","awarding_agency_name","awarding_sub_agency_name","base_and_all_options_value","base_and_exercised_options_value","contract_award_unique_key","contract_transaction_unique_key","federal_action_obligation","funding_agency_name","funding_sub_agency_name","modification_number","naics_code","naics_description","period_of_performance_current_end_date","period_of_performance_start_date","primary_place_of_performance_city_name","primary_place_of_performance_county_name","primary_place_of_performance_state_code","product_or_service_code","product_or_service_code_description","recipient_city_name","recipient_county_name","recipient_duns","recipient_name","recipient_parent_duns","recipient_parent_name","recipient_parent_uei","recipient_state_code","recipient_uei","total_dollars_obligated","total_outlayed_amount_for_overall_award","transaction_description"] as const;
 export type AnnualContractObservation={agencyCode:string;awardId:string;fiscalYear:number;nativeTransactionKey:string;recipientContext:'same_reported_name'|'historical_or_conflicting_name';source:{archiveSha256:string;csvLine:number;fileUrl:string;member:string};values:Record<typeof annualContractFields[number],string>};
 export type RetainedFederalAwardDetail={id:string;sourceUrl:string;observedOn:string;payloadSha256:string;retainedSourceId:string;relationship:'contract-recipient';fields:Record<NativeField,string|number|null>;transactionHistory?:FederalTransactionHistory;annualObservations?:AnnualContractObservation[]};
-export type FederalCountyConflict={id:string;sourceUrl:string;observedOn:string;originalSnapshotThrough:string;originalState:string;originalCountyFips:string;reportedState:string;reportedCountyFips:string;performanceState:string|null;performanceCountyFips:string|null;recipientName:string;recipientUei:string|null;description:string|null;obligation:number|null;currentEndDate:string|null;potentialEndDate:string|null;payloadSha256:string;status:'recipient-county-conflict'};
+export type FederalCountyConflict={id:string;sourceUrl:string;observedOn:string;originalSnapshotThrough:string;originalState:string;originalCountyFips:string;reportedState:string;reportedCountyFips:string;performanceState:string|null;performanceCountyFips:string|null;recipientName:string;recipientUei:string|null;description:string|null;obligation:number|null;currentEndDate:string|null;potentialEndDate:string|null;payloadSha256:string;status:'recipient-county-conflict';annualObservations?:AnnualContractObservation[]};
 export type FederalAwardDetailEdition={schemaVersion:1;source:'USAspending';retainedContractRows:number;records:RetainedFederalAwardDetail[];heldCountyConflicts?:FederalCountyConflict[]};
 export const nativeContractId=(x:unknown):x is string=>typeof x==='string'&&/^CONT_AWD_[A-Za-z0-9_-]{1,230}$/.test(x);
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const day=(v:unknown)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+function validateAnnualObservations(input:unknown,awardId:string,annualKeys:Set<string>){
+  if(input!==undefined){
+   if(!Array.isArray(input))throw Error('Invalid annual contract archive observations');
+   for(const a of input){
+    if(!object(a)||a.awardId!==awardId||typeof a.agencyCode!=='string'||!/^\d{3}$/.test(a.agencyCode)||typeof a.fiscalYear!=='number'||!Number.isSafeInteger(a.fiscalYear)||typeof a.nativeTransactionKey!=='string'||!a.nativeTransactionKey||annualKeys.has(a.nativeTransactionKey)||!['same_reported_name','historical_or_conflicting_name'].includes(String(a.recipientContext))||!object(a.source)||!object(a.values))throw Error('Invalid annual source identity');
+    const p=a.source,v=a.values;
+    if(typeof p.archiveSha256!=='string'||!/^[a-f0-9]{64}$/.test(p.archiveSha256)||typeof p.csvLine!=='number'||!Number.isSafeInteger(p.csvLine)||p.csvLine<2||typeof p.fileUrl!=='string'||!/^https:\/\/files\.usaspending\.gov\/award_data_archive\/FY\d{4}_\d{3}_Contracts_Full_\d{8}\.zip$/.test(p.fileUrl)||!p.fileUrl.includes('/FY'+a.fiscalYear+'_'+a.agencyCode+'_')||typeof p.member!=='string'||!/^[-A-Za-z0-9_.]+\.csv$/.test(p.member))throw Error('Invalid original annual source receipt');
+    if(Object.keys(v).length!==annualContractFields.length||annualContractFields.some(k=>typeof v[k]!=='string')||v.contract_award_unique_key!==awardId||v.contract_transaction_unique_key!==a.nativeTransactionKey||!day(v.action_date)||typeof v.federal_action_obligation!=='string'||!v.federal_action_obligation.trim()||!Number.isFinite(Number(v.federal_action_obligation)))throw Error('Invalid native annual transaction values');
+    annualKeys.add(a.nativeTransactionKey);
+   }
+  }
+}
 export function parseFederalAwardDetailEdition(input:unknown):FederalAwardDetailEdition{
  if(!object(input)||input.schemaVersion!==1||input.source!=='USAspending'||typeof input.retainedContractRows!=='number'||!Number.isSafeInteger(input.retainedContractRows)||!Array.isArray(input.records)||input.retainedContractRows<input.records.length)throw Error('Invalid retained federal edition');
  const seen=new Set<string>(),annualKeys=new Set<string>();
@@ -28,16 +40,7 @@ export function parseFederalAwardDetailEdition(input:unknown):FederalAwardDetail
   for(const k of ['recipientCountyFips','performanceCountyFips'])if(f[k]!==null&&(typeof f[k]!=='string'||!/^\d{5}$/.test(f[k] as string)))throw Error('Invalid federal county FIPS');
   if(typeof f.recipientName!=='string'||typeof f.recipientState!=='string'||!(/^[A-Z]{2}$/.test(f.recipientState)))throw Error('Missing legal recipient');
   if(d.transactionHistory!==undefined)validateFederalTransactionHistory(d.transactionHistory,d.id,f.totalObligation as string|number|null);
-  if(d.annualObservations!==undefined){
-   if(!Array.isArray(d.annualObservations))throw Error('Invalid annual contract archive observations');
-   for(const a of d.annualObservations){
-    if(!object(a)||a.awardId!==d.id||typeof a.agencyCode!=='string'||!/^\d{3}$/.test(a.agencyCode)||typeof a.fiscalYear!=='number'||!Number.isSafeInteger(a.fiscalYear)||typeof a.nativeTransactionKey!=='string'||!a.nativeTransactionKey||annualKeys.has(a.nativeTransactionKey)||!['same_reported_name','historical_or_conflicting_name'].includes(String(a.recipientContext))||!object(a.source)||!object(a.values))throw Error('Invalid annual source identity');
-    const p=a.source,v=a.values;
-    if(typeof p.archiveSha256!=='string'||!/^[a-f0-9]{64}$/.test(p.archiveSha256)||typeof p.csvLine!=='number'||!Number.isSafeInteger(p.csvLine)||p.csvLine<2||typeof p.fileUrl!=='string'||!/^https:\/\/files\.usaspending\.gov\/award_data_archive\/FY\d{4}_\d{3}_Contracts_Full_\d{8}\.zip$/.test(p.fileUrl)||!p.fileUrl.includes('/FY'+a.fiscalYear+'_'+a.agencyCode+'_')||typeof p.member!=='string'||!/^[-A-Za-z0-9_.]+\.csv$/.test(p.member))throw Error('Invalid original annual source receipt');
-    if(Object.keys(v).length!==annualContractFields.length||annualContractFields.some(k=>typeof v[k]!=='string')||v.contract_award_unique_key!==d.id||v.contract_transaction_unique_key!==a.nativeTransactionKey||!day(v.action_date)||typeof v.federal_action_obligation!=='string'||!v.federal_action_obligation.trim()||!Number.isFinite(Number(v.federal_action_obligation)))throw Error('Invalid native annual transaction values');
-    annualKeys.add(a.nativeTransactionKey);
-   }
-  }
+  validateAnnualObservations(d.annualObservations,d.id,annualKeys);
   seen.add(d.id);
  }
  if(input.heldCountyConflicts!==undefined){
@@ -47,6 +50,7 @@ export function parseFederalAwardDetailEdition(input:unknown):FederalAwardDetail
    for(const k of ['recipientUei','description','currentEndDate','potentialEndDate','performanceState','performanceCountyFips'])if(r[k]!==null&&(typeof r[k]!=='string'||!r[k]))throw Error('Invalid held source value');
    if(r.performanceCountyFips!==null&&(!r.performanceState||!/^\d{5}$/.test(r.performanceCountyFips as string)))throw Error('Invalid held performance county');
    if(r.obligation!==null&&(typeof r.obligation!=='number'||!Number.isFinite(r.obligation)))throw Error('Invalid held obligation');
+   validateAnnualObservations(r.annualObservations,r.id,annualKeys);
    seen.add(r.id);
   }
  }

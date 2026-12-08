@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
+import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEvidence';
+import {discoveryFacts} from '../services/discoveryEvidence';
+import {commercialProviderPlan} from '../services/commercialTerritoryPlanning';
+import {buildProviderSourceContext,formatSourceContext} from '../services/providerSourceContext';
+import type {PublicBrief} from '../services/publicFieldLineage';
 import { buildPortfolioEquipmentPriority } from '../services/portfolioEquipmentPriority';
 import { qualifyProviderOpportunities } from '../services/opportunityQualification';
 import { PublicEquipmentEvidencePriority } from './PublicEquipmentEvidencePriority';
@@ -113,4 +118,33 @@ test('commercial coverage and cached provider summaries agree at the exact notic
  assert.match(queue(),/Current verified active notice<\/dt><dd[^>]*>0\s*\/\s*1/);
  assert.match(summary(),/data-outcome="replacement-research"/);
  assert.match(summary(),/Recheck official notice status/);
+});
+
+
+test('actual Mesa procurement remains restricted through profile, Discovery, TPS and coaching context',()=>{
+ const provider=findProviderEvidenceByConfirmedKeys(['FDID:AZ:08183']);
+ assert.ok(provider);
+ const equipment=provider.equipment??[];
+ const project='mesa-council-26-0725';
+ const item=equipment.find(r=>r.assetContext?.capitalProject?.projectId===project);
+ assert.ok(item);assert.equal(item.model,'LUCAS 3');assert.equal(item.quantity,undefined);
+ const plan=commercialProviderPlan(equipment,'2026-12-08');
+ const action=plan.find(a=>a.q.projectId===project);
+ assert.ok(action);assert.equal(action.outcome,'restricted-purchasing');assert.equal(action.band,'monitor');
+ assert.equal(action.motion,'none');assert.equal(action.q.funding,undefined);assert.equal(action.q.remaining,undefined);
+ assert.equal(action.q.deadline,undefined);
+ const facts=discoveryFacts(provider);
+ const evidence=facts.find(f=>f.topic==='Capital planning'&&f.detail.includes(project)&&f.detail.includes('Restricted purchasing opportunity'));
+ assert.ok(evidence);assert.equal(evidence.source.url,item.source.url);
+ const ref={state:'AZ',source:'registry',id:'usfa:AZ:08183'} as const;
+ // Use the real provider's source data, not a synthetic commercial event.
+ const context=buildProviderSourceContext(ref,{evidence:provider,evidenceRegistryKey:provider.registryKey,facts:[],records:[]} as unknown as PublicBrief,undefined);
+ const q=context.commercialQualification?.find(q=>q.projectId===project);
+ assert.ok(q);assert.equal(q.outcome,'restricted-purchasing');
+ const preparation=formatSourceContext(context);
+ for(const expected of [project,'Monitor committed or restricted purchase','Available funding',item.source.url])assert.ok(preparation.toLowerCase().includes(expected.toLowerCase()),expected);
+ const html=renderToStaticMarkup(<CommercialOpportunitySummary items={[q]} projectRecords={equipment}/>);
+ assert.match(html,/data-outcome="restricted-purchasing"/);
+ assert.match(html,/LUCAS 3|876,500/);
+ assert.doesNotMatch(html,/data-outcome="active-competitive"/);
 });

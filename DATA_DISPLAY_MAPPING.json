@@ -4656,6 +4656,14 @@
       ],
       "consumer": "NationalReconciliationPanel / HistoricalStationSourceFields",
       "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, identity-only disposition and exact NERIS site, parent and station label; focused matcher and renderer tests"
+    },
+    "stateScopedLedgerDelivery": {
+      "scope": "Existing reconciliation source ledgers; exact state native/verified route membership. County and provider inspectors further filter by their independently validated scopes. National originals remain accessible.",
+      "asset": "reconciliation-scope-{state}-{dataset}.json.gz",
+      "builder": "build/nationalReconciliation.ts / assembleProviders.ts",
+      "consumer": "NationalReconciliationPanel / providerCatalogAssets",
+      "validation": "validate_national_reconciliation.py independently compares each state dataset asset against original row values and independently reconstructed membership; catalog completeness and state scoped fetch tests. Actual browser and production verification remain separate.",
+      "limitations": "Geographic and provider counts can overlap across scopes; no new provider identity, current operating status, equipment or sales opportunity inference."
     }
   },
   "transactionRelationships": {

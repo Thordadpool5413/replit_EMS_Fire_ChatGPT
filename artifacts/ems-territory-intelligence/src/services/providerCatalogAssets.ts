@@ -8,17 +8,20 @@ export async function fetchCompressedCatalogJson(href: string, options?: Request
   return JSON.parse(strFromU8(compressed ? gunzipSync(payload) : payload));
 }
 
-export function reconciliationSourceLedgerHref(dataset: string) {
-  return (import.meta.env?.BASE_URL ?? '/') + 'data/providers/reconciliation-source-' + encodeURIComponent(dataset) + '.json.gz';
+export function reconciliationSourceLedgerHref(dataset: string, state?: string) {
+  if (state !== undefined && !/^[A-Z]{2}$/.test(state)) throw new Error('Invalid reconciliation state scope');
+  const prefix=state?'reconciliation-scope-'+state+'-':'reconciliation-source-';
+  return (import.meta.env?.BASE_URL ?? '/') + 'data/providers/' + prefix + encodeURIComponent(dataset) + '.json.gz';
 }
 
-export async function loadReconciliationSourceLedger<Row>(dataset: string, options?: RequestInit): Promise<Row[]> {
-  const data = await fetchCompressedCatalogJson(reconciliationSourceLedgerHref(dataset), options) as {
+export async function loadReconciliationSourceLedger<Row>(dataset: string, options?: RequestInit, state?: string): Promise<Row[]> {
+  const data = await fetchCompressedCatalogJson(reconciliationSourceLedgerHref(dataset,state), options) as {
     schemaVersion?: number;
     dataset?: string;
+    state?: string;
     records?: Row[];
   } | null;
-  if (data?.schemaVersion !== 1 || data.dataset !== dataset || !Array.isArray(data.records)) {
+  if (data?.schemaVersion !== 1 || data.dataset !== dataset || data.state !== state || !Array.isArray(data.records)) {
     throw new Error('Unexpected reconciliation source ledger.');
   }
   return data.records;

@@ -28,4 +28,8 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   const ledgers = assets.filter(p=>p.includes('/reconciliation-source-') && p.endsWith('.json'));
   assert.equal(ledgers.length, 23);
   assert.ok(ledgers.every(ledger => assets.includes(ledger + '.gz')));
+  const scoped=assets.filter(p=>p.includes('/reconciliation-scope-')&&p.endsWith('.json.gz'));
+  assert.equal(scoped.length,51*23);
+  assert.ok(scoped.includes('data/providers/reconciliation-scope-FL-funding-other.json.gz'));
+  assert.ok(scoped.includes('data/providers/reconciliation-scope-DC-provider-facts.json.gz'));
 });

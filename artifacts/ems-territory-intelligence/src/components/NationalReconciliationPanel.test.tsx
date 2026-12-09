@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {AfgSourceFields,PaSourceFields,PhysicianOriginalSourceFields,ClinicalFactSourceFields,StateEmsSourceFields,OtherFundingSourceFields,PracticeSourceFields,OfficialEligibilitySourceFields,ArchivedContactSourceFields,WaRateOriginalSourceFields,IndependentGeographyCounts,independentRowScope,retainedRowInDestination} from './NationalReconciliationPanel';
+import {selectEquipmentDocumentGaps,equipmentDocumentDisposition,CommercialEquipmentGapQueue} from './NationalReconciliationPanel';
+import {recoverEquipmentReferences} from '../services/equipmentSourceRecovery';
 import {afgSourceObservation} from '../services/openFemaAfgAwards';
 test('retained award values render without a provider association and preserve zero vs missing',()=>{
  const row={id:'source-123',awardNumber:'EMW-2024-001',vendorState:'FL',vendorName:'Unresolved recipient',awardAmount:0,fiscalYear:2024,programName:'Assistance to Firefighters Grants'};
@@ -160,4 +162,18 @@ test('source inspector membership follows native scope, never a candidate or unr
  assert.equal(retainedRowInDestination(held,'FL'),false);
  assert.equal(retainedRowInDestination(held,'GA',undefined,route),false);
  assert.equal(retainedRowInDestination({sourceScopeStates:[],counties:[],routes:[]},'all'),true);
+});
+
+test('unlinked equipment document queue is national, state and source-county scoped without promoting candidate routes',()=>{
+ const base={status:'identity_unresolved' as const,reason:'Original identity held',sourceScopeStates:['VA'],sourceCounty:'51157',counties:['51157'],verifiedRouteCounties:[],equipmentReferences:recoverEquipmentReferences('purpose','2 LIFEPAK 15'),candidates:[{state:'VA',route:'registry/usfa:VA:15703'}]};
+ const held={...base,id:'held'}, linked={...base,id:'linked',status:'linked' as const,routes:[{state:'VA',route:'registry/usfa:VA:15703'}]},foreign={...base,id:'foreign',sourceScopeStates:['FL'],sourceCounty:'12009',counties:['12009']},excluded={...base,id:'excluded',status:'excluded' as const},unknown={...base,id:'unknown',sourceScopeStates:[],sourceCounty:undefined,counties:[]};
+ const noEquipment={...base,id:'none',equipmentReferences:undefined};
+ const rows=[linked,foreign,held,excluded,unknown,noEquipment];
+ assert.deepEqual(selectEquipmentDocumentGaps(rows,'all').map(r=>r.id),['foreign','held','unknown','excluded']);
+ assert.deepEqual(selectEquipmentDocumentGaps(rows,'VA','51157','monitor','LIFEPAK 15').map(r=>r.id),['held','excluded']);
+ assert.equal(selectEquipmentDocumentGaps(rows,'VA',undefined,'aed').length,0);
+ assert.equal(selectEquipmentDocumentGaps(rows,'VA','12009').length,0);
+ assert.equal(equipmentDocumentDisposition(excluded),'excluded');assert.equal(equipmentDocumentDisposition(held),'identity-review');
+ const html=renderToStaticMarkup(<CommercialEquipmentGapQueue state="VA" county="51157" category="monitor"/>);
+ assert.match(html,/data-testid="commercial-equipment-gap-queue"/);assert.match(html,/Unlinked equipment document research/);
 });

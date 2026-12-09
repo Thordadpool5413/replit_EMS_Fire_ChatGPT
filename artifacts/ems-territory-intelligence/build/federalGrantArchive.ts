@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {assertMunicipalBeneficiaryCoverage} from '../src/services/municipalBeneficiaryEvidence';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import type {OpenFemaAfgEdition} from '../src/services/openFemaAfgAwards';
@@ -19,5 +20,7 @@ export function buildFederalGrantArchive(original:OpenFemaAfgEdition){
   assert.equal(r.recipientCountyFips,rs&&countyState.get(v.prime_award_transaction_recipient_county_fips_code)===rs?v.prime_award_transaction_recipient_county_fips_code:null);
   assert.equal(r.performanceCountyFips,ps&&countyState.get(v.prime_award_transaction_place_of_performance_county_fips_code)===ps?v.prime_award_transaction_place_of_performance_county_fips_code:null);
  }
+ const beneficiaryCoverage=assertMunicipalBeneficiaryCoverage(source.records);
+ console.log('Exact municipal beneficiary review delivery: '+JSON.stringify(beneficiaryCoverage));
  return parseFederalGrantArchive(groupFederalGrantArchive(source,bySource));
 }

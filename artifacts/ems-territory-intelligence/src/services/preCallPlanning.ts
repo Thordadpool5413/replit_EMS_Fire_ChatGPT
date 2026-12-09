@@ -233,8 +233,8 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   }
  }
  if(family){
-  const parties=(context.commercialParties??[]).filter(r=>r.category===family&&r.relationship==='exact-project'&&['named-intended-beneficiary','named-supplier','reported-owner','reported-allocation-destination'].includes(r.role));
-  const party=parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
+  const parties=(context.commercialParties??[]).filter(r=>r.category===family&&(r.role==='historically-reported-end-user'||(r.relationship==='exact-project'&&['named-intended-beneficiary','named-supplier','reported-owner','reported-allocation-destination'].includes(r.role))));
+  const party=parties.find(r=>r.role==='historically-reported-end-user')??parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
   if(party){notes.push('Documented purchasing party: '+commercialPartyText(party)+' Source: '+party.source.label+' · '+party.source.date+'.');questions[2]='Who actually received or operates the equipment for this documented project, what milestone remains, and which authorized role can verify the current purchasing process?';checks.push('Confirm end-user identity, completion and authority separately; a named supplier or intended beneficiary is not proof of delivery.');}
  }
  if(!notes.length)return plan;

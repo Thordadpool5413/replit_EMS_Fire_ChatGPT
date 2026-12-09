@@ -108,7 +108,7 @@ test('equipment, operating scale and explicitly scoped clinical evidence enrich 
   group('quality','quality',{...src,label:'Reported ROSC',value:17,'clinicalObservation.measureId':'agency-measure','clinicalObservation.scope':'agency'}),
   group('physician-scores','quality',{...src,sourceId:'physician-1',npi:'1234567890','values.Quality_category_score':99}),
  ],counts:{mapped:{},unmapped:{}}};
- const context=makeContext(ref,'?profile=fixture',[projection]);
+ const context=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:12345'),[projection]);
  const base=plan(a,'installed-monitor'),enriched=applyOperationalCallContext(base,context,ref);
  assert.equal(enriched.status,base.status);assert.equal(enriched.priority,base.priority);assert.equal(enriched.source,base.source);
  assert.match(enriched.points.questions[0],/LIFEPAK 15/);
@@ -117,5 +117,19 @@ test('equipment, operating scale and explicitly scoped clinical evidence enrich 
  assert.match(enriched.context,/Reported physician/);
  assert.match(enriched.context,/Agency-specific reported clinical measurement/);
  assert.doesNotMatch(enriched.context,/Quality_category_score/);
+ assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
+});
+
+test('product-specific commercial parties add end-user verification without changing a qualified status',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const base=plan(a,'installed-monitor');
+ const c=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:12345'),[]);
+ const source={label:'Official report',date:'2026-01-01',url:'https://example.gov/report'};
+ const party={role:'historically-reported-end-user' as const,name:'Example Fire Department',recordId:'native',category:'monitor' as const,source,relationship:'source-reported' as const,basis:'Dated equipment use only',currentAuthorityVerified:false as const,currentEndUserVerified:false as const};
+ const context={...c,commercialParties:[party]};
+ const enriched=applyOperationalCallContext(base,context,ref);
+ assert.equal(enriched.status,base.status);assert.equal(enriched.priority,base.priority);
+ assert.match(enriched.context,/Example Fire Department/);assert.match(enriched.points.questions[2],/actually received or operates/);
+ assert.equal(applyOperationalCallContext(plan(a,'installed-aed'),context,ref).context,plan(a,'installed-aed').context);
  assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
 });

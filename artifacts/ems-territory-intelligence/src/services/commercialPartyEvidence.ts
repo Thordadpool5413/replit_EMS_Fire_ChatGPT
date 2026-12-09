@@ -1,7 +1,7 @@
 import type {EquipmentCategory,ProviderEvidence,ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import type {AuthorityLink} from './procurementAuthorityInventory';
 import {municipalBeneficiaryReviews} from './municipalBeneficiaryEvidence';
-export type CommercialPartyRole='legal-grant-recipient'|'assistance-applicant'|'contract-recipient'|'reported-parent'|'named-supplier'|'reported-owner'|'reported-allocation-destination'|'named-intended-beneficiary'|'historical-authority-role'|'corroborated-program-beneficiary';
+export type CommercialPartyRole='legal-grant-recipient'|'assistance-applicant'|'contract-recipient'|'reported-parent'|'named-supplier'|'reported-owner'|'reported-allocation-destination'|'historically-reported-end-user'|'named-intended-beneficiary'|'historical-authority-role'|'corroborated-program-beneficiary';
 export type CommercialParty={role:CommercialPartyRole;name:string;recordId:string;projectId?:string;category?:EquipmentCategory;source:ProviderEvidenceSource;basis:string;relationship:'source-reported'|'exact-project'|'program-context';currentAuthorityVerified:false;currentEndUserVerified:false};
 const safe=(url:string)=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 const mesaSource='https://apps.mesaaz.gov/meetingarchive/ArchiveDocuments/ClerkDetailedMinutes/August%2017,%202026%20RGL.pdf';
@@ -39,6 +39,19 @@ export function commercialPartyEvidence(evidence:ProviderEvidence|undefined,auth
   if(e.supplier)push({...base,role:'named-supplier',name:e.supplier,basis:'Named supplier in '+e.status+' record; not an end user, necessarily manufacturer or proof of delivery.'});
   if(e.owner)push({...base,role:'reported-owner',name:e.owner,basis:'Owner as reported in dated equipment record; current custody and operating use require confirmation.'});
   for(const a of e.assetContext?.allocations??[])push({...base,role:'reported-allocation-destination',name:a.label,basis:a.kind+'; '+e.status+'; '+(e.assetContext?.quantityBasis??'unresolved')+'. Allocation destination is not necessarily operating ownership or current inventory.'});
+  // Source-specific historic receipt/use reviews. Do not derive an end user
+  // from the account association, a public site, a proposed allocation or an owner.
+  const allocated=e.assetContext?.events?.some(x=>x.kind==='allocated');
+  const allocations=e.assetContext?.allocations??[];
+  if(evidence.registryKey==='FDID:MA:23052'&&e.category==='aed'&&e.model==='LIFEPAK 1000'&&e.status==='Documented historically'&&e.source.url==='https://www.carverma.gov/sites/g/files/vyhlif4221/f/news/2025_february_final_rs.pdf'&&e.source.date==='2025-02'&&allocated&&allocations.some(a=>a.kind==='department'&&a.label==='Carver Fire Department'&&a.quantity===4)){
+   push({...base,role:'historically-reported-end-user',name:'Carver Fire Department',basis:'Town reported distribution of four devices to the department on 2024-01-24. Remaining townwide devices not attributed; current count and ownership unverified.'});
+  }
+  if(evidence.registryKey==='FDID:FL:19112'&&e.category==='aed'&&e.brand==='LIFEPAK'&&e.status==='Documented historically'&&e.source.url==='https://fliphtml5.com/bhgkk/zbdi/Beachcomber,_October_2020/26/'&&e.source.date==='2020-10-12'&&allocated&&allocations.some(a=>a.kind==='apparatus-group'&&a.label==='Every apparatus at the time')){
+   push({...base,role:'historically-reported-end-user',name:'Melbourne Beach Volunteer Fire Department',basis:'Town newsletter reported four acquired AEDs deployed on department apparatus in 2020. Exact apparatus IDs and current inventory remain unverified.'});
+  }
+  if(evidence.registryKey==='FDID:IL:MK332'&&e.category==='monitor'&&e.owner==='Town of Normal'&&e.status==='In service reported'&&e.assetContext?.quantityBasis==='dated-inventory'&&e.source.url==='https://www.normalil.gov/Archive/ViewFile/Item/4597'&&e.source.date==='2023-03-20'&&allocations.some(a=>a.kind==='apparatus-group'&&a.label==='Ambulances and paramedic-staffed engines')){
+   push({...base,role:'historically-reported-end-user',name:'Normal Fire Department',basis:'Town staff report described seven monitors in service on department response apparatus in March 2023. Distinct from town ownership and later purchase authorization; current inventory unverified.'});
+  }
   // The retained Mesa council item expressly names the department and supplier.
   // This binds the local award, NOT the separately corroborated federal grant.
   if(evidence.registryKey==='FDID:AZ:08183'&&e.category==='cpr'&&exact&&project.projectId==='mesa-council-26-0725'&&project.sourceRecordId==='26-0725'&&project.scopeId==='mesa-26-0725-cpr-package'&&e.source.url===mesaSource&&e.source.date==='2026-08-17'&&project.stage==='award'&&e.status==='Purchase approved'){

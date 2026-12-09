@@ -825,8 +825,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
   for (const key of Object.keys(publicAssistanceTotals) as (keyof typeof publicAssistanceTotals)[])
     publicAssistanceTotals[key] += awards.counters.publicAssistance[key];
   assert.ok(awards.stateEms.counters.attached <= awards.stateEms.counters.rows);
-  assert.ok(!awards.stateEms.candidates.some(candidate => candidate.reason === 'invalid-review'),
-    'A reviewed state EMS award identity no longer resolves uniquely in ' + state);
+  const invalidAwardReviews=awards.stateEms.candidates.filter(candidate => candidate.reason === 'invalid-review');
+  assert.deepEqual(invalidAwardReviews,[],
+    'A reviewed state EMS award identity no longer resolves uniquely in ' + state + ': ' +
+    JSON.stringify(invalidAwardReviews));
   const directoryByKey=new Map(rows.map(row=>[profileSourceKey(row.ref),row]));
   const asRoute=(key:string)=>{
     const row=directoryByKey.get(key);

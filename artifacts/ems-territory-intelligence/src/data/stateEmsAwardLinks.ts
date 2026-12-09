@@ -71,6 +71,7 @@ export const reviewedStateAwardLinks: ReviewedStateAwardLink[] = [
   ] as const).map(([rowId,npi,providerName,city,page])=>({
     recordId:va+rowId,providerKey:'NPI:'+npi,providerName,reviewedOn:'2026-12-09',
     method:'Individual retained source review: the Virginia RSAF item names this distinctive recipient; the pinned Virginia NPPES ambulance directory identifies '+providerName+' in '+city+', Virginia, and retained Q4 2026 PECOS enrollment confirms the same organization and NPI. Legal suffix punctuation is not a different entity. No canonical department or site alias redirects this NPI. Recipient identity only; not proof of delivery, purchase, current license or installed equipment.',
-    evidenceUrls:['https://www.vdh.virginia.gov/content/uploads/sites/23/egift_awards_060826.pdf#page='+page,'https://npiregistry.cms.hhs.gov/api/?version=2.1&number='+npi],
+    evidenceUrls:['https://www.vdh.virginia.gov/content/uploads/sites/23/egift_awards_060826.pdf#page='+page,'https://npiregistry.cms.hhs.gov/api/?version=2.1&number='+npi,
+      ...(npi==='1295723658'?['https://wclsc.com/','https://wclsc.com/contact/','https://www.vdh.virginia.gov/content/uploads/sites/23/EMS-Agency-Data-Quality-Report-March-2026.pdf']:[])],
   })),
 ];

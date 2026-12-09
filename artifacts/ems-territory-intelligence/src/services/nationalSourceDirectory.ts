@@ -1,7 +1,7 @@
 import { reviewedMunicipalAmbulance } from './reviewedMunicipalAmbulance';
 import { loadNpiDetails } from './providerRegistryDetails';
 import { departmentKey, isCombinedDepartment } from './departmentIdentity';
-import { hasProviderServiceName, unrelatedProviderName } from './providerServiceName';
+import { hasProviderServiceName, unrelatedProviderName, isReviewedNamedRescueOperator } from './providerServiceName';
 /** Read-only source listings. Never coerce registry organizations into Agency metrics. */
 export interface SourceDirectoryCounts {usfa:number;nppes:number;assigned:number;unassigned:number;countiesWithRecords:number;countyCount:number}
 export interface CountySourceListingCounts { total: number; usfa: number; nppes: number }
@@ -76,6 +76,10 @@ export function loadSourceDirectoryState(state:string):Promise<SourceDirectoryRe
      Date.parse(billing.reactivationDate) > Date.parse(billing.deactivationDate));
    const ambulanceTaxonomy = billing.taxonomies.some(code => code.startsWith('3416'));
    if (active && ambulanceTaxonomy && reviewedMunicipalAmbulance(state, npi, row[2])) return true;
+   // Require the exact native identity and active ambulance taxonomy; the
+   // individual review is not a general life-saving-crew name exception.
+   if (active && ambulanceTaxonomy && billing.legalName === row[2] &&
+       isReviewedNamedRescueOperator(state, npi, row[2])) return true;
    return isTransportBillingOperator(row[2], npi, active, ambulanceTaxonomy, ambulanceOperators);
   });
  })().catch(error=>{statePromises.delete(state);throw error;});

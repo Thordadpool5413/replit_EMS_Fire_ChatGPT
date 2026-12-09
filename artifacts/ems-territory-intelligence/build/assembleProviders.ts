@@ -1,5 +1,6 @@
 import {measureCommercialCoverage} from '../src/services/commercialCoverage';
-import {authorityCoverage} from '../src/services/procurementAuthorityInventory';
+import {authorityCoverage,providerAuthorityLinks} from '../src/services/procurementAuthorityInventory';
+import {commercialPartyEvidence} from '../src/services/commercialPartyEvidence';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
@@ -350,8 +351,12 @@ const fundIds={afg:'funding-afg',publicAssistance:'funding-pa',other:'funding-ot
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 const nationalClinicalCoverage=emptyCoverage();
 const stateClinicalCoverage:Record<string,Coverage>={};
+type PartyCounts={profilesEvaluated:number;profilesWithParties:number;relationships:number;byRole:Record<string,number>};
+const emptyPartyCounts=():PartyCounts=>({profilesEvaluated:0,profilesWithParties:0,relationships:0,byRole:{}});
+const partyNational=emptyPartyCounts(),partyStates:Record<string,PartyCounts>={};
 for (const state of Object.keys(manifest.byState).sort()) {
   fieldLineage.start(state);
+  const partyState=partyStates[state]=emptyPartyCounts();
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
   const [registry, neris, locations] = await Promise.all([
     loadSourceDirectoryState(state),
@@ -973,6 +978,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (nerisDepartmentFacts) counts.nerisDepartmentFactProfiles++;
     if (serviceCapabilities) counts.nerisCapabilityProfiles++;
     const equipment = brief.evidence?.equipment ?? [];
+    const parties=commercialPartyEvidence(brief.evidence,providerAuthorityLinks(brief.evidence));
+    for(const counter of [partyState,partyNational]){
+      counter.profilesEvaluated++;counter.profilesWithParties+=Number(parties.length>0);counter.relationships+=parties.length;
+      for(const party of parties){assert.equal(party.currentAuthorityVerified,false);assert.equal(party.currentEndUserVerified,false);counter.byRole[party.role]=(counter.byRole[party.role]??0)+1;}
+    }
     {
       equipmentEvidencePriorityInputs.push({
         ref: row.ref,
@@ -1413,6 +1423,10 @@ await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipme
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');
 assert.equal(commercialCoverage.total.providers,counts.profiles);
+assert.equal(partyNational.profilesEvaluated,counts.profiles,'Commercial party evaluation must cover every canonical provider');
+assert.equal(Object.keys(partyStates).length,Object.keys(manifest.byState).length);
+assert.equal(Object.values(partyStates).reduce((n,r)=>n+r.relationships,0),partyNational.relationships);
+console.log('National commercial party evidence coverage: '+JSON.stringify({national:partyNational,states:partyStates,limitations:'Provider-associated role observations, not unique organizations, verified current end users or sales opportunities'}));
 console.log('Validated commercial coverage',JSON.stringify({asOf:commercialCoverage.asOf,total:commercialCoverage.total,states:commercialCoverage.states}));
 const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
 assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');

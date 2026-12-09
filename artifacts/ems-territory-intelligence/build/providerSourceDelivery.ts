@@ -26,9 +26,10 @@ export class SourceDeliveryCatalog{
  private national=zero();private states:Record<string,Counts>={};private state='';private providers:Record<string,DeliveryReceipt>={};private counties:Record<string,Counts>={};private seenRecords=new Set<string>();private seenRevisions=new Set<string>();
  constructor(private readonly family:'public'|'supplemental'){}
  start(state:string){assert.ok(!this.states[state]);this.state=state;this.states[state]=zero();this.providers={};this.counties={};}
- add(ref:ProviderRef,counties:string[],projection:Projection,unavailable:string[]=[]){
+ add(ref:ProviderRef,counties:string[],projection:Projection,unavailable:string[]=[],inspect?:(context:SourceContext)=>void){
   assert.equal(ref.state,this.state);const route=ref.source+'/'+ref.id;assert.ok(!Object.hasOwn(this.providers,route));
   const c=makeContext(ref,'?'+new URLSearchParams({profile:routeKey(ref)}).toString(),[projection],unavailable),r=receipt(c,projection,this.family==='supplemental');
+  inspect?.(c);
   this.providers[route]=r;accumulate(this.national,r.counts);accumulate(this.states[this.state],r.counts);
   for(const county of new Set(counties))accumulate(this.counties[county]??=zero(),r.counts);
   for(const o of c.observations)if(o.kind==='observation'){this.seenRecords.add(o.sourceRecordId);this.seenRevisions.add(o.revisionId);}

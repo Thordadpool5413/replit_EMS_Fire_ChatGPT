@@ -1,3 +1,4 @@
+import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import stationArt from '../../assets/provider-station-art.webp';
 import fireArt from '../../assets/provider-fire-art.webp';
 import emsArt from '../../assets/provider-ems-art.webp';
@@ -88,6 +89,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
     })}</section>:<p>No matched public evidence is loaded for this assistant.</p>}
     {ref&&sourceContext.data&&<p><a href={sourceContext.data.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
 
+    {boundContext&&<ProductAccountQualificationPanel key={boundContext.provider.key} context={boundContext}/>}
     {boundContext?.commercialQualification&&<CommercialOpportunitySummary items={boundContext.commercialQualification} showEmpty={false}/>}
     <details className="discovery-fold"><summary><Scale aria-hidden="true"/>Compare equipment for a crew evaluation</summary>
     <p className="text-xs">Structured equipment records only; the dated record may be historical or proposed, not a current installed device. Funding and procurement document mentions remain in the public evidence catalog for research.</p>

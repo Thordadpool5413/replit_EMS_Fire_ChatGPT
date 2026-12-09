@@ -1,5 +1,8 @@
 import {providerAuthorityLinks} from './procurementAuthorityInventory';
 import {commercialPartyEvidence} from './commercialPartyEvidence';
+import {collectProductAccountEvidence} from './productAccountQualification';
+import type {SourceContext} from './providerSourceContextCore';
+import type {ProviderEvidence} from '../data/providerProfileEvidence';
 import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {departmentAliases,departmentProfile,profileSourceKey} from './departmentIdentity';
@@ -23,8 +26,12 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  const projections=[...(brief?[projectPublicFields(brief)]:[]),...(supplemental?[projectSupplementalFields(supplemental)]:[])];
  const c=makeContext(ref,providerProfileHref(ref),projections,[...(brief?.unavailable??[]),...unavailable]);
  assertProjectionDelivery(c,projections);
- const authorities=brief?providerAuthorityLinks(brief.evidence):undefined;
- return {...c,commercialQualification:brief?qualifyProviderOpportunities(brief.evidence?.equipment??[]):undefined,procurementAuthorities:authorities,purchasingLifecycle:brief?reconcilePurchasingLifecycle(brief.evidence):undefined,commercialParties:brief?commercialPartyEvidence(brief.evidence,authorities):undefined};
+ return brief?attachCommercialContext(c,brief.evidence):c;
+}
+/** The same qualification inputs are evaluated in the population build and runtime. */
+export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidence|undefined):SourceContext{
+ const authorities=providerAuthorityLinks(evidence);
+ return {...c,commercialQualification:qualifyProviderOpportunities(evidence?.equipment??[]),procurementAuthorities:authorities,purchasingLifecycle:reconcilePurchasingLifecycle(evidence),commercialParties:commercialPartyEvidence(evidence,authorities),productAccountEvidence:collectProductAccountEvidence(c.observations)};
 }
 export async function loadProviderSourceContext(input:ProviderProfileRef){
  const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));

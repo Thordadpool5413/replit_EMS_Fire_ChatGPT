@@ -1,0 +1,94 @@
+import type {SourceContext,SourceObservation} from './providerSourceContextCore';
+import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
+import {commercialAction,commercialActionText,compareCommercialActions,type CommercialAction} from './commercialTerritoryPlanning';
+import {commercialPartyText,type CommercialParty} from './commercialPartyEvidence';
+import {authorityLinkText,type AuthorityLink} from './procurementAuthorityInventory';
+import type {PurchasingLifecycle} from './purchasingLifecycleResolution';
+
+/** Product family research is independent from commercial opportunity qualification.
+ * No clinical-effect, reimbursement, device fit, installed quantity or sales forecast is inferred. */
+export const accountProductFamilies=['aed','monitor','cpr','ventilator'] as const;
+export type AccountProductFamily=typeof accountProductFamilies[number];
+const guide:Record<AccountProductFamily,{label:string;clinical:RegExp;workflow:string;roles:string;candidate:string}>={
+ aed:{label:'AEDs',clinical:/\b(aeds?|bystander cpr|defibrillation|cardiac arrest|rosc)\b/i,workflow:'Confirm response versus public access sites, ownership, maintenance, pads, training and replacement criteria.',roles:'AED program owner, operations, training and purchasing authority',candidate:'ZOLL AED portfolio'},
+ monitor:{label:'Monitor / defibrillators',clinical:/\b(cardiac arrest|rosc|defibrillation|stemi|12.lead|ecg|ekg|cardiac monitoring)\b/i,workflow:'Confirm monitor configuration, clinical protocols, data and handoff workflow, mounting, power and fleet standardization.',roles:'Medical direction, EMS operations, clinical education, fleet and purchasing authority',candidate:'ZOLL monitor / defibrillator portfolio'},
+ cpr:{label:'Mechanical CPR',clinical:/\b(cpr|rosc|resuscitation|chest compressions?|cardiac arrest)\b/i,workflow:'Confirm local resuscitation protocol, patient selection, manual CPR workflow, device deployment and competency requirements.',roles:'Medical direction, resuscitation lead, training, operations and purchasing authority',candidate:'ZOLL mechanical CPR portfolio'},
+ ventilator:{label:'Transport ventilation',clinical:/\b(ventilat\w*|respiratory|capnograph\w*|etco2|airway|intubat\w*)\b/i,workflow:'Confirm transport setting, ventilation protocols, patient population, alarms, oxygen, mounting, power and competency requirements.',roles:'Medical direction, respiratory or transport lead, training, fleet and purchasing authority',candidate:'ZOLL transport ventilation portfolio'}
+};
+const value=(o:SourceObservation,key:string)=>o.fields.find(f=>f.field===key)?.value;
+const str=(o:SourceObservation,key:string)=>String(value(o,key)??'');
+const safe=(url:string)=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
+function eligible(o:SourceObservation){return o.kind==='observation'&&o.scope==='provider'&&safe(o.source.url);}
+function available(s:ProviderEvidenceSource,asOf:string){return !/^\d{4}-\d{2}-\d{2}$/.test(s.date)||s.date<=asOf;}
+function ordered(rows:SourceObservation[]){return rows.slice().sort((a,b)=>b.source.date.localeCompare(a.source.date)||a.observationId.localeCompare(b.observationId));}
+export type ProductAccountEvidence={family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
+export function collectProductAccountEvidence(observations:readonly SourceObservation[]):ProductAccountEvidence[]{
+ const rows=observations.filter(eligible);
+ const operations=ordered(rows.filter(o=>['operations','neris-native-metrics','nfirs-native-metrics','service-capabilities'].includes(o.groupId)&&!value(o,'clinicalObservation.measureId')&&typeof value(o,'label')==='string'&&value(o,'value')!==undefined));
+ const oversight=ordered(rows.filter(o=>o.groupId==='medical-oversight'&&str(o,'person.name').trim()&&str(o,'role').trim()));
+ const clinical=rows.filter(o=>['quality','operations'].includes(o.groupId)&&str(o,'clinicalObservation.scope')==='provider'&&str(o,'clinicalObservation.measureId')&&typeof value(o,'value')==='number'&&Number.isFinite(value(o,'value')));
+ return accountProductFamilies.map(family=>({family,
+  equipment:ordered(rows.filter(o=>o.groupId==='equipment'&&value(o,'category')===family)),
+  documents:ordered(rows.filter(o=>o.groupId==='equipment-document-references'&&value(o,'family')===family)),
+  clinical:ordered(clinical.filter(o=>guide[family].clinical.test(str(o,'label')+' '+str(o,'clinicalObservation.measureId')))),
+  protocolContext:ordered(rows.filter(o=>o.groupId==='account-context'&&value(o,'area')==='Clinical workflow'&&guide[family].clinical.test(str(o,'title')+' '+str(o,'detail')))),
+  operational:operations,oversight}));
+}
+type ProjectAssessment={action:CommercialAction;parties:CommercialParty[];authorities:AuthorityLink[];lifecycle?:PurchasingLifecycle;gaps:string[]};
+export type ProductAccountPlan={family:AccountProductFamily;label:string;candidate:string;basis:'qualified-record'|'equipment-research'|'document-research'|'exploratory';why:string;nextAction:string;roles:string;workflow:string;asOf:string;evidence:ProductAccountEvidence;projects:ProjectAssessment[];historicalParties:CommercialParty[];gaps:string[];hasResearch:boolean};
+export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):ProductAccountPlan[]{
+ if(!c?.productAccountEvidence)return [];
+ const asOf=new Date(now).toISOString().slice(0,10);
+ return c.productAccountEvidence.map(raw=>{
+  const family=raw.family,g=guide[family];
+  const e:ProductAccountEvidence={family,equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf))};
+  const actions=(c.commercialQualification??[]).filter(q=>q.category===family&&q.asOf<=asOf).map(q=>commercialAction(q,asOf,now)).sort(compareCommercialActions);
+  const projects=actions.map(action=>{
+   const q=action.q,id=q.projectId;
+   const authorities=id?(c.procurementAuthorities??[]).filter(a=>a.projectId===id&&a.categories.includes(family)&&available(a.source,asOf)):[];
+   const parties=id?(c.commercialParties??[]).filter(p=>p.projectId===id&&p.category===family&&p.relationship==='exact-project'&&available(p.source,asOf)):[];
+   const lifecycle=id?(c.purchasingLifecycle??[]).find(p=>p.projectId===id&&p.scopes.some(s=>s.category===family)):undefined;
+   // Preserve the independent project boundary. Even project-level transaction totals
+   // are not a product-specific balance, quantity or authorization.
+   const gaps=[
+    ...(!parties.some(p=>p.currentEndUserVerified)?['Confirm actual current equipment end user and delivery.']:[]),
+    ...(!authorities.some(a=>a.currentDelegationVerified)?['Confirm current delegated purchasing authority.']:[]),
+    ...(!(q.funding?.current&&q.funding.asOf===asOf)?['Current product-specific available funds not established.']:q.funding.value===0?['Reported current available funds are zero.']:[]),
+    ...(!(q.remaining?.current&&q.remaining.asOf===asOf)?['Current remaining purchase quantity not established.']:q.remaining.value===0?['Reported current remaining purchase quantity is zero.']:[]),
+    ...(!lifecycle?['Confirm exact purchasing lifecycle and scope.']:[]),
+    ...action.readiness.gaps
+   ];
+   return {action,parties,authorities,lifecycle,gaps};
+  });
+  const historicalParties=(c.commercialParties??[]).filter(p=>p.category===family&&p.role==='historically-reported-end-user'&&available(p.source,asOf));
+  const basis=projects.length?'qualified-record':e.equipment.length?'equipment-research':e.documents.length?'document-research':'exploratory';
+  const hasResearch=basis!=='exploratory'||e.clinical.length>0||e.protocolContext.length>0||historicalParties.length>0;
+  const why=projects.length?'A retained product-specific qualification exists; its current commercial classification is shown separately for each record.':e.equipment.length?'Dated structured equipment evidence warrants verification of current use, scope and lifecycle.':e.documents.length?'Original product document references warrant recipient, purpose and delivery verification; not installed equipment.':(e.clinical.length||e.protocolContext.length)?'Related agency-reported clinical or workflow context supports a requirements discussion only; no equipment need or device effect is established.':'No product-specific equipment or purchasing requirement is established in the loaded evidence.';
+  const nextAction=projects.length?projects[0].action.nextAction:e.equipment.length?'Confirm current inventory, lifecycle and actual replacement requirements with the responsible role.':e.documents.length?'Open the original document and verify the actual end user, scope, purchase and delivery before discussing a device.':'Explore the current workflow and ask whether an evaluation is relevant; do not assume a product gap.';
+  const gaps=[...(!e.equipment.length?['No structured equipment observation in loaded sources.']:[]),...(!e.clinical.length?['No explicitly related agency-specific clinical measure in loaded sources.']:[]),...(!e.oversight.length?['No named medical oversight relationship in loaded sources.']:[]),...(!projects.length?['No product-specific qualified purchase or lifecycle record in loaded sources.']:[])];
+  return {family,label:g.label,candidate:g.candidate,basis,why,nextAction,roles:g.roles,workflow:g.workflow,asOf,evidence:e,projects,historicalParties,gaps,hasResearch};
+ });
+}
+export function productAccountSource(plan:ProductAccountPlan){
+ return plan.projects.flatMap(p=>p.action.q.sources).find(s=>safe(s.url))??[...plan.evidence.equipment,...plan.evidence.documents,...plan.evidence.clinical,...plan.evidence.protocolContext].find(o=>safe(o.source.url))?.source??plan.historicalParties[0]?.source;
+}
+export function productAccountText(p:ProductAccountPlan,now=Date.now()){
+ const examples=(label:string,rows:readonly SourceObservation[])=>rows.length?label+' ('+rows.length+' retained observations; showing '+Math.min(rows.length,2)+'): '+rows.slice(0,2).map(o=>o.detail+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url+' | '+o.limitation).join(' ; '):'';
+ return [p.label+' account research ('+p.basis+')',p.why,'Candidate for requirements evaluation only: '+p.candidate+'; verify current authorized product, configuration, clinical use and availability. No clinical-effect, pricing or reimbursement claim.',
+ examples('Equipment',p.evidence.equipment),examples('Document references',p.evidence.documents),examples('Related agency clinical context, not evidence of device effect',p.evidence.clinical),examples('Reported clinical workflow; confirm current protocol',p.evidence.protocolContext),examples('Independent operating context, not device demand',p.evidence.operational),examples('Reported medical oversight, not purchasing delegation',p.evidence.oversight),
+ ...p.projects.slice(0,3).map(x=>commercialActionText(x.action,now)+' | '+x.action.q.sources.map(s=>s.label+' '+s.date+' '+s.url).join(' ; ')+' | '+x.authorities.map(authorityLinkText).join(' ; ')+' | '+x.parties.map(commercialPartyText).join(' ; ')+' | Verify: '+x.gaps.join(' ; ')),
+ ...(p.projects.length>3?['Additional project records: '+(p.projects.length-3)+'; see full account view.']:[]),
+ ...p.historicalParties.slice(0,2).map(commercialPartyText),
+ 'Workflow: '+p.workflow,'Roles to confirm: '+p.roles,'Next action: '+p.nextAction,'Unknown or unresolved: '+p.gaps.join(' ; '),'Independent context is not an exact project association; do not combine amounts, imply causation or change commercial status.'].filter(Boolean).join('\n');
+}
+
+/** Bounded AI fact, rather than sending a full multi-project account brief as one truncated record. */
+export function productAccountDiscoveryText(p:ProductAccountPlan){
+ const first=p.projects[0],q=first?.action.q;
+ const clinical=p.evidence.clinical[0]??p.evidence.protocolContext[0],equipment=p.evidence.equipment[0]??p.evidence.documents[0];
+ return [p.label+' account research: '+p.why,'Next action: '+p.nextAction,'Roles to confirm: '+p.roles,
+  q?'First ranked record: '+(q.projectId??'Unlinked lifecycle')+'; '+first.action.outcome+'; '+q.reason+'; '+q.limitations.join('; '):'No qualified product-specific record established.',
+  equipment?'Dated equipment/document context: '+equipment.detail.slice(0,260)+'; '+equipment.source.date+'; '+equipment.limitation:'',
+  clinical?'Separate agency clinical/workflow context: '+clinical.detail.slice(0,220)+'; '+clinical.source.date+'; not evidence of device effect.':'',
+  'Do not infer current stock, device need, current authority or funds, clinical benefit or a relationship between independent records. See complete product account assessment.'].filter(Boolean).join(' · ');
+}

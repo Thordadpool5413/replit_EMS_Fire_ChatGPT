@@ -4716,6 +4716,13 @@
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
+    "documentaryCommercialUtilization": {
+      "scope": "Canonical national portfolio population; category-specific document-only equipment research, not ownership or commercial qualification. Existing retained provider-linked evidence only.",
+      "territoryResearch": "src/services/portfolioEquipmentPriority.ts#documentaryResearchQueue; src/components/PublicEquipmentEvidencePriority.tsx",
+      "commercialCoverage": "src/services/commercialCoverage.ts separates documentary reference and category-gap counts from qualified projects and installed assets.",
+      "discovery": "src/services/discoverySourceContextCore.ts uses the same bound commercial qualifications as TPS and field coaching and re-evaluates the current status; structured device comparison excludes document mentions.",
+      "verification": "commercialCoverage.test.ts, PublicEquipmentEvidencePriority.test.tsx and discoverySourceContextCore.test.ts; no new identities, inventory, current funding, source acquisition or production certification inferred."
+    },
     "functionalOperationsAndFunding": {
       "scope": "Existing public and saved Operations service classification; authorized exact account operational and funding snapshots in their functional sections.",
       "serviceClassification": "src/components/profile/ProviderServiceClassificationView.tsx; existing classifyProviderServices contract; same source designations and independent clinical/transport dimensions",

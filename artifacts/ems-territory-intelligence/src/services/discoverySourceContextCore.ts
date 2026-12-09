@@ -1,11 +1,28 @@
 import {sameProvider,publicSourceUrl,operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation,type FieldValue,type ProviderRef} from './providerSourceContextCore';
-export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string}};
+import {commercialAction,commercialActionText,compareCommercialActions} from './commercialTerritoryPlanning';
+export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string};commercialBasis?:'qualification'};
 export type DiscoveryContextFact=DiscoveryFact&{sourceContext?:SourceObservation;fields?:FieldValue[]};
 const topics:Record<string,string>={equipment:'Equipment',procurement:'Procurement',funding:'Funding',quality:'Quality',operations:'Operations',people:'People',stations:'Stations',claims:'Billing',identity:'Registry',license:'Registry',staff:'Operations',service:'Operations'};
-export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:ProviderRef|undefined,c:SourceContext|undefined):DiscoveryContextFact[]{
- const retained:DiscoveryContextFact[]=c&&ref&&sameProvider(c.provider.ref,ref)?c.observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').map(o=>({topic:topics[o.category]??'Registry',detail:o.detail,source:o.source,sourceContext:o,fields:o.fields})):[];
- // Do not discard an independently loaded dynamic record solely because its source URL matches a retained row.
- const seen=new Set<string>();return [...retained,...existing].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});
+
+/** Only structured equipment evidence can enter the device comparison, never a
+ * grant/contract mention, even when the same model name appears in both. */
+export function equipmentComparisonFacts(facts:readonly DiscoveryContextFact[]){
+ return facts.filter(f=>f.topic==='Equipment'&&(!f.sourceContext||
+  (f.sourceContext.kind==='observation'&&f.sourceContext.scope==='provider'&&f.sourceContext.groupId==='equipment')));
+}
+export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:ProviderRef|undefined,c:SourceContext|undefined,now=Date.now()):DiscoveryContextFact[]{
+ const bound=c&&ref&&sameProvider(c.provider.ref,ref)?c:undefined;
+ const retained:DiscoveryContextFact[]=bound?bound.observations.filter(o=>o.kind==='observation'&&o.scope!=='source-edition'&&o.scope!=='unresolved').map(o=>({topic:topics[o.category]??'Registry',detail:o.detail,source:o.source,sourceContext:o,fields:o.fields})):[];
+ const day=new Date(now).toISOString().slice(0,10);
+ // Use the same canonical qualifications as TPS and field coaching. Re-evaluate
+ // at the current clock so a cached active notice never becomes a current claim.
+ const qualifications:DiscoveryContextFact[]=(bound?.commercialQualification??[]).map(q=>commercialAction(q,day,now)).sort(compareCommercialActions).flatMap(action=>{
+  const source=action.q.sources[0];
+  return source?[{topic:'Capital planning',commercialBasis:'qualification' as const,detail:commercialActionText(action,now)+' · '+action.q.limitations.join(' · '),source}]:[];
+ });
+ const fallback=bound?.commercialQualification!==undefined?existing.filter(f=>f.commercialBasis!=='qualification'):existing;
+ // Do not discard independently loaded dynamic records solely on URL equality.
+ const seen=new Set<string>();return [...qualifications,...retained,...fallback].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});
 }
 function oAwardMatch(f:DiscoveryContextFact,query:string){const ids=[...f.detail.matchAll(/\bEMW-\d{4}-[A-Z]{2}-\d+\b/gi)].map(x=>x[0]);for(const v of f.fields??[])if(typeof v.value==='string'&&/^EMW-\d{4}-[A-Z]{2}-\d+$/i.test(v.value))ids.push(v.value);return ids.some(id=>query.includes(id.toLowerCase()));}
 const hints:Record<string,string[]>={'Capital planning':['replacement','replace','capital','budget','purchase','procurement','bid','solicitation','award','funding','decision','authority','sell','when'],Equipment:['device','equipment','monitor','aed','defibrillator','ventilator'],Procurement:['purchase','procurement','contract','price','vendor','bid','award','authorization'],Funding:['funding','grant','award','budget'],Quality:['clinical','quality','outcome','physician','medical director'],Billing:['medicare','medicaid','billing','reimbursement','npi','rate','payment'],Stations:['station','fleet','apparatus'],People:['chief','contact','director','authority','stakeholder'],Operations:['operations','response','staffing','calls','incident','rescue','personnel','registered units','capabilities','neris','nfirs','firefighter','annual volume'],Registry:['identity','license','registry']};

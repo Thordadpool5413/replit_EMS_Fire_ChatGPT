@@ -14,3 +14,16 @@ test('state and national receipts preserve route counts and avoid double countin
  const state=JSON.parse(out.get('source-delivery-supplemental-FL.json')!),national=JSON.parse(out.get('source-delivery-supplemental-national.json')!);
  assert.equal(state.summary.profiles,1);assert.equal(state.counties['12009'].profiles,1);assert.equal(national.national.registeredFields,2);assert.equal(state.providers['registry/usfa:FL:19182'].rows[0].fields[1].value,0);
 });
+
+test('public receipts retain only exact physician ledger IDs for independent route checks',()=>{
+ const group='physician-annual';
+ const fields=[{field:'sourceId',path:'sourceId',value:'1234567890/annual/1'},{field:'npi',path:'npi',value:'1234567890'},{field:'dataset',path:'dataset',value:'Example published dataset'},{field:'reportingYear',path:'reportingYear',value:2024},{field:'values.test',path:'values.test',value:17}];
+ const projection:Projection={groups:[{id:group,category:'claims',subject:'Physician',storage:'Fixture',rows:[fields]}],counts:{mapped:Object.fromEntries(fields.map(f=>[group+':'+f.field,1])),unmapped:{}}};
+ const result=receipt(makeContext(ref,route,[projection]),projection);
+ assert.deepEqual(result.physicianSourceIds,{[group]:['1234567890/annual/1']});
+ assert.equal(result.groupRows[group],1);
+ assert.equal(result.counts.registeredFields,5);
+ assert.equal(result.rows,undefined);
+ const missing:Projection={groups:[{...projection.groups[0],rows:[fields.slice(1)]}],counts:{mapped:Object.fromEntries(fields.slice(1).map(f=>[group+':'+f.field,1])),unmapped:{}}};
+ assert.throws(()=>receipt(makeContext(ref,route,[missing]),missing),/Missing physician source row identity/);
+});

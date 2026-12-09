@@ -138,3 +138,19 @@ test('individually reviewed retained grant rows link only to their exact provide
   assert.equal(resolveStateEmsAwards(native.state,[{key:link.providerKey,name:'Different provider'}],[native],[link]).candidates[0].reason,'invalid-review');
  }
 });
+
+test('new individually reviewed FL and VA source rows retain award identity and original purpose',()=>{
+ const added=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-09');
+ assert.equal(added.length,5);
+ for(const link of added){
+  const row=stateEmsAwardRecords.find(r=>r.recordId===link.recordId)!;assert.ok(row);
+  const out=resolveStateEmsAwards(row.state,[{key:link.providerKey,name:link.providerName}],[row],[link]);
+  const fund=out.byProvider[link.providerKey][0];
+  assert.equal(fund.equipmentSource?.text,row.purpose);assert.equal(fund.evidenceId,row.recordId);
+  assert.equal(fund.status,'Awarded');assert.equal(fund.spendBy,undefined);
+  assert.equal((fund as unknown as Record<string,unknown>).quantity,undefined);
+  const evidence=findProviderEvidenceByConfirmedKeys([link.providerKey]);
+  assert.ok(evidence?.funding?.some(r=>r.evidenceId===row.recordId));
+  assert.equal(resolveStateEmsAwards(row.state,[{key:link.providerKey,name:'Unverified identity'}],[row],[link]).candidates[0].reason,'invalid-review');
+ }
+});

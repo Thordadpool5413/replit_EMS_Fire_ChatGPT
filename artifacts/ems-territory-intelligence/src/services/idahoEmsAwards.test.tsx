@@ -43,11 +43,11 @@ test('a partial, changed or malformed Idaho schedule fails rather than publishin
   ]) assert.throws(() => parseIdahoEmsAwards(text));
 });
 
-test('the original Idaho schedule retains its 12 original links plus the newly reviewed Bannock row', () => {
+test('the original Idaho schedule retains prior links plus three individually reviewed equipment awards', () => {
   const resolved = resolveStateEmsAwards('ID', identities, records, reviewedIdahoAwardLinks);
-  assert.equal(Object.keys(resolved.byProvider).length, 12);
-  assert.equal(Object.values(resolved.byProvider).flat().length, 13);
-  assert.equal(resolved.candidates.length, 37);
+  assert.equal(Object.keys(resolved.byProvider).length, 15);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 16);
+  assert.equal(resolved.candidates.length, 34);
   assert.deepEqual(resolveStateEmsAwards('ID', identities, records, []).byProvider, {});
   assert.deepEqual(resolveStateEmsAwards('VA', identities, records).byProvider, {});
   const record = records[0];
@@ -68,7 +68,7 @@ test('reviewed fire identities match the bundled USFA records; EMS identities us
     assert.ok(matches[0][10]);
   }
   const emsLinks = reviewedIdahoAwardLinks.filter(link => link.providerKey.startsWith('NPI:'));
-  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1861558868', 'NPI:1962485946']);
+  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1174130074', 'NPI:1720082712', 'NPI:1841291630', 'NPI:1861558868', 'NPI:1962485946']);
   for (const link of emsLinks) {
     assert.ok(link.evidenceUrls.some(url =>
       url === `https://npiregistry.cms.hhs.gov/api/?version=2.1&number=${link.providerKey.slice(4)}`));
@@ -163,9 +163,9 @@ test('the multi-year source adds 29 nonduplicate vehicle awards and cross-checks
 test('only six individually reviewed report rows attach; ambiguous and unsupported agencies stay candidates', () => {
   const idahoRows = stateEmsAwardRecords.filter(row => row.state === 'ID');
   const resolved = resolveStateEmsAwards('ID', identities, idahoRows, reviewedIdahoAwardLinks);
-  assert.equal(Object.keys(resolved.byProvider).length, 15);
-  assert.equal(Object.values(resolved.byProvider).flat().length, 19);
-  assert.equal(resolved.candidates.length, 60);
+  assert.equal(Object.keys(resolved.byProvider).length, 18);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 22);
+  assert.equal(resolved.candidates.length, 57);
   assert.equal(resolved.byProvider['NPI:1962485946'].length, 2);
   assert.equal(resolved.byProvider['NPI:1861558868'].length, 1);
   assert.ok(!resolved.byProvider['NPI:1053801035'], 'East Boise has multiple same-locality NPI identities');

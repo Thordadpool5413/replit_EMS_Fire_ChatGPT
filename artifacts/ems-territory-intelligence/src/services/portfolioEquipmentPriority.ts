@@ -37,6 +37,27 @@ export const PRIMARY_EQUIPMENT_CATEGORIES=['aed','monitor','cpr','ventilator'] a
 export type PrimaryEquipmentCategory=typeof PRIMARY_EQUIPMENT_CATEGORIES[number];
 export type EquipmentCategoryCoverage={withEvidence:number;withoutEvidence:number;inServiceReported:number;inServiceQuantity:number;namedInServiceManufacturer:number;otherLifecycleOnly:number};
 export function portfolioProviderKey(ref:ProviderProfileRef){return ref.state+'/'+ref.source+'/'+ref.id;}
+/** Documentary research gaps are category-specific, not installed assets or qualified sales.
+ * A provider with structured AED evidence can still have a monitor reference-only gap. */
+export function referenceOnlyFamilies(provider:Pick<PortfolioDirectoryProvider,'documentReferenceFamilies'>,rows:readonly ProviderEquipmentEvidence[],category='all'){
+ return PRIMARY_EQUIPMENT_CATEGORIES.filter(family=>(category==='all'||family===category)&&
+   provider.documentReferenceFamilies?.includes(family)&&!rows.some(row=>row.category===family));
+}
+export function documentaryResearchQueue(snapshot:PortfolioEquipmentPrioritySnapshot,providers:readonly PortfolioDirectoryProvider[],category='all',query=''){
+ if(!snapshot.population)return [];
+ const byKey=new Map(snapshot.providers.map(p=>[p.evidenceKey,p.equipment]));
+ const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+ return providers.flatMap(provider=>{
+  const key=portfolioProviderKey(provider.ref);
+  const families=referenceOnlyFamilies(provider,byKey.get(key)??[],category);
+  if(!families.length)return [];
+  const labels=families.map(f=>PORTFOLIO_EQUIPMENT_PRIORITY.find(item=>item.category===f)!.label);
+  const searchable=[provider.name,provider.city,provider.ref.state,...equipmentDirectoryCounties({...provider,equipment:[]}).map(c=>c.name),...families,...labels].join(' ').toLocaleLowerCase();
+  if(!terms.every(term=>searchable.includes(term)))return [];
+  return [{provider,key,families,labels}];
+ }).sort((a,b)=>b.families.length-a.families.length||a.provider.ref.state.localeCompare(b.provider.ref.state)||a.provider.name.localeCompare(b.provider.name)||a.key.localeCompare(b.key));
+}
+
 export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySnapshot,state='all',county='all',clinical='all',transport='all'){
   // An older evidence-only snapshot cannot establish the denominator.
   if(!snapshot.population)return undefined;
@@ -54,7 +75,7 @@ export function portfolioEquipmentCoverage(snapshot:PortfolioEquipmentPrioritySn
       for(const k of Object.keys(asset) as (keyof typeof asset)[])if(asset[k])assetCoverage[category][k]++;
       const doc=documentReferenceCoverage[category],hasReference=p.documentReferenceFamilies?.includes(category)??false;
       if(hasReference)doc.withReferences++;
-      if(hasReference&&!facts.length)doc.referenceOnly++;
+      if(referenceOnlyFamilies(p,facts,category).length)doc.referenceOnly++;
       if(!hasReference&&!facts.length)doc.withoutEither++;
       if(facts.length)c.withEvidence++;else c.withoutEvidence++;
       if(active.length)c.inServiceReported++;

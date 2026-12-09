@@ -1,5 +1,5 @@
 import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
-import {ProviderFieldLineage} from './ProviderFieldLineage';
+import {FunctionalFieldEvidence,ProviderFieldLineage} from './ProviderFieldLineage';
 import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
@@ -339,6 +339,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {ref && <DepartmentAwardLedger record={ref} />}
           <RegionalAedSources state={profile.stateCode} county={profile.countyFips} nerisId={stationId} profile />
         </ProviderEquipmentFunding>
+        {ref&&<FunctionalFieldEvidence key={reference+':equipment'} record={ref} mode="public" section="equipment"/>}
       </div> : <div className="pr-layout">
         <div className="pr-detail">
           {section === 'discovery' && <><ProfileGlance evidence={evidence}/><DiscoveryCoach providerRef={ref ?? undefined} identity={profile.identity} evidence={evidence} key={reference} agency={profile.name} /></>}
@@ -367,6 +368,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
+          {ref&&<FunctionalFieldEvidence key={reference+':'+section} record={ref} mode="public" section={section}/>}
         </div>
         <div className="pr-section-rail">
           {section !== 'sources' && <ProviderFootprint key={reference} profile={profile} linkedNerisId={stationId} />}
@@ -382,6 +384,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
       </header>
       <ServiceBrief record={ref} name={row.name} category={row.kind} overview/>
+      <ProviderOverviewPreparation record={ref}/>
+      <label>Available intelligence section <select value={section} onChange={event=>{window.location.hash=event.target.value;}}>{sections.map(({id,label})=><option key={id} value={id}>{label}</option>)}</select></label>
+      <FunctionalFieldEvidence key={reference+':partial:'+section} record={ref} mode="public" section={section}/>
       <DepartmentContacts record={ref}/>
       <DepartmentAwardLedger record={ref}/>
       <ProviderOfficialEligibility record={ref} kind="enrollment"/>

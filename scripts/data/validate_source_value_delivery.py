@@ -105,13 +105,21 @@ COUNT_KEYS=('profiles','projectionRows','sourceRows','summaryRows','metadataRows
 
 def verify_delivery_population(root,family):
     n=read(root/('source-delivery-'+family+'-national.json'));assert n['scope']==family and len(n['states'])==51
-    grand=Counter();counties_all=set()
+    contract=read(Path('DATA_DISPLAY_MAPPING.json'))
+    destinations=contract['sourceContextDelivery']['functionalDestinations']
+    destination_by_group={g:d['id'] for d in destinations for g in d['groups']}
+    assert len(destination_by_group)==sum(len(d['groups']) for d in destinations)==len(contract['fullStackLineage']['groups'])
+    assert set(destination_by_group)=={g['id'] for g in contract['fullStackLineage']['groups']}
+    def add_functional(target,source):
+        for key,(rows,fields) in source.items():
+            pair=target.setdefault(key,[0,0]);pair[0]+=rows;pair[1]+=fields
+    grand=Counter();counties_all=set();functional_grand={}
     for state,state_total in n['states'].items():
         s=read(root/('source-delivery-'+family+'-'+state+'.json'))
         bindings=read(root/('clinical-linkage-'+state+'.json'))
         baseline=read(root/(('field-lineage-' if family=='public' else 'integration-verification-')+state+'.json'))['providers']
         assert s['state']==state and s['scope']==family and set(s['providers'])==set(bindings)==set(baseline)
-        totals=Counter();counties=defaultdict(Counter)
+        totals=Counter();counties=defaultdict(Counter);functional_state={};functional_counties=defaultdict(dict)
         for route,r in s['providers'].items():
             c=r['counts'];assert set(c)==set(COUNT_KEYS)-{'profiles'}
             assert all(type(v) is int and v>=0 for v in c.values())
@@ -120,13 +128,26 @@ def verify_delivery_population(root,family):
             assert len(r['valueDigest'])==64
             b=baseline[route];mapped=sum(b['mapped'].values()) if family=='public' else b['mapped'];unknown=sum(b['unmapped'].values()) if family=='public' else b['unmapped']
             assert c['registeredFields']==mapped and c['unmappedFields']==unknown,(state,route)
+            expected={}
+            for group,num in r['groupRows'].items():
+                dest=destination_by_group[group]
+                fields=sum(n for path,n in b['mapped'].items() if path.split(':',1)[0]==group) if family=='public' else sum(len(row['fields']) for row in r['rows'] if row['groupId']==group)
+                add_functional(expected,{dest:[num,fields]})
+            assert expected==r['functionalDestinations'],(family,state,route,'functional destination conservation')
+            assert sum(v[0] for v in expected.values())==c['projectionRows'] and sum(v[1] for v in expected.values())==c['registeredFields']
+            add_functional(functional_state,expected)
             totals.update(dict(c,profiles=1))
-            for county in set(bindings[route]['counties']):counties[county].update(dict(c,profiles=1))
+            for county in set(bindings[route]['counties']):
+                counties[county].update(dict(c,profiles=1));add_functional(functional_counties[county],expected)
         assert dict(totals)==state_total==s['summary']
         assert {k:dict(v) for k,v in counties.items()}==s['counties']
+        assert s['functionalDestinations']=={'summary':functional_state,'counties':dict(functional_counties)}
+        assert n['functionalDestinations']['states'][state]==functional_state
+        add_functional(functional_grand,functional_state)
         counties_all.update(counties);grand.update(totals)
     assert dict(grand)==n['national'] and grand['profiles']==read(root/'reconciliation-national.json')['profiles']
-    return {'profileAssociations':dict(grand),'states':len(n['states']),'countiesWithAssociatedProfiles':len(counties_all),'uniqueSourceRecordsWithinFamily':n['uniqueSourceRecordsWithinFamily'],'uniqueSourceRevisionsWithinFamily':n['uniqueSourceRevisionsWithinFamily']}
+    assert n['functionalDestinations']['national']==functional_grand
+    return {'functionalDestinationCounts':functional_grand,'profileAssociations':dict(grand),'states':len(n['states']),'countiesWithAssociatedProfiles':len(counties_all),'uniqueSourceRecordsWithinFamily':n['uniqueSourceRecordsWithinFamily'],'uniqueSourceRevisionsWithinFamily':n['uniqueSourceRevisionsWithinFamily']}
 
 def main():
     # Reuse the existing independent source reconstruction and identity validation.

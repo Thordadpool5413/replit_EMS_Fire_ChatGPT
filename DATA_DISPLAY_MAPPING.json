@@ -4716,6 +4716,13 @@
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
+    "retainedFederalNarrativeRecovery": {
+      "scope": "Existing retained federal grant descriptions, annual assistance transaction/base descriptions, award detail, REST contract actions and annual contract transactions. Native text references only, no inferred inventory, purchasing status or recipient relationship.",
+      "service": "src/services/equipmentSourceRecovery.ts",
+      "consumers": ["src/components/RetainedFederalGrantDetail.tsx","src/components/RetainedFederalGrantArchive.tsx","src/components/RetainedFederalAwardDetail.tsx","src/services/publicFieldLineage.ts","existing provider equipment, geography, Discovery, TPS and coaching source context"],
+      "verification": "equipmentSourceRecovery.test.ts; historical/conflicting contractor names excluded from provider-bound narrative projections. New state grant rows retain individually reviewed native identity links.",
+      "preCall": "src/services/preCallPlanning.ts combines exact product document research, available operational observations and explicitly scoped agency clinical observations or reported medical oversight in exploratory plans. No physician-level result attributed to an agency."
+    },
     "documentaryCommercialUtilization": {
       "scope": "Canonical national portfolio population; category-specific document-only equipment research, not ownership or commercial qualification. Existing retained provider-linked evidence only.",
       "territoryResearch": "src/services/portfolioEquipmentPriority.ts#documentaryResearchQueue; src/components/PublicEquipmentEvidencePriority.tsx",

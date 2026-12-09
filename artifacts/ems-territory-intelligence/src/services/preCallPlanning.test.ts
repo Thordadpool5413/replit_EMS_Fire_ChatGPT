@@ -97,3 +97,25 @@ test('product-specific grant evidence guides discovery questions without changin
  const monitor=plan(a,'installed-monitor');
  assert.equal(applyOperationalCallContext(monitor,context,ref),monitor);
 });
+
+test('equipment, operating scale and explicitly scoped clinical evidence enrich one exploratory plan without changing sales status',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const group=(id:string,category:string,r:Record<string,Scalar>)=>({id,category,subject:id,storage:'Fixture',rows:[Object.entries(r).map(([field,value])=>({field,path:field,value}))]});
+ const src={'source.label':'Official agency report','source.url':'https://example.gov/report','source.date':'2026-01-01'};
+ const projection:Projection={groups:[
+  group('equipment-document-references','equipment',{...src,recordId:'grant-1',sourceField:'purpose',start:0,family:'monitor',matchedText:'LIFEPAK 15',role:'grant-recipient'}),
+  group('medical-oversight','people',{...src,id:'role-1','person.name':'Reported physician',role:'Medical director'}),
+  group('quality','quality',{...src,label:'Reported ROSC',value:17,'clinicalObservation.measureId':'agency-measure','clinicalObservation.scope':'agency'}),
+  group('physician-scores','quality',{...src,sourceId:'physician-1',npi:'1234567890','values.Quality_category_score':99}),
+ ],counts:{mapped:{},unmapped:{}}};
+ const context=makeContext(ref,'?profile=fixture',[projection]);
+ const base=plan(a,'installed-monitor'),enriched=applyOperationalCallContext(base,context,ref);
+ assert.equal(enriched.status,base.status);assert.equal(enriched.priority,base.priority);assert.equal(enriched.source,base.source);
+ assert.match(enriched.points.questions[0],/LIFEPAK 15/);
+ assert.match(enriched.points.questions[1],/clinical leadership/);
+ assert.equal(enriched.points.questions[2],base.points.questions[2]);
+ assert.match(enriched.context,/Reported physician/);
+ assert.match(enriched.context,/Agency-specific reported clinical measurement/);
+ assert.doesNotMatch(enriched.context,/Quality_category_score/);
+ assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
+});

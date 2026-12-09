@@ -198,9 +198,13 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
  if(plan.status!=='discovery'||!context||!expected||plan.stateCode!==expected.state||!sameProvider(context.provider.ref,expected))return plan;
  const family=({'installed-aed':'aed','installed-monitor':'monitor','installed-cpr':'cpr','installed-ventilator':'ventilator'} as Record<string,string>)[plan.focus];
  const reference=family&&(context.observations.find(o=>o.groupId==='equipment'&&o.scope==='provider'&&o.fields.some(f=>f.field==='category'&&f.value===family)&&o.fields.some(f=>f.field==='assetContext.scope'))??context.observations.find(o=>o.groupId==='equipment-document-references'&&o.scope==='provider'&&o.fields.some(f=>f.field==='family'&&f.value===family)));
- if(reference)return {...plan,context:plan.context+' Published equipment research: '+reference.detail+' '+reference.limitation+' Source: '+reference.source.label+' · '+reference.sourceRecordId+'.',
-  points:{...plan.points,questions:[reference.question,plan.points.questions[1],plan.points.questions[2]]},
-  preparation:plan.preparation+' Confirm the exact document scope and current inventory with the responsible role.'};
+ const questions:[string,string,string]=[...plan.points.questions];
+ const notes:string[]=[],checks:string[]=[];
+ if(reference){
+  notes.push('Published equipment research: '+reference.detail+' '+reference.limitation+' Source: '+reference.source.label+' · '+reference.source.date+' · '+reference.sourceRecordId+'.');
+  questions[0]=reference.question;
+  checks.push('Confirm the exact document scope and current inventory with the responsible role.');
+ }
  for(const dimension of operationalFocus[plan.focus]??[]){
   const o=context.preparation.find(candidate=>operationalDimension(candidate)===dimension);
   if(!o)continue;
@@ -208,11 +212,27 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   const value=o.fields.find(f=>f.field==='value')?.value;
   const period=o.fields.find(f=>f.field==='reportingPeriod')?.value??o.source.date;
   const reported=typeof value==='number'?String(label)+': '+value:String(label);
-  return {...plan,context:plan.context+' Published operational research: '+reported+' ('+period+'). '+o.limitation+' Source: '+o.source.label+' · '+o.sourceRecordId+'.',
-   points:{...plan.points,questions:[plan.points.questions[0],o.question,plan.points.questions[2]]},
-   preparation:plan.preparation+' Review the dated operational observation and confirm it with the relevant role before relying on it.'};
+  notes.push('Published operational research: '+reported+' ('+period+'). '+o.limitation+' Source: '+o.source.label+' · '+o.sourceRecordId+'.');
+  questions[1]=o.question;
+  checks.push('Review the dated operational observation and confirm it with the relevant role before relying on it.');
+  break;
  }
- return plan;
+ // For clinical product discovery, keep agency measures and physician roles
+ // separate. A physician's individual/group CMS score never establishes agency performance.
+ if(family){
+  const role=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&o.groupId==='medical-oversight'&&o.fields.some(f=>f.field==='person.name'&&typeof f.value==='string'&&f.value.trim())&&o.fields.some(f=>f.field==='role'&&typeof f.value==='string'&&f.value.trim())&&o.source.url);
+  const measure=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&['quality','operations'].includes(o.groupId)&&o.fields.some(f=>f.field==='clinicalObservation.scope'&&/^(agency|provider|department)$/i.test(String(f.value)))&&o.fields.some(f=>f.field==='clinicalObservation.measureId'&&f.value)&&o.fields.some(f=>f.field==='value'&&f.value!==undefined)&&o.source.url);
+  if(role)notes.push('Reported medical oversight: '+role.detail+' · '+role.source.label+' · '+role.source.date+' · '+role.sourceRecordId+'. Confirm current appointment and responsibility; no purchasing authority inferred.');
+  if(measure)notes.push('Agency-specific reported clinical measurement: '+measure.detail+' · '+measure.source.label+' · '+measure.source.date+' · '+measure.sourceRecordId+'. Confirm cohort, period, denominator and current relevance; no device effect inferred.');
+  if(role||measure){
+   const question=measure?'How does clinical leadership interpret this dated agency measure, which current protocol or workflow needs review, and who approves the clinical evaluation?':'Who currently holds the reported medical direction role, what product-specific clinical and training criteria do they use, and who approves the evaluation?';
+   if(notes.some(n=>n.startsWith('Published operational research:')))questions[1]=questions[1]+' '+question;
+   else questions[1]=question;
+   checks.push('Validate the reported oversight and clinical scope independently of physician/group CMS measures; do not promise outcome improvement.');
+  }
+ }
+ if(!notes.length)return plan;
+ return {...plan,context:plan.context+' '+notes.join(' '),points:{...plan.points,questions},preparation:plan.preparation+' '+checks.join(' ')};
 }
 export function formatPreCallPlan(plan:CallPlan,publicContext?:SourceContext):string{
  const p=plan.points,e=plan.source;

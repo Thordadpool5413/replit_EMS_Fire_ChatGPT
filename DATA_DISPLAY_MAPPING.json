@@ -4716,6 +4716,12 @@
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
+    "productAccountQualification": {
+      "scope": "Every canonical public provider; AED, monitor/defibrillator, mechanical CPR and transport ventilation families. Product research independent of existing opportunity status.",
+      "service": "src/services/productAccountQualification.ts; providerSourceContext.ts attaches shared original observations and existing commercial qualifications; do not infer a relationship across projects or clinical benefit.",
+      "functionalConsumers": ["src/components/profile/ProductAccountQualificationPanel.tsx","src/components/profile/ProviderOverviewPreparation.tsx","src/components/profile/DiscoveryCoach.tsx","src/components/profile/PreCallPlanner.tsx","src/components/profile/ProviderSourceContextPanel.tsx","shared Discovery, TPS, pre-call and field coaching context"],
+      "verification": "productAccountQualification.test.ts, ProductAccountQualificationPanel.test.tsx and population-wide FieldLineageCatalog checks. Build verification and production browser verification required."
+    },
     "commercialPartyRelationshipDelivery": {
       "scope": "Native award and source-specific party roles, not current delegation, ownership, equipment delivery or opportunity promotion.",
       "municipalReview": "scripts/data/evidence/municipal-beneficiary-review-20261208.json binds exact native transaction, source ID, UEI, recipient, state and signed obligation during national archive build; geographic views display review-only context.",

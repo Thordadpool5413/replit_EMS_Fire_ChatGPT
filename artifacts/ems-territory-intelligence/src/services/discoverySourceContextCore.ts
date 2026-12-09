@@ -1,7 +1,7 @@
 import {sameProvider,publicSourceUrl,operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation,type FieldValue,type ProviderRef} from './providerSourceContextCore';
 import {commercialAction,commercialActionText,compareCommercialActions} from './commercialTerritoryPlanning';
 import {commercialPartyText} from './commercialPartyEvidence';
-import {productAccountPlans,productAccountText,productAccountSource} from './productAccountQualification';
+import {productAccountPlans,productAccountDiscoveryText,productAccountSource} from './productAccountQualification';
 export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string};commercialBasis?:'qualification'};
 export type DiscoveryContextFact=DiscoveryFact&{sourceContext?:SourceObservation;fields?:FieldValue[]};
 const topics:Record<string,string>={equipment:'Equipment',procurement:'Procurement',funding:'Funding',quality:'Quality',operations:'Operations',people:'People',stations:'Stations',claims:'Billing',identity:'Registry',license:'Registry',staff:'Operations',service:'Operations'};
@@ -23,7 +23,7 @@ export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:Provide
   return source?[{topic:'Capital planning',commercialBasis:'qualification' as const,detail:commercialActionText(action,now)+' · '+action.q.limitations.join(' · '),source}]:[];
  });
  const parties:DiscoveryContextFact[]=(bound?.commercialParties??[]).map(r=>({topic:'Procurement',detail:commercialPartyText(r),source:r.source}));
- const productResearch:DiscoveryContextFact[]=productAccountPlans(bound,now).filter(p=>p.hasResearch).flatMap(p=>{const source=productAccountSource(p);return source?[{topic:'Capital planning',detail:productAccountText(p,now),source}]:[];});
+ const productResearch:DiscoveryContextFact[]=productAccountPlans(bound,now).filter(p=>p.hasResearch).flatMap(p=>{const source=productAccountSource(p);return source?[{topic:'Capital planning',detail:productAccountDiscoveryText(p),source}]:[];});
  const fallback=bound?.commercialQualification!==undefined?existing.filter(f=>f.commercialBasis!=='qualification'):existing;
  // Do not discard independently loaded dynamic records solely on URL equality.
  const seen=new Set<string>();return [...qualifications,...productResearch,...parties,...retained,...fallback].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});

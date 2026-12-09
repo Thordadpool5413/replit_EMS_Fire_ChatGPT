@@ -66,3 +66,34 @@ test('original source field and contract period reach the provider research view
  assert.equal(rows.length,1);assert.equal(rows[0].originalText,'3 AEDs');assert.equal(rows[0].role,'contract-recipient');assert.equal(rows[0].recordId,'native');
  assert.equal(rows[0].reference.mentions[0].quantity,3);
 });
+
+import {federalGrantEquipmentNarratives,federalContractEquipmentNarratives,federalAnnualEquipmentNarratives,providerEquipmentReferenceRows} from './equipmentSourceRecovery';
+import type {FederalGrantDetail} from './retainedFederalGrantDetail';
+import type {FederalGrantArchiveGroup} from './retainedFederalGrantArchive';
+import type {RetainedFederalAwardDetail,AnnualContractObservation} from './retainedFederalAwardDetail';
+test('federal native text preserves fields, original offsets, dates and recipient role separately from quantities',()=>{
+ const grant={id:'ASST_NON_fixture',awardNumber:'award-1',description:'2 AEDs',sourceUrl:'https://example.gov/grant',observedOn:'2026-12-01'} as FederalGrantDetail;
+ const archive={awardNumber:'award-1',archive:{url:'https://example.gov/archive',member:'FY25.csv',publishedOn:'2026-01-01'},rows:[{sourceId:'native-1',nativeObservationKey:'transaction-1',sourceRow:17,values:{action_date:'2025-02-03',transaction_description:'3 LUCAS 3',prime_award_base_transaction_description:'2 AEDs'}}]} as unknown as FederalGrantArchiveGroup;
+ const entries=federalGrantEquipmentNarratives(grant,archive);
+ assert.equal(entries.length,3);
+ assert.equal(entries[1].recordId,'native-1');assert.equal(entries[1].source.date,'2025-02-03');
+ assert.equal(entries[1].reference.mentions[0].quantity,3);
+ for(const entry of entries){
+  assert.equal(entry.role,'grant-recipient');
+  for(const mention of entry.reference.mentions)assert.equal(entry.originalText.slice(mention.start,mention.end),mention.matchedText);
+ }
+ const funding={registryKey:'fixture',registryName:'Fixture',funding:[{title:'FEMA award',status:'Awarded' as const,basis:'Award only',source:{label:'FEMA',date:'2026-01-01',url:'https://example.gov/fema'},federalGrantDetail:grant,federalGrantArchive:archive}]};
+ const projected=providerEquipmentReferenceRows(funding);
+ assert.equal(projected.length,3);assert.ok(projected.every(r=>r.role==='grant-recipient'));
+ assert.equal('equipment' in funding,false);
+});
+test('contract history and archive are available without a provider but conflicting historical names are withheld from provider context',()=>{
+ const annual={awardId:'CONT_AWD_fixture',nativeTransactionKey:'annual-1',fiscalYear:2025,recipientContext:'historical_or_conflicting_name',source:{fileUrl:'https://example.gov/csv',member:'FY25.csv',csvLine:7},values:{transaction_description:'LIFEPAK 15',action_date:'2025-03-04'}} as unknown as AnnualContractObservation;
+ const record={id:'CONT_AWD_fixture',observedOn:'2026-12-01',sourceUrl:'https://example.gov/contract',fields:{description:'2 AEDs'},transactionHistory:{endpoint:'https://example.gov/actions',rows:[{id:'CONT_TX_fixture',actionDate:'2026-01-01',description:'4 HAMILTON-T1'}]},annualObservations:[annual]} as unknown as RetainedFederalAwardDetail;
+ assert.equal(federalContractEquipmentNarratives(record).length,3);
+ const bound=federalContractEquipmentNarratives(record,true);
+ assert.equal(bound.length,2);assert.ok(bound.every(r=>r.role==='contract-recipient'));
+ assert.equal(federalAnnualEquipmentNarratives([annual],true).length,0);
+ assert.equal(federalAnnualEquipmentNarratives([annual])[0].recordId,'annual-1');
+ assert.equal(bound[1].reference.mentions[0].quantity,4);
+});

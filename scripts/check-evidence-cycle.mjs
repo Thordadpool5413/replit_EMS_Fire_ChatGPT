@@ -107,6 +107,20 @@ try {
     return row;
   };
   const nativeReceipts = async selector => ev('(()=>[...document.querySelectorAll('+JSON.stringify(selector)+')].map(row=>({sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll("[data-source-field]")].map(field=>({field:field.dataset.sourceField,path:field.querySelector("dt").innerText,value:field.querySelector("dd").innerText})),overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2})))()');
+  const functionalReceipts = async (mode,section,group) => {
+    const panel='[data-testid="functional-field-evidence"][data-functional-mode='+JSON.stringify(mode)+'][data-functional-section='+JSON.stringify(section)+']';
+    const select=panel+' [data-testid="functional-evidence-group"]';
+    const option=select+' option[value='+JSON.stringify(group)+']';
+    await openUntil(panel,'document.querySelector('+JSON.stringify(option)+')',mode+' functional '+section+' '+group);
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(select)+');e.value='+JSON.stringify(group)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    const row=panel+' [data-field-group='+JSON.stringify(group)+']';
+    await wait('document.querySelector('+JSON.stringify(select)+')?.value==='+JSON.stringify(group)+' && document.querySelector('+JSON.stringify(row)+')',mode+' functional source values');
+    await ev('document.querySelectorAll('+JSON.stringify(row)+').forEach(e=>{e.open=true;})');
+    const receipt=await nativeReceipts(row);
+    assert.ok(receipt.length&&receipt.every(r=>r.sourceRecordId&&r.observationId&&r.revisionId&&!r.overflow),'Functional source records must retain identities and fit the viewport');
+    return receipt;
+  };
+  const functionalPublicReceipts=new Map();
   const sourceReceipt = (selector='[aria-label="Provider source context"]') => ev(`(() => {
     const panel=document.querySelector(${JSON.stringify(selector)});
     return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
@@ -174,6 +188,7 @@ try {
       await ev(`document.querySelector('[aria-label="Documented procurement"]').scrollIntoView({block:'start',behavior:'instant'})`);
       const shot = await send('Page.captureScreenshot', { format: 'png' });
       await writeFile(path.join(output, `${item.state}-${width}.png`), Buffer.from(shot.data, 'base64'));
+      functionalPublicReceipts.set(item.profile+'/'+width,await functionalReceipts('public','equipment','procurement'));
       url.hash='sources';
       await send('Page.navigate',{url:url.href});
       await dismissOpeningSplash();
@@ -184,6 +199,8 @@ try {
       const originals=await nativeReceipts(nativeSelector);
       assert.ok(originals.length&&originals.every(r=>r.sourceRecordId&&r.observationId&&r.revisionId&&!r.overflow),'Public original procurement records must be identifiable and fit the viewport');
       originalGroupReceipts.set(item.profile+'/'+width,originals);
+      assert.deepEqual(functionalPublicReceipts.get(item.profile+'/'+width).map(({overflow,...r})=>r),originals.map(({overflow,...r})=>r),'Public equipment and Sources must deliver the same original procurement rows');
+      results.push({kind:'public-functional-source-parity',profile:item.profile,width,group:'procurement',passed:true});
       const originalValues=await ev(`[...document.querySelectorAll('[data-field-group="procurement"]')].map(row=>row.innerText).join('\\n')`);
       for(const term of item.terms.filter(term=>!term.startsWith('$')))assert(originalValues.includes(term),'Original source field missing '+item.profile+' '+term);
       assert(originalValues.includes(item.state==='FL'?'397667.78':'10000000'),'Original amount must survive field projection');
@@ -578,6 +595,9 @@ try {
       assert(!data.overflow, 'Saved procurement overflow');
       results.push({ kind: 'isolated-saved-fixture', profile: item.profile, width, dark, passed: true });
     }
+    const functionalSaved=await functionalReceipts('saved','purchasing','procurement');
+    assert.deepEqual(functionalSaved.map(({overflow,...r})=>r),functionalPublicReceipts.get(item.profile+'/'+width).map(({overflow,...r})=>r),'Saved purchasing must deliver the exact public equipment procurement observations');
+    results.push({kind:'saved-functional-source-parity',profile:item.profile,width,group:'procurement',passed:true});
     }
     // Exercise the actual saved Sources panel, not just the shared preparation
     // summary or Discovery. Compare all original fields to the public receipt.

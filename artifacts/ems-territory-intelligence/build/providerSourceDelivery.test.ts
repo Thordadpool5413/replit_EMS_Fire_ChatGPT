@@ -12,6 +12,7 @@ test('state and national receipts preserve route counts and avoid double countin
  const c=new SourceDeliveryCatalog('supplemental'),out=new Map<string,string>();const write=async(n:string,v:string)=>{out.set(n,v);};
  c.start('FL');c.add(ref,['12009','12009'],p);assert.throws(()=>c.add(ref,[],p));await c.finish(write);await c.publish(write);
  const state=JSON.parse(out.get('source-delivery-supplemental-FL.json')!),national=JSON.parse(out.get('source-delivery-supplemental-national.json')!);
+ assert.deepEqual(state.functionalDestinations.summary,{purchasing:[1,2]});assert.deepEqual(state.functionalDestinations.counties['12009'],{purchasing:[1,2]});assert.deepEqual(national.functionalDestinations.national,{purchasing:[1,2]});assert.deepEqual(state.providers['registry/usfa:FL:19182'].functionalDestinations,{purchasing:[1,2]});
  assert.equal(state.summary.profiles,1);assert.equal(state.counties['12009'].profiles,1);assert.equal(national.national.registeredFields,2);assert.equal(state.providers['registry/usfa:FL:19182'].rows[0].fields[1].value,0);
 });
 

@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {FieldGroupRows} from './ProviderFieldLineage';
+import {EvidenceGroupSelect,FieldGroupRows} from './ProviderFieldLineage';
 import {projectSupplementalFields} from '../../services/publicFieldLineage';
 import {makeContext,routeKey,type ProviderRef} from '../../services/providerSourceContextCore';
 test('source-native retained fields reach actual shared provider renderer without unknown data',()=>{
@@ -29,4 +29,15 @@ test('shared renderer exposes original practice relationship and missing source 
  assert.match(html,/Source address county unresolved/);assert.match(html,/FIPS 13001 recorded in reconciliation/);
  assert.match(html,/2026-11-09 monthly release/);assert.match(html,/Not a verified station/);
  assert.equal((html.match(/data-practice-scope="true"/g)||[]).length,2);
+});
+
+test('native evidence group has a dedicated accessible selector independent of product filters',()=>{
+ const projection=projectSupplementalFields({stations:[{sourceId:12,name:'Station Alpha',figures:{Trucks:0},sourceUrl:'https://example.org/12'}]});
+ const groups=projection.groups;
+ assert.ok(groups.length>0);
+ const html=renderToStaticMarkup(<><select aria-label="Product family"><option value="monitor">Monitor</option></select><EvidenceGroupSelect groups={groups} selected="historical-station-details" onSelect={()=>{}}/></>);
+ assert.equal((html.match(/data-testid="provider-evidence-group"/g)||[]).length,1);
+ assert.match(html,/aria-label="Evidence group"/);
+ assert.match(html,/value="historical-station-details" selected=""/);
+ assert.match(html,/aria-label="Product family"/);
 });

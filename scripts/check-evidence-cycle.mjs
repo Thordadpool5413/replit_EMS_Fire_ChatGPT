@@ -18,6 +18,7 @@ let socket;
 const results = [];
 const publicContextReceipts = new Map();
 const procurementReceipts = new Map();
+const originalGroupReceipts = new Map();
 let blockedExternal = 0, blockedWrites = 0;
 try {
   let port;
@@ -91,6 +92,21 @@ try {
     }
     throw Error('Opening splash did not settle ' + await ev('document.body.innerText.slice(-500)'));
   };
+  const selectNativeEvidenceGroup = async (group, label) => {
+    const panel='[aria-label="Provider source observations"]';
+    const selector=panel+' select[data-testid="provider-evidence-group"][aria-label="Evidence group"]';
+    const option=selector+' option[value='+JSON.stringify(group)+']';
+    await openUntil(panel,'document.querySelector('+JSON.stringify(option)+')',label+' selector');
+    const before=await ev('(()=>{const p=document.querySelector('+JSON.stringify(panel)+');return [...p.querySelectorAll(\'[data-testid="product-account-qualification"] select\')].map(e=>e.value);})()');
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.value='+JSON.stringify(group)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    const row=panel+' [data-field-group='+JSON.stringify(group)+']';
+    await wait('document.querySelector('+JSON.stringify(selector)+')?.value==='+JSON.stringify(group)+' && document.querySelector('+JSON.stringify(row)+')',label+' original values');
+    const after=await ev('(()=>{const p=document.querySelector('+JSON.stringify(panel)+');return [...p.querySelectorAll(\'[data-testid="product-account-qualification"] select\')].map(e=>e.value);})()');
+    assert.deepEqual(after,before,'Native field selection must not change the adjacent product filter');
+    await ev('document.querySelectorAll('+JSON.stringify(row)+').forEach(e=>{e.open=true;})');
+    return row;
+  };
+  const nativeReceipts = async selector => ev('(()=>[...document.querySelectorAll('+JSON.stringify(selector)+')].map(row=>({sourceRecordId:row.dataset.sourceRecordId,observationId:row.dataset.observationId,revisionId:row.dataset.revisionId,fields:[...row.querySelectorAll("[data-source-field]")].map(field=>({field:field.dataset.sourceField,path:field.querySelector("dt").innerText,value:field.querySelector("dd").innerText})),overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2})))()');
   const sourceReceipt = (selector='[aria-label="Provider source context"]') => ev(`(() => {
     const panel=document.querySelector(${JSON.stringify(selector)});
     return {items:[...panel.querySelectorAll('[data-source-context-item]')].map(row=>({
@@ -164,9 +180,10 @@ try {
       await wait('document.querySelector(\'[aria-label="Provider source observations"]\')', 'public source observations');
       await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
       await wait('document.querySelector(\'[aria-label="Provider source context"] [data-source-context-item]\')', 'public source context');
-      await ev(`(() => {const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='procurement';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-      await wait('document.querySelector(\'[data-field-group="procurement"]\')', 'original procurement values');
-      await ev(`document.querySelectorAll('[data-field-group="procurement"]').forEach(row=>{row.open=true;})`);
+      const nativeSelector=await selectNativeEvidenceGroup('procurement','public procurement');
+      const originals=await nativeReceipts(nativeSelector);
+      assert.ok(originals.length&&originals.every(r=>r.sourceRecordId&&r.observationId&&r.revisionId&&!r.overflow),'Public original procurement records must be identifiable and fit the viewport');
+      originalGroupReceipts.set(item.profile+'/'+width,originals);
       const originalValues=await ev(`[...document.querySelectorAll('[data-field-group="procurement"]')].map(row=>row.innerText).join('\\n')`);
       for(const term of item.terms.filter(term=>!term.startsWith('$')))assert(originalValues.includes(term),'Original source field missing '+item.profile+' '+term);
       assert(originalValues.includes(item.state==='FL'?'397667.78':'10000000'),'Original amount must survive field projection');
@@ -497,10 +514,10 @@ try {
       await dismissOpeningSplash();
       await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
       await ev('navigator.serviceWorker?.ready?.then(()=>true)??Promise.resolve(true)');
-      await openUntil('[aria-label="Provider source observations"]','document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
-      await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-      await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
-      await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
+      const nativeSelector=await selectNativeEvidenceGroup('reviewed-provider-geography','reviewed geography');
+      const originals=await nativeReceipts(nativeSelector);
+      assert.ok(originals.length&&originals.every(r=>r.sourceRecordId&&r.observationId&&r.revisionId&&!r.overflow),'Public original geography records must be identifiable and fit the viewport');
+      originalGroupReceipts.set(profile+'/'+width,originals);
       const rendered=await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');const fields=[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}));return {text:row.innerText,fields,overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};})()`);
       assert.deepEqual(rendered.fields,candidate.fields.map(field=>({field:field.field,path:field.path,value:String(field.value)})),'Rendered geography fields must exactly match the compiled evidence');
       assert(rendered.fields.some(field=>field.field==='sourceId'&&field.value===sourceId),'Rendered geography source ID must match its exact record');
@@ -549,6 +566,18 @@ try {
       results.push({ kind: 'isolated-saved-fixture', profile: item.profile, width, dark, passed: true });
     }
     }
+    // Exercise the actual saved Sources panel, not just the shared preparation
+    // summary or Discovery. Compare all original fields to the public receipt.
+    await wait('document.querySelector(\'[data-testid="tab-profile-evidence"]\')','saved Sources tab');
+    await ev(`document.querySelector('[data-testid="tab-profile-evidence"]').click()`);
+    const nativeGroup=item===geography?'reviewed-provider-geography':'procurement';
+    const savedNativeSelector=await selectNativeEvidenceGroup(nativeGroup,'saved '+nativeGroup);
+    const savedNative=await nativeReceipts(savedNativeSelector);
+    const expectedNative=originalGroupReceipts.get(item.profile+'/'+width);
+    assert.ok(expectedNative?.length,'Public native record receipts missing');
+    assert.deepEqual(savedNative.map(({overflow,...r})=>r),expectedNative.map(({overflow,...r})=>r),'Saved Sources must preserve every displayed original public row, field, record, observation and revision');
+    assert.ok(savedNative.every(r=>!r.overflow),'Saved native source values overflow');
+    results.push({kind:'saved-original-source-values',profile:item.profile,width,group:nativeGroup,sourceRows:savedNative.length,sourceFields:savedNative.reduce((n,r)=>n+r.fields.length,0),parityVerified:true,passed:true});
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Visit plan'))).click()`);
     await wait('document.querySelector(\'[data-testid="provider-precall-planner"]\')', 'saved preparation');
     const savedPanel='[data-testid="provider-precall-planner"] [aria-label="Provider source context"]';

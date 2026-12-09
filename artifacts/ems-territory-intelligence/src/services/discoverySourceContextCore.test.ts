@@ -98,7 +98,9 @@ test('document mentions remain in discovery but cannot enter structured device c
   makeGroup('equipment-document-references','equipment',[{recordId:'grant',sourceField:'purpose',family:'monitor',matchedText:'LIFEPAK 15',role:'grant-recipient','source.label':'Grant','source.url':'https://example.gov/grant','source.date':'2026-01-01'}]),
   makeGroup('equipment','equipment',[{category:'monitor',model:'LIFEPAK 15',status:'Documented historically','source.label':'Original record','source.url':'https://example.gov/record','source.date':'2026-01-01'}])
  ],counts:{mapped:{},unmapped:{}}};
- const context=makeContext(ref,'?profile=fixture',[projection]);
+ assert.throws(()=>makeContext(ref,'?profile=fixture',[projection]),/Invalid canonical source context route/);
+ const context=makeContext(ref,c.provider.route,[projection]);
+ assertProjectionDelivery(context,[projection]);
  const facts=mergeDiscoverySourceContext([],ref,context);
  assert.equal(facts.length,2);
  assert.equal(equipmentComparisonFacts(facts).length,1);

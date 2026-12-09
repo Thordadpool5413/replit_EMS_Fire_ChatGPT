@@ -53,7 +53,10 @@ export function documentaryResearchQueue(snapshot:PortfolioEquipmentPrioritySnap
   if(!families.length)return [];
   const labels=families.map(f=>PORTFOLIO_EQUIPMENT_PRIORITY.find(item=>item.category===f)!.label);
   const searchable=[provider.name,provider.city,provider.ref.state,...equipmentDirectoryCounties({...provider,equipment:[]}).map(c=>c.name),...families,...labels].join(' ').toLocaleLowerCase();
-  if(!terms.every(term=>searchable.includes(term)))return [];
+  // Match numeric components in full: a provider number must not match a
+  // fragment of a county FIPS code or a different numbered provider.
+  const numericTokens=new Set(searchable.match(/\d+/g)??[]);
+  if(!terms.every(term=>/^\d+$/.test(term)?numericTokens.has(term):searchable.includes(term)))return [];
   return [{provider,key,families,labels}];
  }).sort((a,b)=>b.families.length-a.families.length||a.provider.ref.state.localeCompare(b.provider.ref.state)||a.provider.name.localeCompare(b.provider.name)||a.key.localeCompare(b.key));
 }

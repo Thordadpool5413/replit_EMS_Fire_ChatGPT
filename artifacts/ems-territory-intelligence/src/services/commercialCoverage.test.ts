@@ -116,7 +116,9 @@ test('document-only research is reachable throughout the canonical geography and
  assert.deepEqual(queue[0].families,['monitor','ventilator']);assert.deepEqual(queue[1].families,['aed']);
  assert.equal(national.documentReferenceCoverage.monitor.referenceOnly,1);
  assert.equal(documentaryResearchQueue(snapshot,national.providers,'monitor').length,1);
- assert.equal(documentaryResearchQueue(snapshot,national.providers,'all','Provider 2').length,1);
+ assert.deepEqual(documentaryResearchQueue(snapshot,national.providers,'all','Provider 2').map(r=>r.provider.name),['Provider 2']);
+ assert.deepEqual(documentaryResearchQueue(snapshot,national.providers,'all','12009').map(r=>r.provider.name),['Provider 1']);
+ assert.deepEqual(documentaryResearchQueue(snapshot,national.providers,'all','wa vent').map(r=>r.provider.name),['Provider 2']);
  assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'WA','WA/53033')!.providers).length,1);
  assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'WA','WA/53061')!.providers).length,0);
  assert.equal(documentaryResearchQueue({...snapshot,population:undefined},national.providers).length,0);
@@ -126,4 +128,16 @@ test('document-only research is reachable throughout the canonical geography and
  const only=measureCommercialCoverage(snapshot,day,now,[],{state:'WA'})!;
  assert.equal(only.total.documentaryResearchGap,1);assert.equal(only.total.qualified,0);assert.equal(only.total.activeCompetitive,0);
  assert.ok(only.gaps.some(g=>g.missing.some(m=>m.includes('Verify equipment document references'))));
+});
+
+test('documentary queue search never confuses provider numbers, longer numbers or county codes',()=>{
+ const provider=(id:string,countyFips:string)=>({ref:{state:'FL',source:'registry' as const,id:'usfa:FL:'+id},name:'Provider '+id,city:'Example',countyFips,kind:'fire' as const,documentReferenceFamilies:['aed' as const],equipment:[]});
+ const snapshot=buildPortfolioEquipmentPriority([provider('2','12001'),provider('20','12009'),provider('12','12021')]);
+ const names=(query:string)=>documentaryResearchQueue(snapshot,snapshot.population!,'all',query).map(r=>r.provider.name);
+ assert.deepEqual(names('Provider 2'),['Provider 2']);
+ assert.deepEqual(names('provider 20'),['Provider 20']);
+ assert.deepEqual(names('2'),['Provider 2']);
+ assert.deepEqual(names('12009'),['Provider 20']);
+ assert.deepEqual(names('Example 12 AED'),['Provider 12']);
+ assert.equal(names('prov').length,3);
 });

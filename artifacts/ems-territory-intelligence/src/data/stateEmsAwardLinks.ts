@@ -58,4 +58,19 @@ export const reviewedStateAwardLinks: ReviewedStateAwardLink[] = [
       'https://npiregistry.cms.hhs.gov/api/?version=2.1&number=1134124431',
     ],
   },
+  {
+    recordId:fl+'row-20',providerKey:'STATE-EMS:FL:license:10040',providerName:'Jewish Volunteer Ambulance Corps',reviewedOn:'2026-12-09',
+    method:'Individual retained source review: Florida 2026 EMS grant row names Jewish Volunteer Ambulance Corp (JVAC); retained Florida Health license 10040 names Jewish Volunteer Ambulance Corps in Boynton Beach, Palm Beach County. The distinctive organization name differs only by final s and abbreviation. No department or site alias redirects the license. Recipient identity only; not a delivery, purchase, current license or inventory claim.',
+    evidenceUrls:['https://www.floridahealth.gov/wp-content/uploads/2026/02/ems-matching-grants-awarded.pdf#page=1','https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf'],
+  },
+  ...([
+    ['PI-C03/06-26:item-1','1699812495','BLUE RIDGE VOLUNTEER RESCUE SQUAD INC','Ararat',4],
+    ['SC-C01/06-26:item-3','1396035747','CHARLOTTE COUNTY RESCUE SQUAD INC','Keysville',6],
+    ['SC-C03/06-26:item-2','1093765976','PRINCE EDWARD VOLUNTEER RESCUE SQUAD, INC','Farmville',25],
+    ['MT-C01/06-26:item-1','1295723658','WASHINGTON COUNTY LIFE SAVING CREW INC','Abingdon',31],
+  ] as const).map(([rowId,npi,providerName,city,page])=>({
+    recordId:va+rowId,providerKey:'NPI:'+npi,providerName,reviewedOn:'2026-12-09',
+    method:'Individual retained source review: the Virginia RSAF item names this distinctive recipient; the pinned Virginia NPPES ambulance directory identifies '+providerName+' in '+city+', Virginia, and retained Q4 2026 PECOS enrollment confirms the same organization and NPI. Legal suffix punctuation is not a different entity. No canonical department or site alias redirects this NPI. Recipient identity only; not proof of delivery, purchase, current license or installed equipment.',
+    evidenceUrls:['https://www.vdh.virginia.gov/content/uploads/sites/23/egift_awards_060826.pdf#page='+page,'https://npiregistry.cms.hhs.gov/api/?version=2.1&number='+npi],
+  })),
 ];

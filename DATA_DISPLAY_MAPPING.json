@@ -4716,6 +4716,13 @@
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
+    "commercialPartyRelationshipDelivery": {
+      "scope": "Native award and source-specific party roles, not current delegation, ownership, equipment delivery or opportunity promotion.",
+      "municipalReview": "scripts/data/evidence/municipal-beneficiary-review-20261208.json binds exact native transaction, source ID, UEI, recipient, state and signed obligation during national archive build; geographic views display review-only context.",
+      "partyConsumers": "src/services/commercialPartyEvidence.ts; src/services/providerSourceContext.ts; src/components/profile/ProviderSourceContextPanel.tsx; shared Discovery, TPS, pre-call and field coaching context",
+      "qualification": "Do not promote legal recipients, contractors, sponsors, named beneficiaries or allocation destinations into qualified opportunities. Exact Mesa local council CPR award named beneficiary remains distinct from unverified federal award linkage.",
+      "verification": "commercialPartyEvidence.test.ts and municipalBeneficiaryEvidence.test.ts; national build and live browser validation required."
+    },
     "retainedFederalNarrativeRecovery": {
       "scope": "Existing retained federal grant descriptions, annual assistance transaction/base descriptions, award detail, REST contract actions and annual contract transactions. Native text references only, no inferred inventory, purchasing status or recipient relationship.",
       "service": "src/services/equipmentSourceRecovery.ts",

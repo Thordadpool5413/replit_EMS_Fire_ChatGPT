@@ -1,4 +1,5 @@
 import React from 'react';
+import {CommercialPartyEvidence} from './CommercialPartyEvidence';
 import type {SourceContext} from '../../services/providerSourceContextCore';
 import {publicSourceUrl} from '../../services/providerSourceContextCore';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
@@ -21,6 +22,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
+   <CommercialPartyEvidence parties={context.commercialParties??[]}/>
    <ProcurementAuthorityLifecycle links={context.procurementAuthorities??[]} projects={context.purchasingLifecycle??[]}/>
    {monitoredProviderKey(context.provider.ref)&&<details><summary>Recurring procurement source checks</summary><ProviderProcurementMonitor providerKey={monitoredProviderKey(context.provider.ref)!}/></details>}
    <NationalProcurementResearch key={context.provider.key} state={context.provider.ref.state} context={context}/>

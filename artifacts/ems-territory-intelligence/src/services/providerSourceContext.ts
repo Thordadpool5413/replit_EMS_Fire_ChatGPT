@@ -1,4 +1,5 @@
 import {providerAuthorityLinks} from './procurementAuthorityInventory';
+import {commercialPartyEvidence} from './commercialPartyEvidence';
 import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {departmentAliases,departmentProfile,profileSourceKey} from './departmentIdentity';
@@ -21,7 +22,9 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  if(brief)assertBriefBinding(ref,brief);
  const projections=[...(brief?[projectPublicFields(brief)]:[]),...(supplemental?[projectSupplementalFields(supplemental)]:[])];
  const c=makeContext(ref,providerProfileHref(ref),projections,[...(brief?.unavailable??[]),...unavailable]);
- assertProjectionDelivery(c,projections);return {...c,commercialQualification:brief?qualifyProviderOpportunities(brief.evidence?.equipment??[]):undefined,procurementAuthorities:brief?providerAuthorityLinks(brief.evidence):undefined,purchasingLifecycle:brief?reconcilePurchasingLifecycle(brief.evidence):undefined};
+ assertProjectionDelivery(c,projections);
+ const authorities=brief?providerAuthorityLinks(brief.evidence):undefined;
+ return {...c,commercialQualification:brief?qualifyProviderOpportunities(brief.evidence?.equipment??[]):undefined,procurementAuthorities:authorities,purchasingLifecycle:brief?reconcilePurchasingLifecycle(brief.evidence):undefined,commercialParties:brief?commercialPartyEvidence(brief.evidence,authorities):undefined};
 }
 export async function loadProviderSourceContext(input:ProviderProfileRef){
  const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));

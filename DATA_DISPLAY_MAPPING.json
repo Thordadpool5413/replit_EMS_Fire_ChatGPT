@@ -4710,6 +4710,18 @@
       "scope": "Shared ProviderMetrics for public and saved Operations/Quality sections. Preserve all original input metrics exactly once across cards, period comparisons and apparatus groupings.",
       "validation": "src/components/profile/ProviderMetrics.test.tsx; original ordinal conservation including zero, bounds, duplicate labels, undated and distinct cohorts.",
       "limitations": "Grouping requires explicit common measurement definition and source; no cross-source trend inferred."
+    },
+    "sharedMedicaidDelivery": {
+      "scope": "Provider NPI annual retained HHS values only. Geographic aggregate tuples remain separate.",
+      "service": "src/services/retainedOrganizationBilling.ts",
+      "consumers": [
+        "MedicaidAmbulanceTotals",
+        "useDiscoverySources",
+        "departmentBrief",
+        "publicFieldLineage",
+        "shared source context for TPS, preparation and coaching"
+      ],
+      "validation": "Exact original integer tuple validation, year ordering, zero and signed values; annual changes only for consecutive positive denominators. No implied operating ownership or revenue."
     }
   },
   "sourceContextDelivery": {

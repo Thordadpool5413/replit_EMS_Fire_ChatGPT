@@ -1,3 +1,4 @@
+import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import React from 'react';
 import {ClipboardList} from 'lucide-react';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
@@ -42,6 +43,7 @@ export function ProviderOverviewPreparationView({context,loading,error,onRetry}:
        <p>Showing {Math.min(3,commercial.actions.length)} prioritized purchasing classifications from {commercial.total.actions} linked qualifications. Review full evidence for other projects.</p>
        <CommercialOpportunitySummary items={commercial.actions.slice(0,3).map(a=>a.q)} showEmpty={false}/>
      </div>}
+     <ProductAccountQualificationPanel key={context.provider.key} context={context}/>
      <p>{items.length} selected preparation observations from {total} projected source records. Additional evidence is available in Sources.</p>
      {!items.length&&<p>No eligible preparation observations are currently available. Confirm service capabilities, equipment, decision roles and purchasing process; missing evidence is not evidence of absence.</p>}
      <div className="pr-source-grid">{items.slice(0,3).map(o=><PreparationItem key={o.observationId} item={o}/>)}</div>

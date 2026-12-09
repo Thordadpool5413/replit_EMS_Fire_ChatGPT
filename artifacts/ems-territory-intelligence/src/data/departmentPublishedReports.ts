@@ -104,7 +104,30 @@ const quincy = {
   url: 'https://www.quincyil.gov/files/assets/city/v/1/city-council-archive/2022/minutes/2022-09-12council-minutes.pdf',
 } satisfies ProviderEvidenceSource;
 
+const salemSpecializedResponse = {
+  label: 'Salem Fire and EMS official emergency medical services page',
+  date: 'Undated page; observed 2026-12-09',
+  url: 'https://www.salemva.gov/229/Emergency-Medical-Services',
+} satisfies ProviderEvidenceSource;
+
 export const departmentPublishedReports: ProviderEvidence[] = [
+  {
+    registryKey: 'FDID:VA:77500', registryName: 'Salem Fire & EMS Department',
+    equipment: [
+      {
+        category: 'cpr', model: 'LUCAS 2', status: 'Documented historically',
+        details: 'The undated department page identifies the LUCAS 2 among the specialized equipment carried by the EMS Captain response vehicle, Fire Medic 1. The source does not establish an inventory count, acquisition date, legal owner, replacement schedule or verified present deployment.',
+        assetContext: {scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus',label:'Fire Medic 1'}]},
+        source: salemSpecializedResponse,
+      },
+      {
+        category: 'ventilator', brand: 'ZOLL', status: 'Documented historically',
+        details: 'The undated department page identifies a ZOLL ventilator on Fire Medic 1. Specific model, acquisition date, legal owner, fleet quantity and present operational status are not verified; no replacement or purchase opportunity is inferred.',
+        assetContext: {scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus',label:'Fire Medic 1'}]},
+        source: salemSpecializedResponse,
+      },
+    ],
+  },
   {
     registryKey: 'FDID:TX:GB803', registryName: 'El Paso Fire Department',
     equipment: [{

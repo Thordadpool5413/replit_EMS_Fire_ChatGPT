@@ -311,10 +311,22 @@ try {
   await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county public source coverage');
   const federalRecord=contract.otherFundingObservation.record;
   const fields={'Federal award identifier':federalRecord.id,'Award recipient / contractor':federalRecord.recipient,'Recipient-address county FIPS':federalRecord.county,'Federal award amount':money(federalRecord.awardAmount)};
+  const paFunding=await fundingLedger('funding-pa');
+  assert.equal(paFunding.status,200);assert.match(paFunding.type,/application\/json/);
+  const fundingRecords=[...stateFunding.body.records,...otherFunding.body.records,...paFunding.body.records];
+  const checkEquipmentGaps=async(selector,state,county)=>{
+    const queue=selector+' [data-testid="commercial-equipment-gap-queue"]';
+    const count=queue+' [data-testid="unlinked-equipment-document-count"][data-coverage="complete"]';
+    await openUntil(queue,'document.querySelector('+JSON.stringify(count)+')','unlinked equipment source queue');
+    const expected=fundingRecords.filter(r=>r.equipmentReferences?.mentions.length&&!r.routes?.length&&r.sourceScopeStates?.includes(state)&&(!county||r.counties?.includes(county))).length;
+    assert.equal(Number(await ev('document.querySelector('+JSON.stringify(count)+').getAttribute("data-unlinked-count")')),expected);
+    results.push({kind:'retained-unlinked-equipment-source-queue',state,...(county?{county}:{}),count:expected,passed:true});
+  };
   const countyReceipt=await inspectFunding(countySelector,'funding-other',contract,'federal-contract-recipient',fields);
   assert.match(countyReceipt.text,/Source geography only/);
   assert.match(countyReceipt.text,/not the purchasing agency/);
   results.push({kind:'retained-federal-recipient-county-original-values',county:'12031',passed:true});
+  await checkEquipmentGaps(countySelector,'FL','12031');
   // The top-level geographic panel now follows the selected county, so explicitly return to state scope.
   const stateUrl=new URL(base);stateUrl.search=new URLSearchParams({state:'FL'});
   await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
@@ -322,6 +334,7 @@ try {
   await wait('document.querySelector('+JSON.stringify(stateSelector)+')','state reconciliation');
   await inspectFunding(stateSelector,'funding-other',contract,'federal-contract-recipient',fields);
   results.push({kind:'retained-federal-recipient-state-original-values',state:'FL',passed:true});
+  await checkEquipmentGaps(stateSelector,'FL');
 
   const physicianAnnual=await fundingLedger('physician-annual');
   assert.equal(physicianAnnual.status,200);assert.match(physicianAnnual.type,/application\/json/);

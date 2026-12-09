@@ -45,7 +45,7 @@ const rules:Rule[]=[
  {family:'monitor',pattern:/\b(?:cardiac monitors?(?:\s*[/ -]\s*defibrillators?)?|monitor[\s/-]+defibrillators?|manual defibrillators?)\b/gi},
  {family:'cpr',manufacturer:'Stryker',pattern:/\bLUCAS\s+(?:devices?|chest compression systems?)\b/gi},
  {family:'cpr',pattern:/\b(?:mechanical CPR(?:\s+devices?)?|mechanical chest compression(?:\s+devices?)?)\b/gi},
- {family:'ventilator',pattern:/\b(?:transport\s+)?ventilators?\b/gi},
+ {family:'ventilator',pattern:/\b(?:(?:transport|mechanical|portable)\s+)?ventilators?\b/gi},
 ];
 export type EquipmentTextMention={
  family:EquipmentReferenceFamily;matchedText:string;start:number;end:number;

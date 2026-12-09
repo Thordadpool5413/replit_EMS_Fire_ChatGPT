@@ -26,7 +26,9 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  const projections=[...(brief?[projectPublicFields(brief)]:[]),...(supplemental?[projectSupplementalFields(supplemental)]:[])];
  const c=makeContext(ref,providerProfileHref(ref),projections,[...(brief?.unavailable??[]),...unavailable]);
  assertProjectionDelivery(c,projections);
- return brief?attachCommercialContext(c,brief.evidence):c;
+ // Supplemental delivery remains independent of the brief. An unavailable brief
+ // cannot suppress the four research assessments or available supplemental facts.
+ return attachCommercialContext(c,brief?.evidence);
 }
 /** The same qualification inputs are evaluated in the population build and runtime. */
 export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidence|undefined):SourceContext{

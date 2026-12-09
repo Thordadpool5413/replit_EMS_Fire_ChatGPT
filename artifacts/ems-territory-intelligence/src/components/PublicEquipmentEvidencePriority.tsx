@@ -4,6 +4,7 @@ import {authorityCoverage} from '../services/procurementAuthorityInventory';
 import {providerProfileEvidence} from '../data/providerProfileEvidence';
 import {commercialProviderPlan,compareCommercialActions,commercialBandLabels,commercialMotions,type CommercialMotion} from '../services/commercialTerritoryPlanning';
 import {NationalProcurementResearch} from './NationalProcurementResearch';
+import {CommercialEquipmentGapQueue} from './NationalReconciliationPanel';
 import {useOpportunityClock} from '../hooks/useOpportunityDay';
 import {commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
@@ -208,6 +209,7 @@ export function PublicEquipmentEvidencePriority({
         </div>}
       </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
 
+      {coverage&&category!=='supplies'&&<CommercialEquipmentGapQueue key={'gap/'+state+'/'+county+'/'+category+'/'+query} state={county==='all'?state:county.split('/')[0]} county={county==='all'?undefined:county.split('/')[1]} category={category} search={query}/>}
       {coverage&&<section className="space-y-2 rounded border p-3 min-w-0" data-testid="documentary-equipment-research-queue" aria-label="Documentary equipment research queue">
         <h3 className="font-semibold">Equipment document research queue</h3>
         <p className="text-sm">{documentResearch.length.toLocaleString()} provider profiles · {documentResearch.reduce((n,row)=>n+row.families.length,0).toLocaleString()} reference-only product categories.</p>

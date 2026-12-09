@@ -65,7 +65,7 @@ test('all eighteen December 9 award reviews resolve against the actual retained 
     assert.equal(profile?.stateCode,state);
     identities.push({key:link.providerKey,name:profile!.name});
    }
-   const result=resolveStateEmsAwards(state,identities,records,selected);
+   const result=resolveStateEmsAwards(state,[...new Map(identities.map(r=>[r.key,r])).values()],records,selected);
    assert.deepEqual(result.candidates,[]);
    assert.equal(result.counters.attached,selected.length);
    for(const link of selected)assert.ok(result.byProvider[link.providerKey]?.some(row=>row.evidenceId===link.recordId));

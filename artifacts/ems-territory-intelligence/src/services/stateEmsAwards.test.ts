@@ -84,7 +84,7 @@ test('amendments retain originals and require a separate review; missing and cir
 
 test('missing dates, match dashes and RSAF ratios never invent dates, dollar shares or expenditures', () => {
   const va = stateEmsAwardRecords.find(row => row.recipient === 'RICHMOND AMBULANCE AUTHORITY')!;
-  const funding = stateAwardFunding(va, reviewedStateAwardLinks.at(-1)!);
+  const funding = stateAwardFunding(va, reviewedStateAwardLinks.find(link=>link.recordId===va.recordId)!);
   assert.equal(funding.amount, 4895);
   assert.equal(funding.stateAward, null);
   assert.equal(funding.localMatch, undefined);
@@ -141,7 +141,7 @@ test('individually reviewed retained grant rows link only to their exact provide
 
 test('new individually reviewed FL and VA source rows retain award identity and original purpose',()=>{
  const added=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-09');
- assert.equal(added.length,5);
+ assert.equal(added.length,15);
  for(const link of added){
   const row=stateEmsAwardRecords.find(r=>r.recordId===link.recordId)!;assert.ok(row);
   const out=resolveStateEmsAwards(row.state,[{key:link.providerKey,name:link.providerName}],[row],[link]);

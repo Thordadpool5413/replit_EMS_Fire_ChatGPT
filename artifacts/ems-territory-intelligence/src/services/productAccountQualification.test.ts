@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeContext,formatSourceContext,type Projection,type Scalar,type ProviderRef} from './providerSourceContextCore';
 import {collectProductAccountEvidence,productAccountPlans,productAccountDiscoveryText,productAccountText,accountProductFamilies} from './productAccountQualification';
+import {buildProviderSourceContext} from './providerSourceContext';
 import {mergeDiscoverySourceContext} from './discoverySourceContextCore';
 import type {Qualification} from './opportunityQualification';
 import type {CommercialParty} from './commercialPartyEvidence';
@@ -58,4 +59,20 @@ test('cached active claims, future documents and zero funding never become respo
  assert.equal(p.evidence.documents.length,0);assert.equal(p.projects[0].action.readiness.active,false);
  assert.equal(p.projects[0].action.outcome,'replacement-research');
  assert.ok(p.projects[0].gaps.includes('Current product-specific available funds not established.'));
+});
+
+test('documentary reference closure questions never turn an award quantity into owned equipment or purchasing authority',()=>{
+ const c=context([group('equipment-document-references','equipment',[{recordId:'award-1',sourceField:'purpose',start:0,family:'cpr',matchedText:'2 LUCAS 3',quantity:2,role:'grant-recipient'}]),group('quality','quality',[{label:'Cardiac arrest ROSC',value:20,'clinicalObservation.measureId':'department-rosc','clinicalObservation.scope':'department'}])]);
+ const plan=productAccountPlans(c,now).find(p=>p.family==='cpr')!;
+ assert.equal(plan.evidence.clinical.length,1);assert.equal(plan.basis,'document-research');
+ assert.deepEqual(plan.evidenceGaps.map(g=>g.id),['owner','inventory','acquisition','service','replacement','procurement']);
+ assert.ok(plan.evidenceGaps.every(g=>g.sourceRecords.includes(plan.evidence.documents[0].observationId)));
+ assert.match(productAccountText(plan,now),/Evidence closure questions/);assert.match(productAccountDiscoveryText(plan),/First evidence gap/);
+ assert.equal(plan.projects.length,0);
+});
+test('unavailable canonical brief cannot suppress independent product research assessments',()=>{
+ const c=buildProviderSourceContext(ref,undefined,undefined,['Canonical public brief']);
+ assert.equal(productAccountPlans(c,now).length,4);
+ assert.ok(productAccountPlans(c,now).every(p=>p.basis==='exploratory'&&!p.projects.length));
+ assert.deepEqual(c.unavailable,['Canonical public brief']);
 });

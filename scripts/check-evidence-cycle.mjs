@@ -164,7 +164,8 @@ try {
       await wait('document.querySelector(\'[aria-label="Provider source observations"]\')', 'public source observations');
       await ev('document.querySelector(\'[aria-label="Provider source observations"]\').open=true');
       await wait('document.querySelector(\'[aria-label="Provider source context"] [data-source-context-item]\')', 'public source context');
-      await ev(`(() => {const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='procurement';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait("document.querySelector('[aria-label=\"Provider source observations\"] select[aria-label=\"Evidence group\"] option[value=\"procurement\"]')", 'procurement evidence group available '+item.profile);
+      await ev(`(() => {const select=document.querySelector('[aria-label="Provider source observations"] select[aria-label="Evidence group"]');select.value='procurement';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
       await wait('document.querySelector(\'[data-field-group="procurement"]\')', 'original procurement values');
       await ev(`document.querySelectorAll('[data-field-group="procurement"]').forEach(row=>{row.open=true;})`);
       const originalValues=await ev(`[...document.querySelectorAll('[data-field-group="procurement"]')].map(row=>row.innerText).join('\\n')`);
@@ -497,8 +498,8 @@ try {
       await dismissOpeningSplash();
       await wait('document.querySelector(\'[aria-label="Provider source observations"]\')','geography source panel');
       await ev('navigator.serviceWorker?.ready?.then(()=>true)??Promise.resolve(true)');
-      await openUntil('[aria-label="Provider source observations"]','document.querySelector(\'[aria-label="Provider source observations"] select option[value="reviewed-provider-geography"]\')','reviewed geography group');
-      await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await openUntil('[aria-label="Provider source observations"]','document.querySelector(\'[aria-label="Provider source observations"] select[aria-label="Evidence group"] option[value="reviewed-provider-geography"]\')','reviewed geography group');
+      await ev(`(()=>{const select=document.querySelector('[aria-label="Provider source observations"] select[aria-label="Evidence group"]');select.value='reviewed-provider-geography';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
       await wait('document.querySelector(\'[data-field-group="reviewed-provider-geography"]\')','reviewed original fields');
       await ev(`document.querySelector('[data-field-group="reviewed-provider-geography"]').open=true`);
       const rendered=await ev(`(()=>{const row=document.querySelector('[data-field-group="reviewed-provider-geography"]');const fields=[...row.querySelectorAll('[data-source-field]')].map(field=>({field:field.dataset.sourceField,path:field.querySelector('dt').innerText,value:field.querySelector('dd').innerText}));return {text:row.innerText,fields,overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};})()`);

@@ -17,7 +17,7 @@ function Fields({record}:{record:ProviderProfileRef}){
  <ProviderSourceContextPanel context={context} loading={q.isPending} error={q.isError} onRetry={()=>void q.refetch()}/>
  {!!context&&<p>{Object.keys(context.counts.unmapped).length} populated field paths require mapping review. Unreviewed values are withheld.</p>}
  {!selected?<p>{q.isPending?'Checking available evidence...':q.isError||context?.unavailable.length?'No mapped fields from available sources. Some sources remain unverified.':'No mapped source fields in this brief.'}</p>:<>
- <label>Evidence group <select className="block w-full min-w-0" value={selected.id} onChange={e=>{setGroup(e.target.value);setLimit(25);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.id} ({g.rows.length})</option>)}</select></label>
+ <label>Evidence group <select aria-label="Evidence group" className="block w-full min-w-0" value={selected.id} onChange={e=>{setGroup(e.target.value);setLimit(25);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.id} ({g.rows.length})</option>)}</select></label>
  <p>{selected.subject}. Source: {selected.storage}</p>
  <FieldGroupRows group={selected} limit={limit} observations={context?.observations.filter(o=>o.groupId===selected.id)}/>
  {selected.rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show more observations</button>}

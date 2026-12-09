@@ -186,11 +186,11 @@ async function loadEquipmentDocumentGaps(region:string,county:string|undefined,s
  if(county&&(!local||!Object.hasOwn(local.counties,county)))throw Error('Unknown county scope');
  const counts=county?local!.counties[county]:region==='all'?national.national:local!.counts;
  const results=await Promise.allSettled(equipmentGapDatasets.map(async dataset=>{
-  if(!national.datasets[dataset]||!counts[dataset])throw Error('Missing source family count');
+  if(!national.datasets[dataset]||(!county&&!counts[dataset]))throw Error('Missing source family count');
   const rows=await loadReconciliationSourceLedger<Row>(dataset,{cache:'no-cache',signal},region==='all'?undefined:region);
   if(new Set(rows.map(row=>row.id)).size!==rows.length)throw Error('Duplicate native source row');
   const scoped=rows.filter(row=>retainedRowInDestination(row,region,county));
-  if(scoped.length!==counts[dataset].records)throw Error('Source ledger and geographic count disagree');
+  if(scoped.length!==(counts[dataset]?.records??0))throw Error('Source ledger and geographic count disagree');
   return {dataset,rows:scoped};
  }));
  return {available:results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]),unavailable:equipmentGapDatasets.filter((_,i)=>results[i].status==='rejected')};
@@ -214,7 +214,7 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
   <p className="text-xs">Scope: {region==='all'?'National':region}{county?' · source county '+county:''} · three retained funding ledgers, not a complete equipment market or current opportunity census.</p>
   {q.isPending?<p role="status">Loading retained equipment document gaps...</p>:q.isError?<p role="alert">Evidence unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>:<>
    {!!q.data?.unavailable.length&&<p role="alert">Incomplete source coverage: {q.data.unavailable.map(d=>equipmentGapLabels[d]).join(', ')} unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>}
-   <p data-testid="unlinked-equipment-document-count" data-coverage={q.data?.unavailable.length?'partial':'complete'}>{all.length.toLocaleString()} retained unlinked records in available ledgers · {selected.length.toLocaleString()} matching records.</p>
+   <p data-testid="unlinked-equipment-document-count" data-unlinked-count={all.length} data-matching-count={selected.length} data-coverage={q.data?.unavailable.length?'partial':'complete'}>{all.length.toLocaleString()} retained unlinked records in available ledgers · {selected.length.toLocaleString()} matching records.</p>
    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">{equipmentGapDatasets.map(d=><div key={d}><dt>{equipmentGapLabels[d]}</dt><dd>{q.data?.unavailable.includes(d)?'Unavailable':all.filter(r=>r.dataset===d).length.toLocaleString()}</dd></div>)}</dl>
    <label>Equipment family <select aria-label="Unlinked equipment family" value={filter} onChange={e=>{setFilter(e.target.value);setLimit(20);}}><option value="all">All four families</option><option value="aed">AEDs</option><option value="monitor">Monitors</option><option value="cpr">Mechanical CPR</option><option value="ventilator">Ventilators</option></select></label>
    <label className="block">Find original recipient, source record or model <input className="block w-full min-w-0 border rounded p-2" value={text} onChange={e=>{setText(e.target.value);setLimit(20);}}/></label>

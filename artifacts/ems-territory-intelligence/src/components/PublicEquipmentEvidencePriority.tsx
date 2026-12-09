@@ -209,7 +209,7 @@ export function PublicEquipmentEvidencePriority({
         </div>}
       </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
 
-      {coverage&&<CommercialEquipmentGapQueue key={'gap/'+state+'/'+county+'/'+category+'/'+query} state={county==='all'?state:county.split('/')[0]} county={county==='all'?undefined:county.split('/')[1]} category={category==='supplies'?'all':category} search={query}/>}
+      {coverage&&category!=='supplies'&&<CommercialEquipmentGapQueue key={'gap/'+state+'/'+county+'/'+category+'/'+query} state={county==='all'?state:county.split('/')[0]} county={county==='all'?undefined:county.split('/')[1]} category={category} search={query}/>}
       {coverage&&<section className="space-y-2 rounded border p-3 min-w-0" data-testid="documentary-equipment-research-queue" aria-label="Documentary equipment research queue">
         <h3 className="font-semibold">Equipment document research queue</h3>
         <p className="text-sm">{documentResearch.length.toLocaleString()} provider profiles · {documentResearch.reduce((n,row)=>n+row.families.length,0).toLocaleString()} reference-only product categories.</p>

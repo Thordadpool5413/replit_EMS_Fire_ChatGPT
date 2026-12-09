@@ -97,3 +97,10 @@ test('contract history and archive are available without a provider but conflict
  assert.equal(federalAnnualEquipmentNarratives([annual])[0].recordId,'annual-1');
  assert.equal(bound[1].reference.mentions[0].quantity,4);
 });
+
+test('retains literal quantities before qualified ventilator descriptions without inferring inventory',()=>{
+ const source='5 Mechanical Ventilators; 2 Portable Ventilators';
+ const hits=equipmentTextMentions(source);
+ assert.deepEqual(hits.map(h=>[h.family,h.quantity]),[['ventilator',5],['ventilator',2]]);
+ for(const hit of hits)assert.equal(source.slice(hit.start,hit.end),hit.matchedText);
+});

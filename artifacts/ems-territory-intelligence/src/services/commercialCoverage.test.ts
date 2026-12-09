@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {ProviderEquipmentEvidence,EquipmentCapitalProject} from '../data/providerProfileEvidence';
-import {buildPortfolioEquipmentPriority} from './portfolioEquipmentPriority';
+import {buildPortfolioEquipmentPriority,documentaryResearchQueue,portfolioEquipmentCoverage} from './portfolioEquipmentPriority';
 import {measureCommercialCoverage} from './commercialCoverage';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {commercialReadiness} from './commercialActionReadiness';
@@ -101,4 +101,29 @@ test('local source expansion preserves the complete previous scope set and rejec
  const nextTime=now+86400000,nextAt=new Date(nextTime).toISOString();
  const next=reconcileLocalSample('FL',prior,localScopeIds('FL').map(id=>blank(id,nextAt)),nextTime);
  assert.equal(next.scopes.length,localScopeIds('FL').length);assert.ok(next.scopes.every(s=>s.lastSuccess===null));
+});
+
+test('document-only research is reachable throughout the canonical geography and never qualifies a sale',()=>{
+ const provider=(id:string,state:string,county:string,families:('aed'|'monitor'|'cpr'|'ventilator')[],equipment:ProviderEquipmentEvidence[])=>({ref:{state,source:'registry' as const,id:'usfa:'+state+':'+id},name:'Provider '+id,city:'Example',countyFips:county,kind:'fire' as const,documentReferenceFamilies:families,equipment});
+ const snapshot=buildPortfolioEquipmentPriority([
+  provider('1','FL','12009',['aed','monitor'],[{...row(),category:'monitor'}]),
+  provider('2','WA','53033',['monitor','ventilator'],[]),
+  provider('3','WA','53061',[],[])
+ ]);
+ const national=portfolioEquipmentCoverage(snapshot)!;
+ const queue=documentaryResearchQueue(snapshot,national.providers);
+ assert.equal(queue.length,2);assert.equal(queue.reduce((n,r)=>n+r.families.length,0),3);
+ assert.deepEqual(queue[0].families,['monitor','ventilator']);assert.deepEqual(queue[1].families,['aed']);
+ assert.equal(national.documentReferenceCoverage.monitor.referenceOnly,1);
+ assert.equal(documentaryResearchQueue(snapshot,national.providers,'monitor').length,1);
+ assert.equal(documentaryResearchQueue(snapshot,national.providers,'all','Provider 2').length,1);
+ assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'WA','WA/53033')!.providers).length,1);
+ assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'WA','WA/53061')!.providers).length,0);
+ assert.equal(documentaryResearchQueue({...snapshot,population:undefined},national.providers).length,0);
+ const c=measureCommercialCoverage(snapshot,day,now)!;
+ assert.equal(c.total.providers,3);assert.equal(c.total.documentaryReferences,2);assert.equal(c.total.documentaryResearchGap,2);
+ assert.equal(c.total.equipmentEvidence,1);assert.equal(c.total.qualified,1);assert.equal(c.total.activeCompetitive,1);
+ const only=measureCommercialCoverage(snapshot,day,now,[],{state:'WA'})!;
+ assert.equal(only.total.documentaryResearchGap,1);assert.equal(only.total.qualified,0);assert.equal(only.total.activeCompetitive,0);
+ assert.ok(only.gaps.some(g=>g.missing.some(m=>m.includes('Verify equipment document references'))));
 });

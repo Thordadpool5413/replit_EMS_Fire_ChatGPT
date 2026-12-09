@@ -8,16 +8,16 @@ import type { RegistryIdentity } from './registryAccountLink';
 import type { ProviderEvidence, ProviderEvidenceSource } from '../data/providerProfileEvidence';
 import { formatProviderMetric, providerCurrency } from './providerCardIntelligence';
 
-export type DiscoveryFact = { topic:string; detail:string; source:ProviderEvidenceSource };
+export type DiscoveryFact = { topic:string; detail:string; source:ProviderEvidenceSource; commercialBasis?:'qualification' };
 export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):DiscoveryFact[] {
 
   const facts:DiscoveryFact[]=[];
-  function add(topic:string, detail:string, source:ProviderEvidenceSource) { facts.push({topic,detail,source}); }
+  function add(topic:string, detail:string, source:ProviderEvidenceSource, commercialBasis?:'qualification') { facts.push({topic,detail,source,...(commercialBasis?{commercialBasis}:{})}); }
   if (identity) add('Registry',[identity.name,identity.identifier,identity.serviceLevel,identity.address,identity.city,identity.stateCode].filter(Boolean).join(' · '),{label:identity.sourceAuthority || identity.sourceName,date:identity.sourceDate || 'Source date unreported',url:identity.sourceUrl});
   if (!e) return facts;
   for(const l of providerAuthorityLinks(e))add('Purchasing authority',authorityLinkText(l),l.source);
   for(const fact of purchasingLifecycleFacts(e))add('Purchasing lifecycle',fact.detail,fact.source);
-  for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',commercialActionText(commercialAction(q))+' · '+qualificationText(q),source);
+  for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',commercialActionText(commercialAction(q))+' · '+qualificationText(q),source,'qualification');
   for(const project of capitalProjectFacts(e.equipment??[]))add('Capital planning',project.detail,project.source);
   for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
   for (const r of e.funding ?? []) add('Funding',[r.title,r.status,r.amount!=null && providerCurrency.format(r.amount),r.spendBy && 'Spend by '+r.spendBy,r.basis].filter(Boolean).join(' · '),r.source);

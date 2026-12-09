@@ -9,8 +9,11 @@ import { linkedBillingOrganization, providerEvidenceNerisId } from '../../data/p
 import type { RegistryIdentity } from '../../services/registryAccountLink';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { discoveryFacts } from '../../services/discoveryEvidence';
-import {discoveryContextRef,mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,type DiscoveryContextFact} from '../../services/discoverySourceContext';
+import {discoveryContextRef,mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,equipmentComparisonFacts,type DiscoveryContextFact} from '../../services/discoverySourceContext';
 import {useProviderSourceContext} from './useProviderSourceContext';
+import {sameProvider} from '../../services/providerSourceContextCore';
+import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
+import {useOpportunityClock} from '../../hooks/useOpportunityDay';
 import {safeLineageLink} from '../../services/publicFieldLineage';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import { ZOLL_PRODUCTS } from '../../data/zollProducts';
@@ -50,7 +53,9 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
   const sources=useDiscoverySources(npi || undefined,evidence?.registryKey ?? key,identity?.sourceName==='NERIS'?identity.identifier:providerEvidenceNerisId(evidence));
   const ref=discoveryContextRef(providerRef,identity,evidence);
   const sourceContext=useProviderSourceContext(ref);
-  const allFacts=mergeDiscoverySourceContext([...discoveryFacts(evidence,identity),...sources.facts],ref,sourceContext.data);
+  const boundContext=sourceContext.data&&ref&&sameProvider(sourceContext.data.provider.ref,ref)?sourceContext.data:undefined;
+  const {now}=useOpportunityClock(boundContext?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
+  const allFacts=mergeDiscoverySourceContext([...discoveryFacts(evidence,identity),...sources.facts],ref,boundContext,now);
   const [category,setCategory]=useState('');
   const facts=factsInCategory(allFacts,category) as DiscoveryContextFact[];
   const artwork=evidence?.combinedServices?stationArt:identity?.sourceName==='NERIS'||identity?.sourceName==='USFA NFDR'?fireArt:identity?.sourceName==='NPPES'?emsArt:stationArt;
@@ -58,7 +63,10 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
 
   const [selected,setSelected]=useState('all');
   useEffect(()=>{if(selected!=='all'&&!facts.some(f=>factKey(f)===selected))setSelected('all');},[facts,selected]);
-  const [device,setDevice]=useState(''),[product,setProduct]=useState(''),[task,setTask]=useState('');
+  const [deviceKey,setDevice]=useState(''),[product,setProduct]=useState(''),[task,setTask]=useState('');
+  const comparisonFacts=equipmentComparisonFacts(allFacts);
+  const selectedDevice=comparisonFacts.find(f=>factKey(f)===deviceKey);
+  const device=selectedDevice?.detail??'';
   const [topic,question,objection,more,empathy]=discoveryLibrary[index];
   return <section className="pr-panel space-y-3 discovery-room"><header className="discovery-banner"><div><MessagesSquare size={28} aria-hidden="true"/><h2>Discovery</h2><p>{agency}</p></div><img src={artwork} alt="" /></header>
     <h3 className="discovery-heading"><FileSearch aria-hidden="true"/>Ask this profile</h3>
@@ -79,12 +87,15 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
       </div>;
     })}</section>:<p>No matched public evidence is loaded for this assistant.</p>}
     {ref&&sourceContext.data&&<p><a href={sourceContext.data.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
+
+    {boundContext?.commercialQualification&&<CommercialOpportunitySummary items={boundContext.commercialQualification} showEmpty={false}/>}
     <details className="discovery-fold"><summary><Scale aria-hidden="true"/>Compare equipment for a crew evaluation</summary>
-    <label className="block">Documented equipment <select value={device} onChange={e=>setDevice(e.target.value)}><option value="">Select equipment</option>{allFacts.filter(f=>f.topic==='Equipment').map((f,i)=><option key={i} value={f.detail}>{f.detail.slice(0,90)}</option>)}</select></label>
+    <p className="text-xs">Structured equipment records only; the dated record may be historical or proposed, not a current installed device. Funding and procurement document mentions remain in the public evidence catalog for research.</p>
+    <label className="block">Structured equipment record <select value={selectedDevice?deviceKey:''} onChange={e=>setDevice(e.target.value)}><option value="">Select equipment record</option>{comparisonFacts.map((f,i)=><option key={i} value={factKey(f)}>{f.detail.slice(0,90)}</option>)}</select></label>
     <label className="block">ZOLL model to evaluate <select value={product} onChange={e=>setProduct(e.target.value)}><option value="">Select model</option>{Object.values(ZOLL_PRODUCTS).map(p=><option key={p.id}>{p.name}</option>)}</select></label>
     <label className="block">Task the crew wants to evaluate <input value={task} onChange={e=>setTask(e.target.value)} maxLength={200}/></label>
     {device && product && <div className="grid gap-2 sm:grid-cols-2">
-      <article className="pr-panel"><strong>Department record</strong><p>{device}</p>
+      <article className="pr-panel"><strong>Department record for verification</strong><p>{device}</p>{selectedDevice&&<><small>{selectedDevice.source.label} · {selectedDevice.source.date}</small><p>{selectedDevice.sourceContext?.limitation??'Verify the current ownership, configuration and status against the original source before comparing.'}</p></>}
       {/\bLIFEPAK 15\b/i.test(device.split(' · ').slice(0,2).join(' ')) && <p>Stryker lists 18.5 lb fully featured with two batteries and roll paper. Source: LIFEPAK 15 data sheet.</p>}</article>
       <article className="pr-panel"><strong>{product}</strong>
       {product===ZOLL_PRODUCTS['x-series-advanced'].name ? <p>ZOLL lists 10.6 lb without battery and paper. The factory-refurbished package lists a SurePower II battery. Source: X Series Advanced Operator’s Guide, appendix A, and ZOLL ExpertCare package list.</p>:<p>Configuration-specific accessory requirements need confirmation.</p>}</article>

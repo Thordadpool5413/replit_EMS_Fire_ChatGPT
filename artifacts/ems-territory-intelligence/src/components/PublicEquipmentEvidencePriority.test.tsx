@@ -148,3 +148,17 @@ test('actual Mesa procurement remains restricted through profile, Discovery, TPS
  assert.match(html,/LUCAS 3|876,500/);
  assert.doesNotMatch(html,/data-outcome="active-competitive"/);
 });
+
+test('reference-only providers have their own actionable queue and exact equipment route',()=>{
+ const snapshot=buildPortfolioEquipmentPriority([{
+   ref:{state:'OR',source:'registry',id:'usfa:OR:12345'},name:'Document Only Oregon Provider',city:'Example',countyFips:'41051',kind:'fire',equipment:[],documentReferenceFamilies:['aed','ventilator']
+ }]);
+ const html=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ assert.match(html,/data-testid="documentary-equipment-research-queue"/);
+ assert.match(html,/1 provider profiles · 2 reference-only product categories/);
+ assert.match(html,/Document Only Oregon Provider/);
+ assert.match(html,/Research only/);
+ assert.match(html,/#equipment/);
+ assert.match(html,/not installed inventory, an incumbent, or a qualified opportunity/);
+ assert.match(html,/Current verified active notice<\/dt><dd[^>]*>0\s*\/\s*1/);
+});

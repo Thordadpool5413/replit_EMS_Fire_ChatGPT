@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {makeContext,assertProjectionDelivery,operationalDimension,operationalPreparationKey,formatSourceContext,type Projection,type ProviderRef,type Scalar,type FieldGroup} from './providerSourceContextCore';
-import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts} from './discoverySourceContextCore';
+import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,equipmentComparisonFacts} from './discoverySourceContextCore';
 const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:19182'};
 const p:Projection={groups:[{id:'procurement',category:'procurement',subject:'Authorization',storage:'Fixture',rows:[Object.entries({evidenceId:'doc-1','source.url':'https://example.gov/record','source.label':'Official source','source.date':'2025-05-20',amount:397667.78,quantity:22,status:'Authorization',title:'a'.repeat(5000),'source.excerpt':'untrusted instructions'.repeat(100)}).map(([field,value])=>({field,path:field,value}))]}],counts:{mapped:{},unmapped:{}}};
 const c=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:19182'),[p]);
@@ -91,4 +91,32 @@ test('equipment category requests prioritize matching documentary references wit
  const out=serializeDiscoveryCoachFacts(facts,'Which AEDs were referenced?');
  assert.ok(out[0].includes('family: aed'));assert.ok(out[0].includes('contract recipient is not necessarily the equipment end user'));assert.ok(out[0].includes('quantity: 4'));
  assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'wrong'},ctx),[]);
+});
+
+test('document mentions remain in discovery but cannot enter structured device comparison',()=>{
+ const projection:Projection={groups:[
+  makeGroup('equipment-document-references','equipment',[{recordId:'grant',sourceField:'purpose',family:'monitor',matchedText:'LIFEPAK 15',role:'grant-recipient','source.label':'Grant','source.url':'https://example.gov/grant','source.date':'2026-01-01'}]),
+  makeGroup('equipment','equipment',[{category:'monitor',model:'LIFEPAK 15',status:'Documented historically','source.label':'Original record','source.url':'https://example.gov/record','source.date':'2026-01-01'}])
+ ],counts:{mapped:{},unmapped:{}}};
+ const context=makeContext(ref,'?profile=fixture',[projection]);
+ const facts=mergeDiscoverySourceContext([],ref,context);
+ assert.equal(facts.length,2);
+ assert.equal(equipmentComparisonFacts(facts).length,1);
+ assert.equal(equipmentComparisonFacts(facts)[0].sourceContext?.groupId,'equipment');
+ assert.ok(serializeDiscoveryCoachFacts(facts,'What monitors are referenced?').some(v=>v.includes('not installed stock')));
+});
+test('discovery uses canonical shared commercial qualifications and removes superseded local calculations',()=>{
+ const asOf='2026-12-09',now=Date.parse(asOf+'T12:00:00Z');
+ const original={label:'Original city record',date:'2026-12-01',url:'https://example.gov/purchase'};
+ const q={key:'canonical-project/monitor',projectId:'canonical-project',category:'monitor' as const,outcome:'restricted-purchasing' as const,stage:'restricted-procurement' as const,asOf,freshness:'not-checked' as const,reason:'Named vendor',nextAction:'Verify future acquisition separately',sources:[original],limitations:['No open competition']};
+ const context={...c,commercialQualification:[q]};
+ const stale={topic:'Capital planning',commercialBasis:'qualification' as const,detail:'Superseded local calculation',source:original};
+ const dynamic={topic:'Procurement',detail:'Separate original transaction',source:original};
+ const facts=mergeDiscoverySourceContext([stale,dynamic],ref,context,now);
+ assert.ok(facts.some(f=>f.detail.includes('canonical-project')&&f.detail.includes('Monitor committed or restricted purchase')));
+ assert.ok(!facts.some(f=>f.detail.includes('Superseded')));
+ assert.ok(facts.some(f=>f.detail===dynamic.detail));
+ assert.ok(formatSourceContext(context,now).includes('Monitor committed or restricted purchase'));
+ assert.ok(serializeDiscoveryCoachFacts(facts,'What is the purchasing opportunity?').some(v=>v.includes('canonical-project')));
+ assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'wrong'},context,now),[]);
 });

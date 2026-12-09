@@ -1,0 +1,37 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
+import {classifyProviderServices,matchesProviderService} from '../../services/providerServiceClassification';
+import type {ProviderEvidence} from '../../data/providerProfileEvidence';
+
+const evidence:ProviderEvidence={registryKey:'NERIS:FD12345678',registryName:'Fixture',serviceCapabilities:[{label:'NERIS reported EMS capabilities',value:'ALS NO TRANSPORT, BLS TRANSPORT, NO MEDICAL',source:{label:'NERIS department directory',date:'2026-11-29',url:'https://example.gov/source'}}]};
+
+test('functional and compact service classifications retain the same source designations and do not invent pairings',()=>{
+ const service=classifyProviderServices([],evidence);
+ assert.ok(!matchesProviderService(service,'ALS','Transport'));
+ assert.ok(matchesProviderService(service,'ALS','Nontransport'));
+ assert.ok(matchesProviderService(service,'BLS','Transport'));
+ for(const compact of [true,false]){
+   const html=renderToStaticMarkup(<ProviderServiceClassificationView service={service} compact={compact}/>);
+   assert.match(html,/Clinical: BLS \/ ALS/);
+   assert.match(html,/Transport: Transport \/ Nontransport/);
+   assert.match(html,/ALS NO TRANSPORT/);
+   assert.match(html,/BLS TRANSPORT/);
+   assert.match(html,/Conflicting medical scope/);
+   assert.match(html,/2026-11-29/);
+   assert.match(html,/https:\/\/example\.gov\/source/);
+   assert.match(html,/Only the original source designation establishes a reported pairing/);
+ }
+});
+test('missing service designation is not a negative capability; unsafe source URLs stay unlinked',()=>{
+ const empty=renderToStaticMarkup(<ProviderServiceClassificationView service={classifyProviderServices([])}/>);
+ assert.match(empty,/Clinical: Unknown/);
+ assert.match(empty,/Transport: Unknown/);
+ assert.doesNotMatch(empty,/No medical services reported by NERIS/);
+ const unsafe={...evidence,serviceCapabilities:evidence.serviceCapabilities!.map(r=>({...r,source:{...r.source,url:'javascript:alert(1)'}}))};
+ const html=renderToStaticMarkup(<ProviderServiceClassificationView service={classifyProviderServices([],unsafe)}/>);
+ assert.match(html,/ALS NO TRANSPORT/);
+ assert.doesNotMatch(html,/javascript:/);
+});

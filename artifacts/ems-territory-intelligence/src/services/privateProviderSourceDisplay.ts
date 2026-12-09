@@ -23,3 +23,23 @@ export function privateProviderSourceColumns(kind:ProviderSourceKind):string[][]
     ['geographyId', 'Geography ID'], ['scopeReference', 'Scope reference'], ['sourceRecordId', 'Source record'],
   ];
 }
+
+/** Functional destinations only. The caller must enforce account and workspace access. */
+export function privateProviderSourceKindsForSection(section:string,surface:'public-linked'|'saved'):ProviderSourceKind[]{
+  if(surface==='saved'){
+    switch(section){
+      case 'equipment':return ['inventory'];
+      case 'purchasing':return ['purchases','funding'];
+      case 'operations':return ['operations'];
+      default:return [];
+    }
+  }
+  switch(section){
+    case 'equipment':return ['inventory','purchases','funding'];
+    case 'grants':return ['purchases','funding'];
+    case 'operations':return ['operations'];
+    case 'quality':return ['clinical'];
+    case 'claims':return ['billing'];
+    default:return [];
+  }
+}

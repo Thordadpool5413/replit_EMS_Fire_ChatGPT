@@ -1903,6 +1903,8 @@
     },
     "operations": {
       "section": "operations",
+      "publicLinkedSections": ["operations"],
+      "savedSections": ["operations"],
       "subject": "Authorized agency workspace",
       "api": "artifacts/api-server/src/routes/provider-sources.ts",
       "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
@@ -1939,6 +1941,8 @@
     },
     "funding": {
       "section": "equipment",
+      "publicLinkedSections": ["equipment", "grants"],
+      "savedSections": ["purchasing"],
       "subject": "Authorized agency workspace",
       "api": "artifacts/api-server/src/routes/provider-sources.ts",
       "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
@@ -4701,10 +4705,22 @@
     ],
     "originalValueVerification": "scripts/data/validate_source_value_delivery.py independently reconstructs registered typed supplemental source values, source row counts and canonical destinations from shipped original shards.",
     "populationCompletionMatrix": {
-      "scope": "Full public provider population, per route, state and county. Six exact supplemental families reconciled to native routes, including alternate delivery.",
+      "scope": "Full public provider population, per route, state and county. All registered reconciliation ledgers checked for route membership and source counts. Six supplemental and four physician families independently checked against projections; physician native source IDs retained in public receipts.",
+      "independentPublicFamilies": [
+        "physician-annual",
+        "physician-procedures",
+        "physician-measures",
+        "physician-scores"
+      ],
       "report": "generated-artifacts/provider-intelligence/completion-matrix/national.json",
       "provider": "completion-matrix/{state}.jsonl",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
+    },
+    "functionalOperationsAndFunding": {
+      "scope": "Existing public and saved Operations service classification; authorized exact account operational and funding snapshots in their functional sections.",
+      "serviceClassification": "src/components/profile/ProviderServiceClassificationView.tsx; existing classifyProviderServices contract; same source designations and independent clinical/transport dimensions",
+      "privateSectionRouting": "src/services/privateProviderSourceDisplay.ts; WorkspaceDepartmentFacts authorized viewer/editor read-only; saved Operations and Purchasing use existing API authorization and identity-bound revisions",
+      "verification": "ProviderServiceClassificationView.test.tsx and privateProviderSourceDisplay.test.ts; live private records and commercial calculations not certified by this mapping"
     },
     "metricPresentationConservation": {
       "scope": "Shared ProviderMetrics for public and saved Operations/Quality sections. Preserve all original input metrics exactly once across cards, period comparisons and apparatus groupings.",

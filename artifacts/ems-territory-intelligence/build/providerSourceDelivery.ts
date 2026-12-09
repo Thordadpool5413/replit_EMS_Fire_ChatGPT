@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,sha256,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
 export type DeliverySummary=ReturnType<typeof sourceContextSummary>;
+const physicianGroups=new Set(['physician-annual','physician-procedures','physician-measures','physician-scores']);
 type Counts=DeliverySummary&{profiles:number};
 const zero=():Counts=>({profiles:0,projectionRows:0,sourceRows:0,summaryRows:0,metadataRows:0,preparationItems:0,registeredFields:0,unmappedFields:0,sourceRevisions:0,contentFallbackRows:0,unavailable:0});
 function accumulate(count:Counts,row:DeliverySummary){count.profiles++;for(const k of Object.keys(row) as (keyof DeliverySummary)[])count[k]+=row[k];}
@@ -9,7 +10,16 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
  const counts=sourceContextSummary(c);
  const expected=Object.values(p.counts.mapped).reduce((a,b)=>a+b,0);
  assert.equal(counts.registeredFields,expected,'Scalar field delivery conservation failed');
- return {counts,groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ // Preserve native physician ledger identifiers, without duplicating the underlying clinical values.
+ const physicianSourceIds:Record<string,string[]>={};
+ for(const o of c.observations){
+  if(!physicianGroups.has(o.groupId))continue;
+  const sourceId=o.fields.find(f=>f.field==='sourceId')?.value;
+  assert.ok(typeof sourceId==='string'&&sourceId.length>0,'Missing physician source row identity');
+  (physicianSourceIds[o.groupId]??=[]).push(sourceId);
+ }
+ for(const ids of Object.values(physicianSourceIds)){assert.equal(new Set(ids).size,ids.length,'Duplicate physician source row identity');ids.sort();}
+ return {counts,...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

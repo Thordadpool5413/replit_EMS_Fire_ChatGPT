@@ -3,6 +3,7 @@ import { ProviderDenialDetails } from '../ProviderDenialDetails';
 import { getAgencyMedicareDenialMetricForDisplay } from '../../services/agencyMedicareDenialService';
 import { AgencyAuthorityEvidence } from './AgencyAuthorityEvidence';
 import { ProviderSourceWorkspace } from './ProviderSourceWorkspace';
+import { privateProviderSourceKindsForSection } from '../../services/privateProviderSourceDisplay';
 import { ReviewedLifecycleTimeline } from './ReviewedLifecycleTimeline';
 import { StationEquipmentSummary } from './StationEquipmentSummary';
 import { useAuth } from '@workspace/replit-auth-web';
@@ -38,7 +39,8 @@ export function WorkspaceDepartmentFacts({
         );
   const directory = query.data ?? [];
   const agency = user ? matchedWorkspaceAgency(record, directory) : undefined;
-  const hasWorkspaceTab = ['equipment', 'grants', 'claims', 'quality', 'people', 'discovery', 'stations'].includes(section);
+  const privateKinds = privateProviderSourceKindsForSection(section, 'public-linked');
+  const hasWorkspaceTab = privateKinds.length > 0 || ['people', 'discovery', 'stations'].includes(section);
   const access = useQuery({
     queryKey: ['provider-workspace-access', user?.id],
     queryFn: () => loadAgencyWorkspaceAccess(),
@@ -67,10 +69,7 @@ export function WorkspaceDepartmentFacts({
       </dl>
     </section>}
     {user && agency && hasWorkspaceTab && canReadWorkspace && <div className="space-y-3" key={user.id + ':' + agency.id}>
-      {section === 'equipment' && <ProviderSourceWorkspace agencyId={agency.id} kind="inventory" readOnly />}
-      {(section === 'equipment' || section === 'grants') && <ProviderSourceWorkspace agencyId={agency.id} kind="purchases" readOnly />}
-      {section === 'quality' && <ProviderSourceWorkspace agencyId={agency.id} kind="clinical" readOnly />}
-      {section === 'claims' && <ProviderSourceWorkspace agencyId={agency.id} kind="billing" readOnly />}
+      {privateKinds.map(kind=><ProviderSourceWorkspace key={kind} agencyId={agency.id} kind={kind} readOnly />)}
       {denialMetric && <section className="pr-panel">
         <h2>Documented Medicare denial rate</h2>
         <strong>{denialMetric.ratePct}%</strong>

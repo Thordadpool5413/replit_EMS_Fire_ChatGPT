@@ -79,4 +79,14 @@ export const reviewedIdahoAwardLinks: ReviewedStateAwardLink[] = [
     reviewedOn: '2026-11-30', method, evidenceUrls,
   };
   }),
+  // December 9 exact retained state award, NPPES and PECOS organization reviews.
+  ...([
+    ['equipment-10','1841291630','CLARK FORK VALLEY AMBULANCE SERVICE, INC.','Clark Fork'],
+    ['equipment-13','1720082712','DEARY AMBULANCE','Deary'],
+    ['equipment-37','1174130074','SHOSHONE COUNTY AMBULANCE SERVICE DISTRICT','Osburn'],
+  ] as const).map(([rowId,npi,providerName,city])=>({
+    recordId:documentId+rowId,providerKey:'NPI:'+npi,providerName,reviewedOn:'2026-12-09',
+    method:'Individual retained source review: the FY2025 EMSAVE equipment row names this recipient; the pinned Idaho NPPES ambulance taxonomy directory identifies '+providerName+' in '+city+', Idaho, and the retained Q4 2026 PECOS organization enrollment names the same NPI. No canonical department or site alias overrides this identity. This supports the award-recipient relationship only, not a current license determination, current inventory, payment, purchase, delivery or supplier.',
+    evidenceUrls:[award+'#page=1',agencies,'https://npiregistry.cms.hhs.gov/api/?version=2.1&number='+npi],
+  })),
 ];

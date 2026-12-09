@@ -17,6 +17,7 @@ import {
   equipmentDirectoryCounties,
   portfolioEquipmentCoverage,
   portfolioProviderKey,
+  documentaryResearchQueue,
   PRIMARY_EQUIPMENT_CATEGORIES,
   PORTFOLIO_EQUIPMENT_PRIORITY,
   type PortfolioEquipmentPrioritySnapshot,
@@ -49,6 +50,7 @@ export function PublicEquipmentEvidencePriority({
   const [retry, setRetry] = useState(0);
   const [missingCategory,setMissingCategory]=useState<(typeof PRIMARY_EQUIPMENT_CATEGORIES)[number] | ''>('');
   const [missingPage,setMissingPage]=useState(1);
+  const [researchPage,setResearchPage]=useState(1);
 
   useEffect(() => {
     if (initialSnapshot) return;
@@ -101,6 +103,10 @@ export function PublicEquipmentEvidencePriority({
   const authorityLinks=useMemo(()=>authorityCoverage(providerProfileEvidence).links,[]);
   const commercialCoverage=useMemo(()=>snapshot?measureCommercialCoverage(snapshot,day,now,authorityLinks,{state,county,clinical,transport,category}):undefined,[snapshot,day,now,authorityLinks,state,county,clinical,transport,category]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
+  const documentResearch=useMemo(()=>snapshot&&coverage?documentaryResearchQueue(snapshot,coverage.providers,category,query):[],[snapshot,coverage,category,query]);
+  const researchPages=Math.max(1,Math.ceil(documentResearch.length/8));
+  const researchCurrentPage=Math.min(researchPage,researchPages);
+  useEffect(()=>setResearchPage(1),[state,county,clinical,transport,category,query]);
   const missing=useMemo(()=>{
     if(!coverage||!snapshot||!missingCategory)return [];
     const known=new Set(snapshot.providers.filter(p=>p.equipment.some(r=>r.category===missingCategory)).map(p=>p.evidenceKey));
@@ -182,7 +188,7 @@ export function PublicEquipmentEvidencePriority({
       <label className="flex gap-2 text-sm"><input type="checkbox" checked={sortByAction} onChange={e=>{setSortByAction(e.target.checked);setPage(1);}}/> Sort by commercial action priority</label>
       <details><summary>State procurement source monitoring</summary><NationalProcurementResearch key={state} state={state==='all'?undefined:state}/></details>
       <p className="text-xs">Combined clinical and transport selections require an original source observation supporting the pairing. Unknown does not mean absent. Classification does not establish equipment ownership.</p>
-      {commercialCoverage?<section className="space-y-2" data-testid="commercial-opportunity-coverage" aria-label="Commercial opportunity coverage"><h3 className="font-semibold">Actionable commercial intelligence coverage</h3><p className="text-xs">{commercialCoverage.asOf} UTC · selected geography, service and product scope. Counts are unique directory profiles, not total opportunities or sales forecasts.</p><dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">{([['Directory profiles',commercialCoverage.total.providers],['Linked purchasing project',commercialCoverage.total.linkedProject],['Current verified active notice',commercialCoverage.total.activeCompetitive],['Response prerequisites verified',commercialCoverage.total.responseReady],['Response-ready with current funds and quantity',commercialCoverage.total.quantified],['Future capital',commercialCoverage.total.futureCapital],['Reported project contact',commercialCoverage.total.reportedProjectContact],['Historical authority link',commercialCoverage.total.historicalAuthorityLink],['Current delegation verified',commercialCoverage.total.currentDelegationVerified],['Current funds reported',commercialCoverage.total.currentFunding],['Current remaining quantity reported',commercialCoverage.total.currentRemainingQuantity],['No linked project',commercialCoverage.total.withoutLinkedProject],['No historical authority link',commercialCoverage.total.withoutHistoricalAuthority]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold tabular-nums">{value.toLocaleString()} / {commercialCoverage.total.providers.toLocaleString()}</dd></div>)}</dl><p className="text-xs">{commercialCoverage.limitation}</p><details><summary>Coverage gaps and state breakdown</summary>{commercialCoverage.states.map(x=><p key={x.state}>{x.state}: {x.responseReady} response-ready, {x.activeCompetitive} active, {x.withoutHistoricalAuthority} missing reviewed authority / {x.providers} profiles</p>)}<p>First 20 unresolved provider profiles (not a complete research queue):</p>{commercialCoverage.gaps.slice(0,20).map(x=><p key={x.key}><a href={providerProfileHref(x.ref)}>{x.name} · {x.state}</a> · {x.missing.join('; ')}</p>)}</details></section>:<p className="text-xs">Commercial coverage denominator unavailable in this snapshot.</p>}
+      {commercialCoverage?<section className="space-y-2" data-testid="commercial-opportunity-coverage" aria-label="Commercial opportunity coverage"><h3 className="font-semibold">Actionable commercial intelligence coverage</h3><p className="text-xs">{commercialCoverage.asOf} UTC · selected geography, service and product scope. Counts are unique directory profiles, not total opportunities or sales forecasts.</p><dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">{([['Directory profiles',commercialCoverage.total.providers],['Profiles with equipment document references',commercialCoverage.total.documentaryReferences],['Profiles with a reference-only product category',commercialCoverage.total.documentaryResearchGap],['Linked purchasing project',commercialCoverage.total.linkedProject],['Current verified active notice',commercialCoverage.total.activeCompetitive],['Response prerequisites verified',commercialCoverage.total.responseReady],['Response-ready with current funds and quantity',commercialCoverage.total.quantified],['Future capital',commercialCoverage.total.futureCapital],['Reported project contact',commercialCoverage.total.reportedProjectContact],['Historical authority link',commercialCoverage.total.historicalAuthorityLink],['Current delegation verified',commercialCoverage.total.currentDelegationVerified],['Current funds reported',commercialCoverage.total.currentFunding],['Current remaining quantity reported',commercialCoverage.total.currentRemainingQuantity],['No linked project',commercialCoverage.total.withoutLinkedProject],['No historical authority link',commercialCoverage.total.withoutHistoricalAuthority]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold tabular-nums">{value.toLocaleString()} / {commercialCoverage.total.providers.toLocaleString()}</dd></div>)}</dl><p className="text-xs">{commercialCoverage.limitation}</p><details><summary>Coverage gaps and state breakdown</summary>{commercialCoverage.states.map(x=><p key={x.state}>{x.state}: {x.responseReady} response-ready, {x.activeCompetitive} active, {x.withoutHistoricalAuthority} missing reviewed authority / {x.providers} profiles</p>)}<p>First 20 unresolved provider profiles (not a complete research queue):</p>{commercialCoverage.gaps.slice(0,20).map(x=><p key={x.key}><a href={providerProfileHref(x.ref)}>{x.name} · {x.state}</a> · {x.missing.join('; ')}</p>)}</details></section>:<p className="text-xs">Commercial coverage denominator unavailable in this snapshot.</p>}
       {coverage ? <section className="space-y-2" data-testid="equipment-population-coverage" aria-label="Equipment evidence coverage">
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
         <p className="text-sm">{coverage.providerCount.toLocaleString()} unique directory profiles · {coverage.evaluationCount.toLocaleString()} provider and primary equipment category combinations.</p>
@@ -201,6 +207,18 @@ export function PublicEquipmentEvidencePriority({
           <div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={missingCurrentPage===1} onClick={()=>setMissingPage(missingCurrentPage-1)}>Previous</button><span>{missingCurrentPage} / {missingPages}</span><button type="button" disabled={missingCurrentPage>=missingPages} onClick={()=>setMissingPage(missingCurrentPage+1)}>Next</button><button type="button" onClick={()=>setMissingCategory('')}>Close</button></div>
         </div>}
       </section>:<p className="text-xs">Full directory denominator unavailable for this evidence-only snapshot.</p>}
+
+      {coverage&&<section className="space-y-2 rounded border p-3 min-w-0" data-testid="documentary-equipment-research-queue" aria-label="Documentary equipment research queue">
+        <h3 className="font-semibold">Equipment document research queue</h3>
+        <p className="text-sm">{documentResearch.length.toLocaleString()} provider profiles · {documentResearch.reduce((n,row)=>n+row.families.length,0).toLocaleString()} reference-only product categories.</p>
+        <p className="text-xs">Uses the selected state, county, clinical, transport, product and search filters. Project, opportunity, replacement and motion filters apply only to the separate structured evidence queue below. A retained document reference is a question to verify, not installed inventory, an incumbent, or a qualified opportunity. Open the provider to read the original records; do not sum literal document quantities.</p>
+        {!documentResearch.length?<p>No reference-only product categories in this selection. This does not establish equipment absence.</p>:<ul className="divide-y">{documentResearch.slice((researchCurrentPage-1)*8,researchCurrentPage*8).map(({provider,key,labels})=><li key={key} className="py-2 break-words min-w-0">
+          <a className="pr-source-link font-semibold" href={providerProfileHref(provider.ref)+'#equipment'}>{provider.name} · {provider.ref.state}{provider.city?' · '+provider.city:''}</a>
+          <p>{labels.join(' · ')} · Research only</p>
+          <p className="text-xs">Verify the recipient or end user, current owned inventory, purchase/delivery status and responsible purchasing role.</p>
+        </li>)}</ul>}
+        {researchPages>1&&<div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={researchCurrentPage===1} onClick={()=>setResearchPage(researchCurrentPage-1)}>Previous research page</button><span>{researchCurrentPage} / {researchPages}</span><button type="button" disabled={researchCurrentPage>=researchPages} onClick={()=>setResearchPage(researchCurrentPage+1)}>Next research page</button></div>}
+      </section>}
       <p role="status" className="text-sm" data-testid="text-equipment-evidence-result-count">
         {filtered.length.toLocaleString()} matching provider profiles · {filtered.reduce((count, row) =>
           count + row.equipment.filter(item => (category === 'all' || item.category === category)&&(!replacementOnly||replacementEvidence(item).hasDocumentedPlan)).length, 0,

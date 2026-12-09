@@ -4714,6 +4714,7 @@
       ],
       "report": "generated-artifacts/provider-intelligence/completion-matrix/national.json",
       "provider": "completion-matrix/{state}.jsonl",
+      "functionalDestinationReceipts": "Every registered group has a primary public and saved section. Existing public and supplemental source delivery receipts independently reconcile group rows and scalar values; completion matrix combines per-route, county and state counts, with metadata and formatted summaries distinguished by group. Counts are delivery contract evidence, not per-route browser or commercial calculation proof.",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
     "productAccountQualification": {

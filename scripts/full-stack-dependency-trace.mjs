@@ -7,8 +7,8 @@ const sourceExt=/\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const line=(sf,n)=>sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1;
 const allTypeBindings=b=>b&&ts.isNamedImports(b)&&b.elements.length>0&&b.elements.every(x=>x.isTypeOnly);
 const allTypeExports=b=>b&&ts.isNamedExports(b)&&b.elements.length>0&&b.elements.every(x=>x.isTypeOnly);
-export function traceModuleDependencies({paths,read,roots,packages={}}){
- const tracked=new Set(paths),nodes=paths.filter(p=>sourceExt.test(p)&&!p.includes('.test.')&&!p.endsWith('.d.ts')).sort();
+export function traceModuleDependencies({paths,trackedPaths=paths,read,roots,packages={}}){
+ const tracked=new Set(trackedPaths),nodes=paths.filter(p=>sourceExt.test(p)&&!p.includes('.test.')&&!p.endsWith('.d.ts')).sort();
  const nodeSet=new Set(nodes),edges=[],reviewSites=[],external=new Map(),out=new Map(nodes.map(p=>[p,[]]));
  function resolvePath(p){
   const normalized=path.normalize(p);
@@ -79,4 +79,31 @@ export function traceModuleDependencies({paths,read,roots,packages={}}){
  return {schemaVersion:1,scope:'Tracked JavaScript and TypeScript module graph; static paths only. Type-only references do not establish runtime reachability. Dynamic, Python, API request, generated output, authorization and behavior verification remain separate.',
   entrypaths,nodes:nodes.map(p=>({path:p,reachableFrom:reachable.get(p),status:reachable.get(p).length?'static_entry_path_not_runtime_verified':'no_static_entry_path_review'})),
   edges,reviewSites,external:[...external.values()].map(r=>({name:r.name,modules:[...r.modules].sort()})).sort((a,b)=>a.name.localeCompare(b.name))};
+}
+
+// Resolve only statically provable Express route expressions. Never evaluate code.
+export function resolveStaticRouteArgument(arg,sf,seen=new Set()){
+ if(!arg)return undefined;
+ if(ts.isStringLiteralLike(arg))return [arg.text];
+ if(ts.isParenthesizedExpression(arg))return resolveStaticRouteArgument(arg.expression,sf,seen);
+ if(ts.isArrayLiteralExpression(arg)){
+  const parts=arg.elements.map(e=>resolveStaticRouteArgument(e,sf,seen));
+  return parts.every(Boolean)?parts.flat():undefined;
+ }
+ if(ts.isBinaryExpression(arg)&&arg.operatorToken.kind===ts.SyntaxKind.PlusToken){
+  const a=resolveStaticRouteArgument(arg.left,sf,seen),b=resolveStaticRouteArgument(arg.right,sf,seen);
+  return a?.length===1&&b?.length===1?[a[0]+b[0]]:undefined;
+ }
+ if(ts.isIdentifier(arg)){
+  // Find the nearest lexical declaration, not unrelated files or endpoint prefixes.
+  for(let scope=arg.parent;scope;scope=scope.parent){
+   if(!ts.isSourceFile(scope)&&!ts.isBlock(scope))continue;
+   const declarations=scope.statements.flatMap(statement=>ts.isVariableStatement(statement)?[...statement.declarationList.declarations]:[]).filter(d=>ts.isIdentifier(d.name)&&d.name.text===arg.text);
+   if(!declarations.length)continue;
+   const d=declarations[0];
+   if(declarations.length!==1||seen.has(d)||!(d.parent.flags&ts.NodeFlags.Const)||!d.initializer||d.getStart(sf)>=arg.getStart(sf))return undefined;
+   return resolveStaticRouteArgument(d.initializer,sf,new Set([...seen,d]));
+  }
+ }
+ return undefined;
 }

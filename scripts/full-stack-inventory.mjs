@@ -1,6 +1,6 @@
 // Static inventory only. No database connection, credentials, source values or private payloads.
 import ts from 'typescript';
-import {traceModuleDependencies} from './full-stack-dependency-trace.mjs';
+import {traceModuleDependencies,resolveStaticRouteArgument} from './full-stack-dependency-trace.mjs';
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname,normalize,basename} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -25,15 +25,16 @@ const sources=files(front).filter(p=>/\.(ts|tsx)$/.test(p)&&!p.includes('.test.'
 const sourceText=new Map(sources.map(p=>[p,readFileSync(p,'utf8')]));
 const endpoints=[],dynamic=[];
 for(const p of files(routeDir).filter(p=>p.endsWith('.ts')&&!p.includes('.test.'))){
- const sf=parse(p);const localConstants=new Map();
- for(const statement of sf.statements)if(ts.isVariableStatement(statement)&&statement.declarationList.flags&ts.NodeFlags.Const)for(const declaration of statement.declarationList.declarations)if(ts.isIdentifier(declaration.name)&&declaration.initializer&&ts.isStringLiteralLike(declaration.initializer))localConstants.set(declaration.name.text,declaration.initializer.text);
+ const sf=parse(p);
  walk(sf,n=>{
  if(!ts.isCallExpression(n)||!ts.isPropertyAccessExpression(n.expression)||!['get','post','put','patch','delete','head','options'].includes(n.expression.name.text))return;
  const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner))return;
- const arg=n.arguments[0];const url=arg&&ts.isStringLiteralLike(arg)?arg.text:arg&&ts.isIdentifier(arg)?localConstants.get(arg.text):undefined;
- if(typeof url!=='string'){dynamic.push({path:p,line:line(sf,n),status:'dynamic_route_review'});return;}
- const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
- endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
+ const routes=resolveStaticRouteArgument(n.arguments[0],sf);
+ if(!routes?.length||routes.some(url=>!url.startsWith('/'))){dynamic.push({path:p,line:line(sf,n),method:n.expression.name.text.toUpperCase(),status:'dynamic_route_review'});return;}
+ for(const url of new Set(routes)){
+  const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
+  endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
+ }
  });
 }
 const spec=readFileSync('lib/api-spec/openapi.yaml','utf8');
@@ -103,7 +104,7 @@ for(const p of tracked.filter(p=>/^(lib|artifacts)\/.+\/package\.json$/.test(p))
  if(typeof pkg.name==='string'&&pkg.name.startsWith('@workspace/'))workspacePackages[pkg.name]={directory:dirname(p),exports:pkg.exports};
 }
 const graphPaths=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&!p.includes('/evidence/'));
-const dependencyTrace=traceModuleDependencies({paths:graphPaths,read:p=>readFileSync(p,'utf8'),packages:workspacePackages,roots:{frontend:'artifacts/ems-territory-intelligence/src/main.tsx',api:'artifacts/api-server/src/index.ts',build:'artifacts/ems-territory-intelligence/vite.config.ts'}});
+const dependencyTrace=traceModuleDependencies({paths:graphPaths,trackedPaths:tracked,read:p=>readFileSync(p,'utf8'),packages:workspacePackages,roots:{frontend:'artifacts/ems-territory-intelligence/src/main.tsx',api:'artifacts/api-server/src/index.ts',build:'artifacts/ems-territory-intelligence/vite.config.ts','build-worker':'artifacts/ems-territory-intelligence/build/assembleProviders.ts'}});
 const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
 for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
 for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}

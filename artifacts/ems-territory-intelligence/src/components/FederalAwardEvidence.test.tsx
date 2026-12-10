@@ -27,3 +27,21 @@ test('validated native API candidate reaches exact award consumer with original 
  for(const value of ['City Test','Test, FL','Federal assistance award','ASST_NON_fixture','EMW-2025-FG-001','-$123.45','Native documentary description','ABC123DEF456','Appling','$0.00','2025-01-01','2026-01-01'])assert.ok(markup.includes(value),value);
  assert.equal(validated.candidates[0].details?.totalOutlays,0);
 });
+
+test('retained geographic consumers expose original transaction codes, identities and reviewed purchase values',async()=>{
+ const {RetainedFederalAwardFields}=await import('./RetainedFederalAwardDetail');
+ const {FederalGrantDetailFields}=await import('./RetainedFederalGrantDetail');
+ const {federalAwardDetailEdition}=await import('../../build/federalAwardDetails');
+ const {federalGrantDetailEdition}=await import('../../build/departmentAwards');
+ const contract=federalAwardDetailEdition.records.find(r=>r.transactionHistory?.rows.some(t=>t.contractType&&t.actionType))!;
+ assert.ok(contract);
+ const markup=renderToStaticMarkup(<RetainedFederalAwardFields record={contract}/>);
+ for(const label of ['Retained source ID','Native action code','contract type','Latest reported action','Transaction payload SHA-256'])assert.ok(markup.includes(label),label);
+ assert.ok(markup.includes(contract.transactionHistory!.payloadSha256));
+ const annual=federalAwardDetailEdition.records.find(r=>r.annualObservations?.length)!;
+ assert.ok(renderToStaticMarkup(<RetainedFederalAwardFields record={annual}/>).includes('recipient context'));
+ const grant=federalGrantDetailEdition.records.find(r=>r.reviewedPurchase)!;
+ const grantMarkup=renderToStaticMarkup(<FederalGrantDetailFields record={grant}/>);
+ for(const label of ['Recipient state','Assistance listing','Requested quantity:','Recommended agreement ceiling:','exclude-grant-from-medical-pipeline','Retained payload SHA-256'])assert.ok(grantMarkup.includes(label),label);
+ assert.ok(grantMarkup.includes(grant.payloadSha256));
+});

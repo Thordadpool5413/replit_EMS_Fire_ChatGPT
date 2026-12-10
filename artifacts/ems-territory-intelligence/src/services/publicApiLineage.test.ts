@@ -44,3 +44,30 @@ test('federal trace detects value swaps across native identities even when aggre
  validateWithPublicApiLineage('federal',{candidates:[raw.candidates[0],raw.candidates[0]]},()=>raw);
  assert.equal(publicApiLineageSnapshot().find(x=>x.source==='federal')?.federalRows?.unverified,true);
 });
+
+test('each supported native collection detects exchanged values without retaining identity values',()=>{
+ const cases=[
+  ['fema','candidates','id'],['municipal','notices','id'],['sam','notices','id'],
+  ['chicago','records','key'],['cms-ambulance-services','rows','rowKey'],['nppes-practice-locations','rows','key'],
+ ] as const;
+ for(const [source,collection,key] of cases){
+  const rows=[{[key]:'private-native-a',value:0},{[key]:'private-native-b',value:-5}];
+  validateWithPublicApiLineage(source,{[collection]:rows},()=>({[collection]:[{...rows[0],value:-5},{...rows[1],value:0}]}));
+  const trace=publicApiLineageSnapshot().find(r=>r.source===source)!;
+  assert.equal(trace.nativeRows?.matched,2,source);
+  assert.equal(trace.nativeRows?.changedRows,2,source);
+  assert.equal(trace.nativeRows?.changedPaths.value,2,source);
+  assert.equal(JSON.stringify(trace).includes('private-native-'),false);
+  validateWithPublicApiLineage(source,{[collection]:rows},()=>({[collection]:rows.slice().reverse()}));
+  assert.equal(publicApiLineageSnapshot().find(r=>r.source===source)?.nativeRows?.equalRows,2,source);
+ }
+});
+test('feed identity includes the source and native record, and duplicates remain unverified',()=>{
+ const a={candidate:{source:'openfema-afg',nativeId:'same',amount:10}},b={candidate:{source:'usaspending',nativeId:'same',amount:20}};
+ validateWithPublicApiLineage('feed',{items:[a,b]},()=>({items:[b,a]}));
+ assert.equal(publicApiLineageSnapshot().find(r=>r.source==='feed')?.nativeRows?.equalRows,2);
+ validateWithPublicApiLineage('feed',{items:[a,a]},()=>({items:[a]}));
+ assert.equal(publicApiLineageSnapshot().find(r=>r.source==='feed')?.nativeRows?.unverified,true);
+ validateWithPublicApiLineage('provider-address',{npi:'not retained'},x=>x);
+ assert.equal(publicApiLineageSnapshot().find(r=>r.source==='provider-address')?.nativeRows,undefined);
+});

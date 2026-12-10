@@ -8,9 +8,13 @@ const day=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.te
 const amount=(v:unknown):v is number|null=>v===null||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e12&&Math.abs(v*100-Math.round(v*100))<0.02;
 export const transactionEndpoint='https://api.usaspending.gov/api/v2/transactions/';
 function measures(rows:FederalTransactionRow[],status:unknown,awardObligation:string|number|null){
- const cents=rows.reduce((n,x)=>n+Math.round((x.obligation??0)*100),0);
- const net=status==='retrieved'&&rows.length>0&&rows.every(x=>x.obligation!==null)&&Number.isSafeInteger(cents)?cents/100:null;
- return {netTransactionObligation:net,reconciliation:net===null||typeof awardObligation!=='number'?'insufficient_or_partial':Math.round(net*100)===Math.round(awardObligation*100)?'matches_award_obligation':'differs_from_award_obligation',latestActionDate:rows.map(x=>x.actionDate).sort().at(-1)??null,optionActions:rows.filter(x=>x.actionType==='G').length,administrativeActions:rows.filter(x=>x.actionType==='M').length,negativeActions:rows.filter(x=>x.obligation!==null&&x.obligation<0).length};
+ // Accumulate individually validated signed cents exactly, including intermediate
+ // balances outside Number's safe integer range. Never certify a rounded total.
+ const cents=rows.reduce((n,x)=>n+BigInt(Math.round((x.obligation??0)*100)),BigInt(0));
+ const numericCents=Number(cents),dollars=numericCents/100;
+ const representable=Number.isSafeInteger(numericCents)&&Number.isSafeInteger(Math.round(dollars*100))&&BigInt(Math.round(dollars*100))===cents;
+ const net=status==='retrieved'&&rows.length>0&&rows.every(x=>x.obligation!==null)&&representable?dollars:null;
+ return {netTransactionObligation:net,reconciliation:net===null||typeof awardObligation!=='number'?'insufficient_or_partial':Number.isSafeInteger(Math.round(awardObligation*100))&&BigInt(Math.round(awardObligation*100))===cents?'matches_award_obligation':'differs_from_award_obligation',latestActionDate:rows.map(x=>x.actionDate).sort().at(-1)??null,optionActions:rows.filter(x=>x.actionType==='G').length,administrativeActions:rows.filter(x=>x.actionType==='M').length,negativeActions:rows.filter(x=>x.obligation!==null&&x.obligation<0).length};
 }
 export function validateFederalTransactionHistory(input:unknown,awardId:string,awardObligation:string|number|null):FederalTransactionHistory{
  if(!obj(input)||input.awardId!==awardId||input.endpoint!==transactionEndpoint||!day(input.observedOn)||typeof input.payloadSha256!=='string'||!/^[0-9a-f]{64}$/.test(input.payloadSha256)||!['retrieved','partial_page_cap'].includes(String(input.status))||!Array.isArray(input.rows)||input.rows.length>2000)throw Error('Invalid transaction history');

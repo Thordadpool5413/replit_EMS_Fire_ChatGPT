@@ -55,3 +55,11 @@ test('tracked nonmodule inputs resolve without pretending they are executable mo
  const r=traceModuleDependencies({paths:Object.keys(files),trackedPaths:[...Object.keys(files),'DATA_DISPLAY_MAPPING.json'],read:p=>files[p],roots:{frontend:'src/main.ts'}});
  assert.equal(r.edges[0].target,'DATA_DISPLAY_MAPPING.json');assert.equal(r.reviewSites.length,0);assert.equal(r.nodes.length,1);
 });
+
+test('Vite URL imports identify exact packed geographic assets but not executable modules',()=>{
+ const main='artifacts/ems-territory-intelligence/src/main.tsx',asset='artifacts/ems-territory-intelligence/src/data/geo.json.gz';
+ const files={[main]:"import url from './data/geo.json.gz?url'; import './missing.gz?url';"};
+ const r=traceModuleDependencies({paths:[main],trackedPaths:[main,asset],read:p=>files[p],roots:{frontend:main}});
+ assert.equal(r.edges[0].target,asset);assert.equal(r.edges[0].assetMode,'url');assert.equal(r.nodes.length,1);
+ assert.ok(r.reviewSites.some(s=>s.status==='unresolved_asset_url_review'));
+});

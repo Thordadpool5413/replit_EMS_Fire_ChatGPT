@@ -41,4 +41,12 @@ if(report.buildLoaderReceipt.status==='collected'&&report.buildLoaderReceipt.tra
  }
  assert.ok(report.endpoints.find(x=>x.route==='/auth/user')?.sharedClientReferences.some(x=>x.path==='lib/replit-auth-web/src/use-auth.ts'));
 }
+assert.equal(Object.values(report.datasetDispositions).reduce((n,v)=>n+v,0),report.datasets.length);
+for(const file of ['acs-county-metrics-2024.json.gz','all-counties-database.json.gz']){
+ const row=byPath.get(app+'/src/data/'+file);
+ assert.ok(row?.importReferences.some(r=>r.assetMode==='url'&&!r.typeOnly&&r.staticEntryPaths.includes('frontend')),'Packed geographic asset import missing: '+file);
+}
+assert.equal(byPath.get(app+'/public/registry/national/PR.json')?.indexedSourceContract?.purpose,'retained_outside_51_jurisdiction_catalog');
+assert.equal(byPath.get(app+'/public/registry/usfa-stations/FL.json')?.indexedSourceContract?.purpose,'review_only_historical_station_evidence');
+assert.equal(byPath.get(app+'/public/registry/nppes/part-003.gz.b64')?.indexedSourceContract?.purpose,'optional_bulk_registry_candidate_import');
 console.log('Tracked dataset inventory verified',JSON.stringify(report.datasetInventory.fileCountsByKind));

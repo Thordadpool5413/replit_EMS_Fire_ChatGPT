@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync} from './directBuildReads';
 import assert from 'node:assert/strict';
 import type {DirectoryProvider} from '../src/services/providerCatalog';
 import {departmentProfile,profileSourceKey,departmentAliases} from '../src/services/departmentIdentity';

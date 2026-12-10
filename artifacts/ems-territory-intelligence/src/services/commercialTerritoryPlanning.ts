@@ -1,12 +1,12 @@
 import type {EquipmentCategory,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 import {commercialReadiness,commercialReadinessText} from './commercialActionReadiness';
+import {canonicalReportedVendor} from './reportedVendorIdentity';
 import {qualifyProviderOpportunities,commercialLabels,type Qualification} from './opportunityQualification';
 export const commercialBands=['respond','develop','verify','monitor','closed'] as const;
 export type CommercialBand=typeof commercialBands[number];
 export const commercialBandLabels:Record<CommercialBand,string>={respond:'Review competitive procurement',develop:'Develop future account plan',verify:'Verify replacement need',monitor:'Monitor committed or restricted purchase',closed:'Closed acquisition'};
 export const commercialMotions={displacement:'Competitive displacement research',expansion:'Existing ZOLL footprint research',unknown:'Manufacturer / account relationship unconfirmed',none:'No acquisition pursuit'} as const;
 export type CommercialMotion=keyof typeof commercialMotions;
-const knownCompetitors=new Set(['stryker','stryker / physio-control','physio-control','philips','hamilton medical','hamilton','corpuls','weinmann','dräger','draeger','mindray','nihon kohden','schiller']);
 const roles:Record<EquipmentCategory,string[]>={
  aed:['AED program coordinator: sites, ownership, pads, training and current deployment','Purchasing / budget authority: exact device and replenishment scope'],
  monitor:['Medical director / clinical education: required monitoring capabilities and evaluation protocol','EMS operations / fleet: device, mount, power and implementation needs','Purchasing / budget authority: approved scope and solicitation rules'],
@@ -20,8 +20,8 @@ export function commercialAction(q:Qualification,asOf=q.asOf,now=Date.now()){
  const readiness=commercialReadiness(q,asOf,now),active=readiness.active;
  const outcome=q.outcome==='active-competitive'&&!active?'replacement-research':q.outcome;
  const band:CommercialBand=outcome==='active-competitive'?'respond':outcome==='future-capital'?'develop':outcome==='replacement-research'?'verify':outcome==='restricted-purchasing'?'monitor':'closed';
- const manufacturer=q.incumbentManufacturer?.trim().toLowerCase();
- const motion:CommercialMotion=band==='closed'||band==='monitor'?'none':manufacturer==='zoll'||manufacturer==='zoll medical corporation'?'expansion':manufacturer&&knownCompetitors.has(manufacturer)?'displacement':'unknown';
+ const manufacturer=canonicalReportedVendor(q.incumbentManufacturer);
+ const motion:CommercialMotion=band==='closed'||band==='monitor'?'none':manufacturer==='ZOLL'?'expansion':manufacturer?'displacement':'unknown';
  const nextAction=active&&!readiness.responseReady?'Confirm response prerequisites through the designated procurement channel before bidding.':q.outcome==='active-competitive'&&!active?'Recheck official notice status, all addenda, eligibility and deadline before responding.':q.nextAction;
  const stakeholderQuestions=band==='respond'?['Use the designated solicitation contact and published question process; confirm permitted communications.']:band==='closed'?[]:band==='monitor'?['Confirm contract owner and execution using permitted channels; distinguish independent service and future needs.']:roles[q.category];
  return {q,outcome,band,motion,readiness,product:products[q.category],nextAction,stakeholderQuestions,deadline:active?q.deadline:undefined,asOf};

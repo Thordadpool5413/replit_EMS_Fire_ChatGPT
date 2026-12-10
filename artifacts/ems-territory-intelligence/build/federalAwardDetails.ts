@@ -1,5 +1,5 @@
 import {projectFederalTransactionHistory} from '../src/services/federalTransactionLifecycle';
-import {readFileSync} from 'node:fs';
+import {readFileSync} from './directBuildReads';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {federalRetainedFields,nativeContractId,parseFederalAwardDetailEdition,type RetainedFederalAwardDetail,type FederalAwardDetailEdition,type FederalCountyConflict,type AnnualContractObservation} from '../src/services/retainedFederalAwardDetail';

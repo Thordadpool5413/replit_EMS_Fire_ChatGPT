@@ -3,7 +3,7 @@ import {buildFederalGrantArchive} from './federalGrantArchive';
 import {buildFederalGrantDetails} from './federalAfgAwardDetails';
 import {retainedFederalAwardDetailById} from './federalAwardDetails';
 import { gunzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from './directBuildReads';
 import { profileSourceKey } from '../src/services/departmentIdentity';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';

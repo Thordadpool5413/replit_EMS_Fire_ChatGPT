@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile} from './directBuildReads';
 import {reconcileOfficialEligibility,type CredentialRow,type EnrollmentRow,type MatchCandidate,type OfficialEligibilityShard,type OfficialEligibilityObservation,type CredentialNativeValues} from '../src/services/officialEligibilityEvidence';
 const base=new URL('../../../research/clinical-intelligence/',import.meta.url);
 type Manifest={extractDate:string;sourceCsvUrl:string;sourceRows:number;stateRows:Record<string,number>};

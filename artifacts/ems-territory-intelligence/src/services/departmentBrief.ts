@@ -21,7 +21,7 @@ import { loadNerisIncidentMetrics } from './nerisIncidentSummaries';
 import { loadNerisDepartmentFacts } from './nerisDepartmentFacts';
 import { loadPublicProviderProfile, type PublicProviderProfile } from './publicProviderProfile';
 import {loadRetainedMedicaidYears} from './retainedOrganizationBilling';
-import { isCmsTransportService, loadMedicareSnapshot } from './cmsAmbulanceEvidence';
+import { publishedCmsTransportUnits, loadMedicareSnapshot } from './cmsAmbulanceEvidence';
 import { loadFloridaRoster } from './floridaEmsRoster';
 import type { BillingIdentityLink } from './providerBillingIdentity';
 
@@ -369,11 +369,11 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   }
   for (const edition of medicare) {
     if (!edition) continue;
-    const transports = edition.rows.filter((row) => isCmsTransportService(row.hcpcs) && row.services !== null);
-    if (transports.length) facts.push({
+    const transportUnits=publishedCmsTransportUnits(edition.rows);
+    if(transportUnits!==undefined)facts.push({
       kind: 'claims',
       label: 'Original Medicare ambulance transport service units',
-      value: transports.reduce((sum, row) => sum + row.services!, 0).toLocaleString(),
+      value: transportUnits.toLocaleString(),
       note: 'Published transport codes · Billing NPI ' + edition.npi,
       source: 'CMS Part B · ' + edition.reportingYear,
     });

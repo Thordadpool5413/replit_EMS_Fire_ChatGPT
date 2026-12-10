@@ -18,3 +18,12 @@ test('trace never bypasses an existing validation rejection',()=>{
  assert.throws(()=>validateWithPublicApiLineage('sam',{bad:true},()=>{throw Error('rejected')}),/rejected/);
  assert.equal(publicApiLineageSnapshot().find(x=>x.source==='sam')?.status,'rejected');
 });
+
+test('shared field counts distinguish changed scalars, types and duplicate multiplicity without retaining values',()=>{
+ const raw={rows:[{n:0},{n:7},{n:7}],flag:false,unreported:null,secret:'original-token'};
+ validateWithPublicApiLineage('federal',raw,()=>({rows:[{n:7},{n:0},{n:8}],flag:0,unreported:'',secret:'changed-token'}));
+ const report=publicApiLineageSnapshot().find(x=>x.source==='federal')!;
+ assert.equal(report.retained['rows[].n'],3);assert.equal(report.unchangedValues['rows[].n'],2);assert.equal(report.changedValues['rows[].n'],1);
+ assert.equal(report.changedValues.flag,1);assert.equal(report.changedValues.unreported,1);assert.equal(report.changedValues.secret,1);
+ assert.equal(JSON.stringify(report).includes('original-token'),false);assert.equal(JSON.stringify(report).includes('changed-token'),false);
+});

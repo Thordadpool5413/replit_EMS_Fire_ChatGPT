@@ -99,3 +99,32 @@ export async function loadMedicareSnapshot(npi:string) {
 }
 
 export const isCmsTransportService = (code: string) => /^(A042[6-9]|A043[0-4])$/.test(code);
+
+
+/** One retained-first selection policy for Claims, Financial Intelligence and Discovery.
+ * A failed or unavailable retained lookup does not prevent an authorized live lookup.
+ * A returned zero is not missing and an unreported value is never made zero. */
+export async function loadPreferredCmsServiceEvidence(npi:string,signal?:AbortSignal,year:CmsReportingYear=2024,loaders={retained:loadMedicareSnapshot,live:loadCmsServiceEvidence}):Promise<CmsServiceEvidence>{
+ if(!validateNpiCheckDigit(npi).isValid)throw Error('Invalid NPI');
+ signal?.throwIfAborted();
+ const retained=year===2024?await loaders.retained(npi).catch(()=>undefined):undefined;
+ signal?.throwIfAborted();
+ if(retained)return retained;
+ return loaders.live(npi,signal,year);
+}
+export function publishedCmsTransportUnits(rows:readonly CmsServiceRow[]):number|undefined{
+ const reported=rows.filter(row=>isCmsTransportService(row.hcpcs)&&row.services!==null);
+ return reported.length?reported.reduce((sum,row)=>sum+row.services!,0):undefined;
+}
+export function cmsDiscoveryFacts(edition:CmsServiceEvidence){
+ const text=(v:string|number|null)=>v===null?'Not reported':String(v);
+ const money=(v:number|null)=>v===null?'Not reported':String(v)+' USD';
+ return edition.rows.map(r=>({topic:'Medicare',detail:[
+  r.organizationName,'Billing NPI '+r.npi,'Reporting year '+edition.reportingYear,r.hcpcs,text(r.description),'Place of service '+r.placeOfService,
+  'Provider type '+text(r.providerType),'Reported geography '+text(r.city)+', '+text(r.state),
+  'Published service units '+text(r.services),'Beneficiaries (this row) '+text(r.beneficiaries),'Beneficiary-day services '+text(r.beneficiaryDayServices),
+  'Average submitted charge '+money(r.averageSubmittedCharge),'Average Medicare allowed '+money(r.averageAllowedAmount),'Average Medicare payment '+money(r.averageMedicarePayment),
+  'Native row '+r.rowKey,'Retrieved '+edition.retrievedAt,
+  'Billing organization only. Service units can include mileage; beneficiaries may overlap. Not operating-provider revenue, unique transports, total claims or denial rates.'
+ ].join(' · '),source:{label:'CMS provider and service',date:String(edition.reportingYear),url:edition.queryUrl}}));
+}

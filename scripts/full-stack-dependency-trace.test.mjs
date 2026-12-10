@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {traceModuleDependencies} from './full-stack-dependency-trace.mjs';
+import {traceModuleDependencies,resolveStaticRouteArgument} from './full-stack-dependency-trace.mjs';
+import ts from 'typescript';
 
 test('dependency trace follows exact imports, workspace exports and literal lazy routes, not type-only or ambiguous references',()=>{
  const files={
@@ -40,4 +41,17 @@ test('unresolved workspace export, missing roots and type-only reexports remain 
  assert.deepEqual(r.nodes.find(n=>n.path.endsWith('type.ts')).reachableFrom,[]);
  assert.ok(r.reviewSites.some(s=>s.status==='workspace_export_review'));
  assert.equal(r.edges.find(e=>e.kind==='reexport').typeOnly,true);
+});
+
+test('route extraction resolves arrays, local constants and suffixes without guessing dynamic expressions',()=>{
+ const sf=ts.createSourceFile('routes.ts',`const path='/agency/:id'; router.get([path,path+'-coverage'],handler);
+ function nested(){const path='/facilities/:id';router.post(path+'/review',handler);}
+ router.get(path+variable,handler);router.get(dynamic(),handler);`,ts.ScriptTarget.Latest,true);
+ const actual=[];const visit=n=>{if(ts.isCallExpression(n)&&ts.isPropertyAccessExpression(n.expression)&&n.expression.expression.getText(sf)==='router')actual.push(resolveStaticRouteArgument(n.arguments[0],sf));ts.forEachChild(n,visit);};visit(sf);
+ assert.deepEqual(actual,[['/agency/:id','/agency/:id-coverage'],['/facilities/:id/review'],undefined,undefined]);
+});
+test('tracked nonmodule inputs resolve without pretending they are executable modules',()=>{
+ const files={'src/main.ts':"import mapping from '../DATA_DISPLAY_MAPPING.json';"};
+ const r=traceModuleDependencies({paths:Object.keys(files),trackedPaths:[...Object.keys(files),'DATA_DISPLAY_MAPPING.json'],read:p=>files[p],roots:{frontend:'src/main.ts'}});
+ assert.equal(r.edges[0].target,'DATA_DISPLAY_MAPPING.json');assert.equal(r.reviewSites.length,0);assert.equal(r.nodes.length,1);
 });

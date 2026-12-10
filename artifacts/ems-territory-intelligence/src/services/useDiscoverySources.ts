@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { loadCmsServiceEvidence } from './cmsAmbulanceEvidence';
+import { loadPreferredCmsServiceEvidence,cmsDiscoveryFacts } from './cmsAmbulanceEvidence';
 import { loadProviderPurchases, providerProcurementSource } from './providerProcurement';
 import { loadNerisDepartment, nerisAddressText, nerisObjectUrl, nerisCatalogDate } from './nerisStationCatalog';
 import { commercialResearchStatus, COMMERCIAL_RESEARCH_LABELS } from './nationalCompetitiveResearch';
@@ -9,8 +9,7 @@ import {loadRetainedMedicaidYears,medicaidDiscoveryFacts} from './retainedOrgani
 export function useDiscoverySources(npi?:string, key?:string, neris?:string) {
   const medicaid=useQuery({queryKey:['discovery-medicaid',npi],enabled:!!npi,queryFn:async()=>medicaidDiscoveryFacts(npi!,await loadRetainedMedicaidYears(npi!))});
   const cms=useQuery({queryKey:['discovery-medicare',npi],enabled:!!npi,queryFn:async({signal})=>{
-    const data=await loadCmsServiceEvidence(npi!,signal);
-    return data.rows.map(r=>({topic:'Medicare',detail:[r.organizationName,'NPI '+r.npi,r.hcpcs,r.description,'Place of service '+r.placeOfService,r.services!=null && r.services+' service units',r.averageMedicarePayment!=null && '$'+r.averageMedicarePayment+' average Medicare payment'].filter(Boolean).join(' · '),source:{label:'CMS provider and service',date:String(data.reportingYear),url:data.queryUrl}}));
+    return cmsDiscoveryFacts(await loadPreferredCmsServiceEvidence(npi!,signal));
   }});
   const stations=useQuery({queryKey:['discovery-stations',neris],enabled:!!neris,queryFn:async()=>{
     const dept=await loadNerisDepartment(neris!);

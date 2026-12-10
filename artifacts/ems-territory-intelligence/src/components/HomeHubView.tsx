@@ -1,3 +1,4 @@
+import { matchesAgencyScope } from '../utils/providerRecordTrust';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
 import {NationalSourceDirectory} from './NationalSourceDirectory';
 import type { DirectoryLoadStatus } from '../services/agencyDirectoryLoader';
@@ -8,7 +9,7 @@ import {WorkspaceIcon} from './design/WorkspaceIcon';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { hasRecordedEquipmentValue } from '../utils/equipmentPresence';
 import { useIsMobile } from '../hooks/use-mobile';
 import { Agency } from '../types';
@@ -30,6 +31,9 @@ import { formatInteger, formatScore } from '../utils/numberFormatting';
 import { DataLabel, inferDataLabelKind } from './DataLabel';
 import { HomeDirectoryStatus } from './HomeDirectoryStatus';
 import { HomeMapUnavailableFallback } from './HomeMapFallbacks';
+import { CountyAssignmentReviewDialog } from './CountyAssignmentReviewDialog';
+import { buildEquipmentGeography } from '../utils/equipmentGeography';
+import { withConfirmedCountyAssignment } from '../utils/countyEquipmentRecords';
 
 const HOME_MAP_TRANSLATE_X = 48;
 // Tight frame around the drawn content (states, AK/HI insets, east-coast callouts)
@@ -43,8 +47,9 @@ const HOME_MAP_GEOMETRY_TRANSFORM =
   `scale(${HOME_MAP_GEOMETRY_SCALE}) ` +
   `translate(${-HOME_MAP_SCALE_ORIGIN_X} ${-HOME_MAP_SCALE_ORIGIN_Y})`;
 const isHomeMapInsetState = (stateCode: string) => stateCode === 'AK' || stateCode === 'HI';
-// Keep abbreviations legible when the 872-unit map fits a 320px viewport.
+// The viewBox is scaled into the actual map frame, not the device width.
 const PHONE_STATE_LABEL_SIZE = 26;
+const PHONE_STATE_LABEL_MIN_SCREEN_PX = 9;
 const PHONE_STATE_LABEL_ANCHORS: Record<string, { x: number; y: number }> = {
   CA: { x: 96, y: 250 },
   FL: { x: 590, y: 394 },
@@ -196,6 +201,7 @@ interface HomeHubViewProps {
   directoryLoad?: DirectoryLoadStatus;
   onRetryDirectory?: () => void;
   agencies: Agency[];
+  onUpdateAgency: (agency: Agency) => Promise<void>;
   onNavigateTab: (tab: string) => void;
   onClearGeography?: () => void;
   globalCategory: 'all' | 'ems' | 'fire';
@@ -209,6 +215,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   directoryLoad,
   onRetryDirectory,
   agencies,
+  onUpdateAgency,
   onNavigateTab,
   onClearGeography,
   globalCategory,
@@ -221,6 +228,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   const {manifest:sourceDirectory}=useNationalSourceDirectory();
   const registryDialog=useRef<HTMLDialogElement>(null);
   const [registryOpen,setRegistryOpen]=useState(false);
+  const [countyReviewOpen,setCountyReviewOpen]=useState(false);
   const [mapOptionsOpen, setMapOptionsOpen] = useState(false);
   const [browseOpen, setBrowseOpen] = useState(false);
   const [stateSearch, setStateSearch] = useState('');
@@ -261,6 +269,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
     return Number.isFinite(saved) ? Math.max(1, Math.min(1.8, saved)) : 1;
   });
   const mapViewportRef = useRef<HTMLDivElement>(null);
+  const [phoneStateLabelSize, setPhoneStateLabelSize] = useState(PHONE_STATE_LABEL_SIZE);
   const hasInitializedMapRef = useRef(false);
 
   useEffect(() => {
@@ -276,11 +285,17 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   // Equipment-vendor filters remain available in the county map, not the U.S. map.
   const scopedAgencies = useMemo(() => {
     if (globalCategory === 'all') return agencies;
-    return agencies.filter((a) => {
-      const isFire = a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire');
-      return globalCategory === 'fire' ? isFire : !isFire;
-    });
+    return agencies.filter(a => matchesAgencyScope(a, globalCategory));
   }, [agencies, globalCategory]);
+  const countyAssignmentReviews = useMemo(() => {
+    const states = Object.values(ALL_50_STATES_SUMMARIES).map(({ code, state }) => ({ code, state }));
+    return buildEquipmentGeography(
+      scopedAgencies,
+      states,
+      ALL_NATIONWIDE_COUNTIES.map(({ stateCode, countyFips, countyName }) => ({ stateCode, countyFips, countyName })),
+      { presence: 'all', family: 'all' },
+    ).countyAssignmentReviews;
+  }, [scopedAgencies]);
   const providerScopeLabel = globalCategory === 'all'
     ? 'all-provider'
     : globalCategory === 'ems'
@@ -512,6 +527,31 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   const getStateMapFill = (code: string) =>
     mapMetricQuantileColors.get(code) ?? activeMapPalette.stops[0];
 
+  // Account for frame padding, scrollbar width and responsive layout changes.
+  // Measuring the rendered SVG keeps labels readable without enlarging the map,
+  // changing the state geometry, or altering the desktop typography.
+  useLayoutEffect(() => {
+    if (!isPhone) return;
+    const svg = mapViewportRef.current?.querySelector('svg');
+    if (!svg) return;
+    const measure = () => {
+      const matrix = svg.getScreenCTM();
+      const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 0;
+      if (scale <= 0 || !Number.isFinite(scale)) return;
+      const size = Math.max(PHONE_STATE_LABEL_SIZE,
+        Math.ceil(PHONE_STATE_LABEL_MIN_SCREEN_PX / scale * 10) / 10);
+      setPhoneStateLabelSize(size);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(svg);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [isPhone, mapZoom, hasNationwideMapGeometry]);
+
   useEffect(() => {
     const viewport = mapViewportRef.current;
     const stateBoundary = US_STATES_SVG_PATHS[selectedStateCode];
@@ -655,6 +695,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
 
   const mapHeaderActions = (
     <>
+      {countyAssignmentReviews.length > 0 && <button type="button" className="workspace-text-button" data-testid="button-review-county-assignments" onClick={()=>setCountyReviewOpen(true)}>Review county assignments · {countyAssignmentReviews.length.toLocaleString()}</button>}
       <button type="button" className="workspace-text-button" onClick={()=>{
         setSelectedStateCode('all');
         setRegionFilter('All');
@@ -664,6 +705,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         setBrowseOpen(false);
       }}>National view</button>
       <button type="button" className="workspace-text-button" onClick={()=>{setBrowseOpen(false);onNavigateTab('states_directory');}}>Browse agency directory</button>
+      <button type="button" className="workspace-text-button" data-testid="button-national-intelligence" onClick={()=>{setBrowseOpen(false);if(onSelectState){handleStateClick('all');}else{onClearGeography?.();onNavigateTab('states_directory');}}}>National intelligence</button>
       <button type="button" className="workspace-text-button" data-testid="button-browse-national-records" onClick={()=>{setBrowseOpen(false);setRegistryOpen(true);}}>Browse national records</button>
     </>
   );
@@ -674,6 +716,19 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
         <button autoFocus type="button" className="workspace-button mb-3" onClick={()=>setRegistryOpen(false)}>Close registry</button>
         {registryOpen&&<NationalSourceDirectory stateCode={selectedStateCode==='all'?'':selectedStateCode} providerScope={globalCategory}/>}
       </dialog>
+      <CountyAssignmentReviewDialog
+        open={countyReviewOpen}
+        onClose={() => setCountyReviewOpen(false)}
+        records={countyAssignmentReviews}
+        counties={ALL_NATIONWIDE_COUNTIES.map(({ stateCode, countyFips, countyName }) => ({ stateCode, countyFips, countyName }))}
+        states={Object.values(ALL_50_STATES_SUMMARIES).map(({ code, state }) => ({ code, state }))}
+        initialState={selectedStateCode === 'all' ? '' : selectedStateCode}
+        onConfirm={async (record, county) => {
+          const agency = record.agencies.find((candidate) => candidate.id === record.agencyId) ?? record.agencies[0];
+          if (!agency) throw new Error('The agency record is unavailable. Refresh and try again.');
+          await onUpdateAgency(withConfirmedCountyAssignment(agency, county));
+        }}
+      />
       <dialog ref={detailDialog} className="home-state-picker home-state-details" aria-labelledby="home-state-detail-title" onClose={() => setDetailCode(null)}>
         {detailCode && detail && <>
           <div className="home-state-picker-heading">
@@ -1042,8 +1097,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         </path>
                         {(isSelected || isHovered) && (
                           <g pointerEvents="none" className="home-map-state-ring">
-                            <path d={boundary.d} fill="none" stroke="#ffffff" strokeWidth={isSelected ? 4.8 : 3.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                            <path d={boundary.d} fill="none" stroke={isSelected ? '#173f52' : '#4d6874'} strokeWidth={isSelected ? 2.1 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                            <path d={boundary.d} fill="none" stroke={isSelected ? '#06101B' : '#ffffff'} strokeWidth={isSelected ? 4.8 : 3.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                            <path d={boundary.d} fill="none" stroke={isSelected ? '#F4C86A' : '#4d6874'} strokeWidth={isSelected ? 2.1 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                           </g>
                         )}
                       </g>
@@ -1091,7 +1146,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                             stroke="#ffffff"
                             strokeWidth={isPhone ? 3 : 2}
                             paintOrder="stroke"
-                            fontSize={isPhone ? PHONE_STATE_LABEL_SIZE : 11.5}
+                            fontSize={isPhone ? phoneStateLabelSize : 11.5}
                             fontWeight={cSel ? '800' : '750'}
                             fontFamily="Arial, Helvetica, system-ui, sans-serif"
                             letterSpacing=".2"
@@ -1130,7 +1185,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                           stroke="#ffffff"
                           strokeWidth={isPhone ? 2.8 : 1.9}
                           paintOrder="stroke"
-                          fontSize={isPhone ? PHONE_STATE_LABEL_SIZE : 11.5}
+                          fontSize={isPhone ? phoneStateLabelSize : 11.5}
                           fontWeight={isSelected ? '800' : '750'}
                           fontFamily="Arial, Helvetica, system-ui, sans-serif"
                           letterSpacing=".12"

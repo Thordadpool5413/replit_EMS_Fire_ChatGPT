@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,sha256,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
+import {addFunctionalCounts,functionalDestinationCounts,type FunctionalDestinationCounts} from '../src/services/functionalSourceDestinations';
+export type DeliverySummary=ReturnType<typeof sourceContextSummary>;
+const physicianGroups=new Set(['physician-annual','physician-procedures','physician-measures','physician-scores']);
+type Counts=DeliverySummary&{profiles:number};
+const zero=():Counts=>({profiles:0,projectionRows:0,sourceRows:0,summaryRows:0,metadataRows:0,preparationItems:0,registeredFields:0,unmappedFields:0,sourceRevisions:0,contentFallbackRows:0,unavailable:0});
+function accumulate(count:Counts,row:DeliverySummary){count.profiles++;for(const k of Object.keys(row) as (keyof DeliverySummary)[])count[k]+=row[k];}
+export function receipt(c:SourceContext,p:Projection,includeValues=false){
+ assertProjectionDelivery(c,[p]);
+ const counts=sourceContextSummary(c);
+ const expected=Object.values(p.counts.mapped).reduce((a,b)=>a+b,0);
+ assert.equal(counts.registeredFields,expected,'Scalar field delivery conservation failed');
+ // Preserve native physician ledger identifiers, without duplicating the underlying clinical values.
+ const physicianSourceIds:Record<string,string[]>={};
+ for(const o of c.observations){
+  if(!physicianGroups.has(o.groupId))continue;
+  const sourceId=o.fields.find(f=>f.field==='sourceId')?.value;
+  assert.ok(typeof sourceId==='string'&&sourceId.length>0,'Missing physician source row identity');
+  (physicianSourceIds[o.groupId]??=[]).push(sourceId);
+ }
+ for(const ids of Object.values(physicianSourceIds)){assert.equal(new Set(ids).size,ids.length,'Duplicate physician source row identity');ids.sort();}
+ const functionalDestinations=functionalDestinationCounts(c.groups);
+ assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
+ assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
+ return {counts,functionalDestinations,...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+}
+export type DeliveryReceipt=ReturnType<typeof receipt>;
+export class SourceDeliveryCatalog{
+ private functionalNational:FunctionalDestinationCounts={};private functionalStates:Record<string,FunctionalDestinationCounts>={};private functionalCounties:Record<string,FunctionalDestinationCounts>={};
+ private national=zero();private states:Record<string,Counts>={};private state='';private providers:Record<string,DeliveryReceipt>={};private counties:Record<string,Counts>={};private seenRecords=new Set<string>();private seenRevisions=new Set<string>();
+ constructor(private readonly family:'public'|'supplemental'){}
+ start(state:string){assert.ok(!this.states[state]);this.state=state;this.states[state]=zero();this.functionalStates[state]={};this.functionalCounties={};this.providers={};this.counties={};}
+ add(ref:ProviderRef,counties:string[],projection:Projection,unavailable:string[]=[],inspect?:(context:SourceContext)=>void){
+  assert.equal(ref.state,this.state);const route=ref.source+'/'+ref.id;assert.ok(!Object.hasOwn(this.providers,route));
+  const c=makeContext(ref,'?'+new URLSearchParams({profile:routeKey(ref)}).toString(),[projection],unavailable),r=receipt(c,projection,this.family==='supplemental');
+  inspect?.(c);
+  this.providers[route]=r;accumulate(this.national,r.counts);accumulate(this.states[this.state],r.counts);
+  addFunctionalCounts(this.functionalNational,r.functionalDestinations);addFunctionalCounts(this.functionalStates[this.state],r.functionalDestinations);
+  for(const county of new Set(counties)){accumulate(this.counties[county]??=zero(),r.counts);addFunctionalCounts(this.functionalCounties[county]??={},r.functionalDestinations);}
+  for(const o of c.observations)if(o.kind==='observation'){this.seenRecords.add(o.sourceRecordId);this.seenRevisions.add(o.revisionId);}
+  return r;
+ }
+ async finish(write:(name:string,payload:string)=>Promise<void>){assert.equal(Object.keys(this.providers).length,this.states[this.state].profiles);await write('source-delivery-'+this.family+'-'+this.state+'.json',JSON.stringify({schemaVersion:1,state:this.state,scope:this.family,summary:this.states[this.state],counties:this.counties,functionalDestinations:{summary:this.functionalStates[this.state],counties:this.functionalCounties},providers:this.providers}));this.providers={};this.counties={};}
+ async publish(write:(name:string,payload:string)=>Promise<void>){assert.equal(Object.values(this.states).reduce((n,s)=>n+s.profiles,0),this.national.profiles);await write('source-delivery-'+this.family+'-national.json',JSON.stringify({schemaVersion:1,scope:this.family,national:this.national,states:this.states,functionalDestinations:{national:this.functionalNational,states:this.functionalStates},uniqueSourceRecordsWithinFamily:this.seenRecords.size,uniqueSourceRevisionsWithinFamily:this.seenRevisions.size,limitations:'Build receipt only. Provider/county associations are nonadditive across overlapping geographies; source-native values and actual rendered presentation require independent checks.'}));}
+}

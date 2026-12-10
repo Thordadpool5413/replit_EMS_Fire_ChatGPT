@@ -3,7 +3,7 @@ import { matchesAgencyCounty } from './countyIdentity';
 import type {Agency, AgencyFactEvidenceKey} from '../types';
 import {hasAgencyFactData,getAgencyFactEvidenceStatus} from '../data/agencyFactEvidence';
 export type EquipmentPresence = 'all'|'zoll'|'competitor'|'mixed'|'unknown';
-export type EquipmentFamily = 'all'|'monitors'|'cpr'|'ventilators'|'software';
+export type EquipmentFamily = 'all'|'aed'|'monitors'|'cpr'|'ventilators'|'software';
 export type EquipmentEvidenceMode='recorded'|'documented';
 export type EquipmentMapFilter = {presence:EquipmentPresence;family:EquipmentFamily;vendor?:string;evidence?:EquipmentEvidenceMode};
 export const DEFAULT_EQUIPMENT_FILTER:EquipmentMapFilter={presence:'all',family:'all'};
@@ -12,7 +12,7 @@ export function isEquipmentFilterActive(filter:EquipmentMapFilter):boolean { ret
 export const EQUIPMENT_VENDORS = [
  {id:'zoll',name:'ZOLL',pattern:/\b(zoll|autopulse|rescuenet|emscharts)\b|\bz[ -]?vent\b|\b[rx] series\b/i},
  {id:'stryker',name:'Stryker / Physio-Control',pattern:/\b(stryker|physio[ -]?control|lifepak|lucas|heartsine|lifenet|code-stat)\b/i},
- {id:'philips',name:'Philips',pattern:/\bphilips\b/i},
+ {id:'philips',name:'Philips',pattern:/\bphilips\b|\bheartstart\s+(?:frx|fr3|onsite|hs1)\b/i},
  {id:'hamilton',name:'Hamilton Medical',pattern:/\bhamilton\b/i},
  {id:'weinmann',name:'WEINMANN',pattern:/\bweinmann\b/i},
  {id:'draeger',name:'Dräger',pattern:/\b(dr[aä]eger|dräger)\b/i},
@@ -36,6 +36,7 @@ function equipmentFields(agency:Agency):EquipmentField[] {
  const f=agency.installedFleet;
  const legacy=agency.fleet;
  return [
+  {family:'aed',key:'aedFleet',value:f?.aedBrand},
   {family:'monitors',key:'defibrillatorBiomedicalFleet',value:f?.defibBrand},
   {family:'cpr',key:'equipmentSuppliers',value:f?.mechanicalCPR},
   {family:'ventilators',key:'equipmentSuppliers',value:f?.transportVentilator},
@@ -61,6 +62,7 @@ export type RecordedEquipmentEntry={
  manufacturerNames:string[];
 };
 const FAMILY_LABELS:Record<Exclude<EquipmentFamily,'all'>,string>={
+ aed:'AED',
  monitors:'Monitor / defibrillator',
  cpr:'Mechanical CPR',
  ventilators:'Transport ventilator',
@@ -146,7 +148,7 @@ export function matchesEquipmentFilter(agency:Agency,filter:EquipmentMapFilter) 
 export function parseEquipmentFilter(value:unknown):EquipmentMapFilter {
  const v=value as Partial<EquipmentMapFilter>|null;
  const vendor=(v?.presence==='competitor'||v?.presence==='mixed')&&EQUIPMENT_VENDORS.some(item=>item.id===v?.vendor&&item.id!=='zoll')?v!.vendor:undefined;
- return {...(vendor?{vendor}:{}),...(v?.evidence==='documented'?{evidence:'documented' as const}:{}),presence:['all','zoll','competitor','mixed','unknown'].includes(v?.presence||'')?v!.presence!:'all',family:['all','monitors','cpr','ventilators','software'].includes(v?.family||'')?v!.family!:'all'};
+ return {...(vendor?{vendor}:{}),...(v?.evidence==='documented'?{evidence:'documented' as const}:{}),presence:['all','zoll','competitor','mixed','unknown'].includes(v?.presence||'')?v!.presence!:'all',family:['all','aed','monitors','cpr','ventilators','software'].includes(v?.family||'')?v!.family!:'all'};
 }
 
 /** Colors encode recorded equipment presence, never clinical performance or evidence quality. */

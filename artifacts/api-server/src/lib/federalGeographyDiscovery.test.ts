@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {FEDERAL_ENDPOINT,FEDERAL_STATES,parseFederalQuery,validateFederalPage} from './federalDiscoveryContract';
+import {federalRequest,normalizeFederalDiscovery,fetchFederalDiscovery,createFederalDiscoveryService} from './federalSpendingDiscovery';
+const now=Date.parse('2026-11-24T12:00:00Z'),q={state:'FL',fromYear:2023,topic:'grants',page:1} as const;
+const grant=(id='ASST_NON_123',changes:Record<string,unknown>={})=>({generated_internal_id:id,'Award ID':'EMW-2025-FG-001','Recipient Name':'EXAMPLE FIRE DEPARTMENT','Recipient Location':{location_country_code:'USA',state_code:'FL',city_name:'Example'},'Awarding Agency':'DHS',Description:'Fire assistance','Start Date':'2025-01-01','End Date':'2027-01-01','Award Amount':0,primary_assistance_listing:{cfda_number:'97.044'},...changes});
+const payload=(results:unknown[],page=1,hasNext=false)=>({limit:25,results,page_metadata:{page,hasNext},messages:[]});
+test('geographic research scopes separate recipient and primary place of performance',()=>{
+ const recipient={...q,geography:'recipient',countyFips:'12009'} as const;
+ const performance={...q,geography:'performance',countyFips:'12009'} as const;
+ assert.equal(parseFederalQuery({...recipient,countyFips:'13009'},now),undefined);
+ assert.equal(parseFederalQuery({...recipient,state:'all'},now),undefined);
+ assert.equal(parseFederalQuery({...recipient,countyFips:'12000'},now),undefined);
+ assert.deepEqual(federalRequest(recipient,now).filters.recipient_locations,[{country:'USA',state:'FL',county:'009'}]);
+ assert.deepEqual(federalRequest(performance,now).filters.place_of_performance_locations,[{country:'USA',state:'FL',county:'009'}]);
+ assert.equal(federalRequest({...q,state:'all',geography:'performance'},now).filters.place_of_performance_scope,'domestic');
+ const fromGa=grant('ASST_NON_ga',{'Recipient Location':{location_country_code:'USA',state_code:'GA',county_code:'001'},'Primary Place of Performance':{location_country_code:'USA',state_code:'FL',county_code:'009'}});
+ const fromFl=grant('ASST_NON_fl',{'Recipient Location':{location_country_code:'USA',state_code:'FL',county_code:'009'},'Primary Place of Performance':{location_country_code:'USA',state_code:'GA',county_code:'001'}});
+ const recipientPage=normalizeFederalDiscovery(payload([fromGa,fromFl]),recipient,now);
+ const performancePage=normalizeFederalDiscovery(payload([fromGa,fromFl]),performance,now);
+ assert.deepEqual(recipientPage.candidates.map(x=>x.id),['ASST_NON_fl']);
+ assert.deepEqual(performancePage.candidates.map(x=>x.id),['ASST_NON_ga']);
+ assert.equal(performancePage.candidates[0].state,'GA');
+ assert.equal(performancePage.withheld,1);
+ assert.throws(()=>validateFederalPage({...performancePage,candidates:[{...performancePage.candidates[0],details:{...performancePage.candidates[0].details,performanceCountyCode:'001'}}]},performance,now));
+});

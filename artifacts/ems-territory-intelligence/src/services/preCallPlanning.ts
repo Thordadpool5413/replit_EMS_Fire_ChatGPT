@@ -1,4 +1,6 @@
 import type {Agency} from '../types';
+import {commercialPartyText} from './commercialPartyEvidence';
+import {formatSourceContext,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
 import {utcDay} from './documentedIntelligence';
@@ -6,6 +8,7 @@ import type {SharedEvidence} from './sharedEvidence';
 
 export const CALL_FOCUS_LABELS={
  recommended:'Recommended from evidence',discovery:'General account discovery',
+ 'installed-aed':'AEDs',
  'installed-monitor':'Cardiac monitors / defibrillators','installed-cpr':'Mechanical CPR',
  'installed-ventilator':'Transport ventilation','installed-epcr':'ePCR',
  'installed-cad':'Dispatch CAD','installed-billing':'Billing',
@@ -32,6 +35,15 @@ const review:TalkingPoints={
  commitment:'Obtain a reliable source or an authorized contact for verification before preparing a product-specific proposal.',
 };
 const equipment:Record<ProviderEquipmentKind,TalkingPoints>={
+ 'installed-aed':{
+  objective:'Confirm AED models, deployment, ownership, maintenance and replacement responsibilities.',
+  opening:'I would like to understand your AED program across response vehicles, stations and community sites, independently of your monitor fleet.',
+  questions:['Which AED models and quantities are documented, and at which locations?','Which organization owns and maintains each deployment, including pads, batteries and training?','Who evaluates replacement and standardization, and what inventory or purchasing source establishes the scope?'],
+  role:'Confirm AED program, operations, training, maintenance and purchasing responsibilities separately.',
+  objection:'We already have cardiac monitors.',
+  response:'Acknowledge the monitor fleet. Ask whether standalone AEDs are used in other response units, buildings or public access programs without assuming that they are.',
+  commitment:'Agree on an authorized AED inventory and program review if relevant.',
+ },
  'installed-monitor':{
   objective:'Confirm the monitor fleet, one workflow or service challenge, and the criteria for any future evaluation.',
   opening:'I would like to understand how your monitors support your crews in the field and during handoff, and what you would change if anything.',
@@ -170,9 +182,67 @@ export function buildPreCallPlan(agency:Agency,directory:Agency[],focus:CallFocu
  if(selected==='recommended'&&needsReview)return {...base,topic:'Source verification',status:'evidence-review',context:'No eligible priority signal is available and local evidence requires review.',points:review,preparation:'Resolve the source disagreements in Sources before relying on the records.',reviewNote};
  return {...base,topic:'General account discovery',status:'discovery',context:'No document-led claim is selected. Questions are exploratory; no purchase intent, installed fleet or decision maker is assumed.',points:discovery,preparation:'Confirm organization, roles and operating priorities before discussing a specific product.',reviewNote};
 }
-export function formatPreCallPlan(plan:CallPlan):string{
+const operationalFocus:Record<CallFocus,readonly OperationalDimension[]>={
+ recommended:['activity','staffing','services','fleet','stations'],
+ discovery:['activity','staffing','services','fleet','stations'],
+ 'installed-aed':['stations','fleet','services'],
+ 'installed-monitor':['fleet','staffing','services'],
+ 'installed-cpr':['services','staffing','fleet'],
+ 'installed-ventilator':['services','fleet','staffing'],
+ 'installed-epcr':['activity','services','staffing'],
+ 'installed-cad':['activity','stations','fleet'],
+ 'installed-billing':['activity','services'],
+};
+/** Only adapt exploratory questions. Do not change evidence, priority, commercial
+ * status, procurement communication rules or the user's selected product focus. */
+export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|undefined,expected:ProviderRef|undefined):CallPlan{
+ if(plan.status!=='discovery'||!context||!expected||plan.stateCode!==expected.state||!sameProvider(context.provider.ref,expected))return plan;
+ const family=({'installed-aed':'aed','installed-monitor':'monitor','installed-cpr':'cpr','installed-ventilator':'ventilator'} as Record<string,string>)[plan.focus];
+ const reference=family&&(context.observations.find(o=>o.groupId==='equipment'&&o.scope==='provider'&&o.fields.some(f=>f.field==='category'&&f.value===family)&&o.fields.some(f=>f.field==='assetContext.scope'))??context.observations.find(o=>o.groupId==='equipment-document-references'&&o.scope==='provider'&&o.fields.some(f=>f.field==='family'&&f.value===family)));
+ const questions:[string,string,string]=[...plan.points.questions];
+ const notes:string[]=[],checks:string[]=[];
+ if(reference){
+  notes.push('Published equipment research: '+reference.detail+' '+reference.limitation+' Source: '+reference.source.label+' · '+reference.source.date+' · '+reference.sourceRecordId+'.');
+  questions[0]=reference.question;
+  checks.push('Confirm the exact document scope and current inventory with the responsible role.');
+ }
+ for(const dimension of operationalFocus[plan.focus]??[]){
+  const o=context.preparation.find(candidate=>operationalDimension(candidate)===dimension);
+  if(!o)continue;
+  const label=o.fields.find(f=>f.field==='label')?.value;
+  const value=o.fields.find(f=>f.field==='value')?.value;
+  const period=o.fields.find(f=>f.field==='reportingPeriod')?.value??o.source.date;
+  const reported=typeof value==='number'?String(label)+': '+value:String(label);
+  notes.push('Published operational research: '+reported+' ('+period+'). '+o.limitation+' Source: '+o.source.label+' · '+o.sourceRecordId+'.');
+  questions[1]=o.question;
+  checks.push('Review the dated operational observation and confirm it with the relevant role before relying on it.');
+  break;
+ }
+ // For clinical product discovery, keep agency measures and physician roles
+ // separate. A physician's individual/group CMS score never establishes agency performance.
+ if(family){
+  const role=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&o.groupId==='medical-oversight'&&o.fields.some(f=>f.field==='person.name'&&typeof f.value==='string'&&f.value.trim())&&o.fields.some(f=>f.field==='role'&&typeof f.value==='string'&&f.value.trim())&&o.source.url);
+  const measure=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&['quality','operations'].includes(o.groupId)&&o.fields.some(f=>f.field==='clinicalObservation.scope'&&/^(agency|provider|department)$/i.test(String(f.value)))&&o.fields.some(f=>f.field==='clinicalObservation.measureId'&&f.value)&&o.fields.some(f=>f.field==='value'&&f.value!==undefined)&&o.source.url);
+  if(role)notes.push('Reported medical oversight: '+role.detail+' · '+role.source.label+' · '+role.source.date+' · '+role.sourceRecordId+'. Confirm current appointment and responsibility; no purchasing authority inferred.');
+  if(measure)notes.push('Agency-specific reported clinical measurement: '+measure.detail+' · '+measure.source.label+' · '+measure.source.date+' · '+measure.sourceRecordId+'. Confirm cohort, period, denominator and current relevance; no device effect inferred.');
+  if(role||measure){
+   const question=measure?'How does clinical leadership interpret this dated agency measure, which current protocol or workflow needs review, and who approves the clinical evaluation?':'Who currently holds the reported medical direction role, what product-specific clinical and training criteria do they use, and who approves the evaluation?';
+   if(notes.some(n=>n.startsWith('Published operational research:')))questions[1]=questions[1]+' '+question;
+   else questions[1]=question;
+   checks.push('Validate the reported oversight and clinical scope independently of physician/group CMS measures; do not promise outcome improvement.');
+  }
+ }
+ if(family){
+  const parties=(context.commercialParties??[]).filter(r=>r.category===family&&(r.role==='historically-reported-end-user'||(r.relationship==='exact-project'&&['named-intended-beneficiary','named-supplier','reported-owner','reported-allocation-destination'].includes(r.role))));
+  const party=parties.find(r=>r.role==='historically-reported-end-user')??parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
+  if(party){notes.push('Documented purchasing party: '+commercialPartyText(party)+' Source: '+party.source.label+' · '+party.source.date+'.');questions[2]='Who actually received or operates the equipment for this documented project, what milestone remains, and which authorized role can verify the current purchasing process?';checks.push('Confirm end-user identity, completion and authority separately; a named supplier or intended beneficiary is not proof of delivery.');}
+ }
+ if(!notes.length)return plan;
+ return {...plan,context:plan.context+' '+notes.join(' '),points:{...plan.points,questions},preparation:plan.preparation+' '+checks.join(' ')};
+}
+export function formatPreCallPlan(plan:CallPlan,publicContext?:SourceContext):string{
  const p=plan.points,e=plan.source;
- return ['ATLAS | Pre-call research brief',plan.accountName+' · '+plan.stateCode,'Prepared '+plan.asOf+' UTC | '+plan.topic,plan.context,'Internal preparation only. Local records are not independently verified; validate before use.','Objective: '+p.objective,'Before contact: '+plan.preparation,'Suggested opening: '+p.opening,'Three qualifying questions:',...p.questions.map((q,i)=>(i+1)+'. '+q),'Roles to confirm: '+p.role,'Possible objection (hypothetical): '+p.objection,'Suggested response: '+p.response,'Proposed commitment: '+p.commitment,...(plan.reviewNote?[plan.reviewNote]:[]),...(e?['Original source: '+e.sourceName+' · '+e.sourceRecordId+' · '+e.documentDate,e.sourceUrl]:[])].join('\n');
+ return ['ATLAS | Pre-call research brief',plan.accountName+' · '+plan.stateCode,'Prepared '+plan.asOf+' UTC | '+plan.topic,plan.context,'Internal preparation only. Local records are not independently verified; validate before use.','Objective: '+p.objective,'Before contact: '+plan.preparation,'Suggested opening: '+p.opening,'Three qualifying questions:',...p.questions.map((q,i)=>(i+1)+'. '+q),'Roles to confirm: '+p.role,'Possible objection (hypothetical): '+p.objection,'Suggested response: '+p.response,'Proposed commitment: '+p.commitment,...(plan.reviewNote?[plan.reviewNote]:[]),...(e?['Original source: '+e.sourceName+' · '+e.sourceRecordId+' · '+e.documentDate,e.sourceUrl]:[])].join('\n')+(publicContext?'\n\n'+formatSourceContext(publicContext):'');
 }
 
 /** Shared coaching templates, without importing local document claims into a reviewed brief. */

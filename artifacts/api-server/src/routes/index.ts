@@ -1,3 +1,4 @@
+import coachRouter from './discovery-coach';
 import { Router, type IRouter } from "express";
 import discoveryRouter from './public-intelligence-discovery';
 import healthRouter from "./health";
@@ -13,10 +14,13 @@ import authorityRouter from "./agency-authority";
 import sharedEvidenceRouter from "./shared-evidence";
 import workingPipelineRouter from "./working-pipeline";
 import authRouter from "./auth";
+import brandingRouter from './branding';
 
 const router: IRouter = Router();
 
+router.use(brandingRouter);
 router.use(healthRouter);
+router.use(coachRouter);
 router.use(discoveryRouter);
 router.use(fireRegistryRouter);
 router.use(emsRegistryRouter);

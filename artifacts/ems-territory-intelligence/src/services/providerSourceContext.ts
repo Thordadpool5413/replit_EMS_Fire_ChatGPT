@@ -1,0 +1,44 @@
+import {providerAuthorityLinks} from './procurementAuthorityInventory';
+import {commercialPartyEvidence} from './commercialPartyEvidence';
+import {collectProductAccountEvidence} from './productAccountQualification';
+import type {SourceContext} from './providerSourceContextCore';
+import type {ProviderEvidence} from '../data/providerProfileEvidence';
+import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
+import {qualifyProviderOpportunities} from './opportunityQualification';
+import {departmentAliases,departmentProfile,profileSourceKey} from './departmentIdentity';
+import {loadDepartmentBrief} from './departmentBrief';
+import {loadProviderCatalog} from './providerCatalog';
+import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from './supplementalPublicEvidence';
+import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './publicFieldLineage';
+import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
+import {makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
+import {reviewedProviderGeography} from './reviewedProviderGeography';
+export * from './providerSourceContextCore';
+export function assertBriefBinding(ref:ProviderProfileRef,brief:PublicBrief){
+ if(brief.geographyCandidates!==undefined&&JSON.stringify(brief.geographyCandidates)!==JSON.stringify(reviewedProviderGeography(ref)))throw Error('Reviewed geography evidence differs from canonical provider');
+ const key=profileSourceKey(ref),allowed=new Set([key,...departmentAliases(ref.state,key)].map(normalizedSourceKey));
+ for(const candidate of [brief.evidence?.registryKey,brief.evidenceRegistryKey,...(brief.records??[]).map(r=>r.registryKey)]){
+  if(candidate&&!allowed.has(normalizedSourceKey(candidate)))throw Error('Public brief identity differs from the canonical provider: '+candidate);
+ }
+}
+export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBrief|undefined,supplemental:unknown,unavailable:string[]=[]){
+ if(brief)assertBriefBinding(ref,brief);
+ const projections=[...(brief?[projectPublicFields(brief)]:[]),...(supplemental?[projectSupplementalFields(supplemental)]:[])];
+ const c=makeContext(ref,providerProfileHref(ref),projections,[...(brief?.unavailable??[]),...unavailable]);
+ assertProjectionDelivery(c,projections);
+ // Supplemental delivery remains independent of the brief. An unavailable brief
+ // cannot suppress the four research assessments or available supplemental facts.
+ return attachCommercialContext(c,brief?.evidence);
+}
+/** The same qualification inputs are evaluated in the population build and runtime. */
+export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidence|undefined):SourceContext{
+ const authorities=providerAuthorityLinks(evidence);
+ return {...c,commercialQualification:qualifyProviderOpportunities(evidence?.equipment??[]),procurementAuthorities:authorities,purchasingLifecycle:reconcilePurchasingLifecycle(evidence),commercialParties:commercialPartyEvidence(evidence,authorities),productAccountEvidence:collectProductAccountEvidence(c.observations)};
+}
+export async function loadProviderSourceContext(input:ProviderProfileRef){
+ const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));
+ const [brief,extra]=await Promise.allSettled([loadDepartmentBrief(ref),loadSupplementalPublicEvidenceResult(ref)]);
+ if(brief.status==='rejected'&&extra.status==='rejected')throw Error('Both public source pathways unavailable');
+ const failures=[...(brief.status==='rejected'?['Canonical public brief']:[]),...(extra.status==='rejected'?['Supplemental public evidence']:extra.value.unavailable.map(k=>supplementalSourceLabels[k]))];
+ return buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
+}

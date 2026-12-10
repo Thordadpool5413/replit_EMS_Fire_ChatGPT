@@ -1,0 +1,45 @@
+{
+  "profiles": [
+    {
+      "nativeKey": "FDID:OH:18084",
+      "canonicalRoute": "FDID:OH:18084",
+      "county": "39035",
+      "presentMetrics": [
+        "brief.equipment",
+        "brief.procurement",
+        "manufacturer",
+        "model"
+      ]
+    },
+    {
+      "nativeKey": "FDID:MI:08205",
+      "canonicalRoute": "FDID:MI:08205",
+      "county": "26163",
+      "presentMetrics": [
+        "brief.equipment",
+        "brief.procurement",
+        "manufacturer",
+        "model"
+      ]
+    },
+    {
+      "nativeKey": "FDID:TX:BV701",
+      "canonicalRoute": "FDID:TX:BV701",
+      "county": "48061",
+      "presentMetrics": [
+        "brief.equipment",
+        "brief.funding",
+        "manufacturer",
+        "model"
+      ]
+    }
+  ],
+  "nationalDelta": {
+    "brief.equipment": 1,
+    "brief.funding": 1,
+    "model": 1,
+    "manufacturer": 1,
+    "supplier": 1
+  },
+  "limits": "Build verification; no delivery/payment inference or live deployment verification"
+}

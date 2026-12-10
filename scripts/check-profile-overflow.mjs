@@ -1015,35 +1015,72 @@ async function checkSharedNavigation(cdp) {
   console.log('Shared desktop and mobile navigation regression checks passed.');
 }
 
+async function dismissOpeningSplash(cdp) {
+  const splashVisible = await evaluate(cdp, `(() => {
+    const button = document.querySelector('.opening-splash__skip');
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  })()`);
+  if (!splashVisible) return;
+
+  const dismissed = await evaluate(cdp, `(() => {
+    const button = document.querySelector('.opening-splash__skip');
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(dismissed, 'The opening splash was visible but could not be dismissed');
+  await waitFor(
+    cdp,
+    `!document.querySelector('.opening-splash__skip') &&
+      !document.querySelector('.opening-splash')`,
+    'the opening splash to close before profile navigation',
+  );
+}
+
+async function checkMobileProviderSearch(cdp) {
+  await dismissOpeningSplash(cdp);
+  const searchTarget = await evaluate(cdp, `(() => {
+    const button = document.querySelector('[data-testid="button-mobile-provider-search"]');
+    if (!button) return { opened: false, reason: 'missing' };
+    const rect = button.getBoundingClientRect();
+    const measured = { width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+    if (rect.width < 44 || rect.height < 44 || rect.right <= 0 || rect.left >= innerWidth) {
+      return { opened: false, reason: 'unreachable or below 44px touch target', ...measured };
+    }
+    button.click();
+    return { opened: true, ...measured };
+  })()`);
+  assert(
+    searchTarget.opened,
+    `The mobile provider search button is not reachable or below the 44px touch target: ${JSON.stringify(searchTarget)}`,
+  );
+  await waitFor(
+    cdp,
+    `Boolean(document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]'))`,
+    'the mobile provider search drawer',
+  );
+  const searchClosed = await evaluate(cdp, `(() => {
+    const button = document.querySelector('button[aria-label="Close provider search"]');
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert(searchClosed, 'The mobile provider search drawer has no reachable close action');
+  await waitFor(
+    cdp,
+    `!document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]')`,
+    'the mobile provider search drawer to close',
+  );
+  console.log(`✓ ${await evaluate(cdp, 'innerWidth')}px: provider search opens and closes with a 44px touch target`);
+}
+
 async function openAgencyProfile(cdp, providerCategory = 'all', agencyName = null, options = {}) {
+  await dismissOpeningSplash(cdp);
   const isMobile = await evaluate(cdp, 'innerWidth < 768');
   if (isMobile) {
-    const searchOpened = await evaluate(cdp, `(() => {
-      const button = document.querySelector('[data-testid="button-mobile-provider-search"]');
-      if (!button) return false;
-      const rect = button.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0 || rect.right <= 0 || rect.left >= innerWidth) return false;
-      button.click();
-      return true;
-    })()`);
-    assert(searchOpened, 'The mobile provider search button is not reachable');
-    await waitFor(
-      cdp,
-      `Boolean(document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]'))`,
-      'the mobile provider search drawer',
-    );
-    const searchClosed = await evaluate(cdp, `(() => {
-      const button = document.querySelector('button[aria-label="Close provider search"]');
-      if (!button) return false;
-      button.click();
-      return true;
-    })()`);
-    assert(searchClosed, 'The mobile provider search drawer has no reachable close action');
-    await waitFor(
-      cdp,
-      `!document.querySelector('[role="dialog"][aria-labelledby="mobile-finder-title"]')`,
-      'the mobile provider search drawer to close',
-    );
+    await checkMobileProviderSearch(cdp);
   }
   await clickVisibleButton(cdp, 'Agencies', 'Agencies navigation');
   try {
@@ -2300,6 +2337,61 @@ async function assertNoHorizontalOverflow(cdp, width, area) {
     dimensions.measuredLeft >= -1 && dimensions.measuredRight <= width + 1,
     `${area} extends beyond the ${width}px viewport`,
   );
+}
+
+async function checkPublicProviderProfileLayout(cdp, viewport, profileUrl) {
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: viewport.width,
+    height: viewport.height,
+    deviceScaleFactor: 1,
+    mobile: viewport.mobile,
+  });
+  await cdp.send('Page.navigate', { url: profileUrl });
+  await waitFor(
+    cdp,
+    `document.querySelector('.provider-record')?.innerText.includes('Brevard County Fire Rescue')`,
+    `the public provider profile at ${viewport.width}px`,
+  );
+  const layout = await evaluate(cdp, `(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const profile = document.querySelector('.provider-record');
+    const masthead = profile?.querySelector('.pr-masthead');
+    const sourcePanel = profile?.querySelector('.pr-panel');
+    const title = profile?.querySelector('h1')?.innerText.trim();
+    const overflowing = [...(profile?.querySelectorAll('*') ?? [])].flatMap(element => {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.right <= innerWidth + 1 && element.scrollWidth <= element.clientWidth + 1) return [];
+      return [{
+        tag: element.tagName,
+        className: typeof element.className === 'string' ? element.className.slice(0, 90) : '',
+        text: element.innerText?.trim().slice(0, 70) ?? '',
+        right: Math.round(bounds.right),
+        width: Math.round(bounds.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      }];
+    }).slice(0, 12);
+    return {
+      title,
+      viewport: innerWidth,
+      documentWidth: Math.max(root.scrollWidth, body.scrollWidth),
+      profileScrollWidth: profile?.scrollWidth ?? 0,
+      profileClientWidth: profile?.clientWidth ?? 0,
+      mastheadVisible: Boolean(masthead && masthead.getBoundingClientRect().width > 0),
+      sourcePanelVisible: Boolean(sourcePanel && sourcePanel.getBoundingClientRect().width > 0),
+      overflowing,
+    };
+  })()`);
+  assert(
+    layout?.title === 'Brevard County Fire Rescue' &&
+      layout.documentWidth <= viewport.width + 1 &&
+      layout.profileScrollWidth <= layout.profileClientWidth + 1 &&
+      layout.mastheadVisible &&
+      layout.sourcePanelVisible,
+    `Public provider profile is clipped or incomplete at ${viewport.width}px: ${JSON.stringify(layout)}`,
+  );
+  console.log(`✓ ${viewport.width}px: public EMS/fire provider profile fits the viewport`);
 }
 
 async function checkCompactProfileLayoutAtViewport(cdp, viewport, providerCategory, agencyName) {
@@ -5816,6 +5908,7 @@ async function checkCountyPolish(cdp, viewport) {
 async function main() {
   if (
     process.env.PROFILE_LAYOUT_ONLY !== '1' &&
+    process.env.PUBLIC_PROVIDER_PROFILE_LAYOUT_ONLY !== '1' &&
     process.env.PROFILE_PRINT_ONLY !== '1' &&
     process.env.NAV_LAYOUT_ONLY !== '1' &&
     process.env.MOBILE_NAV_LABELS_ONLY !== '1' &&
@@ -5854,6 +5947,27 @@ async function main() {
       behavior: 'allow',
       downloadPath,
     });
+
+    if (process.env.MOBILE_PROVIDER_SEARCH_ONLY === '1') {
+      for (const viewport of [
+        { width: 320, height: 740, mobile: true },
+        { width: 390, height: 844, mobile: true },
+      ]) {
+        await cdp.send('Emulation.setDeviceMetricsOverride', {
+          ...viewport,
+          deviceScaleFactor: 1,
+        });
+        await cdp.send('Page.navigate', { url: baseUrl });
+        await waitFor(
+          cdp,
+          `Boolean(document.querySelector('.opening-splash__skip') ||
+            document.querySelector('.pi-command-header'))`,
+          `the mobile app shell at ${viewport.width}px`,
+        );
+        await checkMobileProviderSearch(cdp);
+      }
+      return;
+    }
 
     if (process.env.COUNTY_POLISH_ONLY === '1') {
       for(const viewport of [{width:1280,height:900,mobile:false},{width:390,height:844,mobile:true}]) {
@@ -5989,6 +6103,21 @@ async function main() {
       ]) {
         if (process.env.PROFILE_TEST_WIDTH && viewport.width !== Number(process.env.PROFILE_TEST_WIDTH)) continue;
         await checkMobileEquipmentBrief(cdp, viewport, category, name);
+      }
+      return;
+    }
+
+    if (process.env.PUBLIC_PROVIDER_PROFILE_LAYOUT_ONLY === '1') {
+      const profileUrl = new URL(baseUrl);
+      profileUrl.searchParams.set('profile', 'FL/neris/FD12009171');
+      profileUrl.hash = 'sources';
+      for (const viewport of [
+        { width: 320, height: 740, mobile: true },
+        { width: 390, height: 844, mobile: true },
+        { width: 844, height: 390, mobile: true },
+        { width: 1366, height: 768, mobile: false },
+      ]) {
+        await checkPublicProviderProfileLayout(cdp, viewport, profileUrl.toString());
       }
       return;
     }

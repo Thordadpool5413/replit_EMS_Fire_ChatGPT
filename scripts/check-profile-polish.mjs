@@ -5,11 +5,13 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enlargeEquipmentTopic, ensureEquipmentSourceFixture, measureEquipmentTopic } from './lib/equipment-topic-text.mjs';
 
 process.env.PROFILE_HELPERS_ONLY = '1';
 const { createCdpClient, evaluate, waitFor, reservePort, waitForJson } = await import('./check-profile-overflow.mjs');
 const base = process.env.PROFILE_TEST_URL || 'http://127.0.0.1:80/';
 const equipmentTextOnly = process.env.PROFILE_POLISH_EQUIPMENT_TEXT_ONLY === '1';
+const defaultWidths = equipmentTextOnly ? '1366,1200,1199,1024,900,768,767,390,320' : '1366,390,320';
 const out = process.env.PROFILE_POLISH_OUTPUT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../generated-artifacts/profile-polish');
 const equipmentStressCases = [
   { key: 'monitor', value: 'Stryker LIFEPAK 15 V4.2 critical care monitor with integrated capnography', quantity: '0 units', missingQuantity: false },
@@ -41,11 +43,15 @@ try {
       requestAnimationFrame(tick);
     }requestAnimationFrame(()=>requestAnimationFrame(tick));
   })`);
-  for (const width of (process.env.PROFILE_POLISH_WIDTHS || '1366,390,320').split(',').map(Number)) {
+  for (const width of (process.env.PROFILE_POLISH_WIDTHS || defaultWidths).split(',').map(Number)) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 844 : 768, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: width < 768, maxTouchPoints: 1 });
     await cdp.send('Page.navigate', { url: base });
     await waitFor(cdp, `Boolean(document.querySelector('main'))`, 'app', 60000);
+    // A fresh browser session can start with the welcome splash over the app.
+    // Dismiss only that presentation layer before locating workspace controls.
+    await ev(`document.querySelector('.opening-splash__skip')?.click()`);
+    await waitFor(cdp, `Boolean([...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies'&&b.getBoundingClientRect().height>0))`, 'agency workspace control', 10000);
     await ev(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).trim()==='Agencies'&&b.getBoundingClientRect().height>0);if(!b)throw Error('Missing Agencies');b.click()})()`);
     await waitFor(cdp, `Boolean(document.querySelector('.agency-lead-cards-grid > div'))`, 'agency cards', 60000);
     if (process.env.PROFILE_POLISH_AGENCY) {
@@ -71,7 +77,7 @@ try {
       await ev(`document.querySelector('[data-testid="tab-profile-overview"]').click()`);
     }
     await settleProfileScroll();
-    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly || process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
+    for (const topic of process.env.PROFILE_POLISH_TOPICS?.split(',') || (equipmentTextOnly ? ['equipment'] : process.env.PROFILE_POLISH_HEADER_ONLY ? ['overview'] : ['overview', 'equipment', 'purchasing', 'decision_makers', 'activity', 'operations', 'medicare', 'meeting', 'deal_story', 'evidence'])) {
       if (topic !== 'overview') {
         await ev(`(()=>{const mobile=document.querySelector('.acp-nav-select');if(mobile&&getComputedStyle(mobile).display!=='none'){mobile.value=${JSON.stringify(topic)};mobile.dispatchEvent(new Event('change',{bubbles:true}));return}const tab=document.querySelector('[data-testid="tab-profile-${topic}"]');if(tab){tab.click();return}const more=document.querySelector('[aria-label="Additional account detail"]');if(!more)throw Error('Missing profile topic selector for '+${JSON.stringify(topic)});more.value=${JSON.stringify(topic)};more.dispatchEvent(new Event('change',{bubbles:true}))})()`);
         await settleProfileScroll();
@@ -105,6 +111,66 @@ try {
             }
           }
         })()`);
+      }
+      if (equipmentTextOnly && topic === 'equipment') {
+        await ev(`(${ensureEquipmentSourceFixture})()`);
+        await ev(`(${enlargeEquipmentTopic})(${JSON.stringify(equipmentStressCases)})`);
+        await settleProfileScroll();
+        await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+        await waitFor(cdp, `document.hasFocus()`, 'keyboard focus', 5000);
+        const disclosureState = await ev(`(()=>{
+          const root=document.querySelector('.agency-command-profile');
+          const nav=root.querySelector('.acp-nav');
+          const select=nav.querySelector('.acp-nav-select');
+          const start=select?.getClientRects().length?select:nav.querySelector('.acp-tab.is-active');
+          const disclosure=root.querySelector('[data-testid="equipment-source-basis"]');
+          start?.focus();
+          return {
+            startFocused:document.activeElement===start,
+            closed:!disclosure?.open
+          };
+        })()`);
+        assert.ok(disclosureState.startFocused, `${width}px: keyboard navigation starts from the selected Equipment control`);
+        assert.ok(disclosureState.closed, `${width}px: source details starts collapsed`);
+        let sourceDisclosureFocused = false;
+        for (let step = 0; step < 80; step++) {
+          sourceDisclosureFocused = await ev(`document.activeElement===document.querySelector('[data-testid="equipment-source-basis"] > summary')`);
+          if (sourceDisclosureFocused) break;
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+          await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+        }
+        assert.ok(sourceDisclosureFocused, `${width}px: Tab reaches the Equipment source disclosure`);
+        await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await cdp.send('Input.dispatchKeyEvent', { type: 'char', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r' });
+        await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await waitFor(cdp, `document.querySelector('[data-testid="equipment-source-basis"]')?.open===true`, 'keyboard-expanded source details', 5000);
+        const sourceContent = await ev(`(()=>{
+          const root=document.querySelector('.agency-command-profile');
+          const disclosure=root.querySelector('[data-testid="equipment-source-basis"]');
+          const labels=[...disclosure.querySelectorAll('li .aib-eq-label')].map(e=>e.textContent.trim());
+          const metadata=[...disclosure.querySelectorAll('li .aib-src-meta:not(.aib-src-state)')].map(e=>e.textContent.trim()).filter(Boolean);
+          const caveats=[...disclosure.querySelectorAll('li .aib-src-state')].map(e=>e.textContent.trim()).filter(Boolean);
+          const caveat=root.querySelector('.aib-device-note')?.textContent.trim()||'';
+          return {
+            open:disclosure.open,
+            focused:document.activeElement===disclosure.querySelector('summary'),
+            labels,
+            metadata,
+            caveats,
+            caveat,
+            labelsVisible:[...disclosure.querySelectorAll('li .aib-eq-label')].every(e=>e.getClientRects().length>0),
+            metadataVisible:[...disclosure.querySelectorAll('li .aib-src-meta')].every(e=>e.getClientRects().length>0),
+            caveatVisible:Boolean(root.querySelector('.aib-device-note')?.getClientRects().length)
+          };
+        })()`);
+        assert.ok(sourceContent.open && sourceContent.focused, `${width}px: Enter opens the focused source disclosure`);
+        assert.ok(sourceContent.labels.length > 0 && sourceContent.labels.every(Boolean), `${width}px: source labels are present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.metadata.length > 0, `${width}px: source evidence details are present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.caveats.some(text=>text.includes('does not confirm current use')), `${width}px: source-use caveat remains present: ${JSON.stringify(sourceContent)}`);
+        assert.ok(sourceContent.caveat.includes('Age describes the record, not buying intent.'), `${width}px: equipment caveat remains present`);
+        assert.ok(sourceContent.labelsVisible && sourceContent.metadataVisible && sourceContent.caveatVisible, `${width}px: source labels and caveat remain visible`);
+        await ev(`document.querySelector('.agency-command-profile').scrollTop=0`);
+        await settleProfileScroll();
       }
       const geometry = await ev(`(()=>{
         const root=document.querySelector('.agency-command-profile');
@@ -232,6 +298,17 @@ try {
         await waitFor(cdp, `document.querySelector('[data-testid="tab-profile-overview"]')?.getAttribute('aria-selected')==='true'`,'return to Overview',10000);
         console.log(`PASS enlarged equipment overview at ${width}px: ${JSON.stringify(presentation)}`);
       }
+      if (equipmentTextOnly && topic === 'equipment') {
+        const presentation = await ev(`(${measureEquipmentTopic})(${JSON.stringify(equipmentStressCases)})`);
+        results.push({ width, topic, enlargedText: presentation });
+        await writeFile(`${out}/${width}-equipment-enlarged-navigation.png`, Buffer.from((await cdp.send('Page.captureScreenshot', {format:'png'})).result.data, 'base64'));
+        assert.deepEqual(presentation.failures, [], `${width}px: enlarged Equipment topic remains readable: ${JSON.stringify(presentation)}`);
+        assert.ok(presentation.font >= 18.9, `${width}px: Equipment text enlargement is active`);
+        assert.ok(presentation.inventoryWidth > 0, `${width}px: Equipment inventory remains visible`);
+        assert.ok([1, 2].includes(presentation.inventoryColumns), `${width}px: Equipment inventory uses a supported column layout`);
+        assert.ok(presentation.sourceNoteCount >= equipmentStressCases.length + 1, `${width}px: device and source-detail notes remain visible`);
+        console.log(`PASS enlarged Equipment topic at ${width}px: ${JSON.stringify(presentation)}`);
+      }
       if (['overview','equipment','operations','medicare','meeting','deal_story'].includes(topic)) {
         assert.ok(geometry.contentIcons >= 3, `${topic}: topic content needs its own icons, not just navigation icons`);
       }
@@ -283,7 +360,7 @@ try {
         assert.ok(await ev(`window.__profileCopiedText.includes('confirm what is deployed today')`),'Copy retains the agency-specific opening');
       }
     }
-    if (width > 1199) {
+    if (width > 1199 && !equipmentTextOnly) {
       await ev(`document.querySelector('.acp-tab.is-active').focus({preventScroll:true})`);
       await cdp.send('Input.dispatchKeyEvent', {type:'keyDown',key:'Home',code:'Home'});
       await cdp.send('Input.dispatchKeyEvent', {type:'keyUp',key:'Home',code:'Home'});
@@ -297,11 +374,14 @@ try {
     }
   }
   await writeFile(`${out}/${process.env.PROFILE_POLISH_HEADER_ONLY ? 'header-results' : 'results'}.json`, JSON.stringify(results, null, 2));
-  console.log(`PASS profile polish: laptop/phone layouts, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged equipment Overview' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
+  console.log(`PASS profile polish: ${equipmentTextOnly ? 'laptop/tablet/phone layouts' : 'laptop/phone layouts'}, ${process.env.PROFILE_POLISH_TOPICS || (equipmentTextOnly ? 'enlarged Equipment topic' : process.env.PROFILE_POLISH_HEADER_ONLY ? 'header and phone tap targets' : 'ten profile topics')}, icons, retained section removal.`);
   console.log(JSON.stringify(results, null, 2));
 } finally {
   cdp?.close();
+  const chromeExit = chrome.exitCode !== null || chrome.signalCode !== null
+    ? Promise.resolve()
+    : new Promise(resolve => chrome.once('exit', resolve));
   chrome.kill('SIGTERM');
-  await new Promise(resolve => setTimeout(resolve, 150));
-  await rm(dir, { recursive: true, force: true });
+  await chromeExit;
+  await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 }

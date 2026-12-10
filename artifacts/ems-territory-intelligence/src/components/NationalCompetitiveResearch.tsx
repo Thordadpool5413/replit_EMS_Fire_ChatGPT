@@ -1,3 +1,4 @@
+import {FederalAwardDetailsFields} from './FederalAwardEvidence';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Globe,ExternalLink} from 'lucide-react';
 import type {Agency} from '../types';
@@ -66,6 +67,7 @@ export function NationalCompetitiveResearch({agencies,onOpen}:{agencies:Agency[]
      {r.overlap&&<p className="text-xs font-medium">Possible same grant reported by multiple sources; retain both, do not sum amounts.</p>}
      {c.role==='grant-recipient'&&<p className="text-xs">{r.account?'Possible exact name / state match; verify against source identity':r.identityStatus==='ambiguous'?'Ambiguous identity; research required':'No exact eligible loaded match'}</p>}
      {r.account&&onOpen&&<button type="button" className="workspace-button" onClick={()=>onOpen(r.account!)}>Inspect possible provider match</button>}
+     <FederalAwardDetailsFields details={c.federalDetails}/>
      <div><a className="inline-flex gap-1 items-center text-sm underline" href={c.sourceUrl} target="_blank" rel="noreferrer">Open original record <ExternalLink size={12} aria-hidden="true"/></a></div>
     </li>;})}</ul>
     <div className="flex flex-wrap items-center gap-2"><button type="button" className="workspace-button" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span className="text-xs">Page {current}</span><button type="button" className="workspace-button" disabled={current*8>=rows.length} onClick={()=>setPage(current+1)}>Next</button></div>

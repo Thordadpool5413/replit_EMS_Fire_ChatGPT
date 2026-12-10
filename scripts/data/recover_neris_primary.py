@@ -134,6 +134,8 @@ def load_departments():
 
 def load_primary():
     from primary_recovery_baseline import load_primary_baseline
+    _, entries, _ = load_primary_baseline()
+    return entries
     return load_primary_baseline()[1]
 
 

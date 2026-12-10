@@ -53,3 +53,15 @@ test('documented equipment filter and county composition use source observations
  const c=buildEquipmentGeography([a],[{code:'FL',state:'Florida'}],[{stateCode:'FL',countyFips:'12005',countyName:'Bay County'}],{presence:'all',family:'monitors',evidence:'documented'},{includeAgencyRecords:true}).byCounty['12005'];
  assert.equal(c.competitor,1);assert.equal(c.zoll,0);assert.equal(c.documentedEquipmentRecordCount,1);assert.equal(c.agencyRecords?.[0].equipmentRecords[0].product,'LIFEPAK 15');
 });
+
+test('saved provider AED document remains independent of existing monitor fleet and rejects planned inventory',()=>{
+ const aed=make('installed-aed','Philips HeartStart FRx');
+ const monitor=make('installed-monitor','ZOLL X Series');
+ const a={...agency,sourceFacts:[aed,monitor]};
+ assert.equal(aed.fieldKey,'aedFleet');
+ assert.equal(equipmentObservationFacts(a,now).length,2);
+ assert.equal(equipmentPresence(a,'aed','documented'),'competitor');
+ assert.equal(equipmentPresence(a,'monitors','documented'),'zoll');
+ assert.equal(equipmentPresence({...agency,sourceFacts:[monitor]},'aed','documented'),'unknown');
+ assert.throws(()=>make('installed-aed','Proposed ZOLL AED Plus'),/exact/);
+});

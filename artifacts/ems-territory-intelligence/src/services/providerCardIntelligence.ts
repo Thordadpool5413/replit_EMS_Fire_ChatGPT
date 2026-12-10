@@ -1,4 +1,7 @@
+import {commercialAction} from './commercialTerritoryPlanning';
+import {qualifyProviderOpportunities} from './opportunityQualification';
 import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
+import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
 import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
 import type { Agency, AgencyFactEvidenceKey } from '../types';
 import { safeSourceUrl } from './factReviewStore';
@@ -15,10 +18,10 @@ export const providerCurrency = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });
 
-export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format'>) {
-  if (metric.format === 'currency') return providerCurrency.format(metric.value);
-  if (metric.format === 'duration') return Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
-  return metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
+export function formatProviderMetric(metric: Pick<DepartmentMetric, 'value' | 'format' | 'reportedComparison'>) {
+  if (metric.format === 'currency') return (metric.reportedComparison ?? '') + providerCurrency.format(metric.value);
+  if (metric.format === 'duration') return (metric.reportedComparison ?? '') + Math.floor(metric.value / 60) + 'm ' + metric.value % 60 + 's';
+  return (metric.reportedComparison ?? '') + metric.value.toLocaleString('en-US') + (metric.format === 'percent' ? '%' : '');
 }
 
 type CardSource = { label: string; date?: string; url?: string };
@@ -45,12 +48,12 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
   const facts: CardFacts = {
     equipment: (evidence?.equipment ?? []).map(entry => {
       const model = [entry.manufacturer, entry.model].filter(Boolean).join(' ');
-      const quantity = entry.quantity === undefined ? undefined : entry.quantity.toLocaleString('en-US') + ' units';
+      const quantity = equipmentQuantityLabel(entry);
       return {
         label: providerEquipmentLabels[entry.category],
         value: [quantity, model].filter(Boolean).join(' · ') || entry.deployment || providerEquipmentLabels[entry.category],
         status: entry.status,
-        detail: [entry.details, details([
+        detail: [entry.details, assetScopeLabels[equipmentAssetScope(entry)], details([
           ['Supplier', entry.supplier], ['Approved', entry.approvedOn], ['Purchased', entry.lastPurchasedOn], ['Paid', entry.paidOn],
           ['Owner', entry.owner], ['Maintainer', entry.maintainedBy], ['Acquired', entry.acquiredOn],
           ['Warranty ends', entry.warrantyEnds], ['Service ends', entry.serviceEnds],
@@ -168,7 +171,9 @@ export function providerCallQuestions(evidence?: ProviderEvidence, savedContract
   if (evidence?.quality?.some(metric => /cardiac arrest|ROSC/i.test(metric.label))) {
     questions.push('How does the EMS quality team review CPR events today, and what information is hard to capture?');
   }
-  if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
+  const capital=qualifyProviderOpportunities(equipment).filter(q=>q.projectId);
+  if(capital.length)for(const p of capital){const plan=commercialAction(p);questions.push(p.projectId+': '+plan.nextAction,...plan.stakeholderQuestions);}
+  else if (purchase) questions.push('Has the purchase been awarded and deployed? What remains to be purchased, and who owns the decision?');
   questions.push(reportedFleet
     ? 'Which makes and models are in service today, and what are their service and replacement dates?'
     : 'Which devices are in service on front-line units, reserves, and public-access sites?');

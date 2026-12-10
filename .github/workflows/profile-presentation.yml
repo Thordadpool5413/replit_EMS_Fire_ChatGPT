@@ -1,140 +1,9 @@
 name: Profile presentation
 on:
   pull_request:
-    paths:
-      - 'artifacts/ems-territory-intelligence/**'
-      - 'scripts/check-profile-*.mjs'
-      - 'scripts/check-mobile-*.mjs'
-      - 'scripts/check-national-registry-integrity.mjs'
-      - 'artifacts/api-server/src/lib/fireRegistry.ts'
-      - 'artifacts/api-server/src/routes/fire-registry.ts'
-      - 'artifacts/api-server/src/lib/publicIntelligenceDiscovery*'
-      - 'artifacts/api-server/src/lib/federal*'
-      - 'artifacts/api-server/src/lib/municipal*'
-      - 'artifacts/api-server/src/lib/chicago*'
-      - 'artifacts/api-server/src/lib/providerLocation*'
-      - 'scripts/data/stage_nppes.py'
-      - 'scripts/data/test_stage_nppes.py'
-      - 'scripts/data/backfill_provider_locations.py'
-      - 'scripts/data/test_backfill_provider_locations.py'
-      - 'scripts/data/recover_nad_locations.py'
-      - '.github/workflows/nad-provider-locations.yml'
-      - 'scripts/data/recover_ny_locations.py'
-      - 'scripts/data/recover_regional_locations.py'
-      - 'scripts/data/regional_point_contract.py'
-      - 'scripts/data/test_recover_regional_locations.py'
-      - 'scripts/data/audit_location_gaps.py'
-      - 'scripts/data/audit_national_quality.py'
-      - 'scripts/data/test_audit_national_quality.py'
-      - 'scripts/data/audit_facility_reconciliation.py'
-      - 'scripts/data/test_facility_reconciliation.py'
-      - 'scripts/data/facility_research_candidates.json'
-      - 'scripts/data/check_additive_location_release.py'
-      - 'scripts/data/test_location_recovery_release.py'
-      - '.github/workflows/regional-address-recovery.yml'
-      - 'scripts/data/recover_nad_bulk_locations.py'
-      - 'scripts/data/checked_zip_member.py'
-      - 'scripts/data/test_checked_zip_member.py'
-      - 'scripts/data/test_recover_national_points.py'
-      - '.github/workflows/national-address-point-recovery.yml'
-      - 'scripts/data/recover_ohio_locations.py'
-      - 'scripts/data/test_recover_ohio_locations.py'
-      - '.github/workflows/ohio-provider-locations.yml'
-      - 'scripts/data/recover_census_locations.py'
-      - 'scripts/data/test_recover_census_locations.py'
-      - 'scripts/data/test_recover_nad_locations.py'
-      - '.github/workflows/national-provider-locations.yml'
-      - 'scripts/build-national-source-directory.py'
-      - 'artifacts/api-server/src/lib/sam*'
-      - 'artifacts/api-server/src/lib/recurringDiscovery*'
-      - '.github/workflows/atlas-recurring-discovery.yml'
-      - 'artifacts/api-server/src/routes/public-intelligence-discovery.ts'
-      - 'artifacts/api-server/src/**'
-      - 'artifacts/api-server/tests/**'
-      - 'artifacts/api-server/package.json'
-      - 'lib/db/**'
-      - 'lib/replit-auth-web/**'
-      - 'scripts/src/replitImportFormat.ts'
-      - 'scripts/src/import-replit-records*.ts'
-      - 'scripts/package.json'
-      - 'pnpm-lock.yaml'
-      - 'scripts/test-ems-unit.mjs'
-      - 'scripts/pwa-worker.test.mjs'
-      - 'scripts/check-release-config.mjs'
-      - 'scripts/check-release-config.test.mjs'
-      - 'scripts/post-merge.sh'
-      - 'security/**'
-      - '.github/actions/setup-data-tests/**'
-      - 'scripts/data/requirements-test.txt'
-      - '.github/workflows/profile-presentation.yml'
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - 'artifacts/ems-territory-intelligence/**'
-      - 'scripts/check-profile-*.mjs'
-      - 'scripts/check-mobile-*.mjs'
-      - 'scripts/check-national-registry-integrity.mjs'
-      - 'artifacts/api-server/src/lib/fireRegistry.ts'
-      - 'artifacts/api-server/src/routes/fire-registry.ts'
-      - 'artifacts/api-server/src/lib/publicIntelligenceDiscovery*'
-      - 'artifacts/api-server/src/lib/federal*'
-      - 'artifacts/api-server/src/lib/municipal*'
-      - 'artifacts/api-server/src/lib/chicago*'
-      - 'artifacts/api-server/src/lib/providerLocation*'
-      - 'scripts/data/stage_nppes.py'
-      - 'scripts/data/test_stage_nppes.py'
-      - 'scripts/data/backfill_provider_locations.py'
-      - 'scripts/data/test_backfill_provider_locations.py'
-      - 'scripts/data/recover_nad_locations.py'
-      - '.github/workflows/nad-provider-locations.yml'
-      - 'scripts/data/recover_ny_locations.py'
-      - 'scripts/data/recover_regional_locations.py'
-      - 'scripts/data/regional_point_contract.py'
-      - 'scripts/data/test_recover_regional_locations.py'
-      - 'scripts/data/audit_location_gaps.py'
-      - 'scripts/data/audit_national_quality.py'
-      - 'scripts/data/test_audit_national_quality.py'
-      - 'scripts/data/audit_facility_reconciliation.py'
-      - 'scripts/data/test_facility_reconciliation.py'
-      - 'scripts/data/facility_research_candidates.json'
-      - 'scripts/data/check_additive_location_release.py'
-      - 'scripts/data/test_location_recovery_release.py'
-      - '.github/workflows/regional-address-recovery.yml'
-      - 'scripts/data/recover_nad_bulk_locations.py'
-      - 'scripts/data/checked_zip_member.py'
-      - 'scripts/data/test_checked_zip_member.py'
-      - 'scripts/data/test_recover_national_points.py'
-      - '.github/workflows/national-address-point-recovery.yml'
-      - 'scripts/data/recover_ohio_locations.py'
-      - 'scripts/data/test_recover_ohio_locations.py'
-      - '.github/workflows/ohio-provider-locations.yml'
-      - 'scripts/data/recover_census_locations.py'
-      - 'scripts/data/test_recover_census_locations.py'
-      - 'scripts/data/test_recover_nad_locations.py'
-      - '.github/workflows/national-provider-locations.yml'
-      - 'scripts/build-national-source-directory.py'
-      - 'artifacts/api-server/src/lib/sam*'
-      - 'artifacts/api-server/src/lib/recurringDiscovery*'
-      - '.github/workflows/atlas-recurring-discovery.yml'
-      - 'artifacts/api-server/src/routes/public-intelligence-discovery.ts'
-      - 'artifacts/api-server/src/**'
-      - 'artifacts/api-server/tests/**'
-      - 'artifacts/api-server/package.json'
-      - 'lib/db/**'
-      - 'lib/replit-auth-web/**'
-      - 'scripts/src/replitImportFormat.ts'
-      - 'scripts/src/import-replit-records*.ts'
-      - 'scripts/package.json'
-      - 'pnpm-lock.yaml'
-      - 'scripts/test-ems-unit.mjs'
-      - 'scripts/pwa-worker.test.mjs'
-      - 'scripts/check-release-config.mjs'
-      - 'scripts/check-release-config.test.mjs'
-      - 'scripts/post-merge.sh'
-      - 'security/**'
-      - '.github/actions/setup-data-tests/**'
-      - 'scripts/data/requirements-test.txt'
-      - '.github/workflows/profile-presentation.yml'
 permissions:
   contents: read
 jobs:
@@ -196,10 +65,38 @@ jobs:
         run: node --test scripts/pwa-worker.test.mjs
       - name: Verify release configuration checks
         run: node --test scripts/check-release-config.test.mjs
+      - name: Verify published commit check
+        run: |
+          node --test scripts/check-published-commit.test.mjs
+          node --experimental-strip-types --test artifacts/ems-territory-intelligence/build/sourceRevision.test.ts
       - run: pnpm run typecheck
       - run: pnpm --dir artifacts/api-server run build
       - run: node scripts/check-style-ownership.mjs
       - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Reconcile the bounded procurement cycle against built public coverage
+        run: |
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
+          python3 scripts/report-provider-gap-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger --output generated-artifacts/provider-intelligence/gaps
+          python3 scripts/data/validate_clinical_linkage.py --output generated-artifacts/provider-intelligence/clinical-linkage-validation.json
+          python3 scripts/data/validate_national_reconciliation.py --output generated-artifacts/provider-intelligence/national-reconciliation-validation.json
+          python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_integration_verification.py
+          python3 -m unittest discover -s scripts/data -p 'test_source_value_delivery.py'
+          python3 scripts/data/validate_source_value_delivery.py
+          node --test scripts/full-stack-dependency-trace.test.mjs
+          node scripts/full-stack-inventory.mjs
+          node scripts/check-full-stack-inventory.mjs
+          python3 scripts/data/report_source_destination_exceptions.py
+          python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+      - name: Retain verified state, county and individual provider intelligence gaps
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          path: generated-artifacts/provider-intelligence/
+          if-no-files-found: error
+          retention-days: 30
       - name: Install browser for responsive profile checks
         run: |
           npx --yes --package=@playwright/test playwright install --with-deps chromium
@@ -223,12 +120,16 @@ jobs:
       - name: Responsive read-only profile checks
         if: always() && steps.preview.outcome == 'success'
         run: node scripts/check-profile-redesign.mjs
+      - name: Public and isolated saved procurement parity with external requests and writes blocked
+        if: always() && steps.preview.outcome == 'success'
+        run: node scripts/check-evidence-cycle.mjs
       - name: Keep layout measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: profile-presentation
           path: |
+            generated-artifacts/evidence-cycle/
             generated-artifacts/profile-redesign/
             generated-artifacts/mobile-field-polish/
           if-no-files-found: ignore
@@ -267,6 +168,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Provision disposable test schema
         run: pnpm --filter @workspace/db run push-force
+      - name: Compare reviewed six-table restoration with canonical schema (disposable CI only)
+        run: node lib/db/scripts/verify-reviewed-workspace-migration.mjs
       - name: Verify Replit evidence authorization and immutability
         run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/shared-evidence.integration.test.ts
       - name: Verify authenticated GIS review reconciliation
@@ -291,6 +194,9 @@ jobs:
 
       - name: Verify cookie-authenticated application and shared client integration
         run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/tests/shared-client.integration.test.ts
+
+      - name: Verify private database relationship conservation (disposable test database)
+        run: pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/verifyPrivateProviderRelationships.ts
 
       - name: Verify readiness probe failure and timeout handling
         run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/releaseReadiness.test.ts

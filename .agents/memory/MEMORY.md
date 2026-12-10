@@ -5,7 +5,7 @@
 - [Vite dev banner under artifact paths](vite-dev-banner-basepath.md) — a root-absolute banner script can 404 behind a path-prefixed artifact even when the app is healthy.
 - [Compressed Vite assets](vite-gzip-assets.md) — browser fetch may transparently decompress `.gz` URLs in development; detect gzip magic before inflating.
 - [USFA registry feed latency](usfa-registry-feed-latency.md) — national CSV downloads are slow; load them in the background and surface NERIS matches independently.
-- [EMS public-source limits](ems-public-source-limits.md) — NPPES is an identity candidate, NEMSIS public dashboards are aggregated, and Florida publishes a separate license roster.
+- [EMS public-source limits](ems-public-source-limits.md) — NPPES is an identity candidate, NEMSIS is aggregate, and state-license rosters have source-specific status and location semantics.
 - [Geographic identity and vintage](geographic-joins.md) — keep agency location, service area, and source geography distinct; only join compatible native IDs.
 - [County-to-state rollups](county-state-rollups.md) — exact county FIPS, sourced inputs, explicit coverage, and correct aggregation formulas; never treat missing as zero.
 - [Florida EMS roster date mismatch](florida-ems-roster-date.md) — the DOH PDF's embedded processed date conflicts with its upload-path vintage; use each MQA record's own date.
@@ -18,6 +18,7 @@
 - [Translucent overlay contrast](translucent-overlay-contrast.md) — composite ancestor surfaces in painting order when measuring readability over semi-transparent cards.
 - [PulseIQ scoring explanations](pulseiq-scoring-explanations.md) — use the shared factor evaluator and active weights for every PulseIQ score, breakdown, regional chart, and methodology view.
 - [Browser regression checks](browser-regression-checks.md) — use the installed Chromium with Node's built-in DevTools connection for dependency-free viewport checks.
+- [Provider catalog temporary storage](provider-catalog-temp-space.md) — stale generated snapshots can fill `/tmp` and block builds; check active jobs before clearing only orphaned output.
 - [PWA registration timing](pwa-registration-timing.md) — register the worker during entry startup and cache versioned app assets, never live source records.
 - [API checks through artifact proxies](api-proxy-local-vs-preview.md) — direct localhost Vite tests bypass Replit’s root `/api` proxy; verify API-backed UI through the artifact preview URL.
 - [Replit backend boundary](replit-backend-boundary.md) — use Replit as the app's backend; do not assume Firebase/Firestore is the active store.
@@ -29,7 +30,14 @@
 - [Print theme readability](print-theme-readability.md) — use paper-first print colors, preserve semantic status contrast and page breaks, and validate actual PDFs across themes.
 - [Direct PDF export compatibility](direct-pdf-export.md) — keep searchable, theme-safe agency PDFs with clean A4 and Letter page crops and margins.
 - [Equipment evidence boundaries](equipment-evidence-boundaries.md) — product brands are not contracted suppliers; inventories and illustrative credits do not establish buy-back offers.
+- [Equipment layout test data](equipment-layout-test-data.md) — use explicitly labeled browser-only source-note samples so layout checks do not depend on real agency citations.
+- [State EMS award evidence](state-ems-award-boundaries.md) — exact document-row identity reviews attach awards; match ratios, cycles and authorizations are not dollar splits, deadlines or delivery.
 - [Profile verification boundaries](profile-verification-boundaries.md) — retain unconfirmed research; separate sources, individual fact reviews, corrections and original history.
 - [Mobile nearby provider discovery](mobile-nearby-provider-discovery.md) — make location-assisted EMS/fire lookup immediate on phones, with a manual fallback and clear mapped-location limits.
 - [Git safety guard](git-safety-guard.md) — back up local history and changes first; Git metadata updates in this Replit shell may require explicit authorization.
 - [Google Maps marker compatibility](google-maps-marker-metadata.md) — Replit metadata can break Maps `PinElement`; use plain DOM children inside `AdvancedMarker`.
+- [App Storage branding assets](app-storage-branding-assets.md) — serve public branding through a fixed backend route; the bucket prevents anonymous GCS ACLs.
+- [Nationwide enrichment scope](nationwide-enrichment-scope.md) — audits and sample providers do not fulfill the user's nationwide acquisition and profile-integration requirement.
+- [Provider source coverage rows](provider-source-coverage-rows.md) — keep source listing identity distinct from the canonical profile route when counting evidence coverage.
+- [Discovery publication boundary](discovery-publication-boundary.md) — on-demand public-source reads do not authorize enabling scheduled GitHub redistribution.
+- [Development import targets](development-import-targets.md) — Replit platform environment labels do not establish the application database target.

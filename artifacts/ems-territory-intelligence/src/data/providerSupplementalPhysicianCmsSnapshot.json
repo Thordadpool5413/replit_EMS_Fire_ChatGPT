@@ -1,0 +1,369 @@
+{
+  "year": 2024,
+  "sources": {
+    "annual": {
+      "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv",
+      "year": 2024,
+      "dataset": "4d0b2df0-1e99-4db7-a574-a571d99217f1",
+      "sha256": "e9e779645b5dd8fdd39e8533df525899b488a66863bb51ea8644ec59861feefc",
+      "matchedArtifactSha256": "554a2f86ff9156109c388494c73329d5805a77ec96cd450e4c780e34d9e76714"
+    },
+    "procedures": {
+      "url": "https://data.cms.gov/sites/default/files/2026-05/b5ebab5a-f490-418a-9bce-4b9f31419356/PHY_R26_P05_V10_D24_Prov_Svc.csv",
+      "year": 2024,
+      "dataset": "335e5f35-eca6-482d-87b3-f99883e213e3",
+      "sha256": "509dc7ce4cd02d8dd160d50d33ce5d942cd120ea306ff1eb2b6ece4f59cb2c23",
+      "matchedArtifactSha256": "b9e1ce62beee3d56d175d01f6d486f9a16f70cc1ead1b0e6292288bfb9d8ecc0"
+    },
+    "measures": {
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/56a1d1a091721e42af801a74beb54408_1787091344/ec_public_reporting.csv",
+      "year": 2024,
+      "dataset": "7d6a-e7a6",
+      "sha256": "c86ad15430563c11bb647cf65396eaf1d35a107416c2f4430999fc9975873901",
+      "matchedArtifactSha256": "bef40cf6947d0b4162fba946f8b975b188d44a9333c90f4b76e84804ad43389f"
+    },
+    "scores": {
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/6b9e57db797c95853b034b329b1212b2_1787091345/ec_score_file.csv",
+      "year": 2024,
+      "dataset": "a174-a962",
+      "sha256": "defbf8403322dcc1b1e73511d1ab090544aed9a2d34c6e9f307be1642ce1fa22",
+      "matchedArtifactSha256": "b9a3e909049efc341a6d513112402cd7aae05ad98027eb30f4510e294d031db6"
+    }
+  },
+  "physicians": {
+    "1235103524": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "365",
+        "Tot_Srvcs": "398",
+        "Tot_Sbmtd_Chrg": "376706",
+        "Tot_Mdcr_Alowd_Amt": "62950.01",
+        "Tot_Mdcr_Pymt_Amt": "48158.81"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "61",
+          "Tot_Srvcs": "63",
+          "Avg_Sbmtd_Chrg": "705",
+          "Avg_Mdcr_Alowd_Amt": "116.28428571",
+          "Avg_Mdcr_Pymt_Amt": "88.064126984"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "274",
+          "Tot_Srvcs": "282",
+          "Avg_Sbmtd_Chrg": "985",
+          "Avg_Mdcr_Alowd_Amt": "168.02932624",
+          "Avg_Mdcr_Pymt_Amt": "128.76088652"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "25",
+          "Tot_Srvcs": "25",
+          "Avg_Sbmtd_Chrg": "1272",
+          "Avg_Mdcr_Alowd_Amt": "207.1956",
+          "Avg_Mdcr_Pymt_Amt": "155.4"
+        }
+      ]
+    },
+    "1346500642": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "174",
+        "Tot_Srvcs": "181",
+        "Tot_Sbmtd_Chrg": "163170",
+        "Tot_Mdcr_Alowd_Amt": "25239.87",
+        "Tot_Mdcr_Pymt_Amt": "18552.65"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "99283",
+          "HCPCS_Desc": "Emergency department visit with low level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "12",
+          "Tot_Srvcs": "12",
+          "Avg_Sbmtd_Chrg": "441",
+          "Avg_Mdcr_Alowd_Amt": "64.660833333",
+          "Avg_Mdcr_Pymt_Amt": "46.045"
+        },
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "50",
+          "Tot_Srvcs": "50",
+          "Avg_Sbmtd_Chrg": "668",
+          "Avg_Mdcr_Alowd_Amt": "110.2682",
+          "Avg_Mdcr_Pymt_Amt": "78.5104"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "94",
+          "Tot_Srvcs": "95",
+          "Avg_Sbmtd_Chrg": "999",
+          "Avg_Mdcr_Alowd_Amt": "159.32863158",
+          "Avg_Mdcr_Pymt_Amt": "116.54431579"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "18",
+          "Tot_Srvcs": "18",
+          "Avg_Sbmtd_Chrg": "1401",
+          "Avg_Mdcr_Alowd_Amt": "194.85166667",
+          "Avg_Mdcr_Pymt_Amt": "153.23888889"
+        }
+      ],
+      "scores": [
+        {
+          "Org_PAC_ID": "6608785464",
+          "source": "group",
+          "final_MIPS_score": "83.3227",
+          "Quality_category_score": "87.7763"
+        }
+      ]
+    },
+    "1417319427": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "380",
+        "Tot_Srvcs": "421",
+        "Tot_Sbmtd_Chrg": "387436",
+        "Tot_Mdcr_Alowd_Amt": "58729.93",
+        "Tot_Mdcr_Pymt_Amt": "45336.51"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "93308",
+          "HCPCS_Desc": "Ultrasound of heart, follow-up",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "12",
+          "Tot_Srvcs": "12",
+          "Avg_Sbmtd_Chrg": "398",
+          "Avg_Mdcr_Alowd_Amt": "23.156666667",
+          "Avg_Mdcr_Pymt_Amt": "18.45"
+        },
+        {
+          "HCPCS_Cd": "99283",
+          "HCPCS_Desc": "Emergency department visit with low level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "19",
+          "Tot_Srvcs": "19",
+          "Avg_Sbmtd_Chrg": "441",
+          "Avg_Mdcr_Alowd_Amt": "64.733157895",
+          "Avg_Mdcr_Pymt_Amt": "46.134210526"
+        },
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "87",
+          "Tot_Srvcs": "87",
+          "Avg_Sbmtd_Chrg": "668",
+          "Avg_Mdcr_Alowd_Amt": "110.30827586",
+          "Avg_Mdcr_Pymt_Amt": "82.096436782"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "241",
+          "Tot_Srvcs": "242",
+          "Avg_Sbmtd_Chrg": "999",
+          "Avg_Mdcr_Alowd_Amt": "159.22909091",
+          "Avg_Mdcr_Pymt_Amt": "123.54520661"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "33",
+          "Tot_Srvcs": "33",
+          "Avg_Sbmtd_Chrg": "1401",
+          "Avg_Mdcr_Alowd_Amt": "190.46242424",
+          "Avg_Mdcr_Pymt_Amt": "152.02515152"
+        }
+      ],
+      "scores": [
+        {
+          "Org_PAC_ID": "6608785464",
+          "source": "group",
+          "final_MIPS_score": "83.3227",
+          "Quality_category_score": "87.7763"
+        }
+      ]
+    },
+    "1669681482": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "387",
+        "Tot_Srvcs": "428",
+        "Tot_Sbmtd_Chrg": "391168",
+        "Tot_Mdcr_Alowd_Amt": "60484.7",
+        "Tot_Mdcr_Pymt_Amt": "45789.89"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "99283",
+          "HCPCS_Desc": "Emergency department visit with low level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "15",
+          "Tot_Srvcs": "16",
+          "Avg_Sbmtd_Chrg": "441",
+          "Avg_Mdcr_Alowd_Amt": "64.769375",
+          "Avg_Mdcr_Pymt_Amt": "48.320625"
+        },
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "96",
+          "Tot_Srvcs": "96",
+          "Avg_Sbmtd_Chrg": "668",
+          "Avg_Mdcr_Alowd_Amt": "110.20708333",
+          "Avg_Mdcr_Pymt_Amt": "77.9509375"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "261",
+          "Tot_Srvcs": "268",
+          "Avg_Sbmtd_Chrg": "995.64552239",
+          "Avg_Mdcr_Alowd_Amt": "159.50429104",
+          "Avg_Mdcr_Pymt_Amt": "121.85182836"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "16",
+          "Tot_Srvcs": "17",
+          "Avg_Sbmtd_Chrg": "1401",
+          "Avg_Mdcr_Alowd_Amt": "194.95705882",
+          "Avg_Mdcr_Pymt_Amt": "155.33176471"
+        }
+      ],
+      "scores": [
+        {
+          "Org_PAC_ID": "6608785464",
+          "source": "group",
+          "final_MIPS_score": "83.3227",
+          "Quality_category_score": "87.7763"
+        }
+      ]
+    },
+    "1750745428": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "256",
+        "Tot_Srvcs": "281",
+        "Tot_Sbmtd_Chrg": "247395",
+        "Tot_Mdcr_Alowd_Amt": "42023.36",
+        "Tot_Mdcr_Pymt_Amt": "32771.41"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "62",
+          "Tot_Srvcs": "63",
+          "Avg_Sbmtd_Chrg": "694.71428571",
+          "Avg_Mdcr_Alowd_Amt": "116.39968254",
+          "Avg_Mdcr_Pymt_Amt": "87.293650794"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "162",
+          "Tot_Srvcs": "162",
+          "Avg_Sbmtd_Chrg": "972.98765432",
+          "Avg_Mdcr_Alowd_Amt": "168.74012346",
+          "Avg_Mdcr_Pymt_Amt": "131.73018519"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "25",
+          "Tot_Srvcs": "25",
+          "Avg_Sbmtd_Chrg": "1213.8",
+          "Avg_Mdcr_Alowd_Amt": "207.552",
+          "Avg_Mdcr_Pymt_Amt": "167.402"
+        }
+      ]
+    },
+    "1922236322": {
+      "annual": {
+        "Rndrng_Prvdr_Type": "Emergency Medicine",
+        "Tot_Benes": "331",
+        "Tot_Srvcs": "358",
+        "Tot_Sbmtd_Chrg": "337208",
+        "Tot_Mdcr_Alowd_Amt": "51797.55",
+        "Tot_Mdcr_Pymt_Amt": "37919.46"
+      },
+      "procedures": [
+        {
+          "HCPCS_Cd": "99283",
+          "HCPCS_Desc": "Emergency department visit with low level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "16",
+          "Tot_Srvcs": "16",
+          "Avg_Sbmtd_Chrg": "441",
+          "Avg_Mdcr_Alowd_Amt": "64.966875",
+          "Avg_Mdcr_Pymt_Amt": "45.19375"
+        },
+        {
+          "HCPCS_Cd": "99284",
+          "HCPCS_Desc": "Emergency department visit with moderate level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "68",
+          "Tot_Srvcs": "68",
+          "Avg_Sbmtd_Chrg": "668",
+          "Avg_Mdcr_Alowd_Amt": "110.32911765",
+          "Avg_Mdcr_Pymt_Amt": "69.742647059"
+        },
+        {
+          "HCPCS_Cd": "99285",
+          "HCPCS_Desc": "Emergency department visit with high level of medical decision making",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "220",
+          "Tot_Srvcs": "226",
+          "Avg_Sbmtd_Chrg": "999",
+          "Avg_Mdcr_Alowd_Amt": "159.72504425",
+          "Avg_Mdcr_Pymt_Amt": "118.77721239"
+        },
+        {
+          "HCPCS_Cd": "99291",
+          "HCPCS_Desc": "Critical care, first 30-74 minutes",
+          "Place_Of_Srvc": "F",
+          "Tot_Benes": "28",
+          "Tot_Srvcs": "28",
+          "Avg_Sbmtd_Chrg": "1401",
+          "Avg_Mdcr_Alowd_Amt": "194.73535714",
+          "Avg_Mdcr_Pymt_Amt": "154.51857143"
+        }
+      ],
+      "scores": [
+        {
+          "Org_PAC_ID": "6608785464",
+          "source": "group",
+          "final_MIPS_score": "83.3227",
+          "Quality_category_score": "87.7763"
+        }
+      ]
+    }
+  }
+}

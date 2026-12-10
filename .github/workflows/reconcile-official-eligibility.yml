@@ -1,0 +1,67 @@
+name: Reconcile independent enrollment and state credentials
+on:
+  push:
+    branches: [clinical-intelligence/enrollment-and-licensing-integration-20261202]
+    paths:
+      - '.github/workflows/reconcile-official-eligibility.yml'
+      - 'artifacts/ems-territory-intelligence/build/**'
+      - 'artifacts/ems-territory-intelligence/src/**'
+      - 'scripts/report-intelligence-coverage.py'
+      - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
+      - 'research/clinical-intelligence/pecos-q4-2026/**'
+      - 'research/clinical-intelligence/mo-operating-credentials-2026-12-02.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-eligibility-reconciliation
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/clinical-intelligence/enrollment-and-licensing-integration-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Eligibility tests and full application regression
+        run: |
+          python3 -m unittest discover -s scripts/data -p 'test_intelligence_eligibility.py'
+          node scripts/test-ems-unit.mjs
+          pnpm run typecheck
+      - name: Build and reconcile all provider profiles
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Validate actual build, source accounting, and state and county coverage
+        run: |
+          python3 scripts/report-project-coverage.py --check
+          mkdir -p "$RUNNER_TEMP/official-eligibility"
+          python3 scripts/report-intelligence-coverage.py --ledger-dir "$RUNNER_TEMP/official-eligibility/ledger"
+          python3 scripts/report-intelligence-coverage.py --check
+          python3 scripts/data/validate_official_eligibility.py "$RUNNER_TEMP/official-eligibility"
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+      - name: Commit regenerated verified coverage and audit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add INTELLIGENCE_ELIGIBILITY_REPORT.json docs/clinical-intelligence/2026-12-02-official-eligibility-audit.json
+          git diff --cached --check
+          git commit -m 'Record validated enrollment and independent state credential coverage'
+          git push origin HEAD:refs/heads/clinical-intelligence/enrollment-and-licensing-integration-20261202
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-eligibility-reconciliation
+          path: ${{ runner.temp }}/official-eligibility
+          retention-days: 30
+          if-no-files-found: warn

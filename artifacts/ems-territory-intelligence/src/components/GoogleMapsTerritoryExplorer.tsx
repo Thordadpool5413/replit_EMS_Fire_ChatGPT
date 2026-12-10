@@ -1236,7 +1236,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                           >
                             <div
                               aria-label={`${group.length} overlapping agencies; ${describePulseIqScoreSummary(pulseIqSummary)}`}
-                              className="flex min-h-10 min-w-12 flex-col items-center justify-center rounded-xl border-2 border-white bg-slate-950 px-2 py-1 text-white shadow-lg ring-2 ring-blue-500"
+                              className="territory-agency-map-cluster"
                             >
                               <span className="text-sm font-bold leading-none tabular-nums">{group.length}</span>
                               <PulseIqClusterSummary scores={pulseIqScores} />

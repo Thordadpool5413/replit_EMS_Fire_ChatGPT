@@ -1,5 +1,7 @@
 import { and, asc, eq, gt } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
+// Load the request logger augmentation even when this router is checked outside app.ts.
+import type {} from "pino-http";
 import {
   sharedEvidenceDecisionsTable,
   sharedEvidenceRecordsTable,

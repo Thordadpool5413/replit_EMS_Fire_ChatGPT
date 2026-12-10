@@ -25,10 +25,20 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--archive',type=pathlib.Path);p.add_argument('--verify',action='store_true');a=p.parse_args()
     if bool(a.archive)==a.verify:raise ValueError('Choose one operation')
     loc=PUBLIC/'locations';m,rows=read_registry();fl=json.loads((PUBLIC/'state-ems/FL.json').read_bytes());verify(loc,m,rows,fl)
-    raw=(loc/'index.json').read_bytes();idx=json.loads(raw)
-    entries=[e for c in idx['chunks'] if c['state']=='NJ' for e in json.loads((loc/c['file']).read_bytes())]
     path=DEST/'original.zip' if a.verify else a.archive
-    report=read_archive(path,CHECKSUM,MEMBER);manifest=validate(report,entries,sha(raw))
+    report=read_archive(path,CHECKSUM,MEMBER)
+    def verify_snapshot(snapshot):
+        raw=(snapshot/'index.json').read_bytes();idx=json.loads(raw)
+        entries=[e for c in idx['chunks'] if c['state']=='NJ' for e in json.loads((snapshot/c['file']).read_bytes())]
+        return validate(report,entries,sha(raw))
+    if a.verify and report['locationManifestSha256']!=sha((loc/'index.json').read_bytes()):
+        # A retained historical checkpoint cannot be replayed against a later
+        # location edition. The earlier baseline is independently digest-bound.
+        from historical_primary_snapshot import historical_primary
+        with historical_primary() as snapshot:
+            manifest=verify_snapshot(snapshot)
+    else:
+        manifest=verify_snapshot(loc)
     if a.verify:
         if set(x.name for x in DEST.iterdir())!={'original.zip',MEMBER,'manifest.json'} or json.loads((DEST/MEMBER).read_bytes())!=report or json.loads((DEST/'manifest.json').read_bytes())!=manifest:raise ValueError('Retained checkpoint changed')
     else:

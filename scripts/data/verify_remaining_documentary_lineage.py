@@ -116,7 +116,12 @@ def archived_report(directory):
         receipt['bytes'] = manifest['archiveBytes']
     checked_file(archive,receipt)
     raw = zip_member(archive,'report.json')
-    require(sha_bytes(raw) == manifest['reportSha256'], 'Original report digest differs')
+    # Older native component receipts bind the exact report as an archive member.
+    member_digest = manifest.get('members', {}).get('report.json')
+    if isinstance(member_digest, dict):
+        member_digest = member_digest['sha256']
+    digests = [d for d in (manifest.get('reportSha256'), member_digest) if d is not None]
+    require(bool(digests) and all(sha_bytes(raw) == d for d in digests), 'Original report digest differs')
     return manifest,json.loads(raw)
 
 
@@ -128,6 +133,16 @@ def compare_summary(directory, summary_name, report, manifest):
         if key in summary and key in manifest:
             require(summary[key] == manifest[key], 'Summary receipt differs: '+key)
             checked.append(key)
+    if 'reportSha256' in summary:
+        member_digest = manifest.get('members', {}).get('report.json')
+        if isinstance(member_digest, dict):
+            member_digest = member_digest['sha256']
+        require(summary['reportSha256'] == (manifest.get('reportSha256') or member_digest), 'Summary report digest differs')
+        checked.append('reportSha256')
+    if 'candidateMethods' in summary and isinstance(report.get('candidates'),list):
+        methods = dict(collections.Counter(r['match']['method'] for r in report['candidates']))
+        require(summary['candidateMethods'] == methods, 'Summary method counts differ')
+        checked.append('candidateMethods')
     if 'candidates' in summary and isinstance(report.get('candidates'),list):
         rows = report['candidates']
         expected = [{'key':r['key'],'countyFips':r['countyFips'],'method':r['match']['method']} for r in rows]

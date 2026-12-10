@@ -18,6 +18,15 @@ export function replacementCapitalScenario(reported:unknown,included:unknown,uni
 export function claimsRecoveryScenario(pool:unknown,capture:unknown){
  const amount=cents(pool);
  if(amount===null||typeof capture!=='number'||!Number.isFinite(capture)||capture<0||capture>100)return null;
- const recovered=Math.round(amount*capture/10000);
+ // Use the decimal representation of the entered percentage, including
+ // scientific notation for very small assumptions. Round half up only once,
+ // after exact multiplication and conversion from cents to whole dollars.
+ const match=/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(capture.toString());
+ if(!match)return null;
+ const fraction=match[2]??'',exponent=Number(match[3]??0)-fraction.length;
+ const digits=BigInt(match[1]+fraction);
+ const numerator=BigInt(amount)*digits*(exponent>0?10n**BigInt(exponent):1n);
+ const denominator=10000n*(exponent<0?10n**BigInt(-exponent):1n);
+ const recovered=Number((numerator+denominator/2n)/denominator);
  return Number.isSafeInteger(recovered)?recovered:null;
 }

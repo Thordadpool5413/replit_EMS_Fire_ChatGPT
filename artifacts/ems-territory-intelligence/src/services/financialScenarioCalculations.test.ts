@@ -14,3 +14,10 @@ test('claims recovery preserves zero, rounds the final dollar only and rejects i
  assert.equal(claimsRecoveryScenario(100,0),0);
  for(const [p,c] of [[-100,10],[100,101],[100,-1],[null,50],[100,NaN],[Infinity,50]])assert.equal(claimsRecoveryScenario(p,c),null);
 });
+
+test('fractional capture percentages round exact half-dollar amounts correctly',()=>{
+ assert.equal(claimsRecoveryScenario(5000,8.03),402);
+ assert.equal(claimsRecoveryScenario(100,0.5),1);
+ assert.equal(claimsRecoveryScenario(1,49.99999999999999),0);
+ assert.equal(claimsRecoveryScenario(100,5e-20),0);
+});

@@ -1,6 +1,6 @@
 import type {SourceContext,SourceObservation} from './providerSourceContextCore';
 import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
-import {commercialAction,commercialActionText,compareCommercialActions,type CommercialAction} from './commercialTerritoryPlanning';
+import {commercialActionsForQualifications,commercialActionText,type CommercialAction} from './commercialTerritoryPlanning';
 import {commercialPartyText,type CommercialParty} from './commercialPartyEvidence';
 import {authorityLinkText,type AuthorityLink} from './procurementAuthorityInventory';
 import type {PurchasingLifecycle} from './purchasingLifecycleResolution';
@@ -36,7 +36,7 @@ export function collectProductAccountEvidence(observations:readonly SourceObserv
 }
 type ProjectAssessment={action:CommercialAction;parties:CommercialParty[];authorities:AuthorityLink[];lifecycle?:PurchasingLifecycle;gaps:string[]};
 export type ProductEvidenceGap={id:string;question:string;role:string;sourceRecords:string[]};
-export type ProductAccountPlan={evidenceGaps:ProductEvidenceGap[];family:AccountProductFamily;label:string;candidate:string;basis:'qualified-record'|'equipment-research'|'document-research'|'exploratory';why:string;nextAction:string;roles:string;workflow:string;asOf:string;evidence:ProductAccountEvidence;projects:ProjectAssessment[];historicalParties:CommercialParty[];gaps:string[];hasResearch:boolean};
+export type ProductAccountPlan={evidenceGaps:ProductEvidenceGap[];family:AccountProductFamily;label:string;candidate:string;basis:'qualified-record'|'equipment-research'|'document-research'|'purchasing-research'|'exploratory';why:string;nextAction:string;roles:string;workflow:string;asOf:string;evidence:ProductAccountEvidence;projects:ProjectAssessment[];historicalParties:CommercialParty[];independentAuthorities:AuthorityLink[];gaps:string[];hasResearch:boolean};
 /** Independent source rows may support a question; no cross-record ownership,
  * dates, quantity, payment, deployment or current funding is manufactured. */
 export function productEvidenceGaps(e:ProductAccountEvidence,projects:readonly ProjectAssessment[]):ProductEvidenceGap[]{
@@ -58,7 +58,7 @@ export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):Pr
  return c.productAccountEvidence.map(raw=>{
   const family=raw.family,g=guide[family];
   const e:ProductAccountEvidence={family,equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf))};
-  const actions=(c.commercialQualification??[]).filter(q=>q.category===family&&q.asOf<=asOf).map(q=>commercialAction(q,asOf,now)).sort(compareCommercialActions);
+  const actions=commercialActionsForQualifications((c.commercialQualification??[]).filter(q=>q.category===family),asOf,now);
   const projects=actions.map(action=>{
    const q=action.q,id=q.projectId;
    const authorities=id?(c.procurementAuthorities??[]).filter(a=>a.projectId===id&&a.categories.includes(family)&&available(a.source,asOf)):[];
@@ -76,17 +76,19 @@ export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):Pr
    ];
    return {action,parties,authorities,lifecycle,gaps};
   });
+  const linkedProjects=new Set(projects.map(p=>p.action.q.projectId).filter(Boolean));
+  const independentAuthorities=(c.procurementAuthorities??[]).filter(a=>a.categories.includes(family)&&!linkedProjects.has(a.projectId)&&available(a.source,asOf));
   const historicalParties=(c.commercialParties??[]).filter(p=>p.category===family&&p.role==='historically-reported-end-user'&&available(p.source,asOf));
-  const basis=projects.length?'qualified-record':e.equipment.length?'equipment-research':e.documents.length?'document-research':'exploratory';
+  const basis=projects.length?'qualified-record':e.equipment.length?'equipment-research':e.documents.length?'document-research':independentAuthorities.length?'purchasing-research':'exploratory';
   const hasResearch=basis!=='exploratory'||e.clinical.length>0||e.protocolContext.length>0||historicalParties.length>0;
-  const why=projects.length?'A retained product-specific qualification exists; its current commercial classification is shown separately for each record.':e.equipment.length?'Dated structured equipment evidence warrants verification of current use, scope and lifecycle.':e.documents.length?'Original product document references warrant recipient, purpose and delivery verification; not installed equipment.':(e.clinical.length||e.protocolContext.length)?'Related agency-reported clinical or workflow context supports a requirements discussion only; no equipment need or device effect is established.':'No product-specific equipment or purchasing requirement is established in the loaded evidence.';
-  const nextAction=projects.length?projects[0].action.nextAction:e.equipment.length?'Confirm current inventory, lifecycle and actual replacement requirements with the responsible role.':e.documents.length?'Open the original document and verify the actual end user, scope, purchase and delivery before discussing a device.':'Explore the current workflow and ask whether an evaluation is relevant; do not assume a product gap.';
+  const why=projects.length?'A retained product-specific qualification exists; its current commercial classification is shown separately for each record.':e.equipment.length?'Dated structured equipment evidence warrants verification of current use, scope and lifecycle.':e.documents.length?'Original product document references warrant recipient, purpose and delivery verification; not installed equipment.':independentAuthorities.length?'A reviewed historical product-scoped purchasing authority record is available. Verify exact transaction, execution, ownership and current delegation; no equipment project is qualified.':(e.clinical.length||e.protocolContext.length)?'Related agency-reported clinical or workflow context supports a requirements discussion only; no equipment need or device effect is established.':'No product-specific equipment or purchasing requirement is established in the loaded evidence.';
+  const nextAction=projects.length?projects[0].action.nextAction:e.equipment.length?'Confirm current inventory, lifecycle and actual replacement requirements with the responsible role.':e.documents.length?'Open the original document and verify the actual end user, scope, purchase and delivery before discussing a device.':independentAuthorities.length?'Review the original purchasing record, confirm the responsible role and whether any separate current evaluation exists.':'Explore the current workflow and ask whether an evaluation is relevant; do not assume a product gap.';
   const gaps=[...(!e.equipment.length?['No structured equipment observation in loaded sources.']:[]),...(!e.clinical.length?['No explicitly related agency-specific clinical measure in loaded sources.']:[]),...(!e.oversight.length?['No named medical oversight relationship in loaded sources.']:[]),...(!projects.length?['No product-specific qualified purchase or lifecycle record in loaded sources.']:[])];
-  return {family,label:g.label,candidate:g.candidate,basis,why,nextAction,roles:g.roles,workflow:g.workflow,asOf,evidence:e,projects,historicalParties,gaps,evidenceGaps:productEvidenceGaps(e,projects),hasResearch};
+  return {family,label:g.label,candidate:g.candidate,basis,why,nextAction,roles:g.roles,workflow:g.workflow,asOf,evidence:e,projects,historicalParties,independentAuthorities,gaps,evidenceGaps:productEvidenceGaps(e,projects),hasResearch};
  });
 }
 export function productAccountSource(plan:ProductAccountPlan){
- return plan.projects.flatMap(p=>p.action.q.sources).find(s=>safe(s.url))??[...plan.evidence.equipment,...plan.evidence.documents,...plan.evidence.clinical,...plan.evidence.protocolContext].find(o=>safe(o.source.url))?.source??plan.historicalParties[0]?.source;
+ return plan.projects.flatMap(p=>p.action.q.sources).find(s=>safe(s.url))??[...plan.evidence.equipment,...plan.evidence.documents,...plan.evidence.clinical,...plan.evidence.protocolContext].find(o=>safe(o.source.url))?.source??plan.historicalParties[0]?.source??plan.independentAuthorities[0]?.source;
 }
 export function productAccountText(p:ProductAccountPlan,now=Date.now()){
  const examples=(label:string,rows:readonly SourceObservation[])=>rows.length?label+' ('+rows.length+' retained observations; showing '+Math.min(rows.length,2)+'): '+rows.slice(0,2).map(o=>o.detail+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url+' | '+o.limitation).join(' ; '):'';
@@ -95,6 +97,7 @@ export function productAccountText(p:ProductAccountPlan,now=Date.now()){
  ...p.projects.slice(0,3).map(x=>commercialActionText(x.action,now)+' | '+x.action.q.sources.map(s=>s.label+' '+s.date+' '+s.url).join(' ; ')+' | '+x.authorities.map(authorityLinkText).join(' ; ')+' | '+x.parties.map(commercialPartyText).join(' ; ')+' | Verify: '+x.gaps.join(' ; ')),
  ...(p.projects.length>3?['Additional project records: '+(p.projects.length-3)+'; see full account view.']:[]),
  ...p.historicalParties.slice(0,2).map(commercialPartyText),
+ ...p.independentAuthorities.slice(0,3).map(a=>'Independent reviewed historical authority (no qualified equipment project): '+authorityLinkText(a)+' | '+a.source.label+' | '+a.source.date+' | '+a.source.url),
  'Workflow: '+p.workflow,'Roles to confirm: '+p.roles,'Next action: '+p.nextAction,'Evidence closure questions: '+p.evidenceGaps.map(g=>g.role+': '+g.question).join(' ; '),'Unknown or unresolved: '+p.gaps.join(' ; '),'Independent context is not an exact project association; do not combine amounts, imply causation or change commercial status.'].filter(Boolean).join('\n');
 }
 
@@ -104,6 +107,7 @@ export function productAccountDiscoveryText(p:ProductAccountPlan){
  const clinical=p.evidence.clinical[0]??p.evidence.protocolContext[0],equipment=p.evidence.equipment[0]??p.evidence.documents[0];
  return [p.label+' account research: '+p.why,'Next action: '+p.nextAction,'Roles to confirm: '+p.roles,p.evidenceGaps[0]?'First evidence gap: '+p.evidenceGaps[0].role+': '+p.evidenceGaps[0].question:'',
   q?'First ranked record: '+(q.projectId??'Unlinked lifecycle')+'; '+first.action.outcome+'; '+q.reason+'; '+q.limitations.join('; '):'No qualified product-specific record established.',
+  p.independentAuthorities[0]?'Independent historical purchasing context: '+authorityLinkText(p.independentAuthorities[0])+'; no current delegation or qualified equipment project.':'',
   equipment?'Dated equipment/document context: '+equipment.detail.slice(0,260)+'; '+equipment.source.date+'; '+equipment.limitation:'',
   clinical?'Separate agency clinical/workflow context: '+clinical.detail.slice(0,220)+'; '+clinical.source.date+'; not evidence of device effect.':'',
   'Do not infer current stock, device need, current authority or funds, clinical benefit or a relationship between independent records. See complete product account assessment.'].filter(Boolean).join(' · ');

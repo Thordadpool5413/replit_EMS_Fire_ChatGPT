@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {measureCommercialCoverage} from '../services/commercialCoverage';
 import {portfolioVendorPenetration} from '../services/portfolioVendorPenetration';
+import {measureProviderSegmentation} from '../services/providerSegmentationCoverage';
 import {authorityCoverage} from '../services/procurementAuthorityInventory';
 import {providerProfileEvidence} from '../data/providerProfileEvidence';
 import {commercialProviderPlan,compareCommercialActions,commercialBandLabels,commercialMotions,type CommercialMotion} from '../services/commercialTerritoryPlanning';
@@ -105,6 +106,7 @@ export function PublicEquipmentEvidencePriority({
   const authorityLinks=useMemo(()=>authorityCoverage(providerProfileEvidence).links,[]);
   const commercialCoverage=useMemo(()=>snapshot?measureCommercialCoverage(snapshot,day,now,authorityLinks,{state,county,clinical,transport,category}):undefined,[snapshot,day,now,authorityLinks,state,county,clinical,transport,category]);
   const coverage=useMemo(()=>snapshot?portfolioEquipmentCoverage(snapshot,state,county,clinical,transport):undefined,[snapshot,state,county,clinical,transport]);
+  const segments=useMemo(()=>coverage?measureProviderSegmentation(coverage.providers):undefined,[coverage]);
   const vendorPenetration=useMemo(()=>snapshot&&coverage?portfolioVendorPenetration(snapshot,coverage.providers,day):undefined,[snapshot,coverage,day]);
   const documentResearch=useMemo(()=>snapshot&&coverage?documentaryResearchQueue(snapshot,coverage.providers,category,query):[],[snapshot,coverage,category,query]);
   const researchPages=Math.max(1,Math.ceil(documentResearch.length/8));
@@ -196,6 +198,7 @@ export function PublicEquipmentEvidencePriority({
         <h3 className="font-semibold">Equipment evidence coverage for selected geography</h3>
         <p className="text-sm">{coverage.providerCount.toLocaleString()} unique directory profiles · {coverage.evaluationCount.toLocaleString()} provider and primary equipment category combinations.</p>
         <p className="text-xs">Coverage measures retained public documentary evidence, not complete owned inventory or current operating eligibility. County associations may overlap; they do not locate devices. In-service observations are dated, not live confirmation.</p>
+        {segments&&<details data-testid="reported-service-segmentation" className="rounded border p-2"><summary>Reported service segmentation</summary><p className="text-xs">Selected canonical profiles: {segments.providers.toLocaleString()}. Counts overlap. Each combined clinical and transport count requires a single source observation; reported classifications are not verification of current operating authority.</p><dl className="grid grid-cols-2 gap-2 text-sm">{([['ALS with transport',segments.pairs['ALS/Transport']],['ALS nontransport',segments.pairs['ALS/Nontransport']],['BLS with transport',segments.pairs['BLS/Transport']],['BLS nontransport',segments.pairs['BLS/Nontransport']],['Clinical level unreported',segments.clinicalUnreported],['Transport level unreported',segments.transportUnreported],['Explicit no-medical report',segments.noMedicalReported],['Conflicting medical scope',segments.conflictingMedicalScope],['Community paramedicine reported',segments.communityParamedicine],['No recognized source classification',segments.noSourceClassification]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold">{value.toLocaleString()}</dd></div>)}</dl></details>}
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {PRIMARY_EQUIPMENT_CATEGORIES.map(key=>{const c=coverage.categories[key];return <div key={key} className="rounded border p-2 min-w-0" data-testid={'equipment-coverage-'+key}>
           <h4 className="font-semibold">{categoryLabels.get(key)}</h4>

@@ -8,7 +8,7 @@ export type Scope='provider'|'billing-organization'|'physician'|'station'|'geogr
 export type Kind='observation'|'summary'|'metadata';
 export type SourceObservation={groupId:string;category:string;subject:string;scope:Scope;kind:Kind;sourceRecordId:string;associationId:string;observationId:string;revisionId:string;identityBasis:'native'|'content';source:{label:string;date:string;url:string};fields:FieldValue[];detail:string;limitation:string;question:string};
 import {cooperativeOptions,cooperativeText} from './cooperativePurchasing';
-import {commercialAction,commercialActionText,compareCommercialActions} from './commercialTerritoryPlanning';
+import {commercialActionsForQualifications,commercialActionText} from './commercialTerritoryPlanning';
 import {authorityLinkText,type AuthorityLink} from './procurementAuthorityInventory';
 import {lifecycleText,type PurchasingLifecycle} from './purchasingLifecycleResolution';
 import type {Qualification} from './opportunityQualification';
@@ -258,7 +258,7 @@ export function sourceContextSummary(c:SourceContext){
 /** Rank the bounded brief by the current qualification shared with territory planning. */
 export function selectCommercialPreparation(c:SourceContext,now=Date.now()){
  const asOf=new Date(now).toISOString().slice(0,10);
- const allActions=(c.commercialQualification??[]).map(q=>commercialAction(q,asOf,now)).sort(compareCommercialActions);
+ const allActions=commercialActionsForQualifications(c.commercialQualification??[],asOf,now);
  const actions=allActions.slice(0,12),projectRanks=new Map<string,number>();
  actions.forEach((a,i)=>{if(a.q.projectId&&!projectRanks.has(a.q.projectId))projectRanks.set(a.q.projectId,i);});
  const rank=(id:string)=>projectRanks.get(id)??Number.MAX_SAFE_INTEGER;

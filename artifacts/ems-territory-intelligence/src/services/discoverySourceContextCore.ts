@@ -1,5 +1,5 @@
 import {sameProvider,publicSourceUrl,operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation,type FieldValue,type ProviderRef} from './providerSourceContextCore';
-import {commercialAction,commercialActionText,compareCommercialActions} from './commercialTerritoryPlanning';
+import {commercialActionsForQualifications,commercialActionText} from './commercialTerritoryPlanning';
 import {commercialPartyText} from './commercialPartyEvidence';
 import {productAccountPlans,productAccountDiscoveryText,productAccountSource} from './productAccountQualification';
 export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string};commercialBasis?:'qualification'};
@@ -18,7 +18,7 @@ export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:Provide
  const day=new Date(now).toISOString().slice(0,10);
  // Use the same canonical qualifications as TPS and field coaching. Re-evaluate
  // at the current clock so a cached active notice never becomes a current claim.
- const qualifications:DiscoveryContextFact[]=(bound?.commercialQualification??[]).map(q=>commercialAction(q,day,now)).sort(compareCommercialActions).flatMap(action=>{
+ const qualifications:DiscoveryContextFact[]=commercialActionsForQualifications(bound?.commercialQualification??[],day,now).flatMap(action=>{
   const source=action.q.sources[0];
   return source?[{topic:'Capital planning',commercialBasis:'qualification' as const,detail:commercialActionText(action,now)+' · '+action.q.limitations.join(' · '),source}]:[];
  });

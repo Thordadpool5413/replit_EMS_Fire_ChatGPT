@@ -76,3 +76,39 @@ test('unavailable canonical brief cannot suppress independent product research a
  assert.ok(productAccountPlans(c,now).every(p=>p.basis==='exploratory'&&!p.projects.length));
  assert.deepEqual(c.unavailable,['Canonical public brief']);
 });
+
+test('cached qualification status, reasoning and balances are consistent in every sales preparation consumer',()=>{
+ const stale=q({outcome:'active-competitive',stage:'open-competitive-notice',asOf:'2026-12-08',checkedOn:'2026-12-08',freshness:'checked-today',deadline:'2026-12-12',reason:'Exact competitive notice is open',nextAction:'Submit response',funding:{value:5000,asOf:'2026-12-08',basis:'Original reported funds',source,current:true}});
+ const future=q({key:'future/monitor',projectId:'future',asOf:'2027-01-01',reason:'Future record'});
+ const c={...context(),commercialQualification:[stale,future]};
+ const p=productAccountPlans(c,now).find(p=>p.family==='monitor')!;
+ assert.equal(p.projects.length,1);const a=p.projects[0].action;
+ assert.equal(a.outcome,'replacement-research');assert.equal(a.q.outcome,a.outcome);
+ assert.equal(a.q.stage,'notice-status-review');assert.equal(a.q.funding?.current,false);
+ assert.equal(a.q.deadline,undefined);assert.equal(a.q.funding?.value,5000);
+ for(const output of [productAccountDiscoveryText(p),productAccountText(p,now),formatSourceContext(c,now),mergeDiscoverySourceContext([],ref,c,now).map(f=>f.detail).join(' ')]) {
+  assert.match(output,/recheck|Recheck|replacement-research/i);
+  assert.doesNotMatch(output,/Exact competitive notice is open|Submit response|Future record/);
+ }
+ assert.equal(stale.outcome,'active-competitive');assert.equal(stale.funding?.current,true);
+});
+
+test('reviewed product-scoped purchasing authority reaches preparation without a qualified equipment project',async()=>{
+ const {providerAuthorityLinks}=await import('./procurementAuthorityInventory');
+ const {findProviderEvidenceByConfirmedKeys}=await import('../data/providerProfileEvidence');
+ const brevard=findProviderEvidenceByConfirmedKeys(['FDID:FL:19182']);
+ assert.ok(brevard);
+ const existing=providerAuthorityLinks(brevard).find(l=>l.projectId==='brevard-legistar-7981')!;
+ assert.ok(existing);
+ // Synthetic category scope for the boundary test, not a new provider fact.
+ const link={...existing,categories:['monitor']};
+ const c={...context(),procurementAuthorities:[link]};
+ const monitor=productAccountPlans(c,now).find(p=>p.family==='monitor')!;
+ assert.equal(monitor.basis,'purchasing-research');assert.equal(monitor.projects.length,0);
+ assert.equal(monitor.independentAuthorities.length,1);assert.ok(monitor.hasResearch);
+ assert.equal(productAccountPlans(c,now).find(p=>p.family==='aed')!.independentAuthorities.length,0);
+ assert.match(productAccountText(monitor,now),/Independent reviewed historical authority/);
+ assert.match(productAccountDiscoveryText(monitor),/no current delegation or qualified equipment project/);
+ assert.match(formatSourceContext(c,now),/Independent reviewed historical authority/);
+ assert.ok(mergeDiscoverySourceContext([],ref,c,now).some(f=>f.detail.includes('Independent historical purchasing context')));
+});

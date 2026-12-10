@@ -1,5 +1,5 @@
-import {commercialAction,commercialActionText} from './commercialTerritoryPlanning';
-import {qualifyProviderOpportunities,qualificationText} from './opportunityQualification';
+import {commercialProviderPlan,commercialActionText} from './commercialTerritoryPlanning';
+import {qualificationText} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
 import {purchasingLifecycleFacts} from './purchasingLifecycleResolution';
 import {capitalProjectFacts} from './equipmentCapitalPlanning';
@@ -9,7 +9,7 @@ import type { ProviderEvidence, ProviderEvidenceSource } from '../data/providerP
 import { formatProviderMetric, providerCurrency } from './providerCardIntelligence';
 
 export type DiscoveryFact = { topic:string; detail:string; source:ProviderEvidenceSource; commercialBasis?:'qualification' };
-export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):DiscoveryFact[] {
+export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,now=Date.now()):DiscoveryFact[] {
 
   const facts:DiscoveryFact[]=[];
   function add(topic:string, detail:string, source:ProviderEvidenceSource, commercialBasis?:'qualification') { facts.push({topic,detail,source,...(commercialBasis?{commercialBasis}:{})}); }
@@ -17,8 +17,9 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity):
   if (!e) return facts;
   for(const l of providerAuthorityLinks(e))add('Purchasing authority',authorityLinkText(l),l.source);
   for(const fact of purchasingLifecycleFacts(e))add('Purchasing lifecycle',fact.detail,fact.source);
-  for(const q of qualifyProviderOpportunities(e.equipment??[]))for(const source of q.sources.slice(0,1))add('Capital planning',commercialActionText(commercialAction(q))+' · '+qualificationText(q),source,'qualification');
-  for(const project of capitalProjectFacts(e.equipment??[]))add('Capital planning',project.detail,project.source);
+  const day=new Date(now).toISOString().slice(0,10);
+  for(const action of commercialProviderPlan(e.equipment??[],day,'all',now))for(const source of action.q.sources.slice(0,1))add('Capital planning',commercialActionText(action,now)+' · '+qualificationText(action.q),source,'qualification');
+  for(const project of capitalProjectFacts(e.equipment??[],day,now))add('Capital planning',project.detail,project.source);
   for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
   for (const r of e.funding ?? []) add('Funding',[r.title,r.status,r.amount!=null && providerCurrency.format(r.amount),r.spendBy && 'Spend by '+r.spendBy,r.basis].filter(Boolean).join(' · '),r.source);
   for (const r of e.contacts ?? []) add('People',[r.name,r.role,r.phone,r.email].filter(Boolean).join(' · '),r.source);

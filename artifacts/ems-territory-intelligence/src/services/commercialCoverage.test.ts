@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {ProviderEquipmentEvidence,EquipmentCapitalProject} from '../data/providerProfileEvidence';
 import {buildPortfolioEquipmentPriority,documentaryResearchQueue,portfolioEquipmentCoverage} from './portfolioEquipmentPriority';
-import {measureCommercialCoverage} from './commercialCoverage';
+import {measureCommercialCoverage,qualificationCoverageFlags} from './commercialCoverage';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {commercialReadiness} from './commercialActionReadiness';
 import {commercialAction,commercialProviderPlan} from './commercialTerritoryPlanning';
@@ -140,4 +140,12 @@ test('documentary queue search never confuses provider numbers, longer numbers o
  assert.deepEqual(names('12009'),['Provider 20']);
  assert.deepEqual(names('Example 12 AED'),['Provider 12']);
  assert.equal(names('prov').length,3);
+});
+
+test('cached active classification expires identically in coverage and commercial planning',()=>{
+ const original=q(),later='2026-12-07',laterTime=Date.parse(later+'T12:00:00Z');
+ const flags=qualificationCoverageFlags([original],later,laterTime);
+ assert.equal(flags.activeCompetitive,false);assert.equal(flags.replacementResearch,true);
+ assert.equal(flags.currentFunding,false);assert.equal(flags.currentRemainingQuantity,false);
+ assert.equal(commercialAction(original,later,laterTime).q.outcome,'replacement-research');
 });

@@ -103,3 +103,9 @@ test('equipment brands do not establish provider clinical protocol alignment or 
   assert.ok(result.protocols.every(p=>p.agencyComplianceStatus==='Not verified'));
  }
 });
+
+test('invalid externally supplied financial assumptions do not render misleading capital totals',()=>{
+ const html=render({...props(agency('Unknown monitor',2)),unitMsrp:-100,tradeInPerUnit:20});
+ assert.match(html,/Confirm valid nonnegative pricing/);
+ assert.doesNotMatch(html,/Illustrative net replacement capital/);
+});

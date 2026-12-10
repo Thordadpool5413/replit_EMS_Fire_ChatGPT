@@ -2,11 +2,13 @@ import {portfolioEquipmentCoverage,portfolioProviderKey,referenceOnlyFamilies,ty
 import {departmentKey,departmentProfile,profileSourceKey} from './departmentIdentity';
 import type {AuthorityLink} from './procurementAuthorityInventory';
 import {qualifyProviderOpportunities,type Qualification} from './opportunityQualification';
-import {commercialReadiness} from './commercialActionReadiness';
+import {commercialActionsForQualifications} from './commercialTerritoryPlanning';
 type Counters={providers:number;equipmentEvidence:number;documentaryReferences:number;documentaryResearchGap:number;qualified:number;linkedProject:number;activeCompetitive:number;responseReady:number;quantified:number;futureCapital:number;replacementResearch:number;restricted:number;closed:number;reportedProjectContact:number;reportedAuthority:number;historicalAuthorityLink:number;historicalApprovalBody:number;currentDelegationVerified:number;currentFunding:number;currentRemainingQuantity:number;reportedAuthorizedQuantity:number;withoutLinkedProject:number;withoutHistoricalAuthority:number;activeWithoutResponseReadiness:number;unclassified:number};
 const counts=():Counters=>({providers:0,equipmentEvidence:0,documentaryReferences:0,documentaryResearchGap:0,qualified:0,linkedProject:0,activeCompetitive:0,responseReady:0,quantified:0,futureCapital:0,replacementResearch:0,restricted:0,closed:0,reportedProjectContact:0,reportedAuthority:0,historicalAuthorityLink:0,historicalApprovalBody:0,currentDelegationVerified:0,currentFunding:0,currentRemainingQuantity:0,reportedAuthorizedQuantity:0,withoutLinkedProject:0,withoutHistoricalAuthority:0,activeWithoutResponseReadiness:0,unclassified:0});
 export function qualificationCoverageFlags(items:readonly Qualification[],day:string,now:number,hasReviewedProject=false){
- const r=items.map(q=>commercialReadiness(q,day,now));
+ const actions=commercialActionsForQualifications(items,day,now);
+ items=actions.map(a=>a.q);
+ const r=actions.map(a=>a.readiness);
  const active=r.some(x=>x.active),ready=r.some(x=>x.responseReady);
  const project=hasReviewedProject||items.some(q=>!!q.projectId);
  return {qualified:!!items.length,linkedProject:project,activeCompetitive:active,responseReady:ready,quantified:r.some(x=>x.quantified),futureCapital:items.some(q=>q.outcome==='future-capital'),replacementResearch:items.some(q=>q.outcome==='replacement-research'),restricted:items.some(q=>q.outcome==='restricted-purchasing'),closed:items.some(q=>q.outcome==='completed-cancelled'),reportedProjectContact:items.some(q=>!!q.projectContact),reportedAuthority:items.some(q=>!!q.authority),currentFunding:items.some(q=>q.funding?.current&&q.funding.asOf===day),currentRemainingQuantity:items.some(q=>q.remaining?.current&&q.remaining.asOf===day),reportedAuthorizedQuantity:items.some(q=>q.authorized!==undefined),withoutLinkedProject:!project,activeWithoutResponseReadiness:active&&!ready,unclassified:!items.length};

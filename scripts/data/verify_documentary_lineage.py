@@ -40,10 +40,11 @@ def checked_file(path, receipt):
         require(path.stat().st_size == receipt['bytes'], f'Source size mismatch: {path.name}')
 
 
-def archive_members(path, members):
+def archive_members(path, members, allow_directories=False):
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
-        require(len(names) == len(set(names)) and set(names) == set(members),
+        member_names = {i.filename for i in archive.infolist() if not allow_directories or not i.is_dir()}
+        require(len(names) == len(set(names)) and member_names == set(members),
                 f'Archive member scope differs: {path.name}')
         for name, receipt in members.items():
             raw = archive.read(name)
@@ -149,7 +150,7 @@ def verify_tiger():
             archive_names.add(name)
             path = alias/'source'/name
             checked_file(path, receipt)
-            archive_members(path, {x['file']:x for x in receipt['members']})
+            archive_members(path, {x['file']:x for x in receipt['members']}, allow_directories=True)
             mark(path, 'alias_source_and_members_verified_review_only')
     require(archive_names == {p.name for p in (alias/'source').glob('*.zip')}, 'Alias source scope differs')
     require(sum(row['explicitSupportedRangeNameRelations'] for row in ar['counties']) ==

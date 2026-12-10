@@ -65,6 +65,11 @@ def verify_public_family_ids(expected,actual):
 def build_completion_matrix(root,out,contract,reconciliation,inventory):
     target=out/"completion-matrix";target.mkdir(parents=True,exist_ok=True)
     groups={g["id"]:g for g in contract["fullStackLineage"]["groups"]}
+    destination_by_group={g:d['id'] for d in contract['sourceContextDelivery']['functionalDestinations'] for g in d['groups']}
+    assert set(destination_by_group)==set(groups)
+    def add_destinations(target,values):
+        for dest,(rows,fields) in values.items():
+            count=target.setdefault(dest,[0,0]);count[0]+=rows;count[1]+=fields
     categories=defaultdict(list)
     for g in groups.values():categories[g["category"]].append(g["id"])
     assert set(FAMILIES.values())==set(contract["integrationVerification"]["sourceFamilies"])
@@ -85,7 +90,7 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
     def area():return {c:Counter() for c in categories}
     def add(dest,values):
         for c,status in values.items():dest[c][status]+=1
-    national=area();state_results={};county_results={};geo={};totals=defaultdict(Counter)
+    national=area();state_results={};county_results={};geo={};totals=defaultdict(Counter);functional_national={}
     profiles=fields=unmapped=0;review=Counter()
     for st in states:
         index=read(root/("reconciliation-"+st+".json"));assert index["state"]==st
@@ -97,7 +102,7 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
         by_route={r["ref"]["source"]+"/"+r["ref"]["id"]:r for r in directory}
         assert len(by_route)==len(directory)==len(eligibility)==len(elig)
         assert set(by_route)==set(public)==set(supplemental)==set(index["providers"])==set(eligibility)
-        state=area();counties={f:area() for f in index["counties"]};county_profiles=Counter()
+        state=area();counties={f:area() for f in index["counties"]};county_profiles=Counter();functional_state={};functional_counties={f:{} for f in counties}
         geo[st]={"sourceCounts":index["counts"],"scopeCounts":index["geographyScope"]["state"],
             "counties":{f:{"sourceCounts":c,"scopeCounts":index["geographyScope"]["counties"][f]} for f,c in index["counties"].items()},
             "presentation":"not_established_by_build_index","production":"unverified"}
@@ -116,6 +121,13 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
                 assert sum(rows.values())==pr["counts"]["projectionRows"]+sr["counts"]["projectionRows"]
                 mapped=pr["counts"]["registeredFields"]+sr["counts"]["registeredFields"]
                 unknown=pr["counts"]["unmappedFields"]+sr["counts"]["unmappedFields"]
+                functional={};add_destinations(functional,pr['functionalDestinations']);add_destinations(functional,sr['functionalDestinations'])
+                expected_destination_rows=Counter()
+                for group,num in rows.items():expected_destination_rows[destination_by_group[group]]+=num
+                assert {k:v[0] for k,v in functional.items()}==dict(expected_destination_rows),(st,route,'destination group conservation')
+                assert sum(v[1] for v in functional.values())==mapped,(st,route,'destination field conservation')
+                add_destinations(functional_state,functional);add_destinations(functional_national,functional)
+                for f in places:add_destinations(functional_counties[f],functional)
                 fields+=mapped;unmapped+=unknown;profiles+=1
                 status={c:classify_group(ids,rows) for c,ids in categories.items()}
                 linked=index["providers"][route];expected=exact.pop((st,route),Counter());other=alternatives.pop((st,route),Counter())
@@ -137,14 +149,14 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
                 review.update(c for c,v in status.items() if v=="projection_not_observed")
                 stream.write(json.dumps({"route":route,"nativeKey":e["nativeKey"],"counties":e["counties"],"eligibility":e["scope"],
                     "presentMetrics":e["presentMetrics"],"linkedSourceRecords":linked,"projectionGroups":rows,"categories":status,
-                    "independentlyCheckedFamilyDelivery":checks,"registeredFieldOccurrences":mapped,"unmappedFieldOccurrences":unknown,
+                    "independentlyCheckedFamilyDelivery":checks,"functionalDestinationCounts":functional,"registeredFieldOccurrences":mapped,"unmappedFieldOccurrences":unknown,
                     "preparationItems":pr["counts"]["preparationItems"]+sr["counts"]["preparationItems"],
                     "presentation":"not_verified_per_route","commercialUtilization":"not_verified_per_route","production":"unverified"},sort_keys=True,separators=(",",":"))+"\n")
-        state_results[st]={"profiles":len(directory),"categories":state}
+        state_results[st]={"profiles":len(directory),"categories":state,"functionalDestinationCounts":functional_state}
         assert all(sum(v.values())==len(directory) for v in state.values())
         for f,c in counties.items():
             assert f not in county_results and all(sum(v.values())==county_profiles[f] for v in c.values())
-            county_results[f]={"state":st,"profiles":county_profiles[f],"categories":c}
+            county_results[f]={"state":st,"profiles":county_profiles[f],"categories":c,"functionalDestinationCounts":functional_counties[f]}
     assert not exact and not alternatives and not physician_ids,"Original source routes missing from canonical directory"
     assert profiles==reconciliation["profiles"] and len(county_results)==reconciliation["countyCount"]
     assert all(sum(v.values())==profiles for v in national.values())
@@ -158,7 +170,7 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
     write(target/"source-inventory-review.json",{"scope":"Static classification, not completed runtime disposition.","counts":files,"items":[{"path":i["path"],"inventoryKind":i["inventoryKind"],"status":i["status"],"consumers":i["consumers"],"nextAction":"Verify runtime delivery or document intentional retention/nonconsumer scope."} for i in inventory["datasets"]]})
     result={"schemaVersion":1,"inventoryRevision":inventory["provenance"]["gitHead"],"profiles":profiles,"states":len(states),
         "countyEquivalents":len(county_results),"registeredFieldOccurrences":fields,"unmappedFieldOccurrences":unmapped,
-        "categoryCounts":national,"independentFamilyDelivery":totals,"retainedLedgerCoverage":ledger_coverage,"categoriesWithoutObservedProjection":review,
+        "categoryCounts":national,"functionalDestinationCounts":functional_national,"functionalDestinationMeasure":"Primary public and saved section delivery contract, counts are [projected rows, registered fields]. Includes labeled summaries and source metadata; not unique records, browser or commercial calculation certification.","independentFamilyDelivery":totals,"retainedLedgerCoverage":ledger_coverage,"categoriesWithoutObservedProjection":review,
         "sourceInventoryFileCount":len(inventory["datasets"]),"sourceInventoryStaticClassifications":files,
         "limitations":["Build projection only, not per-route browser or commercial certification.","All registered ledgers reconcile source-to-route membership. Independent projection checks cover six supplemental and four physician row families only; other families require separate projection/functional verification.","A source row may have multiple verified provider associations; route totals are not unique source records.","Missing projection does not establish source absence or negative provider fact.","Eligibility is per metric, not blanket category exclusion.","County provider associations overlap; independent geographic records are separate.","Municipal population, private runtime and production remain unverified."]}
     write(target/"national.json",{**result,"categoryGroups":categories,"stateResults":state_results,"countyResults":county_results})

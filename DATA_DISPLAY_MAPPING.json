@@ -4714,6 +4714,7 @@
       ],
       "report": "generated-artifacts/provider-intelligence/completion-matrix/national.json",
       "provider": "completion-matrix/{state}.jsonl",
+      "functionalDestinationReceipts": "Every registered group has a primary public and saved section. Existing public and supplemental source delivery receipts independently reconcile group rows and scalar values; completion matrix combines per-route, county and state counts, with metadata and formatted summaries distinguished by group. Counts are delivery contract evidence, not per-route browser or commercial calculation proof.",
       "limitations": "Build diagnostics only. No unsupported source absence or per-route rendering, commercial utilization or production certification inferred."
     },
     "productAccountQualification": {
@@ -4781,6 +4782,135 @@
       "src/services/supplementalPublicEvidence.ts#loadSupplementalPublicEvidenceResult"
     ],
     "projectionContract": "fullStackLineage.groups",
+    "functionalDestinations": [
+      {
+        "id": "equipment",
+        "publicSection": "equipment",
+        "savedSection": "equipment",
+        "groups": [
+          "equipment",
+          "equipment-document-references",
+          "fact-equipment"
+        ]
+      },
+      {
+        "id": "purchasing",
+        "publicSection": "equipment",
+        "savedSection": "purchasing",
+        "groups": [
+          "procurement",
+          "fact-procurement"
+        ]
+      },
+      {
+        "id": "funding",
+        "publicSection": "grants",
+        "savedSection": "purchasing",
+        "groups": [
+          "funding",
+          "retained-awards",
+          "fact-funding"
+        ]
+      },
+      {
+        "id": "quality",
+        "publicSection": "quality",
+        "savedSection": "operations",
+        "groups": [
+          "quality",
+          "physician-scores",
+          "physician-measures",
+          "fact-quality"
+        ]
+      },
+      {
+        "id": "operations",
+        "publicSection": "operations",
+        "savedSection": "operations",
+        "groups": [
+          "operations",
+          "account-context",
+          "service-capabilities",
+          "service-areas",
+          "staffing",
+          "usfa-operations",
+          "nfirs-native-metrics",
+          "neris-native-metrics",
+          "fact-operations",
+          "fact-staff",
+          "fact-service"
+        ]
+      },
+      {
+        "id": "people",
+        "publicSection": "people",
+        "savedSection": "decision_makers",
+        "groups": [
+          "people",
+          "medical-oversight",
+          "operating-contacts",
+          "billing-contacts",
+          "fact-people"
+        ]
+      },
+      {
+        "id": "stations",
+        "publicSection": "stations",
+        "savedSection": "operations",
+        "groups": [
+          "stationDirectory",
+          "stationDirectories",
+          "historical-station-details",
+          "secondary-practice-details",
+          "fact-stations"
+        ]
+      },
+      {
+        "id": "financial",
+        "publicSection": "claims",
+        "savedSection": "medicare",
+        "groups": [
+          "billing",
+          "billingDenials",
+          "payerMix",
+          "billing-link",
+          "medicare",
+          "medicaid",
+          "payment-identity",
+          "physician-annual",
+          "physician-procedures",
+          "official-enrollments",
+          "wa-rate-owner",
+          "wa-contractor",
+          "fact-claims"
+        ]
+      },
+      {
+        "id": "identity",
+        "publicSection": "overview",
+        "savedSection": "overview",
+        "groups": [
+          "registry-records",
+          "offices",
+          "official-credentials",
+          "reviewed-provider-geography",
+          "fact-license",
+          "fact-identity"
+        ]
+      },
+      {
+        "id": "source-metadata",
+        "publicSection": "sources",
+        "savedSection": "evidence",
+        "groups": [
+          "evidence-identity",
+          "brief-status",
+          "award-edition",
+          "public-assistance-edition",
+          "state-ems-edition"
+        ]
+      }
+    ],
     "identity": "Canonical provider association, source record identity and registered value revision are distinct. Native identifiers take precedence; content addressed fallbacks remain labeled.",
     "scopes": [
       "provider",

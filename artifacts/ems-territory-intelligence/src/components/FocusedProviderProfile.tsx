@@ -1,5 +1,5 @@
 import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
-import {ProviderFieldLineage} from './profile/ProviderFieldLineage';
+import {FunctionalFieldEvidence,ProviderFieldLineage} from './profile/ProviderFieldLineage';
 import {ProviderOverviewPreparation} from './profile/ProviderOverviewPreparation';
 import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
@@ -1730,6 +1730,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </header>
           )}
 
+          {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
           {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} />)}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
             <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} equipmentContext={<ProviderStory evidence={publicEvidence} topic="Equipment" />} /></div> : null}

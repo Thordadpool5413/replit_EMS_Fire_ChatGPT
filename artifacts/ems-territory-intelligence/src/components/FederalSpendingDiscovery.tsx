@@ -26,12 +26,12 @@ export function FederalSpendingDiscovery({agencies,onOpen,scope}:{agencies:Agenc
  async function run(page=1){
   if(!state)return;
   reset();const controller=new AbortController();request.current=controller;setBusy(true);
-  const q:FederalQuery={state,fromYear,topic,page,geography,...(scope?.county?{countyFips:scope.county}:{})};
+  const q:FederalQuery={state:scope?.state??state,fromYear,topic,page,geography,...(scope?.county?{countyFips:scope.county}:{})};
   try{const data=await loadFederalDiscovery(q,controller.signal);if(request.current!==controller)return;if(!navigator.onLine)throw Error('Connection lost.');setResult(data);}
   catch(e){if(request.current===controller&&!controller.signal.aborted)setError(e instanceof Error?e.message:'Federal discovery failed.');}
   finally{if(request.current===controller)setBusy(false);}
  }
- const matches=useMemo(()=>federalAccountCandidates(agencies,result?.candidates??[]),[agencies,result]);
+ const matches=useMemo(()=>federalAccountCandidates(scope?[]:agencies,result?.candidates??[]),[agencies,result,scope]);
  const rows=matches.filter(({candidate:c})=>[c.recipient,c.awardNumber,c.awardingAgency,c.description].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
  const current=Math.min(displayPage,Math.max(1,Math.ceil(rows.length/8)));
  return <section className="pi-surface p-4 min-w-0 space-y-3" aria-label="Federal spending discovery" data-testid="federal-spending-discovery">
@@ -61,7 +61,7 @@ export function FederalSpendingDiscovery({agencies,onOpen,scope}:{agencies:Agenc
     <FederalAwardDetailsFields details={c.details}/>
     {c.description&&<details><summary className="text-sm cursor-pointer">Source description</summary><p className="text-sm break-words">{c.description}</p></details>}
     <p className="text-sm">{scope?'Source-geography research only; provider identity has not been evaluated.':labels[status]}</p><a className="inline-flex items-center gap-1 underline text-sm" href={c.sourceUrl} target="_blank" rel="noreferrer">Open original USAspending award <ExternalLink size={12} aria-hidden="true"/></a>
-    {account&&onOpen&&result.warnings===0&&<div><button type="button" className="workspace-button" onClick={()=>onOpen(account)}>Inspect possible grant recipient</button></div>}
+    {!scope&&account&&onOpen&&result.warnings===0&&<div><button type="button" className="workspace-button" onClick={()=>onOpen(account)}>Inspect possible grant recipient</button></div>}
    </li>)}</ul>
    <div className="flex flex-wrap gap-2 items-center"><button className="workspace-button" disabled={current===1} onClick={()=>setDisplayPage(current-1)}>Previous results</button><span className="text-xs">Page {current}</span><button className="workspace-button" disabled={current*8>=rows.length} onClick={()=>setDisplayPage(current+1)}>Next results</button></div>
    <div className="flex flex-wrap gap-2"><button className="workspace-button" disabled={result.query.page===1} onClick={()=>void run(result.query.page-1)}>Previous source page</button><button className="workspace-button" disabled={result.nextPage===null} onClick={()=>void run(result.nextPage??1)}>Next source page</button></div>

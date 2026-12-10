@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import {readFile} from './directBuildReads';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { NerisCatalogDepartment } from '../src/services/nerisStationCatalog';

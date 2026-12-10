@@ -162,3 +162,14 @@ test('reference-only providers have their own actionable queue and exact equipme
  assert.match(html,/not installed inventory, an incumbent, or a qualified opportunity/);
  assert.match(html,/Current verified active notice<\/dt><dd[^>]*>0\s*\/\s*1/);
 });
+
+test('active equipment view displays vendor counts against the full canonical denominator',()=>{
+ const snapshot=buildPortfolioEquipmentPriority([
+ {ref:{state:'FL',source:'registry',id:'usfa:FL:12345'},name:'Reported inventory',city:'Example',kind:'fire',equipment:[{...row('monitor','ZOLL'),status:'In service reported'}]},
+ {ref:{state:'FL',source:'registry',id:'usfa:FL:12346'},name:'Unknown inventory',city:'Example',kind:'fire',equipment:[]}
+ ]);
+ const html=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ assert.match(html,/data-testid="vendor-penetration-monitor"/);
+ assert.match(html,/ZOLL: 1 \/ 2 \(50\.00%\)/);
+ assert.match(html,/Not market share or a live installed-base census/);
+});

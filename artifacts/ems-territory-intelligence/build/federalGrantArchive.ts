@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync} from './directBuildReads';
 import {assertMunicipalBeneficiaryCoverage} from '../src/services/municipalBeneficiaryEvidence';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';

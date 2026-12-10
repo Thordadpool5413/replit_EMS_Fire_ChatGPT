@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from './directBuildReads';
 import type { FemaPublicAssistanceEdition } from '../src/services/femaPublicAssistance';
 
 export const femaPublicAssistanceEdition = JSON.parse(

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile} from './directBuildReads';
 import {createHash} from 'node:crypto';
 import type {HeldClinicalRosterRecord} from '../src/services/clinicalRosterEvidence';
 import type {ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';

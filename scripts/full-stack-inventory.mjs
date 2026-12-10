@@ -109,6 +109,23 @@ const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
 for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
 for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}
 for(const item of datasets)for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
+// Resolve exact literal or template route references in shared clients rather
+// than treating a common URL prefix as proof of a frontend consumer.
+const routeKey=value=>value.replace(/\$\{[^}]+\}|:[A-Za-z_][A-Za-z0-9_]*/g,':param').split('?')[0];
+for(const endpoint of endpoints){
+ const expected=routeKey('/api'+(endpoint.route==='/'?'':endpoint.route));
+ endpoint.sharedClientReferences=[];
+ for(const p of tracked.filter(p=>/^lib\/(api-client-react|replit-auth-web)\/src\/.+\.ts$/.test(p))){
+  const sf=parse(p);
+  walk(sf,n=>{
+   if(!ts.isStringLiteral(n)&&!ts.isNoSubstitutionTemplateLiteral(n)&&!ts.isTemplateExpression(n))return;
+   const value=ts.isTemplateExpression(n)?n.head.text+n.templateSpans.map(span=>':param'+span.literal.text).join(''):n.text;
+   if(!value.startsWith('/api'))return;
+   if(routeKey(value)!==expected&&!(expected==='/api'&&routeKey(value)==='/api/'))return;
+   endpoint.sharedClientReferences.push({path:p,line:line(sf,n),staticEntryPaths:reach.get(p)??[],status:'exact_client_route_reference_not_runtime_verified'});
+  });
+ }
+}
 const loaderPath='generated-artifacts/provider-intelligence/build-loader-reads.json';
 let buildLoaderReceipt={status:'not_collected',scope:'Shared build loader receipts only; no browser or external runtime claim.'};
 if(existsSync(loaderPath)){
@@ -119,8 +136,20 @@ if(existsSync(loaderPath)){
   if(!['generated','retained'].includes(row.kind)||typeof row.asset!=='string'||!/^[-A-Za-z0-9_./]+$/.test(row.asset)||row.asset.split('/').includes('..')||![row.success,row.missing,row.failed].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Invalid build loader receipt');
   const key=row.kind+':'+row.asset;if(reads.has(key))throw Error('Duplicate build loader receipt');reads.set(key,row);
  }
- for(const item of datasets){const r=reads.get('retained:'+item.path);item.buildLoaderReceipt=r?{status:r.success?'read_success_observed':'read_not_successful',success:r.success,missing:r.missing,failed:r.failed}:{status:'not_observed_by_shared_build_loader'};}
- buildLoaderReceipt={status:'collected',sourceCommit:receipt.sourceCommit,profiles:receipt.profiles,states:receipt.states,scope:receipt.scope,trackedDatasetsRead:datasets.filter(d=>d.buildLoaderReceipt.status==='read_success_observed').length,generatedAssetsRead:receipt.reads.filter(r=>r.kind==='generated'&&r.success>0).length,retainedAssetsRead:receipt.reads.filter(r=>r.kind==='retained'&&r.success>0).length};
+ const direct=new Map();
+ if(receipt.directReads!==undefined&&!Array.isArray(receipt.directReads))throw Error('Invalid direct filesystem receipt');
+ if(process.argv.includes('--require-build-loader-receipt')&&!receipt.directReads?.length)throw Error('Required direct filesystem receipts missing');
+ for(const row of receipt.directReads??[]){
+  if(typeof row.asset!=='string'||!/^[-A-Za-z0-9_./]+$/.test(row.asset)||row.asset.split('/').some(p=>p==='..'||!p)||![row.success,row.missing,row.failed].every(v=>Number.isSafeInteger(v)&&v>=0)||direct.has(row.asset))throw Error('Invalid or duplicate direct filesystem receipt');
+  direct.set(row.asset,row);
+ }
+ for(const item of datasets){
+  const r=reads.get('retained:'+item.path),d=direct.get(item.path);
+  item.buildLoaderReceipt=r?{status:r.success?'read_success_observed':'read_not_successful',success:r.success,missing:r.missing,failed:r.failed}:{status:'not_observed_by_shared_build_loader'};
+  item.directBuildReadReceipt=d?{status:d.success?'read_success_observed':'read_not_successful',success:d.success,missing:d.missing,failed:d.failed}:{status:'not_observed_by_instrumented_direct_reader'};
+  item.runtimeReadStatus=r?.success||d?.success?'build_read_observed':r||d?'build_read_attempt_without_success':'no_build_read_observed';
+ }
+ buildLoaderReceipt={status:'collected',sourceCommit:receipt.sourceCommit,profiles:receipt.profiles,states:receipt.states,scope:receipt.scope,trackedDatasetsRead:datasets.filter(d=>d.buildLoaderReceipt.status==='read_success_observed').length,generatedAssetsRead:receipt.reads.filter(r=>r.kind==='generated'&&r.success>0).length,retainedAssetsRead:receipt.reads.filter(r=>r.kind==='retained'&&r.success>0).length,directAssetsRead:[...direct.values()].filter(r=>r.success>0).length,trackedDirectDatasetsRead:datasets.filter(d=>d.directBuildReadReceipt.status==='read_success_observed').length,trackedDatasetsReadByEither:datasets.filter(d=>d.runtimeReadStatus==='build_read_observed').length,trackedDatasetsWithoutObservedBuildRead:datasets.filter(d=>d.runtimeReadStatus!=='build_read_observed').length};
 }else if(process.argv.includes('--require-build-loader-receipt'))throw Error('Required national build loader receipt missing');
 const report={schemaVersion:1,buildLoaderReceipt,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});

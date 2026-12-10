@@ -32,4 +32,13 @@ assert.equal(byPath.get(app+'/public/registry/nppes/part-000.gz.b64')?.inventory
 assert.ok(byPath.get('scripts/fixtures/census-2026-county-identities.json')?.consumers.some(
  ref=>ref.consumer===app+'/build/assembleProviders.ts'&&ref.kind==='exact_static_path',
 ),'The Census county identity reference must trace to the production catalog build');
+if(report.buildLoaderReceipt.status==='collected'&&report.buildLoaderReceipt.trackedDatasetsReadByEither!==undefined){
+ const observed=report.datasets.filter(d=>d.runtimeReadStatus==='build_read_observed');
+ assert.equal(observed.length,report.buildLoaderReceipt.trackedDatasetsReadByEither);
+ assert.equal(observed.length+report.buildLoaderReceipt.trackedDatasetsWithoutObservedBuildRead,report.datasets.length);
+ for(const p of [app+'/build/data/department-awards.json.gz',app+'/build/data/nfirs-2024.json.gz','scripts/fixtures/census-2026-county-identities.json','research/clinical-intelligence/pecos-q4-2026/manifest.json','research/clinical-intelligence/mo-medical-direction-2026-12-02.json','research/clinical-intelligence/ohiohealth-medical-direction-2026-12-02.json']){
+  assert.equal(byPath.get(p)?.directBuildReadReceipt?.status,'read_success_observed','Expected exact direct read: '+p);
+ }
+ assert.ok(report.endpoints.find(x=>x.route==='/auth/user')?.sharedClientReferences.some(x=>x.path==='lib/replit-auth-web/src/use-auth.ts'));
+}
 console.log('Tracked dataset inventory verified',JSON.stringify(report.datasetInventory.fileCountsByKind));

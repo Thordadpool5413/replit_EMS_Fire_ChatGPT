@@ -30,7 +30,8 @@ import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile as readSharedAsset, writeFile, mkdir } from 'node:fs/promises';
+import {readFile,directBuildReadSnapshot} from './directBuildReads';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -104,7 +105,7 @@ globalThis.fetch = async (input) => {
   assert.ok(file.startsWith(root));
   const asset='artifacts/ems-territory-intelligence/public/'+path.relative(root,file).split(path.sep).join('/');
   try {
-    const bytes=await readFile(file);recordLoaderRead(asset,'retained','success');return new Response(bytes);
+    const bytes=await readSharedAsset(file);recordLoaderRead(asset,'retained','success');return new Response(bytes);
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {recordLoaderRead(asset,'retained','missing');return new Response(null,{status:404});}
     recordLoaderRead(asset,'retained','failed');throw err;
@@ -1450,5 +1451,5 @@ if(buildReceiptPath){
  const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
  assert.match(sourceCommit,/^[a-f0-9]{40,64}$/);
  await mkdir(path.dirname(buildReceiptPath),{recursive:true});
- await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim reads only. Direct filesystem reads, module imports, browser consumers and external API behavior are separate.',reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
+ await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim and explicitly instrumented direct filesystem reads are separate. Module imports, browser consumers and external API behavior are not certified.',directReads:directBuildReadSnapshot(),reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
 }

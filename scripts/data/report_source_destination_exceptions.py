@@ -155,10 +155,15 @@ def report(root,out,contract,registry=REGISTRY):
                  projectionClassification="observed" if mapped[k] else "field_not_observed_in_populated_group" if observed_groups[v["group"]] else "group_not_observed",
                  rawSourceAvailability="not_determined_by_projection" if not mapped[k] else "projected_value_observed",
                  presentationVerification="not_established_by_field_counts") for k,v in sorted(declared.items())]
+    from federal_field_investigation import audit_federal_field_paths, classify_unobserved
+    federal_audit=audit_federal_field_paths(root,states,field,declared)
+    write(out/"federal-field-path-verification.json",federal_audit)
+    investigations=[dict(v,**classify_unobserved(v,federal_audit["paths"].get(v["key"]))) for v in fields if not v["occurrences"]]
     write(out/"unobserved-field-investigation.json",{
-        "scope":"All declared unobserved paths; projection status only, not proof of raw-source absence.",
-        "counts":dict(Counter(v["projectionClassification"] for v in fields if not v["occurrences"])),
-        "paths":[dict(v,action="Trace original source and transformation; determine conditional availability and actual consumer before declaring a defect.") for v in fields if not v["occurrences"]]
+        "scope":"Every unobserved field; independent federal edition and attached value counts where supported. No inference of raw-source absence or verified rendering.",
+        "counts":dict(Counter(v["projectionClassification"] for v in investigations)),
+        "investigationCounts":dict(Counter(v["investigationStatus"] for v in investigations)),
+        "paths":investigations
     })
     write(out/"source-destination-field-report.json",{
         "scope":"Built public projection including supplemental sources. Occurrences may repeat original observations; not raw-source or browser completeness.",
@@ -275,6 +280,8 @@ def report(root,out,contract,registry=REGISTRY):
         "mappedOccurrences":sum(mapped.values()),"reviewOccurrences":sum(unknown.values()),
         "heldSourceRecords":held,"retainedIdentityReview":{"records":sum(identity_review_counts.values()),"groups":len(identity_groups),"byDataset":dict(identity_review_counts),"scope":"Original retained review evidence and exact grouping; not identity resolution"},"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
         "providerLinkedGeographyReview":{"records":geography_reviewed,"byClassification":dict(geography_counts),"scope":"Retained exact-source assessment; not a county assignment or exception closure"},
+        "unobservedFieldInvestigation":dict(Counter(v["investigationStatus"] for v in investigations)),
+        "federalFieldPathVerification":{"editionRecords":federal_audit["editionRecords"],"attachedUniqueRecords":federal_audit["attachedUniqueRecords"]},
         "retainedDatasetInventory":len(inventory["datasets"]),
         "retainedDatasetFileScope":inventory["datasetInventory"],
         "staticInventoryProvenance":inventory["provenance"],

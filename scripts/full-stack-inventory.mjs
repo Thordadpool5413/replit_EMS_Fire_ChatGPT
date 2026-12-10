@@ -108,7 +108,18 @@ const dependencyTrace=traceModuleDependencies({paths:graphPaths,trackedPaths:tra
 const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
 for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
 for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}
-for(const item of datasets)for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
+// Exact module/asset imports are stronger evidence than basename candidates.
+const incoming=new Map();
+for(const edge of dependencyTrace.edges){
+ if(!edge.target||!pathSet.has(edge.target))continue;
+ const list=incoming.get(edge.target)??[];
+ list.push({path:edge.from,line:edge.line,kind:edge.kind,typeOnly:edge.typeOnly,assetMode:edge.assetMode??null,staticEntryPaths:reach.get(edge.from)??[]});
+ incoming.set(edge.target,list);
+}
+for(const item of datasets){
+ for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
+ item.importReferences=incoming.get(item.path)??[];
+}
 // Resolve exact literal or template route references in shared clients rather
 // than treating a common URL prefix as proof of a frontend consumer.
 const routeKey=value=>value.replace(/\$\{[^}]+\}|:[A-Za-z_][A-Za-z0-9_]*/g,':param').split('?')[0];
@@ -151,7 +162,45 @@ if(existsSync(loaderPath)){
  }
  buildLoaderReceipt={status:'collected',sourceCommit:receipt.sourceCommit,profiles:receipt.profiles,states:receipt.states,scope:receipt.scope,trackedDatasetsRead:datasets.filter(d=>d.buildLoaderReceipt.status==='read_success_observed').length,generatedAssetsRead:receipt.reads.filter(r=>r.kind==='generated'&&r.success>0).length,retainedAssetsRead:receipt.reads.filter(r=>r.kind==='retained'&&r.success>0).length,directAssetsRead:[...direct.values()].filter(r=>r.success>0).length,trackedDirectDatasetsRead:datasets.filter(d=>d.directBuildReadReceipt.status==='read_success_observed').length,trackedDatasetsReadByEither:datasets.filter(d=>d.runtimeReadStatus==='build_read_observed').length,trackedDatasetsWithoutObservedBuildRead:datasets.filter(d=>d.runtimeReadStatus!=='build_read_observed').length};
 }else if(process.argv.includes('--require-build-loader-receipt'))throw Error('Required national build loader receipt missing');
-const report={schemaVersion:1,buildLoaderReceipt,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+// Review indexed assets against their actual tracked manifest membership.
+// These dispositions document scope and consumer contracts, not per-record rendering.
+const appRoot='artifacts/ems-territory-intelligence/';
+const indexed=new Map();
+for(const family of ['national','nppes','usfa-stations']){
+ const dir=appRoot+'public/registry/'+family+'/',manifestPath=dir+'index.json';
+ const index=JSON.parse(readFileSync(manifestPath,'utf8'));
+ if(!Array.isArray(index.chunks))throw Error('Invalid registry manifest: '+manifestPath);
+ const seen=new Set();
+ for(const chunk of index.chunks){
+  if(typeof chunk.file!=='string'||!/^[A-Za-z0-9_.-]+$/.test(chunk.file)||chunk.file==='.'||chunk.file==='..'||seen.has(chunk.file)||!pathSet.has(dir+chunk.file))throw Error('Invalid or missing indexed registry asset: '+manifestPath);
+  seen.add(chunk.file);
+  const outside=family==='national'&&!Object.hasOwn(index.byState,chunk.state);
+  const consumer=appRoot+'src/services/'+(family==='national'?'nationalSourceDirectory.ts':family==='nppes'?'bulkRegistryStore.ts':'usfaStationCatalog.ts');
+  const purpose=outside?'retained_outside_51_jurisdiction_catalog':family==='usfa-stations'?'review_only_historical_station_evidence':family==='nppes'?'optional_bulk_registry_candidate_import':'indexed_national_registry_input';
+  indexed.set(dir+chunk.file,{manifest:manifestPath,state:chunk.state,consumer,consumerEntryPaths:reach.get(consumer)??[],purpose});
+ }
+ if(family==='usfa-stations'){
+  if(index.publication!=='review-only'||index.endUserValidationRequired!==true)throw Error('Historical station publication scope changed; review required');
+  const consumer=appRoot+'src/services/usfaStationCatalog.ts';
+  indexed.set(manifestPath,{manifest:manifestPath,consumer,consumerEntryPaths:reach.get(consumer)??[],purpose:'review_only_historical_station_evidence'});
+ }
+}
+for(const item of datasets){
+ const index=indexed.get(item.path),imports=item.importReferences.filter(r=>!r.typeOnly&&r.staticEntryPaths.length);
+ let disposition;
+ if(item.runtimeReadStatus==='build_read_observed')disposition='build_read_observed';
+ else if(item.runtimeReadStatus==='build_read_attempt_without_success')disposition='read_failure_requires_investigation';
+ else if(imports.length)disposition='exact_reachable_import_not_runtime_verified';
+ else if(index)disposition=index.purpose;
+ else if(/\.test\.[^.]+$/.test(item.path))disposition='test_source_not_production_dataset';
+ else if(item.importReferences.some(r=>r.typeOnly&&r.staticEntryPaths.length))disposition='type_contract_not_value_delivery';
+ else if(item.inventoryKind==='retained_evidence_file')disposition='retained_documentary_lineage_requires_review';
+ else disposition='unresolved_consumer_or_source_disposition';
+ item.disposition=disposition;
+ if(index)item.indexedSourceContract=index;
+}
+const datasetDispositions=Object.fromEntries([...new Set(datasets.map(d=>d.disposition))].sort().map(k=>[k,datasets.filter(d=>d.disposition===k).length]));
+const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

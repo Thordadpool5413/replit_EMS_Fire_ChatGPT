@@ -22,7 +22,12 @@ export function traceModuleDependencies({paths,trackedPaths=paths,read,roots,pac
   return matches.length===1?{status:'resolved_extension_or_index',target:matches[0]}:matches.length>1?{status:'ambiguous_local_path',candidates:matches}:{status:'unresolved_local_path'};
  }
  function resolve(from,value){
-  if(value.startsWith('.'))return resolvePath(path.join(path.dirname(from),value));
+  // Explicit Vite asset URL imports resolve to tracked files, not executable modules.
+  if((value.startsWith('.')||value.startsWith('@/'))&&value.endsWith('?url')){
+   const asset=value.slice(0,-4),r=resolve(from,asset);
+   return r.status==='exact_tracked_path'&&r.target?{...r,assetMode:'url'}:{status:'unresolved_asset_url_review'};
+  }
+  if(value.startsWith('.')return resolvePath(path.join(path.dirname(from),value));
   if(value.startsWith('@/')&&from.startsWith('artifacts/ems-territory-intelligence/src/'))return resolvePath('artifacts/ems-territory-intelligence/src/'+value.slice(2));
   if(value.startsWith('@workspace/')){
    const name=value.split('/').slice(0,2).join('/'),pkg=packages[name],suffix=value.slice(name.length);

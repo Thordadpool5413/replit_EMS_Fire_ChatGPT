@@ -218,6 +218,10 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
       return;
     }
     const after = req.get("x-after");
+    if (after !== undefined && !factIdPattern.test(after)) {
+      fail(res, 400, "INVALID_EVIDENCE_CURSOR", "The evidence cursor is invalid.");
+      return;
+    }
     const rows = await db.select()
       .from(sharedEvidenceRecordsTable)
       .where(and(
@@ -227,9 +231,13 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
       ))
       .orderBy(asc(sharedEvidenceRecordsTable.factId))
       .limit(51);
-    const valid = rows.map((row) => ({ row, evidence: readEvidence(row.payload) }))
-      .filter((item): item is { row: typeof rows[number]; evidence: EvidencePayload } => !!item.evidence);
-    const records = valid.slice(0, 50);
+    // Page by stored row identity before validating payloads. A corrupt row
+    // must never terminate the scan or allow its payload to change the identity.
+    const page = rows.slice(0, 50);
+    const records = page.map((row) => ({ row, evidence: readEvidence(row.payload) }))
+      .filter((item): item is { row: typeof rows[number]; evidence: EvidencePayload } =>
+        !!item.evidence && item.evidence.agencyKey === item.row.agencyKey &&
+        item.evidence.factId === item.row.factId);
     res.json({
       records: records.map(({ row, evidence }) => ({
         evidence,
@@ -237,8 +245,8 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
         authorIdentityMapped: row.authorIdentityMapped,
         publishedAt: row.publishedAt.toISOString(),
       })),
-      withheld: rows.length - valid.length,
-      next: valid.length > 50 ? records.at(-1)?.row.factId ?? null : null,
+      withheld: page.length - records.length,
+      next: rows.length > 50 ? page.at(-1)!.factId : null,
     });
   } catch (error) {
     req.log?.error({ err: error }, "Evidence list request failed");

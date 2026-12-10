@@ -3,8 +3,8 @@
 export const publicApiSources=['fema','federal','municipal','sam','feed','chicago','provider-address','address-location','cms-ambulance-services','nppes-practice-locations'] as const;
 export type PublicApiSource=typeof publicApiSources[number];
 type Counts=Record<string,number>;
-export type FederalRowTrace={matched:number;missing:number;added:number;equalRows:number;changedRows:number;changedPaths:Counts;unverified:boolean};
-export type ApiLineageObservation={source:PublicApiSource;status:'validated'|'rejected';retained:Counts;unchangedValues:Counts;changedValues:Counts;withheldOrTransformed:Counts;derived:Counts;truncated:boolean;federalRows?:FederalRowTrace};
+export type NativeRowTrace={matched:number;missing:number;added:number;equalRows:number;changedRows:number;changedPaths:Counts;unverified:boolean};
+export type ApiLineageObservation={source:PublicApiSource;status:'validated'|'rejected';retained:Counts;unchangedValues:Counts;changedValues:Counts;withheldOrTransformed:Counts;derived:Counts;truncated:boolean;nativeRows?:NativeRowTrace;federalRows?:NativeRowTrace};
 const observations=new Map<PublicApiSource,ApiLineageObservation>();
 const listeners=new Set<()=>void>();
 let snapshot:ApiLineageObservation[]=[];
@@ -30,19 +30,33 @@ function shape(value:unknown){
  }
  visit(value,'',0);return {fields,values,truncated};
 }
-// Compare only the bounded, documented federal candidate collection. Identities
-// and scalar values remain local to the call; only counts and field paths escape.
-// An ambiguous identity or truncated payload cannot certify row conservation.
-function federalRowTrace(before:unknown,after:unknown):FederalRowTrace{
- const result:FederalRowTrace={matched:0,missing:0,added:0,equalRows:0,changedRows:0,changedPaths:Object.create(null),unverified:false};
+// Each family uses its validated contract's native record identity. Never guess
+// a join from a name, location, array offset or mutable description.
+const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const identity=(v:unknown)=>typeof v==='string'&&v.length>0?v:undefined;
+type Collection={field:string;limit:number;key:(row:Record<string,unknown>)=>string|undefined};
+const collections:Partial<Record<PublicApiSource,Collection>>={
+ fema:{field:'candidates',limit:50,key:r=>identity(r.id)},
+ federal:{field:'candidates',limit:25,key:r=>identity(r.id)},
+ municipal:{field:'notices',limit:25,key:r=>identity(r.id)},
+ sam:{field:'notices',limit:20,key:r=>identity(r.id)?.toLowerCase()},
+ chicago:{field:'records',limit:25,key:r=>identity(r.key)},
+ feed:{field:'items',limit:400,key:r=>obj(r.candidate)&&identity(r.candidate.source)&&identity(r.candidate.nativeId)?JSON.stringify([r.candidate.source,r.candidate.nativeId]):undefined},
+ 'cms-ambulance-services':{field:'rows',limit:100,key:r=>identity(r.rowKey)},
+ 'nppes-practice-locations':{field:'rows',limit:1000,key:r=>identity(r.key)},
+};
+// Identities and values are transient; only counts and paths are emitted.
+function nativeRowTrace(contract:Collection,before:unknown,after:unknown):NativeRowTrace{
+ const result:NativeRowTrace={matched:0,missing:0,added:0,equalRows:0,changedRows:0,changedPaths:Object.create(null),unverified:false};
  function index(v:unknown){
-  if(!v||typeof v!=='object')return undefined;
-  const rows=(v as {candidates?:unknown}).candidates;
-  if(!Array.isArray(rows)||rows.length>25)return undefined;
+  if(!obj(v))return undefined;
+  const rows=v[contract.field];
+  if(!Array.isArray(rows)||rows.length>contract.limit)return undefined;
   const map=new Map<string,unknown>();
   for(const row of rows){
-   if(!row||typeof row!=='object'||typeof row.id!=='string'||!row.id||map.has(row.id))return undefined;
-   map.set(row.id,row);
+   if(!obj(row))return undefined;
+   const key=contract.key(row);if(!key||map.has(key))return undefined;
+   map.set(key,row);
   }
   return map;
  }
@@ -77,12 +91,14 @@ function record(source:PublicApiSource,status:ApiLineageObservation['status'],be
   if(x>y)withheldOrTransformed[path]=x-y;
   if(y>x)derived[path]=y-x;
  }
- observations.set(source,{source,status,retained,unchangedValues,changedValues,withheldOrTransformed,derived,truncated:a.truncated||b.truncated,...(source==='federal'&&status==='validated'?{federalRows:federalRowTrace(before,after)}:{})});
+ const contract=collections[source],nativeRows=status==='validated'&&contract?nativeRowTrace(contract,before,after):undefined;
+ if(nativeRows&&(a.truncated||b.truncated))nativeRows.unverified=true;
+ observations.set(source,{source,status,retained,unchangedValues,changedValues,withheldOrTransformed,derived,truncated:a.truncated||b.truncated,...(nativeRows?{nativeRows,...(source==='federal'?{federalRows:nativeRows}:{})}:{})});
  snapshot=[...observations.values()].sort((x,y)=>x.source.localeCompare(y.source));for(const listener of listeners)listener();
 }
 export function validateWithPublicApiLineage<T>(source:PublicApiSource,raw:unknown,validate:(input:unknown)=>T):T{
- // A trace compares typed scalar multisets at normalized paths. Array order and
- // cross-field row identity are not verified here, nor is upstream completeness or rendering.
+ // Aggregate paths and supported native rows are compared, not upstream
+ // completeness, nested-array identity, browser rendering or provider association.
  let result:T;
  try{result=validate(raw);}catch(error){try{record(source,'rejected',raw,undefined);}catch{}throw error;}
  try{record(source,'validated',raw,result);}catch{/* Diagnostics cannot break existing validated data delivery. */}

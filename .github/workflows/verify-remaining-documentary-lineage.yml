@@ -1,0 +1,76 @@
+name: Verify remaining documentary source lineage
+on:
+  pull_request:
+    paths:
+      - 'scripts/data/**'
+      - 'artifacts/ems-territory-intelligence/public/registry/**'
+      - 'artifacts/ems-territory-intelligence/src/services/**'
+      - '.github/workflows/verify-remaining-documentary-lineage.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/data/**'
+      - 'artifacts/ems-territory-intelligence/public/registry/**'
+      - 'artifacts/ems-territory-intelligence/src/services/**'
+      - '.github/workflows/verify-remaining-documentary-lineage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retained-source-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [registry, federal, neris, nppes, overture, historical]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-data-tests
+      - name: Verify fixed worklist and candidate dispositions
+        run: python3 -m unittest discover -s scripts/data -p test_remaining_documentary_lineage.py
+      - name: Replay retained source and compare current locations
+        run: python3 -u scripts/data/verify_remaining_documentary_lineage.py --group ${{ matrix.group }} --output generated-artifacts/documentary-lineage/${{ matrix.group }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documentary-lineage-${{ matrix.group }}
+          path: generated-artifacts/documentary-lineage/
+          if-no-files-found: warn
+          retention-days: 30
+  actual-current-map-and-business-consumers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Actual current frontend parser for every original primary identity
+        run: |
+          set -euo pipefail
+          mkdir -p generated-artifacts/documentary-lineage
+          cp -a artifacts/ems-territory-intelligence/public/registry/locations "$RUNNER_TEMP/current-locations"
+          pnpm --dir scripts exec tsx check-primary-map-consumption.mjs "$RUNNER_TEMP/current-locations"
+          cp "$RUNNER_TEMP/current-locations-frontend-report.json" generated-artifacts/documentary-lineage/
+      - name: Functional equipment, financial and registry consumer parity
+        if: always()
+        run: |
+          pnpm --dir scripts exec tsx --test \
+            ../artifacts/ems-territory-intelligence/src/utils/equipmentComposition.test.ts \
+            ../artifacts/ems-territory-intelligence/src/utils/equipmentGeography.test.ts \
+            ../artifacts/ems-territory-intelligence/src/services/portfolioEquipmentPriority.test.ts \
+            ../artifacts/ems-territory-intelligence/src/services/financialScenarioCalculations.test.ts \
+            ../artifacts/ems-territory-intelligence/src/services/nationalLocationSnapshot.test.ts \
+            ../artifacts/ems-territory-intelligence/src/services/medicaidAreaEvidence.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documentary-current-map
+          path: generated-artifacts/documentary-lineage/
+          if-no-files-found: warn

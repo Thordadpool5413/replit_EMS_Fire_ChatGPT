@@ -72,6 +72,7 @@ export async function getNriCountyContext(
     "NRI_VER",
   ];
   const records: NriCountyContextResponse["records"] = [];
+  const seenCounties = new Set<string>();
   let offset = 0;
 
   while (offset <= MAX_RECORDS) {
@@ -97,13 +98,20 @@ export async function getNriCountyContext(
     const payload = (await response.json()) as {
       error?: { message?: string };
       features?: NriFeature[];
+      exceededTransferLimit?: boolean;
     };
+    if (!payload || typeof payload !== "object") throw new Error("Invalid FEMA county response.");
     if (payload.error) {
       throw new Error(
         payload.error.message || "FEMA National Risk Index returned an error.",
       );
     }
-    const page = Array.isArray(payload.features) ? payload.features : [];
+    if (!Array.isArray(payload.features) ||
+        (payload.exceededTransferLimit !== undefined && typeof payload.exceededTransferLimit !== "boolean")) {
+      throw new Error("Incomplete or invalid FEMA county page.");
+    }
+    const page = payload.features;
+    if (records.length + page.length > MAX_RECORDS) throw new Error("FEMA county retrieval limit exceeded.");
     for (const feature of page) {
       const attrs = feature.attributes ?? {};
       const rawFips = textOrNull(attrs.STCOFIPS);
@@ -113,12 +121,14 @@ export async function getNriCountyContext(
         !rawFips ||
         !/^\d{1,5}$/.test(rawFips) ||
         !rawName ||
-        !rawStateCode ||
+        !rawStateCode || !/^[A-Z]{2}$/.test(rawStateCode) ||
         (stateCode && rawStateCode !== stateCode)
       ) {
-        continue;
+        throw new Error("FEMA county identity or requested scope is invalid.");
       }
       const countyFips = rawFips.padStart(5, "0");
+      if (seenCounties.has(countyFips)) throw new Error("Duplicate FEMA county identity.");
+      seenCounties.add(countyFips);
       records.push({
         countyFips,
         countyName: rawName,
@@ -137,7 +147,10 @@ export async function getNriCountyContext(
         sourceUrl: countyRecordUrl(countyFips),
       });
     }
-    if (page.length < PAGE_SIZE) break;
+    // ArcGIS may return fewer rows than requested while explicitly flagging more.
+    if (payload.exceededTransferLimit === false ||
+        (payload.exceededTransferLimit !== true && page.length < PAGE_SIZE)) break;
+    if (page.length === 0) throw new Error("FEMA county pagination stalled.");
     offset += page.length;
     if (offset >= MAX_RECORDS) {
       throw new Error("FEMA National Risk Index exceeded the safe retrieval limit.");

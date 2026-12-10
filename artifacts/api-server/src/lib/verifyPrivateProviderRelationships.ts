@@ -11,7 +11,7 @@ async function verify(){
  try{
   await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
   await client.query("SET LOCAL statement_timeout = '60s'");
-  const tables=Object.values(schema).filter((value):value is PgTable=>is(value,PgTable)).map(getTableConfig);
+  const tables=Object.values(schema).filter(value=>is(value,PgTable)).map(value=>getTableConfig(value));
   const columns=await client.query("SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=ANY($1::text[])",[tables.map(t=>t.name)]);
   const actual=new Set(columns.rows.map(r=>r.table_name+'.'+r.column_name));
   const expected=new Set(tables.flatMap(t=>t.columns.map(c=>t.name+'.'+c.name)));

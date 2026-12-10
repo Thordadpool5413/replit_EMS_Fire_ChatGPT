@@ -1,7 +1,7 @@
 // Static inventory only. No database connection, credentials, source values or private payloads.
 import ts from 'typescript';
 import {traceModuleDependencies,resolveStaticRouteArgument} from './full-stack-dependency-trace.mjs';
-import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {join,dirname,normalize,basename} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]);
@@ -103,13 +103,26 @@ for(const p of tracked.filter(p=>/^(lib|artifacts)\/.+\/package\.json$/.test(p))
  const pkg=JSON.parse(readFileSync(p,'utf8'));
  if(typeof pkg.name==='string'&&pkg.name.startsWith('@workspace/'))workspacePackages[pkg.name]={directory:dirname(p),exports:pkg.exports};
 }
-const graphPaths=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&!p.includes('/evidence/'));
+const graphPaths=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/|shared\/)/.test(p)&&!p.includes('/evidence/'));
 const dependencyTrace=traceModuleDependencies({paths:graphPaths,trackedPaths:tracked,read:p=>readFileSync(p,'utf8'),packages:workspacePackages,roots:{frontend:'artifacts/ems-territory-intelligence/src/main.tsx',api:'artifacts/api-server/src/index.ts',build:'artifacts/ems-territory-intelligence/vite.config.ts','build-worker':'artifacts/ems-territory-intelligence/build/assembleProviders.ts'}});
 const reach=new Map(dependencyTrace.nodes.map(n=>[n.path,n.reachableFrom]));
 for(const item of modules)item.staticEntryPaths=reach.get(item.path)??[];
 for(const endpoint of endpoints){endpoint.backendEntryPaths=reach.get(endpoint.path)??[];endpoint.candidateConsumerEntryPaths=endpoint.candidateConsumers.map(path=>({path,staticEntryPaths:reach.get(path)??[]}));}
 for(const item of datasets)for(const consumer of item.consumers)consumer.staticEntryPaths=reach.get(consumer.consumer)??[];
-const report={schemaVersion:1,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+const loaderPath='generated-artifacts/provider-intelligence/build-loader-reads.json';
+let buildLoaderReceipt={status:'not_collected',scope:'Shared build loader receipts only; no browser or external runtime claim.'};
+if(existsSync(loaderPath)){
+ const receipt=JSON.parse(readFileSync(loaderPath,'utf8'));
+ if(receipt.schemaVersion!==1||receipt.sourceCommit!==provenance.gitHead||!Array.isArray(receipt.reads)||receipt.states!==51||!Number.isSafeInteger(receipt.profiles)||receipt.profiles<=0)throw Error('Build loader receipt revision or population mismatch');
+ const reads=new Map();
+ for(const row of receipt.reads){
+  if(!['generated','retained'].includes(row.kind)||typeof row.asset!=='string'||!/^[-A-Za-z0-9_./]+$/.test(row.asset)||row.asset.split('/').includes('..')||![row.success,row.missing,row.failed].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Invalid build loader receipt');
+  const key=row.kind+':'+row.asset;if(reads.has(key))throw Error('Duplicate build loader receipt');reads.set(key,row);
+ }
+ for(const item of datasets){const r=reads.get('retained:'+item.path);item.buildLoaderReceipt=r?{status:r.success?'read_success_observed':'read_not_successful',success:r.success,missing:r.missing,failed:r.failed}:{status:'not_observed_by_shared_build_loader'};}
+ buildLoaderReceipt={status:'collected',sourceCommit:receipt.sourceCommit,profiles:receipt.profiles,states:receipt.states,scope:receipt.scope,trackedDatasetsRead:datasets.filter(d=>d.buildLoaderReceipt.status==='read_success_observed').length,generatedAssetsRead:receipt.reads.filter(r=>r.kind==='generated'&&r.success>0).length,retainedAssetsRead:receipt.reads.filter(r=>r.kind==='retained'&&r.success>0).length};
+}else if(process.argv.includes('--require-build-loader-receipt'))throw Error('Required national build loader receipt missing');
+const report={schemaVersion:1,buildLoaderReceipt,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

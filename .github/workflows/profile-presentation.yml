@@ -73,6 +73,8 @@ jobs:
       - run: pnpm --dir artifacts/api-server run build
       - run: node scripts/check-style-ownership.mjs
       - run: pnpm --dir artifacts/ems-territory-intelligence run build
+        env:
+          ATLAS_BUILD_LOADER_RECEIPT: ${{ github.workspace }}/generated-artifacts/provider-intelligence/build-loader-reads.json
       - name: Reconcile the bounded procurement cycle against built public coverage
         run: |
           python3 scripts/report-project-coverage.py --check
@@ -85,7 +87,7 @@ jobs:
           python3 -m unittest discover -s scripts/data -p 'test_source_value_delivery.py'
           python3 scripts/data/validate_source_value_delivery.py
           node --test scripts/full-stack-dependency-trace.test.mjs
-          node scripts/full-stack-inventory.mjs
+          node scripts/full-stack-inventory.mjs --require-build-loader-receipt
           node scripts/check-full-stack-inventory.mjs
           python3 scripts/data/report_source_destination_exceptions.py
           python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json

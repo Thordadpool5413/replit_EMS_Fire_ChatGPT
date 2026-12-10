@@ -30,7 +30,8 @@ import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -84,18 +85,29 @@ const root = fileURLToPath(new URL('../public/', import.meta.url));
 // Exercise exactly the same identity, location, checksum and roster loaders as a browser,
 // using the assets being shipped in this build. A broken route fails the build.
 const generatedFiles = new Map<string, string>();
+// CI-only runtime receipt for the actual shared loader calls during the national
+// assembly. Only relative asset names and counts; never payloads or query values.
+const buildReceiptPath=process.env.ATLAS_BUILD_LOADER_RECEIPT;
+type LoaderReceipt={asset:string;kind:'generated'|'retained';success:number;missing:number;failed:number};
+const loaderReads=new Map<string,LoaderReceipt>();
+function recordLoaderRead(asset:string,kind:LoaderReceipt['kind'],status:'success'|'missing'|'failed'){
+ if(!buildReceiptPath)return;
+ if(!/^[A-Za-z0-9_.\/-]+$/.test(asset)||asset.split('/').some(v=>v==='..'||v===''))throw Error('Unexpected build loader asset name');
+ const key=kind+':'+asset;const record=loaderReads.get(key)??{asset,kind,success:0,missing:0,failed:0};record[status]++;loaderReads.set(key,record);
+}
 globalThis.fetch = async (input) => {
   const url = new URL(String(input), 'https://build.local');
   assert.equal(url.origin, 'https://build.local');
   const generated = generatedFiles.get(url.pathname);
-  if (generated !== undefined) return new Response(generated);
+  if (generated !== undefined) {recordLoaderRead(url.pathname.slice(1),'generated','success');return new Response(generated);}
   const file = path.resolve(root, '.' + url.pathname);
   assert.ok(file.startsWith(root));
+  const asset='artifacts/ems-territory-intelligence/public/'+path.relative(root,file).split(path.sep).join('/');
   try {
-    return new Response(await readFile(file));
+    const bytes=await readFile(file);recordLoaderRead(asset,'retained','success');return new Response(bytes);
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return new Response(null, { status: 404 });
-    throw err;
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {recordLoaderRead(asset,'retained','missing');return new Response(null,{status:404});}
+    recordLoaderRead(asset,'retained','failed');throw err;
   }
 };
 
@@ -1433,3 +1445,10 @@ console.log('Validated commercial coverage',JSON.stringify({asOf:commercialCover
 const unattached = providerProfileEvidence.filter(entry => !attachedEvidence.has(entry.registryKey));
 assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evidence has no route to a profile');
 console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size, attachedEvidence: attachedEvidence.size }));
+
+if(buildReceiptPath){
+ const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+ assert.match(sourceCommit,/^[a-f0-9]{40,64}$/);
+ await mkdir(path.dirname(buildReceiptPath),{recursive:true});
+ await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim reads only. Direct filesystem reads, module imports, browser consumers and external API behavior are separate.',reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
+}

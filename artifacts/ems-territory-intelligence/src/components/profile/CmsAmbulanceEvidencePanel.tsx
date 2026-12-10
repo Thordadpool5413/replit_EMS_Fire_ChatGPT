@@ -4,7 +4,7 @@ import { Banknote, CalendarDays, ClipboardList, Receipt, Truck, Users, type Luci
 import { validateNpiCheckDigit } from '../../services/npiVerificationService';
 import type {Agency} from '../../types';
 import { safeSourceUrl } from './decisionSupport';
-import {profileCmsLookupNpi,loadCmsServiceEvidence,loadMedicareSnapshot,isCmsTransportService,type CmsServiceEvidence,type CmsReportingYear} from '../../services/cmsAmbulanceEvidence';
+import {profileCmsLookupNpi,loadPreferredCmsServiceEvidence,isCmsTransportService,type CmsServiceEvidence,type CmsReportingYear} from '../../services/cmsAmbulanceEvidence';
 const count=(v:number|null)=>v===null?'Not reported':v.toLocaleString(undefined,{maximumFractionDigits:2});
 const money=(v:number|null)=>v===null?'Not reported':v.toLocaleString('en-US',{style:'currency',currency:'USD'});
 function CmsEvidenceMetric({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
@@ -31,11 +31,8 @@ export function CmsAmbulanceEvidencePanel({agency, sourceNpi, autoLoad = false, 
   if(!npi)return;active.current?.abort();
   const c=new AbortController();active.current=c;setBusy(true);setResult(null);setError('');
   try {
-    const snapshot = year === 2024 ? await loadMedicareSnapshot(npi).catch(() => undefined) : undefined;
-    if (!c.signal.aborted) {
-      const data = snapshot ?? await loadCmsServiceEvidence(npi, AbortSignal.any([c.signal, AbortSignal.timeout(45000)]), year);
-      if (active.current === c && !c.signal.aborted) setResult(data);
-    }
+    const data=await loadPreferredCmsServiceEvidence(npi,AbortSignal.any([c.signal,AbortSignal.timeout(45000)]),year);
+    if(active.current===c&&!c.signal.aborted)setResult(data);
   }
   catch{if(active.current===c&&!c.signal.aborted)setError('Federal CMS lookup did not complete. Retry; no values were inferred.');}
   finally{if(active.current===c){setBusy(false);active.current=null;}}

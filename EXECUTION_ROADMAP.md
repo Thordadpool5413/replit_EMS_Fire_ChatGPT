@@ -2,6 +2,8 @@
 
 ## National full-stack completion
 
+**Current execution priority (December 10, 2026):** apply the [authorized retained intelligence remediation amendment](docs/national-full-stack-completion-directive.md#authorized-execution-amendment-retained-intelligence-remediation-2026-12-10), REM-01 through REM-10. Begin with current-revision source and consumer accountability and the highest-impact independently verifiable retained-source correction; preserve open PR work and target exact-head verification. Reuse the existing requirements matrix and checkpoint rather than creating a competing directive. No paid acquisition or new fees are authorized. Broad expansion follows verified acquisition and delivery pathways; targeted evidence recovery and authorized time-sensitive monitoring may continue independently. This is an execution instruction, not evidence that any remediation or production deployment has been completed.
+
 Follow the [national full-stack completion directive](docs/national-full-stack-completion-directive.md) in phase order. Continue independent work when source evidence or production access limits a particular verification. The [reconciliation checkpoint](docs/national-full-stack-reconciliation.md) links the current measurements, verification receipts, and remaining exceptions.
 
 ## December 6 responsive UI regression correction

@@ -90,3 +90,25 @@ describe('ACS county-to-state rollups', () => {
     assert.equal(rollup.medianCountyHouseholdIncome.availableCount, 0);
   });
 });
+
+it('withholds impossible subset rates independently of valid population and income', () => {
+  const a = buildAcsStateRollups(
+    [county('01001'), county('01003')],
+    [metrics('01001', { population: 100, population65Plus: 101, povertyUniverse: 80, populationBelowPoverty: 81 }),
+     metrics('01003', { population: 300, population65Plus: 90, povertyUniverse: 200, populationBelowPoverty: 40 })],
+    ['AA'],
+  ).AA;
+  assert.equal(a.population.value, 400);
+  assert.equal(a.medianCountyHouseholdIncome.value, 50000);
+  assert.equal(a.population65PlusShare.value, null);
+  assert.equal(a.population65PlusShare.partialValue, 30);
+  assert.equal(a.population65PlusShare.availableCount, 1);
+  assert.equal(a.povertyRate.value, null);
+  assert.equal(a.povertyRate.partialValue, 20);
+  assert.equal(a.povertyRate.availableCount, 1);
+  const valid = buildAcsStateRollups([county('01001')], [metrics('01001', {
+    population65Plus: 100, populationBelowPoverty: 0
+  })], ['AA']).AA;
+  assert.equal(valid.population65PlusShare.value, 100);
+  assert.equal(valid.povertyRate.value, 0);
+});

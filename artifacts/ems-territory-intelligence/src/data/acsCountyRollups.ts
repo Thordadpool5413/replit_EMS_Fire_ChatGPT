@@ -100,13 +100,13 @@ export function buildAcsStateRollups(
         ({ row }) =>
           isEstimate(row.population) &&
           row.population > 0 &&
-          isEstimate(row.population65Plus),
+          isEstimate(row.population65Plus) && row.population65Plus <= row.population,
       );
       const povertyRows = matched.filter(
         ({ row }) =>
           isEstimate(row.povertyUniverse) &&
           row.povertyUniverse > 0 &&
-          isEstimate(row.populationBelowPoverty),
+          isEstimate(row.populationBelowPoverty) && row.populationBelowPoverty <= row.povertyUniverse,
       );
       const incomeRows = matched.filter(({ row }) => isEstimate(row.medianHouseholdIncome));
 

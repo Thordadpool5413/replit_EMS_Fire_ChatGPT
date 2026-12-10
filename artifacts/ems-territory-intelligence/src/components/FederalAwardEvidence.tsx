@@ -19,8 +19,8 @@ export function FederalAwardDetailsFields({details:d}:{details?:FederalAwardDeta
 }
 export function FederalAwardCandidateEvidence({candidate:c,sourceState,sourceRecipient}:{candidate:FederalCandidate;sourceState?:string;sourceRecipient?:string}){
  return <article className="pr-source-tile min-w-0 break-words" data-testid="exact-federal-award-candidate">
-  <h4>{c.recipient} · {c.state}</h4>
-  <p>Exact returned award: {c.awardNumber}</p>
+  <h4>{c.recipient} · {c.city?c.city+', ':''}{c.state}</h4>
+  <p>Exact returned award: {c.awardNumber} · {c.kind==='grant'?'Federal assistance award':'Federal contract award'}</p><p>Native award identity: {c.id}</p>
   <p>Reported USAspending amount: {c.awardAmount===null?'Not reported':currency.format(c.awardAmount)}</p>
   <p>Performance dates: {c.startDate??'Not reported'} to {c.endDate??'Not reported'}</p>
   {sourceState&&c.state!==sourceState&&<p role="status">Recipient state differs from the retained source. Review before associating.</p>}

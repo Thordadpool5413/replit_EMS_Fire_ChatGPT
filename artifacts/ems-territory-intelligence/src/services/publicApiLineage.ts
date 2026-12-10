@@ -3,7 +3,8 @@
 export const publicApiSources=['fema','federal','municipal','sam','feed','chicago','provider-address','address-location','cms-ambulance-services','nppes-practice-locations'] as const;
 export type PublicApiSource=typeof publicApiSources[number];
 type Counts=Record<string,number>;
-export type ApiLineageObservation={source:PublicApiSource;status:'validated'|'rejected';retained:Counts;unchangedValues:Counts;changedValues:Counts;withheldOrTransformed:Counts;derived:Counts;truncated:boolean};
+export type FederalRowTrace={matched:number;missing:number;added:number;equalRows:number;changedRows:number;changedPaths:Counts;unverified:boolean};
+export type ApiLineageObservation={source:PublicApiSource;status:'validated'|'rejected';retained:Counts;unchangedValues:Counts;changedValues:Counts;withheldOrTransformed:Counts;derived:Counts;truncated:boolean;federalRows?:FederalRowTrace};
 const observations=new Map<PublicApiSource,ApiLineageObservation>();
 const listeners=new Set<()=>void>();
 let snapshot:ApiLineageObservation[]=[];
@@ -29,6 +30,41 @@ function shape(value:unknown){
  }
  visit(value,'',0);return {fields,values,truncated};
 }
+// Compare only the bounded, documented federal candidate collection. Identities
+// and scalar values remain local to the call; only counts and field paths escape.
+// An ambiguous identity or truncated payload cannot certify row conservation.
+function federalRowTrace(before:unknown,after:unknown):FederalRowTrace{
+ const result:FederalRowTrace={matched:0,missing:0,added:0,equalRows:0,changedRows:0,changedPaths:Object.create(null),unverified:false};
+ function index(v:unknown){
+  if(!v||typeof v!=='object')return undefined;
+  const rows=(v as {candidates?:unknown}).candidates;
+  if(!Array.isArray(rows)||rows.length>25)return undefined;
+  const map=new Map<string,unknown>();
+  for(const row of rows){
+   if(!row||typeof row!=='object'||typeof row.id!=='string'||!row.id||map.has(row.id))return undefined;
+   map.set(row.id,row);
+  }
+  return map;
+ }
+ const a=index(before),b=index(after);
+ if(!a||!b){result.unverified=true;return result;}
+ for(const [id,raw] of a){
+  if(!b.has(id)){result.missing++;continue;}
+  result.matched++;
+  const x=shape(raw),y=shape(b.get(id));
+  if(x.truncated||y.truncated){result.unverified=true;continue;}
+  let equal=true;
+  for(const path of new Set([...Object.keys(x.fields),...Object.keys(y.fields)])){
+   const left=x.values.get(path),right=y.values.get(path);
+   if(x.fields[path]!==y.fields[path]||left?.size!==right?.size||[...(left??[])].some(([value,n])=>right?.get(value)!==n)){
+    equal=false;result.changedPaths[path]=(result.changedPaths[path]??0)+1;
+   }
+  }
+  if(equal)result.equalRows++;else result.changedRows++;
+ }
+ for(const id of b.keys())if(!a.has(id))result.added++;
+ return result;
+}
 function record(source:PublicApiSource,status:ApiLineageObservation['status'],before:unknown,after:unknown){
  const a=shape(before),b=shape(after),retained:Counts=Object.create(null),unchangedValues:Counts=Object.create(null),changedValues:Counts=Object.create(null),withheldOrTransformed:Counts=Object.create(null),derived:Counts=Object.create(null);
  for(const path of new Set([...Object.keys(a.fields),...Object.keys(b.fields)])){
@@ -41,7 +77,7 @@ function record(source:PublicApiSource,status:ApiLineageObservation['status'],be
   if(x>y)withheldOrTransformed[path]=x-y;
   if(y>x)derived[path]=y-x;
  }
- observations.set(source,{source,status,retained,unchangedValues,changedValues,withheldOrTransformed,derived,truncated:a.truncated||b.truncated});
+ observations.set(source,{source,status,retained,unchangedValues,changedValues,withheldOrTransformed,derived,truncated:a.truncated||b.truncated,...(source==='federal'&&status==='validated'?{federalRows:federalRowTrace(before,after)}:{})});
  snapshot=[...observations.values()].sort((x,y)=>x.source.localeCompare(y.source));for(const listener of listeners)listener();
 }
 export function validateWithPublicApiLineage<T>(source:PublicApiSource,raw:unknown,validate:(input:unknown)=>T):T{

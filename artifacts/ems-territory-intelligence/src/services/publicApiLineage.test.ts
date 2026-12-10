@@ -27,3 +27,20 @@ test('shared field counts distinguish changed scalars, types and duplicate multi
  assert.equal(report.changedValues.flag,1);assert.equal(report.changedValues.unreported,1);assert.equal(report.changedValues.secret,1);
  assert.equal(JSON.stringify(report).includes('original-token'),false);assert.equal(JSON.stringify(report).includes('changed-token'),false);
 });
+
+test('federal trace detects value swaps across native identities even when aggregate path counts match',()=>{
+ const raw={candidates:[{id:'ASST_NON_first',awardAmount:10},{id:'ASST_NON_second',awardAmount:20}]};
+ validateWithPublicApiLineage('federal',raw,()=>({candidates:[{id:'ASST_NON_first',awardAmount:20},{id:'ASST_NON_second',awardAmount:10}]}));
+ const report=publicApiLineageSnapshot().find(x=>x.source==='federal')!;
+ assert.equal(report.unchangedValues['candidates[].awardAmount'],2);
+ assert.equal(report.federalRows?.matched,2);
+ assert.equal(report.federalRows?.changedRows,2);
+ assert.equal(report.federalRows?.changedPaths.awardAmount,2);
+ assert.ok(!JSON.stringify(report).includes('ASST_NON_first'));
+ validateWithPublicApiLineage('federal',raw,()=>({candidates:[...raw.candidates].reverse()}));
+ assert.equal(publicApiLineageSnapshot().find(x=>x.source==='federal')?.federalRows?.equalRows,2);
+ validateWithPublicApiLineage('federal',raw,()=>({candidates:[raw.candidates[0]]}));
+ assert.equal(publicApiLineageSnapshot().find(x=>x.source==='federal')?.federalRows?.missing,1);
+ validateWithPublicApiLineage('federal',{candidates:[raw.candidates[0],raw.candidates[0]]},()=>raw);
+ assert.equal(publicApiLineageSnapshot().find(x=>x.source==='federal')?.federalRows?.unverified,true);
+});

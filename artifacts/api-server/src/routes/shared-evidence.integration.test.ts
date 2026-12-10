@@ -90,6 +90,55 @@ test("Replit evidence API enforces membership, independent review, and immutable
     assert.equal(history.body.status, "approved");
     assert.equal(history.body.decisions[0].reviewerUid, "reviewer");
     assert.equal((await request(decisions, "author-reviewer", decision)).status, 409);
+
+    // All requests hit the real Express route and disposable CI database.
+    // A fully withheld page still has a cursor and cannot hide later evidence.
+    const pagedKey = "FDID:FL:98765";
+    const pagedPath = root + "/agencies/" + encodeURIComponent(pagedKey);
+    const pagedRows = Array.from({length: 51}, (_,i) => {
+      const factId = "page_" + String(i).padStart(3,"0");
+      return {workspaceId,agencyKey:pagedKey,factId,authorUid:"editor",authorIdentityMapped:true,
+        payload:{...evidence,agencyKey:pagedKey,factId: i<50?"wrong_"+factId:factId}};
+    });
+    await db.insert(sharedEvidenceRecordsTable).values(pagedRows);
+    const first = await request(pagedPath,"viewer");
+    assert.equal(first.status,200);
+    assert.deepEqual(first.body.records,[]);
+    assert.equal(first.body.withheld,50);
+    assert.equal(first.body.next,"page_049");
+    const last = await request(pagedPath,"viewer",undefined,{"X-After":first.body.next});
+    assert.equal(last.status,200);
+    assert.equal(last.body.withheld,0);
+    assert.equal(last.body.next,null);
+    assert.deepEqual(last.body.records.map((r:{evidence:{factId:string}})=>r.evidence.factId),["page_050"]);
+    assert.equal((await request(pagedPath,"viewer",undefined,{"X-After":"not a cursor"})).status,400);
+    // Exercise the frontend client over HTTP, not a fabricated response.
+    const {listSharedEvidence,evidenceRole,loadEvidenceDecisions} = await import("../../../ems-territory-intelligence/src/services/sharedEvidenceReplit");
+    const session={workspace:workspaceId};
+    const viewer={id:"viewer",email:null,firstName:null,lastName:null,profileImageUrl:null};
+    const originalFetch=globalThis.fetch;
+    globalThis.fetch=async(input,init)=>{
+      assert.equal(typeof input,"string");
+      assert.ok(String(input).startsWith("/api/evidence/"));
+      const headers=new Headers(init?.headers);
+      headers.set("Authorization","Bearer ci-viewer");
+      headers.set("Origin",base);
+      headers.set("Sec-Fetch-Site","same-origin");
+      return originalFetch(base+String(input).slice(4),{...init,headers});
+    };
+    try{
+      assert.equal(await evidenceRole(session,viewer),"viewer");
+      const clientFirst=await listSharedEvidence(session,viewer,pagedKey);
+      assert.equal(clientFirst.withheld,50);assert.equal(clientFirst.next,"page_049");
+      const clientLast=await listSharedEvidence(session,viewer,pagedKey,clientFirst.next);
+      assert.equal(clientLast.records.length,1);
+      assert.equal(clientLast.records[0].evidence.factId,"page_050");
+      assert.equal(clientLast.records[0].evidence.value,evidence.value);
+      const reviewedPage=await listSharedEvidence(session,viewer,agencyKey);
+      const record=reviewedPage.records.find(r=>r.evidence.factId==="fact_1")!;
+      assert.ok(record);
+      assert.equal((await loadEvidenceDecisions(session,viewer,record)).status,"approved");
+    }finally{globalThis.fetch=originalFetch;}
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     await pool.end();

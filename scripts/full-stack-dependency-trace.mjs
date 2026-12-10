@@ -27,7 +27,7 @@ export function traceModuleDependencies({paths,trackedPaths=paths,read,roots,pac
    const asset=value.slice(0,-4),r=resolve(from,asset);
    return r.status==='exact_tracked_path'&&r.target?{...r,assetMode:'url'}:{status:'unresolved_asset_url_review'};
   }
-  if(value.startsWith('.')return resolvePath(path.join(path.dirname(from),value));
+  if(value.startsWith('.'))return resolvePath(path.join(path.dirname(from),value));
   if(value.startsWith('@/')&&from.startsWith('artifacts/ems-territory-intelligence/src/'))return resolvePath('artifacts/ems-territory-intelligence/src/'+value.slice(2));
   if(value.startsWith('@workspace/')){
    const name=value.split('/').slice(0,2).join('/'),pkg=packages[name],suffix=value.slice(name.length);

@@ -70,10 +70,15 @@ export async function listSharedEvidence(session: EvidenceSession, user: AuthUse
     `/workspaces/${encode(session.workspace)}/agencies/${encode(agencyKey)}`,
     { headers: cursor ? { "X-After": cursor } : undefined },
   );
+  if (!page || !Array.isArray(page.records) || page.records.length > 50 ||
+      !Number.isSafeInteger(page.withheld) || page.withheld < 0 ||
+      page.withheld + page.records.length > 50 ||
+      (page.next !== null && (typeof page.next !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(page.next))) ||
+      (cursor && page.next === cursor)) throw new Error("Invalid evidence page or cursor.");
   const records: PublishedEvidence[] = [];
   let withheld = page.withheld;
   for (const raw of page.records) {
-    const evidence = readSharedEvidence(raw.evidence, agencyKey, raw.evidence?.factId);
+    const evidence = raw && readSharedEvidence(raw.evidence, agencyKey, raw.evidence?.factId);
     if (!evidence || typeof raw.authorUid !== "string" || typeof raw.authorIdentityMapped !== "boolean" ||
         !Number.isFinite(Date.parse(raw.publishedAt))) {
       withheld += 1;

@@ -143,8 +143,8 @@ export function capitalProjectGaps(project:CapitalProject){
 }
 /** Use the reconciled state, not the independent proposal, in call preparation.
  * Each fact retains its own source; never substitute a generic contact or sum packages. */
-export function capitalProjectFacts(rows:readonly ProviderEquipmentEvidence[],asOf?:string){
- return buildCapitalProjects(rows,asOf).flatMap(p=>p.observations.map(o=>({
+export function capitalProjectFacts(rows:readonly ProviderEquipmentEvidence[],asOf?:string,now=Date.now()){
+ return buildCapitalProjects(rows,asOf,now).flatMap(p=>p.observations.map(o=>({
   label:p.projectId+' · '+p.label,
   source:o.equipment.source,
   detail:[p.label,'As of '+p.asOf,p.replacementDocumented?'Documented replacement scope':'Equipment acquisition / replacement intent not established',o.project.relationship+' · '+o.project.stage+' · '+o.project.eventOn,'Source record '+o.project.sourceRecordId,...capitalObservationFields(o).map(([k,v])=>k+': '+v),o.equipment.details,'Next: '+p.nextAction].join(' · ')

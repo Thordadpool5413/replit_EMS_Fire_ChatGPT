@@ -46,3 +46,17 @@ test('unknown, explicit NERIS no medical and conflicting scope are distinct; air
  assert.ok(conflict.conflictingMedicalScope);assert.ok(conflict.noMedicalReported);
  assert.ok(matchesProviderService(conflict,'ALS','Nontransport'));
 });
+
+test('segmentation counts observed pairs, no-medical, conflicts and unknown separately across overlapping geography',async()=>{
+ const {measureProviderSegmentation,segmentationByGeography}=await import('./providerSegmentationCoverage');
+ const fixture=(id:string,serviceClassification:ReturnType<typeof classifyProviderServices>)=>({ref:{state:'FL',source:'registry' as const,id:'usfa:FL:'+id},name:id,city:'Example',kind:'combined' as const,countyFips:'12009',serviceClassification});
+ const a={...fixture('1',classifyProviderServices([],capabilities('ALS NO TRANSPORT, BLS TRANSPORT'))),associatedCounties:[{fips:'12095',name:'Orange'}]};
+ const b=fixture('2',classifyProviderServices([],capabilities('NO MEDICAL')));
+ const c=fixture('3',classifyProviderServices([],undefined));
+ const d=fixture('4',classifyProviderServices([],capabilities('ALS TRANSPORT, NO MEDICAL')));
+ const rows=[a,b,c,d],m=measureProviderSegmentation(rows);
+ assert.equal(m.providers,4);assert.equal(m.pairs['ALS/Transport'],1);assert.equal(m.pairs['ALS/Nontransport'],1);assert.equal(m.pairs['BLS/Transport'],1);assert.equal(m.clinicalUnreported,2);assert.equal(m.noMedicalReported,2);assert.equal(m.noSourceClassification,1);assert.equal(m.conflictingMedicalScope,1);
+ const geo=segmentationByGeography(rows);
+ assert.equal(geo.counties['FL/12095'].providers,1);assert.equal(geo.states.FL.providers,4);assert.equal(geo.national.providers,4);
+ assert.throws(()=>measureProviderSegmentation([a,a]));
+});

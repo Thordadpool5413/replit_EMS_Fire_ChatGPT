@@ -10,6 +10,7 @@ import type { Agency } from '../../types';
 import { getAgencyMonitorBenchmarkId, type AgencyTcoComparison } from '../../data/clinicalAndCompetitiveIntelligence';
 import type { ServiceMode } from './AgencyIntelligenceBrief';
 import { safeSourceUrl } from '../../services/factReviewStore';
+import {replacementCapitalScenario,claimsRecoveryScenario} from '../../services/financialScenarioCalculations';
 
 const isNum = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
 const usd = (v: number | null | undefined) => (isNum(v) ? `$${Math.round(v).toLocaleString()}` : 'Not reported');
@@ -72,7 +73,7 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
 }) => {
   const cms = agency.cmsData ?? ({} as Agency['cmsData']);
   const units = agency.installedFleet?.defibUnitsCount;
-  const hasUnits = isNum(units) && Number.isInteger(units) && units > 0;
+  const hasUnits = isNum(units) && Number.isSafeInteger(units) && units > 0;
   const unitReason = !isNum(units) ? 'Reported monitor unit count is missing.'
     : units === 0 ? 'Reported monitor count is 0; there are no recorded units to compare.'
     : 'Reported monitor unit count is not a positive whole number. Confirm the recorded quantity before using a scenario.';
@@ -91,27 +92,24 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
   const invalidPayer = reported.some(p => (p.value as number) < 0 || (p.value as number) > 100);
   const payerDiscrepancy = invalidPayer || payerSum > 100.5 || (allReported && payerSum < 99.5);
 
+  const capital=replacementCapitalScenario(units,includedUnits,unitMsrp,tradeInPerUnit);
+  const recovery=claimsRecoveryScenario(recoveryPool,capturePct);
   const scenarios = useMemo(() => {
     const list: Array<{ id: Scenario; label: string; available: boolean; why: string }> = [
       { id: 'operating', label: '5-year operating cost', available: Boolean(tcoModel && hasUnits && recognized), why: !hasUnits ? unitReason : !recognized ? 'Recorded monitor model does not match a benchmark. Select a comparison model below to run it as an assumption.' : '' },
-      { id: 'capital', label: 'Replacement capital', available: hasUnits, why: unitReason },
-      { id: 'recovery', label: 'Claims recovery', available: transports && recoveryPool != null, why: !transports ? 'Not applicable to a non-transport fire department.' : 'Denied amount with scope, period and source is not recorded.' },
+      { id: 'capital', label: 'Replacement capital', available: capital!==null, why: !hasUnits?unitReason:'Confirm valid nonnegative pricing, credit and whole-unit assumptions.' },
+      { id: 'recovery', label: 'Claims recovery', available: transports && recovery!==null, why: !transports ? 'Not applicable to a non-transport fire department.' : recoveryPool==null?'Denied amount with scope, period and source is not recorded.':'Confirm a nonnegative denied amount and a capture assumption from 0 to 100%.' },
     ];
     return list;
-  }, [tcoModel, hasUnits, unitReason, recognized, transports, recoveryPool]);
+  }, [tcoModel, hasUnits, unitReason, recognized, transports, recoveryPool,capital,recovery]);
   const firstAvailable = scenarios.find((s) => s.available)?.id ?? 'capital';
   const [scenario, setScenario] = useState<Scenario>(firstAvailable);
   const active = scenarios.find((s) => s.id === scenario)!;
 
-  const requestedUnits=includedUnits ?? units;
-  const n = hasUnits && typeof requestedUnits==='number' && Number.isSafeInteger(requestedUnits) && requestedUnits>=0 ? Math.min(requestedUnits, units) : null;
-  const effectiveTradeIn = Math.min(tradeInPerUnit, unitMsrp);
-  const tradeInClamped = tradeInPerUnit > unitMsrp;
-  const gross = n != null ? n * unitMsrp : null;
-  const credit = n != null ? n * effectiveTradeIn : null;
-  const net = gross != null && credit != null ? gross - credit : null;
-  const zollOperating = tcoModel ? tcoModel.zollServiceTotal + tcoModel.zollBatteryTotal + tcoModel.zollConsumablesTotal : null;
-  const recovery = recoveryPool != null ? Math.round(recoveryPool * (capturePct / 100)) : null;
+  const n=capital?.units??null;
+  const tradeInClamped=capital?.tradeInClamped??false;
+  const gross=capital?.gross??null,credit=capital?.credit??null,net=capital?.net??null;
+  const zollOperating=tcoModel?tcoModel.zollServiceTotal+tcoModel.zollBatteryTotal+tcoModel.zollConsumablesTotal:null;
 
   return (
     <div className="afi" data-testid="financial-intelligence">

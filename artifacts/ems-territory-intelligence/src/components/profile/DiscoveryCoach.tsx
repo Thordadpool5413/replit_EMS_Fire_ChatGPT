@@ -56,7 +56,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
   const sourceContext=useProviderSourceContext(ref);
   const boundContext=sourceContext.data&&ref&&sameProvider(sourceContext.data.provider.ref,ref)?sourceContext.data:undefined;
   const {now}=useOpportunityClock(boundContext?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
-  const allFacts=mergeDiscoverySourceContext([...discoveryFacts(evidence,identity),...sources.facts],ref,boundContext,now);
+  const allFacts=mergeDiscoverySourceContext([...discoveryFacts(evidence,identity,now),...sources.facts],ref,boundContext,now);
   const [category,setCategory]=useState('');
   const facts=factsInCategory(allFacts,category) as DiscoveryContextFact[];
   const artwork=evidence?.combinedServices?stationArt:identity?.sourceName==='NERIS'||identity?.sourceName==='USFA NFDR'?fireArt:identity?.sourceName==='NPPES'?emsArt:stationArt;

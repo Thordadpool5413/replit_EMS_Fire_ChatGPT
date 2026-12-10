@@ -11,7 +11,9 @@ export function commercialReadiness(q:Qualification,asOf:string,now=Date.now()){
  return {active,responseReady,quantified,gaps};
 }
 export function commercialReadinessText(q:Qualification,asOf:string,now=Date.now()){
- const r=commercialReadiness(q,asOf,now);
+ return describeCommercialReadiness(commercialReadiness(q,asOf,now));
+}
+export function describeCommercialReadiness(r:ReturnType<typeof commercialReadiness>){
  if(!r.active)return 'No current response-ready competitive notice.';
  return [r.responseReady?'Response prerequisites documented; verify internal bid decision before submission.':'Current notice; response readiness unverified.',r.quantified?'Current positive funding and remaining quantity reported.':'Current positive funding and remaining quantity are not both established.',...r.gaps.map(g=>'Verify: '+g)].join(' · ');
 }

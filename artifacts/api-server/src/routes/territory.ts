@@ -92,8 +92,15 @@ async function getNppesCandidates(
 
   const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error(`CMS NPPES returned HTTP ${response.status}`);
-  const payload = (await response.json()) as { results?: RegistryRecord[] };
-  return Array.isArray(payload.results) ? payload.results : [];
+  const payload = (await response.json()) as {
+    results?: RegistryRecord[]; result_count?: number; Errors?: unknown; errors?: unknown;
+  };
+  // An unavailable or malformed registry response is not a negative identity result.
+  if (!payload || typeof payload !== "object" || payload.Errors || payload.errors ||
+      (!Array.isArray(payload.results) && !(payload.results === undefined && payload.result_count === 0))) {
+    throw new Error("CMS NPPES returned an incomplete response.");
+  }
+  return payload.results ?? [];
 }
 
 function onlySafeAgencyContext(
@@ -161,11 +168,12 @@ router.get(
       const payload = (await response.json()) as {
         NonDisasterAssistanceFirefighterGrants?: Array<Record<string, unknown>>;
       };
-      const sourceRecords = Array.isArray(
-        payload.NonDisasterAssistanceFirefighterGrants,
-      )
-        ? payload.NonDisasterAssistanceFirefighterGrants
-        : [];
+      // An invalid source envelope must not become a successful zero-award result.
+      if (!payload || !Array.isArray(payload.NonDisasterAssistanceFirefighterGrants) ||
+          payload.NonDisasterAssistanceFirefighterGrants.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
+        throw new Error("OpenFEMA returned an incomplete grant response.");
+      }
+      const sourceRecords = payload.NonDisasterAssistanceFirefighterGrants;
 
       const awards = sourceRecords.map((record, index) => ({
         id: String(record.id ?? record.awardNumber ?? `fema-record-${index}`),

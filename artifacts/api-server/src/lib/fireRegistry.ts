@@ -643,13 +643,21 @@ async function queryNerisDepartmentLayer(
     const payload = (await response.json()) as {
       error?: { message?: string };
       features?: NerisFeature[];
+      exceededTransferLimit?: boolean;
     };
     if (payload.error) {
       throw new Error(payload.error.message || "NERIS returned an error.");
     }
-    const page = Array.isArray(payload.features) ? payload.features : [];
+    if (!Array.isArray(payload.features) ||
+        (payload.exceededTransferLimit !== undefined && typeof payload.exceededTransferLimit !== "boolean")) {
+      throw new Error("NERIS department response has no complete feature page.");
+    }
+    const page = payload.features;
+    if (features.length + page.length > MAX_STATE_FEATURES) throw new Error("NERIS department detail retrieval limit exceeded.");
     features.push(...page);
-    if (page.length < ARC_GIS_PAGE_SIZE) break;
+    if (payload.exceededTransferLimit === false ||
+        (payload.exceededTransferLimit !== true && page.length < ARC_GIS_PAGE_SIZE)) return features;
+    if (page.length === 0) throw new Error("NERIS department pagination stalled.");
     offset += page.length;
   }
   if (offset >= MAX_STATE_FEATURES) {

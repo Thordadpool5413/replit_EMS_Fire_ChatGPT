@@ -168,15 +168,33 @@ def validate_aggregate(value):
     return value
 
 
-def code_state():
-    """Bind actual local code/configuration, including newly generated pins."""
+LIBRARY_DECLARATION_OUTPUTS = tuple(
+    pathlib.Path('lib')/name/'dist' for name in (
+        'db', 'api-zod', 'api-client-react', 'integrations-gemini-ai', 'replit-auth-web',
+    )
+)
+
+
+def code_state(*, include_library_declarations=True):
+    """Bind code/configuration, including generated pins and normally declarations.
+
+    Only the initial declaration bootstrap may compare source-only fingerprints.
+    The actual app checks and their receipts always bind the full fingerprint.
+    """
     paths = {pathlib.Path(__file__).resolve()}
     for directory in (ROOT/'scripts', ROOT/'artifacts/ems-territory-intelligence/src',
                       ROOT/'artifacts/api-server/src', ROOT/'lib', ROOT/'packages'):
         for path in directory.rglob('*'):
             if (path.is_file() and path.suffix in {'.py', '.ts', '.tsx', '.mjs', '.cjs', '.js', '.json'}
                 and 'node_modules' not in path.parts and 'evidence' not in path.parts):
+                relative = path.relative_to(ROOT)
+                if (not include_library_declarations and path.name.endswith('.d.ts')
+                    and any(output in relative.parents for output in LIBRARY_DECLARATION_OUTPUTS)):
+                    continue
                 paths.add(path)
+    for directory in (ROOT, ROOT/'artifacts/api-server',
+                      ROOT/'artifacts/ems-territory-intelligence', ROOT/'artifacts/mockup-sandbox'):
+        paths.update(path for path in directory.glob('tsconfig*.json') if path.is_file())
     for path in (ROOT/'package.json', ROOT/'pnpm-lock.yaml', ROOT/'pnpm-workspace.yaml',
                  ROOT/'scripts/package.json', ROOT/'artifacts/ems-territory-intelligence/package.json',
                  ROOT/'artifacts/api-server/package.json'):
@@ -275,6 +293,20 @@ def run_command(command, log):
             'logSha256': digest_file(log)}
 
 
+def prepare_typecheck_libraries(private):
+    """Materialize the declared TypeScript project-reference outputs before sealing inputs."""
+    source_before = code_state(include_library_declarations=False)
+    receipt = run_command(PNPM+['run', 'typecheck:libs'], private/'library-typecheck-bootstrap.log')
+    if code_state(include_library_declarations=False) != source_before:
+        raise ValueError('Source code or configuration changed during library declaration bootstrap')
+    full_state = code_state()
+    (private/'library-typecheck-bootstrap.json').write_bytes(canonical({
+        'sourceCodeStateSha256': source_before, 'fullCodeStateSha256': full_state,
+        'typecheckLibraries': receipt,
+    }))
+    return full_state
+
+
 # Closed failure classifications only. Actual exceptions, paths, provider rows
 # and arbitrary command output stay in the existing runner-local logs.
 FRONTEND_STAGES = frozenset({
@@ -285,7 +317,8 @@ FRONTEND_STAGES = frozenset({
 })
 APP_CHECK_CODES = frozenset({
     'input-binding', 'frontend-command', 'frontend-report', 'frontend-metrics',
-    'typecheck', 'post-check-binding', 'receipt-write', 'coverage-binding',
+    'typecheck', 'post-check-binding', 'post-check-candidate-binding',
+    'post-check-code-binding', 'receipt-write', 'coverage-binding',
     *('frontend-' + stage for stage in FRONTEND_STAGES),
 })
 
@@ -351,8 +384,10 @@ def run_app_checks(directory, private, label, include_phone, session):
         types = run_command(PNPM+['run', 'typecheck'], private/(label+'-typecheck.log'))
     with app_check_step('post-check-binding'):
         after, _, _ = review_binding(directory, include_phone)
-        if before != after or code_state() != source_before:
-            raise ValueError('Inputs or code changed during actual app/typecheck validation')
+        if before != after:
+            raise AppCheckFailure('post-check-candidate-binding')
+        if code_state() != source_before:
+            raise AppCheckFailure('post-check-code-binding')
     receipt = {'schemaVersion': 1, 'session': session, 'includePhoneSites': include_phone,
                'binding': before, 'codeStateSha256': source_before,
                'frontendReportSha256': digest_file(frontend_path),
@@ -422,8 +457,10 @@ class LocalReview:
         session = secrets.token_hex(32)
         hashes = self.result['hashes']
         hashes['sourceCommit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-        hashes['initialCodeStateSha256'] = code_state()
         with self.phase('nonphone_input_binding'):
+            # tsc --build emits declaration files on a clean checkout. Prime them
+            # before sealing the exact full code state; do not relax later checks.
+            hashes['initialCodeStateSha256'] = prepare_typecheck_libraries(self.private)
             binding, backend, nonphone_entries = review_binding(self.nonphone, False)
             self.result['nonphone'] = aggregate_metric(backend['after'])
             hashes.update(nonphoneIndexSha256=binding['indexSha256'],
@@ -603,6 +640,48 @@ class AggregateGuards(unittest.TestCase):
             self.assertNotIn('private address and identity sentinel', console.getvalue())
             self.assertEqual(review.result['phaseOutcomes']['nonphone_app_checks'], 'failed')
             self.assertIn('private address and identity sentinel', (review.private/'nonphone_app_checks.log').read_text())
+
+    def test_library_bootstrap_only_allows_declared_generated_outputs(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            script = root/'scripts/data/run_nppes_phone_local_review.py'
+            source = root/'lib/db/src/index.ts'
+            output = root/'lib/db/dist/index.d.ts'
+            config = root/'tsconfig.base.json'
+            private = root/'private'
+            for path in (script, source, output):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            private.mkdir()
+            script.write_text('# fixture')
+            source.write_text('export const x = 1')
+            config.write_text('{}')
+
+            def emit(command, log):
+                self.assertEqual(command, PNPM+['run', 'typecheck:libs'])
+                output.write_text('export declare const x: 1;')
+                return {'outcome': 'passed', 'exitCode': 0}
+
+            with mock.patch(__name__+'.ROOT', root), mock.patch(__name__+'.__file__', str(script)):
+                before = code_state()
+                source_before = code_state(include_library_declarations=False)
+                with mock.patch(__name__+'.run_command', side_effect=emit):
+                    sealed = prepare_typecheck_libraries(private)
+                self.assertNotEqual(before, sealed)
+                self.assertEqual(sealed, code_state())
+                self.assertEqual(source_before, code_state(include_library_declarations=False))
+                output.write_text('changed declaration')
+                self.assertNotEqual(sealed, code_state())
+                self.assertEqual(source_before, code_state(include_library_declarations=False))
+                config.write_text('{"compilerOptions":{"strict":true}}')
+                self.assertNotEqual(source_before, code_state(include_library_declarations=False))
+
+                def mutate(command, log):
+                    source.write_text('export const x = 2')
+                    return emit(command, log)
+
+                with mock.patch(__name__+'.run_command', side_effect=mutate), self.assertRaises(ValueError):
+                    prepare_typecheck_libraries(private)
 
     def test_changed_candidate_cannot_reuse_successful_receipts(self):
         receipt = {'session': 'local-session', 'binding': {'indexSha256': 'a'*64},

@@ -10,7 +10,7 @@ import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidenc
 import {federalContractObservation,texasGrantObservation,type FederalContractSourceRow,type TexasGrantSourceRow,type OtherFundingObservation} from '../src/services/retainedFundingSource';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
-import { resolveOpenFemaAfgAwards, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
+import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
@@ -44,6 +44,7 @@ if (
 ) {
   throw new Error('Pinned OpenFEMA AFG source edition failed integrity checks');
 }
+const afgRowsByState=indexOpenFemaAfgRowsByState(grants.records);
 export const federalGrantDetailEdition=buildFederalGrantDetails(grants);
 export const federalGrantArchiveEdition=buildFederalGrantArchive(grants);
 export const federalGrantArchiveBySource=new Map(federalGrantArchiveEdition.records.map(r=>[r.femaSourceUrl,r]));
@@ -103,7 +104,9 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     counters.matched++;
     otherDispositions.push({...entry,status:'linked',providerKeys:[key]});
   }
-  const afgAwards = resolveOpenFemaAfgAwards(state, rows, grants,reviewedFemaRecipientLinks(state,rows,grants.records,federalGrantArchiveBySource));
+  const stateGrantRows=afgRowsByState.get(state)??[];
+  const stateEdition={checked:grants.checked,firstFiscalYear:grants.firstFiscalYear,lastFiscalYear:grants.lastFiscalYear,records:stateGrantRows};
+  const afgAwards = resolveOpenFemaAfgAwards(state, rows, stateEdition,reviewedFemaRecipientLinks(state,rows,stateGrantRows,federalGrantArchiveBySource));
   counters.grantRows = afgAwards.counters.sourceRows;
   counters.matched += afgAwards.counters.attachedRows;
   counters.ambiguous += afgAwards.counters.ambiguousRows;

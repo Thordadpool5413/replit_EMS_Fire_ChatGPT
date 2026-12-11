@@ -3,12 +3,16 @@ on:
   pull_request:
     paths:
       - 'scripts/data/review_retained_candidate_release.py'
+      - 'scripts/data/run_nppes_phone_local_review.py'
+      - 'scripts/check-primary-map-consumption.mjs'
       - 'scripts/data/test_retained_candidate_release.py'
       - '.github/workflows/reconcile-retained-candidate-release.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/data/review_retained_candidate_release.py'
+      - 'scripts/data/run_nppes_phone_local_review.py'
+      - 'scripts/check-primary-map-consumption.mjs'
       - 'scripts/data/test_retained_candidate_release.py'
       - '.github/workflows/reconcile-retained-candidate-release.yml'
   workflow_dispatch:

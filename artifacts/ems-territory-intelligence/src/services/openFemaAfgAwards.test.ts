@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { DirectoryProvider } from './providerCatalog';
-import { resolveOpenFemaAfgAwards } from './openFemaAfgAwards';
+import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition } from './openFemaAfgAwards';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 
 const provider = (id: string, state: string, name: string, aliases: string[] = []): DirectoryProvider =>
   ({
@@ -137,4 +139,23 @@ test('exact reviewed award applies only to its own native record, never to simil
  assert.equal(result.counters.attachedRows,1);assert.equal(result.counters.unmatchedRows,1);
  assert.equal(result.byProvider.reviewed[0].identityReview?.recordId,'first');
  assert.throws(()=>resolveOpenFemaAfgAwards('PA',[],input,reviewed),/Reviewed FEMA provider missing/);
+});
+
+test('single-pass AFG state partition conserves the entire pinned original award edition and ordering',()=>{
+ const original=JSON.parse(gunzipSync(readFileSync(new URL('../../build/data/department-awards.json.gz',import.meta.url))).toString()) as OpenFemaAfgEdition;
+ const indexed=indexOpenFemaAfgRowsByState(original.records);
+ const jurisdictions=new Set(original.records.map(row=>row.vendorState));
+ assert.deepEqual(new Set(indexed.keys()),jurisdictions);
+ assert.equal([...indexed.values()].reduce((n,rows)=>n+rows.length,0),original.sourceRows);
+ for(const state of jurisdictions){
+  const expected=original.records.filter(row=>row.vendorState===state);
+  assert.deepEqual(indexed.get(state),expected,state);
+  assert.ok(indexed.get(state)!.every((row,i)=>row===expected[i]),state);
+ }
+ // A scoped batch must produce exactly the same attached, ambiguous and held
+ // dispositions as processing the whole edition for that jurisdiction.
+ const fixtures=[row(),row({id:'ambiguous',vendorName:'Shared Fire Department'}),row({id:'outside',vendorState:'GA'}),row({id:'held',vendorName:'Unidentified Fire Company'})];
+ const providers=[provider('cocoa','FL','Cocoa Fire Rescue'),provider('first','FL','Shared Fire Department'),provider('second','FL','Shared Fire Department')];
+ const batches=indexOpenFemaAfgRowsByState(fixtures);
+ assert.deepEqual(resolveOpenFemaAfgAwards('FL',providers,edition(batches.get('FL')!)),resolveOpenFemaAfgAwards('FL',providers,edition(fixtures)));
 });

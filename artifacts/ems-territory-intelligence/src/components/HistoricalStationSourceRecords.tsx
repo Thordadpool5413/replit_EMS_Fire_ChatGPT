@@ -27,7 +27,7 @@ export function HistoricalStationSourceRecords({state='all',county}:{state?:stri
  const [open,setOpen]=useState(false);
  const [search,setSearch]=useState('');
  const [limit,setLimit]=useState(25);
- const query=useQuery({queryKey:['historical-station-source-records'],queryFn:loadStationSourceRecords,enabled:open,staleTime:Infinity});
+ const query=useQuery({queryKey:['historical-station-source-records',state],queryFn:({signal})=>loadStationSourceRecords(state,signal),enabled:open,staleTime:Infinity});
  const scoped=useMemo(()=>filterStationSourceRecords(query.data??[],state,county),[query.data,state,county]);
  const matches=useMemo(()=>scoped.filter(r=>{
   const o=r.stationObservation!;

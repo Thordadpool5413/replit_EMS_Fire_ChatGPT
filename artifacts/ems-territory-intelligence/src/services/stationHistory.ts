@@ -38,8 +38,13 @@ export type StationSourceRecord={id:string;status:string;sourceState?:string;sou
 export function filterStationSourceRecords(rows:readonly StationSourceRecord[],state='all',county?:string){
  return rows.filter(row=>row.stationObservation&&(state==='all'||row.sourceState===state)&&(!county||row.sourceCounty===county));
 }
-export async function loadStationSourceRecords():Promise<StationSourceRecord[]>{
- const records=await loadReconciliationSourceLedger<StationSourceRecord>('historical-stations',{signal:AbortSignal.timeout(30000)});
+export async function loadStationSourceRecords(state='all',signal?:AbortSignal):Promise<StationSourceRecord[]>{
+ // Reuse the exact generated per-state ledger instead of downloading the
+ // entire national historical-station payload in every state/county view.
+ // The shared loader checks dataset and state binding; failures never fall
+ // back to an unrelated scope. Source geography is filtered separately.
+ const timeout=AbortSignal.timeout(30000);
+ const records=await loadReconciliationSourceLedger<StationSourceRecord>('historical-stations',{signal:signal?AbortSignal.any([signal,timeout]):timeout},state==='all'?undefined:state);
  if(records.some(row=>!row?.stationObservation))throw Error('Incomplete historical station observations');
  return records;
 }

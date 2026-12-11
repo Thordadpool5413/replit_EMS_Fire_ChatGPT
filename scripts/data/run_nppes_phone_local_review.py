@@ -275,37 +275,100 @@ def run_command(command, log):
             'logSha256': digest_file(log)}
 
 
+# Closed failure classifications only. Actual exceptions, paths, provider rows
+# and arbitrary command output stay in the existing runner-local logs.
+FRONTEND_STAGES = frozenset({
+    'startup', 'baseline-integrity', 'candidate-index', 'shard-integrity',
+    'original-identity', 'address-binding', 'existing-location-preservation',
+    'entry-parser', 'state-map-selection', 'parent-binding', 'listing-consumption',
+    'listing-disagreement', 'aggregate-metrics', 'report-write',
+})
+APP_CHECK_CODES = frozenset({
+    'input-binding', 'frontend-command', 'frontend-report', 'frontend-metrics',
+    'typecheck', 'post-check-binding', 'receipt-write', 'coverage-binding',
+    *('frontend-' + stage for stage in FRONTEND_STAGES),
+})
+
+
+class AppCheckFailure(RuntimeError):
+    def __init__(self, code):
+        if code not in APP_CHECK_CODES:
+            raise ValueError('Unsupported local app failure classification')
+        super().__init__('Required local app check failed; see runner-local diagnostics')
+        self.code = code
+
+
+def frontend_failure_code(log):
+    # Only fixed markers authored by the frontend validator are eligible.
+    # Never export arbitrary lines, stderr, exception messages or record IDs.
+    markers = []
+    if log.is_file():
+        with log.open('rb') as stream:
+            for line in stream:
+                prefix = b'ATLAS_PRIMARY_CHECK_STAGE='
+                if line.startswith(prefix):
+                    try:
+                        stage = line[len(prefix):].strip().decode('ascii')
+                    except UnicodeDecodeError:
+                        continue
+                    if stage in FRONTEND_STAGES:
+                        markers.append(stage)
+    return 'frontend-' + markers[0] if len(markers) == 1 else 'frontend-command'
+
+
+@contextlib.contextmanager
+def app_check_step(code):
+    try:
+        yield
+    except AppCheckFailure:
+        raise
+    except (Exception, SystemExit) as exc:
+        raise AppCheckFailure(code) from exc
+
+
 def run_app_checks(directory, private, label, include_phone, session):
-    before, backend, _ = review_binding(directory, include_phone)
-    source_before = code_state()
-    frontend = run_command(PNPM+['--filter', '@workspace/scripts', 'exec', 'node', '--import', 'tsx',
-                           '../scripts/check-primary-map-consumption.mjs', str(directory/'candidate')],
-                           private/(label+'-frontend.log'))
+    with app_check_step('input-binding'):
+        before, backend, _ = review_binding(directory, include_phone)
+    with app_check_step('input-binding'):
+        source_before = code_state()
+    frontend_log = private/(label+'-frontend.log')
+    try:
+        frontend = run_command(PNPM+['--filter', '@workspace/scripts', 'exec', 'node', '--import', 'tsx',
+                               '../scripts/check-primary-map-consumption.mjs', str(directory/'candidate'), '--closed-diagnostic'],
+                               frontend_log)
+    except (Exception, SystemExit) as exc:
+        raise AppCheckFailure(frontend_failure_code(frontend_log)) from exc
     frontend_path = directory/'candidate-frontend-report.json'
-    parsed = json.loads(frontend_path.read_bytes())
-    if parsed.get('frontendContract') != 'passed':
-        raise ValueError('Actual application location consumption did not pass')
-    for field in ('totalPrimarySourceRecords', 'usableMapped', 'rawMapped', 'requiredMapped', 'targetMet'):
-        if parsed.get(field) != backend['after'].get(field):
-            raise ValueError('Actual application and backend metrics differ')
-    types = run_command(PNPM+['run', 'typecheck'], private/(label+'-typecheck.log'))
-    after, _, _ = review_binding(directory, include_phone)
-    if before != after or code_state() != source_before:
-        raise ValueError('Inputs or code changed during actual app/typecheck validation')
+    with app_check_step('frontend-report'):
+        parsed = json.loads(frontend_path.read_bytes())
+        if parsed.get('frontendContract') != 'passed':
+            raise ValueError('Actual application location consumption did not pass')
+    with app_check_step('frontend-metrics'):
+        for field in ('totalPrimarySourceRecords', 'usableMapped', 'rawMapped', 'requiredMapped', 'targetMet'):
+            if parsed.get(field) != backend['after'].get(field):
+                raise ValueError('Actual application and backend metrics differ')
+    with app_check_step('typecheck'):
+        types = run_command(PNPM+['run', 'typecheck'], private/(label+'-typecheck.log'))
+    with app_check_step('post-check-binding'):
+        after, _, _ = review_binding(directory, include_phone)
+        if before != after or code_state() != source_before:
+            raise ValueError('Inputs or code changed during actual app/typecheck validation')
     receipt = {'schemaVersion': 1, 'session': session, 'includePhoneSites': include_phone,
                'binding': before, 'codeStateSha256': source_before,
                'frontendReportSha256': digest_file(frontend_path),
                'frontend': frontend, 'typecheck': types}
     path = private/(label+'-checks.json')
-    path.write_bytes(canonical(receipt))
-    coverage_path = directory/'coverage-summary.json'
-    coverage = json.loads(coverage_path.read_bytes())
-    if coverage.get('after') != backend['after'] or coverage.get('includePhoneSites') is not include_phone:
-        raise ValueError('Local coverage summary lost its complete backend binding')
-    coverage.update(actualFrontendPassed=True, fullTypecheckPassed=True,
-                    publicationEligible=False, actualFrontend=parsed,
-                    localValidationReceiptSha256=digest_file(path))
-    coverage_path.write_bytes(canonical(coverage))
+    with app_check_step('receipt-write'):
+        path.write_bytes(canonical(receipt))
+    with app_check_step('coverage-binding'):
+        coverage_path = directory/'coverage-summary.json'
+        coverage = json.loads(coverage_path.read_bytes())
+        if coverage.get('after') != backend['after'] or coverage.get('includePhoneSites') is not include_phone:
+            raise ValueError('Local coverage summary lost its complete backend binding')
+        coverage.update(actualFrontendPassed=True, fullTypecheckPassed=True,
+                        publicationEligible=False, actualFrontend=parsed,
+                        localValidationReceiptSha256=digest_file(path))
+        coverage_path.write_bytes(canonical(coverage))
     return receipt, digest_file(path)
 
 
@@ -337,14 +400,19 @@ class LocalReview:
             raise ValueError('Unsupported local review phase')
         self.phase_name = name
         print('Local review phase:', name, flush=True)
-        with (self.private/(name+'.log')).open('w') as log:
-            with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
-                try:
-                    yield
-                except BaseException:
-                    self.result['phaseOutcomes'][name] = 'failed'
-                    traceback.print_exc(file=log)
-                    raise
+        try:
+            with (self.private/(name+'.log')).open('w') as log:
+                with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+                    try:
+                        yield
+                    except BaseException:
+                        self.result['phaseOutcomes'][name] = 'failed'
+                        traceback.print_exc(file=log)
+                        raise
+        except AppCheckFailure as exc:
+            if name in ('nonphone_app_checks', 'final_app_checks') and exc.code in APP_CHECK_CODES:
+                print('Local app check failure: '+name+' / '+exc.code, flush=True)
+            raise
         self.result['phaseOutcomes'][name] = 'passed'
 
     def run(self):
@@ -509,6 +577,32 @@ class AggregateGuards(unittest.TestCase):
 
     def test_closed_labels_reject_record_in_count_key(self):
         self.assertFalse(bounded_counts({'NPI:sentinel': 1}, METHODS))
+
+    def test_app_failure_classification_is_closed(self):
+        import tempfile
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp)
+            log = p/'frontend.log'
+            log.write_text('private address and identity sentinel\nATLAS_PRIMARY_CHECK_STAGE=entry-parser\n')
+            self.assertEqual(frontend_failure_code(log), 'frontend-entry-parser')
+            log.write_text('ATLAS_PRIMARY_CHECK_STAGE=private-address-sentinel\n')
+            self.assertEqual(frontend_failure_code(log), 'frontend-command')
+            log.write_text('ATLAS_PRIMARY_CHECK_STAGE=entry-parser\nATLAS_PRIMARY_CHECK_STAGE=report-write\n')
+            self.assertEqual(frontend_failure_code(log), 'frontend-command')
+            with self.assertRaises(ValueError):
+                AppCheckFailure('private-address-sentinel')
+            review = LocalReview(p/'input', p/'output', p/'aggregate.json')
+            review.private.mkdir(parents=True)
+            console = io.StringIO()
+            with contextlib.redirect_stdout(console), self.assertRaises(AppCheckFailure):
+                with review.phase('nonphone_app_checks'):
+                    with app_check_step('typecheck'):
+                        raise ValueError('private address and identity sentinel')
+            self.assertIn('Local app check failure: nonphone_app_checks / typecheck', console.getvalue())
+            self.assertNotIn('private address and identity sentinel', console.getvalue())
+            self.assertEqual(review.result['phaseOutcomes']['nonphone_app_checks'], 'failed')
+            self.assertIn('private address and identity sentinel', (review.private/'nonphone_app_checks.log').read_text())
 
     def test_changed_candidate_cannot_reuse_successful_receipts(self):
         receipt = {'session': 'local-session', 'binding': {'indexSha256': 'a'*64},

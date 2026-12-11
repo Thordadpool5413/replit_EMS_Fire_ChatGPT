@@ -476,6 +476,34 @@
       "nextAction": "Seek issued orders, executed contract, receiving record, payment ledger and inventory independently."
     },
     {
+      "id": "dearborn-council-agenda-item-18-2026-01-27",
+      "owner": "City of Dearborn",
+      "url": "https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Agenda.pdf#page=19",
+      "access": "Official public council agenda and finance memorandum; selected source facts",
+      "nativeId": "Agenda item 18; January 5, 2026 finance memo; capital project X06254; PDF page 19",
+      "subject": "Dearborn Fire Department, FDID MI 08205",
+      "scope": "One original monitor replacement proposal; corroborated exact resolution 1-47-26",
+      "reportingPeriod": "Memo dated 2026-01-05; agenda 2026-01-27",
+      "fields": [
+        "equipment.model",
+        "equipment.quantity",
+        "equipment.supplier",
+        "equipment.assetContext.capitalProject",
+        "equipment.assetContext.serviceTerm"
+      ],
+      "attribution": "Existing verified canonical provider key; agenda and adopted resolution agree on department, sole source, monitor model, quantity and package amount.",
+      "retention": "Existing selected structured facts in research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json; official document locator retained; no full PDF checksum asserted",
+      "lastSuccessfulRetrieval": "2026-12-10",
+      "acquired": 1,
+      "attributed": 1,
+      "published": 0,
+      "publicationStatus": "Proposed source recovery; exact-head CI and live publication pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts",
+      "evidence": "research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json",
+      "limitations": "Historical request, budget contingency and service terms do not establish present funding, active competition, contract commencement, payment, delivery or inventory.",
+      "nextAction": "Verify adopted FY27 budget, executed contract, delivery, trade-in and current equipment independently."
+    },
+    {
       "id": "dearborn-council-1-47-26",
       "owner": "City of Dearborn",
       "url": "https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Minutes.pdf#page=12",

@@ -58,6 +58,11 @@ const maynard = {
   label: 'Maynard Fire Department AED installation announcement', date: '2025-10-09',
   url: 'https://maynardfd.com/2025/10/09/maynard-fire-announces-five-new-aeds-officially-installed-in-town-thanks-to-local-girl-scout/',
 } satisfies ProviderEvidenceSource;
+// Original municipal agenda finance memo, distinct from the subsequent adopted resolution.
+const dearbornMonitorProposal = {
+  label: 'Dearborn council agenda item 18, January 5 finance memo, PDF page 19', date: '2026-01-27',
+  url: 'https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Agenda.pdf#page=19',
+} satisfies ProviderEvidenceSource;
 const dearbornMonitorApproval = {
   label: 'Dearborn City Council · adopted resolution 1-47-26', date: '2026-01-27',
   url: 'https://dearborn.gov/sites/default/files/2026-01/Jan.%2027%2C%202026%20-%20Council%20Meeting%20Minutes.pdf#page=12',
@@ -149,7 +154,29 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:MI:08205', registryName: 'Dearborn Fire Department',
     equipment: [{
       category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 10,
+      supplier: 'Stryker Sales, LLC', status: 'Proposed purchase',
+      assetContext: { scope: 'department-allocation', quantityBasis: 'requested',
+        serviceTerm: 'Proposed 4-year ProCare and 7-year LIFENET coverage; commencement unverified.',
+        capitalProject: { projectId: 'dearborn-resolution-1-47-26', sourceRecordId: 'dearborn-agenda-item-18-2026-01-05-memo',
+          relationship: 'exact-project', scopeId: 'X06254:monitor', stage: 'proposal', eventOn: '2026-01-05',
+          packageAmount: 643660, fundingStatus: 'requested',
+          fundingBasis: 'January 5 memo: project X06254 had zero approved and available budget; request contingent on FY27 budget adoption. This is historical, not the current balance.',
+          procurementMethod: 'sole-source', purpose: 'replacement',
+          incumbentManufacturer: 'Stryker', incumbentModel: 'LIFEPAK 15 V2',
+          reason: 'Aging cardiac monitor fleet; ten older units proposed for trade-in.',
+          authority: 'Dearborn City Council',
+          limitation: 'Agenda request and trade-in plan only. No executed contract, delivery, payment, current inventory or remaining quantity established.' } },
+      details: 'January 5 finance memo proposes exchanging ten LIFEPAK 15 V2 units for ten LIFEPAK 35 units. The package includes accessories, four years of ProCare and seven years of LIFENET. Payment is deferred until month seven after commencement; commencement and actual payment are unverified.',
+      source: dearbornMonitorProposal,
+    },{
+      category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 10,
       supplier: 'Stryker Sales, LLC', status: 'Purchase approved', approvedOn: dearbornMonitorApproval.date,
+      assetContext: { scope: 'department-allocation', quantityBasis: 'authorized',
+        capitalProject: { projectId: 'dearborn-resolution-1-47-26', sourceRecordId: 'dearborn-resolution-1-47-26-approval',
+          relationship: 'exact-project', scopeId: 'X06254:monitor', stage: 'authorization', eventOn: dearbornMonitorApproval.date,
+          packageAmount: 643660, fundingStatus: 'unknown', procurementMethod: 'sole-source',
+          authority: 'Dearborn City Council',
+          limitation: 'Adopted resolution authorizes a formal contract subject to legal approval. Budget availability, contract execution, delivery, payment and trade-in completion are not established.' } },
       details: 'City Council approved ten monitor defibrillators with accessories and service coverage for the Fire Department.',
       source: dearbornMonitorApproval,
     }],
@@ -167,7 +194,15 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     equipment: [{
       category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 5,
       supplier: 'Stryker Corporation', status: 'Purchase approved', approvedOn: shakerMonitorApproval.date,
-      details: 'City Council authorized five cardiac monitors for the Fire Department, including a seven year maintenance agreement.',
+      assetContext: { scope: 'department-allocation', quantityBasis: 'authorized',
+        serviceTerm: 'Seven-year maintenance agreement in authorized package; commencement unverified.',
+        capitalProject: { projectId: 'shaker-heights-ordinance-26-39', sourceRecordId: 'shaker-heights-ordinance-26-39-approval',
+          relationship: 'exact-project', scopeId: 'ordinance-26-39:monitor', stage: 'authorization', eventOn: shakerMonitorApproval.date,
+          packageAmount: 349793.4, fundingStatus: 'unknown', procurementMethod: 'named-vendor', purpose: 'replacement',
+          reason: 'At the April 27 meeting, the fire chief reported that existing cardiac LIFEPAK units were ten years old and out of warranty.',
+          authority: 'Shaker Heights City Council',
+          limitation: 'Enacted authorization identifies a named supplier. Prior model, prior quantity, acquisition and warranty dates, order, receipt, payment and current inventory are unverified.' } },
+      details: 'City Council authorized five cardiac monitors for the Fire Department, including a seven year maintenance agreement. The fire chief reported ten-year-old, out-of-warranty incumbent units on April 27, 2026.',
       source: shakerMonitorApproval,
     }],
     procurement: [{

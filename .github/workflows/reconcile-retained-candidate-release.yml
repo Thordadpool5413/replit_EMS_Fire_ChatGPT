@@ -1,0 +1,59 @@
+name: Reconcile national retained primary candidates
+on:
+  pull_request:
+    paths:
+      - 'scripts/data/review_retained_candidate_release.py'
+      - 'scripts/data/test_retained_candidate_release.py'
+      - '.github/workflows/reconcile-retained-candidate-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/data/review_retained_candidate_release.py'
+      - 'scripts/data/test_retained_candidate_release.py'
+      - '.github/workflows/reconcile-retained-candidate-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-release-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      REVIEW: generated-artifacts/retained-candidate-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-data-tests
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify deduplication and unchanged release guards
+        run: |
+          python3 -m unittest discover -s scripts/data -p test_retained_candidate_release.py
+          python3 -m unittest discover -s scripts/data -p test_primary_mapping_release.py
+          python3 -m unittest discover -s scripts/data -p test_nppes_extended_components.py
+          python3 -m unittest discover -s scripts/data -p test_nppes_component_qualification.py
+          python3 scripts/data/run_nppes_phone_local_review.py --self-test
+      - name: Replay native sources and exercise actual frontend and API contracts locally
+        run: |
+          python3 -u scripts/data/bootstrap_nppes_phone_local_review.py \
+            --prepare-qualified-profile \
+            --nonphone-output "$REVIEW/nonphone" \
+            --output "$REVIEW/final-review" \
+            --aggregate-output "$REVIEW/aggregate.json"
+      - name: Compare every original identity against the checked-in current snapshot
+        run: |
+          python3 -u scripts/data/review_retained_candidate_release.py \
+            --input "$REVIEW/final-review/final" \
+            --aggregate "$REVIEW/aggregate.json" \
+            --output "$REVIEW/reconciliation-aggregate.json"
+      - name: Ensure no published location shards were modified
+        if: always()
+        run: git diff --exit-code -- artifacts/ems-territory-intelligence/public/registry/locations
+      # Review candidates and record-level diagnostics remain on this runner.
+      # No artifact uploads, external geocoder submission, commits, pushes,
+      # credentials, database changes, deployments or automatic publication.

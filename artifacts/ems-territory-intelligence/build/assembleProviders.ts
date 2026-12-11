@@ -67,7 +67,7 @@ import {
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
-import { classifyProviderServices } from '../src/services/providerServiceClassification';
+import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
@@ -1098,6 +1098,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
   }
   const official = buildOfficialEligibilityState(officialEligibility,state,officialCandidates);
   officialAudit[state] = official.audit;
+  // Reuse the same exact canonical credential associations consumed by the profile view.
+  // No held candidate, new identity or inference of current operating authority enters segmentation.
+  if(state==='MO')for(const input of equipmentEvidencePriorityInputs){
+    if(input.ref.state!==state)continue;
+    const entry=official.shard.byProfile[input.ref.source+'/'+input.ref.id];
+    if(!entry?.credentials.length)continue;
+    assert.ok(input.serviceClassification);
+    input.serviceClassification=mergeReportedCredentialServices(input.serviceClassification,entry.credentials,official.shard.credentialObservedOn);
+  }
   for(const [route,facts] of Object.entries(scopeFactsByProfile)){
     const entry=official.shard.byProfile[route];
     facts.officialEnrollmentRows=entry?.enrollments.length??0;

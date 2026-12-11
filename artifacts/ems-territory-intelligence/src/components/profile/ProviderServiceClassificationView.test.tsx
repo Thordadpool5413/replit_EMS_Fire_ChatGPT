@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
-import {classifyProviderServices,matchesProviderService} from '../../services/providerServiceClassification';
+import {classifyProviderServices,matchesProviderService,mergeReportedCredentialServices} from '../../services/providerServiceClassification';
 import type {ProviderEvidence} from '../../data/providerProfileEvidence';
 
 const evidence:ProviderEvidence={registryKey:'NERIS:FD12345678',registryName:'Fixture',serviceCapabilities:[{label:'NERIS reported EMS capabilities',value:'ALS NO TRANSPORT, BLS TRANSPORT, NO MEDICAL',source:{label:'NERIS department directory',date:'2026-11-29',url:'https://example.gov/source'}}]};
@@ -34,4 +34,10 @@ test('missing service designation is not a negative capability; unsafe source UR
  const html=renderToStaticMarkup(<ProviderServiceClassificationView service={classifyProviderServices([],unsafe)}/>);
  assert.match(html,/ALS NO TRANSPORT/);
  assert.doesNotMatch(html,/javascript:/);
+});
+
+
+test('linked Missouri credential context reaches compact and full source-reported classification rendering',()=>{
+ const service=mergeReportedCredentialServices(classifyProviderServices([]),[{credential:'1015',scope:'ground',classification:'Ground Ambulance',organization:'Fixture',street:'',city:'',zip:'',county:'',reportedState:'MO',sourceUrl:'https://data.mo.gov/resource/e7p8-a69d.json'}],'2026-12-02');
+ for(const compact of [true,false]){const html=renderToStaticMarkup(<ProviderServiceClassificationView service={service} compact={compact}/>);assert.match(html,/Clinical: Unknown/);assert.match(html,/Transport: Transport/);assert.match(html,/Ground Ambulance/);assert.match(html,/Credential 1015/);assert.match(html,/2026-12-02/);assert.match(html,/not independent confirmation of active authority/);}
 });

@@ -1236,7 +1236,7 @@
       "publicationStatus": "Production verification outstanding; actual build counts in reconciliation artifact",
       "storage": "research/clinical-intelligence/mo-operating-credentials-2026-12-02.json",
       "limitations": "No current license status or expiration in source; directory address is not a verified physical headquarters.",
-      "nextAction": "Verify credential status and term independently; resolve unmatched and air operator scope."
+      "nextAction": "Verify original credential-to-reported-service delivery on exact build; retain current status/expiry and all held identity/air-base exceptions; expand only independently supported evidence. Do not infer current authority or clinical level."
     },
     {
       "id": "wa-ground-ambulance-locally-set-rates-20261202",

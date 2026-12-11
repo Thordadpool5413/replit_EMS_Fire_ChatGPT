@@ -27,6 +27,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardList, FileText, HeartPulse, MapPin, Shield, Truck, Landmark, Users, Receipt } from 'lucide-react';
 import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
 import { parseProviderProfileRef } from '../../navigation/providerProfileUrl';
+import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
@@ -93,7 +94,7 @@ function SourceSummary({ profile }: { profile: PublicProviderProfile }) {
   </aside>;
 }
 
-function Operations({ profile, evidence, records }: { profile: PublicProviderProfile; evidence?: ProviderEvidence; records?: readonly PublicProviderProfile[] }) {
+function Operations({ profile, evidence, records, record }: { profile: PublicProviderProfile; evidence?: ProviderEvidence; records?: readonly PublicProviderProfile[]; record?: ProviderProfileRef|null }) {
   const metrics = evidence?.operations ?? [];
   const identity = profile.identity;
   const usfaKey = departmentKey(profile.stateCode, profile.registryKey) ?? (identity?.sourceName === 'USFA NFDR' ? profile.registryKey : undefined);
@@ -105,7 +106,7 @@ function Operations({ profile, evidence, records }: { profile: PublicProviderPro
   });
   return <section className="pr-panel pr-operations">
     <h2 className="pr-icon-heading"><Activity size={21} aria-hidden="true" /> Operations</h2>
-    <ProviderServiceClassificationView service={classifyProviderServices(records??[profile],evidence)} />
+    <ProviderServiceClassificationView record={record} service={classifyProviderServices(records??[profile],evidence)} />
     <ProviderCapabilities evidence={evidence} />
     {metrics.length ? (
       <ProviderMetrics metrics={metrics} />
@@ -365,7 +366,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
             unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
           {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
-          {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} />}
+          {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} record={ref} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
           {ref&&<FunctionalFieldEvidence key={reference+':'+section} record={ref} mode="public" section={section}/>}

@@ -3969,12 +3969,12 @@
           "observedOn"
         ],
         "storage": "official-eligibility-{state}.json",
-        "transform": "Preserve original source fields and scope; no additive inference.",
+        "transform": "Preserve native credential fields. Accepted Missouri Ground Ambulance observations contribute reported transport only; EMRA preserves classification without inferred clinical or transport level.",
         "access": "public",
-        "consumer": "src/components/profile/ProviderFieldLineage.tsx and existing sources presentation",
-        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
-        "route": "Public sources; saved evidence; Sources/Evidence",
-        "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; ProviderOfficialEligibility.tsx; ProviderServiceClassificationView.tsx; build/assembleProviders.ts portfolio segmentation",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts and providerServiceClassification.ts",
+        "route": "Public and saved Sources/Evidence; overview and Operations; national/state/county reported-service portfolio filters",
+        "validation": "scripts/data/validate_integration_verification.py; scripts/data/verify_service_segmentation.py; src/services/providerServiceClassification.test.ts; ProviderServiceClassificationView.test.tsx"
       },
       {
         "id": "wa-rate-owner",

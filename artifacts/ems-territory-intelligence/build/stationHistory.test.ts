@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchHistoricStations,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
+import {historicSites,matchHistoricStations,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
+import {readFileSync} from 'node:fs';
 import type {NerisCatalogDepartment} from '../src/services/nerisStationCatalog';
 
 const row=(overrides:Partial<HistoricStationSite>={}):HistoricStationSite=>({
@@ -96,4 +97,32 @@ test('recover exact named parent and station ordinal at an exact physical addres
  assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[parent,other],new Map([...agencies,['NERIS:FD99999998',other.name]])),{});
  const generic={...parent,name:'Township Fire Department'};
  assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999',NAME:'Township Fire Department Station 2'})],[generic],agencies),{});
+});
+
+test('recover exact retained Chugiak historical sites across a documented operating-form variation',async()=>{
+ const raw=(await historicSites()).get('AK')!;
+ const sourceIds=[264,273,275];
+ const sites=sourceIds.map(id=>{const found=raw.find(r=>r.OBJECTID===id);assert.ok(found);return found;});
+ const parents=JSON.parse(readFileSync(new URL('../public/registry/neris-stations/AK.json',import.meta.url),'utf8')) as NerisCatalogDepartment[];
+ const parent=parents.find(p=>p.id==='FD02020705');assert.ok(parent);
+ const key='FDID:AK:23150',agencies=new Map([[key,parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',sites,parents,agencies,dispositions);
+ assert.equal(dispositions.length,3);
+ assert.deepEqual(dispositions.map(d=>d.stationId),['FD02020705S008','FD02020705S005','FD02020705S007']);
+ assert.ok(dispositions.every(d=>d.providerKey===key&&d.basis==='native_station_operator_form_ordinal_address'&&['linked','no_historical_measure'].includes(d.status)));
+ assert.deepEqual(dispositions.map(d=>d.claimedKey),[key,undefined,undefined]);
+ const held:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',[
+  {...sites[0],FDID:'99999'},
+  {...sites[0],NAME:'Unrelated Fire Department Station 31'},
+  {...sites[0],NAME:'Chugiak Volunteer Fire Department Station 39'},
+  {...sites[0],ADDRESS:'999 Different Road'},
+  {...sites[0],STATE:'WA'},
+ ],parents,agencies,held);
+ assert.ok(held.every(d=>d.status==='identity_conflict'||d.status==='unmatched'));
+ const competing={...parent,id:'FD99999998',stations:parent.stations.filter(s=>s.id==='FD02020705S008').map(s=>({...s,parentId:'FD99999998',id:'ST99999998'}))};
+ const ambiguous:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',[sites[0]],[...parents,competing],new Map([...agencies,['NERIS:FD99999998','Competing Fire Company']]),ambiguous);
+ assert.equal(ambiguous[0].status,'identity_conflict');
 });

@@ -19,6 +19,25 @@
         "https://firecares.nfors.org/departments/75087/bjw-volunteer-fire-company"
       ],
       "nativeNerisKey": "NERIS:FD42033099"
+    },
+    {
+      "recordId": "7a41bc77-eaba-4d8a-a507-0eea8f2dca1e",
+      "awardNumber": "EMW-2024-FG-04917",
+      "recipient": "BJW FIRE CO",
+      "uei": "HNP7YL1QCPB3",
+      "state": "PA",
+      "county": "42033",
+      "city": "WOODLAND",
+      "providerKey": "FDID:PA:17016",
+      "providerName": "Bigler Jackson Woodland (BJW) Volunteer Fire Company",
+      "reviewedOn": "2026-12-11",
+      "method": "Independently bound exact retained FY2025 USAspending transaction 7022_EMW-2024-FG-04917_EMW-2024-FG-04917-0_97.044_0 reports the same legal recipient BJW FIRE CO, UEI HNP7YL1QCPB3, Woodland, PA and Clearfield County 42033 as the separately reviewed 2019 award. Clearfield County and Bradford Township identify the operating fire company; the current canonical FDID and NERIS crosswalk must agree. This review is restricted to this independently checked native award and recipient relationship. The signed federal action obligation is not a purchase, payment, equipment ownership, available funding or active opportunity.",
+      "evidenceUrls": [
+        "https://clearfieldcountypa.gov/291/Fire",
+        "https://www.bradfordtwp.org/local-county-contact-information",
+        "https://firecares.nfors.org/departments/75087/bjw-volunteer-fire-company"
+      ],
+      "nativeNerisKey": "NERIS:FD42033099"
     }
   ]
 }

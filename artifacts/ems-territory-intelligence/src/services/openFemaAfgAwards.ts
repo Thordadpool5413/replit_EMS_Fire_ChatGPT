@@ -175,3 +175,22 @@ export type AfgSourceObservation={
 export function afgSourceObservation(row:OpenFemaAfgRow,observedOn:string):AfgSourceObservation{
  return {awardNumber:row.awardNumber,fiscalYear:row.fiscalYear,awardAmount:row.awardAmount,programName:row.programName,sourceUrl:OPENFEMA_AFG_SOURCE+'/'+encodeURIComponent(row.id),observedOn};
 }
+
+/** The two federal supplements bind to the exact FEMA award. Deliver their
+ * recipient-address county independently of provider identity; never use the
+ * place of performance, a provider's directory county, or a majority vote.
+ * Conflicting or invalid county evidence stays unassigned in this projection. */
+export function retainedAfgRecipientCounty(
+ observation:AfgSourceObservation|undefined,state:string,
+ countyState:ReadonlyMap<string,string>,countyNames:Readonly<Record<string,string>>,
+):string|undefined{
+ if(!observation)return;
+ const detail=observation.federalGrantDetail,archive=observation.federalGrantArchive;
+ if(detail&&(detail.femaSourceUrl!==observation.sourceUrl||detail.awardNumber!==observation.awardNumber||detail.state!==state))return;
+ if(archive&&(archive.femaSourceUrl!==observation.sourceUrl||archive.awardNumber!==observation.awardNumber||archive.state!==state))return;
+ const counties=new Set([...(archive?.recipientCountyFips??[]),...(detail?.recipientCountyFips?[detail.recipientCountyFips]:[])]);
+ if(counties.size!==1)return;
+ const [county]=counties;
+ if(!/^\d{5}$/.test(county)||countyState.get(county)!==state||!Object.hasOwn(countyNames,county))return;
+ return county;
+}

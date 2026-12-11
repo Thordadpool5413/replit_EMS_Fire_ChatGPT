@@ -17,7 +17,7 @@ from backfill_provider_locations import ROOT, PUBLIC, STATES, digest_file
 from build_primary_mapping_release import metric, usable
 from primary_recovery_baseline import load_primary_baseline
 from run_combined_primary_review import required_profiles
-from run_nppes_phone_local_review import aggregate_metric, validate_aggregate
+from run_nppes_phone_local_review import METHODS, aggregate_metric, validate_aggregate
 
 TOTAL = 46791
 STATES = set(STATES)
@@ -151,6 +151,56 @@ def reconcile(current, proposed, profile_candidates, conflicts, stale):
     }
 
 
+def existing_location_review(current, proposed, backend):
+    """Compare every formerly usable location to its exact new decision.
+    Export only fixed categories and counts, never IDs, addresses or points.
+    The original source replay remains the authority; no restoration occurs here.
+    """
+    require(current.keys()==proposed.keys(), 'Existing location population differs')
+    legacy={}
+    for r in backend['legacyNerisAudit']:
+        require(r['key'] in current and r['key'] not in legacy, 'Invalid legacy audit membership')
+        legacy[r['key']]=r
+    conflicts={r['key'] for r in backend['qualifiedSourceConflicts']}
+    stale={r['key'] for r in backend['stalePhoneDonorsWithheld']}
+    selected={r['key'] for r in backend['selected']}
+    require((conflicts|stale|selected)<=current.keys(), 'Invalid review membership')
+    known_reasons={'native-address-coordinate-disagreement','legacy-point-disagrees-with-native-address','legacy-point-not-in-complete-native-address-evidence'}
+    result={k:{'count':0,'byDecision':collections.Counter(),'byLegacyReason':collections.Counter(),'byPriorMethod':collections.Counter(),'byFinalMethod':collections.Counter(),'byState':collections.Counter()} for k in ('lost','changed')}
+    def safe_method(row):
+        method=(row.get('match') or {}).get('method')
+        return method if method in METHODS else 'other_or_unmapped'
+    for key,before in current.items():
+        if not usable(before):continue
+        after=proposed[key]
+        if usable(after) and point(before)==point(after):continue
+        kind='changed' if usable(after) else 'lost'
+        audit=legacy.get(key)
+        withdrawn=audit is not None and audit['accepted'] is False
+        if withdrawn and key in conflicts:decision='legacy_withdrawn_and_source_conflict'
+        elif withdrawn and key in stale:decision='legacy_withdrawn_and_stale_parent'
+        elif withdrawn and key in selected:decision='legacy_withdrawn_replacement_selected'
+        elif withdrawn:decision='legacy_withdrawn_no_replacement'
+        elif key in conflicts:decision='qualified_source_conflict'
+        elif key in stale:decision='stale_phone_parent'
+        elif key in selected:decision='selected_without_legacy_withdrawal'
+        elif after.get('sourceCounty') and after.get('sourceCounty')!=after.get('countyFips'):decision='source_county_disagreement'
+        else:decision='other_requires_investigation'
+        reason=(audit or {}).get('reason')
+        legacy_reason=reason if reason in known_reasons else 'other_retained_reason' if audit else 'no_legacy_audit'
+        row=result[kind]
+        row['count']+=1
+        row['byDecision'][decision]+=1
+        row['byLegacyReason'][legacy_reason]+=1
+        row['byPriorMethod'][safe_method(before)]+=1
+        row['byFinalMethod'][safe_method(after)]+=1
+        require(before['state'] in STATES,'Invalid state in existing location review')
+        row['byState'][before['state']]+=1
+    for row in result.values():
+        require(all(sum(value.values())==row['count'] for name,value in row.items() if name!='count'), 'Existing location review does not reconcile')
+    return result
+
+
 def summarize(directory, aggregate_path, output):
     aggregate = validate_aggregate(read(aggregate_path))
     require(aggregate['status'] in ('passed', 'target-not-met'),
@@ -203,6 +253,8 @@ def summarize(directory, aggregate_path, output):
             'Aggregate and actual snapshot coverage differ')
     require(sum(counts['positiveCandidateDispositions'].values()) ==
             counts['distinctPositiveCandidateIdentities'], 'Candidate union does not reconcile')
+    existing=existing_location_review(current,proposed,backend)
+    require(existing['lost']['count']==counts['lostUsableIdentities'] and existing['changed']['count']==counts['changedExistingUsableLocations'], 'Existing location review totals differ')
     result = {
         'schemaVersion': 1,
         'scope': 'same-runner-retained-candidate-review',
@@ -217,6 +269,7 @@ def summarize(directory, aggregate_path, output):
         'nativeProfilesReplayed': len(receipts),
         'vetoOnlyProfileCandidateObservations': excluded,
         'counts': counts,
+        'existingLocationReview': existing,
         'actualCandidateFrontendAndTypecheckPassed': True,
         'productionCertified': False,
         'containsProviderRecords': False,

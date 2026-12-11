@@ -208,6 +208,22 @@ def validate(d):
         full=county_label(item['NAME'])
         bare=re.sub(r' (county|parish|city|borough|census area|municipality|planning region)$', '', full)
         for label in {full,bare}:county_names[(item['USPS'],label)].add(item['GEOID'])
+    # Reconstruct both exact federal supplements from their native source records
+    # before evaluating any geographic destination; no provider route required.
+    reference_counties={c["GEOID"]:c["USPS"] for c in county_fixture if c["USPS"] in states}
+    federal_afg_expected=federal_grant_supplements(d,afg_original,reference_counties)
+    federal_archive_expected=federal_archive_supplements(d,afg_original)
+    afg_recipient_counties={}
+    for rid in set(federal_afg_expected)|set(federal_archive_expected):
+        counties=set(federal_archive_expected.get(rid,{}).get("recipientCountyFips",[]))
+        recipient=federal_afg_expected.get(rid,{}).get("recipientCountyFips")
+        if recipient:counties.add(recipient)
+        if len(counties)==1:
+            county=next(iter(counties))
+            if reference_counties.get(county)==afg_original[rid]["vendorState"]:afg_recipient_counties[rid]=county
+    reviewed_fema={r["recordId"]:r for r in read(Path("artifacts/ems-territory-intelligence/build/data/reviewed-fema-recipient-links.json"))["records"]}
+    reviewed_fema_seen=set()
+    afg_county_seen=set()
     funding_scope_counts=Counter()
     app_root=Path("artifacts/ems-territory-intelligence")
     state_ems_native=defaultdict(list)
@@ -262,6 +278,26 @@ def validate(d):
                 county=next(iter(matches)) if len(matches)==1 else None
                 record_key=f"{st}/{i}/{row['sourceId']}"
                 basis="Exact reported jurisdiction / Census county equivalent" if county else None
+                if b=="funding-afg":
+                    rid=row["sourceId"]
+                    if rid in afg_recipient_counties:
+                        assert label is None
+                        county=afg_recipient_counties[rid]
+                        assert county in shard["counties"],(st,rid)
+                        basis="USAspending recipient-address county FIPS"
+                    if rid in reviewed_fema:
+                        review=reviewed_fema[rid];original=afg_original[rid]
+                        group=federal_archive_expected[rid]
+                        assert (original["awardNumber"],original["vendorName"],original["vendorState"])==(review["awardNumber"],review["recipient"],review["state"])
+                        assert all(x["values"]["recipient_uei"]==review["uei"] and x["recipientCountyFips"]==review["county"] and x["values"]["recipient_city_name"].upper()==review["city"] for x in group["rows"])
+                        routes={key:route for route,value in links.items() for key in value["sourceKeys"]}
+                        assert routes[review["providerKey"]]==routes[review["nativeNerisKey"]]
+                        assert row["status"]=="linked" and len(row["routes"])==1 and row["routes"][0]["route"]==routes[review["providerKey"]]
+                        events=read(d/("awards-"+st+".json"))["byProvider"][review["providerKey"]]
+                        delivered=[x for x in events if x.get("evidenceId")=="fema-afg:"+rid]
+                        assert len(delivered)==1 and delivered[0]["documentId"]==rid and delivered[0]["identityReview"]["recordId"]==rid
+                        assert delivered[0].get("amount")==original["awardAmount"] and delivered[0]["awardCode"]==original["awardNumber"]
+                        reviewed_fema_seen.add(rid)
                 if b=="funding-other":
                     original=original_other[record_key]
                     if original["kind"]=="federal-contract":
@@ -338,8 +374,13 @@ def validate(d):
                 assert {native_routes.get("NERIS:"+p["id"]) for p,c in matches}=={native_routes[provider]}
                 names=[c for p,c in matches if c.get("name") and words(c["name"])==words(original["NAME"])]
                 assert len(names)==1 and names[0]["id"]==site["stationId"]
-            if entry["basis"]=="native_station_label_address_parent_unresolved_fdid":
-                assert entry.get("claimedKey") and entry["claimedKey"] not in native_routes and entry["candidateKeys"]==[provider]
+            if entry["basis"] in ("native_station_label_address_parent_unresolved_fdid","native_station_operator_form_ordinal_address"):
+                operator_form=entry["basis"]=="native_station_operator_form_ordinal_address"
+                if operator_form:
+                    assert not entry.get("claimedKey") or entry["claimedKey"]==provider
+                    assert entry["candidateKeys"]==[provider]
+                else:
+                    assert entry.get("claimedKey") and entry["claimedKey"] not in native_routes and entry["candidateKeys"]==[provider]
                 assert original["STATE"]==st and re.fullmatch(r"\d{5}(?:-\d{4})?",original["ZIP"])
                 def w(value):return re.sub(r"[^a-z0-9]+"," ",(value or "").lower()).strip()
                 def op(value):
@@ -363,12 +404,24 @@ def validate(d):
                 parent,child=matches[0]
                 assert native_routes.get("NERIS:"+parent["id"])==native_routes[provider] and child["id"]==entry["stationId"]
                 owner=op(parent["name"]);source=op(original["NAME"]);current=op(child.get("name"))
-                assert re.search(r"\b(?:fire|rescue|ems)\b",owner) and re.search(r"[a-z]",re.sub(r"\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|of|the)\b","",owner))
-                assert source.startswith(owner+" ")
                 label=r"(?:fire )?station (?:(?:no|number) )?([0-9]+[a-z]?)"
-                a=re.fullmatch(label,source[len(owner)+1:])
-                b=re.fullmatch(label,current[len(owner)+1:] if current.startswith(owner+" ") else current)
-                assert a and b and a.group(1)==b.group(1)
+                if operator_form:
+                    assert parent["state"]==st and re.fullmatch(r"\d{5}(?:-\d{4})?",child["address"][4])
+                    def stem(value):
+                        match=re.fullmatch(r"(.+?) (?:volunteer )?fire(?: rescue)? (?:department|company|district)",re.sub(r"\s+(?:inc|incorporated)$","",value))
+                        if not match:return None
+                        candidate=match.group(1)
+                        return candidate if re.search(r"[a-z]",re.sub(r"\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|company|of|the)\b","",candidate)) else None
+                    historical=re.fullmatch(r"(.+?) ("+label+r")",source)
+                    current_label=re.fullmatch(label,w(child.get("name")))
+                    assert historical and current_label and stem(historical.group(1)) and stem(historical.group(1))==stem(owner)
+                    assert historical.group(3)==current_label.group(1)
+                else:
+                    assert re.search(r"\b(?:fire|rescue|ems)\b",owner) and re.search(r"[a-z]",re.sub(r"\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|of|the)\b","",owner))
+                    assert source.startswith(owner+" ")
+                    a=re.fullmatch(label,source[len(owner)+1:])
+                    b=re.fullmatch(label,current[len(owner)+1:] if current.startswith(owner+" ") else current)
+                    assert a and b and a.group(1)==b.group(1)
             if not identity_only:station_bases[entry["basis"]]+=1
             station_routes[st+"/"+str(entry["sourceId"])]=(st,native_routes[provider])
         pa_recovered+=sum(row.get("reason")=="same_applicant_id_jurisdiction_and_exact_name_candidate" and row["status"]=="linked" for row in f["sources"]["publicAssistance"])
@@ -376,9 +429,9 @@ def validate(d):
     assert len(profiles)==index["profiles"]
     assert len(county_state)==index["countyCount"]==3144
     geography_review=validate_reviewed_geography(d, profiles, county_state)
-    federal_afg_expected=federal_grant_supplements(d,afg_original,county_state)
+    assert county_state==reference_counties
+    assert reviewed_fema_seen==set(reviewed_fema)
     federal_afg_seen=set()
-    federal_archive_expected=federal_archive_supplements(d,afg_original)
     federal_archive_seen=set()
     # Verify the complete public directory denominator independently of the equipment index.
     equipment_index = read_compressed_asset(d / "equipment-evidence-priority.json")
@@ -957,6 +1010,11 @@ def validate(d):
                     expected_afg["federalGrantArchive"]=federal_archive_expected[native_id]
                     federal_archive_seen.add(native_id)
                 assert row["fundingObservation"]==expected_afg,native_id
+                if native_id in afg_recipient_counties:
+                    assert row.get("sourceCounty")==afg_recipient_counties[native_id] and row.get("sourceCountyBasis")=="USAspending recipient-address county FIPS",native_id
+                    afg_county_seen.add(native_id)
+                    afg_delivery_counts["recipient_county_delivered"]+=1
+                    if not row.get("routes"):afg_delivery_counts["recipient_county_without_provider"]+=1
                 afg_delivery_counts[row["status"]]+=1
             else:assert "fundingObservation" not in row,dataset
             if dataset=="funding-pa":
@@ -1113,6 +1171,8 @@ def validate(d):
     assert afg_seen==set(afg_original)
     assert federal_afg_seen==set(federal_afg_expected),"Missing exact federal grant supplements"
     assert federal_archive_seen==set(federal_archive_expected),"Missing original FEMA archive supplements"
+    assert afg_county_seen==set(afg_recipient_counties),"Missing original FEMA recipient county delivery"
+    print("Exact AFG recipient county delivery: "+json.dumps({"awards":len(afg_county_seen),"counties":len(set(afg_recipient_counties.values())),"states":len({afg_original[rid]["vendorState"] for rid in afg_county_seen}),"withoutProvider":afg_delivery_counts["recipient_county_without_provider"],"exactReviewedAwards":len(reviewed_fema_seen)}))
     print("Independently verified FEMA archive source relationships:",len(federal_archive_seen))
     print("Independently verified original federal grant supplement values:",len(federal_afg_seen))
     print("Retained AFG original value delivery: "+json.dumps(dict(afg_delivery_counts)))

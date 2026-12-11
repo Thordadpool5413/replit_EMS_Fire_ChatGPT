@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { DirectoryProvider } from './providerCatalog';
-import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition } from './openFemaAfgAwards';
+import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, afgSourceObservation, retainedAfgRecipientCounty, type OpenFemaAfgEdition } from './openFemaAfgAwards';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
@@ -158,4 +158,21 @@ test('single-pass AFG state partition conserves the entire pinned original award
  const providers=[provider('cocoa','FL','Cocoa Fire Rescue'),provider('first','FL','Shared Fire Department'),provider('second','FL','Shared Fire Department')];
  const batches=indexOpenFemaAfgRowsByState(fixtures);
  assert.deepEqual(resolveOpenFemaAfgAwards('FL',providers,edition(batches.get('FL')!)),resolveOpenFemaAfgAwards('FL',providers,edition(fixtures)));
+});
+
+test('native grant recipient geography is independent of an operating route and never uses performance geography',()=>{
+ const base=afgSourceObservation(row(),'2026-12-01');
+ const countyState=new Map([['12009','FL'],['12095','FL'],['13121','GA']]);
+ const names={'12009':'Brevard','12095':'Orange','13121':'Fulton'};
+ const detail={femaSourceUrl:base.sourceUrl,awardNumber:base.awardNumber,state:'FL',recipientCountyFips:'12009',performanceCountyFips:'12095'} as NonNullable<typeof base.federalGrantDetail>;
+ const archive={femaSourceUrl:base.sourceUrl,awardNumber:base.awardNumber,state:'FL',recipientCountyFips:['12009']} as NonNullable<typeof base.federalGrantArchive>;
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantDetail:detail},'FL',countyState,names),'12009');
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:archive},'FL',countyState,names),'12009');
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantDetail:detail,federalGrantArchive:archive},'FL',countyState,names),'12009');
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantDetail:{...detail,recipientCountyFips:null}},'FL',countyState,names),undefined);
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantDetail:detail,federalGrantArchive:{...archive,recipientCountyFips:['12095']}},'FL',countyState,names),undefined);
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:{...archive,recipientCountyFips:['12009','12095']}},'FL',countyState,names),undefined);
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:{...archive,recipientCountyFips:['13121']}},'FL',countyState,names),undefined);
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:{...archive,femaSourceUrl:'https://example.gov/different'}},'FL',countyState,names),undefined);
+ assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:archive},'FL',countyState,{}),undefined);
 });

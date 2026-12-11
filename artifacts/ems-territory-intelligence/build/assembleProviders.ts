@@ -16,7 +16,7 @@ import {providerEquipmentReferenceRows} from '../src/services/equipmentSourceRec
 import {stateEmsSourceObservation,retainedFederalRecipientCounty} from '../src/services/retainedFundingSource';
 import {federalAwardDetailEdition} from './federalAwardDetails';
 import { departmentAwards, openFemaAfgEdition, federalGrantDetailEdition, federalGrantDetailBySource, federalGrantArchiveEdition, federalGrantArchiveBySource } from './departmentAwards';
-import { afgSourceObservation } from '../src/services/openFemaAfgAwards';
+import { afgSourceObservation, retainedAfgRecipientCounty } from '../src/services/openFemaAfgAwards';
 const retainedAfgRows=new Map(openFemaAfgEdition.records.map(row=>[row.id,row]));
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { paSourceObservation } from '../src/services/femaPublicAssistance';
@@ -888,13 +888,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
       }
       const stateEmsRow=source==='stateEms'?awards.stateEms.records[index]:undefined;
       if(source==='stateEms')assert.ok(stateEmsRow&&stateEmsRow.state===state&&stateEmsRow.recordId===entry.sourceId&&stateEmsRow.recipient===entry.recipient,'State EMS source mismatch');
-      const recipientCounty=retainedFederalRecipientCounty(otherObservation,state,censusCountyState,manifest.countyNames);
-      const sourceCounty=recipientCounty??(entry.sourceCounty?fundingCountyLookup(state,entry.sourceCounty):undefined);
       const afgRow=source==='afg'?retainedAfgRows.get(entry.sourceId):undefined;
       if(source==='afg')assert.ok(afgRow&&afgRow.vendorState===state&&afgRow.vendorName===entry.recipient,'AFG source identity mismatch');
+      const afgObservation=afgRow?afgWithFederalDetail(afgRow):undefined;
+      const recipientCounty=retainedFederalRecipientCounty(otherObservation,state,censusCountyState,manifest.countyNames)
+        ??retainedAfgRecipientCounty(afgObservation,state,censusCountyState,manifest.countyNames);
+      const sourceCounty=recipientCounty??(entry.sourceCounty?fundingCountyLookup(state,entry.sourceCounty):undefined);
       const paRow=source==='publicAssistance'?retainedPaRows.get(entry.sourceId):undefined;
       if(source==='publicAssistance')assert.ok(paRow&&paRow.stateAbbreviation===state&&paRow.applicantName===entry.recipient,'PA source identity mismatch');
-      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(otherObservation?{otherFundingObservation:otherObservation}:{}),...(stateEmsRow?{stateEmsObservation:stateEmsSourceObservation(stateEmsRow)}:{}),...(paRow?{paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{}),...(afgRow?{fundingObservation:afgWithFederalDetail(afgRow)}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:recipientCounty?'USAspending recipient-address county FIPS':'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
+      reconciliation.add(fundIds[source as keyof typeof fundIds],{...(otherObservation?{otherFundingObservation:otherObservation}:{}),...(stateEmsRow?{stateEmsObservation:stateEmsSourceObservation(stateEmsRow)}:{}),...(paRow?{paObservation:paSourceObservation(paRow,femaPublicAssistanceEdition)}:{}),...(afgObservation?{fundingObservation:afgObservation}:{}),id:state+'/'+index+'/'+entry.sourceId,status,reason:entry.reason??entry.status,label:entry.recipient,sourceState:state,...(entry.sourceCounty?{sourceCountyReported:entry.sourceCounty}:{}),...(sourceCounty?{sourceCounty,sourceCountyBasis:recipientCounty?'USAspending recipient-address county FIPS':'Exact reported jurisdiction / Census county equivalent'}:{}),...(status==='linked'?{routes:targets}:targets.length?{candidates:targets}:{})});
     });
     return [source,ledger];
   }));

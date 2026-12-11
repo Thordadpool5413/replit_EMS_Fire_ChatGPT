@@ -112,7 +112,22 @@ function exactParentStationLabel(historical:string,parent:string,current:string|
  const currentOrdinal=stationOrdinal(currentName.startsWith(owner+' ')?currentName.slice(owner.length+1):currentName);
  return !!sourceOrdinal&&sourceOrdinal===currentOrdinal;
 }
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+/** Narrow organizational-form variation, only with a unique physical NERIS
+ * site and matching explicit station ordinal. A distinctive complete stem
+ * must agree; a common place token, name similarity, address or FDID alone
+ * is insufficient. Never change the original FDID or infer current ownership. */
+function fireCompanyStem(name:string){
+ const value=operatorName(name).replace(/\s+(?:inc|incorporated)$/,'');
+ const stem=value.match(/^(.+?) (?:volunteer )?fire(?: rescue)? (?:department|company|district)$/)?.[1];
+ return stem&&/[a-z]/.test(stem.replace(/\b(city|town|township|village|county|fire|department|rescue|district|volunteer|station|ems|service|services|company|of|the)\b/g,''))?stem:undefined;
+}
+function exactOperatorFormStationLabel(historical:string,parent:string,current:string|null){
+ const name=operatorName(historical).match(/^(.+?) ((?:fire )?station (?:(?:no|number) )?[0-9]+[a-z]?)$/);
+ if(!name)return false;
+ const stem=fireCompanyStem(name[1]);
+ return !!stem&&stem===fireCompanyStem(parent)&&stationOrdinal(name[2])===stationOrdinal(current);
+}
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -121,7 +136,7 @@ export function matchHistoricStations(
   dispositions?:HistoricStationDisposition[],
   confirmedNames:ReadonlyMap<string,readonly string[]>=new Map(),
 ) {
-  const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null }[]>();
+  const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string }[]>();
   for (const parent of parents) {
     const key = profileSourceKey(departmentProfile({ state, source: 'neris', id: parent.id }));
     for (const station of parent.stations) {
@@ -129,7 +144,7 @@ export function matchHistoricStations(
       const k = siteKey(station.address[0], station.address[2], station.address[4]);
       if (!k) continue;
       const list = sourceSites.get(k) ?? [];
-      list.push({ key, id: station.id, parent: parent.name, name:station.name });
+      list.push({ key, id: station.id, parent: parent.name, name:station.name, postal:station.address[4], parentState:parent.state });
       sourceSites.set(k, list);
     }
   }
@@ -173,14 +188,18 @@ export function matchHistoricStations(
       r.STATE===state&&/^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&
       candidateKeys.length===1&&candidateKeys[0]===site.key&&
       exactParentStationLabel(r.NAME,site.parent,site.name);
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':undefined;
-    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery) || ((exact||additional) && site && site.key !== claimed)) {
+    const operatorFormRecovery=!!site&&agencyNames.has(site.key)&&(!claimed||claimed===site.key)&&
+      r.STATE===state&&site.parentState===state&&/^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&/^\d{5}(?:-\d{4})?$/.test(site.postal??'')&&
+      candidateKeys.length===1&&candidateKeys[0]===site.key&&
+      exactOperatorFormStationLabel(r.NAME,site.parent,site.name);
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':undefined;
+    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery && !operatorFormRecovery) || ((exact||additional) && site && site.key !== claimed)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
     const key = exact||additional ? claimed! : (site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
-    const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
+    const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||operatorFormRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');
     const phone =
       r.PHONELOC === 'YES' && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? r.TELEPHONE : undefined;

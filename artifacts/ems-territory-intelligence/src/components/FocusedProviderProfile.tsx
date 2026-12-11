@@ -1770,7 +1770,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <h2 className="pr-icon-heading"><Activity size={20} aria-hidden="true" /> Published department operations</h2>
             <ProviderMetrics metrics={publicEvidence.operations} />
           </section>}
-          {activeSection === 'operations' && <>{(department||publicEvidence?.serviceCapabilities?.length) ? <ProviderServiceClassificationView service={classifyProviderServices(departmentBrief.data?.records??[],publicEvidence)}/> : null}<ProviderCapabilities evidence={publicEvidence}/><UsfaOperationsEvidence data={departmentBrief.data?.ops}/></>}
+          {activeSection === 'operations' && <>{(department||publicEvidence?.serviceCapabilities?.length) ? <ProviderServiceClassificationView record={department} service={classifyProviderServices(departmentBrief.data?.records??[],publicEvidence)}/> : null}<ProviderCapabilities evidence={publicEvidence}/><UsfaOperationsEvidence data={departmentBrief.data?.ops}/></>}
           {activeSection === 'operations' && publicIdentity && <ProviderStations
             profile={{ identity: publicIdentity, registryKey: registryIdentityKey(publicIdentity) }} evidence={publicEvidence}
           />}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {classifyProviderServices,matchesProviderService} from './providerServiceClassification';
+import {classifyProviderServices,matchesProviderService,mergeReportedCredentialServices} from './providerServiceClassification';
 import {floridaRegistryIdentity,validateFloridaRoster} from './floridaEmsRoster';
 import type {PublicProviderProfile} from './publicProviderProfile';
 import type {ProviderEvidence} from '../data/providerProfileEvidence';
@@ -59,4 +59,20 @@ test('segmentation counts observed pairs, no-medical, conflicts and unknown sepa
  const geo=segmentationByGeography(rows);
  assert.equal(geo.counties['FL/12095'].providers,1);assert.equal(geo.states.FL.providers,4);assert.equal(geo.national.providers,4);
  assert.throws(()=>measureProviderSegmentation([a,a]));
+});
+
+
+test('retained Missouri ground and EMRA credentials preserve independent source-reported dimensions',()=>{
+ const native=JSON.parse(readFileSync(new URL('../../../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',import.meta.url),'utf8'));
+ const fixture=(scope:'ground'|'emra')=>{const source=native.sources.find((s:{scope:string})=>s.scope===scope);const r=source.rows.find((r:{service_license_number:string})=>r.service_license_number===(scope==='ground'?'1015':'101'));assert.ok(r);return {credential:r.service_license_number,scope,classification:r.service_classification,organization:r.service_name,street:r.service_street_1,city:r.service_city,zip:r.service_postal_code,county:r.service_county,reportedState:r.service_state,sourceUrl:source.url};};
+ const ground=fixture('ground'),emra=fixture('emra'),day=native.observedOn;
+ const empty=classifyProviderServices([]),g=mergeReportedCredentialServices(empty,[ground],day),e=mergeReportedCredentialServices(empty,[emra],day);
+ assert.deepEqual(g.transport,['Transport']);assert.deepEqual(g.clinical,[]);assert.equal(g.observations[0].credentialId,'1015');assert.equal(g.observations[0].date,day);
+ assert.deepEqual(e.transport,[]);assert.deepEqual(e.clinical,[]);assert.equal(e.observations[0].original,'EMRA');
+ const base=classifyProviderServices([],capabilities('ALS NO TRANSPORT'));
+ const combined=mergeReportedCredentialServices(base,[ground,emra,ground],day);
+ assert.deepEqual(combined.transport,['Transport','Nontransport']);assert.equal(combined.observations.length,3);assert.ok(!matchesProviderService(combined,'ALS','Transport'));assert.ok(matchesProviderService(combined,'ALS','Nontransport'));
+ assert.deepEqual(mergeReportedCredentialServices(combined,[ground,emra],day),combined);
+ for(const invalid of [{...ground,reportedState:'KS'},{...ground,scope:'air' as const},{...ground,classification:'ALS'},{...ground,sourceUrl:emra.sourceUrl}])assert.equal(mergeReportedCredentialServices(empty,[invalid],day),empty);
+ assert.equal(mergeReportedCredentialServices(empty,[ground],'2026-02-30'),empty);
 });

@@ -6,6 +6,10 @@
 
 Follow the [national full-stack completion directive](docs/national-full-stack-completion-directive.md) in phase order. Continue independent work when source evidence or production access limits a particular verification. The [reconciliation checkpoint](docs/national-full-stack-reconciliation.md) links the current measurements, verification receipts, and remaining exceptions.
 
+## December 10 retained-source remediation increment
+
+Corrected the existing Missouri credential-to-reported-service classification pathway in the proposed implementation. See [the reconciliation checkpoint](docs/national-full-stack-reconciliation.md#december-10-retained-source-remediation-missouri-reported-service-classification). Exact revision CI and production certification remain separate. Resume remaining retained-source accountability and independently supported relationship and consumer repairs, not broad acquisition.
+
 ## December 6 responsive UI regression correction
 
 The phone provider-search touch target, Home tablet map controls and county theme/card regression checks now pass their targeted local browser coverage. The frontend build and project continuity/coverage checks passed after removing only 4.1 GB of orphaned generated provider snapshots from temporary storage. See `VALIDATION_REPORT.md` for exact results and the remaining county-map/profile verification limits. Requirement DESIGN-052 remains in progress; this slice does not complete the full provider-profile visual redesign. No source acquisition, database change, Git push or publication was performed.

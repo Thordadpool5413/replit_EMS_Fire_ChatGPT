@@ -41,7 +41,7 @@ async function practiceIndex(){
  return reconcilePracticeProjection(rows,ledger.rows);
 }
 const officialCache=new Map<string,Promise<ReturnType<typeof parseOfficialEligibility>>>();
-function officialIndex(state:string){let pending=officialCache.get(state);if(!pending){pending=asset<unknown>('official-eligibility-'+state+'.json').then(v=>parseOfficialEligibility(v,state)).catch(e=>{officialCache.delete(state);throw e;});officialCache.set(state,pending);}return pending;}
+export function officialIndex(state:string){let pending=officialCache.get(state);if(!pending){pending=asset<unknown>('official-eligibility-'+state+'.json').then(v=>parseOfficialEligibility(v,state)).catch(e=>{officialCache.delete(state);throw e;});officialCache.set(state,pending);}return pending;}
 let rateCache:Promise<ReturnType<typeof parseWaRateShard>>|undefined;
 const ratesIndex=()=>rateCache??=(asset<unknown>('wa-ambulance-rates.json').then(parseWaRateShard).catch(e=>{rateCache=undefined;throw e;}));
 const stations=new Map<string,ReturnType<typeof loadStationHistory>>();

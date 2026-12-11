@@ -266,7 +266,7 @@ export function ServiceBrief({
         </a>
       )}
       {status}
-      {service&&<ProviderServiceClassificationView service={service} compact/>}
+      {(service||ref.state==='MO')&&<ProviderServiceClassificationView record={ref} service={service??classifyProviderServices([])} compact/>}
       {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
         <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
           {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">

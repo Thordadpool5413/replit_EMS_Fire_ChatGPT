@@ -1,7 +1,7 @@
 import {useQuery} from '@tanstack/react-query';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {departmentProfile} from '../../services/departmentIdentity';
-import {parseOfficialEligibility} from '../../services/officialEligibilityEvidence';
+import {officialIndex} from '../../services/supplementalPublicEvidence';
 import {ProviderSourceLink} from './ProviderEquipmentFunding';
 import {ProviderWaAmbulanceRates} from './ProviderWaAmbulanceRates';
 
@@ -11,13 +11,7 @@ export function ProviderOfficialEligibility({record,kind}:{record?:ProviderProfi
     queryKey:['official-eligibility',ref?.state],
     enabled:!!ref,
     staleTime:15*60000,
-    queryFn:async()=>{
-      const state=ref!.state;
-      if(!/^[A-Z]{2}$/.test(state))throw Error('Invalid jurisdiction');
-      const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/official-eligibility-'+state+'.json',{signal:AbortSignal.timeout(20000)});
-      if(!response.ok)throw Error('Official eligibility snapshot unavailable');
-      return parseOfficialEligibility(await response.json(),state);
-    }
+    queryFn:()=>{const state=ref!.state;if(!/^[A-Z]{2}$/.test(state))throw Error('Invalid jurisdiction');return officialIndex(state);}
   });
   if(!ref)return null;
   const entry=query.data?.byProfile[ref.source+'/'+ref.id];

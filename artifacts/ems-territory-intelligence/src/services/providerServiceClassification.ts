@@ -1,5 +1,6 @@
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
 import type { PublicProviderProfile } from './publicProviderProfile';
+import type {CredentialRow} from './officialEligibilityEvidence';
 
 /** Separate source-reported clinical and transport dimensions. Never infer
  * operating authority, inventory, or an absence from missing information. */
@@ -9,8 +10,8 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported';
-  credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory';
+  credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra';
 };
 export type ProviderServiceClassification={
   clinical:Clinical[];transport:Transport[];communityParamedicine:boolean;
@@ -54,12 +55,33 @@ export function classifyProviderServices(records:readonly PublicProviderProfile[
    observations.push({...meaning,original,source:record.source.label,url:record.source.url,date:record.source.date,basis:'neris-reported'});
   }
  }
+ return summarizeServiceObservations(observations);
+}
+
+function summarizeServiceObservations(observations:readonly ServiceClassificationObservation[]):ProviderServiceClassification{
  const unique=[...new Map(observations.map(o=>[JSON.stringify(o),o])).values()];
  const clinical=CLINICAL_SERVICE_LEVELS.filter(v=>unique.some(o=>o.clinical?.includes(v)));
  const transport=TRANSPORT_SERVICE_LEVELS.filter(v=>unique.some(o=>o.transport?.includes(v)));
  const communityParamedicine=unique.some(o=>o.communityParamedicine);
  const noMedicalReported=unique.some(o=>o.noMedical);
  return {clinical,transport,communityParamedicine,noMedicalReported,conflictingMedicalScope:noMedicalReported&&(clinical.length>0||transport.length>0||communityParamedicine),observations:unique};
+}
+
+/** Reuse only already linked Missouri credential rows, never search candidates.
+ * Ground Ambulance supplies a reported transport designation, not active authority.
+ * EMRA supplies the original credential classification without inferring clinical
+ * level or transport/nontransport status. Air-base and non-MO records remain held. */
+export function mergeReportedCredentialServices(base:ProviderServiceClassification,credentials:readonly CredentialRow[],observedOn:string):ProviderServiceClassification{
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(observedOn)||!Number.isFinite(Date.parse(observedOn))||new Date(observedOn).toISOString().slice(0,10)!==observedOn)return base;
+ const added:ServiceClassificationObservation[]=[];
+ for(const row of credentials){
+  if(row.reportedState!=='MO'||typeof row.credential!=='string'||!row.credential.trim())continue;
+  const ground=row.scope==='ground'&&row.classification==='Ground Ambulance'&&/^https:\/\/data\.mo\.gov\/resource\/e7p8-a69d\.json(?:\?|$)/.test(row.sourceUrl);
+  const emra=row.scope==='emra'&&row.classification==='EMRA'&&/^https:\/\/data\.mo\.gov\/resource\/48x6-nbth\.json(?:\?|$)/.test(row.sourceUrl);
+  if(!ground&&!emra)continue;
+  added.push({...(ground?{transport:['Transport']}:{}),original:row.classification,source:'Missouri Bureau of EMS directory',url:row.sourceUrl,date:observedOn,basis:'mo-credential-directory',credentialId:row.credential,credentialScope:ground?'ground':'emra'});
+ }
+ return added.length?summarizeServiceObservations([...base.observations,...added]):base;
 }
 
 /** Combined positive selections require a single observation establishing the

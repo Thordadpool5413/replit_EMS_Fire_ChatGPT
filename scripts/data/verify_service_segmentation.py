@@ -45,12 +45,75 @@ def accumulate(dst, src):
             for k,v in value.items(): dst[key][k]+=v
         else: dst[key]+=value
 
+def verify_missouri_credentials(population, original, audit):
+    """Compare original source rows and existing accepted routes with delivered observations.
+    Neither the source of the route nor an unresolved candidate is promoted by this check.
+    """
+    native = {}
+    for source in original['sources']:
+        scope = source['scope']
+        for row in source['rows']:
+            ident = scope + ':' + row[source['identifierField']]
+            assert ident not in native, ident
+            native[ident] = (scope, row, source['url'])
+    dispositions = {}
+    for entry in audit['states']['MO']:
+        if entry['type'] != 'credential': continue
+        ident = entry['id']
+        assert ident in native and ident not in dispositions, ident
+        dispositions[ident] = entry
+    assert set(native) == set(dispositions)
+    expected = defaultdict(list)
+    scope_counts = Counter()
+    for ident, entry in dispositions.items():
+        if entry['status'] not in ('mapped_exact_name_street_zip','mapped_reviewed_source_native_credential'): continue
+        scope, row, url = native[ident]
+        assert len(entry['candidates']) == 1 and row['service_state'] == 'MO', ident
+        assert (scope, row['service_classification']) in (('ground','Ground Ambulance'),('emra','EMRA')), ident
+        observation = {'original':row['service_classification'],'source':'Missouri Bureau of EMS directory',
+                       'url':url,'date':original['observedOn'],'basis':'mo-credential-directory',
+                       'credentialId':row['service_license_number'],'credentialScope':scope}
+        if scope == 'ground': observation['transport'] = ['Transport']
+        expected[entry['candidates'][0]].append(observation)
+        scope_counts[scope] += 1
+    counties, new_transport_counties = set(), set()
+    delivered, new_transport, new_source, unassigned = 0, 0, 0, 0
+    seen = set()
+    def signature(observations):
+        return sorted(json.dumps(o,sort_keys=True,separators=(',',':')) for o in observations)
+    for p in population:
+        ref = p['ref']; route = ref['source']+'/'+ref['id']; state = ref['state']
+        observations = (p.get('serviceClassification') or {}).get('observations',[])
+        actual = [o for o in observations if o.get('basis')=='mo-credential-directory']
+        assert signature(actual) == signature(expected.get(route,[]) if state=='MO' else []), (state,route)
+        if not actual: continue
+        assert route not in seen, route
+        seen.add(route)
+        delivered += len(actual)
+        prior = [o for o in observations if o.get('basis')!='mo-credential-directory']
+        fips = {c['fips'] for c in p.get('associatedCounties',[])}
+        if p.get('countyFips'): fips.add(p['countyFips'])
+        counties.update(fips)
+        unassigned += int(not fips)
+        new_source += int(not prior)
+        if any('Transport' in o.get('transport',[]) for o in actual) and not any('Transport' in o.get('transport',[]) for o in prior):
+            new_transport += 1
+            new_transport_counties.update(fips)
+    assert seen == set(expected)
+    assert delivered == sum(scope_counts.values())
+    return {'sourceRows':len(native),'linkedRows':delivered,'heldRows':len(native)-delivered,
+            'groundRows':scope_counts['ground'],'emraRows':scope_counts['emra'],
+            'profilesWithCredentialObservations':len(seen),'newReportedTransportProfiles':new_transport,
+            'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
+            'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
+
 def main():
     snapshot = read(ROOT/'equipment-evidence-priority.json')
     expected = read(OUT/'service-segmentation-rollups.json')
     receipt = read(OUT/'build-loader-reads.json')
     matrix = read(OUT/'completion-matrix/national.json')
     assert expected['sourceCommit'] == receipt['sourceCommit'] == matrix['inventoryRevision']
+    credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)
@@ -75,8 +138,8 @@ def main():
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,
-              'scope':'Independent reconstruction from the published portfolio snapshot and its source-reported classification observations; no current licensing or production certification.'}
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,
+              'scope':'Independent reconstruction of reported service rollups and original Missouri credential observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

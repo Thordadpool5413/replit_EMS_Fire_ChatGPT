@@ -46,6 +46,19 @@ export type OpenFemaAfgCounters = {
   lastFiscalYear: number;
 };
 
+/** Partition a retained edition once; keep native row identity, order and every
+ * reported jurisdiction (including out-of-directory scope). The matching policy
+ * and historical award semantics remain unchanged. */
+export function indexOpenFemaAfgRowsByState(records: readonly OpenFemaAfgRow[]){
+ const states = new Map<string, OpenFemaAfgRow[]>();
+ for(const row of records){
+  const bucket=states.get(row.vendorState);
+  if(bucket)bucket.push(row);
+  else states.set(row.vendorState,[row]);
+ }
+ return states;
+}
+
 export function resolveOpenFemaAfgAwards(
   state: string,
   providers: DirectoryProvider[],
@@ -53,12 +66,14 @@ export function resolveOpenFemaAfgAwards(
   reviewed:ReadonlyMap<string,ReviewedStateAwardLink>=new Map(),
 ) {
   const names = new Map<string, Set<string>>();
+  const stateProviderKeys = new Set<string>();
   for (const provider of providers) {
     if (provider.ref.state !== state) continue;
+    const canonicalKey = profileSourceKey(departmentProfile(provider.ref));
+    stateProviderKeys.add(canonicalKey);
     const values = [provider.name, ...(provider.aliases ?? [])];
     if (!values.some((value) => /\b(fire|ambulance|ems|rescue|emergency medical services)\b/i.test(value)))
       continue;
-    const canonicalKey = profileSourceKey(departmentProfile(provider.ref));
     for (const value of values) {
       const name = normalizeAwardRecipientName(value);
       if (!name) continue;
@@ -81,6 +96,7 @@ export function resolveOpenFemaAfgAwards(
   const dispositions:FundingDisposition[]=[];
   const profiles = new Set<string>();
   const evidenceIds = new Set<string>();
+  const normalizedRecipients = new Map<string,string>();
 
   for (const row of edition.records) {
     if (row.vendorState !== state) continue;
@@ -93,8 +109,10 @@ export function resolveOpenFemaAfgAwards(
     }
     const review=reviewed.get(row.id);
     if(review&&review.recordId!==row.id)throw Error('Reviewed FEMA award identity differs');
-    if(review&&!providers.some(p=>p.ref.state===state&&profileSourceKey(departmentProfile(p.ref))===review.providerKey))throw Error('Reviewed FEMA provider missing');
-    const owners = review?new Set([review.providerKey]):names.get(normalizeAwardRecipientName(row.vendorName));
+    if(review&&!stateProviderKeys.has(review.providerKey))throw Error('Reviewed FEMA provider missing');
+    let normalized=normalizedRecipients.get(row.vendorName);
+    if(normalized===undefined){normalized=normalizeAwardRecipientName(row.vendorName);normalizedRecipients.set(row.vendorName,normalized);}
+    const owners = review?new Set([review.providerKey]):names.get(normalized);
     if (!owners?.size) {
       counters.unmatchedRows++;
       dispositions.push({...entry,status:'unmatched',providerKeys:[]});

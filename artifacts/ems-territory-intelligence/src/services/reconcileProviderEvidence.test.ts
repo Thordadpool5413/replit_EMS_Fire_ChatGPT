@@ -64,7 +64,12 @@ test('municipal monitor approvals are attributed to the exact department and ret
     { key: 'FDID:OK:72002', model: 'LUCAS', count: 3, supplier: 'Stryker Emergency Medical Services Equipment', date: '2026-10-06', amount: 48410.67 },
   ]) {
     const evidence = findProviderEvidenceByConfirmedKeys([row.key]);
-    const device = evidence?.equipment?.find(entry => entry.model === row.model);
+    // A proposal and its later approval may describe the same model. Match the
+    // exact authorized observation, not whichever lifecycle event appears first.
+    const approved = evidence?.equipment?.filter(entry => entry.model === row.model &&
+      entry.status === 'Purchase approved' && entry.approvedOn === row.date && entry.supplier === row.supplier) ?? [];
+    assert.equal(approved.length, 1, row.key + ' must retain one exact authorization');
+    const device = approved[0];
     assert.ok(device);
     assert.equal(device.status, 'Purchase approved');
     assert.equal(device.quantity, row.count);
@@ -80,6 +85,15 @@ test('municipal monitor approvals are attributed to the exact department and ret
     assert.equal(approval.amount, row.amount);
     assert.equal(approval.supplier, row.supplier);
   }
+  const dearborn = findProviderEvidenceByConfirmedKeys(['FDID:MI:08205']);
+  const project = dearborn?.equipment?.filter(entry =>
+    entry.assetContext?.capitalProject?.projectId === 'dearborn-resolution-1-47-26') ?? [];
+  assert.equal(project.length, 2);
+  assert.deepEqual(project.map(entry => [entry.status, entry.assetContext?.quantityBasis]).sort(),
+    [['Proposed purchase', 'requested'], ['Purchase approved', 'authorized']].sort());
+  assert.equal(project.filter(entry => entry.status === 'Purchase approved').reduce((n, entry) => n + (entry.quantity ?? 0), 0), 10);
+  assert.ok(project.every(entry => !entry.lastPurchasedOn && !entry.acquiredOn && !entry.paidOn));
+  assert.equal(dearborn?.procurement?.filter(entry => entry.transactionId === 'dearborn-resolution-1-47-26').length, 1);
   assert.ok(!findProviderEvidenceByConfirmedKeys(['FDID:MI:08206'])?.procurement?.some(entry =>
     entry.transactionId === 'dearborn-resolution-1-47-26'));
 });

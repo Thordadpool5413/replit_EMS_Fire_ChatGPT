@@ -301,6 +301,10 @@ def report(root,out,contract,registry=REGISTRY):
                   "business_calculations":"not fully verified by this report",
                   "deployed_browser":"not verified by this report"},
     }
+    # Reuse the existing native award review in the normal national verification
+    # environment, where the complete built ledgers already reside.
+    from report_fema_recipient_identity import main as build_fema_review
+    summary["nationalFemaHeldReview"]=build_fema_review(root,out/"fema-recipient-review")
     from intelligence_completion_matrix import build_completion_matrix
     summary["completionMatrix"]=build_completion_matrix(root,out,contract,reconciliation,inventory)
     write(out/"source-destination-exception-summary.json",summary)

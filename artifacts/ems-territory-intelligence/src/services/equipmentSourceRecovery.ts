@@ -104,7 +104,7 @@ export function federalGrantEquipmentNarratives(detail?:FederalGrantDetail,archi
  const out:ProviderEquipmentReferenceEntry[]=[];
  if(detail)out.push(...narrative({recordId:detail.id,field:'federalGrantDetail.description',text:detail.description,role:'grant-recipient',title:'Federal grant '+detail.awardNumber,status:'Retained grant description',source:{label:'USAspending grant detail',date:detail.observedOn,url:detail.sourceUrl}}));
  if(archive)for(const row of archive.rows)for(const field of ['transaction_description','prime_award_base_transaction_description'] as const){
-  out.push(...narrative({recordId:row.sourceId,field:'federalGrantArchive.rows[].values.'+field,text:row.values[field],role:'grant-recipient',title:'Federal grant '+archive.awardNumber+' / '+row.nativeObservationKey,status:'Retained grant transaction',source:{label:'USAspending official assistance archive · '+archive.archive.member+' · record '+row.sourceRow,date:row.values.action_date||archive.archive.publishedOn,url:archive.archive.url}}));
+  out.push(...narrative({recordId:row.nativeObservationKey,field:'federalGrantArchive.rows[].values.'+field,text:row.values[field],role:'grant-recipient',title:'Federal grant '+archive.awardNumber+' / '+row.nativeObservationKey,status:'Retained grant transaction',source:{label:'USAspending official assistance archive · '+archive.archive.member+' · record '+row.sourceRow,date:row.values.action_date||archive.archive.publishedOn,url:archive.archive.url}}));
  }
  return out;
 }

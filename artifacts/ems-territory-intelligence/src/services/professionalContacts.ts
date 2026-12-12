@@ -33,3 +33,11 @@ export function recordedContactContext(c:KeyContact){
  // officialWebsite is a recorded website, not proof that the named contact appears there.
  return {role:contactRole(c),sourceName,website:professionalSource(c.officialWebsite),email:professionalEmail(c.email),phone:professionalPhone(c.phone)};
 }
+
+/** Registry reference for an exact retained organization contact, not evidence of
+ * current directory status or authority. Keep the archived edition date. */
+export function archivedContactRegistryUrl(key:string,state:string,label:string):string|undefined{
+ if(/^FDID:[A-Z]{2}:[A-Za-z0-9]+$/.test(key)&&key.split(':')[1]===state&&label==='USFA National Fire Department Registry')return 'https://apps.usfa.fema.gov/registry/api/download/national';
+ if(/^NPI:\d{10}$/.test(key)&&label==='CMS NPPES business practice record')return 'https://npiregistry.cms.hhs.gov/provider-view/'+key.slice(4);
+ return undefined;
+}

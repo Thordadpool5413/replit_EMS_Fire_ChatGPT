@@ -50,11 +50,22 @@ assert.equal(byPath.get(app+'/public/registry/national/PR.json')?.indexedSourceC
 assert.equal(byPath.get(app+'/public/registry/usfa-stations/FL.json')?.indexedSourceContract?.purpose,'review_only_historical_station_evidence');
 assert.equal(byPath.get(app+'/public/registry/nppes/part-003.gz.b64')?.indexedSourceContract?.purpose,'optional_bulk_registry_candidate_import');
 const reviewed=report.datasets.filter(row=>row.sourceDispositionContract);
+const trackedRepositoryPaths=new Set(tracked());
+const reachableByModule=new Map(report.dependencyTrace.nodes.map(node=>[node.path,node.reachableFrom]));
+// Regression: a valid service consuming a dataset must not itself be classified as a dataset.
+const areaSource=app+'/public/data/medicaid/areas.json';
+const areaConsumer=app+'/src/services/medicaidAreaEvidence.ts';
+assert.equal(byPath.get(areaSource)?.sourceDispositionContract?.consumer,areaConsumer);
+assert.ok(trackedRepositoryPaths.has(areaConsumer));
+assert.ok(!byPath.has(areaConsumer),'Executable geographic consumer is not a dataset');
 assert.equal(reviewed.length,20,'Explicit reviewed source role population');
 for(const row of reviewed){
  const contract=row.sourceDispositionContract;
  assert.ok(contract.scope&&contract.remainingVerification&&contract.purpose);
- if(contract.consumer)assert.ok(tracked(contract.consumer).includes(contract.consumer),'Documented source consumer is missing');
+ if(contract.consumer)assert.ok(trackedRepositoryPaths.has(contract.consumer),'Documented source consumer is missing: '+contract.consumer);
+ if(['browser_geographic_source_contract','review_only_browser_source_contract'].includes(contract.purpose)){
+  assert.ok(reachableByModule.get(contract.consumer)?.includes('frontend'),'Documented browser consumer lost its frontend dependency path: '+row.path);
+ }
  if(contract.purpose==='retained_unverified_legacy_no_delivery'){
   assert.equal(row.disposition,contract.purpose);
   assert.ok(!row.importReferences.some(ref=>!ref.typeOnly&&ref.staticEntryPaths.length));

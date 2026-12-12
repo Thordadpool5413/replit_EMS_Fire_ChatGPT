@@ -67,7 +67,7 @@ for(const path of tracked){
  }
 }
 const datasetPaths=[...datasetKinds.keys()];
-const pathSet=new Set(datasetPaths),byBase=new Map(),references=new Map();
+const pathSet=new Set(datasetPaths),trackedPathSet=new Set(tracked),byBase=new Map(),references=new Map();
 for(const p of datasetPaths){const base=basename(p),paths=byBase.get(base)??[];paths.push(p);byBase.set(base,paths);}
 const code=tracked.filter(p=>/^(artifacts\/(api-server|ems-territory-intelligence)\/|lib\/|scripts\/)/.test(p)&&/\.(ts|tsx|mts|mjs|js|py)$/.test(p)&&!p.includes('/evidence/')&&!p.includes('.test.'));
 function record(path,consumer,kind){
@@ -304,7 +304,8 @@ const reviewedSourceContracts=new Map(Object.entries({
 }));
 for(const [source,contract] of reviewedSourceContracts){
  if(!pathSet.has(source)||!datasets.some(d=>d.path===source))throw Error('Reviewed source inventory changed: '+source);
- if(contract.consumer&&!pathSet.has(contract.consumer))throw Error('Documented source consumer changed: '+source);
+ // Source membership is a dataset invariant; consumer membership is a repository invariant.
+ if(contract.consumer&&!trackedPathSet.has(contract.consumer))throw Error('Documented source consumer changed: '+source);
 }
 for(const item of datasets){
  const index=indexed.get(item.path),imports=item.importReferences.filter(r=>!r.typeOnly&&r.staticEntryPaths.length);

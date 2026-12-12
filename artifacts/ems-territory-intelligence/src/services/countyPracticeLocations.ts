@@ -44,3 +44,30 @@ export function retainedPracticeCounty(address: {state: string; city: string; zi
   const countyBasis:NonNullable<CountyPracticeLocation['countyBasis']>=streetCounty?'Census street-range match':zipCounty?'Census 2020 ZIP area':'USGS and Census locality match';
   return {county,countyBasis};
 }
+
+
+/** Locality metadata from the retained source itself, not the provider route.
+ * These scopes never establish a verified physical point, service area,
+ * operating-provider relationship, current billing location or ownership. */
+export type RetainedContactLocality={
+ role:'usfa-headquarters'|'nppes-business-practice';
+ state:string;city:string;zip:string;
+};
+export function retainedContactCounty(
+ locality:RetainedContactLocality|undefined,sourceState:string,
+ zipCounties:Readonly<Record<string,string>>,localityCounties:Readonly<Record<string,string>>,
+ countyState:ReadonlyMap<string,string>,countyNames:Readonly<Record<string,string>>,
+):{county:string;countyBasis:string}|undefined{
+ if(!locality||locality.state!==sourceState||!/^[A-Z]{2}$/.test(sourceState)||
+   !['usfa-headquarters','nppes-business-practice'].includes(locality.role)||
+   typeof locality.zip!=='string'||typeof locality.city!=='string')return;
+ const postal=locality.zip.trim(),city=locality.city.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(!/^\d{5}(?:-?\d{4})?$/.test(postal)||!city)return;
+ const zip=postal.slice(0,5),zipCounty=zipCounties[zip],localityCounty=localityCounties[sourceState+':'+city+':'+zip];
+ // A contradictory source crosswalk is not resolved by precedence.
+ if(zipCounty&&localityCounty&&zipCounty!==localityCounty)return;
+ const county=zipCounty??localityCounty;
+ if(!county||!/^\d{5}$/.test(county)||countyState.get(county)!==sourceState||!Object.hasOwn(countyNames,county))return;
+ const scope=locality.role==='usfa-headquarters'?'USFA reported headquarters':'NPPES reported business practice';
+ return {county,countyBasis:scope+' locality; '+(zipCounty?'Census 2020 ZIP area':'USGS and Census locality match')};
+}

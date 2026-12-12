@@ -5,7 +5,7 @@ import {commercialPartyEvidence} from '../src/services/commercialPartyEvidence';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
-import { retainedPracticeCounty, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
+import { retainedPracticeCounty, retainedContactCounty, type RetainedContactLocality, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
@@ -241,7 +241,8 @@ const linkedPracticeRows = new Set<string>();
 // Billing identity routes are retained separately from operational county membership.
 const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRef;name:string}>>();
 const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
-const allContacts = await archivedContacts();
+const archivedContactLocalities=new Map<string,RetainedContactLocality>();
+const allContacts = await archivedContacts(archivedContactLocalities);
 const siteArchive = await historicSites();
 const historicSiteRows=new Map([...siteArchive].flatMap(([state,sites])=>sites.map(site=>[state+'/'+site.OBJECTID,site] as const)));
 assert.equal(historicSiteRows.size,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
@@ -1391,9 +1392,13 @@ for(const entry of practiceLedger){
   const candidates=(entry.candidateRefs??[]).map(ref=>({state:ref.state,route:ref.source+'/'+ref.id}));
   reconciliation.add('nppes-practices',{id:entry.sourceKey,status,reason:entry.status??'Unclassified address',sourceState:entry.addressState,sourceCounty:entry.sourceCounty,sourceCountyBasis:entry.sourceCountyBasis,practiceObservation:practiceSourceObservation(original),routes,...(candidates.length?{candidates}:{})});
 }
+// Recover native source geography even when no operating or billing provider
+// route has been established. No raw address or new contact route is published.
+assert.ok([...archivedContactLocalities.keys()].every(key=>allContacts.has(key)),'Orphan retained contact locality');
 for(const [key,contact] of allContacts){
   const routes=contactRoutes.get(key)??[];
-  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,contactObservation:archivedContactObservation(key,contact),routes});
+  const placement=retainedContactCounty(archivedContactLocalities.get(key),contact.state,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
+  reconciliation.add('archive-contacts',{id:key,status:routes.length?'linked':'identity_unresolved',reason:routes.length?'Retained contact in canonical brief':'No verified contact route',label:contact.agency,sourceState:contact.state,...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),contactObservation:archivedContactObservation(key,contact),routes});
 }
 for(const entry of outsideStationRows){
   const original=historicSiteRows.get(entry.state+'/'+entry.sourceId);

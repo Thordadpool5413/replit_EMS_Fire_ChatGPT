@@ -675,6 +675,7 @@ def validate(d):
         assert hashlib.sha256(raw).hexdigest()==manifest["members"][member]["sha256"]
         return json.loads(raw)
     contact_original={}
+    contact_localities={}
     fire=contact_archive("usfa-native-national","source/native-usfa.json")
     source_rows={r["sourceRowNumber"]:r["native"] for r in fire["rows"]}
     for link in fire["baselineReconciliation"]:
@@ -688,6 +689,7 @@ def validate(d):
         mail=", ".join(r[field] for field in ("Mail addr1","Mail addr2","Mail PO box","Mail city","Mail state","Mail zip") if r.get(field))
         if mail:contact["mailing"]=mail
         contact_original[key]={"sourceKey":key,"sourceKind":"usfa","sourceUrl":"https://apps.usfa.fema.gov/registry/api/download/national","contact":contact}
+        contact_localities[key]=("USFA reported headquarters",r["HQ state"],r.get("HQ city",""),r.get("HQ zip",""))
     del fire,source_rows
     from datetime import datetime
     cms=contact_archive("primary-nppes-native","source/native-primary.json")
@@ -714,10 +716,28 @@ def validate(d):
                 if value not in licenses:licenses.append(value)
         if licenses:contact["licenses"]=licenses
         contact_original[key]={"sourceKey":key,"sourceKind":"nppes","sourceUrl":"https://npiregistry.cms.hhs.gov/provider-view/"+r["npi"],"contact":contact}
+        a=r["primaryAddress"]
+        if a["country"] in ("","US"):contact_localities[key]=("NPPES reported business practice",a["state"],a["city"],a["postalCode"])
     del cms
     assert len(contact_original)==expected["archive-contacts"]
+    # Independently reconstruct native locality scope from the original
+    # archives and pinned Census/USGS reference tables. No route or provider
+    # county is used to determine the source address county.
+    contact_counties={}
+    for key,(role,state,city,postal) in contact_localities.items():
+        normalized="".join(c for c in unicodedata.normalize("NFKD",city).lower() if c in "abcdefghijklmnopqrstuvwxyz0123456789")
+        postal=postal.strip()
+        if state not in states or state!=contact_original[key]["contact"]["state"] or not normalized or not re.fullmatch(r"\d{5}(?:-?\d{4})?",postal):continue
+        zipcode=postal[:5]
+        zip_county=zip_counties.get(zipcode)
+        locality_county=locality_index.get(state+":"+normalized+":"+zipcode)
+        if zip_county and locality_county and zip_county!=locality_county:continue
+        county=zip_county or locality_county
+        if county and county_state.get(county)==state:
+            contact_counties[key]=(county,role+" locality; "+("Census 2020 ZIP area" if zip_county else "USGS and Census locality match"))
     contact_seen=set()
     contact_delivery=Counter()
+    contact_county_seen=set()
     official=read(d/"official-eligibility-reconciliation.json")
     expected["official-enrollment"]=official["sourceRows"]
     expected["official-credential"]=official["credentialRows"]
@@ -894,7 +914,12 @@ def validate(d):
                 original=contact_original[key]
                 assert row["contactObservation"]==original,key
                 assert row["label"]==original["contact"]["agency"] and row["sourceState"]==original["contact"]["state"],key
-                assert not row.get("sourceCounty"),key
+                county,basis=contact_counties.get(key,(None,None))
+                assert row.get("sourceCounty")==county and row.get("sourceCountyBasis")==basis,key
+                if county:
+                    contact_county_seen.add(key)
+                    contact_delivery["county:"+original["sourceKind"]]+=1
+                    if not row.get("routes"):contact_delivery["held_county:"+original["sourceKind"]]+=1
                 assert row["status"]==("linked" if row.get("routes") else "identity_unresolved"),key
                 contact_delivery[original["sourceKind"]]+=1
                 if not row.get("routes"):contact_delivery["held:"+original["sourceKind"]]+=1
@@ -1146,6 +1171,10 @@ def validate(d):
     assert sum(physician_values_verified.values())==len(physician_original)
     print('Retained physician original values: '+json.dumps({'rows':dict(physician_values_verified),'nativeFields':physician_native_fields,'sourceStateRows':dict(physician_source_geography)}))
     assert contact_seen==set(contact_original)
+    assert contact_county_seen==set(contact_counties),"Missing original contact locality delivery"
+    contact_delivery["sourceCountyRecords"]=len(contact_county_seen)
+    contact_delivery["distinctSourceCounties"]=len({value[0] for value in contact_counties.values()})
+    contact_delivery["distinctSourceStates"]=len({contact_original[key]["contact"]["state"] for key in contact_county_seen})
     print('Retained public organization contact original values: '+json.dumps(dict(contact_delivery)))
     for dataset,original in eligibility_original.items():assert eligibility_seen[dataset]==set(original),dataset
     print('Retained official eligibility original values: '+json.dumps(dict(eligibility_counts)))

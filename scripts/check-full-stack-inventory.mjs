@@ -49,4 +49,18 @@ for(const file of ['acs-county-metrics-2024.json.gz','all-counties-database.json
 assert.equal(byPath.get(app+'/public/registry/national/PR.json')?.indexedSourceContract?.purpose,'retained_outside_51_jurisdiction_catalog');
 assert.equal(byPath.get(app+'/public/registry/usfa-stations/FL.json')?.indexedSourceContract?.purpose,'review_only_historical_station_evidence');
 assert.equal(byPath.get(app+'/public/registry/nppes/part-003.gz.b64')?.indexedSourceContract?.purpose,'optional_bulk_registry_candidate_import');
+const reviewed=report.datasets.filter(row=>row.sourceDispositionContract);
+assert.equal(reviewed.length,20,'Explicit reviewed source role population');
+for(const row of reviewed){
+ const contract=row.sourceDispositionContract;
+ assert.ok(contract.scope&&contract.remainingVerification&&contract.purpose);
+ if(contract.consumer)assert.ok(tracked(contract.consumer).includes(contract.consumer),'Documented source consumer is missing');
+ if(contract.purpose==='retained_unverified_legacy_no_delivery'){
+  assert.equal(row.disposition,contract.purpose);
+  assert.ok(!row.importReferences.some(ref=>!ref.typeOnly&&ref.staticEntryPaths.length));
+  assert.notEqual(row.runtimeReadStatus,'build_read_observed');
+ }
+}
+assert.equal(reviewed.filter(r=>r.sourceDispositionContract.purpose==='retained_unverified_legacy_no_delivery').length,3);
+assert.equal(reviewed.filter(r=>['browser_geographic_source_contract','review_only_browser_source_contract'].includes(r.sourceDispositionContract.purpose)).length,5);
 console.log('Tracked dataset inventory verified',JSON.stringify(report.datasetInventory.fileCountsByKind));

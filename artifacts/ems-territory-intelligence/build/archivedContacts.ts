@@ -2,6 +2,7 @@ import {readFile} from './directBuildReads';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { DepartmentContact } from '../src/services/departmentBrief';
+import type { RetainedContactLocality } from '../src/services/countyPracticeLocations';
 
 const evidenceRoot = new URL('../../../scripts/data/evidence/', import.meta.url);
 async function archive<T>(folder: string, member: string): Promise<T> {
@@ -26,13 +27,16 @@ type NpiReport = {
     npi: string;
     name: string;
     telephone: string;
-    primaryAddress: { state: string };
+    primaryAddress: { state: string; city: string; postalCode: string; country: string };
     deactivationDate: string;
     reactivationDate: string;
     native: Record<string, string>;
   }[];
 };
-export async function archivedContacts() {
+// Locality metadata is collected only during the existing checksum-verified
+// archive read. Do not add the raw address or a new provider association to
+// the emitted contact object.
+export async function archivedContacts(localities?: Map<string,RetainedContactLocality>) {
   const result = new Map<string, DepartmentContact>();
   const fire = await archive<FireReport>('usfa-native-national', 'source/native-usfa.json');
   const sourceRows = new Map(fire.rows.map((r) => [r.sourceRowNumber, r.native]));
@@ -42,6 +46,7 @@ export async function archivedContacts() {
     const row = sourceRows.get(link.nativeSourceRowNumbers[0]);
     if (!row || link.primaryKey !== 'FDID:' + row['HQ state'] + ':' + row.FDID)
       throw Error('USFA contact identity mismatch');
+    localities?.set(link.primaryKey,{role:'usfa-headquarters',state:row['HQ state'],city:row['HQ city']??'',zip:row['HQ zip']??''});
     result.set(link.primaryKey, {
       agency: row['Fire dept name'],
       state: row['HQ state'],
@@ -85,6 +90,11 @@ export async function archivedContacts() {
         state = row.native['Provider License Number State Code_' + i];
       if (id && !/^(?:n\/?a|none|unknown|<unavail>)$/i.test(id))
         licenses.add([id, state].filter(Boolean).join(' · '));
+    }
+    // Native NPPES country field is designated "If outside U.S.". The
+    // existing native-source contract accepts blank or US with domestic state.
+    if(['','US'].includes(row.primaryAddress.country)){
+      localities?.set(row.key,{role:'nppes-business-practice',state:row.primaryAddress.state,city:row.primaryAddress.city,zip:row.primaryAddress.postalCode});
     }
     result.set(row.key, {
       agency: row.name,

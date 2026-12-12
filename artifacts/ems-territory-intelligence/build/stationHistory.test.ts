@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicSites,matchHistoricStations,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
+import {historicSites,matchHistoricStations,corroboratedHistoricalStationCounty,reportedStationCounty,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
 import {readFileSync} from 'node:fs';
 import type {NerisCatalogDepartment} from '../src/services/nerisStationCatalog';
 
@@ -125,4 +125,32 @@ test('recover exact retained Chugiak historical sites across a documented operat
  const ambiguous:HistoricStationDisposition[]=[];
  matchHistoricStations('AK',[sites[0]],[...parents,competing],new Map([...agencies,['NERIS:FD99999998','Competing Fire Company']]),ambiguous);
  assert.equal(ambiguous[0].status,'identity_conflict');
+});
+
+test('recover only corroborated original historical county scope, never override locality or identity evidence',()=>{
+ const original=row({FIPS:'12009',GEOPREC:'ONENTITY'});
+ const point={latitude:28.1,longitude:-80.6},counties=new Map([['12009','FL'],['13001','GA']]),names={'12009':'Brevard County','13001':'Appling County'};
+ const exact=()=> '12009';
+ const lookup=(r:HistoricStationSite=original,p=point,zip:Record<string,string>={},local:Record<string,string>={},at=exact,state='FL')=>corroboratedHistoricalStationCounty(r,p,state,zip,local,counties,names,at);
+ assert.deepEqual(lookup(),{county:'12009',countyBasis:'HIFLD historical reported county FIPS and on-entity point agree with bundled county boundary'});
+ assert.match(lookup({...original,GEOPREC:'BLOCKFACE'})!.countyBasis,/blockface/);
+ for(const r of [{...original,FIPS:'13001'},{...original,FIPS:'1209'},{...original,GEOPREC:'ZIP'},{...original,STATE:'GA'},{...original,ADDRESS:'PO Box 123'},{...original,ZIP:'3290'},{...original,CITY:''}])assert.equal(lookup(r),undefined);
+ assert.equal(lookup(original,point,{'32901':'13001'}),undefined);
+ assert.equal(lookup(original,point,{}, {'FL:town:32901':'12009'}),undefined);
+ assert.equal(lookup(original,point,{},{},()=> '12011'),undefined);
+ assert.equal(lookup(original,point,{},{},()=> ''),undefined);
+ assert.equal(lookup(original,{latitude:Infinity,longitude:0}),undefined);
+ assert.equal(lookup(original,{latitude:0,longitude:0}),undefined);
+ assert.equal(reportedStationCounty({...original,FIPS:'UNKNOWN'}),'UNKNOWN');
+ assert.equal(reportedStationCounty({...original,FIPS:null}),undefined);
+});
+test('native historical archive exposes WGS84 reported points and FIPS without altering source row count',async()=>{
+ const points=new Map<string,{latitude:number;longitude:number}>();
+ const archive=await historicSites(points);
+ assert.equal([...archive.values()].reduce((n,rows)=>n+rows.length,0),53087);
+ assert.ok(points.size>0&&points.size<=53087);
+ const ak=archive.get('AK')!.find(r=>r.OBJECTID===5366)!;
+ assert.equal(reportedStationCounty(ak),'02110');
+ assert.equal(ak.GEOPREC,'ONENTITY');
+ assert.deepEqual(points.get('AK/5366'),{latitude:58.301127937766125,longitude:-134.42170887093334});
 });

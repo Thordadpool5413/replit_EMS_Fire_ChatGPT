@@ -26,7 +26,8 @@ import { loadNerisMapState } from '../src/services/nerisStationMap';
 import {medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
 import {retainedNerisObservation,retainedNfirsObservation} from '../src/services/retainedOperationalEvidence';
 import { archivedContactObservation, factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
-import { historicSites, historicStationObservation, matchHistoricStations, type HistoricStationDisposition } from './stationHistory';
+import { historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint } from './stationHistory';
+import {createSourceCoverageGeography} from '../../../scripts/lib/sourceCoverageGeography.mts';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -243,7 +244,14 @@ const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRe
 const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
 const archivedContactLocalities=new Map<string,RetainedContactLocality>();
 const allContacts = await archivedContacts(archivedContactLocalities);
-const siteArchive = await historicSites();
+const historicalStationPoints=new Map<string,HistoricReportedPoint>();
+const siteArchive = await historicSites(historicalStationPoints);
+const stationBoundaries=JSON.parse(await readFile(new URL('../public/data/us-counties-boundaries.json',import.meta.url),'utf8')) as {features:Parameters<typeof createSourceCoverageGeography>[0]};
+const stationBoundaryFeatures=stationBoundaries.features.filter(f=>censusCountyState.has(f.id));
+assert.equal(stationBoundaryFeatures.length,censusCountyState.size,'Historical source county boundary coverage');
+assert.equal(new Set(stationBoundaryFeatures.map(f=>f.id)).size,censusCountyState.size);
+assert.ok(stationBoundaryFeatures.every(f=>censusCountyState.get(f.id)===f.properties.STATE_CODE),'Historical source county boundary state mismatch');
+const {countyAtPoint:stationCountyAtPoint}=createSourceCoverageGeography(stationBoundaryFeatures,censusCountyState,new Set(censusCountyState.values()));
 const historicSiteRows=new Map([...siteArchive].flatMap(([state,sites])=>sites.map(site=>[state+'/'+site.OBJECTID,site] as const)));
 assert.equal(historicSiteRows.size,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 const operationsByState:Record<string,Record<string,number>>={};
@@ -1190,8 +1198,10 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const original=historicSiteRows.get(state+'/'+entry.sourceId);
     if(status==='linked')assert.ok(target&&entry.providerKey&&entry.basis,'Verified historical site lacks canonical route or basis');
     assert.ok(original,'Missing native historical station observation');
-    const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames);
-    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(status==='linked'&&entry.providerKey&&entry.basis?{stationIdentity:{providerKey:entry.providerKey,basis:entry.basis,...(entry.stationId?{stationId:entry.stationId}:{}),scope:entry.status==='no_historical_measure'?'historical-site-identity-only':'historical-site-measures'}}:{}),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
+    const originalCounty=reportedStationCounty(original);
+    const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames)
+      ??corroboratedHistoricalStationCounty(original,historicalStationPoints.get(state+'/'+entry.sourceId),state,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames,stationCountyAtPoint);
+    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(originalCounty!==undefined?{sourceCountyReported:originalCounty}:{}),...(status==='linked'&&entry.providerKey&&entry.basis?{stationIdentity:{providerKey:entry.providerKey,basis:entry.basis,...(entry.stationId?{stationId:entry.stationId}:{}),scope:entry.status==='no_historical_measure'?'historical-site-identity-only':'historical-site-measures'}}:{}),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
   const enrollmentNative=new Map((officialEligibility.byState.get(state)??[]).map(row=>[row.enrollmentId,row]));
   for(const entry of official.audit){
@@ -1403,7 +1413,8 @@ for(const [key,contact] of allContacts){
 for(const entry of outsideStationRows){
   const original=historicSiteRows.get(entry.state+'/'+entry.sourceId);
   assert.ok(original);
-  reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,stationObservation:historicStationObservation(original)});
+  const originalCounty=reportedStationCounty(original);
+  reconciliation.add('historical-stations',{id:entry.state+'/'+entry.sourceId,status:'excluded',reason:'Outside state/DC directory',sourceState:entry.state,...(originalCounty!==undefined?{sourceCountyReported:originalCounty}:{}),stationObservation:historicStationObservation(original)});
 }
 for(const [source,entries] of Object.entries(outsideFunding))entries.forEach((entry,index)=>{
   const afgRow=source==='afg'?retainedAfgRows.get(entry.sourceId):undefined;

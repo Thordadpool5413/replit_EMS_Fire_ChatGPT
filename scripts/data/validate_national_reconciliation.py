@@ -175,14 +175,21 @@ def validate(d):
     station_bytes=(station_root/"original.zip").read_bytes()
     assert hashlib.sha256(station_bytes).hexdigest()==station_manifest["archiveSha256"]
     station_original={}
+    station_points={}
     with zipfile.ZipFile(station_root/"original.zip") as archive:
         for name in archive.namelist():
             if not re.fullmatch(r"source/pages/\d+\.json",name):continue
-            for feature in json.loads(archive.read(name))["features"]:
+            page=json.loads(archive.read(name))
+            sr=page.get("spatialReference") or {}
+            wgs84=page.get("geometryType")=="esriGeometryPoint" and sr.get("latestWkid",sr.get("wkid"))==4326
+            for feature in page["features"]:
                 record=feature["attributes"]
                 key=record["STATE"]+"/"+str(record["OBJECTID"])
                 assert key not in station_original,key
                 station_original[key]=record
+                geom=feature.get('geometry') or {}
+                x,y=geom.get('x'),geom.get('y')
+                if wgs84 and type(x) in (int,float) and type(y) in (int,float) and -180<=x<=180 and -90<=y<=90 and (x or y): station_points[key]=(x,y)
     assert len(station_original)==station_manifest["sourceCount"]
     station_seen=set()
     station_delivery=Counter()
@@ -621,6 +628,46 @@ def validate(d):
         zip_counties=json.load(f)
     with gzip.open(app/"build/data/provider-locality-counties.json.gz","rt",encoding="utf-8") as f:
         locality_index=json.load(f)["zipLocalities"]
+    # Independent reconstruction from the original WGS84 archive and current
+    # bundled cartographic county reference. This is source geography only.
+    station_boundaries=defaultdict(list)
+    seen_boundary_ids=set()
+    for feature in read(app/"public/data/us-counties-boundaries.json")["features"]:
+        code=feature["id"]
+        if code not in county_state:continue
+        assert code not in seen_boundary_ids and county_state[code]==feature["properties"]["STATE_CODE"]
+        seen_boundary_ids.add(code)
+        station_boundaries[county_state[code]].append(feature)
+    assert seen_boundary_ids==set(county_state)
+    def ring_contains(x,y,ring):
+        inside=False
+        for (a,b),(c,d) in zip(ring,ring[-1:]+ring[:-1]):
+            if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:inside=not inside
+        return inside
+    def point_county(point,state):
+        x,y=point
+        matches=[]
+        for feature in station_boundaries[state]:
+            west,south,east,north=feature["properties"]["BBOX"]
+            if not(west<=x<=east and south<=y<=north):continue
+            geometry=feature["geometry"]
+            polygons=[geometry["coordinates"]] if geometry["type"]=="Polygon" else geometry["coordinates"]
+            if any(ring_contains(x,y,poly[0]) and not any(ring_contains(x,y,h) for h in poly[1:]) for poly in polygons):
+                matches.append(feature["id"])
+        return matches[0] if len(matches)==1 else None
+    def extra_station_county(key,original):
+        st=original["STATE"]
+        code=original.get("FIPS")
+        point=station_points.get(key)
+        postal=(original.get("ZIP") or "").strip()
+        city="".join(c for c in unicodedata.normalize("NFKD",original.get("CITY") or "").lower() if c in "abcdefghijklmnopqrstuvwxyz0123456789")
+        precision=original.get("GEOPREC")
+        if not point or not isinstance(code,str) or not re.fullmatch(r"[0-9]{5}",code) or county_state.get(code)!=st or st not in states:return None,None
+        if precision not in ("ONENTITY","BLOCKFACE") or not re.fullmatch(r"[0-9]{5}(?:-[0-9]{4})?",postal) or not city or not re.match(r"^[0-9]+\s+\S",(original.get("ADDRESS") or "").strip()):return None,None
+        z=postal[:5]
+        if z in zip_counties or st+":"+city+":"+z in locality_index:return None,None
+        if point_county(point,st)!=code:return None,None
+        return code,"HIFLD historical reported county FIPS and "+("on-entity" if precision=="ONENTITY" else "blockface")+" point agree with bundled county boundary"
     practice_scope_counts=Counter()
     for key,source in raw_practices.items():
         geo=raw_geocodes[key]
@@ -1009,6 +1056,13 @@ def validate(d):
                 county=zip_county if zip_county is not None else locality
                 basis="Census 2020 ZIP area" if zip_county is not None else "USGS and Census locality match"
                 if not county or county_state.get(county)!=original["STATE"] or original["STATE"] not in states:county,basis=None,None
+                raw_county=original.get("FIPS")
+                assert row.get("sourceCountyReported")== (raw_county if isinstance(raw_county,str) and raw_county.strip() else None),key
+                if county is None:
+                    county,basis=extra_station_county(key,original)
+                    if county:
+                        station_delivery["additional_native_county"]+=1
+                        if row["status"] in ("identity_unresolved","identity_conflict","ambiguous"):station_delivery["additional_held_native_county"]+=1
                 assert row.get("sourceCounty")==county and row.get("sourceCountyBasis")==basis,key
                 assert row.get("stationIdentity")==station_identity_expected.get(key),key
                 station_delivery[row["status"]]+=1
@@ -1192,6 +1246,7 @@ def validate(d):
     assert station_seen==set(station_original)
     assert station_delivery["identity_only"]==station_identity_only["records"]
     print("Retained historical station identity-only delivery: "+json.dumps(dict(station_identity_only)))
+    assert sum(station_delivery[k] for k in STATUS)==len(station_original)
     print("Retained historical station original value delivery: "+json.dumps(dict(station_delivery)))
     assert pa_seen==set(pa_original)
     print('Retained FEMA PA original value delivery: '+json.dumps(dict(pa_delivery_counts)))

@@ -16,6 +16,8 @@ export type HistoricStationSite = {
   ZIP: string;
   FDID: string;
   CONTDATE: number | null;
+  FIPS?: string | null;
+  GEOPREC?: string | null;
   NUMTRKS: number;
   NUMABUL: number;
   TOTAL_VEHI: number;
@@ -24,7 +26,11 @@ export type HistoricStationSite = {
   TOTALPERS: number;
 };
 const root = new URL('../../../scripts/data/evidence/primary-hifld-fire/2026-11-26/', import.meta.url);
-export async function historicSites() {
+export type HistoricReportedPoint={latitude:number;longitude:number};
+export function reportedStationCounty(row:HistoricStationSite):string|undefined{
+ return typeof row.FIPS==='string'&&row.FIPS.trim()?row.FIPS:undefined;
+}
+export async function historicSites(points?:Map<string,HistoricReportedPoint>) {
   const manifest = JSON.parse(await readFile(new URL('manifest.json', root), 'utf8'));
   const bytes = await readFile(new URL('original.zip', root));
   if (createHash('sha256').update(bytes).digest('hex') !== manifest.archiveSha256)
@@ -33,8 +39,13 @@ export async function historicSites() {
   const states = new Map<string, HistoricStationSite[]>();
   let count = 0;
   for (const data of Object.values(shards)) {
-    const records = JSON.parse(strFromU8(data)).features as { attributes: HistoricStationSite }[];
-    for (const { attributes: r } of records) {
+    const page=JSON.parse(strFromU8(data)) as {geometryType?:string;spatialReference?:{wkid?:number;latestWkid?:number};features:{attributes:HistoricStationSite;geometry?:{x?:unknown;y?:unknown}|null}[]};
+    const wgs84=page.geometryType==='esriGeometryPoint'&&(page.spatialReference?.latestWkid??page.spatialReference?.wkid)===4326;
+    for (const { attributes: r,geometry } of page.features) {
+      const x=geometry?.x,y=geometry?.y;
+      if(points&&wgs84&&typeof x==='number'&&typeof y==='number'&&Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90&&(x!==0||y!==0)){
+        points.set(r.STATE+'/'+r.OBJECTID,{latitude:y,longitude:x});
+      }
       const list = states.get(r.STATE) ?? [];
       list.push(r);
       states.set(r.STATE, list);
@@ -43,6 +54,25 @@ export async function historicSites() {
   }
   if (count !== manifest.sourceCount) throw Error('Station source count mismatch');
   return states;
+}
+/** Additional historical source county context only. Never use these points
+ * as current provider locations, service areas or identity evidence.
+ * An existing ZIP/locality result is preserved; an existing contradictory or
+ * unusable crosswalk cannot be bypassed by this additional fallback. */
+export function corroboratedHistoricalStationCounty(
+ row:HistoricStationSite,point:HistoricReportedPoint|undefined,state:string,
+ zipCounties:Readonly<Record<string,string>>,localityCounties:Readonly<Record<string,string>>,
+ countyState:ReadonlyMap<string,string>,countyNames:Readonly<Record<string,string>>,
+ countyAtPoint:(point:[number,number],state:string)=>string,
+):{county:string;countyBasis:string}|undefined{
+ const fips=reportedStationCounty(row),postal=(row.ZIP??'').trim();
+ const city=(row.CITY??'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(!point||!Number.isFinite(point.latitude)||!Number.isFinite(point.longitude)||Math.abs(point.latitude)>90||Math.abs(point.longitude)>180||(!point.latitude&&!point.longitude)||row.STATE!==state||!fips||!/^\d{5}$/.test(fips)||countyState.get(fips)!==state||!Object.hasOwn(countyNames,fips))return;
+ if(!['ONENTITY','BLOCKFACE'].includes(row.GEOPREC??'')||!/^\d{5}(?:-\d{4})?$/.test(postal)||!city||!/^\d+\s+\S/.test((row.ADDRESS??'').trim()))return;
+ const zip=postal.slice(0,5);
+ if(Object.hasOwn(zipCounties,zip)||Object.hasOwn(localityCounties,state+':'+city+':'+zip))return;
+ if(countyAtPoint([point.latitude,point.longitude],state)!==fips)return;
+ return {county:fips,countyBasis:'HIFLD historical reported county FIPS and '+(row.GEOPREC==='ONENTITY'?'on-entity':'blockface')+' point agree with bundled county boundary'};
 }
 const words = (s: string | null | undefined) =>
   (s || '')

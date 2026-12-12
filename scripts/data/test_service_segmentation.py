@@ -34,4 +34,33 @@ class MissouriServiceDeliveryTests(unittest.TestCase):
             with self.subTest(kind=kind),self.assertRaises(AssertionError):
                 verify_missouri_credentials(p,s,a)
 
+class VendorArithmeticTests(unittest.TestCase):
+    def test_independent_denominators_and_conflict_controls(self):
+        from verify_service_segmentation import vendor_expected,check_vendor_scope,valid_day
+        def provider(id,county):
+            return {'ref':{'state':'FL','source':'registry','id':id},'countyFips':county}
+        def row(manufacturer=None,brand=None,day='2026-12-01',status='In service reported'):
+            return {'category':'monitor','manufacturer':manufacturer,'brand':brand,'status':status,'source':{'date':day}}
+        a,b,c=provider('a','12009'),provider('b','12009'),provider('c','12095')
+        a['associatedCounties']=[{'fips':'12095'}]
+        snapshot={'population':[a,b,c],'providers':[
+            dict(a,evidenceKey='FL/registry/a',equipment=[row('ZOLL'),row('Physio-Control'),row('ZOLL Medical Corporation')]),
+            dict(b,evidenceKey='FL/registry/b',equipment=[row('Philips','ZOLL'),row('Unknown','Philips')]),
+            dict(c,evidenceKey='FL/registry/c',equipment=[row('ZOLL',day='2027-01-01'),row('ZOLL',day='2026-02-30'),row('Philips',status='Purchase approved')])
+        ]}
+        expected=vendor_expected(snapshot,'2026-12-12',{'12009':'FL','12095':'FL','12127':'FL'})
+        m=expected['national']['monitor']
+        self.assertEqual((m['denominator'],m['datedInServiceProfiles'],m['recognizedMakerProfiles'],m['unrecognizedMakerOnlyProfiles'],m['withoutDatedInServiceProfiles'],m['mixedMakerProfiles']),(3,2,1,1,1,1))
+        self.assertEqual(dict(m['vendors']),{'ZOLL':1,'Stryker / Physio-Control':1})
+        self.assertEqual(expected['counties']['FL/12095']['monitor']['denominator'],2)
+        self.assertEqual(expected['counties']['FL/12127']['monitor']['denominator'],0)
+        actual=copy.deepcopy(expected['national'])
+        for counts in actual.values():
+            counts['vendors']=[{'name':name,'profiles':n,'percent':n/counts['denominator']*100,'percentOfRecognizedMakerProfiles':n/counts['recognizedMakerProfiles']*100} for name,n in counts['vendors'].items()]
+        check_vendor_scope(expected['national'],actual)
+        actual['monitor']['vendors'][0]['percentOfRecognizedMakerProfiles']=33.333
+        with self.assertRaises(AssertionError):check_vendor_scope(expected['national'],actual)
+        self.assertFalse(valid_day('2026-02-30'))
+        with self.assertRaises(AssertionError):vendor_expected(snapshot,'2026-12-12',{'12009':'GA','12095':'FL'})
+
 if __name__=='__main__': unittest.main()

@@ -1,5 +1,6 @@
 import {measureCommercialCoverage} from '../src/services/commercialCoverage';
 import {segmentationByGeography} from '../src/services/providerSegmentationCoverage';
+import {portfolioVendorPenetrationByGeography} from '../src/services/portfolioVendorPenetration';
 import {authorityCoverage,providerAuthorityLinks} from '../src/services/procurementAuthorityInventory';
 import {commercialPartyEvidence} from '../src/services/commercialPartyEvidence';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
@@ -1480,5 +1481,8 @@ if(buildReceiptPath){
  assert.match(sourceCommit,/^[a-f0-9]{40,64}$/);
  await mkdir(path.dirname(buildReceiptPath),{recursive:true});
  await writeFile(path.join(path.dirname(buildReceiptPath),'service-segmentation-rollups.json'),JSON.stringify({sourceCommit,scope:'Source-reported classifications; overlapping county membership and segments, not licensing or installed inventory.',...segmentationByGeography(equipmentEvidencePriority.population!)})+'\n');
+ const vendorRollups=portfolioVendorPenetrationByGeography(equipmentEvidencePriority,commercialCoverage.asOf,censusCountyState);
+ assert.ok(vendorRollups,'Vendor penetration requires complete directory evidence');
+ await writeFile(path.join(path.dirname(buildReceiptPath),'vendor-penetration-rollups.json'),JSON.stringify({sourceCommit,scope:'Dated in-service reports at canonical profile grain; directory and recognized-maker denominators are distinct. Overlapping county and manufacturer counts are not additive or market share.',...vendorRollups})+'\n');
  await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim and explicitly instrumented direct filesystem reads are separate. Module imports, browser consumers and external API behavior are not certified.',directReads:directBuildReadSnapshot(),reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
 }

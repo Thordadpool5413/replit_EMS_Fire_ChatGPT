@@ -170,6 +170,7 @@ test('active equipment view displays vendor counts against the full canonical de
  ]);
  const html=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
  assert.match(html,/data-testid="vendor-penetration-monitor"/);
- assert.match(html,/ZOLL: 1 \/ 2 \(50\.00%\)/);
- assert.match(html,/Not market share or a live installed-base census/);
+ assert.match(html,/ZOLL: 1 reported profiles · 50\.00% of directory · 100\.00% of recognized-maker profiles/);
+ assert.match(html,/Neither measures total market share or a live installed-base census/);
+ assert.match(html,/In-service status reported \(all dates and asset scopes\)/);
 });

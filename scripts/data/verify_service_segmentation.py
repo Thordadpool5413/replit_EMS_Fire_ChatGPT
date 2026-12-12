@@ -2,6 +2,9 @@
 No application JS imports. Counts are not operating authority or exclusive market segments.
 """
 from collections import defaultdict, Counter
+from datetime import date
+import math
+import re
 import json
 from pathlib import Path
 
@@ -107,12 +110,121 @@ def verify_missouri_credentials(population, original, audit):
             'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
             'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
 
+# Independent arithmetic oracle: no application JavaScript, no generated
+# vendor classification or production rollups used as source inputs.
+FAMILIES=('aed','monitor','cpr','ventilator')
+VENDOR_ALIASES={
+    'ZOLL':('zoll','zoll medical','zoll medical corporation'),
+    'Stryker / Physio-Control':('stryker','stryker corporation','physio-control','physio control','stryker / physio-control'),
+    'Philips':('philips','philips healthcare','philips medical systems'),
+    'Hamilton Medical':('hamilton','hamilton medical'),
+    'corpuls':('corpuls',),'WEINMANN':('weinmann','weinmann medical technology'),
+    'Dräger':('dräger','draeger'),'Mindray':('mindray',),
+    'Nihon Kohden':('nihon kohden',),'SCHILLER':('schiller',),'Medtronic':('medtronic',)
+}
+MAKERS={alias:maker for maker,aliases in VENDOR_ALIASES.items() for alias in aliases}
+def valid_day(value):
+    if not isinstance(value,str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}',value):return False
+    try:return date.fromisoformat(value).isoformat()==value
+    except ValueError:return False
+
+def maker_for(row):
+    def identify(value):
+        return MAKERS.get(' '.join(value.lower().split())) if isinstance(value,str) else None
+    manufacturer=row.get('manufacturer')
+    maker,brand=identify(manufacturer),identify(row.get('brand'))
+    if isinstance(manufacturer,str) and manufacturer.strip():
+        return None if maker and brand and maker!=brand else maker
+    return brand
+
+def vendor_expected(snapshot,as_of,county_state):
+    assert valid_day(as_of)
+    def key(row):
+        r=row['ref'];return (r['state'],r['source'],r['id'])
+    population={key(p):p for p in snapshot['population']}
+    assert len(population)==len(snapshot['population'])
+    evidence={}
+    for p in snapshot['providers']:
+        k=key(p)
+        assert k in population and k not in evidence and p['evidenceKey']=='/'.join(k)
+        evidence[k]=p['equipment']
+    def empty():
+        return {family:dict(denominator=0,datedInServiceProfiles=0,recognizedMakerProfiles=0,
+                           unrecognizedMakerOnlyProfiles=0,withoutDatedInServiceProfiles=0,mixedMakerProfiles=0,vendors=Counter()) for family in FAMILIES}
+    national=empty()
+    states={state:empty() for state in set(county_state.values())}
+    counties={state+'/'+county:empty() for county,state in county_state.items()}
+    for k,p in population.items():
+        state=k[0]
+        fips={c['fips'] for c in p.get('associatedCounties',[])}
+        if p.get('countyFips'):fips.add(p['countyFips'])
+        assert state in states and all(county_state.get(c)==state for c in fips)
+        scopes=[national,states[state],*(counties[state+'/'+c] for c in fips)]
+        rows=evidence.get(k,[])
+        for family in FAMILIES:
+            eligible=[r for r in rows if r['category']==family and r['status']=='In service reported' and valid_day(r['source'].get('date')) and r['source']['date']<=as_of]
+            makers={m for r in eligible if (m:=maker_for(r)) is not None}
+            for scope in scopes:
+                counts=scope[family]
+                counts['denominator']+=1
+                counts['datedInServiceProfiles']+=bool(eligible)
+                counts['recognizedMakerProfiles']+=bool(makers)
+                counts['unrecognizedMakerOnlyProfiles']+=bool(eligible) and not makers
+                counts['withoutDatedInServiceProfiles']+=not eligible
+                counts['mixedMakerProfiles']+=len(makers)>1
+                counts['vendors'].update(makers)
+    return {'national':national,'states':states,'counties':counties}
+
+def check_vendor_scope(expected,actual):
+    assert set(expected)==set(actual)==set(FAMILIES)
+    for family,counts in expected.items():
+        got=actual[family]
+        assert set(got)==set(counts)
+        for field,n in counts.items():
+            if field!='vendors':
+                assert type(got[field]) is int and got[field]==n,(family,field,got[field],n)
+        assert counts['recognizedMakerProfiles']+counts['unrecognizedMakerOnlyProfiles']==counts['datedInServiceProfiles']
+        assert counts['datedInServiceProfiles']+counts['withoutDatedInServiceProfiles']==counts['denominator']
+        assert counts['mixedMakerProfiles']<=counts['recognizedMakerProfiles']
+        rows=got['vendors']
+        assert isinstance(rows,list) and len(rows)==len({v['name'] for v in rows})
+        assert {v['name']:v['profiles'] for v in rows}==counts['vendors']
+        for row in rows:
+            assert set(row)=={'name','profiles','percent','percentOfRecognizedMakerProfiles'}
+            n=row['profiles']
+            assert type(n) is int and 0<n<=counts['recognizedMakerProfiles']<=counts['denominator']
+            for field,denominator in [('percent',counts['denominator']),('percentOfRecognizedMakerProfiles',counts['recognizedMakerProfiles'])]:
+                assert type(row[field]) in (int,float) and math.isclose(row[field],100*n/denominator,rel_tol=1e-12,abs_tol=1e-12),(family,field,row)
+        assert [r['profiles'] for r in rows]==sorted((r['profiles'] for r in rows),reverse=True)
+
+def verify_vendor_population(snapshot,actual,matrix):
+    county_state={county:row['state'] for county,row in matrix['countyResults'].items()}
+    expected=vendor_expected(snapshot,actual['asOf'],county_state)
+    check_vendor_scope(expected['national'],actual['national'])
+    assert set(actual['states'])==set(expected['states'])==set(matrix['stateResults'])
+    assert set(actual['counties'])==set(expected['counties'])
+    for state,counts in expected['states'].items():
+        check_vendor_scope(counts,actual['states'][state])
+        assert counts['aed']['denominator']==matrix['stateResults'][state]['profiles']
+    for key,counts in expected['counties'].items():
+        check_vendor_scope(counts,actual['counties'][key])
+        assert counts['aed']['denominator']==matrix['countyResults'][key.split('/')[1]]['profiles']
+    assert expected['national']['aed']['denominator']==matrix['profiles']
+    return {'sourceCommit':actual['sourceCommit'],'asOf':actual['asOf'],'profiles':matrix['profiles'],'states':len(expected['states']),'counties':len(county_state),
+            'categoryScopeCalculations':len(FAMILIES)*(1+len(expected['states'])+len(county_state)),
+            'national':actual['national'],'scope':'Independent arithmetic of retained dated in-service observations and canonical geography. Neither denominator establishes live installed base or total market share. County/provider and vendor associations can overlap.'}
+
 def main():
     snapshot = read(ROOT/'equipment-evidence-priority.json')
     expected = read(OUT/'service-segmentation-rollups.json')
     receipt = read(OUT/'build-loader-reads.json')
     matrix = read(OUT/'completion-matrix/national.json')
     assert expected['sourceCommit'] == receipt['sourceCommit'] == matrix['inventoryRevision']
+    vendor_rollups=read(OUT/'vendor-penetration-rollups.json')
+    assert vendor_rollups['sourceCommit']==receipt['sourceCommit']
+    vendor_delivery=verify_vendor_population(snapshot,vendor_rollups,matrix)
+    (OUT/'independent-vendor-penetration.json').write_text(json.dumps(vendor_delivery,indent=2)+'\n')
+    print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
     credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
     nation = blank()
     states = defaultdict(blank)

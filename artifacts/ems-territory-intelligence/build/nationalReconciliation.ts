@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
-import {recoverEquipmentReferences,type RetainedEquipmentReferences} from '../src/services/equipmentSourceRecovery';
+import {recoverEquipmentReferences,type RetainedEquipmentReferences,type ProviderEquipmentReferenceEntry} from '../src/services/equipmentSourceRecovery';
 import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
 import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
 import type {ClinicalFactObservation} from '../src/services/clinicalGeographyEvidence';
@@ -19,7 +19,7 @@ const destinations:Record<string,Destination>=mapping.relationshipDestinations.d
 export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
 export type Status=typeof statuses[number];
 export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;equipmentNarratives?:ProviderEquipmentReferenceEntry[];fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;
@@ -55,6 +55,11 @@ export class NationalReconciliation {
     // Preserve the source family and its existing verified/held routes. These
     // are textual references, never newly created inventory or identity matches.
     const o=row.otherFundingObservation;
+    if(row.equipmentNarratives){
+      assert.ok(dataset==='funding-other'&&o?.kind==='federal-contract'&&row.equipmentNarratives.length,'Contract narrative requires exact retained contract source');
+      assert.equal(new Set(row.equipmentNarratives.map(n=>n.key)).size,row.equipmentNarratives.length,'Duplicate native narrative field');
+      for(const n of row.equipmentNarratives)assert.ok(n.recordId&&n.role==='contract-recipient'&&n.reference.mentions.length&&n.originalText,'Invalid native contract narrative');
+    }
     const extracted=row.stateEmsObservation?recoverEquipmentReferences('stateEmsObservation.purpose',row.stateEmsObservation.purpose):
       row.paObservation?recoverEquipmentReferences('paObservation.projectTitle',row.paObservation.projectTitle):
       o?.kind==='federal-contract'?recoverEquipmentReferences('otherFundingObservation.record.description',o.record.description):

@@ -3,8 +3,9 @@ import {FederalGrantArchiveFields} from './RetainedFederalGrantArchive';
 import {FederalGrantDetailFields} from './RetainedFederalGrantDetail';
 import {FederalAwardEvidenceLookup} from './FederalAwardEvidence';
 import {RecoveredEquipmentReferences} from './RecoveredEquipmentReferences';
+import {FederalEquipmentNarratives} from './FederalEquipmentNarratives';
 import {WA_RATE_CODES,type WaRateObservation} from '../services/waAmbulanceRates';
-import type {RetainedEquipmentReferences} from '../services/equipmentSourceRecovery';
+import type {RetainedEquipmentReferences,ProviderEquipmentReferenceEntry} from '../services/equipmentSourceRecovery';
 import {HistoricalStationSourceFields} from './HistoricalStationSourceRecords';
 import type {PracticeSourceObservation} from '../services/nppesMonthlySecondary';
 import type {StationSourceObservation} from '../services/stationHistory';
@@ -45,7 +46,7 @@ const zeroScope:ScopeCounts={sourceOnly:0,routeOnly:0,both:0,neither:0};
 type Counts=Record<Status,number>&{records:number;observations:number};
 type Meta={label:string;grain:string;source:string;destination?:{section:string;label:string;scope:string}};
 type Route={state:string;route:string};
-type Row={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:import('../services/stationHistory').StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+type Row={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;equipmentNarratives?:ProviderEquipmentReferenceEntry[];fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:import('../services/stationHistory').StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
 type National={datasets:Record<string,Meta>;national:Record<string,Counts>;states:Record<string,Record<string,Counts>>;profiles:number;countyCount:number;limitations:string[];geographyScope?:{national:Record<string,ScopeCounts>;states:Record<string,Record<string,ScopeCounts>>}};
 type State={counts:Record<string,Counts>;counties:Record<string,Record<string,Counts>>;providers:Record<string,Record<string,number>>;geographyScope?:{state:Record<string,ScopeCounts>;counties:Record<string,Record<string,ScopeCounts>>}};
 const fmt=(n:number)=>n.toLocaleString('en-US');
@@ -159,7 +160,10 @@ export function ArchivedContactSourceFields({observation:o}:{observation:Archive
 
 const equipmentGapDatasets=['funding-pa','funding-other','funding-state-ems'] as const;
 type EquipmentGapDataset=typeof equipmentGapDatasets[number];
-type EquipmentGapRow=Pick<Row,'id'|'status'|'reason'|'sourceState'|'sourceScopeStates'|'sourceCounty'|'sourceCounties'|'verifiedRouteCounties'|'counties'|'routes'|'candidates'|'equipmentReferences'|'label'|'otherFundingObservation'>;
+type EquipmentGapRow=Pick<Row,'id'|'status'|'reason'|'sourceState'|'sourceScopeStates'|'sourceCounty'|'sourceCounties'|'verifiedRouteCounties'|'counties'|'routes'|'candidates'|'equipmentReferences'|'equipmentNarratives'|'label'|'otherFundingObservation'>;
+export function equipmentGapMentions(row:EquipmentGapRow){
+ return [...(row.equipmentReferences?.mentions??[]),...(row.equipmentNarratives??[]).flatMap(n=>n.reference.mentions)];
+}
 export function equipmentDocumentDisposition(row:EquipmentGapRow){
  if(row.status==='excluded'||row.status==='duplicate')return 'excluded';
  if(row.otherFundingObservation?.kind==='federal-contract')return 'contract-recipient';
@@ -171,10 +175,10 @@ export function selectEquipmentDocumentGaps<T extends EquipmentGapRow>(rows:read
  const terms=search.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const order={'identity-review':0,'contract-recipient':1,excluded:2};
  return rows.filter(row=>{
-  if(row.routes?.length||!row.equipmentReferences?.mentions.length||!retainedRowInDestination(row,region,county))return false;
-  const mentions=row.equipmentReferences.mentions;
+  const mentions=equipmentGapMentions(row);
+  if(row.routes?.length||!mentions.length||!retainedRowInDestination(row,region,county))return false;
   if(category!=='all'&&!mentions.some(m=>m.family===category))return false;
-  const text=[row.id,row.label,row.reason,row.sourceState,row.sourceCounty,...(row.sourceCounties??[]),...mentions.flatMap(m=>[m.family,m.model,m.manufacturer,m.matchedText])].join(' ').toLowerCase();
+  const text=[row.id,row.label,row.reason,row.sourceState,row.sourceCounty,...(row.sourceCounties??[]),...mentions.flatMap(m=>[m.family,m.model,m.manufacturer,m.matchedText]),...(row.equipmentNarratives??[]).flatMap(n=>[n.recordId,n.originalText])].join(' ').toLowerCase();
   const numbers=new Set(text.match(/\d+/g)??[]);
   return terms.every(term=>/^\d+$/.test(term)?numbers.has(term):text.includes(term));
  }).sort((a,b)=>order[equipmentDocumentDisposition(a)]-order[equipmentDocumentDisposition(b)]||Number(!!b.candidates?.length)-Number(!!a.candidates?.length)||a.id.localeCompare(b.id));
@@ -211,7 +215,7 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
  const selected=available.flatMap(({dataset,rows})=>selectEquipmentDocumentGaps(rows,region,county,filter,text).map(row=>({dataset,row})));
  return <section className="space-y-2 break-words min-w-0" aria-label="Unlinked equipment document research">
   <p className="text-xs">Original retained records without a verified provider route. Review the recipient, purchaser, operating end user and exact source document independently. Contract recipients may be suppliers; excluded and duplicate rows are not pursuit targets. Source geography is not service territory. Clinical and transport filters do not apply until identity is verified.</p>
-  <p className="text-xs">Scope: {region==='all'?'National':region}{county?' · source county '+county:''} · three retained funding ledgers, not a complete equipment market or current opportunity census.</p>
+  <p className="text-xs">Scope: {region==='all'?'National':region}{county?' · source county '+county:''} · three retained funding ledgers including native contract actions, not a complete equipment market or current opportunity census.</p>
   {q.isPending?<p role="status">Loading retained equipment document gaps...</p>:q.isError?<p role="alert">Evidence unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>:<>
    {!!q.data?.unavailable.length&&<p role="alert">Incomplete source coverage: {q.data.unavailable.map(d=>equipmentGapLabels[d]).join(', ')} unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>}
    <p data-testid="unlinked-equipment-document-count" data-unlinked-count={all.length} data-matching-count={selected.length} data-coverage={q.data?.unavailable.length?'partial':'complete'}>{all.length.toLocaleString()} retained unlinked records in available ledgers · {selected.length.toLocaleString()} matching records.</p>
@@ -220,10 +224,11 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
    <label className="block">Find original recipient, source record or model <input className="block w-full min-w-0 border rounded p-2" value={text} onChange={e=>{setText(e.target.value);setLimit(20);}}/></label>
    {!selected.length&&<p>No matching unlinked equipment records in available ledgers. This is not proof of equipment absence.</p>}
    {selected.slice(0,limit).map(({dataset,row})=><details className="border-t py-2 min-w-0" key={dataset+'|'+row.id} data-equipment-gap-record={row.id} data-gap-disposition={equipmentDocumentDisposition(row)}>
-    <summary>{row.label??row.id} · {labels[row.status]} · {row.equipmentReferences!.mentions.map(m=>m.model??m.matchedText).join(', ')}</summary>
+    <summary>{row.label??row.id} · {labels[row.status]} · {[...new Set(equipmentGapMentions(row).map(m=>m.model??m.matchedText))].join(', ')}</summary>
     <p>Native record: {row.id} · {equipmentGapLabels[dataset]}</p><p>Source geography: {row.sourceScopeStates?.join(', ')||'Not established'}{row.sourceCounty?' · '+row.sourceCounty:''} · {row.reason}</p>
     <p>{equipmentDocumentDisposition(row)==='excluded'?'Excluded or duplicate: preserve the original record; do not pursue as a buying signal.':equipmentDocumentDisposition(row)==='contract-recipient'?'Verify the actual purchasing agency and operating end user; the named contract recipient is not an installed-equipment owner.':'Verify the original recipient identity, then acquisition, delivery, current ownership and purchasing scope.'}</p>
-    <RecoveredEquipmentReferences reference={row.equipmentReferences!}/>
+    {row.equipmentReferences&&<RecoveredEquipmentReferences reference={row.equipmentReferences}/>}
+    <FederalEquipmentNarratives entries={row.equipmentNarratives??[]}/>
     {row.stateEmsObservation&&<StateEmsSourceFields observation={row.stateEmsObservation}/>}
     {row.otherFundingObservation&&<OtherFundingSourceFields observation={row.otherFundingObservation}/>}
     {row.paObservation&&<PaSourceFields observation={row.paObservation}/>}
@@ -258,8 +263,8 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
     if(!route&&geographicCounts&&scope!=='all'&&independentRowScope(row,region,county)!==scope)return false;
     if(status==='unresolved'&&!['identity_unresolved','geography_unresolved','ambiguous','identity_conflict','review_required'].includes(row.status))return false;
     if(status!=='all'&&status!=='unresolved'&&row.status!==status)return false;
-    if(equipmentFilter!=='all'&&!row.equipmentReferences?.mentions.some(m=>m.family===equipmentFilter))return false;
-    return !search||[row.id,row.label,row.reason,...(row.equipmentReferences?.mentions??[]).flatMap(m=>[m.matchedText,m.model,m.manufacturer]),row.sourceState,row.sourceCountyReported,row.sourceCounty,...(row.sourceCounties??[]),row.waRateObservation?.row.gaso_name,row.waRateObservation?.row.gaso_npi,row.waRateObservation?.row.contracted_ambulance_provider_name,row.waRateObservation?.row.contracted_ambulance_provider,row.waRateObservation?.row.service_counties,row.waRateObservation?.row.service_zips,row.physicianObservation?.npi,row.clinicalFact?.kind==='medical-oversight'?row.clinicalFact.roles.map(r=>[r.person.name,r.person.npi,r.person.license].join(' ')).join(' '):undefined,...(row.routes??[]).map(r=>r.route),...(row.candidates??[]).map(r=>r.route)].join(' ').toLowerCase().includes(search.toLowerCase());
+    if(equipmentFilter!=='all'&&!equipmentGapMentions(row).some(m=>m.family===equipmentFilter))return false;
+    return !search||[row.id,row.label,row.reason,...equipmentGapMentions(row).flatMap(m=>[m.matchedText,m.model,m.manufacturer]),...(row.equipmentNarratives??[]).flatMap(n=>[n.recordId,n.originalText]),row.sourceState,row.sourceCountyReported,row.sourceCounty,...(row.sourceCounties??[]),row.waRateObservation?.row.gaso_name,row.waRateObservation?.row.gaso_npi,row.waRateObservation?.row.contracted_ambulance_provider_name,row.waRateObservation?.row.contracted_ambulance_provider,row.waRateObservation?.row.service_counties,row.waRateObservation?.row.service_zips,row.physicianObservation?.npi,row.clinicalFact?.kind==='medical-oversight'?row.clinicalFact.roles.map(r=>[r.person.name,r.person.npi,r.person.license].join(' ')).join(' '):undefined,...(row.routes??[]).map(r=>r.route),...(row.candidates??[]).map(r=>r.route)].join(' ').toLowerCase().includes(search.toLowerCase());
   });
   return <details data-testid="national-reconciliation" data-reconciliation-state={region} data-reconciliation-county={county??''} data-reconciliation-route={route??''} className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><strong>National Intelligence Reconciliation Engine</strong></summary>

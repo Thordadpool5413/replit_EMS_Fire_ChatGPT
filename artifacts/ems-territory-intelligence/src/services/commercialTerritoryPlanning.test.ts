@@ -19,3 +19,18 @@ test('only explicit dated incumbent observations can establish a research motion
  assert.equal(commercialProviderPlan([row,{...row,manufacturer:'Stryker'}],day)[0].motion,'unknown');
  assert.deepEqual(commercialProviderPlan([],day),[]);
 });
+
+test('all commercial consumers downgrade cached capital plans when their supported planning window expires',()=>{
+ const future:Qualification={...q,stage:'proposal-review',outcome:'future-capital',deadline:undefined,plannedWindow:'Estimated project period 2027-01-01 to 2027-06-30',plannedPeriod:{kind:'period',startsOn:'2027-01-01',endsOn:'2027-06-30'},nextAction:'Verify capital plan'};
+ const before=commercialAction(future,'2027-06-29',Date.parse('2027-06-29T12:00:00Z'));
+ assert.equal(before.band,'develop');
+ const expired=commercialAction(future,'2027-06-30',Date.parse('2027-06-30T12:00:00Z'));
+ assert.equal(expired.band,'verify');assert.equal(expired.outcome,'replacement-research');
+ assert.equal(expired.q.stage,'proposal-review');assert.match(expired.q.plannedWindow??'',/^Previously reported window:/);
+ assert.match(expired.nextAction,/current adopted capital plan/);
+ const fiscal:Qualification={...future,plannedPeriod:{kind:'fiscal-year',year:2028},plannedWindow:'Reported planning fiscal year 2028'};
+ assert.equal(commercialAction(fiscal,'2027-12-31').band,'develop');
+ assert.equal(commercialAction(fiscal,'2028-01-01').band,'verify');
+ assert.equal(commercialAction({...future,plannedPeriod:undefined},'2027-01-01').band,'verify');
+ assert.equal(future.outcome,'future-capital');
+});

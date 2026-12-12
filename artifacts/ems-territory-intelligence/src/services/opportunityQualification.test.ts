@@ -47,3 +47,17 @@ test('real provider examples and exact transaction linking',()=>{
  const ny=get('FDID:NY:31000');
  assert.ok(qualifyProviderOpportunities(ny.equipment??[],today).some(q=>q.projectId==='nyc-pin-05726W0030001'&&q.outcome==='restricted-purchasing'));
 });
+
+test('capital planning windows require explicit scope, valid dates and unambiguous original versions before applying time',()=>{
+ const period={plannedProjectStartsOn:'2027-01-01',plannedProjectEndsOn:'2027-06-30'};
+ const proposal=row('proposal',period);
+ const prior=row('proposal',{sourceRecordId:'older-plan',eventOn:'2025-01-01',plannedProjectStartsOn:'2025-01-01',plannedProjectEndsOn:'2025-12-31'});
+ assert.equal(result([proposal]).outcome,'future-capital');
+ assert.deepEqual(result([proposal]).plannedPeriod,{kind:'period',startsOn:'2027-01-01',endsOn:'2027-06-30'});
+ assert.equal(result([proposal,prior]).outcome,'replacement-research');
+ assert.ok(result([proposal,prior]).limitations.some(l=>l.includes('capital planning windows')));
+ assert.equal(result([proposal,row('proposal',{sourceRecordId:'incomplete',plannedProjectStartsOn:'2027-01-01'})]).outcome,'replacement-research');
+ assert.equal(result([row('proposal',{...period,scopeId:undefined})]).outcome,'replacement-research');
+ assert.equal(result([proposal],'2027-06-30').outcome,'replacement-research');
+ assert.deepEqual(result([row('proposal',{plannedFiscalYear:2028})]).plannedPeriod,{kind:'fiscal-year',year:2028});
+});

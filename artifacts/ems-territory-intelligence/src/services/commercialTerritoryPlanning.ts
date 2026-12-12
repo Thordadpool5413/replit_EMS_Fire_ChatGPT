@@ -1,7 +1,7 @@
 import type {EquipmentCategory,ProviderEquipmentEvidence} from '../data/providerProfileEvidence';
 import {commercialReadiness,describeCommercialReadiness} from './commercialActionReadiness';
 import {canonicalReportedVendor} from './reportedVendorIdentity';
-import {qualifyProviderOpportunities,commercialLabels,type Qualification} from './opportunityQualification';
+import {qualifyProviderOpportunities,commercialLabels,plannedCapitalWindowIsFuture,type Qualification} from './opportunityQualification';
 export const commercialBands=['respond','develop','verify','monitor','closed'] as const;
 export type CommercialBand=typeof commercialBands[number];
 export const commercialBandLabels:Record<CommercialBand,string>={respond:'Review competitive procurement',develop:'Develop future account plan',verify:'Verify replacement need',monitor:'Monitor committed or restricted purchase',closed:'Closed acquisition'};
@@ -19,18 +19,21 @@ export function commercialAction(original:Qualification,asOf=original.asOf,now=D
  let q=original;
  // Cached results never retain a current active classification across a UTC day.
  const readiness=commercialReadiness(q,asOf,now),active=readiness.active;
- const outcome=q.outcome==='active-competitive'&&!active?'replacement-research':q.outcome;
+ const expiredNotice=q.outcome==='active-competitive'&&!active;
+ const expiredPlan=q.outcome==='future-capital'&&((q.plannedPeriod!==undefined&&!plannedCapitalWindowIsFuture(q.plannedPeriod,asOf))||(q.plannedPeriod===undefined&&q.asOf!==asOf));
+ const outcome=expiredNotice||expiredPlan?'replacement-research':q.outcome;
  const band:CommercialBand=outcome==='active-competitive'?'respond':outcome==='future-capital'?'develop':outcome==='replacement-research'?'verify':outcome==='restricted-purchasing'?'monitor':'closed';
  const manufacturer=canonicalReportedVendor(q.incumbentManufacturer);
  const motion:CommercialMotion=band==='closed'||band==='monitor'?'none':manufacturer==='ZOLL'?'expansion':manufacturer?'displacement':'unknown';
- const nextAction=active&&!readiness.responseReady?'Confirm response prerequisites through the designated procurement channel before bidding.':q.outcome==='active-competitive'&&!active?'Recheck official notice status, all addenda, eligibility and deadline before responding.':q.nextAction;
+ const nextAction=active&&!readiness.responseReady?'Confirm response prerequisites through the designated procurement channel before bidding.':expiredNotice?'Recheck official notice status, all addenda, eligibility and deadline before responding.':expiredPlan?'Retrieve the current adopted capital plan, amendments and purchasing status before developing a future opportunity.':q.nextAction;
  const stakeholderQuestions=band==='respond'?['Use the designated solicitation contact and published question process; confirm permitted communications.']:band==='closed'?[]:band==='monitor'?['Confirm contract owner and execution using permitted channels; distinguish independent service and future needs.']:roles[q.category];
  // A cached qualification remains source evidence, not a current assertion.
  // All downstream text, cards and preparation use the same evaluated view.
  const stale=q.asOf!==asOf;
  if(stale||outcome!==q.outcome){
   q={...q,outcome,nextAction,
-    ...(outcome!==q.outcome?{stage:'notice-status-review' as const,reason:'Current competitive status requires rechecking.'}:{}),
+    ...(expiredNotice?{stage:'notice-status-review' as const,reason:'Current competitive status requires rechecking.'}:{}),
+    ...(expiredPlan?{reason:'The previously reported planning window has ended or cannot be revalidated from this cached qualification.',plannedWindow:q.plannedWindow?'Previously reported window: '+q.plannedWindow:undefined}:{}),
     ...(stale?{freshness:q.checkedOn?'stale-check' as const:'not-checked' as const}:{}),
     ...(!active?{deadline:undefined,noticeEvidence:undefined}:{}),
     funding:q.funding&&{...q.funding,current:!stale&&q.funding.current&&q.funding.asOf===asOf},

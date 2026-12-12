@@ -1,11 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, HeartPulse, Receipt } from 'lucide-react';
 
-type Inventory = {
-  sourceDate: string;
-  byState: Record<string, number>;
-  byCounty: Record<string, number>;
-};
+import { parsePublicAedInventory, resolveRegionalAedScope, regionalAedCount } from '../services/regionalAedEvidence';
 type Award = { id: string; recipient: string; description: string | null; startDate: string | null; awardAmount: number | null; county: string };
 type Procurement = {
   throughDate: string;
@@ -29,12 +25,14 @@ export function RegionalAedSources({ state, county, nerisId, profile = false }: 
   const headquarters = useQuery({
     queryKey: ['neris-headquarters-counties'],
     queryFn: ({ signal }) => loadSnapshot<{ byDepartment: Record<string, string> }>('neris-headquarters-counties.json', 'NERIS', signal),
-    enabled: !county && Boolean(nerisId), staleTime: Infinity, retry: false,
+    enabled: county === undefined && Boolean(nerisId), staleTime: Infinity, retry: false,
   });
-  const reportedCounty = county ?? (nerisId ? headquarters.data?.byDepartment[nerisId] : undefined);
+  const scope = resolveRegionalAedScope(state, county, nerisId, headquarters.data?.byDepartment, profile);
+  const reportedCounty = scope?.kind === 'county' ? scope.county : undefined;
+  const geographyPending = county === undefined && Boolean(nerisId) && headquarters.isPending;
   const inventory = useQuery({
     queryKey: ['national-public-aed-coverage'],
-    queryFn: ({ signal }) => loadSnapshot<Inventory>('national-public-aed-coverage.json', 'OpenStreetMap', signal),
+    queryFn: async ({ signal }) => parsePublicAedInventory(await loadSnapshot<unknown>('national-public-aed-coverage.json', 'OpenStreetMap', signal)),
     staleTime: Infinity, retry: false,
   });
   const procurement = useQuery({
@@ -50,16 +48,18 @@ export function RegionalAedSources({ state, county, nerisId, profile = false }: 
       'state-procurement-portals.json', 'GovSentry', signal),
     staleTime: Infinity, retry: false,
   });
-  const count = reportedCounty ? inventory.data?.byCounty[reportedCounty] : inventory.data?.byState[state];
-  const scanned = procurement.data?.byState[state];
+  const count = regionalAedCount(inventory.data, scope);
+  const scanned = scope ? procurement.data?.byState[scope.state] : undefined;
   const awards = reportedCounty ? scanned?.awards.filter(row => row.county === reportedCounty) : scanned?.awards;
-  const area = reportedCounty ? 'county' : 'state';
+  const area = scope?.kind;
+  const inventoryPending = geographyPending || (Boolean(scope) && inventory.isPending);
+  const procurementPending = geographyPending || (Boolean(scope) && procurement.isPending);
 
-  if (profile) return <section className="pr-panel pr-area-context" aria-label="Nearby public AEDs">
-    <h2 className="pr-icon-heading"><HeartPulse size={21} aria-hidden="true" /> Nearby public AEDs</h2>
+  if (profile) return <section className="pr-panel pr-area-context" aria-label="Public AEDs in reported county">
+    <h2 className="pr-icon-heading"><HeartPulse size={21} aria-hidden="true" /> Public AEDs in reported county</h2>
     {count != null && <p className="pr-area-value">{count.toLocaleString()}</p>}
-    <p>{count != null ? 'AED sites mapped across the ' + area : inventory.isPending ? 'Loading mapped AED sites…' : 'AED site count unavailable for this area'}</p>
-    <p className="pr-muted">Community-mapped sites. Use the department inventory for devices assigned to this provider.</p>
+    <p>{count != null ? 'AED sites mapped across the ' + area : inventoryPending ? 'Loading mapped AED sites…' : 'AED site count unavailable for this area'}</p>
+    <p className="pr-muted">Countywide community-mapped sites, not distance from this provider. Use the department inventory for devices assigned to this provider.</p>
     {inventory.data && <p className="pr-muted">OpenStreetMap snapshot · {inventory.data.sourceDate.slice(0, 10)}</p>}
     <a className="pr-source-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors <ExternalLink size={12} aria-hidden="true" /></a>
   </section>;
@@ -68,7 +68,7 @@ export function RegionalAedSources({ state, county, nerisId, profile = false }: 
     <details>
       <summary>Public AED and award research</summary>
       <p><HeartPulse size={16} aria-hidden="true" /> <strong>Mapped AED sites</strong>{' '}
-        {count === undefined ? (inventory.isPending ? 'Loading' : 'Source or geography unavailable') :
+        {count === undefined ? (inventoryPending ? 'Loading' : 'Source or geography unavailable') :
           count > 0 ? count.toLocaleString() + ' mapped records in this ' + area : 'No mapped records in this snapshot for this ' + area}
         {inventory.data && ' · ' + inventory.data.sourceDate.slice(0, 10)}
       </p>
@@ -76,7 +76,7 @@ export function RegionalAedSources({ state, county, nerisId, profile = false }: 
       <a className="cv-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL <ExternalLink size={12} aria-hidden="true" /></a>
       <p><Receipt size={16} aria-hidden="true" /> <strong>Federal defibrillator award search</strong>{' '}
         {awards ? awards.length + ' candidates · ' + procurement.data?.fromYear + ' to ' + procurement.data?.throughDate :
-          procurement.isPending ? 'Loading' : 'Source or geography unavailable'}
+          procurementPending ? 'Loading' : 'Source or geography unavailable'}
       </p>
       <p>One federal search page per state by award recipient address. Awards may be unrelated to EMS and provide no evidence of a local agency purchase.</p>
       {awards && awards.length > 0 && <ul>

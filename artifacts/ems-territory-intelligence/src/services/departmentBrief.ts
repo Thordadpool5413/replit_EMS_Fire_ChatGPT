@@ -68,7 +68,7 @@ export function archivedContactObservation(sourceKey:string,contact:DepartmentCo
 /** Same retained source locator as the national ledger. No additional identity matching. */
 export function bindArchivedContact<B extends boolean>(sourceKey:string,contact:DepartmentContact,billingOnly:B){
   if(billingOnly&&!sourceKey.startsWith('NPI:'))throw Error('Billing contact requires an NPI source');
-  return {key:sourceKey,...contact,sourceUrl:archivedContactObservation(sourceKey,contact).sourceUrl,billingOnly};
+  return {...contact,key:sourceKey,sourceUrl:archivedContactObservation(sourceKey,contact).sourceUrl,billingOnly};
 }
 export type RosterContact = {
   sourcePage: number;

@@ -35,6 +35,7 @@ export function ProviderAssetLifecycle({evidence}:{evidence?:ProviderEvidence}){
     <details><summary>Evidence gaps to verify</summary><ul>{replacementEvidenceGaps(o.row).gaps.map(gap=><li key={gap}>{gap}</li>)}</ul></details>
     <p className="pr-muted">Current replacement opportunity not verified. Acquisition and service dates do not establish current possession or an active purchase.</p>
     {manufacturerLifecycleContext(o.row)&&<p><strong>Manufacturer lifecycle context:</strong> {manufacturerLifecycleContext(o.row)?.detail} {manufacturerLifecycleContext(o.row)?.limitation} <a className="pr-source-link" href={manufacturerLifecycleContext(o.row)?.sourceUrl} target="_blank" rel="noreferrer">June 2020 manufacturer notice</a></p>}
+    {o.row.assetContext?.capitalProject?.intendedApparatus&&<p><strong>Intended apparatus:</strong> {o.row.assetContext.capitalProject.intendedApparatus}. Project intent only; allocation, installation and current possession are not confirmed.</p>}
     {o.row.assetContext?.serviceTerm&&<p>Reported service term: {o.row.assetContext.serviceTerm}</p>}
     {o.events.length>0&&<ol>{o.events.map((event,i)=><li key={i}><strong>{event.date} · {event.kind}</strong><p>{event.note}</p></li>)}</ol>}
     <ProviderSourceLink source={o.row.source}/>

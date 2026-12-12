@@ -260,7 +260,10 @@ function AreaGeographyReview({state,county}:{state:string;county:string}){
  <a className="pr-source-link" href={providerProfileHref(row.ref)+'#sources'}>{row.name}</a>
  <p>{e.scope.replace(/_/g,' ')} · {e.candidateCountyFips.length?e.candidateCountyFips.join(', '):'County unresolved'}</p>
  {e.corroboratedAddress&&<p>{e.corroboratedAddress}</p>}
+ {e.researchName&&<p>Retained candidate name: {e.researchName}</p>}
+ {e.researchAddress&&<p>Candidate address, not verified placement: {e.researchAddress}</p>}
  <p>{e.limitations}</p><a href={e.source.url} target="_blank" rel="noreferrer">Research source</a>
+ {!!e.researchSources?.length&&<ul>{e.researchSources.map((s,i)=><li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.scope}</a>{s.address&&<p>Reported candidate address: {s.address}</p>}{s.npi&&<p>Candidate NPI: {s.npi} (no identity merge)</p>}</li>)}</ul>}
  </li>)}</ul></details>;
 }
 

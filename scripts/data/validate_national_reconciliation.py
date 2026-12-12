@@ -31,6 +31,44 @@ def bump_scope(counts, source, route):
 
 def validate_reviewed_geography(d, profiles, county_state):
     raw=read(Path("artifacts/ems-territory-intelligence/src/data/reviewedProviderGeographyCandidates.json"))
+    # Independently reconstruct the new rows directly from both original research files.
+    # These are historical review candidates, not accepted address or identity relationships.
+    followups = (
+        ("research/authoritative-geography-followup-2026-12-05.json", "observations"),
+        ("research/authoritative-geography-followup-2-2026-12-05.json", "sourceNativeRecords"),
+    )
+    for filename, root in followups:
+        for r in read(Path(filename))[root]:
+            o = r["original"]
+            assert r["sourceId"] == o["sourceId"] == o["verifiedProviderRoute"]
+            assert r["status"] == o["authoritativeRecovery"]["recoveryStatus"] == "held_pending_additional_evidence"
+            assert all(r[k] is False for k in ("exceptionClosed","countyAssignmentChanged","productionVerified"))
+            assert o["exceptionClosed"] is False and o["countyAssignmentChanged"] is False
+            assert o["authoritativeRecovery"]["exceptionClosed"] is False and o["authoritativeRecovery"]["productionVerified"] is False
+            if "source" in r:
+                s=r["source"]; reviewed=s["reviewedOn"]
+                source={"label":s["label"],"url":s["url"],"date":"Observed "+reviewed}
+                extra={"researchAddress":r["address"]}
+            else:
+                reviewed=r["reviewedOn"]; s=r["sources"][0]
+                source={"label":s["scope"],"url":s["url"],"date":"Observed "+reviewed}
+                extra={"researchSources":r["sources"]}
+            row={
+                "sourceId":r["sourceId"],"classification":o["classification"],
+                "scope":"unresolved_address_identity_research","candidateCountyFips":[],
+                "corroboratedAddress":None,"source":source,"limitations":r["limitation"],
+                "baselineArtifactId":o["baselineArtifactId"],"baseRevision":o["baseRevision"],
+                "status":"candidate_pending_reconciliation","exceptionClosed":False,"productionVerified":False,
+                "sourceState":o["sourceState"],"verifiedProviderRoute":o["verifiedProviderRoute"],
+                "sourceFiles":o["sourceFiles"],"reviewDate":reviewed,"existingDisposition":o["existingDisposition"],
+                "action":o["action"],"countyAssignmentChanged":False,
+                "researchName":r["name"],"researchStatus":r["status"],"researchFile":filename,
+                "researchDataset":o["dataset"],"researchRecoveryStatus":o["authoritativeRecovery"]["recoveryStatus"],
+                **extra,
+            }
+            if "locationStatus" in o: row["locationStatus"]=o["locationStatus"]
+            if "nextAction" in r: row["researchNextAction"]=r["nextAction"]
+            raw.append(row)
     receipt=read(d/"reviewed-geography-delivery-national.json")
     assert receipt["schemaVersion"]==1
     assert "no county assignments or exception closures" in receipt["scope"]
@@ -47,8 +85,9 @@ def validate_reviewed_geography(d, profiles, county_state):
         state,source,id=route.split("/")
         return state+"/"+source+"/"+(id.upper() if source=="registry" and id.startswith("usfa:"+state+":") else id)
     expected={norm(row["sourceId"]):row for row in raw}
-    assert len(expected)==len(raw)==14
-    assert len(receipt["rows"])==14
+    assert len(expected)==len(raw)==26
+    assert len(receipt["rows"])==len(raw)
+    assert sum('researchFile' in row for row in raw)==12
     seen=set()
     for result in receipt["rows"]:
         route=result["route"]

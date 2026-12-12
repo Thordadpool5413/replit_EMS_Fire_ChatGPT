@@ -12,11 +12,12 @@ export const commercialLabels={
 } as const;
 export type CommercialOutcome=keyof typeof commercialLabels;
 type O=CapitalProject['observations'][number];
+export type PlannedCapitalWindow={kind:'period';startsOn:string;endsOn:string}|{kind:'fiscal-year';year:number};
 type EvidenceValue<T>={value:T;asOf:string;basis:string;source:ProviderEvidenceSource;current:boolean};
 export type Qualification={
  key:string;projectId?:string;category:EquipmentCategory;outcome:CommercialOutcome;stage:CapitalProjectState|'unlinked-lifecycle';asOf:string;
  freshness:'checked-today'|'stale-check'|'not-checked';checkedOn?:string;
- reason:string;nextAction:string;plannedWindow?:string;deadline?:string;nextMilestone?:string;
+ reason:string;nextAction:string;plannedWindow?:string;plannedPeriod?:PlannedCapitalWindow;deadline?:string;nextMilestone?:string;
  authority?:string;procurementMethod?:string;projectContact?:string;incumbent?:string;incumbentManufacturer?:string;funding?:EvidenceValue<number>;remaining?:EvidenceValue<number>;
  noticeEvidence?:NoticeResponseEvidence;authorized?:EvidenceValue<number>;sources:ProviderEvidenceSource[];limitations:string[];
 };
@@ -40,16 +41,38 @@ function latestValue(rows:O[],asOf:string,get:(o:O)=>{value:unknown;date:unknown
  const x=same.sort((a,b)=>sourceKey(a.o.equipment.source).localeCompare(sourceKey(b.o.equipment.source)))[0];
  return {conflict:false,value:{value:x.value as number,asOf:latest,basis:String(x.basis),source:x.o.equipment.source,current:latest===asOf}};
 }
+/** Date precision is preserved: a fiscal year is never converted to an
+ * invented fiscal-year start or end day. The existing future-year criterion
+ * requires the reported fiscal year to exceed the evaluation calendar year. */
+export function plannedCapitalWindowIsFuture(window:PlannedCapitalWindow|undefined,asOf:string){
+ if(!window||!day(asOf))return false;
+ if(window.kind==='period')return day(window.startsOn)&&day(window.endsOn)&&window.startsOn<=window.endsOn&&window.endsOn>asOf;
+ return window.kind==='fiscal-year'&&Number.isInteger(window.year)&&window.year>Number(asOf.slice(0,4))&&window.year<=2100;
+}
 function projectWindow(rows:O[],asOf:string){
- const options=rows.filter(o=>{
+ const candidates=new Map<string,PlannedCapitalWindow>();
+ // Resolve every reported planning window before applying the clock.
+ // An expired competing version cannot be silently discarded to make
+ // another version appear unambiguous.
+ for(const o of rows){
   const p=o.project;
-  if(p.plannedProjectStartsOn!==undefined||p.plannedProjectEndsOn!==undefined)return day(p.plannedProjectStartsOn)&&day(p.plannedProjectEndsOn)&&p.plannedProjectStartsOn<=p.plannedProjectEndsOn&&p.plannedProjectEndsOn>asOf;
-  return Number.isInteger(p.plannedFiscalYear)&&p.plannedFiscalYear!>Number(asOf.slice(0,4))&&p.plannedFiscalYear!<=2100;
- });
- // Do not treat alternative versions as additive. More than one distinct
- // window is unresolved until its amendment/supersession is explicitly reviewed.
- const values=[...new Set(options.map(o=>{const p=o.project;return day(p.plannedProjectStartsOn)&&day(p.plannedProjectEndsOn)?'Estimated project period '+p.plannedProjectStartsOn+' to '+p.plannedProjectEndsOn:'Reported planning fiscal year '+p.plannedFiscalYear;}))];
- return values.length===1?values[0]:undefined;
+  const hasPeriod=p.plannedProjectStartsOn!==undefined||p.plannedProjectEndsOn!==undefined;
+  const hasYear=p.plannedFiscalYear!==undefined;
+  if(!hasPeriod&&!hasYear)continue;
+  if(hasPeriod){
+   if(!day(p.plannedProjectStartsOn)||!day(p.plannedProjectEndsOn)||p.plannedProjectStartsOn>p.plannedProjectEndsOn)return {conflict:true as const};
+   const w:PlannedCapitalWindow={kind:'period',startsOn:p.plannedProjectStartsOn,endsOn:p.plannedProjectEndsOn};
+   candidates.set(JSON.stringify(w),w);
+  }else{
+   if(!Number.isInteger(p.plannedFiscalYear)||p.plannedFiscalYear!<1900||p.plannedFiscalYear!>2100)return {conflict:true as const};
+   const w:PlannedCapitalWindow={kind:'fiscal-year',year:p.plannedFiscalYear!};
+   candidates.set(JSON.stringify(w),w);
+  }
+ }
+ if(candidates.size>1)return {conflict:true as const};
+ const window=[...candidates.values()][0];
+ if(!window||!plannedCapitalWindowIsFuture(window,asOf))return {conflict:false as const};
+ return {conflict:false as const,period:window,label:window.kind==='period'?'Estimated project period '+window.startsOn+' to '+window.endsOn:'Reported planning fiscal year '+window.year};
 }
 function qualify(project:CapitalProject,category:EquipmentCategory,stage:CapitalProjectState,asOf:string):Qualification{
  const all=project.observations.filter(o=>o.equipment.category===category),exact=all.filter(o=>o.project.relationship==='exact-project');
@@ -58,7 +81,8 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  const scopeConflict=scopeIds.size>1||(scopeIds.size===1&&!explicitScope);
  const checked=exact.map(o=>o.project.officialStatusCheckedOn).filter((x):x is string=>day(x)&&x<=asOf).sort().at(-1);
  const freshness=checked===asOf?'checked-today':checked?'stale-check':'not-checked';
- const plannedWindow=projectWindow(exact,asOf);
+ const window=projectWindow(exact,asOf);
+ const plannedWindow=window.label;
  const funding:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.availableFundingAmount,date:o.project.availableFundingAsOf,basis:o.project.availableFundingBasis}),amount):{conflict:false};
  const remaining:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.remainingPurchaseQuantity,date:o.project.remainingQuantityAsOf,basis:o.project.remainingQuantityBasis}),qty):{conflict:false};
  const authorized:ReturnType<typeof latestValue>=explicitScope?latestValue(exact,asOf,o=>({value:o.project.stage==='authorization'&&o.equipment.assetContext?.quantityBasis==='authorized'?o.equipment.quantity:undefined,date:o.project.eventOn,basis:'Source-reported authorization quantity; not an order, remaining quantity or deployment.'}),qty):{conflict:false};
@@ -70,6 +94,7 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
  const limitations:string[]=[];
  if(!explicitScope)limitations.push('A complete single native project scope is not established; no current balance or remaining quantity calculated.');
  if(scopeConflict||funding.conflict||remaining.conflict)limitations.push('Conflicting scope or reported balances require reconciliation.');
+ if(window.conflict)limitations.push('Conflicting or incomplete reported capital planning windows require original-source amendment review.');
  if(freshness!=='checked-today')limitations.push('No current same-day official status confirmation.');
  if(!funding.value)limitations.push('Available uncommitted funding not documented; package amounts and payments are not a balance.');
  if(!remaining.value)limitations.push('Remaining purchasing quantity not documented; original request, order and delivery quantities are not subtracted.');
@@ -83,14 +108,14 @@ function qualify(project:CapitalProject,category:EquipmentCategory,stage:Capital
    outcome='restricted-purchasing';reason='Named/restricted procurement or subsequent award, order or receipt prevents treating this scope as open competition.';nextAction='Verify contract execution, delivery, permissible communication and independent future needs.';
   }else if(freshNotice&&!currentClosed&&!(remaining.value?.current&&remaining.value.value===0)){
    outcome='active-competitive';reason='Exact competitive notice, current official open status and addenda check, future deadline, and unambiguous scope.';nextAction='Review eligibility and all addenda; use only the designated procurement channel before the official deadline.';
-  }else if((stage==='proposal-review'||stage==='authorization-followup')&&plannedWindow&&!currentClosed){
+  }else if((stage==='proposal-review'||stage==='authorization-followup')&&explicitScope&&plannedWindow&&!window.conflict&&!currentClosed){
    outcome='future-capital';reason='A source-reported capital project has a planned period extending into the future; no open solicitation is established.';nextAction='Confirm the current adopted CIP, project status, funding, evaluation criteria and authorized stakeholders before account development.';
   }
  }
  if(stage==='related-deployment-review')nextAction='Confirm exact project closure and any genuinely remaining purchasing scope; do not reopen the historical proposal.';
  if(stage==='notice-status-review'||stage==='open-competitive-notice'&&outcome!=='active-competitive')nextAction='Recheck the official notice, addenda, deadline, cancellation and exact remaining scope before responding.';
  const milestone=consensus(exact,o=>day(o.project.nextMilestoneOn)&&o.project.nextMilestoneOn>=asOf&&text(o.project.nextMilestone)?o.project.nextMilestoneOn+' · '+o.project.nextMilestone:undefined);
- return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),procurementMethod:consensus(exact,o=>o.project.procurementMethod),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,authorized:authorized.value,noticeEvidence:outcome==='active-competitive'?noticeEvidence:undefined,sources:uniqueSources([...all.map(o=>o.equipment.source),...(noticeEvidence?[{url:noticeEvidence.statusUrl,date:asOf,label:'Official notice status evidence'},{url:noticeEvidence.addendaUrl,date:asOf,label:'Official addenda review evidence'},...([['Supplier eligibility',noticeEvidence.eligibilityUrl,noticeEvidence.eligibilityOn],['Purchasing restrictions',noticeEvidence.restrictionUrl,noticeEvidence.restrictionOn]] as const).flatMap(([label,url,date])=>isEvidenceUrl(url)&&date&&day(date)&&date<=asOf?[{label,url,date}]:[])]:[])]),limitations};
+ return {key:project.projectId+'/'+category,projectId:project.projectId,category,outcome,stage,asOf,freshness,checkedOn:checked,reason,nextAction,plannedWindow,plannedPeriod:window.period,deadline:outcome==='active-competitive'?notices[0].project.noticeDeadline:undefined,nextMilestone:milestone,authority:consensus(exact,o=>o.project.authority),procurementMethod:consensus(exact,o=>o.project.procurementMethod),projectContact:consensus(exact,o=>o.project.projectContact),incumbent:consensus(exact,o=>[o.project.incumbentManufacturer,o.project.incumbentModel].filter(Boolean).join(' ')||undefined),incumbentManufacturer:explicitScope?consensus(exact,o=>o.project.incumbentManufacturer):undefined,funding:funding.value,remaining:remaining.value,authorized:authorized.value,noticeEvidence:outcome==='active-competitive'?noticeEvidence:undefined,sources:uniqueSources([...all.map(o=>o.equipment.source),...(noticeEvidence?[{url:noticeEvidence.statusUrl,date:asOf,label:'Official notice status evidence'},{url:noticeEvidence.addendaUrl,date:asOf,label:'Official addenda review evidence'},...([['Supplier eligibility',noticeEvidence.eligibilityUrl,noticeEvidence.eligibilityOn],['Purchasing restrictions',noticeEvidence.restrictionUrl,noticeEvidence.restrictionOn]] as const).flatMap(([label,url,date])=>isEvidenceUrl(url)&&date&&day(date)&&date<=asOf?[{label,url,date}]:[])]:[])]),limitations};
 }
 function eligibleResearch(row:ProviderEquipmentEvidence){
  const lifecycle=replacementEvidence(row);

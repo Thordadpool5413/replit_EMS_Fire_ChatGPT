@@ -13,6 +13,7 @@ export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
   <p>{[o.street,o.city,o.state,o.zip].filter(Boolean).join(', ')}</p>
   <p>Reported FDID: {o.reportedFdid||'Not reported'} · {row.status.replaceAll('_',' ')}</p>
   {row.stationIdentity&&<p data-testid="historical-site-identity">Verified historical site association: {row.stationIdentity.providerKey}{row.stationIdentity.stationId?' · NERIS site '+row.stationIdentity.stationId:''}. {row.stationIdentity.scope==='historical-site-identity-only'?'Identity only; no publishable positive measures or station phone.':'Historical source measurements only.'} The original reported FDID is not reassigned.</p>}
+  {row.sourceCountyReported&&<p>Original HIFLD county FIPS as reported: {row.sourceCountyReported}. {row.sourceCounty&&row.sourceCounty!==row.sourceCountyReported?'Retained county sources differ; verify original geography.':''}</p>}
   {row.sourceCounty&&<p>Approximate source-address county: {row.sourceCounty} · {row.sourceCountyBasis}. Not a verified current site or service territory.</p>}
   <dl className="pr-metrics">{Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{
    const n=o.measurements[key as keyof typeof o.measurements];
@@ -35,7 +36,7 @@ export function HistoricalStationSourceRecords({state='all',county}:{state?:stri
  }),[scoped,search]);
  return <details className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary>Historical station operations and apparatus observations</summary>
-  <p className="pr-muted">Independent source observations at their reported geographic scope, including sites whose operator relationship is unresolved. County associations use retained locality evidence, not a verified current station location. Counts are source rows, not unique operating stations.</p>
+  <p className="pr-muted">Independent source observations at their reported geographic scope, including sites whose operator relationship is unresolved. County associations use retained locality evidence or corroborated historical HIFLD county and point evidence, not a verified current station location. Counts are source rows, not unique operating stations.</p>
   {open&&(query.isError?<p role="alert">Historical station observations unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>:query.isPending?<p role="status">Loading retained observations…</p>:<>
    <p>{scoped.length.toLocaleString('en-US')} source rows · {scoped.filter(r=>r.status==='identity_conflict'||r.status==='identity_unresolved'||r.status==='ambiguous').length.toLocaleString('en-US')} unresolved operator relationships</p>
    <label>Find an archived site <input value={search} onChange={e=>{setSearch(e.target.value);setLimit(25);}}/></label>

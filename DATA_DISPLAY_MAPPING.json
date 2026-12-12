@@ -4303,7 +4303,7 @@
       "historical-stations": {
         "section": "stations",
         "label": "Station history",
-        "scope": "Historical source site"
+        "scope": "Historical source site; original reported county FIPS and corroborated county context are independent of current provider or site identity"
       },
       "archive-contacts": {
         "section": "people",
@@ -4670,7 +4670,7 @@
         "stationIdentity.scope"
       ],
       "consumer": "NationalReconciliationPanel / HistoricalStationSourceFields",
-      "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, identity-only disposition and exact NERIS site, parent and station label; focused matcher and renderer tests"
+      "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, original county FIPS, corroborated historical point county fallback, identity-only disposition and exact NERIS site, parent and station label; focused matcher and renderer tests"
     },
     "stateScopedLedgerDelivery": {
       "scope": "Existing reconciliation source ledgers; exact state native/verified route membership. County and provider inspectors further filter by their independently validated scopes. National originals remain accessible.",

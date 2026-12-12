@@ -1,4 +1,4 @@
-import type { EquipmentCategory, ProviderEvidence, ProviderEvidenceSource } from './providerProfileEvidence';
+import type { EquipmentCapitalProject, EquipmentCategory, ProviderEvidence, ProviderEvidenceSource } from './providerProfileEvidence';
 
 type MunicipalApproval = Pick<ProviderEvidence, 'registryKey' | 'registryName'> & {
   transactionId: string;
@@ -8,6 +8,7 @@ type MunicipalApproval = Pick<ProviderEvidence, 'registryKey' | 'registryName'> 
   details: string;
   source: ProviderEvidenceSource;
   device?: { category: EquipmentCategory; manufacturer: string; model: string; quantity: number };
+  reviewedProjectContext?: Pick<EquipmentCapitalProject, 'purpose' | 'reason' | 'intendedApparatus' | 'fundingBasis'>;
 };
 
 const brokenArrowCouncilMinutes = 'https://brokenarrow.legistar.com/View.ashx?GUID=C27D136F-6DCB-45A9-BE60-5EB18E3B361D&ID=16107475&M=F#page=2';
@@ -18,7 +19,12 @@ const approvals: MunicipalApproval[] = [
     registryKey: 'FDID:CA:24030', registryName: 'City of Merced Fire Department',
     transactionId: 'merced-council-26-798', title: 'LIFEPAK 35 monitor and accessories',
     supplier: 'Stryker', amount: 60000,
-    details: 'Council authorized up to $60,000 for one monitor and accessories under Sourcewell contract 041823-STY. The staff report identifies Truck 51 as the intended placement.',
+    details: 'Council authorized up to $60,000 for one monitor and accessories under Sourcewell contract 041823-STY. The staff report identifies Truck 51 as the intended placement, adding monitoring capability rather than replacing an existing monitor.',
+    reviewedProjectContext: {
+      purpose: 'acquisition', intendedApparatus: 'Truck 51',
+      reason: 'Additional cardiac monitoring capability; staff reported no dedicated LIFEPAK 35 on Truck 51 and department equipment standardization.',
+      fundingBasis: 'Staff reported funding in the adopted FY 2026/27 budget, Fund 2003 (Measure Y). Council authorization is not expenditure or a current uncommitted balance.',
+    },
     device: { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 1 },
     source: {
       label: 'Merced City Council · passed file 26-798', date: '2026-10-05',
@@ -108,12 +114,12 @@ const approvals: MunicipalApproval[] = [
 ];
 
 export const municipalProcurementDecisions: ProviderEvidence[] = approvals.map(({
-  registryKey, registryName, transactionId, title, supplier, amount, details, source, device,
+  registryKey, registryName, transactionId, title, supplier, amount, details, source, device, reviewedProjectContext,
 }) => ({
   registryKey,
   registryName,
   equipment: device && [{ ...device, supplier, status: 'Purchase approved', approvedOn: source.date, details, source,
-    assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:transactionId,sourceRecordId:transactionId,relationship:'exact-project',stage:'authorization',eventOn:source.date,fundingStatus:'authorized',packageAmount:amount,fundingBasis:'Council or board authorization, not paid expenditure or current balance.',procurementMethod:transactionId==='cookeville-council-2026-03-19-6d'?'sole-source':/Sourcewell/.test(details)?'cooperative':'named-vendor',purpose:transactionId==='broken-arrow-council-26-1516'?'replacement':'unreported',authority:'Approving council or board identified in cited record',limitation:'Order, receipt, deployment and open competition not established.'}} }],
+    assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{projectId:transactionId,sourceRecordId:transactionId,relationship:'exact-project',stage:'authorization',eventOn:source.date,fundingStatus:'authorized',packageAmount:amount,fundingBasis:'Council or board authorization, not paid expenditure or current balance.',procurementMethod:transactionId==='cookeville-council-2026-03-19-6d'?'sole-source':/Sourcewell/.test(details)?'cooperative':'named-vendor',purpose:transactionId==='broken-arrow-council-26-1516'?'replacement':'unreported',authority:'Approving council or board identified in cited record',limitation:'Order, receipt, deployment and open competition not established.',...reviewedProjectContext}} }],
   procurement: [{
     evidenceId: `${transactionId}-approval`, transactionId, title, supplier, amount,
     status: 'Approved', eventDate: source.date, amountBasis: 'Authorization', details, source,

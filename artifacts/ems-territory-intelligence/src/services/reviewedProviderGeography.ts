@@ -11,7 +11,16 @@ const refFor=(key:string):ProviderProfileRef=>{
  return {state,source:source as ProviderProfileRef['source'],id};
 };
 type ResearchSource={url:string;scope:string;address?:string;npi?:string};
-type Candidate=(typeof initialCandidates)[number]&{
+// JSON inference creates an incompatible union of historical row shapes.
+// Declare the actual shared contract, with optional evidence only where reported.
+type Candidate={
+ sourceId:string;classification:string;scope:string;candidateCountyFips:string[];
+ corroboratedAddress:string|null;source:{label:string;date:string;url:string};
+ limitations:string;baselineArtifactId:number;baseRevision:string;status:string;
+ exceptionClosed:boolean;productionVerified:boolean;sourceState:string;verifiedProviderRoute:string;
+ sourceFiles:string[];reviewDate:string;existingDisposition:string;action:string;countyAssignmentChanged:boolean;
+ locationStatus?:string;locatedCounty?:string|null;registryCounty?:string|null;
+ licensingState?:string;mailingState?:string;mailingCounty?:string|null;
  researchName?:string;researchStatus?:string;researchFile?:string;researchDataset?:string;researchRecoveryStatus?:string;
  researchAddress?:string|null;researchNextAction?:string;researchSources?:ResearchSource[];
 };

@@ -354,6 +354,40 @@ try {
     results.push({kind:'merced-intended-apparatus-equipment-source-parity',profile:merced.profile,width,passed:true});
   }
 
+
+  // The exact verified baseline route has both operating USFA and NPPES
+  // billing organization evidence. Compare the actual built native receipts,
+  // directory, functional People section, Sources and Discovery.
+  const contactCase={profile:'FL/registry/usfa:FL:10082'};
+  const contactReceipts=await ev("fetch('/data/providers/source-delivery-public-FL.json',{cache:'no-store'}).then(r=>r.json()).then(s=>s.providers['registry/usfa:FL:10082'].contactObservations)");
+  assert.equal(contactReceipts['operating-contacts'].length,1);
+  assert.equal(contactReceipts['billing-contacts'].length,1);
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    const url=new URL(base);url.searchParams.set('profile',contactCase.profile);
+    for(const group of ['operating-contacts','billing-contacts']){
+      const expectedNative=contactReceipts[group][0];
+      url.hash='people';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      const card='[data-retained-contact-key='+JSON.stringify(expectedNative.key)+']';
+      await wait('document.querySelector('+JSON.stringify(card)+')','retained organization directory card');
+      const directory=await ev('(()=>{const p=document.querySelector('+JSON.stringify(card)+');return {scope:p.dataset.contactScope,url:[...p.querySelectorAll("a")].find(a=>a.innerText==="Registry reference")?.href};})()');
+      assert.deepEqual(directory,{scope:expectedNative.scope,url:expectedNative.sourceUrl});
+      const functional=await functionalReceipts('public','people',group);
+      const expected=functional.find(r=>r.observationId===expectedNative.observationId);
+      assert.ok(expected,'Contact observation missing from People');
+      assert.equal(expected.sourceRecordId,expectedNative.sourceRecordId);
+      assert.equal(expected.revisionId,expectedNative.revisionId);
+      assert.equal(expected.fields.find(v=>v.field==='sourceUrl')?.value,expectedNative.sourceUrl);
+      url.hash='sources';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      const selector=await selectNativeEvidenceGroup(group,'original archived contact');
+      assert.deepEqual((await nativeReceipts(selector)).find(r=>r.observationId===expected.observationId),expected);
+      url.hash='discovery';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+      procurementReceipts.set(contactCase.profile+'/'+width,expected);
+      await verifyDiscovery(contactCase,width,'retained-contact-discovery-parity-'+group);
+      results.push({kind:'retained-contact-directory-people-sources-parity',profile:contactCase.profile,group,width,passed:true});
+    }
+  }
+
   const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
   await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
   const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';

@@ -120,7 +120,7 @@ def full_held_review(national,ledger,indices,archive,out):
         metrics["withMultipleIndexedCandidates"]+=r["indexedCandidateCount"]>1
         metrics["withNativeIdentityConflict"]+=r["nativeIdentityConflict"]
         metrics["withLocalityCandidateBasis"]+=r["localityCandidateBasis"]
-    assert metrics["heldRecords"]==sum(expected[k] for k in HELD)
+    assert metrics["heldRecords"]==sum(expected.get(k,0) for k in HELD)
     assert sum(map(len,worklists.values()))==metrics["heldRecords"]
     directory=out/"held-award-worklists"
     directory.mkdir(parents=True,exist_ok=True)

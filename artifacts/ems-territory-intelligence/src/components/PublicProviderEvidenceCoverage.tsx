@@ -7,9 +7,9 @@ import React, { useEffect, useState } from 'react';
 import { FileSearch, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
 import { EMS_JURISDICTION_SOURCE_COVERAGE } from '../data/stateEmsSourceCoverage';
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
-import { publicProviderEvidenceCoverage, type EvidenceCoverageCounts, type EvidenceCoverageSnapshot } from '../services/publicProviderEvidenceCoverage';
+import { publicProviderEvidenceCoverage, loadPublicEvidenceCoverage, selectEvidenceCoverage, type EvidenceCoverageCounts, type EvidenceCoverageSnapshot } from '../services/publicProviderEvidenceCoverage';
+import {retainedGeographicScope,retainedGeographicArea} from '../services/retainedGeographicScope';
 
-const coveragePath = (import.meta.env?.BASE_URL ?? '/') + 'data/public-provider-evidence-coverage.json';
 const metrics = [
   ['owned', 'Dated owned inventory count', PackageCheck],
   ['acquisitions', 'Dated purchase, receipt or payment', Receipt],
@@ -28,16 +28,6 @@ const fieldMetrics = [
   ['withProcurement', 'Procurement'],
 ] as const;
 const stateOptions = EMS_JURISDICTION_SOURCE_COVERAGE.filter(item => item.level !== 'territory');
-
-async function loadPublicEvidenceCoverage(signal: AbortSignal): Promise<EvidenceCoverageSnapshot> {
-  const response = await fetch(coveragePath, { signal });
-  if (!response.ok) throw Error('Public evidence coverage unavailable.');
-  const snapshot = await response.json();
-  if (snapshot?.schemaVersion !== 2 || snapshot.source !== 'Bundled source audit' || !snapshot.national ||
-    !snapshot.byState || !snapshot.byCounty || !snapshot.geography || !snapshot.directory || !snapshot.stations ||
-    !Array.isArray(snapshot.feeds)) throw Error('Unexpected public evidence coverage format.');
-  return snapshot;
-}
 
 function EvidenceCounts({ counts, within }: { counts?: EvidenceCoverageCounts; within: string }) {
   if (!counts) return <p role="status">Public evidence coverage is unavailable for this geography.</p>;
@@ -98,7 +88,7 @@ function CoverageScopeDetails({ snapshot, state, county }: { snapshot: EvidenceC
 export function PublicProviderEvidenceCoverage({ state, county }: { state?: string; county?: string }) {
   const [opened, setOpened] = useState(false);
   const [selectedState, setSelectedState] = useState('');
-  const national = !state;
+  const national = state === undefined && county === undefined;
   const [snapshot, setSnapshot] = useState<EvidenceCoverageSnapshot>();
   const [failed, setFailed] = useState(false);
   const requested = national || opened;
@@ -106,31 +96,35 @@ export function PublicProviderEvidenceCoverage({ state, county }: { state?: stri
     if (!requested) return;
     const controller = new AbortController();
     loadPublicEvidenceCoverage(controller.signal).then(
-      result => { if (!controller.signal.aborted) setSnapshot(result); },
+      result => { if (!controller.signal.aborted) {setSnapshot(result);setFailed(false);} },
       () => { if (!controller.signal.aborted) setFailed(true); },
     );
     return () => controller.abort();
   }, [requested]);
-  const jurisdiction = stateOptions.find(item => item.code === (state ?? selectedState));
-  const scopeCounts = county ? snapshot?.byCounty[county] : state ? snapshot?.byState[state] : snapshot?.national;
-  const scope = county ? 'this county area' : state ? 'this state' : 'the United States and D.C.';
+  const geography=retainedGeographicScope(state??(national&&selectedState?selectedState:undefined),county);
+  const effectiveState=geography&&geography.kind!=='national'?geography.state:undefined;
+  const effectiveCounty=geography?.kind==='county'?geography.county:undefined;
+  const jurisdiction = stateOptions.find(item => item.code === effectiveState);
+  const scopeCounts = snapshot&&geography?selectEvidenceCoverage(snapshot,geography):undefined;
+  const scope = geography?.kind==='county'?'county '+geography.county:geography?.kind==='state'?geography.state:'the United States and D.C.';
   const panel = <>
-    {requested && <MedicaidAmbulanceTotals area={county || state || selectedState || "US"} />}
-    {requested&&<ClinicalGeographyCoverage state={state??(selectedState||'all')} county={county}/>}
+    {!geography&&<p role="status">Geographic evidence unavailable for this selection.</p>}
+    {requested&&geography&&<MedicaidAmbulanceTotals area={retainedGeographicArea(geography)} />}
+    {requested&&geography&&<ClinicalGeographyCoverage state={effectiveState??'all'} county={effectiveCounty}/>}
     <details className="text-sm"><summary>Historical source listing audit (not current canonical profiles)</summary>
-      {!snapshot && !failed ? <p role="status">Loading historical source listing audit…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
-      {snapshot&&<CoverageScopeDetails snapshot={snapshot} state={state} county={county}/>}
+      {geography&&!snapshot&&!failed ? <p role="status">Loading historical source listing audit…</p> : <EvidenceCounts counts={scopeCounts} within={scope} />}
+      {snapshot&&scopeCounts&&<CoverageScopeDetails snapshot={snapshot} state={effectiveState} county={effectiveCounty}/>}
     </details>
     {national && <>
-      <label className="block text-sm my-2">State or district
+      <label className="block text-sm my-2">Evidence geography
         <select className="block border rounded px-2 py-1" value={selectedState} onChange={event => setSelectedState(event.target.value)}>
-          <option value="">Select a state or D.C.</option>
+          <option value="">United States and D.C.</option>
           {stateOptions.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
         </select>
       </label>
     </>}
-    {county === '53033' && <KingCountyOutcome />}
-    {(state || selectedState) === 'MN' && !county && <details><summary>Minnesota ambulance grant awards ({minnesotaGrants.length})</summary>
+    {effectiveCounty === '53033' && <KingCountyOutcome />}
+    {effectiveState === 'MN' && !effectiveCounty && <details><summary>Minnesota ambulance grant awards ({minnesotaGrants.length})</summary>
       <p className="text-sm">FY2026 award and intended use by operating location. The February report recorded $0 spent across these awards. <a className="underline" href={minnesotaGrantSource.url}>State progress report</a></p>
       <ul>{minnesotaGrants.map(grant => <li key={grant.recipient}><strong>{grant.recipient}</strong> · {grant.amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })} · {grant.purpose}</li>)}</ul>
     </details>}

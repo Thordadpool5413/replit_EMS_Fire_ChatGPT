@@ -30,7 +30,7 @@ export function MedicaidAmbulanceTotals({ npi, area }: { npi?: string; area?: st
   const fmtChange=(v:number|undefined)=>v===undefined?'—':v.toLocaleString('en-US',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
   return <section className="pr-panel">
     <h3 className="pr-icon-heading"><Banknote size={18} aria-hidden="true" /> Medicaid ambulance payments</h3>
-    <p className="pr-muted">{npi ? 'Billing NPI ' + npi : 'Matched billing organizations by registry location'} · Transport and mileage · 2018–2024</p>
+    <p className="pr-muted">{npi ? 'Billing NPI ' + npi : 'Matched billing organizations by registry location · '+(area==='US'?'United States and D.C.':/^\d{5}$/.test(area??'')?'County FIPS '+area:area)} · Transport and mileage · 2018–2024</p>
     {!current ? <p role="status">Loading payment history…</p> : current.failed ? <p role="alert">Payment history could not be loaded.</p> :
       current.rows ? <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Year</th><th>Claim lines</th><th>Reported paid</th>{npi && <><th>Annual line change</th><th>Annual payment change</th></>}{!npi && area && <th>Billing NPIs</th>}</tr></thead>
         <tbody>{(providerRows?providerRows.map(r=>[r.year,[r.claimLines,r.paidCents]] as [string,[number,number,number?]]):Object.entries(current.rows).sort(([a],[b])=>b.localeCompare(a))).map(([year, [lines, cents, providers]]) => <tr key={year} data-medicaid-year={year} data-claim-lines={lines} data-paid-cents={cents}><th>{year}</th>

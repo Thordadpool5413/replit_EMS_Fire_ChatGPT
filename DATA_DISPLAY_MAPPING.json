@@ -2035,6 +2035,7 @@
           "assetContext.capitalProject.procurementMethod",
           "assetContext.capitalProject.purpose",
           "assetContext.capitalProject.reason",
+          "assetContext.capitalProject.intendedApparatus",
           "assetContext.capitalProject.incumbentManufacturer",
           "assetContext.capitalProject.incumbentModel",
           "assetContext.capitalProject.authority",

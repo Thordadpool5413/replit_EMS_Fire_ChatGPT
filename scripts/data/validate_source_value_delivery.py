@@ -149,12 +149,57 @@ def verify_delivery_population(root,family):
     assert n['functionalDestinations']['national']==functional_grand
     return {'functionalDestinationCounts':functional_grand,'profileAssociations':dict(grand),'states':len(n['states']),'countiesWithAssociatedProfiles':len(counties_all),'uniqueSourceRecordsWithinFamily':n['uniqueSourceRecordsWithinFamily'],'uniqueSourceRevisionsWithinFamily':n['uniqueSourceRevisionsWithinFamily']}
 
+def expected_afg_projection(row):
+    native=row['id'].rsplit('/',1)[-1]
+    obs=row['fundingObservation']
+    expected={'evidenceType':'fema-afg','evidenceId':'fema-afg:'+native,'documentId':native,
+              'awardCode':obs['awardNumber'],'recipient':row['label'],'fiscalYear':obs['fiscalYear'],'source.url':obs['sourceUrl']}
+    assert obs['sourceUrl'].endswith('/'+native)
+    assert isinstance(expected['recipient'],str) and expected['recipient']
+    if obs['awardAmount'] is not None:expected['amount']=obs['awardAmount']
+    return expected
+
+def check_afg_projection(expected,actual):
+    expected_keys=Counter(tuple(sorted((k,*scalar(v)) for k,v in row.items())) for row in expected)
+    assert len({r['evidenceId'] for r in expected})==len(expected)
+    assert set(actual)==({'funding','retained-awards'} if expected else set()),'Missing or unexpected FEMA funding destination'
+    for group,rows in actual.items():
+        assert isinstance(rows,list)
+        assert len({r['evidenceId'] for r in rows})==len(rows),'Duplicate FEMA award projection'
+        keys=Counter(tuple(sorted((k,*scalar(v)) for k,v in row.items())) for row in rows)
+        assert keys==expected_keys,('FEMA projected native award or typed value mismatch',group)
+    return len(expected)
+
+def verify_afg_population(root):
+    ledger=read(root/'reconciliation-source-funding-afg.json')
+    national=read(root/'reconciliation-national.json')
+    assert ledger['dataset']=='funding-afg'
+    assert len({r['id'] for r in ledger['records']})==len(ledger['records'])==national['national']['funding-afg']['records']
+    expected=defaultdict(list)
+    for row in ledger['records']:
+        if row['status']!='linked':continue
+        routes=row['routes']
+        assert len(routes)==1 and routes[0]['state']==row['sourceState']
+        r=routes[0]
+        expected[(r['state'],r['route'])].append(expected_afg_projection(row))
+    linked=0;profiles=0;with_awards=0;by_state={}
+    for state in sorted(national['states']):
+        shard=read(root/('source-delivery-public-'+state+'.json'))
+        count=0
+        for route,receipt in shard['providers'].items():
+            n=check_afg_projection(expected.pop((state,route),[]),receipt.get('afgObservations',{}))
+            count+=n;profiles+=1;with_awards+=bool(n)
+        linked+=count;by_state[state]=count
+    assert not expected,'Linked FEMA award missing from canonical profile receipts'
+    assert linked==national['national']['funding-afg']['linked'] and profiles==national['profiles']
+    return {'linkedNativeAwards':linked,'providerProfilesChecked':profiles,'profilesWithLinkedAwards':with_awards,'deliveryGroups':['funding','retained-awards'],'checkedGroupRows':linked*2,'byState':by_state,'scope':'Exact typed original award fields in build projections; source ledger independently reconciled against retained FEMA edition. Not payment, ownership, current opportunity or production verification.'}
+
 def main():
     # Reuse the existing independent source reconstruction and identity validation.
     from validate_integration_verification import validate
     audit=ReceiptAudit(APP);baseline=validate(APP,receipt_check=audit);audit.finish_state()
     assert audit.total['values']==baseline['mapped']
     assert audit.families==Counter(baseline['rows'])
-    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
+    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

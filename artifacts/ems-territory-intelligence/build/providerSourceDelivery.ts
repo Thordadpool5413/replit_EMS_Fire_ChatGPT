@@ -20,10 +20,25 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
   (physicianSourceIds[o.groupId]??=[]).push(sourceId);
  }
  for(const ids of Object.values(physicianSourceIds)){assert.equal(new Set(ids).size,ids.length,'Duplicate physician source row identity');ids.sort();}
+ // Capture the exact projected award fields, rather than only the existence
+ // of a provider route or a count of funding observations.
+ const afgObservations:Record<string,Record<string,string|number|boolean>[]>={};
+ const awardFields=new Set(['evidenceType','evidenceId','documentId','awardCode','recipient','amount','fiscalYear','source.url']);
+ for(const o of c.observations){
+  if(o.groupId!=='funding'&&o.groupId!=='retained-awards')continue;
+  const id=o.fields.find(f=>f.field==='evidenceId')?.value;
+  if(typeof id!=='string'||!id.startsWith('fema-afg:'))continue;
+  const values=Object.fromEntries(o.fields.filter(f=>awardFields.has(f.field)).map(f=>[f.field,f.value]));
+  (afgObservations[o.groupId]??=[]).push(values);
+ }
+ for(const rows of Object.values(afgObservations)){
+  assert.equal(new Set(rows.map(r=>r.evidenceId)).size,rows.length,'Duplicate native FEMA award in projection');
+  rows.sort((a,b)=>String(a.evidenceId).localeCompare(String(b.evidenceId)));
+ }
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

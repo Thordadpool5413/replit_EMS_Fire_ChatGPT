@@ -36,4 +36,19 @@ class PracticeScope(unittest.TestCase):
             receipt['scope']='provider'
             with self.assertRaisesRegex(AssertionError,'Incorrect secondary practice relationship scope'):
                 check_values(source,[receipt],allowed)
+class FemaProjection(unittest.TestCase):
+    def test_native_values_and_scope(self):
+        from validate_source_value_delivery import expected_afg_projection,check_afg_projection
+        row={'id':'FL/0/a','label':'Example Fire Company','fundingObservation':{'awardNumber':'award-1','fiscalYear':2025,'awardAmount':0,'sourceUrl':'https://example.gov/a'}}
+        value=expected_afg_projection(row)
+        actual={'funding':[dict(value)],'retained-awards':[dict(value)]}
+        self.assertEqual(check_afg_projection([value],actual),1)
+        actual['funding'][0]['amount']=False
+        with self.assertRaises(AssertionError):check_afg_projection([value],actual)
+        actual['funding'][0]['amount']=0
+        actual['retained-awards'][0]['documentId']='wrong'
+        with self.assertRaises(AssertionError):check_afg_projection([value],actual)
+        with self.assertRaises(AssertionError):check_afg_projection([],actual)
+        row['fundingObservation']['awardAmount']=None
+        self.assertNotIn('amount',expected_afg_projection(row))
 if __name__=='__main__':unittest.main()

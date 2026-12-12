@@ -28,3 +28,13 @@ test('public receipts retain only exact physician ledger IDs for independent rou
  const missing:Projection={groups:[{...projection.groups[0],rows:[fields.slice(1)]}],counts:{mapped:Object.fromEntries(fields.slice(1).map(f=>[group+':'+f.field,1])),unmapped:{}}};
  assert.throws(()=>receipt(makeContext(ref,route,[missing]),missing),/Missing physician source row identity/);
 });
+
+test('public award receipts preserve exact typed amounts and separate both delivery groups',()=>{
+ const award=[['evidenceType','fema-afg'],['evidenceId','fema-afg:row-1'],['documentId','row-1'],['awardCode','award-1'],['recipient','Example Fire Company'],['amount',0],['fiscalYear',2025],['source.url','https://example.gov/row-1']] as const;
+ const fields=award.map(([field,value])=>({field,path:field,value}));
+ const ids=['funding','retained-awards'];
+ const projection:Projection={groups:ids.map(id=>({id,category:'funding',subject:'Grant',storage:'Fixture',rows:[fields]})),counts:{mapped:Object.fromEntries(ids.flatMap(id=>fields.map(f=>[id+':'+f.field,1]))),unmapped:{}}};
+ const actual=receipt(makeContext(ref,route,[projection]),projection);
+ for(const group of ids)assert.deepEqual(actual.afgObservations?.[group],[Object.fromEntries(award)]);
+ assert.equal(actual.counts.registeredFields,16);
+});

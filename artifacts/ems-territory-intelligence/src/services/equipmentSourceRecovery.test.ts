@@ -76,7 +76,7 @@ test('federal native text preserves fields, original offsets, dates and recipien
  const archive={awardNumber:'award-1',archive:{url:'https://example.gov/archive',member:'FY25.csv',publishedOn:'2026-01-01'},rows:[{sourceId:'native-1',nativeObservationKey:'transaction-1',sourceRow:17,values:{action_date:'2025-02-03',transaction_description:'3 LUCAS 3',prime_award_base_transaction_description:'2 AEDs'}}]} as unknown as FederalGrantArchiveGroup;
  const entries=federalGrantEquipmentNarratives(grant,archive);
  assert.equal(entries.length,3);
- assert.equal(entries[1].recordId,'native-1');assert.equal(entries[1].source.date,'2025-02-03');
+ assert.equal(entries[1].recordId,'transaction-1');assert.equal(entries[1].source.date,'2025-02-03');
  assert.equal(entries[1].reference.mentions[0].quantity,3);
  for(const entry of entries){
   assert.equal(entry.role,'grant-recipient');
@@ -103,4 +103,14 @@ test('retains literal quantities before qualified ventilator descriptions withou
  const hits=equipmentTextMentions(source);
  assert.deepEqual(hits.map(h=>[h.family,h.quantity]),[['ventilator',5],['ventilator',2]]);
  for(const hit of hits)assert.equal(source.slice(hit.start,hit.end),hit.matchedText);
+});
+
+test('distinct original assistance transactions cannot collapse into a shared award narrative identity',()=>{
+ const archive={awardNumber:'award-1',archive:{url:'https://example.gov/archive',member:'FY25.csv',publishedOn:'2026-01-01'},rows:[
+ {sourceId:'same-award',nativeObservationKey:'action-a',sourceRow:17,values:{action_date:'2025-02-03',transaction_description:'2 AEDs'}},
+ {sourceId:'same-award',nativeObservationKey:'action-b',sourceRow:18,values:{action_date:'2025-02-04',transaction_description:'2 AEDs'}}
+ ]} as unknown as FederalGrantArchiveGroup;
+ const result=federalGrantEquipmentNarratives(undefined,archive);
+ assert.deepEqual(result.map(r=>r.recordId),['action-a','action-b']);
+ assert.equal(new Set(result.map(r=>r.key)).size,2);
 });

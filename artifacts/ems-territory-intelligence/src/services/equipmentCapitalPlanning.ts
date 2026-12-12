@@ -113,6 +113,7 @@ export function capitalObservationFields(o:Observation):[string,string][]{
   ['Equipment', [e.manufacturer??e.brand,e.model].filter(Boolean).join(' ')||e.category],
   ['Reported quantity / basis',equipmentQuantityLabel(e)],['Supplier',e.supplier],
   ['Purpose',p.purpose],['Documented reason',p.reason],
+   ['Intended apparatus (not confirmed allocation)',p.intendedApparatus],
   ['Reported funding status',p.fundingStatus],['Package amount (not additive or available balance)',typeof p.packageAmount==='number'&&Number.isFinite(p.packageAmount)&&p.packageAmount>=0?usd.format(p.packageAmount):undefined],
   ['Funding basis',p.fundingBasis],['Reported purchasing window',p.purchasingWindow],
   ['Procurement route',p.procurementMethod],['Incumbent manufacturer / model',[p.incumbentManufacturer,p.incumbentModel].filter(Boolean).join(' ')||undefined],
@@ -147,6 +148,6 @@ export function capitalProjectFacts(rows:readonly ProviderEquipmentEvidence[],as
  return buildCapitalProjects(rows,asOf,now).flatMap(p=>p.observations.map(o=>({
   label:p.projectId+' · '+p.label,
   source:o.equipment.source,
-  detail:[p.label,'As of '+p.asOf,p.replacementDocumented?'Documented replacement scope':'Equipment acquisition / replacement intent not established',o.project.relationship+' · '+o.project.stage+' · '+o.project.eventOn,'Source record '+o.project.sourceRecordId,...capitalObservationFields(o).map(([k,v])=>k+': '+v),o.equipment.details,'Next: '+p.nextAction].join(' · ')
+  detail:[p.label,'As of '+p.asOf,o.project.purpose==='acquisition'?'Documented acquisition scope; not a replacement for this observation':p.replacementDocumented?'Documented replacement scope':'Equipment acquisition / replacement intent not established',o.project.relationship+' · '+o.project.stage+' · '+o.project.eventOn,'Source record '+o.project.sourceRecordId,...capitalObservationFields(o).map(([k,v])=>k+': '+v),o.equipment.details,'Next: '+p.nextAction].join(' · ')
  })));
 }

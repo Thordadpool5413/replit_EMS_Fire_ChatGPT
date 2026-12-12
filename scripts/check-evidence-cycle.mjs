@@ -322,6 +322,38 @@ try {
   assert.equal(await ev('document.querySelectorAll("[data-testid=station-asset-allocations]").length'),0);
   results.push({kind:'retained-asset-lifecycle-and-apparatus-placement',profile:'ME/registry/usfa:ME:C0260',passed:true});
 
+
+  // Merced council authorization identifies an intended apparatus, not an installed device.
+  // Verify the original field is rendered from the same observation in Equipment,
+  // Sources and Discovery at both mobile and desktop widths.
+  const merced={profile:'CA/registry/usfa:CA:24030'};
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    const url=new URL(base);url.searchParams.set('profile',merced.profile);url.hash='equipment';
+    await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+    await wait('document.querySelector('+JSON.stringify(assetPanel)+')','Merced asset lifecycle');
+    const lifecycleText=await ev('document.querySelector('+JSON.stringify(assetPanel)+').innerText');
+    assert.match(lifecycleText,/Intended apparatus: Truck 51/);
+    assert.match(lifecycleText,/allocation, installation and current possession are not confirmed/);
+    const project=capitalPanel+' [data-project-id="merced-council-26-798"]';
+    await wait('document.querySelector('+JSON.stringify(project)+')','Merced purchasing project');
+    assert.equal(await ev('document.querySelector('+JSON.stringify(project)+').getAttribute("data-project-state")'),'restricted-procurement');
+    const functional=await functionalReceipts('public','equipment','equipment');
+    const field='assetContext.capitalProject.intendedApparatus';
+    const matches=functional.filter(r=>r.fields.some(v=>v.field===field&&v.value==='Truck 51'));
+    assert.equal(matches.length,1,'Intended apparatus must appear once in the equipment source group');
+    const expected=matches[0];
+    url.hash='sources';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+    const selector=await selectNativeEvidenceGroup('equipment','Merced original equipment evidence');
+    const source=(await nativeReceipts(selector)).find(r=>r.observationId===expected.observationId);
+    assert.deepEqual(source,expected,'Equipment and Sources must retain the same original observation and values');
+    url.hash='discovery';await send('Page.navigate',{url:url.href});await dismissOpeningSplash();
+    // Reuse the existing Discovery receipt comparison against the original native fields.
+    procurementReceipts.set(merced.profile+'/'+width,expected);
+    await verifyDiscovery(merced,width,'merced-intended-apparatus-discovery-parity');
+    results.push({kind:'merced-intended-apparatus-equipment-source-parity',profile:merced.profile,width,passed:true});
+  }
+
   const countyUrl=new URL(base);countyUrl.search=new URLSearchParams({state:'FL',county:'Duval County'});
   await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
   const countySelector='[data-testid="national-reconciliation"][data-reconciliation-county="12031"]';

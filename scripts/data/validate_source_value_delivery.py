@@ -194,12 +194,39 @@ def verify_afg_population(root):
     assert linked==national['national']['funding-afg']['linked'] and profiles==national['profiles']
     return {'linkedNativeAwards':linked,'providerProfilesChecked':profiles,'profilesWithLinkedAwards':with_awards,'deliveryGroups':['funding','retained-awards'],'checkedGroupRows':linked*2,'byState':by_state,'scope':'Exact typed original award fields in build projections; source ledger independently reconciled against retained FEMA edition. Not payment, ownership, current opportunity or production verification.'}
 
+
+def verify_merced_intended_apparatus(root):
+    # Independent expected values from city council file 26-798 (passed 2026-10-05).
+    route = 'registry/usfa:CA:24030'
+    field = 'equipment:assetContext.capitalProject.intendedApparatus'
+    snapshot = read(root/'equipment-evidence-priority.json')
+    providers = [p for p in snapshot['providers'] if p['evidenceKey']=='CA/'+route]
+    assert len(providers)==1
+    provider = providers[0]
+    assert '06047' in {c['fips'] for c in provider['associatedCounties']}
+    records = [r for r in provider['equipment'] if r.get('assetContext',{}).get('capitalProject',{}).get('projectId')=='merced-council-26-798']
+    assert len(records)==1
+    row = records[0]; asset = row['assetContext']; project = asset['capitalProject']
+    assert (row['manufacturer'],row['model'],row['quantity'],row['status'],row['approvedOn'])==('Stryker','LIFEPAK 35',1,'Purchase approved','2026-10-05')
+    assert (project['intendedApparatus'],project['purpose'],project['stage'],project['packageAmount'],project['procurementMethod'])==('Truck 51','acquisition','authorization',60000,'cooperative')
+    assert 'Fund 2003' in project['fundingBasis'] and 'Measure Y' in project['fundingBasis']
+    assert asset['quantityBasis']=='authorized' and not asset.get('allocations') and not asset.get('events')
+    assert not any(row.get(k) for k in ('paidOn','lastPurchasedOn','acquiredOn'))
+    assert 'availableFundingAmount' not in project
+    assert 'ID=8257494' in row['source']['url']
+    state=read(root/'field-lineage-CA.json'); national=read(root/'field-lineage-national.json')
+    assert state['providers'][route]['mapped'][field]==1
+    assert state['counties']['06047']['mapped'][field]>=1
+    assert state['summary']['mapped'][field]==national['states']['CA']['mapped'][field]
+    assert national['national']['mapped'][field]==sum(s['mapped'].get(field,0) for s in national['states'].values())
+    return {'provider':'CA/'+route,'county':'06047','sourceFile':'26-798','intendedApparatus':'Truck 51','authorizedQuantity':1,'authorizationCeiling':60000,'scope':'Council authorization and geographic build projection; no installation, replacement, payment or live browser certification.'}
+
 def main():
     # Reuse the existing independent source reconstruction and identity validation.
     from validate_integration_verification import validate
     audit=ReceiptAudit(APP);baseline=validate(APP,receipt_check=audit);audit.finish_state()
     assert audit.total['values']==baseline['mapped']
     assert audit.families==Counter(baseline['rows'])
-    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
+    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'nativeMercedIntendedApparatus':verify_merced_intended_apparatus(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

@@ -71,6 +71,8 @@ export type EquipmentCapitalProject = {
  procurementMethod?: 'competitive' | 'sole-source' | 'cooperative' | 'named-vendor' | 'unreported';
  purpose?: 'replacement' | 'acquisition' | 'unreported';
  reason?: string;
+ /** Source-reported intended apparatus for this project, not confirmed allocation or installation. */
+ intendedApparatus?: string;
  incumbentManufacturer?: string;
  incumbentModel?: string;
  authority?: string;

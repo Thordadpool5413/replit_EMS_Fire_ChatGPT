@@ -53,6 +53,7 @@ function EquipmentEvidence({ entry }: { entry: ProviderEquipmentEvidence }) {
     {entry.quantity !== undefined && <p className="pr-equipment-count">{equipmentQuantityLabel(entry)}</p>}
     {entry.assetContext&&<p className="pr-muted">{assetScopeLabels[equipmentAssetScope(entry)]}</p>}
     {entry.deployment && <p className="pr-equipment-deployment">{entry.deployment}</p>}
+    {entry.assetContext?.capitalProject?.intendedApparatus&&<p className="pr-muted">Intended apparatus: {entry.assetContext.capitalProject.intendedApparatus} (not confirmed allocation or installation).</p>}
     <p>{entry.details}</p>
     <EvidenceFields values={[
       ['Brand', entry.brand], ['Manufacturer', entry.manufacturer ?? (entry.category === 'aed' ? 'Not published' : undefined)],

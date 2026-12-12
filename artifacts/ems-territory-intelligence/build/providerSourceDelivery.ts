@@ -35,10 +35,23 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
   assert.equal(new Set(rows.map(r=>r.evidenceId)).size,rows.length,'Duplicate native FEMA award in projection');
   rows.sort((a,b)=>String(a.evidenceId).localeCompare(String(b.evidenceId)));
  }
+ // Native contact receipt uses only already-public source keys, URLs and value
+ // digests, not duplicate raw contact values or new private directory fields.
+ const contactObservations:Record<string,{key:string;sourceUrl:string;scope:string;sourceRecordId:string;revisionId:string;associationId:string;observationId:string;fieldCount:number;fieldsDigest:string}[]>={};
+ for(const o of c.observations){
+  if(o.groupId!=='operating-contacts'&&o.groupId!=='billing-contacts')continue;
+  const key=o.fields.find(f=>f.field==='key')?.value;
+  assert.ok(typeof key==='string'&&o.identityBasis==='native'&&o.source.url,'Contact source locator or identity unavailable');
+  (contactObservations[o.groupId]??=[]).push({key,sourceUrl:o.source.url,scope:o.scope,sourceRecordId:o.sourceRecordId,revisionId:o.revisionId,associationId:o.associationId,observationId:o.observationId,fieldCount:o.fields.length,fieldsDigest:sha256(JSON.stringify(canonicalFields(o.fields)))});
+ }
+ for(const rows of Object.values(contactObservations)){
+  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length,'Duplicate retained contact observation');
+  rows.sort((a,b)=>a.key.localeCompare(b.key));
+ }
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

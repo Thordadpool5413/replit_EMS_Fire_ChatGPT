@@ -185,8 +185,135 @@ for(const family of ['national','nppes','usfa-stations']){
   indexed.set(manifestPath,{manifest:manifestPath,consumer,consumerEntryPaths:reach.get(consumer)??[],purpose:'review_only_historical_station_evidence'});
  }
 }
+// Explicitly disposition the previously unclassified retained inputs. These
+// contracts specify source role and remaining work, not runtime certification.
+// Unknown new files still enter the unresolved queue. Preserve legacy records
+// but fail closed if a production entrypoint starts consuming their claims.
+const reviewedSourceContracts=new Map(Object.entries({
+  "artifacts/ems-territory-intelligence/public/data/medicaid/areas.json": {
+    "purpose": "browser_geographic_source_contract",
+    "scope": "Published billing-organization area totals, not transport geography or individual provider revenue.",
+    "consumer": "artifacts/ems-territory-intelligence/src/services/medicaidAreaEvidence.ts",
+    "remainingVerification": "Actual live consumer and exact deployment remain unverified; existing retained area tests exercise the loader."
+  },
+  "artifacts/ems-territory-intelligence/public/data/national-public-aed-coverage.json": {
+    "purpose": "browser_geographic_source_contract",
+    "scope": "Community-mapped AED geography, not provider inventory or complete site census.",
+    "consumer": "artifacts/ems-territory-intelligence/src/components/RegionalAedSources.tsx",
+    "remainingVerification": "Verify exact snapshot selection, original aggregate values and browser delivery."
+  },
+  "artifacts/ems-territory-intelligence/public/data/public-provider-evidence-coverage.json": {
+    "purpose": "browser_geographic_source_contract",
+    "scope": "Dated historical source listing audit, not current canonical provider denominator.",
+    "consumer": "artifacts/ems-territory-intelligence/src/components/PublicProviderEvidenceCoverage.tsx",
+    "remainingVerification": "Verify historical snapshot and live presentation independently of canonical coverage."
+  },
+  "artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-location-index.json": {
+    "purpose": "review_only_browser_source_contract",
+    "scope": "Texas historical location manifest; explicitly review-only.",
+    "consumer": "artifacts/ems-territory-intelligence/src/services/texasLocationReview.ts",
+    "remainingVerification": "Verify exact index and candidate bindings; no station promotion."
+  },
+  "artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-location-review.json": {
+    "purpose": "review_only_browser_source_contract",
+    "scope": "Texas historical candidate observations; not current stations.",
+    "consumer": "artifacts/ems-territory-intelligence/src/services/texasLocationReview.ts",
+    "remainingVerification": "Verify exact source hash and review-only consumer behavior."
+  },
+  "artifacts/ems-territory-intelligence/public/data/us-counties-boundaries.json": {
+    "purpose": "maintenance_reference_contract",
+    "scope": "Geographic boundary reference used for validation and regeneration.",
+    "consumer": "scripts/check-county-identities.mjs",
+    "remainingVerification": "Verify each applicable boundary consumer and current source edition."
+  },
+  "artifacts/ems-territory-intelligence/src/data/county-geography-manifest.json": {
+    "purpose": "maintenance_reference_contract",
+    "scope": "Geographic maintenance and provenance manifest.",
+    "consumer": "scripts/repair-county-geography.py",
+    "remainingVerification": "Verify repair input and derived geography; do not infer runtime display from manifest."
+  },
+  "artifacts/ems-territory-intelligence/src/data/ct-legacy-counties.json": {
+    "purpose": "maintenance_reference_contract",
+    "scope": "Historical Connecticut county crosswalk, not current planning-region identities.",
+    "consumer": "scripts/check-county-identities.mjs",
+    "remainingVerification": "Verify current geography and historical crosswalk semantics."
+  },
+  "artifacts/ems-territory-intelligence/src/data/reviewedFloridaFederalRecipientLink.json": {
+    "purpose": "reviewed_crosswalk_input_contract",
+    "scope": "Exact reviewed legal recipient/NPI/state license crosswalk input.",
+    "consumer": "scripts/build-provider-site-aliases.py",
+    "remainingVerification": "Verify generated alias and actual source-specific consumer; no additional identity propagation."
+  },
+  "artifacts/ems-territory-intelligence/src/data/allCountiesDirectory.ts": {
+    "purpose": "retained_unverified_legacy_no_delivery",
+    "scope": "Historical hard-coded county metrics without per-observation source, denominator or reporting period.",
+    "remainingVerification": "Retain; do not use as verified county demographics, volumes or clinical measures."
+  },
+  "artifacts/ems-territory-intelligence/src/data/allStatesAgenciesData.ts": {
+    "purpose": "retained_unverified_legacy_no_delivery",
+    "scope": "Historical hard-coded provider operational, financial, clinical and equipment assertions without per-record evidence.",
+    "remainingVerification": "Retain; never reintroduce as verified account evidence."
+  },
+  "artifacts/ems-territory-intelligence/src/data/nationalAgenciesData.ts": {
+    "purpose": "retained_unverified_legacy_no_delivery",
+    "scope": "Historical hard-coded provider fleet, clinical and commercial claims without per-observation evidence.",
+    "remainingVerification": "Retain; never reintroduce as verified account evidence."
+  },
+  "research/authoritative-geography-followup-2-2026-12-05.json": {
+    "purpose": "retained_research_value_reconciliation_pending",
+    "scope": "Retained provider geography research followup; source candidates are not automatically approved assignments.",
+    "remainingVerification": "Reconcile individual original evidence to the existing reviewed geography projection."
+  },
+  "research/authoritative-geography-followup-2026-12-05.json": {
+    "purpose": "retained_research_value_reconciliation_pending",
+    "scope": "Retained provider geography research followup; not an authorization for publication.",
+    "remainingVerification": "Reconcile exact source-native values and consumer delivery."
+  },
+  "research/clinical-intelligence/physician-npi-candidates-2026-12-02.json": {
+    "purpose": "retained_research_value_reconciliation_pending",
+    "scope": "Physician NPI identity research; candidate identity and provider role require separate corroboration.",
+    "remainingVerification": "Verify exact candidate disposition and applicable medical oversight delivery."
+  },
+  "research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json": {
+    "purpose": "retained_research_value_reconciliation_pending",
+    "scope": "Retained selected municipal purchasing observations; later lifecycle source documents remain authoritative.",
+    "remainingVerification": "Reconcile original proposal/authorization/transaction values with existing provider equipment services and tests."
+  },
+  "research/leadership/municipal-leadership-2026-11-25.json": {
+    "purpose": "retained_research_value_reconciliation_pending",
+    "scope": "Municipal decision maker evidence review; not a verified current title census.",
+    "consumer": "scripts/data/audit_leadership_candidates.py",
+    "remainingVerification": "Verify original appointments and provider role before commercial use."
+  },
+  "research/provider-evidence-source-inventory.csv": {
+    "purpose": "research_source_catalog_contract",
+    "scope": "Historical source discovery catalog, not imported provider observations.",
+    "remainingVerification": "Keep source acquisition/availability distinct from value delivery."
+  },
+  "research/provider-evidence-source-inventory.json": {
+    "purpose": "research_source_catalog_contract",
+    "scope": "Historical source discovery catalog used for source coverage methodology.",
+    "consumer": "scripts/map-provider-source-coverage.mts",
+    "remainingVerification": "Verify inventory entries against current retained and acquired source evidence."
+  },
+  "research/sources.json": {
+    "purpose": "research_source_catalog_contract",
+    "scope": "Research source references, not an imported national fact population.",
+    "remainingVerification": "Preserve source locators and acquisition status; verify applicable original evidence separately."
+  }
+}));
+for(const [source,contract] of reviewedSourceContracts){
+ if(!pathSet.has(source)||!datasets.some(d=>d.path===source))throw Error('Reviewed source inventory changed: '+source);
+ if(contract.consumer&&!pathSet.has(contract.consumer))throw Error('Documented source consumer changed: '+source);
+}
 for(const item of datasets){
  const index=indexed.get(item.path),imports=item.importReferences.filter(r=>!r.typeOnly&&r.staticEntryPaths.length);
+ const contract=reviewedSourceContracts.get(item.path);
+ if(contract){
+  item.sourceDispositionContract=contract;
+  if(contract.purpose==='retained_unverified_legacy_no_delivery'&&(imports.length||item.runtimeReadStatus==='build_read_observed'||item.consumers.some(r=>r.staticEntryPaths.length&&r.kind==='exact_static_path')))throw Error('Unverified legacy data entered a production consumer: '+item.path);
+  if(['browser_geographic_source_contract','review_only_browser_source_contract'].includes(contract.purpose)&&!(reach.get(contract.consumer)??[]).includes('frontend'))throw Error('Reviewed browser source lost its static frontend path: '+item.path);
+ }
  let disposition;
  if(item.runtimeReadStatus==='build_read_observed')disposition='build_read_observed';
  else if(item.runtimeReadStatus==='build_read_attempt_without_success')disposition='read_failure_requires_investigation';
@@ -195,6 +322,7 @@ for(const item of datasets){
  else if(/\.test\.[^.]+$/.test(item.path))disposition='test_source_not_production_dataset';
  else if(item.importReferences.some(r=>r.typeOnly&&r.staticEntryPaths.length))disposition='type_contract_not_value_delivery';
  else if(item.inventoryKind==='retained_evidence_file')disposition='retained_documentary_lineage_requires_review';
+ else if(contract)disposition=contract.purpose;
  else disposition='unresolved_consumer_or_source_disposition';
  item.disposition=disposition;
  if(index)item.indexedSourceContract=index;

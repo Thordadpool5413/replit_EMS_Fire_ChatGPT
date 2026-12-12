@@ -525,10 +525,10 @@ try {
   assert.equal(geographyDelivery.status,200,'Reviewed geography delivery must be served successfully');
   assert.match(geographyDelivery.contentType,/application\/json/,'Reviewed geography delivery must be JSON');
   const geographyRows=geographyDelivery.payload.rows;
-  assert.equal(geographyRows.length,14,'All reviewed geography records must be delivered');
-  assert.equal(new Set(geographyRows.map(row=>row.route)).size,14,'Reviewed geography provider routes must be unique');
+  assert.equal(geographyRows.length,26,'All reviewed geography records must be delivered');
+  assert.equal(new Set(geographyRows.map(row=>row.route)).size,geographyRows.length,'Reviewed geography provider routes must be unique');
   const geographySourceIds=geographyRows.map(row=>row.fields.find(field=>field.field==='sourceId')?.value);
-  assert.equal(new Set(geographySourceIds).size,14,'Reviewed geography source identities must be unique');
+  assert.equal(new Set(geographySourceIds).size,geographyRows.length,'Reviewed geography source identities must be unique');
   for(const width of [390,1440]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
     for(const candidate of geographyRows){

@@ -75,7 +75,7 @@ export function DepartmentContacts({
   const query = useDepartmentBrief(record),
     data = query.data;
   if (!data) return null;
-  const offices = [...data.contacts,...data.billingContacts].filter((c) => c.phone || c.fax || c.website || c.mailing);
+  const offices = [...data.contacts,...data.billingContacts];
   const operationalOffices=offices.filter(c=>!c.billingOnly);
   if (summary && !operationalOffices.some((c) => c.phone)) return null;
   if (summary) {
@@ -90,6 +90,7 @@ export function DepartmentContacts({
         <small>
           {c.label} · {c.date}
         </small>
+        <a className="pr-source-link" href={c.sourceUrl} target="_blank" rel="noreferrer">Registry reference</a>
         <a className="pr-source-link" href="#people">
           All department contacts
         </a>
@@ -104,7 +105,7 @@ export function DepartmentContacts({
       </h2>
       <div className="pr-source-grid">
         {offices.map((c) => (
-          <article className="pr-source-tile" key={c.key}>
+          <article className="pr-source-tile" key={c.key} data-retained-contact-key={c.key} data-contact-scope={c.billingOnly?'billing-organization':'provider'}>
             <h3>{c.billingOnly?'Linked billing organization':c.key.startsWith('FDID:') ? 'Fire department headquarters' : 'EMS practice location'}</h3>
             <strong>{c.agency}</strong>
             {c.billingOnly&&<p>Registry billing relationship only; not a verified operating agency contact.</p>}
@@ -124,6 +125,8 @@ export function DepartmentContacts({
             <small>
               {c.label} · {c.date}
             </small>
+            <p className="pr-muted">Archived directory observation; confirm current details and responsibilities.</p>
+            <a className="pr-source-link" href={c.sourceUrl} target="_blank" rel="noreferrer">Registry reference</a>
           </article>
         ))}
       </div>

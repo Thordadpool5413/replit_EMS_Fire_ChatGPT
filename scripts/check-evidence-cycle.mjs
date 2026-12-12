@@ -335,7 +335,7 @@ try {
     const queue=selector+' [data-testid="commercial-equipment-gap-queue"]';
     const count=queue+' [data-testid="unlinked-equipment-document-count"][data-coverage="complete"]';
     await openUntil(queue,'document.querySelector('+JSON.stringify(count)+')','unlinked equipment source queue');
-    const expected=fundingRecords.filter(r=>r.equipmentReferences?.mentions.length&&!r.routes?.length&&r.sourceScopeStates?.includes(state)&&(!county||r.counties?.includes(county))).length;
+    const expected=fundingRecords.filter(r=>(r.equipmentReferences?.mentions.length||r.equipmentNarratives?.some(n=>n.reference?.mentions.length))&&!r.routes?.length&&r.sourceScopeStates?.includes(state)&&(!county||r.counties?.includes(county))).length;
     assert.equal(Number(await ev('document.querySelector('+JSON.stringify(count)+').getAttribute("data-unlinked-count")')),expected);
     results.push({kind:'retained-unlinked-equipment-source-queue',state,...(county?{county}:{}),count:expected,passed:true});
   };

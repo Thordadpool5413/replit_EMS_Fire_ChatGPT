@@ -177,3 +177,15 @@ test('unlinked equipment document queue is national, state and source-county sco
  const html=renderToStaticMarkup(<CommercialEquipmentGapQueue state="VA" county="51157" category="monitor"/>);
  assert.match(html,/data-testid="commercial-equipment-gap-queue"/);assert.match(html,/Unlinked equipment document research/);
 });
+
+test('native contract action evidence enters existing geographic research without creating provider or purchase relationships',()=>{
+ const text='Replace 2 LIFEPAK 35 monitors';
+ const entry={key:'CONT_TX_fixture:description',recordId:'CONT_TX_fixture',role:'contract-recipient',title:'Original federal action',status:'Retained contract action',source:{label:'Federal action',date:'2026-12-01',url:'https://example.gov/actions'},reference:recoverEquipmentReferences('federalAwardDetail.transactionHistory.rows[].description',text)!,originalText:text};
+ const held={id:'held-contract',status:'identity_unresolved' as const,reason:'Legal contractor only',sourceScopeStates:['FL'],sourceCounty:'12009',counties:['12009'],verifiedRouteCounties:[],equipmentNarratives:[entry],otherFundingObservation:federalContractObservation('FL',{id:'fixture',recipient:'Example supplier',description:'Service contract',startDate:'2026-12-01',awardAmount:0,county:'12009'},{throughDate:'2026-12-01',fromYear:2026},'partial')};
+ const linked={...held,id:'linked',status:'linked' as const,routes:[{state:'FL',route:'registry/usfa:FL:1'}]};
+ assert.deepEqual(selectEquipmentDocumentGaps([held,linked],'FL','12009','monitor','LIFEPAK 35').map(r=>r.id),['held-contract']);
+ assert.equal(selectEquipmentDocumentGaps([held],'GA').length,0);
+ assert.equal(selectEquipmentDocumentGaps([held],'FL','12095').length,0);
+ assert.equal(selectEquipmentDocumentGaps([held],'FL','12009','aed').length,0);
+ assert.equal(equipmentDocumentDisposition(held),'contract-recipient');
+});

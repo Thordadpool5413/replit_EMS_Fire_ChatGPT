@@ -193,6 +193,99 @@ def federal_grant_supplements(d, originals, county_state):
     assert len(by_id)==len(edition["records"]) and by_id=={x["id"]:x for x in expected.values()}
     return expected
 
+# Independent native-field inventory and original text comparison. The
+# presence predicate mirrors the documented equipment mention vocabulary;
+# it does not certify the semantic meaning or inferred manufacturer.
+CONTRACT_MENTION_RULES = (
+    "\\b(?:ZOLL\\s+)?AED\\s+Plus\\b",
+    "\\b(?:ZOLL\\s+)?AED\\s+Pro\\b",
+    "\\bZOLL\\s+AED\\s*3\\b",
+    "\\bLIFEPAK[\\s-]*1000\\b",
+    "\\bLIFEPAK[\\s-]*CR2\\b",
+    "\\bLIFEPAK[\\s-]*CR\\s+Plus\\b",
+    "\\b(?:Philips\\s+)?HeartStart\\s+FRx\\b",
+    "\\b(?:Philips\\s+)?HeartStart\\s+FR3\\b",
+    "\\b(?:Philips\\s+)?HeartStart\\s+OnSite\\b",
+    "\\bPowerheart\\s+G5\\b",
+    "\\bPowerheart\\s+G3\\b",
+    "\\bZOLL\\s+X\\s+Series\\s+Advanced\\b",
+    "\\bZOLL\\s+X[\\s-]+Series\\b",
+    "\\bZOLL\\s+R\\s+Series\\b",
+    "\\bZOLL\\s+Zenix\\b",
+    "\\bLIFEPAK[\\s-]*15\\b",
+    "\\bLIFEPAK[\\s-]*35s?\\b",
+    "\\bLIFEPAK[\\s-]*12\\b",
+    "\\b(?:Philips\\s+)?HeartStart\\s+MRx\\b",
+    "\\b(?:Philips\\s+)?Tempus\\s+Pro\\b",
+    "\\b(?:ZOLL\\s+)?AutoPulse\\s+NXT\\b",
+    "\\b(?:ZOLL\\s+)?AutoPulse\\b",
+    "\\bLUCAS[\\s-]*3\\b",
+    "\\bLUCAS[\\s-]*2\\b",
+    "\\b(?:ZOLL\\s+)?Z[\\s-]+Vent\\b",
+    "\\bHamilton[\\s-]*T1\\b",
+    "\\b(?:Dr[aä]ger\\s+)?Oxylog\\b",
+    "\\b(?:WEINMANN\\s+)?MEDUMAT\\b",
+    "\\bHamilton(?:\\s+Medical)?\\s+(?:transport\\s+)?ventilators?\\b",
+    "\\bZOLL\\s+(?:transport\\s+)?ventilators?\\b",
+    "\\bZOLL\\s+AEDs?\\b",
+    "\\bPhilips\\s+AEDs?\\b",
+    "\\bStryker\\s+AEDs?\\b",
+    "\\bZOLL\\s+(?:cardiac\\s+)?monitors?(?:\\s*[/ -]\\s*defibrillators?)?\\b",
+    "\\bLIFEPAK\\s+AEDs?\\b",
+    "\\b(?:automated external defibrillators?|automatic external defibrillators?|AEDs?)\\b",
+    "\\b(?:cardiac monitors?(?:\\s*[/ -]\\s*defibrillators?)?|monitor[\\s/-]+defibrillators?|manual defibrillators?)\\b",
+    "\\bLUCAS\\s+(?:devices?|chest compression systems?)\\b",
+    "\\b(?:mechanical CPR(?:\\s+devices?)?|mechanical chest compression(?:\\s+devices?)?)\\b",
+    "\\b(?:(?:transport|mechanical|portable)\\s+)?ventilators?\\b",
+)
+CONTRACT_MENTION = re.compile("|".join("(?:"+p+")" for p in CONTRACT_MENTION_RULES),re.I)
+
+def original_contract_narratives(app):
+    base=app/"build/data"
+    expected=defaultdict(dict)
+    counts=Counter()
+    def register(award,record,field,text,source,kind):
+        counts["fieldsScanned"]+=1
+        counts["scanned:"+kind]+=1
+        if not isinstance(text,str) or not text.strip() or not CONTRACT_MENTION.search(text):return
+        key=(record,field)
+        assert key not in expected[award],key
+        expected[award][key]=(text,source)
+        counts["fieldsWithReferences"]+=1
+        counts["references:"+kind]+=1
+    for row in read(base/"federal-award-detail-source.json")["records"]:
+        register(row["id"],row["id"],"federalAwardDetail.fields.description",row["payload"].get("description"),(row["observedOn"],row["sourceUrl"]),"detail")
+    for row in read(base/"federal-award-geography-conflicts.json")["records"]:
+        register(row["id"],row["id"],"heldFederalCountyConflict.description",row["payload"].get("description"),(row["observedOn"],row["sourceUrl"]),"held-detail")
+    for history in read(base/"federal-award-transaction-source.json")["histories"]:
+        for page in history["pages"]:
+            for row in page["results"]:
+                register(history["awardId"],row["id"],"federalAwardDetail.transactionHistory.rows[].description",row.get("description"),(row["action_date"],history["endpoint"]),"action")
+    for row in read(base/"federal-contract-annual-source.json")["records"]:
+        register(row["awardId"],row["nativeTransactionKey"],"federalAwardDetail.annualObservations[].values.transaction_description",row["values"].get("transaction_description"),(row["values"].get("action_date") or str(row["fiscalYear"]),row["source"]["fileUrl"]),"annual")
+    return expected,counts
+
+def verify_contract_narratives(row,expected):
+    actual=row.get("equipmentNarratives",[])
+    found={}
+    for n in actual:
+        key=(n["recordId"],n["reference"]["sourceField"])
+        assert key in expected and key not in found,(row["id"],key)
+        original,source=expected[key]
+        assert n["originalText"]==original and (n["source"]["date"],n["source"]["url"])==source,key
+        assert n["role"]=="contract-recipient" and n["reference"]["mentions"]
+        assert n["key"]==key[0]+":"+key[1]
+        encoded=original.encode("utf-16-le")
+        last_end=0
+        for m in n["reference"]["mentions"]:
+            assert m["family"] in ("aed","monitor","cpr","ventilator")
+            assert type(m["start"]) is int and type(m["end"]) is int and last_end<=m["start"]<m["end"]<=len(encoded)//2
+            assert encoded[m["start"]*2:m["end"]*2].decode("utf-16-le")==m["matchedText"]
+            last_end=m["end"]
+        found[key]=n
+    assert set(found)==set(expected),(row["id"],set(expected)-set(found))
+    return len(found)
+
 def validate(d):
     index=read(d/"reconciliation-national.json")
     assert index["schemaVersion"]==1
@@ -892,6 +985,8 @@ def validate(d):
     provider_counts=defaultdict(Counter)
     practice_original_seen=set()
     equipment_reference_counts=Counter()
+    contract_narratives_expected,contract_narrative_counts=original_contract_narratives(app)
+    contract_narrative_awards=set()
     equipment_reference_geography=Counter()
     equipment_reference_providers=set()
     verified_equipment_award_projections=0
@@ -922,6 +1017,22 @@ def validate(d):
         expected_state_rows=defaultdict(list)
         for row in rows:
             assert row["status"] in STATUS and row["reason"]
+            original_contract=row.get("otherFundingObservation")
+            if dataset=="funding-other" and original_contract and original_contract["kind"]=="federal-contract":
+                award=original_contract["record"]["id"]
+                expected_narratives=contract_narratives_expected.get(award,{})
+                count=verify_contract_narratives(row,expected_narratives)
+                if count:
+                    assert award not in contract_narrative_awards,award
+                    contract_narrative_awards.add(award)
+                    contract_narrative_counts["awardsWithNarratives"]+=1
+                    contract_narrative_counts["deliveredFields"]+=count
+                    if not row.get("routes"):
+                        contract_narrative_counts["unlinkedAwardsWithNarratives"]+=1
+                        contract_narrative_counts["unlinkedDeliveredFields"]+=count
+                    if row.get("sourceCounty"):
+                        contract_narrative_counts["sourceCountyAwardsWithNarratives"]+=1
+            else:assert not row.get("equipmentNarratives"),row["id"]
             # Reconstruct text from independently validated original-source fields.
             source_field=None
             source_text=None
@@ -1303,11 +1414,14 @@ def validate(d):
     print("Retained funding county delivery: "+json.dumps(dict(funding_scope_counts)))
     equipment_reference_counts["uniqueLinkedProviderRoutes"]=len(equipment_reference_providers)
     equipment_reference_counts["stateAwardNativeProviderAndConsumerReceipts"]=verified_equipment_award_projections
+    assert contract_narrative_awards==set(contract_narratives_expected)
+    assert contract_narrative_counts["deliveredFields"]==contract_narrative_counts["fieldsWithReferences"]
+    print("Native contract equipment narrative delivery: "+json.dumps(dict(contract_narrative_counts),sort_keys=True))
     print("Retained equipment text references (not inventory): "+json.dumps(dict(equipment_reference_counts)))
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     assert scoped_delivery["verifiedStateDatasetAssets"]==len(states)*len(expected)
     print("Exact state-scoped source ledger delivery: "+json.dumps(dict(scoped_delivery)))
-    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
+    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"nativeContractEquipmentNarrativeDelivery":dict(contract_narrative_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

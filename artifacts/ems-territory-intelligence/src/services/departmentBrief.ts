@@ -66,7 +66,7 @@ export function archivedContactObservation(sourceKey:string,contact:DepartmentCo
   return {sourceKey,sourceKind:sourceKey.startsWith('FDID:')?'usfa':'nppes',sourceUrl,contact:{...contact}};
 }
 /** Same retained source locator as the national ledger. No additional identity matching. */
-export function bindArchivedContact(sourceKey:string,contact:DepartmentContact,billingOnly:boolean){
+export function bindArchivedContact<B extends boolean>(sourceKey:string,contact:DepartmentContact,billingOnly:B){
   if(billingOnly&&!sourceKey.startsWith('NPI:'))throw Error('Billing contact requires an NPI source');
   return {key:sourceKey,...contact,sourceUrl:archivedContactObservation(sourceKey,contact).sourceUrl,billingOnly};
 }

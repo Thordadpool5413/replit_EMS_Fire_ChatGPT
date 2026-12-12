@@ -1,3 +1,4 @@
+import {archivedContactRegistryUrl} from './professionalContacts';
 import {qualifyProviderOpportunities,qualificationText,commercialLabels} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
 import {purchasingLifecycleFacts} from './purchasingLifecycleResolution';
@@ -60,13 +61,14 @@ export type ArchivedContactObservation = {
   contact:DepartmentContact;
 };
 export function archivedContactObservation(sourceKey:string,contact:DepartmentContact):ArchivedContactObservation {
-  if(/^FDID:[A-Z]{2}:[A-Za-z0-9]+$/.test(sourceKey)&&contact.label==='USFA National Fire Department Registry'){
-    return {sourceKey,sourceKind:'usfa',sourceUrl:'https://apps.usfa.fema.gov/registry/api/download/national',contact:{...contact}};
-  }
-  if(/^NPI:\d{10}$/.test(sourceKey)&&contact.label==='CMS NPPES business practice record'){
-    return {sourceKey,sourceKind:'nppes',sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/'+sourceKey.slice(4),contact:{...contact}};
-  }
-  throw Error('Unexpected public organization contact source '+sourceKey);
+  const sourceUrl=archivedContactRegistryUrl(sourceKey,contact.state,contact.label);
+  if(!sourceUrl)throw Error('Unexpected public organization contact source '+sourceKey);
+  return {sourceKey,sourceKind:sourceKey.startsWith('FDID:')?'usfa':'nppes',sourceUrl,contact:{...contact}};
+}
+/** Same retained source locator as the national ledger. No additional identity matching. */
+export function bindArchivedContact(sourceKey:string,contact:DepartmentContact,billingOnly:boolean){
+  if(billingOnly&&!sourceKey.startsWith('NPI:'))throw Error('Billing contact requires an NPI source');
+  return {key:sourceKey,...contact,sourceUrl:archivedContactObservation(sourceKey,contact).sourceUrl,billingOnly};
 }
 export type RosterContact = {
   sourcePage: number;
@@ -175,9 +177,9 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   ]);
   // Operating contacts and linked billing organization contacts are different
   // evidence scopes. Keep the existing operational brief population comparable.
-  const contacts=keys.flatMap(k=>contactsByKey?.[k]?.state===ref.state?[{key:k,...contactsByKey[k],billingOnly:false as const}]:[]);
+  const contacts=keys.flatMap(k=>contactsByKey?.[k]?.state===ref.state?[bindArchivedContact(k,contactsByKey[k],false)]:[]);
   const operationalContactKeys=new Set(contacts.map(c=>c.key));
-  const billingContacts=[...npis].map(npi=>'NPI:'+npi).filter(k=>!operationalContactKeys.has(k)).flatMap(k=>contactsByKey?.[k]?[{key:k,...contactsByKey[k],billingOnly:true as const}]:[]);
+  const billingContacts=[...npis].map(npi=>'NPI:'+npi).filter(k=>!operationalContactKeys.has(k)).flatMap(k=>contactsByKey?.[k]?[bindArchivedContact(k,contactsByKey[k],true)]:[]);
   const records = profiles.filter((p): p is PublicProviderProfile => !!p);
   const awards=awardEdition?.byProvider[key]??[];
   const activity = incidentEdition?.[key.slice(8)];

@@ -85,7 +85,7 @@ export function productWorkflowQuestions(e:ProductAccountEvidence):ProductWorkfl
  return result;
 }
 export function workflowQuestionText(q:ProductWorkflowQuestion){
- return q.role+': '+q.question+' '+q.limitations+' Supporting observations: '+q.sources.map(o=>o.sourceRecordId+' | '+o.observationId+' | '+o.revisionId+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url).join(' ; ');
+ return q.role+': '+q.question+' '+q.limitations+' Supporting observations: '+q.sources.map(o=>o.detail+' | '+o.sourceRecordId+' | '+o.observationId+' | '+o.revisionId+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url).join(' ; ');
 }
 type ProjectAssessment={action:CommercialAction;parties:CommercialParty[];authorities:AuthorityLink[];lifecycle?:PurchasingLifecycle;gaps:string[]};
 export type ProductEvidenceGap={id:string;question:string;role:string;sourceRecords:string[]};

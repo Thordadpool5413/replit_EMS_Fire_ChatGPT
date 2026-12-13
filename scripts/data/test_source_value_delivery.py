@@ -1,5 +1,5 @@
 import unittest
-from validate_source_value_delivery import leaves,check_values
+from validate_source_value_delivery import leaves,check_values,check_medicaid_projection
 class OriginalValues(unittest.TestCase):
     def setUp(self):
         self.source={'family':[{'count':0,'approved':False,'amount':'0','nested':[{'value':4},{'value':6}],'withheld':'not public'}]}
@@ -51,4 +51,16 @@ class FemaProjection(unittest.TestCase):
         with self.assertRaises(AssertionError):check_afg_projection([],actual)
         row['fundingObservation']['awardAmount']=None
         self.assertNotIn('amount',expected_afg_projection(row))
+
+class MedicaidProjection(unittest.TestCase):
+    def test_exact_native_values_and_scope(self):
+        row={'npi':'1234567890','year':'2024','claimLines':0,'paidCents':-125,'sourceUrl':'https://opendata.hhs.gov/datasets/medicaid-provider-spending','scope':'billing-organization'}
+        self.assertEqual(check_medicaid_projection([row],[dict(row)]),1)
+        for altered in (dict(row,paidCents=-1),dict(row,claimLines=False),dict(row,scope='provider'),dict(row,sourceUrl='https://example.org/other')):
+            with self.assertRaises(AssertionError):
+                check_medicaid_projection([row],[altered])
+        for actual in ([],[row,row]):
+            with self.assertRaises(AssertionError):
+                check_medicaid_projection([row],actual)
+
 if __name__=='__main__':unittest.main()

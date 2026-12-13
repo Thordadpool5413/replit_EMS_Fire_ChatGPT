@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 1,
+  "inventory": "Generate canonical provider and county membership from existing build; no invented counts",
+  "status": "work_queue_not_research_completion",
+  "jurisdictions": [
+    {
+      "state": "AL",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "AK",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "AZ",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "AR",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "CA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "CO",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "CT",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "DE",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "DC",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "FL",
+      "sourceSeeds": [
+        "fl_ems",
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "seed_located_unverified_operationally",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "GA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "HI",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "ID",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "IL",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "IN",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "IA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "KS",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "KY",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "LA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "ME",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MD",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MI",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MN",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MS",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MO",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "MT",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NE",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NV",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NH",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NJ",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NM",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NY",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "NC",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "ND",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "OH",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "OK",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "OR",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "PA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "RI",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "SC",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "SD",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "TN",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "TX",
+      "sourceSeeds": [
+        "tx_ems",
+        "austin_omd",
+        "austin_reports",
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "seed_located_unverified_operationally",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "UT",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "VT",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "VA",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "WA",
+      "sourceSeeds": [
+        "king_reports",
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "seed_located_unverified_operationally",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "WV",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "WI",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    },
+    {
+      "state": "WY",
+      "sourceSeeds": [
+        "state_ems",
+        "state_board",
+        "agency_official"
+      ],
+      "researchStatus": "not_yet_researched_in_this_package",
+      "providerCount": null,
+      "eligibleCount": null,
+      "countyCount": null,
+      "mappedCount": null,
+      "nextAction": "Resolve state-specific official roster and medical direction authority; enumerate existing canonical provider and county inventory; reconcile identifiers; acquire official data; queue unresolved cases"
+    }
+  ]
+}

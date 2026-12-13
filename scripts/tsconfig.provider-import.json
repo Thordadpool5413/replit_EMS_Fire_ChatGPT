@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "types": ["node"],
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "import-reviewed-providers.mts",
+    "provider-import/**/*.mts",
+    "../artifacts/ems-territory-intelligence/node_modules/vite/client.d.ts",
+    "../artifacts/api-server/src/middlewares/authMiddleware.ts"
+  ]
+}

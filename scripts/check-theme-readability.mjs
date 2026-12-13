@@ -686,7 +686,35 @@ async function contrastReadings(cdp, selectors) {
         return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' &&
           style.display !== 'none';
       });
-      if (!element) return { name, missing: true };
+      if (!element) {
+        return {
+          name,
+          missing: true,
+          candidates: [...document.querySelectorAll(selector)].map((candidate) => {
+            const rect = candidate.getBoundingClientRect();
+            const style = getComputedStyle(candidate);
+            return {
+              display: style.display,
+              visibility: style.visibility,
+              rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              ancestors: [...(function* () {
+                for (let node = candidate.parentElement, depth = 0; node && depth < 5; node = node.parentElement, depth += 1) {
+                  yield node;
+                }
+              })()].map((node) => {
+                const parentRect = node.getBoundingClientRect();
+                const parentStyle = getComputedStyle(node);
+                return {
+                  tag: node.tagName,
+                  className: typeof node.className === 'string' ? node.className.slice(0, 120) : '',
+                  display: parentStyle.display,
+                  rect: { x: parentRect.x, y: parentRect.y, width: parentRect.width, height: parentRect.height },
+                };
+              }),
+            };
+          }),
+        };
+      }
       element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
       const computedStyle = getComputedStyle(element);
       const foreground = parse(
@@ -736,7 +764,7 @@ async function contrastReadings(cdp, selectors) {
 async function checkReadable(cdp, themeName, selectors) {
   const readings = await contrastReadings(cdp, selectors);
   for (const reading of readings) {
-    assert(!reading.missing, `${themeName}: missing ${reading.name} readability sample`);
+    assert(!reading.missing, `${themeName}: missing ${reading.name} readability sample ${JSON.stringify(reading)}`);
     assert(
       !reading.unavailable && reading.ratio >= 4.5,
       `${themeName}: ${reading.name} contrast is below 4.5:1: ${JSON.stringify(reading)}`,
@@ -1220,7 +1248,9 @@ async function checkHome(cdp, dark) {
         value: metric.value,
         x: rect.x + rect.width / 2,
         y: rect.y + rect.height / 2,
-        options: [...metric.options].map((option) => ({ value: option.value, label: option.textContent.trim() })),
+        options: [...metric.options].map((option) => ({
+          value: option.value, label: option.textContent.trim(), disabled: option.disabled,
+        })),
       };
     })()`);
     assert(selectorState, `${themeLabel(dark)} Home map metric selector is not available for input`);
@@ -1232,7 +1262,8 @@ async function checkHome(cdp, dark) {
         select.dispatchEvent(new Event('change', { bubbles: true }));
         return select.value;
       })()`);
-      assert(selectedMetric === metricValue, `Could not select ${metricValue} on the mobile map`);
+      assert(selectedMetric === metricValue,
+        `Could not select ${metricValue} on the responsive map at ${shell.viewportWidth}px`);
     } else {
       await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: selectorState.x, y: selectorState.y });
       await cdp.send('Input.dispatchMouseEvent', {
@@ -1251,11 +1282,22 @@ async function checkHome(cdp, dark) {
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter' });
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter' });
     }
-    await waitFor(
-      cdp,
-      `document.querySelector('[data-testid="select-state-map-metric"]')?.value === ${JSON.stringify(metricValue)}`,
-      `${metricValue} map layer in ${themeLabel(dark)} theme`,
-    );
+    try {
+      await waitFor(
+        cdp,
+        `document.querySelector('[data-testid="select-state-map-metric"]')?.value === ${JSON.stringify(metricValue)}`,
+        `${metricValue} map layer in ${themeLabel(dark)} theme`,
+      );
+    } catch (error) {
+      const state = await evaluate(cdp, `(() => {
+        const select = document.querySelector('[data-testid="select-state-map-metric"]');
+        const option = [...(select?.options ?? [])].find((item) => item.value === ${JSON.stringify(metricValue)});
+        return {value:select?.value, optionDisabled:option?.disabled,
+          mobileOpen:document.querySelector('#home-map-options')?.dataset.mobileOpen,
+          cssMobile:window.matchMedia('(max-width: 767px)').matches};
+      })()`);
+      throw new Error(`${error.message}; map control ${JSON.stringify(state)}`);
+    }
     const metricLabel = selectorState.options.find((option) => option.value === metricValue)?.label ?? '';
     await waitFor(
       cdp,
@@ -3102,6 +3144,8 @@ async function runViewport(cdp, viewport, gisGroup) {
   await checkCounty(cdp, true);
   await checkCounty(cdp, 'miami-vice');
 
+  if (process.env.HOME_COUNTY_THEMES_ONLY === '1') return;
+
   await openProfile(cdp);
   await checkProfileAndSources(cdp, false);
   await checkProfileAndSources(cdp, true);
@@ -3249,10 +3293,21 @@ async function main() {
     console.log(`PASS GIS: all ${completed} selected groups completed at ${viewports.map(({ width }) => width).join(', ')}px.`);
     return;
   }
-  await withBrowser(async (cdp) => {
-    for (const viewport of viewports) await runViewport(cdp, viewport);
-  });
-  console.log(`Theme readability checks passed at selected widths: ${viewports.map(({ width }) => width).join(', ')}px.`);
+  if (process.env.HOME_COUNTY_THEMES_ONLY === '1') {
+    // Keep each viewport isolated so a prior responsive session cannot leave
+    // the next viewport on a stale route or with a changed map interaction state.
+    for (const viewport of viewports) {
+      await withBrowser((cdp) => runViewport(cdp, viewport));
+    }
+  } else {
+    await withBrowser(async (cdp) => {
+      for (const viewport of viewports) await runViewport(cdp, viewport);
+    });
+  }
+  const label = process.env.HOME_COUNTY_THEMES_ONLY === '1'
+    ? 'Home and county theme readability checks passed'
+    : 'Theme readability checks passed';
+  console.log(`${label} at selected widths: ${viewports.map(({ width }) => width).join(', ')}px.`);
 }
 
 main().catch((error) => {

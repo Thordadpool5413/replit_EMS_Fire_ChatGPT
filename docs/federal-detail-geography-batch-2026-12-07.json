@@ -1,0 +1,129 @@
+{
+  "source": "USAspending",
+  "checked": "2026-12-07",
+  "opening": 13,
+  "closing": 33,
+  "results": [
+    {
+      "id": "CONT_AWD_15JA0526F00000230_1501_15JA0523A00000108_1501",
+      "state": "AL",
+      "status": "retained",
+      "recipient": "GORESCUE BRANDS INC"
+    },
+    {
+      "id": "CONT_AWD_FA446022F0049_9700_FA446022D0004_9700",
+      "state": "AR",
+      "status": "retained",
+      "recipient": "A & A SERVICES BALDWIN & SHELL JOINT VENTURE LLC"
+    },
+    {
+      "id": "CONT_AWD_6973GH22F01447_6920_6973GH19D00015_6920",
+      "state": "AZ",
+      "status": "retained",
+      "recipient": "MEDAIRE INC"
+    },
+    {
+      "id": "CONT_AWD_1605C425F00018_1605_47QSWA19D002X_4732",
+      "state": "CA",
+      "status": "retained",
+      "recipient": "DIVINE IMAGING INC."
+    },
+    {
+      "id": "CONT_AWD_191C7025P0299_1900_-NONE-_-NONE-",
+      "state": "DC",
+      "status": "retained",
+      "recipient": "MISCELLANEOUS FOREIGN AWARDEES"
+    },
+    {
+      "id": "CONT_AWD_36C10X21P0155_3600_-NONE-_-NONE-",
+      "state": "FL",
+      "status": "retained",
+      "recipient": "WILSON EMERGENCY MEDICAL TRAINING, LLC"
+    },
+    {
+      "id": "CONT_AWD_86614323F00044_8600_36F79721D0046_3600",
+      "state": "GA",
+      "status": "retained",
+      "recipient": "AED BRANDS, LLC"
+    },
+    {
+      "id": "CONT_AWD_19JA8024K0174_1900_-NONE-_-NONE-",
+      "state": "IL",
+      "status": "retained",
+      "recipient": "VICTORI GROUP, LLC"
+    },
+    {
+      "id": "CONT_AWD_36C24126N0944_3600_36C24124A0071_3600",
+      "state": "IN",
+      "status": "retained",
+      "recipient": "AFTER ACTION MEDICAL AND DENTAL SUPPLY, LLC"
+    },
+    {
+      "id": "CONT_AWD_36C24624P1617_3600_-NONE-_-NONE-",
+      "state": "MA",
+      "status": "retained",
+      "recipient": "ZOLL MEDICAL CORPORATION"
+    },
+    {
+      "id": "CONT_AWD_15JNSD23F00000014_1501_36F79723D0002_3600",
+      "state": "MD",
+      "status": "retained",
+      "recipient": "RESCUE ONE TRAINING FOR LIFE INC"
+    },
+    {
+      "id": "CONT_AWD_36C24226N0773_3600_36F79721D0021_3600",
+      "state": "MI",
+      "status": "retained",
+      "recipient": "STRYKER SALES, LLC"
+    },
+    {
+      "id": "CONT_AWD_36C25026N0667_3600_36C10G24D0037_3600",
+      "state": "MN",
+      "status": "retained",
+      "recipient": "MEDTRONIC INC"
+    },
+    {
+      "id": "CONT_AWD_HT941025P0055_9700_-NONE-_-NONE-",
+      "state": "MO",
+      "status": "retained",
+      "recipient": "PROAIM AMERICAS, LLC."
+    },
+    {
+      "id": "CONT_AWD_36C24W24P0018_3600_-NONE-_-NONE-",
+      "state": "MT",
+      "status": "retained",
+      "recipient": "MONO MACHINES LLC"
+    },
+    {
+      "id": "CONT_AWD_47QSCC24F56KB_4732_47QSCC21A0004_4732",
+      "state": "NC",
+      "status": "retained",
+      "recipient": "MSC INDUSTRIAL DIRECT CO., INC."
+    },
+    {
+      "id": "CONT_AWD_47QSSC24P18J8_4732_-NONE-_-NONE-",
+      "state": "NJ",
+      "status": "retained",
+      "recipient": "PREMIER & COMPANIES, INC."
+    },
+    {
+      "id": "CONT_AWD_19AL6025F0123_1900_GS21F0083Y_4732",
+      "state": "NY",
+      "status": "retained",
+      "recipient": "CAPRICE ELECTRONICS, INC"
+    },
+    {
+      "id": "CONT_AWD_1605C425F00001_1605_36F79723D0173_3600",
+      "state": "OH",
+      "status": "retained",
+      "recipient": "CARDIO PARTNERS, INC."
+    },
+    {
+      "id": "CONT_AWD_75H70724P00090_7527_-NONE-_-NONE-",
+      "state": "OK",
+      "status": "retained",
+      "recipient": "ORTHO MEDICAL OF OKLAHOMA INC"
+    }
+  ],
+  "providerRelationshipsClosed": 0
+}

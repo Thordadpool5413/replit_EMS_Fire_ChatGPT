@@ -9,6 +9,7 @@ import { commitAgencyMutation } from "../utils/replitAgencyApi";
 import { loadStoredOutbox, saveOutbox, createOutboxItem } from "../utils/syncStore";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Agency, LeadStage, FieldNote } from "../types";
+import { snapshotSavedRegistryIdentityClaim, type SavedRegistryIdentityClaim } from "../services/registryAccountLink";
 import {
   saveAgencyToReplit,
   subscribeToReplitAgencies,
@@ -16,11 +17,18 @@ import {
   fetchAgencyDirectoryPage,
 } from "../utils/replitAgencyApi";
 import { saveAgencies, loadStoredAgencies } from "../utils/syncStore";
+import { cacheDirectoryRefresh } from "../services/directoryCachePolicy";
 import { dataSanitizationService } from "../services/dataSanitizationService";
 import {
   applyAgencySourceRecordData,
   loadAgencySourceRecordData,
 } from "../services/agencySourceRecordStore";
+import {
+  MAX_REGISTRY_IMPORT_SELECTION,
+  importReviewedRegistryProfiles,
+  type RegistryImportResult,
+  type RegistryImportWriteProgress,
+} from "../services/nationalRegistryImport";
 
 const nationalDirectory = createAgencyDirectoryLoader(fetchAgencyDirectoryPage);
 
@@ -32,6 +40,9 @@ interface UseAgencyRecordsOptions {
 
 export interface UseAgencyRecordsResult {
   agencies: Agency[];
+  savedIdentityClaims: SavedRegistryIdentityClaim[];
+  savedDirectoryIdentityClaimCount: number;
+  savedDirectoryIdentityClaimsComplete: boolean;
   quarantinedProviders: Agency[];
   directoryStatus: {
     stateCode: string;
@@ -46,6 +57,10 @@ export interface UseAgencyRecordsResult {
   strictCloudOnlyMode: boolean;
   toggleStrictCloudOnlyMode: (enabled: boolean) => void;
   hydrateBatchToCloud: (maxRecords?: number) => Promise<number>;
+  importReviewedAgencyProfiles: (
+    profiles: Agency[],
+    onProgress?: (progress: RegistryImportWriteProgress) => void,
+  ) => Promise<RegistryImportResult>;
   updateAgencyInCloud: (agency: Agency) => Promise<void>;
   updateStageInCloud: (agencyId: string, newStage: LeadStage) => Promise<void>;
   toggleRouteInCloud: (agencyId: string) => Promise<void>;
@@ -66,6 +81,14 @@ export function useAgencyRecords({
   const [allSanitizedAgencies, setAllSanitizedAgencies] = useState<Agency[]>(() =>
     dataSanitizationService.sanitizeAgenciesList(loadStoredAgencies(), undefined, false),
   );
+  const [savedIdentityClaims, setSavedIdentityClaims] = useState<SavedRegistryIdentityClaim[]>(() => {
+    const byId = new Map<string, SavedRegistryIdentityClaim>();
+    for (const agency of loadStoredAgencies()) {
+      if (agency?.id) byId.set(agency.id, snapshotSavedRegistryIdentityClaim(agency));
+    }
+    return [...byId.values()];
+  });
+  const [savedDirectoryIdentityClaims, setSavedDirectoryIdentityClaims] = useState<SavedRegistryIdentityClaim[]>([]);
   const [strictCloudOnlyMode, setStrictCloudOnlyMode] = useState<boolean>(() =>
     dataSanitizationService.getStrictCloudOnlyMode(),
   );
@@ -83,8 +106,26 @@ export function useAgencyRecords({
 
   const toastRef = useRef(onToast);
   toastRef.current = onToast;
+  const mergeSavedIdentityClaims = useCallback((records: Agency[]) => {
+    setSavedIdentityClaims((current) => {
+      const byId = new Map(current.map((claim) => [claim.id, claim]));
+      for (const agency of records) {
+        if (agency?.id) byId.set(agency.id, snapshotSavedRegistryIdentityClaim(agency));
+      }
+      return [...byId.values()];
+    });
+  }, []);
   const mergeCloudAgencies = useCallback((rawCloudAgencies: Agency[]) => {
     if (!rawCloudAgencies.length) return;
+    // Keep duplicate-prevention claims before display sanitization filters legacy/invalid rows.
+    mergeSavedIdentityClaims(rawCloudAgencies);
+    setSavedDirectoryIdentityClaims((current) => {
+      const byId = new Map(current.map((claim) => [claim.id, claim]));
+      for (const agency of rawCloudAgencies) {
+        if (agency?.id) byId.set(agency.id, snapshotSavedRegistryIdentityClaim(agency));
+      }
+      return [...byId.values()];
+    });
     const localSourceData = loadAgencySourceRecordData();
     const validCloudAgencies = dataSanitizationService.sanitizeAgenciesList(
       rawCloudAgencies.map((agency) => ({
@@ -119,13 +160,13 @@ export function useAgencyRecords({
       }
       const merged = [...agencyMap.values()];
       try {
-        saveAgencies(merged);
+        cacheDirectoryRefresh(merged, saveAgencies);
       } catch (error) {
         toastRef.current?.(error instanceof Error ? error.message : "The local cache could not be saved.", "error");
       }
       return merged;
     });
-  }, []);
+  }, [mergeSavedIdentityClaims]);
 
   useEffect(() => {
     const unsubscribe = nationalDirectory.subscribe((page, progress) => {
@@ -145,6 +186,8 @@ export function useAgencyRecords({
   const directoryStatus = globalState.toLowerCase() === "all"
     ? { stateCode: "all", status: nationalDirectoryStatus.status }
     : stateDirectoryStatus;
+  const savedDirectoryIdentityClaimsComplete = nationalDirectoryStatus.status === "ready" &&
+    savedDirectoryIdentityClaims.length === nationalDirectoryStatus.loaded;
 
   useEffect(() => {
     const stateCode = globalState.trim().toUpperCase() || "ALL";
@@ -230,6 +273,48 @@ export function useAgencyRecords({
     }
   }, [allSanitizedAgencies, onToast]);
 
+  const importReviewedAgencyProfiles = useCallback(async (
+    profiles: Agency[],
+    onProgress?: (progress: RegistryImportWriteProgress) => void,
+  ): Promise<RegistryImportResult> => {
+    if (profiles.length > MAX_REGISTRY_IMPORT_SELECTION) {
+      throw new Error(`Select no more than ${MAX_REGISTRY_IMPORT_SELECTION} profiles per import.`);
+    }
+    const sanitized = profiles.map((profile) => dataSanitizationService.sanitizeAgency({ ...profile }));
+    if (sanitized.some((profile) => !profile)) {
+      throw new Error("Every selected profile must pass source-identity validation before it can be saved.");
+    }
+    const candidates = sanitized as Agency[];
+    if (!candidates.length) return { createdIds: [], alreadyPresent: 0 };
+
+    setIsSyncing(true);
+    try {
+      return await importReviewedRegistryProfiles({
+        profiles: candidates,
+        createBatch: (batch) => batchSyncAgenciesToReplit(batch, batch.length),
+        onCreated: (created) => {
+          const nowIso = new Date().toISOString();
+          const ids = created.map((profile) => profile.id);
+          const newlyCreated = created.map((profile) => ({
+            ...profile,
+            _revision: 1,
+            _updatedAt: nowIso,
+            _syncedAt: nowIso,
+            isCloudPersisted: true,
+            dataProvenanceTier: "replit_backend_synced" as const,
+          }));
+          dataSanitizationService.registerCloudSyncedIds(ids);
+          setCloudSyncCount(dataSanitizationService.getCloudSyncedIdsCount());
+          mergeCloudAgencies(newlyCreated);
+          setIsCloudConnected(true);
+        },
+        onProgress,
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [mergeCloudAgencies]);
+
   const updateAgencyInCloud = useCallback(async (agency: Agency) => {
     if (isLegacyProviderRecord(agency)) {
       throw new Error("This modeled account is quarantined; reconcile it against a public registry before editing.");
@@ -244,6 +329,7 @@ export function useAgencyRecords({
     setIsSyncing(true);
     try {
       const saved = await saveAgencyToReplit(cleanAgency);
+      mergeSavedIdentityClaims([saved]);
       dataSanitizationService.registerCloudSyncedIds([cleanAgency.id]);
       setCloudSyncCount(dataSanitizationService.getCloudSyncedIdsCount());
       setAllSanitizedAgencies((previous) => {
@@ -251,12 +337,13 @@ export function useAgencyRecords({
         saveAgencies(next);
         return next;
       });
-    } catch {
+    } catch (error) {
       onToast?.("Replit save failed. The local record remains available for recovery.", "error");
+      throw error;
     } finally {
       setIsSyncing(false);
     }
-  }, [onToast]);
+  }, [mergeSavedIdentityClaims, onToast]);
 
   const recordsRef = useRef(allSanitizedAgencies);
   recordsRef.current = allSanitizedAgencies;
@@ -391,7 +478,8 @@ export function useAgencyRecords({
     const clean = dataSanitizationService.sanitizeAgency(agency);
     if (!clean) throw new Error("Agency identity is invalid. Your changes have not been saved.");
     await recordChange(agency.id, "CREATE_AGENCY", { agency: clean });
-  }, [recordChange]);
+    mergeSavedIdentityClaims([clean]);
+  }, [mergeSavedIdentityClaims, recordChange]);
 
   useEffect(() => {
     const enqueueReview = (event: Event) => {
@@ -460,7 +548,8 @@ export function useAgencyRecords({
       const updated = (typeof next === "function" ? next(activeProviderRecords(previous)) : next)
         .map(stripAgencyReviewOverlay);
       const byId = new Map(updated.map((agency) => [agency.id, agency]));
-      for (const agency of previous.filter(isLegacyProviderRecord)) {
+      const visibleIds = new Set(activeProviderRecords(previous).map(a=>a.id));
+      for (const agency of previous.filter(a=>!visibleIds.has(a.id))) {
         if (!byId.has(agency.id)) byId.set(agency.id, agency);
       }
       return [...byId.values()];
@@ -474,6 +563,9 @@ export function useAgencyRecords({
 
   return {
     agencies: visibleAgencies,
+    savedIdentityClaims,
+    savedDirectoryIdentityClaimCount: savedDirectoryIdentityClaims.length,
+    savedDirectoryIdentityClaimsComplete,
     quarantinedProviders: allSanitizedAgencies.filter(isLegacyProviderRecord),
     directoryStatus,
     nationalDirectoryStatus,
@@ -485,6 +577,7 @@ export function useAgencyRecords({
     strictCloudOnlyMode,
     toggleStrictCloudOnlyMode,
     hydrateBatchToCloud,
+    importReviewedAgencyProfiles,
     updateAgencyInCloud,
     updateStageInCloud,
     toggleRouteInCloud,

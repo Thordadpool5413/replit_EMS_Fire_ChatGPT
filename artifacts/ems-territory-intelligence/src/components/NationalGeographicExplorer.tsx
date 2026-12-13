@@ -1,6 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
+import { loadDepartmentCoverage } from '../services/departmentCoverage';
+import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
+import { matchesAgencyScope } from '../utils/providerRecordTrust';
+import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import type { AgencySourceRecordAssociation } from '../types';
 import { agencyIdentifierLabel, isGeographicProspect } from '../utils/providerRecordTrust';
 import { NationalSourceDirectory } from './NationalSourceDirectory';
+import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
+import { countSourceListingsByCounty, loadSourceDirectoryState, type CountySourceListingCounts } from '../services/nationalSourceDirectory';
+import { enrichRegistryRow, loadNationalLocationState } from '../services/nationalLocationSnapshot';
 import { hasCountyPlanningInputs } from '../utils/countyPlanningInputs';
 /**
  * @license
@@ -87,7 +95,7 @@ import { agencySearchScore } from '../utils/agencySearch';
 const STATE_MAP_PALETTE = ['#D1FAE5', '#A7F3D0', '#6EE7B7', '#34D399', '#059669'] as const;
 const DIRECTORY_SESSION_KEY = 'ems-territory-directory-state-v1';
 type AcsMapLayer = 'acs-population' | 'acs-age65-share' | 'acs-poverty-rate' | 'acs-county-income-median';
-type StateMapLayer = 'agency-records' | 'fema-loss' | AcsMapLayer;
+type StateMapLayer = 'registry-listings' | 'agency-records' | 'fema-loss' | AcsMapLayer;
 const ACS_LAYER_MEASURE: Record<AcsMapLayer, keyof Pick<AcsStateRollup, 'population' | 'population65PlusShare' | 'povertyRate' | 'medianCountyHouseholdIncome'>> = {
   'acs-population': 'population',
   'acs-age65-share': 'population65PlusShare',
@@ -139,7 +147,7 @@ const defaultDirectorySessionState: DirectorySessionState = {
   countyFilter: '',
   region: 'All',
   sort: 'pulseIq',
-  mapLayer: 'agency-records',
+  mapLayer: 'registry-listings',
 };
 
 function readDirectorySessionState(): DirectorySessionState {
@@ -156,9 +164,9 @@ function readDirectorySessionState(): DirectorySessionState {
       sort: ['pulseIq', 'fleetAge', 'value'].includes(stored.sort || '')
         ? stored.sort as DirectorySessionState['sort']
         : 'pulseIq',
-      mapLayer: ['agency-records', 'fema-loss', 'acs-population', 'acs-age65-share', 'acs-poverty-rate', 'acs-county-income-median'].includes(stored.mapLayer || '')
+      mapLayer: ['registry-listings', 'agency-records', 'fema-loss', 'acs-population', 'acs-age65-share', 'acs-poverty-rate', 'acs-county-income-median'].includes(stored.mapLayer || '')
         ? stored.mapLayer as DirectorySessionState['mapLayer']
-        : 'agency-records',
+        : 'registry-listings',
     };
   } catch {
     return defaultDirectorySessionState;
@@ -251,6 +259,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
   const [selectedCountyName, setSelectedCountyName] = useState<string>(globalCounty || 'all');
   const [selectedCityName, setSelectedCityName] = useState<string>(globalCity || 'all');
   const [agencyCategoryFilter, setAgencyCategoryFilter] = useState<'all' | 'ems' | 'fire'>(globalCategory || 'all');
+  const [stateDirectoryFor, setStateDirectoryFor] = useState('');
+  const showStateDirectory = stateDirectoryFor === selectedStateCode;
   const [middleTab, setMiddleTabState] = useState<'states' | 'counties' | 'cities' | 'pulseiq_chart'>(initialMode || 'states');
   const [zipSearchQuery, setZipSearchQuery] = useState<string>(savedDirectoryState.query);
   const [debouncedZipQuery, setDebouncedZipQuery] = useState<string>('');
@@ -263,6 +273,33 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
   const [showCityPillsDrawer, setShowCityPillsDrawer] = useState<boolean>(false);
   const [providerSortBy, setProviderSortBy] = useState<DirectorySessionState['sort']>(savedDirectoryState.sort);
   const [stateMapLayer, setStateMapLayer] = useState<DirectorySessionState['mapLayer']>(savedDirectoryState.mapLayer);
+  const { manifest: sourceDirectoryManifest, error: sourceDirectoryError } = useNationalSourceDirectory();
+  const [countySourceListingCounts, setCountySourceListingCounts] = useState<Map<string, CountySourceListingCounts>>(() => new Map());
+  const [countySourceListingStatus, setCountySourceListingStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle');
+
+  React.useEffect(() => {
+    if (selectedStateCode === 'all') {
+      setCountySourceListingCounts(new Map());
+      setCountySourceListingStatus('idle');
+      return;
+    }
+    let active = true;
+    setCountySourceListingCounts(new Map());
+    setCountySourceListingStatus('loading');
+    Promise.all([
+      loadSourceDirectoryState(selectedStateCode),
+      loadNationalLocationState(selectedStateCode),
+    ]).then(([records, locationState]) => {
+      if (!active) return;
+      const countyFips = new Set<string>(NATIONAL_COUNTIES_DIRECTORY.map((county) => county.countyFips));
+      const enriched = records.map((record) => enrichRegistryRow(record, locationState));
+      setCountySourceListingCounts(countSourceListingsByCounty(enriched, countyFips));
+      setCountySourceListingStatus('ready');
+    }).catch(() => {
+      if (active) setCountySourceListingStatus('unavailable');
+    });
+    return () => { active = false; };
+  }, [selectedStateCode]);
 
   React.useEffect(() => {
     try {
@@ -490,6 +527,12 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     () => selectedStateCode !== 'all' ? { stateCode: selectedStateCode } : undefined,
     [selectedStateCode],
   );
+  const stateEvidence = useQuery({
+    queryKey: ['department-coverage', selectedStateCode],
+    enabled: selectedStateCode !== 'all',
+    staleTime: Infinity,
+    queryFn: () => loadDepartmentCoverage(selectedStateCode),
+  });
   const selectedStateNriQuery = useGetNriCountyContext(selectedStateNriParams, {
     query: {
       enabled: selectedStateCode !== 'all' && middleTab === 'counties',
@@ -596,10 +639,15 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
               const summary = getAcsMapCoverage(rollup, stateMapLayer);
               return summary?.complete && summary.value != null ? [{ code, value: summary.value }] : [];
             })
-        : Object.keys(ALL_50_STATES_SUMMARIES).map((code) => ({
-          code,
-          value: stateAgencyCounts.get(code) ?? 0,
-        }));
+        : stateMapLayer === 'registry-listings'
+          ? Object.keys(ALL_50_STATES_SUMMARIES).flatMap((code) => {
+            const counts = sourceDirectoryManifest?.byState[code];
+            return counts ? [{ code, value: counts.usfa + counts.nppes }] : [];
+          })
+          : Object.keys(ALL_50_STATES_SUMMARIES).map((code) => ({
+              code,
+              value: stateAgencyCounts.get(code) ?? 0,
+            }));
     selectedValues.sort((a, b) => a.value - b.value);
     const colors = new Map<string, string>();
     selectedValues.forEach((item, index) => {
@@ -607,7 +655,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       colors.set(item.code, STATE_MAP_PALETTE[bucket]);
     });
     return colors;
-  }, [stateMapLayer, stateNriSummaryByCode, stateAgencyCounts, stateAcsRollupsByCode]);
+  }, [stateMapLayer, stateNriSummaryByCode, stateAgencyCounts, stateAcsRollupsByCode, sourceDirectoryManifest]);
 
   // Available cities for selected state & county with rich metadata across all 50 states
   const availableCities = useMemo(() => {
@@ -713,10 +761,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
           'all'
         );
       } else if (selectedCountyName !== 'all') {
-        list = territoryEngine.getAgenciesForCountyAndCities(
+        list = territoryEngine.getAgenciesForCounty(
           selectedStateCode,
           selectedCountyName,
-          availableCities.map(c => c.city),
           agencies,
           'all'
         );
@@ -726,13 +773,20 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     } else {
       // National view (or if county/city was selected directly from national list)
       if (selectedCountyName !== 'all' && activeCountyRecord?.stateCode) {
-        list = territoryEngine.getAgenciesForCountyAndCities(
-          activeCountyRecord.stateCode,
-          selectedCountyName,
-          selectedCityName !== 'all' ? [selectedCityName] : undefined,
-          agencies,
-          'all'
-        );
+        list = selectedCityName !== 'all'
+          ? territoryEngine.getAgenciesForJurisdiction(
+              activeCountyRecord.stateCode,
+              selectedCountyName,
+              selectedCityName,
+              agencies,
+              'all'
+            )
+          : territoryEngine.getAgenciesForCounty(
+              activeCountyRecord.stateCode,
+              selectedCountyName,
+              agencies,
+              'all'
+            );
       } else {
         list = agencies;
       }
@@ -754,17 +808,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     return list;
   }, [agencies, selectedStateCode, selectedCountyName, selectedCityName, debouncedZipQuery, availableCounties, availableCities]);
 
-  const emsJurisdictionCount = useMemo(() => {
-    let count = 0;
-    for (let i = 0; i < jurisdictionBaseAgencies.length; i++) {
-      if (!jurisdictionBaseAgencies[i].agencyType.toLowerCase().includes('fire')) count++;
-    }
-    return count;
-  }, [jurisdictionBaseAgencies]);
-
-  const fireJurisdictionCount = useMemo(() => {
-    return jurisdictionBaseAgencies.length - emsJurisdictionCount;
-  }, [jurisdictionBaseAgencies.length, emsJurisdictionCount]);
+  const emsJurisdictionCount = useMemo(() => jurisdictionBaseAgencies.filter(a=>matchesAgencyScope(a,'ems')).length, [jurisdictionBaseAgencies]);
+  const fireJurisdictionCount = useMemo(() => jurisdictionBaseAgencies.filter(a=>matchesAgencyScope(a,'fire')).length, [jurisdictionBaseAgencies]);
 
   // Matching agencies after EMS/Fire category filter & sorting
   const matchingAgencies = useMemo(() => {
@@ -1158,6 +1203,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
 
   return (
     <div className="workspace-section-grid territory-explorer-screen">
+      <ClinicalGeographyCoverage state={selectedStateCode} county={selectedCountyName!=='all'?activeCountyRecord?.countyFips:undefined}/>
       {/* Contextual Drill-Down Breadcrumb Bar (Only shown when drilled into a State, County, or City) */}
       {activeFocusLevel !== 'states' && activeFocusLevel !== 'counties' && (
         <div className="geography-drilldown-breadcrumb bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 shadow-2xs grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center justify-between gap-2 min-w-0">
@@ -1264,7 +1310,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                       onChange={(event) => setStateMapLayer(event.target.value as StateMapLayer)}
                     className="min-h-11 w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-2 text-base font-semibold text-slate-800 sm:w-auto sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   >
-                    <option value="agency-records">Agency records in this app</option>
+                    <option value="registry-listings">Public registry listings</option>
+                    <option value="agency-records">Saved agency profiles in this app</option>
                       <option value="fema-loss">FEMA county expected annual loss</option>
                       <option value="acs-population">ACS population · county sum</option>
                       <option value="acs-age65-share">ACS residents age 65+ (%)</option>
@@ -1272,6 +1319,13 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                       <option value="acs-county-income-median">Median of county incomes (not state median)</option>
                   </select>
                 </div>
+                {stateMapLayer === 'registry-listings' && (
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400" role="status">
+                    {sourceDirectoryManifest
+                      ? `${sourceDirectoryManifest.statesAndDcRecords.toLocaleString()} USFA + NPPES source listings · not a unique-agency count`
+                      : sourceDirectoryError ? 'Public registry index unavailable' : 'Loading public registry totals…'}
+                  </span>
+                )}
                 {stateMapLayer === 'fema-loss' && (
                   <span className="text-[10px] text-slate-500 dark:text-slate-400" role="status">
                     {nriNationalQuery.isLoading
@@ -1330,7 +1384,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                       ? nriSummary?.coverageComplete && nriSummary.totalExpectedAnnualLoss != null
                       : isAcsMapLayer(stateMapLayer)
                         ? acsSummary?.complete && acsSummary.value != null
-                        : true;
+                        : stateMapLayer === 'registry-listings'
+                          ? Boolean(sourceDirectoryManifest?.byState[st.code])
+                          : true;
                     const fillColor = !isInRegion
                       ? '#F1F5F9'
                       : hasMapValue
@@ -1378,11 +1434,18 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           ? nriSummary?.coverageComplete && nriSummary.totalExpectedAnnualLoss != null
                             ? `State context only: sum of county-equivalent NRI expected annual loss ($${nriSummary.totalExpectedAnnualLoss.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}); native source scope is county FIPS; reporting period not stated; ${nriSummary.availableRecords}/${nriSummary.sourceRecordCount} source records; FEMA NRI data vintage ${nriSummary.sourceVersion}`
                             : `State total not shown; ${nriSummary?.availableRecords ?? 0}/${nriSummary?.sourceRecordCount ?? 0} NRI county-equivalent records with values${nriSummary?.duplicateFips ? ' · duplicate FIPS' : ''}${nriSummary?.invalidFips ? ' · malformed FIPS' : ''}${nriSummary?.mixedSourceVersions ? ' · mixed FEMA NRI vintages' : ''}${nriSummary?.unstatedSourceVersion ? ' · FEMA NRI vintage not stated for every county' : ''}`
-                          : isAcsMapLayer(stateMapLayer)
+                           : isAcsMapLayer(stateMapLayer)
                             ? acsSummary?.complete && acsSummary.value != null
                               ? `${formatAcsMapValue(stateMapLayer, acsSummary.value)} · ${acsSummary.availableCount}/${acsSummary.expectedCount} county-equivalents · ${ACS_COUNTY_SOURCE.reportingPeriod} ACS`
                               : `State value not mapped; ${acsSummary?.availableCount ?? 0}/${acsSummary?.expectedCount ?? 0} county-equivalents have this measure`
-                            : `${stateAgencyCounts.get(st.code) ?? 0} app agency records; not a census of operating departments`} · Click to inspect ${countyCount} ${countyScopeLabel}`}</title>
+                             : stateMapLayer === 'registry-listings'
+                               ? (() => {
+                                 const counts = sourceDirectoryManifest?.byState[st.code];
+                                 return counts
+                                   ? `${(counts.usfa + counts.nppes).toLocaleString()} source listings (${counts.usfa.toLocaleString()} USFA + ${counts.nppes.toLocaleString()} NPPES); records may overlap and are not unique operating agencies`
+                                   : 'Public registry data unavailable';
+                               })()
+                               : `${stateAgencyCounts.get(st.code) ?? 0} saved agency profiles; not a census of operating departments`} · Click to inspect ${countyCount} ${countyScopeLabel}`}</title>
                       </path>
                     );
                   })}
@@ -1554,10 +1617,20 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                               <span className="ml-1 text-[10px] text-slate-500">(not the state’s household-income median)</span>
                             )}
                           </span>
+                        ) : stateMapLayer === 'registry-listings' ? (
+                          <span className="text-slate-700 dark:text-slate-300">
+                            Public source listings:{' '}
+                            {(() => {
+                              const counts = sourceDirectoryManifest?.byState[hSt.code];
+                              return counts
+                                ? <><strong className="font-semibold">{(counts.usfa + counts.nppes).toLocaleString()}</strong><span className="ml-1 text-[10px] text-slate-500">USFA {counts.usfa.toLocaleString()} · NPPES {counts.nppes.toLocaleString()} · county assignments in {counts.countiesWithRecords}/{counts.countyCount}; source rows can overlap</span></>
+                                : <strong className="font-semibold">{sourceDirectoryError ? 'Unavailable' : 'Loading'}</strong>;
+                            })()}
+                          </span>
                         ) : (
                           <span className="text-slate-700 dark:text-slate-300">
-                            App agency records: <strong className="font-semibold">{stateAgencyCounts.get(hSt.code) ?? 0}</strong>
-                            <span className="ml-1 text-[10px] text-slate-500">(directory entries; not a count of all operating agencies)</span>
+                            Saved agency profiles: <strong className="font-semibold">{stateAgencyCounts.get(hSt.code) ?? 0}</strong>
+                            <span className="ml-1 text-[10px] text-slate-500">(not a census of operating departments)</span>
                           </span>
                         )}
                         {isAcsMapLayer(stateMapLayer) && (
@@ -1632,7 +1705,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           ? 'Lower to higher state sum of county expected annual loss'
                           : isAcsMapLayer(stateMapLayer)
                             ? `${ACS_LAYER_LABEL[stateMapLayer]} · quintiles use states with complete county coverage`
-                            : 'Lower to higher app agency-record count'}
+                            : stateMapLayer === 'registry-listings'
+                              ? 'Lower to higher USFA + NPPES source listings · listings may overlap'
+                              : 'Lower to higher saved agency-profile count'}
                       </span>
                       {(stateMapLayer === 'fema-loss' || isAcsMapLayer(stateMapLayer)) && (
                         <span className="flex items-center gap-1.5">
@@ -1869,6 +1944,18 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
         </div>
       )}
 
+      {activeFocusLevel === 'states' && (
+        <div className="mt-4">
+          <NationalSourceDirectory
+            providerScope={agencyCategoryFilter}
+            savedAgencies={agencies}
+            onOpenSavedAgency={onSelectAgency}
+            onDecideSourceRecord={onDecideSourceRecord}
+            onCreateAgency={onAddAgency}
+          />
+        </div>
+      )}
+
       {/* ---------------------------------------------------------------------
           LEVEL 2: COUNTIES IN SELECTED STATE (SINGLE FOCUSED VIEW)
          --------------------------------------------------------------------- */}
@@ -1926,18 +2013,30 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
               </div>
               <button
                 type="button"
-                onClick={() => setMiddleTab('cities')}
+                onClick={() => setStateDirectoryFor(showStateDirectory ? '' : selectedStateCode)}
                 className="county-selection-providers county-providers-action"
-                aria-label={`View all ${matchingAgencies.length} providers in ${activeStateSummary?.state || selectedStateCode}`}
+                aria-expanded={showStateDirectory}
+                aria-label={showStateDirectory ? 'Back to county directory' : `Browse departments in ${activeStateSummary?.state || selectedStateCode}`}
               >
                 <Building2 aria-hidden="true" />
-                All providers
-                <span className="county-selection-count">{matchingAgencies.length.toLocaleString()}</span>
+                {showStateDirectory ? 'County directory' : 'All providers'}
+                {!showStateDirectory && agencyCategoryFilter === 'all' && stateEvidence.data?.[selectedStateCode] &&
+                  <span className="county-selection-count">{stateEvidence.data[selectedStateCode].profiles.toLocaleString()}</span>}
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
           </div>
 
+          {showStateDirectory ? (
+            <NationalSourceDirectory
+              stateCode={selectedStateCode}
+              providerScope={agencyCategoryFilter}
+              savedAgencies={agencies}
+              onOpenSavedAgency={onSelectAgency}
+              onDecideSourceRecord={onDecideSourceRecord}
+              onCreateAgency={onAddAgency}
+            />
+          ) : <>
           {selectedStateCode !== 'all' && (
             <ErrorBoundary
               key={`state-map:${selectedStateCode}`}
@@ -1998,10 +2097,13 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                   <CountyDirectoryCard
                     key={`${c.stateCode}-${c.countyFips}`}
                     county={c}
+                    departmentCoverage={stateEvidence.data?.[c.countyFips]}
                     nri={countyNri}
                     nriSourceUrl={safeAgencyWebsiteUrl(countyNri?.sourceUrl)}
                     nriLoading={selectedStateNriQuery.isLoading}
                     nriError={selectedStateNriQuery.isError}
+                    registryListings={countySourceListingCounts.get(c.countyFips)}
+                    registryStatus={countySourceListingStatus}
                     onInspectCounty={() => {
                       setSelectedCountyName(c.countyName);
                       setSelectedCityName('all');
@@ -2022,6 +2124,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
               {pagerControls('bottom')}
             </div>
           )}
+          </>}
         </div>
       )}
 
@@ -2031,6 +2134,47 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       {activeFocusLevel === 'providers' && (
         <div className="county-geo county-providers-shell grid grid-cols-1 min-w-0">
           
+          {/* Real-World County Boundary Polygon & Plotted City Jurisdiction Inspector */}
+          {selectedStateCode !== 'all' && selectedCountyName !== 'all' && (
+            <ErrorBoundary
+              key={`county-map:${selectedStateCode}:${selectedCountyName}`}
+              fallback={<TerritoryMapFailureFallback title="County boundary map unavailable" />}
+            >
+              <RealWorldCountyBoundaryMap
+                providerScope={agencyCategoryFilter}
+                stateCode={selectedStateCode}
+                selectedCountyName={selectedCountyName}
+                selectedCityName={selectedCityName}
+                agencies={agencies}
+                onSelectAgency={onSelectAgency}
+                onSelectCounty={(countyName, stCode) => handleSelectCounty(countyName, stCode)}
+                onSelectCity={(cityName, countyName, stCode) => handleSelectCity(cityName, countyName, stCode)}
+                showExplorerHeader={false}
+                onShowAllPlaces={() => {
+                  setSelectedCityName('all');
+                  setAgencyPage(1);
+                  if (onSyncGlobalGeography) {
+                    onSyncGlobalGeography(selectedStateCode, selectedCountyName, 'all', agencyCategoryFilter);
+                  }
+                }}
+              />
+            </ErrorBoundary>
+          )}
+
+          {/* Source-native discovery, separate from saved or modeled records. */}
+          <NationalSourceDirectory
+            stateCode={selectedStateCode === 'all' ? '' : selectedStateCode}
+            countyFips={selectedStateCode !== 'all' && selectedCountyName !== 'all' ? (activeCountyRecord?.countyFips || '') : ''}
+            providerScope={agencyCategoryFilter}
+            city={selectedCityName === 'all' ? '' : selectedCityName}
+            savedAgencies={agencies}
+            countyProfiles={selectedCountyName === 'all' ? [] : matchingAgencies}
+            countyProfilesStatus={effectiveDirectoryStatus}
+            onOpenSavedAgency={onSelectAgency}
+            onDecideSourceRecord={onDecideSourceRecord}
+            onCreateAgency={onAddAgency}
+          />
+          {agencies.length > 0 && <>
           {/* Streamlined Single-Row Filter Bar + Hybrid View Mode Toggle */}
           <div className="county-providers-head min-w-0">
             <div className="cv-geo-head" data-testid="provider-mobile-summary">
@@ -2216,33 +2360,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
             </div>
           </div>
 
-          {/* Real-World County Boundary Polygon & Plotted City Jurisdiction Inspector */}
-          {selectedStateCode !== 'all' && selectedCountyName !== 'all' && (
-            <ErrorBoundary
-              key={`county-map:${selectedStateCode}:${selectedCountyName}`}
-              fallback={<TerritoryMapFailureFallback title="County boundary map unavailable" />}
-            >
-              <RealWorldCountyBoundaryMap
-                providerScope={agencyCategoryFilter}
-                stateCode={selectedStateCode}
-                selectedCountyName={selectedCountyName}
-                selectedCityName={selectedCityName}
-                agencies={agencies}
-                onSelectAgency={onSelectAgency}
-                onSelectCounty={(countyName, stCode) => handleSelectCounty(countyName, stCode)}
-                onSelectCity={(cityName, countyName, stCode) => handleSelectCity(cityName, countyName, stCode)}
-                showExplorerHeader={false}
-                onShowAllPlaces={() => {
-                  setSelectedCityName('all');
-                  setAgencyPage(1);
-                  if (onSyncGlobalGeography) {
-                    onSyncGlobalGeography(selectedStateCode, selectedCountyName, 'all', agencyCategoryFilter);
-                  }
-                }}
-              />
-            </ErrorBoundary>
-          )}
-
+          </>}
           {/* Collapsible Connected City Filter Drawer */}
           {showCityPillsDrawer && availableCities.length > 0 && (
             <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2.5 animate-in fade-in duration-150">
@@ -2311,12 +2429,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
             </div>
           )}
 
-          {/* Source-native discovery, separate from saved or modeled records. */}
-          {selectedStateCode !== 'all' && (
-            <NationalSourceDirectory stateCode={selectedStateCode} countyFips={selectedCountyName !== 'all' ? (activeCountyRecord?.countyFips || '') : ''} providerScope={agencyCategoryFilter} city={selectedCityName === 'all' ? '' : selectedCityName} savedAgencies={agencies} onOpenSavedAgency={onSelectAgency} onDecideSourceRecord={onDecideSourceRecord} onCreateAgency={onAddAgency} />
-          )}
           {/* Hybrid Provider Display: Cards vs. Compact Table */}
-          <div className="territory-results-summary" data-testid="territory-results-summary" aria-live="polite">
+          {matchingAgencies.length > 0 && <>
+          <div id="territory-results-summary" className="territory-results-summary scroll-mt-24" data-testid="territory-results-summary" aria-live="polite">
             <div>
               <strong>{matchingAgencies.length.toLocaleString()} saved provider {matchingAgencies.length === 1 ? 'record' : 'records'}</strong><p className="text-xs">{matchingAgencies.filter(isGeographicProspect).length.toLocaleString()} geography-generated prospects; not a count of registered or operating providers.</p>
               <span> in {selectedAreaLabel}</span>
@@ -2331,6 +2446,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
             )}
           </div>
 
+          </>}
           {effectiveDirectoryStatus === 'loading' && selectedStateCode !== 'all' && (
             <p className="territory-data-status" role="status">
               Loading saved agency records for {ALL_50_STATES_SUMMARIES[selectedStateCode]?.state || selectedStateCode}. Cached records, if available, remain visible.
@@ -2342,7 +2458,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
             </p>
           )}
 
-          {paginatedAgencies.length === 0 ? (
+          {!agencies.length ? null : paginatedAgencies.length === 0 ? (
             <div className="territory-empty-state" role={effectiveDirectoryStatus === 'loading' ? 'status' : 'region'}>
               {effectiveDirectoryStatus === 'loading' && selectedStateCode !== 'all' ? (
                 <>
@@ -2353,11 +2469,6 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                 <>
                   <strong>Agency data could not be refreshed.</strong>
                   <span>No matching saved records are available for this selection.</span>
-                </>
-              ) : agencies.length === 0 ? (
-                <>
-                  <strong>No agency records are saved in this directory.</strong>
-                  <span>This means there are no saved records to display; it does not establish that no agencies operate here.</span>
                 </>
               ) : debouncedZipQuery.trim() ? (
                 <>
@@ -2408,6 +2519,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                     onClick={() => onSelectAgency(agency)}
                     className={`agency-directory-card ${isFire ? 'agency-directory-card--fire' : 'agency-directory-card--ems'} group relative grid min-w-0 cursor-pointer grid-cols-1 content-between gap-3 overflow-hidden rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-[0_6px_18px_-16px_rgba(15,23,42,0.5)] transition-colors duration-150 hover:border-blue-300 hover:shadow-[0_18px_42px_-28px_rgba(30,64,175,0.38)] dark:border-slate-800 dark:bg-slate-900 sm:p-4`}
                     data-testid={`agency-card-${agency.id}`}
+                    data-county-card={selectedCountyName !== 'all' ? '' : undefined}
                   >
                     <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${isFire ? 'bg-gradient-to-r from-rose-500 to-orange-300' : 'bg-gradient-to-r from-blue-700 to-cyan-300'}`} />
                     <div className="space-y-2.5">
@@ -2511,74 +2623,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                         </div>
                       </div>
 
-                      {/* 2 × 2 metric tiles retain each value without forcing narrow columns. */}
-                      <div className="agency-metric-grid grid grid-cols-2 gap-2.5 text-sm tabular-nums" aria-label="Agency record and planning summary">
-                        <div className="provider-metric provider-metric--planning provider-metric provider-metric--equipment provider-metric provider-metric--operations provider-metric provider-metric--calls min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                          <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400"><DataLabel kind="score">Planning value · estimate</DataLabel></span>
-                          <span className="agency-card-metric-value mt-1 block break-words text-lg font-bold tracking-tight text-slate-950 dark:text-white">
-                            {Number.isFinite(agency.zollOpportunity.projectedPipelineValue)
-                              ? formatCompactDollars(agency.zollOpportunity.projectedPipelineValue)
-                              : <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{MISSING_INPUT_COPY.planningValue}</span>}
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">PulseIQ planning model · not agency performance</span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                            {hasAgencyFactEvidence(agency, 'maintenanceContracts') && agency.competitorContract.contractEndDate
-                              ? `Contract end · ${agency.competitorContract.contractEndDate}`
-                              : 'Contract end · Not reported'}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                          <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400"><DataLabel kind="monitor">{isFire ? 'Fire & EMS fleet' : 'EMS monitor fleet'}</DataLabel></span>
-                          <span className="agency-card-metric-value mt-1 block break-words text-sm font-bold leading-snug text-slate-950 dark:text-white" title={agency.installedFleet.defibBrand}>
-                            {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') && agency.installedFleet.defibBrand && agency.installedFleet.defibBrand !== 'Not reported'
-                              ? `${Number.isFinite(agency.installedFleet.defibUnitsCount) ? agency.installedFleet.defibUnitsCount.toLocaleString() : 'Not reported'}× ${agency.installedFleet.defibBrand}`
-                              : hasAgencyFactEvidence(agency, 'monitorModelTransition')
-                                ? 'LIFEPAK-15; LIFEPAK-35 replacement reported'
-                                : 'Not reported'}
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                            {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') && Number.isFinite(agency.installedFleet.defibAgeYears) ? `${agency.installedFleet.defibAgeYears} years old` : 'Fleet age · Not reported'}
-                            {' · '}
-                            {hasAgencyFactEvidence(agency, 'frontlineApparatusStations')
-                              ? `${agency.totalAmbulances.toLocaleString()} ambulances · ${agency.totalFireEngines.toLocaleString()} engines`
-                              : 'Ambulance / engine counts · Not reported'}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                          <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400"><DataLabel kind="stations">Stations · public record</DataLabel></span>
-                          <span className="mt-1 block break-words text-lg font-bold tracking-tight text-slate-950 dark:text-white">
-                            {hasAgencyFactEvidence(agency, 'stationCount') || hasAgencyFactEvidence(agency, 'frontlineApparatusStations')
-                              ? agency.stationsCount.toLocaleString()
-                              : 'Not reported'}
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                            {agency.factEvidence?.stationCount?.reportingPeriod || agency.factEvidence?.frontlineApparatusStations?.reportingPeriod || 'Reporting period · Not reported'}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                          <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400"><DataLabel kind="calls">{isFire ? 'Annual response volume' : 'Annual EMS volume'}</DataLabel></span>
-                          <span className="agency-card-metric-value mt-1 block break-words text-lg font-bold tracking-tight text-slate-950 dark:text-white">
-                            {hasAgencyFactEvidence(agency, 'annualCallsReceived')
-                              ? `${Number.isFinite(agency.annualCallVolume) ? agency.annualCallVolume.toLocaleString() : 'Not reported'} calls`
-                              : hasAgencyFactEvidence(agency, 'annualEmergencyVolume')
-                                ? `${Number.isFinite(agency.annual911Transports) ? agency.annual911Transports.toLocaleString() : 'Not reported'} transports`
-                                : 'Not reported'}
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
-                            {hasAgencyFactEvidence(agency, 'annualCallsReceived')
-                              ? agency.factEvidence?.annualCallsReceived?.reportingPeriod || 'Reported period not stated'
-                              : hasAgencyFactEvidence(agency, 'annualEmergencyVolume')
-                                ? 'Annual 911 transports'
-                                : 'Clinical period · Not reported'}
-                            {' · '}
-                            {hasAgencyFactEvidence(agency, 'clinicalOutcomes') && Number.isFinite(agency.utsteinSurvivalRate)
-                              ? `${agency.utsteinSurvivalRate}% ROSC`
-                              : 'ROSC · Not reported'}
-                          </span>
-                        </div>
+                      <div onClick={event => event.stopPropagation()}>
+                        <ProviderCardIntelligence agency={agency} />
                       </div>
                     </div>
 
@@ -2665,6 +2711,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           <PulseIqEstimateLabel className="mt-1 block text-xs leading-tight text-slate-500 dark:text-slate-400" />
                         </div>
 
+                        <div className="col-span-2">
+                          <ProviderCardIntelligence agency={agency} />
+                        </div>
                         <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                           {onToggleAgencyComparison && (
                             <AgencyCompareButton

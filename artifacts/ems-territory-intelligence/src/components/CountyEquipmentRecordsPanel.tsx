@@ -26,6 +26,7 @@ interface CountyEquipmentRecordsPanelProps {
 }
 
 const FAMILY_NAMES: Record<CountyAgencyEquipmentRecord['notReportedFamilies'][number], string> = {
+  aed: 'AED',
   monitors: 'Monitor / defibrillator',
   cpr: 'Mechanical CPR',
   ventilators: 'Transport ventilator',
@@ -194,7 +195,7 @@ export function CountyEquipmentRecordsPanel({
 
       {notReported && coverage?.total ? (
         <p className="county-equipment-missing-summary">
-          No installed entry among assigned agencies: monitors {notReported.monitors} · mechanical CPR {notReported.cpr} · ventilators {notReported.ventilators} · software {notReported.software}.
+          No installed entry among assigned agencies: AEDs {notReported.aed} · monitors {notReported.monitors} · mechanical CPR {notReported.cpr} · ventilators {notReported.ventilators} · software {notReported.software}.
         </p>
       ) : null}
 

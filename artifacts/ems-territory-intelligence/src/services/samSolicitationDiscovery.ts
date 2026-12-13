@@ -1,3 +1,4 @@
+import {validateWithPublicApiLineage} from './publicApiLineage';
 import {parseSamQuery,validateSamPage,type SamPage,type SamQuery} from './samDiscoveryContract';
 export async function loadSamDiscovery(q:SamQuery,signal?:AbortSignal):Promise<SamPage>{
  if(!parseSamQuery(q))throw Error('Invalid solicitation query.');
@@ -7,5 +8,5 @@ export async function loadSamDiscovery(q:SamQuery,signal?:AbortSignal):Promise<S
  if(response.status===403||response.status===401)throw Error('SAM.gov discovery requires an authorized workspace gateway.');
  if(response.status===429)throw Error('SAM.gov request budget reached. Use the official portal or retry later.');
  if(!response.ok)throw Error('SAM.gov could not confirm a notice page (HTTP '+response.status+').');
- return validateSamPage(await response.json(),q);
+ return validateWithPublicApiLineage('sam',await response.json(),raw=>validateSamPage(raw,q));
 }

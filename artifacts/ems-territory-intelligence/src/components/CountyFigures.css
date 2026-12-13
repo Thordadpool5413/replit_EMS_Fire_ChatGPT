@@ -1,6 +1,6 @@
 /* County figure composition, shared by the directory brief, map preview and selected-county reference.
    Two tiers only:
-   .cfs-lead   – the three figures a field rep scans first (population, average EMS transport time, cardiac arrests).
+   .cfs-lead   – the three figures a field rep scans first (population, age 65+, median income).
                  Large tabular numerals, a short topic rule above each, label beside its icon.
    .cfs-ledger – care access + community context. Label left, value right, hairline between rows,
                  so long labels never wrap into narrow matrix cells.
@@ -22,7 +22,12 @@
 .cfs-lead [data-tone="cardiac"] { --tone: var(--geo-cardiac); }
 .cfs-lead dt { display: flex; align-items: center; gap: .35rem; font-size: var(--geo-label); font-weight: 620; line-height: 1.2; color: var(--pi-text-secondary); white-space: normal; overflow-wrap: anywhere; }
 .cfs-lead dd { font-family: var(--geo-display); font-size: var(--geo-fig); font-weight: 760; letter-spacing: -.025em; line-height: 1.05; color: var(--pi-text-primary); font-variant-numeric: tabular-nums lining-nums; }
-.cfs-brief dd small { margin-left: .18rem; font-family: var(--geo-font); font-size: var(--geo-meta); font-weight: 560; letter-spacing: 0; color: var(--pi-text-secondary); }
+.cfs-unpublished {
+  padding-block: .35rem .1rem;
+  font-size: var(--geo-label);
+  line-height: 1.35;
+  color: var(--pi-text-secondary);
+}
 
 /* Ledger tier */
 .cfs-ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .8rem; }

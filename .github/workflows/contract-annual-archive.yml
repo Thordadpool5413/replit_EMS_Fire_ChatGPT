@@ -1,0 +1,23 @@
+name: Recover official contract annual archive evidence
+on:
+  push:
+    branches: [contract-annual-archive-recovery-20261207]
+    paths: ['scripts/data/acquire_contract_annual_archive.py','.github/workflows/contract-annual-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts/data -p 'test_acquire_contract_annual_archive.py'
+      - name: Recover bounded official agency fiscal year archives and direct native histories
+        run: python3 scripts/data/acquire_contract_annual_archive.py --output generated-artifacts/contract-annual-archive --limit 4 --rest-limit 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contract-annual-archive-receipts
+          path: generated-artifacts/contract-annual-archive/
+          if-no-files-found: warn

@@ -1,0 +1,11 @@
+# Retained field and relationship continuation
+
+The verified main build 47165858670 reported 8,249,054 mapped field occurrences and 5,447 requiring review across 45,580 profiles. The actual retained field-lineage-validation.json listed exactly one unknown path, medicare:schemaVersion (5,447 occurrences). The mapping contract now includes this technical metadata. A new build must establish the resulting counts; do not represent this source correction as verified production completeness.
+
+Billing reconciliation now preserves Medicare source-address state, source name, city and the positive 2024 ground emergency cohort flag (A0427/A0429/A0433). Each source NPI remains in its original grain with existing verified provider routes, or an unresolved classification. Medicaid-only identities have no inferred source address. The independent validator reconstructs these attributes from the original retained archives. The current cohort counts are not the historical baseline disposition report; no unresolved NPI is assigned on the basis of geography alone.
+
+The shared provider equipment view groups only explicit transaction IDs within a canonical provider. Procurement and funding amounts, dates and statuses remain independent; duplicate identical observations are shown once, and common source documents are review context only. Station directory editions and explicitly reported deployment are retained separately. The displayed category priority uses the same existing portfolio ordering, not a probability. There is no inferred installation or grant-to-purchase association.
+
+All six authorized provider source snapshot response contracts now document actual displayed fields. The private renderer consumes shared tested column definitions and preserves scoped decimal values. Existing server role and account binding requirements remain unchanged. No private rows are published or inspected by this development.
+
+Remaining: verify new build and production revision; reconcile all other unadapted raw source rows, ambiguous grant recipients, unresolved billing identities and station/equipment relationships against stronger retained evidence; trace external live API fields and remaining business calculations; verify authorized live database relationships. Field occurrence completeness is not raw source or live deployment completeness.

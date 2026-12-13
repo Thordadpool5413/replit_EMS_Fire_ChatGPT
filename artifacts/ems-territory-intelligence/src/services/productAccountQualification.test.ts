@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeContext,formatSourceContext,type Projection,type Scalar,type ProviderRef} from './providerSourceContextCore';
 import {collectProductAccountEvidence,productAccountPlans,productAccountDiscoveryText,productAccountText,accountProductFamilies} from './productAccountQualification';
 import {buildProviderSourceContext} from './providerSourceContext';
-import {mergeDiscoverySourceContext} from './discoverySourceContextCore';
+import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts} from './discoverySourceContextCore';
 import type {Qualification} from './opportunityQualification';
 import type {CommercialParty} from './commercialPartyEvidence';
 const ref:ProviderRef={state:'WA',source:'registry',id:'usfa:WA:12345'};
@@ -111,4 +111,54 @@ test('reviewed product-scoped purchasing authority reaches preparation without a
  assert.match(productAccountDiscoveryText(monitor),/no current delegation or qualified equipment project/);
  assert.match(formatSourceContext(c,now),/Independent reviewed historical authority/);
  assert.ok(mergeDiscoverySourceContext([],ref,c,now).some(f=>f.detail.includes('Independent historical purchasing context')));
+});
+
+test('exact clinician role IDs and NPI enable product workflow research without attributing physician performance to the agency',()=>{
+ const npi='1234567893',native='https://data.cms.gov/provider-summary',role={'id':'role-1','person.name':'Synthetic physician','person.npi':npi,role:'Medical director'};
+ const row={sourceId:npi+'/procedures/1',npi,kind:'procedures',dataset:'source-edition',reportingYear:2024,sourceUrl:native,relationship:'source-reported medical oversight','values.HCPCS_Desc':'Routine ECG using at least 12 leads with interpretation'};
+ const clinician=group('physician-procedures','claims',[row]);
+ // The production projection expands the exact roleIds array into registered leaves.
+ clinician.rows[0].push({field:'roleIds[]',path:'roleIds[1]',value:'role-1'});
+ const c=context([group('medical-oversight','people',[role]),clinician]);
+ const plans=productAccountPlans(c,now),monitor=plans.find(p=>p.family==='monitor')!;
+ assert.equal(monitor.basis,'exploratory');assert.ok(monitor.hasResearch);
+ assert.equal(monitor.projects.length,0);assert.equal(monitor.evidence.clinical.length,0);
+ assert.equal(monitor.evidence.clinicianContext?.length,1);
+ const q=monitor.workflowQuestions.find(q=>q.kind==='clinician-context')!;
+ assert.ok(q);assert.equal(q.sources.length,2);assert.equal(q.sources[0].scope,'physician');assert.equal(q.sources[1].groupId,'medical-oversight');
+ assert.match(q.limitations,/not agency outcomes/);
+ assert.equal(plans.find(p=>p.family==='ventilator')!.evidence.clinicianContext?.length,0);
+ assert.ok(productAccountText(monitor,now).includes(q.sources[0].observationId));
+ assert.ok(formatSourceContext(c,now).includes(q.sources[1].observationId));
+ const facts=mergeDiscoverySourceContext([],ref,c,now);
+ const fact=facts.find(f=>f.workflowQuestion?.id===q.id)!;
+ assert.ok(fact);assert.equal(fact.researchFamily,'monitor');
+ const serialized=serializeDiscoveryCoachFacts(facts,'monitor clinical workflow and medical director');
+ assert.ok(serialized.length<=12&&serialized.every(s=>s.length<=1800));
+ assert.ok(serialized.some(s=>s.includes(q.sources[0].observationId)&&s.includes(q.sources[1].observationId)&&s.includes('not agency outcomes')));
+ assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'wrong'},c,now),[]);
+ for(const badRole of [{...role,id:'unrelated'},{...role,'person.npi':'9999999999'}]){
+  const bad=context([group('medical-oversight','people',[badRole]),clinician]);
+  assert.equal(productAccountPlans(bad,now).find(p=>p.family==='monitor')!.evidence.clinicianContext?.length,0);
+ }
+ const future=context([group('medical-oversight','people',[{...role,'source.date':'2027-01-01'}]),clinician]);
+ assert.equal(productAccountPlans(future,now).find(p=>p.family==='monitor')!.evidence.clinicianContext?.length,0);
+});
+
+test('native operating context yields independent verification questions, not a product or opportunity qualification',()=>{
+ const neris={'source.label':'NERIS department directory · FD12345678','source.date':'2026-11-29','source.url':'https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?'+new URLSearchParams({where:"neris_id = 'FD12345678'"})};
+ const fleet={...neris,label:'NERIS registered units (all types)',value:14};
+ const staffing={...neris,label:'Volunteer EMS-only personnel',value:0};
+ const capabilities={...neris,label:'NERIS reported EMS capabilities',value:'BLS'};
+ const c=context([group('operations','operations',[fleet,staffing]),group('service-capabilities','service',[capabilities])]);
+ const monitor=productAccountPlans(c,now).find(p=>p.family==='monitor')!;
+ assert.equal(monitor.basis,'exploratory');assert.ok(monitor.hasResearch);assert.equal(monitor.projects.length,0);
+ assert.deepEqual(monitor.workflowQuestions.map(q=>q.id),['monitor/operations/services','monitor/operations/fleet','monitor/operations/staffing']);
+ assert.ok(monitor.workflowQuestions.every(q=>q.limitations.includes('no product demand')));
+ const q=monitor.workflowQuestions.find(q=>q.id.endsWith('/staffing'))!;
+ assert.ok(q.sources.some(o=>o.fields.some(f=>f.field==='value'&&f.value===0)));
+ const onlyFleet=context([group('operations','operations',[fleet])]);
+ assert.ok(productAccountPlans(onlyFleet,now).every(p=>!p.hasResearch&&!p.workflowQuestions.length));
+ const unrelated=context([group('operations','operations',[{label:'Generic fleet count',value:14}])]);
+ assert.ok(productAccountPlans(unrelated,now).every(p=>!p.hasResearch));
 });

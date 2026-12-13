@@ -1254,8 +1254,17 @@ def validate(d):
                         assert fund["equipmentSource"]=={"recordId":native["recordId"],"field":source_field,"text":source_text,"role":"grant-recipient"},row["id"]
                         assert fund["identityReview"]["recordId"]==native["recordId"]
                         # Validate target against native provider key, not merely a matching award somewhere in the state.
-                        target_id=route.split("/",1)[1]
-                        provider_key=target_id.replace("usfa:","FDID:",1) if target_id.startswith("usfa:") else target_id.replace("nppes:","NPI:",1) if target_id.startswith("nppes:") else "STATE-EMS:"+state+(":license:" if state in ("FL","MA") else ":agency-code:")+target_id
+                        route_kind,target_id=route.split("/",1)
+                        if route_kind=="registry" and target_id.startswith("usfa:"+state+":"):
+                            provider_key="FDID:"+target_id.removeprefix("usfa:")
+                        elif route_kind=="registry" and re.fullmatch(r"nppes:\d{10}",target_id):
+                            provider_key="NPI:"+target_id.removeprefix("nppes:")
+                        elif route_kind=="neris" and re.fullmatch(r"FD\d{8}",target_id):
+                            provider_key="NERIS:"+target_id
+                        elif route_kind=="state-ems":
+                            provider_key="STATE-EMS:"+state+(":license:" if state in ("FL","MA") else ":agency-code:")+target_id
+                        else:
+                            raise AssertionError(("Unsupported native grant destination",key))
                         assert fund["identityReview"]["providerKey"]==provider_key,(row["id"],key)
                         assert {m["family"] for m in reference["mentions"]}<=set(equipment_population[key].get("documentReferenceFamilies",[])),key
                         if state not in equipment_source_delivery_shards:equipment_source_delivery_shards[state]=read(d/("source-delivery-public-"+state+".json"))

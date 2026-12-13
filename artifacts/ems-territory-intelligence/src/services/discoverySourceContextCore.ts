@@ -84,12 +84,11 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   if(f.workflowQuestion){
    const q=f.workflowQuestion;
    // Reserve both primary and corroborating source identity before optional detail.
-   const links=q.sources.slice(0,2).map((source,i)=>source.sourceRecordId+' '+source.observationId+' '+source.revisionId+(i?' '+safe(source.source.date,60)+' '+safe(source.source.url,240):''));
-   const head=[safe(f.topic,60),safe(f.source.label,110),safe(f.source.date,60),safe(url,240),'Derived verification question, not an observation',safe(q.role,90)+': '+safe(q.question,330),safe(q.limitations,300),...links].join(' | ');
-   if(head.length>1800)throw Error('Workflow evidence identity exceeds bounded context');
-   const detail=' | Original supporting context: '+safe(q.sources[0].detail,200);
-   const omitted=q.sources.length>2?' | Additional supporting observations: '+(q.sources.length-2)+'. See full account assessment.':'';
-   return head+(head.length+detail.length+omitted.length<=1800?detail:'')+(head.length+omitted.length<=1800?omitted:'');
+   const links=q.sources.slice(0,2).map(source=>source.sourceRecordId+' '+source.observationId+' '+source.revisionId+' '+safe(source.source.date,60));
+   let head=[safe(f.topic,60),'Derived verification question, not an observation',safe(q.role,90)+': '+safe(q.question,330),safe(q.limitations,300),...links].join(' | ');
+   const optional=[safe(f.source.label,110),url,...(q.sources.length>1&&q.sources[1].source.url!==url?[q.sources[1].source.url]:[]),q.sources.length>2?'Additional supporting observations: '+(q.sources.length-2)+'. See full account assessment.':'','Original supporting context: '+safe(q.sources[0].detail,200)];
+   for(const part of optional){if(part&&head.length+part.length+3<=1800)head+=' | '+part;}
+   return head;
   }
   if(o){const prioritized=(v:FieldValue)=>v.field==='assetContext.capitalProject.intendedApparatus'||/^(federalGrantArchive\.|federalGrantDetail\.|federalAwardDetail\.|identityReview\.)/.test(v.field)&&/(awardNumber|award_id_fain|recipient_uei|recipientUei|action_date|federal_action_obligation|modification_number|obligation|outlay|method|authority|description|limitation|status|opportunityDisposition)$/i.test(v.field);
    const fields=[...o.fields.filter(prioritized),...o.fields.filter(v=>!prioritized(v)&&(v.field.startsWith('assetContext.')||/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))),...o.fields.filter(v=>!prioritized(v)&&!v.field.startsWith('assetContext.')&&!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}

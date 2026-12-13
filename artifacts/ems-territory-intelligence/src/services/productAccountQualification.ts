@@ -1,4 +1,4 @@
-import type {SourceContext,SourceObservation} from './providerSourceContextCore';
+import {operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation} from './providerSourceContextCore';
 import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import {commercialActionsForQualifications,commercialActionText,type CommercialAction} from './commercialTerritoryPlanning';
 import {commercialPartyText,type CommercialParty} from './commercialPartyEvidence';
@@ -21,22 +21,75 @@ const safe=(url:string)=>{try{const u=new URL(url);return u.protocol==='https:'&
 function eligible(o:SourceObservation){return o.kind==='observation'&&o.scope==='provider'&&safe(o.source.url);}
 function available(s:ProviderEvidenceSource,asOf:string){return !/^\d{4}-\d{2}-\d{2}$/.test(s.date)||s.date<=asOf;}
 function ordered(rows:SourceObservation[]){return rows.slice().sort((a,b)=>b.source.date.localeCompare(a.source.date)||a.observationId.localeCompare(b.observationId));}
-export type ProductAccountEvidence={family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
+export type ClinicianResearch={observation:SourceObservation;roles:SourceObservation[]};
+export type ProductWorkflowQuestion={id:string;kind:'agency-clinical'|'clinical-workflow'|'clinician-context'|'medical-oversight'|'operational';role:string;question:string;limitations:string;sources:SourceObservation[]};
+export type ProductAccountEvidence={clinicianContext?:ClinicianResearch[];family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
 export function collectProductAccountEvidence(observations:readonly SourceObservation[]):ProductAccountEvidence[]{
  const rows=observations.filter(eligible);
  const operations=ordered(rows.filter(o=>['operations','neris-native-metrics','nfirs-native-metrics','service-capabilities'].includes(o.groupId)&&!value(o,'clinicalObservation.measureId')&&typeof value(o,'label')==='string'&&value(o,'value')!==undefined));
  const oversight=ordered(rows.filter(o=>o.groupId==='medical-oversight'&&str(o,'person.name').trim()&&str(o,'role').trim()));
+ // Exact retained role IDs AND NPI are required. The physician record is never
+ // promoted into agency measurements, operating authority or purchasing evidence.
+ const clinicianContext:ClinicianResearch[]=observations.flatMap(o=>{
+  if(o.kind!=='observation'||o.scope!=='physician'||o.identityBasis!=='native'||!safe(o.source.url)||!['physician-procedures','physician-measures'].includes(o.groupId)||str(o,'relationship')!=='source-reported medical oversight')return [];
+  const npi=str(o,'npi'),ids=new Set(o.fields.filter(f=>f.field==='roleIds[]').map(f=>String(f.value)));
+  if(!/^\d{10}$/.test(npi)||!ids.size)return [];
+  const roles=oversight.filter(r=>ids.has(str(r,'id'))&&str(r,'person.npi')===npi);
+  return roles.length?[{observation:o,roles}]:[];
+ });
  const clinical=rows.filter(o=>['quality','operations'].includes(o.groupId)&&/^(provider|agency|department)$/i.test(str(o,'clinicalObservation.scope'))&&str(o,'clinicalObservation.measureId')&&typeof value(o,'value')==='number'&&Number.isFinite(value(o,'value')));
  return accountProductFamilies.map(family=>({family,
   equipment:ordered(rows.filter(o=>o.groupId==='equipment'&&value(o,'category')===family)),
   documents:ordered(rows.filter(o=>o.groupId==='equipment-document-references'&&value(o,'family')===family)),
   clinical:ordered(clinical.filter(o=>guide[family].clinical.test(str(o,'label')+' '+str(o,'clinicalObservation.measureId')))),
   protocolContext:ordered(rows.filter(o=>o.groupId==='account-context'&&value(o,'area')==='Clinical workflow'&&guide[family].clinical.test(str(o,'title')+' '+str(o,'detail')))),
-  operational:operations,oversight}));
+  operational:operations,oversight,
+  clinicianContext:clinicianContext.filter(({observation:o})=>guide[family].clinical.test(str(o,'values.HCPCS_Desc')+' '+str(o,'values.measure_title'))).sort((a,b)=>b.observation.source.date.localeCompare(a.observation.source.date)||a.observation.observationId.localeCompare(b.observation.observationId))
+ }));
+}
+const operationalResearch:Record<OperationalDimension,{role:string;question:string}>={
+ fleet:{role:'EMS operations / fleet lead',question:'Which reported units actually carry this equipment, what is the current vehicle inventory, and what mounting, power, deployment and spare arrangements apply?'},
+ staffing:{role:'Clinical educator / operations lead',question:'Which personnel actually deliver this workflow, and what current training, competency and refresher requirements apply to their service roles?'},
+ services:{role:'Medical direction / EMS operations',question:'Which reported service capabilities are currently authorized, and what local protocols and equipment requirements apply to those actual services?'},
+ activity:{role:'EMS operations / quality lead',question:'Which incident categories and reporting intervals are relevant to this workflow, and what independently verified workload or quality information would help evaluate it?'},
+ stations:{role:'Operations / equipment custodian',question:'Which current sites and vehicles perform this workflow, and which dated deployment and maintenance records establish the actual equipment footprint?'}
+};
+/** Bounded, role-specific research from original observations. All raw evidence
+ * remains in the account. This is never a demand or opportunity score. */
+export function productWorkflowQuestions(e:ProductAccountEvidence):ProductWorkflowQuestion[]{
+ const family=e.family,g=guide[family],result:ProductWorkflowQuestion[]=[];
+ const add=(id:string,kind:ProductWorkflowQuestion['kind'],role:string,question:string,sources:SourceObservation[],limitations:string)=>{
+  if(!sources.length)return;
+  result.push({id:family+'/'+id,kind,role,question,limitations,sources:[...new Map(sources.map(o=>[o.observationId,o])).values()]});
+ };
+ if(e.clinical[0])add('agency-clinical','agency-clinical','Medical direction / quality lead','How does clinical leadership interpret this agency-reported measure, its cohort and reporting period, and which current '+g.label+' workflow criteria should be verified?',[e.clinical[0]],'Agency-reported measure, not evidence of device effect or purchase intent.');
+ if(e.protocolContext[0])add('clinical-workflow','clinical-workflow','Medical direction / clinical educator',g.workflow+' Which current authorized local protocol confirms the reported workflow?',[e.protocolContext[0]],'Reported workflow only; verify current protocol and scope.');
+ const clinician=e.clinicianContext?.[0];
+ if(clinician)add('clinician-context','clinician-context','Reported medical oversight / clinical educator','Confirm the current medical oversight appointment and whether the separately reported clinician procedure or quality measure is relevant to a local '+g.label+' workflow discussion. What agency-specific protocol and outcome evidence should be reviewed?',[clinician.observation,...clinician.roles],'Clinician or source-reported group context only, not agency outcomes, agency billing, device use, need or efficacy. No purchasing authority inferred.');
+ if(e.oversight[0])add('medical-oversight','medical-oversight','Medical direction / clinical educator','Who currently holds the reported oversight responsibility, and what criteria would they use to review the '+g.label+' workflow?',[e.oversight[0]],'Reported appointment; confirm current role and responsibility. Not purchasing delegation.');
+ // Explicit EMS-related observations allow operational discovery; a generic fire
+ // fleet or an unrelated metric alone is not evidence of a medical device need.
+ const native=e.operational.filter(o=>operationalDimension(o));
+ const ems=native.find(o=>str(o,'label')==='NERIS reported EMS capabilities'&&/\b(ALS|BLS|AEMT|EMR|EMT|paramedic|EMS|transport|medical first response)\b/i.test(str(o,'value')))??native.find(o=>str(o,'label')==='NFIRS rescue and EMS incident reports'||/^(Full-time|Part-time|Volunteer) EMS-only personnel$/.test(str(o,'label')));
+ const related=e.equipment[0]??e.documents[0]??e.clinical[0]??e.protocolContext[0]??e.oversight[0];
+ if(ems||related){
+  const seen=new Set<string>();
+  for(const d of ['services','fleet','staffing','activity','stations'] as const){
+   const o=native.find(row=>operationalDimension(row)===d&&!seen.has(operationalPreparationKey(row)??row.observationId));
+   if(!o)continue;
+   seen.add(operationalPreparationKey(o)??o.observationId);
+   const q=operationalResearch[d];
+   add('operations/'+d,'operational',q.role,q.question,[o,...(ems?[ems]:related?[related]:[])],o.limitation+' Research for '+g.label+' only; no product demand, clinical need, current authority or installed quantity inferred.');
+  }
+ }
+ return result;
+}
+export function workflowQuestionText(q:ProductWorkflowQuestion){
+ return q.role+': '+q.question+' '+q.limitations+' Supporting observations: '+q.sources.map(o=>o.sourceRecordId+' | '+o.observationId+' | '+o.revisionId+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url).join(' ; ');
 }
 type ProjectAssessment={action:CommercialAction;parties:CommercialParty[];authorities:AuthorityLink[];lifecycle?:PurchasingLifecycle;gaps:string[]};
 export type ProductEvidenceGap={id:string;question:string;role:string;sourceRecords:string[]};
-export type ProductAccountPlan={evidenceGaps:ProductEvidenceGap[];family:AccountProductFamily;label:string;candidate:string;basis:'qualified-record'|'equipment-research'|'document-research'|'purchasing-research'|'exploratory';why:string;nextAction:string;roles:string;workflow:string;asOf:string;evidence:ProductAccountEvidence;projects:ProjectAssessment[];historicalParties:CommercialParty[];independentAuthorities:AuthorityLink[];gaps:string[];hasResearch:boolean};
+export type ProductAccountPlan={workflowQuestions:ProductWorkflowQuestion[];evidenceGaps:ProductEvidenceGap[];family:AccountProductFamily;label:string;candidate:string;basis:'qualified-record'|'equipment-research'|'document-research'|'purchasing-research'|'exploratory';why:string;nextAction:string;roles:string;workflow:string;asOf:string;evidence:ProductAccountEvidence;projects:ProjectAssessment[];historicalParties:CommercialParty[];independentAuthorities:AuthorityLink[];gaps:string[];hasResearch:boolean};
 /** Independent source rows may support a question; no cross-record ownership,
  * dates, quantity, payment, deployment or current funding is manufactured. */
 export function productEvidenceGaps(e:ProductAccountEvidence,projects:readonly ProjectAssessment[]):ProductEvidenceGap[]{
@@ -57,7 +110,8 @@ export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):Pr
  const asOf=new Date(now).toISOString().slice(0,10);
  return c.productAccountEvidence.map(raw=>{
   const family=raw.family,g=guide[family];
-  const e:ProductAccountEvidence={family,equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf))};
+  const e:ProductAccountEvidence={family,equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf)),clinicianContext:(raw.clinicianContext??[]).filter(r=>available(r.observation.source,asOf)).map(r=>({...r,roles:r.roles.filter(o=>available(o.source,asOf))})).filter(r=>r.roles.length>0)};
+  const workflowQuestions=productWorkflowQuestions(e);
   const actions=commercialActionsForQualifications((c.commercialQualification??[]).filter(q=>q.category===family),asOf,now);
   const projects=actions.map(action=>{
    const q=action.q,id=q.projectId;
@@ -80,15 +134,15 @@ export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):Pr
   const independentAuthorities=(c.procurementAuthorities??[]).filter(a=>a.categories.includes(family)&&!linkedProjects.has(a.projectId)&&available(a.source,asOf));
   const historicalParties=(c.commercialParties??[]).filter(p=>p.category===family&&p.role==='historically-reported-end-user'&&available(p.source,asOf));
   const basis=projects.length?'qualified-record':e.equipment.length?'equipment-research':e.documents.length?'document-research':independentAuthorities.length?'purchasing-research':'exploratory';
-  const hasResearch=basis!=='exploratory'||e.clinical.length>0||e.protocolContext.length>0||historicalParties.length>0;
-  const why=projects.length?'A retained product-specific qualification exists; its current commercial classification is shown separately for each record.':e.equipment.length?'Dated structured equipment evidence warrants verification of current use, scope and lifecycle.':e.documents.length?'Original product document references warrant recipient, purpose and delivery verification; not installed equipment.':independentAuthorities.length?'A reviewed historical product-scoped purchasing authority record is available. Verify exact transaction, execution, ownership and current delegation; no equipment project is qualified.':(e.clinical.length||e.protocolContext.length)?'Related agency-reported clinical or workflow context supports a requirements discussion only; no equipment need or device effect is established.':'No product-specific equipment or purchasing requirement is established in the loaded evidence.';
-  const nextAction=projects.length?projects[0].action.nextAction:e.equipment.length?'Confirm current inventory, lifecycle and actual replacement requirements with the responsible role.':e.documents.length?'Open the original document and verify the actual end user, scope, purchase and delivery before discussing a device.':independentAuthorities.length?'Review the original purchasing record, confirm the responsible role and whether any separate current evaluation exists.':'Explore the current workflow and ask whether an evaluation is relevant; do not assume a product gap.';
+  const hasResearch=basis!=='exploratory'||workflowQuestions.length>0||historicalParties.length>0;
+  const why=projects.length?'A retained product-specific qualification exists; its current commercial classification is shown separately for each record.':e.equipment.length?'Dated structured equipment evidence warrants verification of current use, scope and lifecycle.':e.documents.length?'Original product document references warrant recipient, purpose and delivery verification; not installed equipment.':independentAuthorities.length?'A reviewed historical product-scoped purchasing authority record is available. Verify exact transaction, execution, ownership and current delegation; no equipment project is qualified.':(e.clinical.length||e.protocolContext.length)?'Related agency-reported clinical or workflow context supports a requirements discussion only; no equipment need or device effect is established.':workflowQuestions.length?'Dated medical oversight, clinician or operating context supports scoped workflow research only. No product-specific equipment or purchasing requirement is established.':'No product-specific equipment or purchasing requirement is established in the loaded evidence.';
+  const nextAction=projects.length?projects[0].action.nextAction:e.equipment.length?'Confirm current inventory, lifecycle and actual replacement requirements with the responsible role.':e.documents.length?'Open the original document and verify the actual end user, scope, purchase and delivery before discussing a device.':independentAuthorities.length?'Review the original purchasing record, confirm the responsible role and whether any separate current evaluation exists.':workflowQuestions.length?'Review the original workflow evidence and ask the responsible role: '+workflowQuestions[0].question:'Explore the current workflow and ask whether an evaluation is relevant; do not assume a product gap.';
   const gaps=[...(!e.equipment.length?['No structured equipment observation in loaded sources.']:[]),...(!e.clinical.length?['No explicitly related agency-specific clinical measure in loaded sources.']:[]),...(!e.oversight.length?['No named medical oversight relationship in loaded sources.']:[]),...(!projects.length?['No product-specific qualified purchase or lifecycle record in loaded sources.']:[])];
-  return {family,label:g.label,candidate:g.candidate,basis,why,nextAction,roles:g.roles,workflow:g.workflow,asOf,evidence:e,projects,historicalParties,independentAuthorities,gaps,evidenceGaps:productEvidenceGaps(e,projects),hasResearch};
+  return {family,label:g.label,candidate:g.candidate,basis,why,nextAction,roles:g.roles,workflow:g.workflow,asOf,evidence:e,projects,historicalParties,independentAuthorities,gaps,evidenceGaps:productEvidenceGaps(e,projects),workflowQuestions,hasResearch};
  });
 }
 export function productAccountSource(plan:ProductAccountPlan){
- return plan.projects.flatMap(p=>p.action.q.sources).find(s=>safe(s.url))??[...plan.evidence.equipment,...plan.evidence.documents,...plan.evidence.clinical,...plan.evidence.protocolContext].find(o=>safe(o.source.url))?.source??plan.historicalParties[0]?.source??plan.independentAuthorities[0]?.source;
+ return plan.projects.flatMap(p=>p.action.q.sources).find(s=>safe(s.url))??[...plan.evidence.equipment,...plan.evidence.documents,...plan.evidence.clinical,...plan.evidence.protocolContext].find(o=>safe(o.source.url))?.source??plan.historicalParties[0]?.source??plan.independentAuthorities[0]?.source??plan.workflowQuestions[0]?.sources[0]?.source;
 }
 export function productAccountText(p:ProductAccountPlan,now=Date.now()){
  const examples=(label:string,rows:readonly SourceObservation[])=>rows.length?label+' ('+rows.length+' retained observations; showing '+Math.min(rows.length,2)+'): '+rows.slice(0,2).map(o=>o.detail+' | '+o.source.label+' | '+o.source.date+' | '+o.source.url+' | '+o.limitation).join(' ; '):'';
@@ -98,6 +152,7 @@ export function productAccountText(p:ProductAccountPlan,now=Date.now()){
  ...(p.projects.length>3?['Additional project records: '+(p.projects.length-3)+'; see full account view.']:[]),
  ...p.historicalParties.slice(0,2).map(commercialPartyText),
  ...p.independentAuthorities.slice(0,3).map(a=>'Independent reviewed historical authority (no qualified equipment project): '+authorityLinkText(a)+' | '+a.source.label+' | '+a.source.date+' | '+a.source.url),
+ ...p.workflowQuestions.map(workflowQuestionText),
  'Workflow: '+p.workflow,'Roles to confirm: '+p.roles,'Next action: '+p.nextAction,'Evidence closure questions: '+p.evidenceGaps.map(g=>g.role+': '+g.question).join(' ; '),'Unknown or unresolved: '+p.gaps.join(' ; '),'Independent context is not an exact project association; do not combine amounts, imply causation or change commercial status.'].filter(Boolean).join('\n');
 }
 
@@ -110,5 +165,6 @@ export function productAccountDiscoveryText(p:ProductAccountPlan){
   p.independentAuthorities[0]?'Independent historical purchasing context: '+authorityLinkText(p.independentAuthorities[0])+'; no current delegation or qualified equipment project.':'',
   equipment?'Dated equipment/document context: '+equipment.detail.slice(0,260)+'; '+equipment.source.date+'; '+equipment.limitation:'',
   clinical?'Separate agency clinical/workflow context: '+clinical.detail.slice(0,220)+'; '+clinical.source.date+'; not evidence of device effect.':'',
+  p.workflowQuestions[0]?'Evidence-linked workflow research: '+p.workflowQuestions[0].role+': '+p.workflowQuestions[0].question+' '+p.workflowQuestions[0].limitations:'',
   'Do not infer current stock, device need, current authority or funds, clinical benefit or a relationship between independent records. See complete product account assessment.'].filter(Boolean).join(' · ');
 }

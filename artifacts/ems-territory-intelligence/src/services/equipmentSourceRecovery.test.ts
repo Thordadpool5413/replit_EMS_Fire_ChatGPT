@@ -114,3 +114,17 @@ test('distinct original assistance transactions cannot collapse into a shared aw
  assert.deepEqual(result.map(r=>r.recordId),['action-a','action-b']);
  assert.equal(new Set(result.map(r=>r.key)).size,2);
 });
+
+test('manufacturer-qualified CPR model retains exact literal quantity and refuses ancillary counts',()=>{
+ const native='1 Stryker LUCAS3 CPR Device';
+ const hits=equipmentTextMentions(native);
+ assert.equal(hits.length,1);
+ assert.deepEqual([hits[0].family,hits[0].manufacturer,hits[0].model,hits[0].quantity],['cpr','Stryker','LUCAS 3',1]);
+ assert.equal(native.slice(hits[0].start,hits[0].end),'Stryker LUCAS3');
+ for(const text of ['2 Stryker LUCAS 3 pads','Maintenance for Stryker LUCAS 2','3 Stryker LUCAS 3 batteries','2026 Stryker LUCAS3','$900 Stryker LUCAS3','1 Stryker LUCAS3 (2)']){
+  const [hit]=equipmentTextMentions(text);
+  assert.ok(hit,text);
+  assert.equal(hit.quantity,undefined,text);
+  assert.equal(text.slice(hit.start,hit.end),hit.matchedText,text);
+ }
+});

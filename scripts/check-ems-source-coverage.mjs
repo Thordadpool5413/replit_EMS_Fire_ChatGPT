@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   EMS_JURISDICTION_SOURCE_COVERAGE,
   EMS_JURISDICTION_SOURCE_URLS,
+  rosterConnection,
 } from "../artifacts/ems-territory-intelligence/src/data/stateEmsSourceCoverage.ts";
 
 const expectedStateAndDistrictCodes = [
@@ -59,4 +60,17 @@ assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="MA")?.ap
 assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="MA")?.appConnection ?? "", /AMB-3289 \(Lahey Hospital Ambulance\) stays statewide because the geocoder did not uniquely match its reported street address/);
 assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="TX")?.appConnection ?? "", /765 named entries/);
 assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="NY")?.supplementalSources?.[0]?.appConnection.includes("39 named regional listings"), true);
-console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Massachusetts/Ohio official rosters, and Texas/New York source catalogs.");
+const connection = (code) => rosterConnection(EMS_JURISDICTION_SOURCE_COVERAGE.find((entry) => entry.code === code));
+assert.deepEqual(["FL", "MA", "OH"].map((code) => connection(code).kind), ["connected", "connected", "connected"]);
+assert.equal(connection("TX").kind, "partial");
+assert.match(connection("TX").detail, /765 named entries/);
+assert.deepEqual(["PA", "VA"].map((code) => connection(code).kind), ["manual", "manual"]);
+for (const code of ["NY", "MO", "GA", "DC", "PR"]) assert.equal(connection(code).kind, "not-connected", code);
+assert.match(connection("OH").detail, /not a license number/);
+assert.match(connection("OH").detail, /city is not a county/);
+for (const entry of EMS_JURISDICTION_SOURCE_COVERAGE) {
+  const label = rosterConnection(entry);
+  assert.equal(/\bunlicensed\b/i.test(label.label + " " + label.detail), false, entry.code);
+  assert.match(label.detail, /not a county/);
+}
+console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Massachusetts/Ohio rosters connected, Texas partial, Pennsylvania/Virginia manual lookup, everyone else not connected.");

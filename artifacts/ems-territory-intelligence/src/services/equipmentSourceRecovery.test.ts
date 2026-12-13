@@ -131,8 +131,8 @@ test('manufacturer-qualified CPR model retains exact literal quantity and refuse
 
 test('recover original Virginia LIFEPAK 35 spacing and spelling variants without treating award text as inventory',()=>{
  for(const [native,count,match] of [
-  ['2 Stryker Life Pak 35',2,'Life Pak 35'],
-  ['3 Stryker Lifepack 35',3,'Lifepack 35']
+  ['2 Stryker Life Pak 35',2,'Stryker Life Pak 35'],
+  ['3 Stryker Lifepack 35',3,'Stryker Lifepack 35']
  ] as const){
   const mentions=equipmentTextMentions(native);
   assert.equal(mentions.length,1);

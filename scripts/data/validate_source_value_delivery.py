@@ -195,6 +195,65 @@ def verify_afg_population(root):
     return {'linkedNativeAwards':linked,'providerProfilesChecked':profiles,'profilesWithLinkedAwards':with_awards,'deliveryGroups':['funding','retained-awards'],'checkedGroupRows':linked*2,'byState':by_state,'scope':'Exact typed original award fields in build projections; source ledger independently reconciled against retained FEMA edition. Not payment, ownership, current opportunity or production verification.'}
 
 
+def check_medicaid_projection(expected, actual):
+    def key(row):
+        assert set(row)=={'npi','year','claimLines','paidCents','sourceUrl','scope'}
+        assert type(row['claimLines']) is int and type(row['paidCents']) is int
+        return tuple(sorted(row.items()))
+    assert len({(r['npi'],r['year']) for r in expected})==len(expected)
+    assert len({(r['npi'],r['year']) for r in actual})==len(actual)
+    assert Counter(map(key,expected))==Counter(map(key,actual)), 'Medicaid native value, scope or source mismatch'
+    return len(expected)
+
+
+def verify_medicaid_population(root):
+    # Read original retained HHS shards independently of the TypeScript projection.
+    app=Path('artifacts/ems-territory-intelligence')
+    source='https://opendata.hhs.gov/datasets/medicaid-provider-spending'
+    ledger=read(root/'billing-reconciliation-national.json')['byNpi']
+    national=read(root/'reconciliation-national.json')
+    expected=defaultdict(list)
+    native_rows=linked_native_rows=0
+    for prefix in range(10,20):
+        name=str(prefix)+'.json'
+        original=read(app/'public/data/medicaid'/name)
+        assert read(root.parent/'medicaid'/name)==original, 'Published Medicaid shard differs from retained source'
+        for npi,years in original.items():
+            assert npi[:2]==str(prefix) and npi in ledger
+            entry=ledger[npi]
+            assert entry['rows']['medicaidYears']==len(years)
+            routes={(r['state'],r['route']) for r in entry['routes']}
+            assert len(routes)==len(entry['routes'])
+            for year,values in years.items():
+                assert len(year)==4 and year.isascii() and year.isdigit()
+                assert len(values)==2 and all(type(v) is int and abs(v)<=9007199254740991 for v in values)
+                native_rows+=1
+                linked_native_rows+=bool(routes)
+                row={'npi':npi,'year':year,'claimLines':values[0],'paidCents':values[1],'sourceUrl':source,'scope':'billing-organization'}
+                for route in routes:
+                    expected[route].append(row)
+    profiles=linked_profiles=projected=0
+    by_state={}
+    for state in sorted(national['states']):
+        count=0
+        shard=read(root/('source-delivery-public-'+state+'.json'))
+        for route,receipt in shard['providers'].items():
+            n=check_medicaid_projection(expected.pop((state,route),[]),receipt.get('medicaidObservations',[]))
+            assert n==receipt['groupRows'].get('medicaid',0)
+            count+=n
+            profiles+=1
+            linked_profiles+=bool(n)
+        lineage=read(root/('field-lineage-'+state+'.json'))
+        assert lineage['summary']['mapped'].get('medicaid:sourceUrl',0)==count
+        projected+=count
+        by_state[state]=count
+    assert not expected, 'Linked Medicaid observations missing canonical receipts'
+    assert profiles==national['profiles']
+    lineage=read(root/'field-lineage-national.json')
+    assert lineage['national']['mapped'].get('medicaid:sourceUrl',0)==projected
+    return {'retainedNativeAnnualRows':native_rows,'linkedNativeAnnualRows':linked_native_rows,'providerAssociationsVerified':projected,'providerProfilesChecked':profiles,'profilesWithMedicaid':linked_profiles,'byState':by_state,'scope':'Exact source NPI/year, signed integer claim-line counts, paid cents, source reference and billing-organization scope; not unique transports, agency revenue, current reimbursement or production certification.'}
+
+
 def verify_merced_intended_apparatus(root):
     # Independent expected values from city council file 26-798 (passed 2026-10-05).
     route = 'registry/usfa:CA:24030'
@@ -227,6 +286,6 @@ def main():
     audit=ReceiptAudit(APP);baseline=validate(APP,receipt_check=audit);audit.finish_state()
     assert audit.total['values']==baseline['mapped']
     assert audit.families==Counter(baseline['rows'])
-    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'nativeMercedIntendedApparatus':verify_merced_intended_apparatus(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
+    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'nativeMedicaidProjection':verify_medicaid_population(APP),'nativeMercedIntendedApparatus':verify_merced_intended_apparatus(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Medicaid NPI/year tuples and source locators are independently checked against retained shards and verified billing routes. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

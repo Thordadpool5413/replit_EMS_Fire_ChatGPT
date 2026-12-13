@@ -67,3 +67,26 @@ test('retained directory bindings project native registry links and complete con
  assert.ok(serialized.includes(billing.sourceUrl));
  assert.match(serialized,/not a verified operating agency contact/);
 });
+
+test('retained Medicaid observations preserve signed integers, the exact source and independent billing grain',()=>{
+ const source='https://opendata.hhs.gov/datasets/medicaid-provider-spending';
+ const brief={payments:[{npi:'1234567890',years:{'2023':[0,-125],'2024':[17,123456]}}],facts:[]} as unknown as PublicBrief;
+ const projection=projectPublicFields(brief);
+ assert.equal(projection.counts.mapped['medicaid:sourceUrl'],2);
+ assert.deepEqual(projection.counts.unmapped,{});
+ const context=makeContext(ref,route,[projection]),result=receipt(context,projection);
+ assert.deepEqual(result.medicaidObservations,[
+  {npi:'1234567890',year:'2023',claimLines:0,paidCents:-125,sourceUrl:source,scope:'billing-organization'},
+  {npi:'1234567890',year:'2024',claimLines:17,paidCents:123456,sourceUrl:source,scope:'billing-organization'}
+ ]);
+ const rows=context.observations.filter(o=>o.groupId==='medicaid');
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(o=>o.source.url===source&&o.source.label==='HHS Medicaid provider spending'&&o.identityBasis==='native'));
+ assert.match(rows[0].limitation,/Small cells suppressed; not unique transports, agency revenue, denial rates or purchasing funds/);
+ const facts=mergeDiscoverySourceContext([],ref,context);
+ const serialized=serializeDiscoveryCoachFacts(facts,'Medicaid billing payments').join('\n');
+ assert.ok(serialized.includes(source));
+ assert.match(serialized,/paidCents: -125/);
+ assert.match(serialized,/paidCents: 123456/);
+ assert.match(serialized,/not unique transports/);
+});

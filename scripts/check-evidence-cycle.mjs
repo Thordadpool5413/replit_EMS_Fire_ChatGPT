@@ -484,6 +484,30 @@ try {
   const billingProviderSelector='[data-testid="national-reconciliation"][data-reconciliation-route='+JSON.stringify(billingRoute.route)+']';
   const providerBillingRows=await billingSelect(billingProviderSelector,linkedBilling);
   results.push({kind:'retained-organization-billing-provider-original-values',profile:billingRoute.state+'/'+billingRoute.route,rows:providerBillingRows,passed:true});
+  // Compare actual canonical Claims, Sources and Discovery values to the original
+  // retained Medicaid NPI/year shard, independently of the projected receipt.
+  const medicaidCase={profile:billingRoute.state+'/'+billingRoute.route};
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    billingUrl.hash='claims';await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+    const functional=await functionalReceipts('public','claims','medicaid');
+    const expected=functional[0];
+    const fields=Object.fromEntries(expected.fields.map(v=>[v.field,v.value]));
+    assert.match(fields.npi,/^\d{10}$/);
+    assert.match(fields.year,/^\d{4}$/);
+    const retained=await ev("fetch('/data/medicaid/"+fields.npi.slice(0,2)+".json',{cache:'no-store'}).then(r=>r.json())");
+    const tuple=retained[fields.npi][fields.year];
+    assert.equal(fields.claimLines,String(tuple[0]));
+    assert.equal(fields.paidCents,String(tuple[1]));
+    assert.equal(fields.sourceUrl,'https://opendata.hhs.gov/datasets/medicaid-provider-spending');
+    billingUrl.hash='sources';await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+    const selector=await selectNativeEvidenceGroup('medicaid','original retained Medicaid values');
+    assert.deepEqual((await nativeReceipts(selector)).find(r=>r.observationId===expected.observationId),expected);
+    billingUrl.hash='discovery';await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+    procurementReceipts.set(medicaidCase.profile+'/'+width,expected);
+    await verifyDiscovery(medicaidCase,width,'retained-medicaid-discovery-parity');
+    results.push({kind:'retained-medicaid-claims-source-parity',profile:medicaidCase.profile,width,passed:true});
+  }
   await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
   await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county billing evidence coverage');
   const countyBillingRows=await billingSelect(countySelector,linkedBilling);

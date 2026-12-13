@@ -307,6 +307,8 @@ def report(root,out,contract,registry=REGISTRY):
     summary["nationalFemaHeldReview"]=build_fema_review(root,out/"fema-recipient-review")
     from intelligence_completion_matrix import build_completion_matrix
     summary["completionMatrix"]=build_completion_matrix(root,out,contract,reconciliation,inventory)
+    from equipment_lifecycle_worklist import write_worklist
+    summary["assetLifecycleRecovery"]=write_worklist(root,out,fields,provider_count)
     write(out/"source-destination-exception-summary.json",summary)
     print("Source destination exceptions "+json.dumps({k:v for k,v in summary.items() if k!="heldByDataset"}))
     return summary

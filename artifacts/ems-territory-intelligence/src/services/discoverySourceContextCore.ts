@@ -47,7 +47,13 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const intended=f.sourceContext?.fields.find(v=>v.field==='assetContext.capitalProject.intendedApparatus')?.value;
   const phrase=(v:string)=>(v.toLowerCase().match(/[a-z0-9]+/g)??[]).join(' ');
   const exactApparatus=typeof intended==='string'&&!!phrase(intended)&&(' '+phrase(query)+' ').includes(' '+phrase(intended)+' ');
-  return (exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
+  const billingGroup=f.sourceContext?.groupId;
+  const requestedPayer=billingGroup==='medicaid'?/\bmedicaid\b/i.test(query):billingGroup==='medicare'?/\bmedicare\b/i.test(query):false;
+  const year=f.fields?.find(v=>v.field==='year'||v.field==='reportingYear')?.value;
+  const exactYear=requestedPayer&&year!==undefined&&(' '+phrase(query)+' ').includes(' '+String(year)+' ');
+  const npi=f.fields?.find(v=>v.field==='npi')?.value;
+  const exactNpi=requestedPayer&&typeof npi==='string'&&/^\d{10}$/.test(npi)&&(' '+phrase(query)+' ').includes(' '+npi+' ');
+  return (requestedPayer?48:0)+(exactYear?80:0)+(exactNpi?80:0)+(exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
  };
  // Retain all projected rows in the visible source catalog. Equivalent native
  // metric projections must not crowd out independent evidence in the AI budget.

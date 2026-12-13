@@ -88,3 +88,325 @@ award at 1366×900 and 390×844, including Cassia County saved-profile navigatio
 source row, award-only scope, and no horizontal overflow/storage alert.
 `node scripts/check-idaho-award-display.mjs` reproduces that check with production
 hostnames blocked and no form submissions. See `VALIDATION_REPORT.md` for commands.
+
+
+## December 13 FY2027 public award-table acquisition candidate
+
+The official [FY2027 EMSAVE award schedule](https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf) was read and independently checked against the rendered original page. Direct binary retrieval from the execution environment failed. The **original PDF hash is not established**; the existing pinned-edition importer and production source registry are unchanged. The following 39 rows are a review-only machine-readable transcription (five vehicle, 34 equipment; $1,020,000.00 and $679,640.00, respectively). The total is $1,699,640.00 as published rows, not a new appropriation or available balance. Normalized row checksum: `c3df22288e8714842409f585c9b076c9b6ecbd538c4167050d898864dfe3d056` (UTF-8 compact JSON array, lexicographically sorted keys, no ASCII escaping). Confirm this checksum from the rows and independently compare all rows against the original downloaded PDF before import. No new provider identity reviews have been authorized for this edition. Six Monitor/AED descriptions are ambiguous; a 12 Lead description does not establish three monitors. Award notification is not a purchase, executed subgrant, delivery, installed device or current bid.
+
+```json
+[
+  {
+    "awardCents": 23000000,
+    "ordinal": 1,
+    "page": 1,
+    "purpose": "Patient Transport",
+    "recipient": "Bear Lake County Ambulance Service",
+    "section": "vehicles"
+  },
+  {
+    "awardCents": 23000000,
+    "ordinal": 2,
+    "page": 1,
+    "purpose": "Patient Transport",
+    "recipient": "Camas County Ambulance",
+    "section": "vehicles"
+  },
+  {
+    "awardCents": 11500000,
+    "ordinal": 3,
+    "page": 1,
+    "purpose": "Non-Transport",
+    "recipient": "Priest Lake Emergency Medical Technicians",
+    "section": "vehicles"
+  },
+  {
+    "awardCents": 23000000,
+    "ordinal": 4,
+    "page": 1,
+    "purpose": "Patient Transport",
+    "recipient": "Shelley-Firth Ambulance",
+    "section": "vehicles"
+  },
+  {
+    "awardCents": 21500000,
+    "ordinal": 5,
+    "page": 1,
+    "purpose": "Patient Transport",
+    "recipient": "Lemhi County EMS System",
+    "section": "vehicles"
+  },
+  {
+    "awardCents": 2322643,
+    "ordinal": 1,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "Albion Quick Response",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 316000,
+    "ordinal": 2,
+    "page": 1,
+    "purpose": "12 Lead (3)",
+    "recipient": "Atlanta Emergency Medical Services",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1407952,
+    "ordinal": 3,
+    "page": 1,
+    "purpose": "Communication Devices (12)",
+    "recipient": "Burley Fire Department",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 111683,
+    "ordinal": 4,
+    "page": 1,
+    "purpose": "Desktop Package",
+    "recipient": "Cambridge Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 2715428,
+    "ordinal": 5,
+    "page": 1,
+    "purpose": "Stryker Power Kit",
+    "recipient": "Caribou County EMS",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3250000,
+    "ordinal": 6,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "City of Riggins Ambulance Service",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 423300,
+    "ordinal": 7,
+    "page": 1,
+    "purpose": "AED (3)",
+    "recipient": "Clark County Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1179000,
+    "ordinal": 8,
+    "page": 1,
+    "purpose": "Titanium Litter (2)",
+    "recipient": "Clark Fork Valley Ambulance Services",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1236000,
+    "ordinal": 9,
+    "page": 1,
+    "purpose": "Spreader",
+    "recipient": "Deary Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 2402784,
+    "ordinal": 10,
+    "page": 1,
+    "purpose": "Communication Devices (4)",
+    "recipient": "East Boise County Ambulance District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3520000,
+    "ordinal": 11,
+    "page": 1,
+    "purpose": "Mechanical CPR Devices (2)",
+    "recipient": "Elmore Ambulance Service",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3250000,
+    "ordinal": 12,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "Emergency Response Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1540000,
+    "ordinal": 13,
+    "page": 1,
+    "purpose": "Mechanical CPR Device",
+    "recipient": "Franklin County Ambulance Association",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 210105,
+    "ordinal": 14,
+    "page": 1,
+    "purpose": "PED Restraints (3)",
+    "recipient": "Gateway Fire Protection District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 414400,
+    "ordinal": 15,
+    "page": 1,
+    "purpose": "iPADs (3)",
+    "recipient": "Gooding County Emergency Medical Services",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 963246,
+    "ordinal": 16,
+    "page": 1,
+    "purpose": "Communication Devices (3)",
+    "recipient": "Grand View Ambulance Service",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1260000,
+    "ordinal": 17,
+    "page": 1,
+    "purpose": "Ram",
+    "recipient": "Hailey Fire Department",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1650000,
+    "ordinal": 18,
+    "page": 1,
+    "purpose": "Stair Chair",
+    "recipient": "Harrison Community Ambulance Association",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1237000,
+    "ordinal": 19,
+    "page": 1,
+    "purpose": "Extrication TNT",
+    "recipient": "Kooskia Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1273000,
+    "ordinal": 20,
+    "page": 1,
+    "purpose": "Spreader",
+    "recipient": "Lowell QRU",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 4000000,
+    "ordinal": 21,
+    "page": 1,
+    "purpose": "Communication Devices (6)",
+    "recipient": "Marsing Ambulance EMS District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3250000,
+    "ordinal": 22,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "McCall Fire & EMS",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1908336,
+    "ordinal": 23,
+    "page": 1,
+    "purpose": "Communication Devices (3)",
+    "recipient": "Meadows Valley Rural Fire District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1318000,
+    "ordinal": 24,
+    "page": 1,
+    "purpose": "Cutter",
+    "recipient": "Minidoka County FPD",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3250000,
+    "ordinal": 25,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "Moscow Fire Department",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3988900,
+    "ordinal": 26,
+    "page": 1,
+    "purpose": "Communication Devices (3)",
+    "recipient": "MRW EMS",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1470000,
+    "ordinal": 27,
+    "page": 1,
+    "purpose": "Extrication - Combi",
+    "recipient": "New Plymouth Fire Protection District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 3250000,
+    "ordinal": 28,
+    "page": 1,
+    "purpose": "Monitor/AED",
+    "recipient": "North Custer Hospital District",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 2300000,
+    "ordinal": 29,
+    "page": 1,
+    "purpose": "Communication Devices (5)",
+    "recipient": "Parma Ambulance Service",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 2415000,
+    "ordinal": 30,
+    "page": 1,
+    "purpose": "Power Pro Stretcher",
+    "recipient": "Shelley-Firth Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 4000000,
+    "ordinal": 31,
+    "page": 1,
+    "purpose": "Power Gurney and Load System Kit",
+    "recipient": "South Custer County Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1687500,
+    "ordinal": 32,
+    "page": 1,
+    "purpose": "NOS System (3)",
+    "recipient": "Syringa General Hospital Ambulance",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 1933103,
+    "ordinal": 33,
+    "page": 1,
+    "purpose": "Radio/Vehicle Accessories",
+    "recipient": "Teton County Idaho Search and Rescue",
+    "section": "equipment"
+  },
+  {
+    "awardCents": 2510620,
+    "ordinal": 34,
+    "page": 1,
+    "purpose": "Communication Devices (20)",
+    "recipient": "Wilderness Ranch Fire Protection District",
+    "section": "equipment"
+  }
+]
+```

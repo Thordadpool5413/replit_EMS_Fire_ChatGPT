@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {collectProductAccountEvidence,productWorkflowQuestions} from '../src/services/productAccountQualification';
 import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,sha256,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
 import {addFunctionalCounts,functionalDestinationCounts,type FunctionalDestinationCounts} from '../src/services/functionalSourceDestinations';
 export type DeliverySummary=ReturnType<typeof sourceContextSummary>;
@@ -60,10 +61,30 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
   return {npi:row.npi,year:row.year,claimLines:row.claimLines,paidCents:row.paidCents,sourceUrl:row.sourceUrl,scope:o.scope};
  });
  assert.equal(new Set(medicaidObservations.map(r=>JSON.stringify([r.npi,r.year]))).size,medicaidObservations.length,'Duplicate Medicaid billing NPI/year');
+ // Verify the actual shared preparation logic for each public provider,
+ // without copying clinical values, personal details or additional raw data.
+ const clinicianResearch:Record<string,{sourceId:string;roleIds:string[]}[]>={};
+ const workflowResearch:Record<string,string[]>={};
+ if(!includeValues){
+  for(const e of collectProductAccountEvidence(c.observations)){
+   const candidates=(e.clinicianContext??[]).map(({observation:o,roles})=>{
+    const sourceId=o.fields.find(f=>f.field==='sourceId')?.value;
+    const roleIds=[...new Set(roles.map(r=>r.fields.find(f=>f.field==='id')?.value))].sort();
+    assert.ok(typeof sourceId==='string'&&roleIds.every(r=>typeof r==='string'));
+    return {sourceId,roleIds:roleIds as string[]};
+   }).sort((a,b)=>a.sourceId.localeCompare(b.sourceId));
+   if(candidates.length)clinicianResearch[e.family]=candidates;
+   const questions=productWorkflowQuestions(e);
+   for(const q of questions){
+    assert.ok(q.sources.length&&q.sources.every(o=>c.observations.some(r=>r.observationId===o.observationId)),'Workflow research must reference existing canonical observations');
+   }
+   if(questions.length)workflowResearch[e.family]=questions.map(q=>q.id).sort();
+  }
+ }
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

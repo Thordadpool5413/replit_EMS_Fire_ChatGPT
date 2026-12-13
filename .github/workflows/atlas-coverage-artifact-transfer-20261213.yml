@@ -1,0 +1,77 @@
+name: Transfer exact December 13 measured coverage
+on:
+  push:
+    branches: ['repair/atlas-coverage-artifact-transfer-20261213']
+    paths: ['.github/workflows/atlas-coverage-artifact-transfer-20261213.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/repair/atlas-coverage-artifact-transfer-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    env:
+      BASE_REVISION: 'dcbe43fa4d59a8d6036d613894122fb9fa18bb14'
+      TARGET_BRANCH: 'repair/atlas-measured-coverage-20261213'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'dcbe43fa4d59a8d6036d613894122fb9fa18bb14'
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile-presentation
+          run-id: 49073762140
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-coverage
+      - name: Validate exact main source and both artifact files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE_REVISION"
+          test "$(git rev-parse HEAD^{tree})" = 'd89366541b2acd2fc09c56bcb696e536e8fec6f0'
+          test "$(git hash-object DATA_COVERAGE_REPORT.json)" = '01305074160035279a1b2955b4fd4c948c6aaff2'
+          test "$(git hash-object INTELLIGENCE_ELIGIBILITY_REPORT.json)" = '4aa2bc775ca0e2f2a192a826759d6e1d2b8f2956'
+          candidate="$RUNNER_TEMP/verified-coverage/evidence-cycle/coverage-repair"
+          (
+            cd "$candidate"
+            printf '%s  %s\n' '88e79ad536a4aa45fa87a1b5041c96a86ce10832d6538d2f769e3908fed0b902' 'DATA_COVERAGE_REPORT.json' '063a042a4a1b284d63b6148ca0da29dc9fae0332580ebe93b4d55e02d1f7b69a' 'INTELLIGENCE_ELIGIBILITY_REPORT.json' | sha256sum -c -
+          )
+          python3 - "$candidate" <<'PY'
+          import hashlib, json, pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          coverage = json.loads((path / "DATA_COVERAGE_REPORT.json").read_text())
+          eligibility = json.loads((path / "INTELLIGENCE_ELIGIBILITY_REPORT.json").read_text())
+          assert coverage["national"]["profiles"] == 45580
+          assert coverage["national"]["brief.funding"] == 8488
+          assert coverage["states"]["FL"]["brief.funding"] == 108
+          assert coverage["states"]["VA"]["brief.funding"] == 147
+          assert len(coverage["states"]) == 51 and len(coverage["counties"]) == 3144
+          assert eligibility["national"]["metrics"]["brief.funding"]["presentDocumented"] == 8488
+          assert eligibility["coverageSha256"] == hashlib.sha256((path / "DATA_COVERAGE_REPORT.json").read_bytes()).hexdigest()
+          assert eligibility["certification"]["status"] == "not_certified"
+          PY
+          install -m 0644 "$candidate/DATA_COVERAGE_REPORT.json" DATA_COVERAGE_REPORT.json
+          install -m 0644 "$candidate/INTELLIGENCE_ELIGIBILITY_REPORT.json" INTELLIGENCE_ELIGIBILITY_REPORT.json
+          test "$(git hash-object DATA_COVERAGE_REPORT.json)" = '5e311713b907edbfcdbfdd73e0cab77d4c97e52a'
+          test "$(git hash-object INTELLIGENCE_ELIGIBILITY_REPORT.json)" = 'cf52fba08884f4687174576aed9cb86e6042420c'
+      - name: Publish report-only commit on isolated repair branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git add -- DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json
+          expected="$(printf '%s\n' DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json)"
+          test "$(git diff --cached --name-only)" = "$expected"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_REVISION"
+          test -z "$(git ls-remote origin "refs/heads/$TARGET_BRANCH")"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Reconcile exact funding coverage and eligibility from verified main build'
+          test "$(git rev-parse HEAD^)" = "$BASE_REVISION"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "$expected"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          echo "Report-only commit: $(git rev-parse HEAD)"
+          echo "Full PR and main CI are still required."

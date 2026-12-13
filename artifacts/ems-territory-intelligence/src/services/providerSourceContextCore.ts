@@ -134,6 +134,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
   return 'NPPES reported secondary practice address. '+relation+' '+placement+' Not a verified station or operating service territory.';
  }
  if(s==='physician')return 'Physician or source-reported group measures, not agency clinical outcomes or agency billing.';
+ if(g.id==='medicaid')return 'Published Medicaid transport and mileage claim lines and paid cents for the named billing NPI and reporting year. Small cells suppressed; not unique transports, agency revenue, denial rates or purchasing funds.';
  if(s==='billing-organization')return 'Billing organization or source-reported billing scope, not operating-agency clinical outcomes, revenue or reimbursement beyond the reported measure.';
  if(s==='station')return 'Reported station or directory information; historical records do not establish current staffing, fleet or service territory.';
  if(s==='source-edition'||s==='geography')return 'Source edition or geographic context. Do not attribute aggregate figures to the provider.';
@@ -163,6 +164,7 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.id==='reviewed-provider-geography')return 'Can the exact source address, entity relationship and geographic scope be independently confirmed before changing placement?';
  if(g.id==='secondary-practice-details')return 'Which current practice address and operating or billing relationship can be confirmed independently of headquarters, station identity and service territory?';
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
+ if(g.id==='medicaid')return 'Which billing organization, reporting period and service lines are relevant, and which current financial records can confirm the actual operating agency relationship and budget?';
  if(s==='billing-organization')return 'Which legal entity, reporting period and billing scope does this record cover?';
  if(s==='station')return 'Is this still a physical operating station, and which assets and responsibilities are current?';
  if(s==='geography'||s==='source-edition'||s==='unresolved')return 'Which part of this context applies to this exact provider, and what direct evidence supports that?';
@@ -183,7 +185,7 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
 function sourceFor(g:FieldGroup,row:FieldValue[]){
  const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
  const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate');
- const label=get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
+ const label=g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
  return {url:isArchivedContactGroup(g.id)?archivedContactLocator(g,row)?.url??'':publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
 // Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.

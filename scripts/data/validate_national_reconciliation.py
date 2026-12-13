@@ -15,6 +15,82 @@ def read_compressed_asset(path):
     with gzip.open(path.with_suffix(".json.gz"), "rb") as compressed:
         assert compressed.read() == raw, f"Published gzip asset differs from the original JSON: {path.name}"
     return json.loads(raw)
+def verify_contact_projection_delivery(d, states, originals, ledger_routes):
+    """Compare all provider receipts against checksum-verified native contacts.
+    Role associations remain distinct; source identity is shared across roles.
+    No contact payload is printed or copied into the verification report.
+    """
+    import hashlib
+    def digest(value):
+        return hashlib.sha256(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+    def fields_for(value):
+        fields = []
+        for key, item in value.items():
+            if isinstance(item, list):
+                for i, v in enumerate(item, 1):
+                    assert isinstance(v, str)
+                    if v:
+                        fields.append([key+"[]", key+"["+str(i)+"]", "string", v])
+            elif item is not None and item != "":
+                assert type(item) in (str, bool)
+                fields.append([key, key, "boolean" if type(item) is bool else "string", item])
+        return sorted(fields, key=lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")))
+    result = Counter()
+    seen_routes = set()
+    linked = set()
+    by_state = {}
+    for state in sorted(states):
+        contacts = read(d/("contacts-"+state+".json"))
+        operations = read(d/("operations-reconciliation-"+state+".json"))["profiles"]
+        delivery = read(d/("source-delivery-public-"+state+".json"))["providers"]
+        assert set(operations)==set(delivery), (state, "contact population mismatch")
+        local = Counter()
+        for route, receipt in delivery.items():
+            op = operations[route]
+            operating = op["contactSourceKeys"]
+            billing = op["billingContactSourceKeys"]
+            assert len(set(operating))==len(operating) and len(set(billing))==len(billing)
+            assert not set(operating)&set(billing), (state, route, "overlapping contact role")
+            expected = {}
+            for group, keys, billing_only in (("operating-contacts", operating, False), ("billing-contacts", billing, True)):
+                if not keys:
+                    continue
+                rows = {}
+                scope = "billing-organization" if billing_only else "provider"
+                for key in keys:
+                    original = originals[key]
+                    assert (key,state,route) in ledger_routes
+                    assert contacts[key]==original["contact"], (state, route, key, "contact shard differs from native archive")
+                    if billing_only:
+                        assert original["sourceKind"]=="nppes"
+                    else:
+                        assert original["contact"]["state"]==state
+                    url = original["sourceUrl"]
+                    original_fields = fields_for({"key":key, **original["contact"], "sourceUrl":url})
+                    all_fields = fields_for({"key":key, **original["contact"], "sourceUrl":url, "billingOnly":billing_only})
+                    source_id = "src:"+digest(["observation", ["archive-contacts", url, key]])
+                    revision_id = "rev:"+digest([source_id, original_fields])
+                    association_id = "assoc:"+digest([source_id, state+"/"+route, group, scope])
+                    observation_id = "obs:"+digest([association_id, revision_id, all_fields])
+                    rows[key] = {"key":key, "sourceUrl":url, "scope":scope, "sourceRecordId":source_id, "revisionId":revision_id, "associationId":association_id, "observationId":observation_id, "fieldCount":len(all_fields), "fieldsDigest":digest(all_fields)}
+                    seen_routes.add((key,state,route))
+                    linked.add(key)
+                    local[group]+=1
+                    local["originalFields"]+=len(all_fields)
+                expected[group]=rows
+            actual = receipt.get("contactObservations", {})
+            assert set(actual)==set(expected), (state, route, "contact group coverage")
+            for group, rows in actual.items():
+                assert len(rows)==len(expected[group])
+                assert {r["key"]:r for r in rows}==expected[group], (state, route, group, "native contact fields or identity mismatch")
+            local["profilesChecked"]+=1
+            if expected:
+                local["profilesWithContacts"]+=1
+        by_state[state]=dict(local)
+        result.update(local)
+    assert seen_routes==ledger_routes, "Retained linked contact missing from provider projection"
+    return {**dict(result), "distinctLinkedSourceIdentities":len(linked), "nativeSourceRecords":len(originals), "byState":by_state, "scope":"Native retained values and existing canonical route associations; not new identity resolution, live directory status or production certification."}
+
 def new_counts():
     return Counter(dict.fromkeys(("records","observations",*STATUS),0))
 def add(c,row):
@@ -915,6 +991,7 @@ def validate(d):
         if county and county_state.get(county)==state:
             contact_counties[key]=(county,role+" locality; "+("Census 2020 ZIP area" if zip_county else "USGS and Census locality match"))
     contact_seen=set()
+    contact_route_bindings=set()
     contact_delivery=Counter()
     contact_county_seen=set()
     official=read(d/"official-eligibility-reconciliation.json")
@@ -1118,6 +1195,8 @@ def validate(d):
                     contact_delivery["county:"+original["sourceKind"]]+=1
                     if not row.get("routes"):contact_delivery["held_county:"+original["sourceKind"]]+=1
                 assert row["status"]==("linked" if row.get("routes") else "identity_unresolved"),key
+                for binding in row.get("routes", []):
+                    contact_route_bindings.add((key,binding["state"],binding["route"]))
                 contact_delivery[original["sourceKind"]]+=1
                 if not row.get("routes"):contact_delivery["held:"+original["sourceKind"]]+=1
             else:assert "contactObservation" not in row,dataset
@@ -1379,6 +1458,8 @@ def validate(d):
     contact_delivery["sourceCountyRecords"]=len(contact_county_seen)
     contact_delivery["distinctSourceCounties"]=len({value[0] for value in contact_counties.values()})
     contact_delivery["distinctSourceStates"]=len({contact_original[key]["contact"]["state"] for key in contact_county_seen})
+    contact_projection=verify_contact_projection_delivery(d,states,contact_original,contact_route_bindings)
+    print('Retained native contact provider projection delivery: '+json.dumps(contact_projection))
     print('Retained public organization contact original values: '+json.dumps(dict(contact_delivery)))
     for dataset,original in eligibility_original.items():assert eligibility_seen[dataset]==set(original),dataset
     print('Retained official eligibility original values: '+json.dumps(dict(eligibility_counts)))
@@ -1421,7 +1502,7 @@ def validate(d):
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     assert scoped_delivery["verifiedStateDatasetAssets"]==len(states)*len(expected)
     print("Exact state-scoped source ledger delivery: "+json.dumps(dict(scoped_delivery)))
-    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"nativeContractEquipmentNarrativeDelivery":dict(contract_narrative_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
+    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"nativeContractEquipmentNarrativeDelivery":dict(contract_narrative_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"retainedContactProjectionDelivery":contact_projection,"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

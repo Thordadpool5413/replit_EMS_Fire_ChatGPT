@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {receipt} from './providerSourceDelivery';
 import {makeContext,type Projection} from '../src/services/providerSourceContextCore';
+import {bindArchivedContact} from '../src/services/departmentBrief';
+import {projectPublicFields,type PublicBrief} from '../src/services/publicFieldLineage';
+import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts} from '../src/services/discoverySourceContextCore';
 const ref={state:'FL',source:'registry' as const,id:'usfa:FL:19182'};
 const p:Projection={groups:[{id:'procurement',category:'procurement',subject:'Authorization',storage:'Fixture',rows:[[{field:'amount',path:'amount',value:397667.78},{field:'quantity',path:'quantity',value:0}]]}],counts:{mapped:{'procurement:amount':1,'procurement:quantity':1},unmapped:{}}};
 const route='?profile='+encodeURIComponent(ref.state+'/'+ref.source+'/'+ref.id);
@@ -37,4 +40,30 @@ test('public award receipts preserve exact typed amounts and separate both deliv
  const actual=receipt(makeContext(ref,route,[projection]),projection);
  for(const group of ids)assert.deepEqual(actual.afgObservations?.[group],[Object.fromEntries(award)]);
  assert.equal(actual.counts.registeredFields,16);
+});
+
+test('retained directory bindings project native registry links and complete contact receipts to shared consumers',()=>{
+ const operating=bindArchivedContact('FDID:FL:19182',{agency:'Synthetic fire department',state:'FL',label:'USFA National Fire Department Registry',date:'2026-11-26',organization:'Municipal'},false);
+ const billing=bindArchivedContact('NPI:1234567890',{agency:'Synthetic billing organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-02',phone:'5550101234',licenses:['EXAMPLE']},true);
+ assert.throws(()=>bindArchivedContact('FDID:GA:19182',operating,false));
+ assert.throws(()=>bindArchivedContact('FDID:FL:19182',operating,true));
+ const brief={payments:[],facts:[],contacts:[operating],billingContacts:[billing]} as unknown as PublicBrief;
+ const projection=projectPublicFields(brief);
+ assert.equal(projection.counts.mapped['operating-contacts:sourceUrl'],1);
+ assert.equal(projection.counts.mapped['billing-contacts:sourceUrl'],1);
+ assert.deepEqual(projection.counts.unmapped,{});
+ const context=makeContext(ref,route,[projection]),result=receipt(context,projection);
+ for(const [group,original,scope] of [['operating-contacts',operating,'provider'],['billing-contacts',billing,'billing-organization']] as const){
+  const row=result.contactObservations?.[group][0];
+  assert.ok(row);
+  assert.equal(row.key,original.key);assert.equal(row.sourceUrl,original.sourceUrl);assert.equal(row.scope,scope);
+  assert.equal(row.sourceRecordId,context.observations.find(o=>o.groupId===group)?.sourceRecordId);
+  assert.match(row.fieldsDigest,/^[0-9a-f]{64}$/);
+ }
+ assert.ok(!JSON.stringify(result.contactObservations).includes('5550101234'),'Do not duplicate raw contact values in the public receipt');
+ const facts=mergeDiscoverySourceContext([],ref,context);
+ const serialized=serializeDiscoveryCoachFacts(facts,'Who are the contacts and billing authority?').join('\n');
+ assert.ok(serialized.includes(operating.sourceUrl));
+ assert.ok(serialized.includes(billing.sourceUrl));
+ assert.match(serialized,/not a verified operating agency contact/);
 });

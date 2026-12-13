@@ -84,3 +84,26 @@ test('bounded shared sales brief ranks relevant projects ahead of historical row
  assert.match(text,/omitted items are not evidence of absence/);
  assert.match(text,/Develop future project/);
 });
+
+test('exact archived organization contact retains native source identity across operating and billing associations',()=>{
+ const contact={key:'NPI:1234567890',agency:'Synthetic ambulance organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-02',sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/1234567890',phone:'5550101234'};
+ const operating=build(project(group('operating-contacts','people',[{...contact,billingOnly:false}]))).observations[0];
+ const billingContext=build(project(group('billing-contacts','people',[{...contact,billingOnly:true}])));
+ const billing=billingContext.observations[0];
+ assert.equal(operating.identityBasis,'native');assert.equal(billing.identityBasis,'native');
+ assert.equal(operating.sourceRecordId,billing.sourceRecordId);
+ assert.equal(operating.revisionId,billing.revisionId);
+ assert.notEqual(operating.associationId,billing.associationId);
+ assert.notEqual(operating.observationId,billing.observationId);
+ assert.equal(operating.scope,'provider');assert.equal(billing.scope,'billing-organization');
+ assert.deepEqual(billing.source,{label:contact.label,date:contact.date,url:contact.sourceUrl});
+ assert.match(billing.limitation,/not a verified operating agency contact/);
+ assert.match(billing.question,/legal billing organization/);
+ assert.match(formatSourceContext(billingContext),/https:\/\/npiregistry.cms.hhs.gov\/provider-view\/1234567890/);
+ const changed=build(project(group('operating-contacts','people',[{...contact,phone:'5550105678',billingOnly:false}]))).observations[0];
+ assert.equal(changed.sourceRecordId,operating.sourceRecordId);assert.notEqual(changed.revisionId,operating.revisionId);
+ for(const invalid of [{...contact,sourceUrl:'https://example.org/wrong',billingOnly:true},{...contact,key:'NPI:9999999999',billingOnly:true},{...contact,billingOnly:false},{...contact,date:'',billingOnly:true}]){
+  const o=build(project(group('billing-contacts','people',[invalid]))).observations[0];
+  assert.equal(o.scope,'unresolved');assert.equal(o.identityBasis,'content');assert.equal(o.source.url,'');
+ }
+});

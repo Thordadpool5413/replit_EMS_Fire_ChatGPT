@@ -7,6 +7,7 @@ export type ProviderRef={state:string;source:'registry'|'neris'|'state-ems'|'reg
 export type Scope='provider'|'billing-organization'|'physician'|'station'|'geography'|'source-edition'|'unresolved';
 export type Kind='observation'|'summary'|'metadata';
 export type SourceObservation={groupId:string;category:string;subject:string;scope:Scope;kind:Kind;sourceRecordId:string;associationId:string;observationId:string;revisionId:string;identityBasis:'native'|'content';source:{label:string;date:string;url:string};fields:FieldValue[];detail:string;limitation:string;question:string};
+import {archivedContactRegistryUrl} from './professionalContacts';
 import {cooperativeOptions,cooperativeText} from './cooperativePurchasing';
 import {commercialActionsForQualifications,commercialActionText} from './commercialTerritoryPlanning';
 import {authorityLinkText,type AuthorityLink} from './procurementAuthorityInventory';
@@ -46,7 +47,16 @@ export function uniqueProvider<T extends {ref:ProviderRef}>(rows:readonly T[],re
 export function publicSourceUrl(value:string){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:undefined;}catch{return undefined;}}
 const get=(row:FieldValue[],...names:string[])=>{for(const n of names){const v=row.find(f=>f.field===n&&f.value!==''&&f.value!==undefined);if(v)return String(v.value);}return '';};
 const kinds=(g:FieldGroup):Kind=>g.id.startsWith('fact-')?'summary':['brief-status','evidence-identity','payment-identity','award-edition','public-assistance-edition','state-ems-edition'].includes(g.id)?'metadata':'observation';
+const isArchivedContactGroup=(id:string)=>id==='operating-contacts'||id==='billing-contacts';
+function archivedContactLocator(g:FieldGroup,fields:FieldValue[]){
+ if(!isArchivedContactGroup(g.id))return undefined;
+ const key=get(fields,'key'),url=archivedContactRegistryUrl(key,get(fields,'state'),get(fields,'label'));
+ const billing=g.id==='billing-contacts';
+ if(!url||get(fields,'sourceUrl')!==url||!get(fields,'date')||fields.find(f=>f.field==='billingOnly')?.value!==billing||billing&&!key.startsWith('NPI:'))return undefined;
+ return {key,url};
+}
 function scope(g:FieldGroup,fields:FieldValue[]):Scope{
+ if(isArchivedContactGroup(g.id))return archivedContactLocator(g,fields)?g.id==='billing-contacts'?'billing-organization':'provider':'unresolved';
  if(g.id==='reviewed-provider-geography')return 'geography';
  if(g.id.startsWith('physician-'))return 'physician';
  const explicit=get(fields,'clinicalObservation.scope');
@@ -102,6 +112,11 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(isArchivedContactGroup(g.id)){
+  if(!archivedContactLocator(g,fields))return 'Unverified archived contact source locator or relationship scope; do not attribute the contact.';
+  const basis=s==='billing-organization'?'Retained billing organization contact only; not a verified operating agency contact.':'Retained operating organization directory contact.';
+  return basis+' Registry reference may reflect a later edition. The archived date identifies the retained observation. Confirm current contact details and roles; no purchasing delegation or current employment inferred.';
+ }
  if(get(fields,'federalGrantDetail.reviewedPurchase.opportunityDisposition')==='exclude-grant-from-medical-pipeline')return 'Independently documented nonmedical grant purchase and reported payment. Do not qualify this grant as a medical opportunity or assume physical delivery or grant closeout.';
  if(get(fields,'federalGrantArchive.awardNumber'))return 'Dated original FY2025 federal grant transactions, not complete history. Legal recipient, signed obligation and cumulative outlay are separate evidence. No current inventory, unspent funds, or buying intent inferred.';
  if(get(fields,'federalGrantDetail.id'))return 'Exact federal grant and original FEMA observation. Award and account obligations/outlays are distinct. The named legal recipient and parent do not establish equipment purchase, delivery, remaining funds or future buying intent.';
@@ -132,6 +147,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(isArchivedContactGroup(g.id))return s==='billing-organization'?'Confirm the legal billing organization and the current business contact for billing questions; who is separately responsible for operating agency decisions?':s==='provider'?'Confirm the current organization contact and ask who owns the relevant clinical, operational or purchasing decision; directory contact does not establish authority.':'Verify the source and organization relationship before using this contact.';
  if(get(fields,'federalGrantDetail.reviewedPurchase.opportunityDisposition')==='exclude-grant-from-medical-pipeline')return 'Do not pursue this communications grant as a medical-device opportunity. Research a separate documented medical equipment requirement and purchasing authority.';
  if(get(fields,'federalGrantArchive.awardNumber'))return 'Confirm the legal recipient and authorized project, subsequent modifications, actual purchase and delivery, and a separately documented current medical purchasing need before qualifying an opportunity.';
  if(get(fields,'federalGrantDetail.id'))return 'Confirm approved grant scope, award changes, purchasing documents, equipment receipt, current operating ownership and any separately authorized future procurement.';
@@ -168,13 +184,14 @@ function sourceFor(g:FieldGroup,row:FieldValue[]){
  const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
  const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate');
  const label=get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
- return {url:publicSourceUrl(url)??'',date:date||'Source date unreported',label};
+ return {url:isArchivedContactGroup(g.id)?archivedContactLocator(g,row)?.url??'':publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
 // Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.
 function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
  let native:string[]=[],namespace=family;
  switch(family){
+ case 'operating-contacts':case 'billing-contacts':{const contact=archivedContactLocator(g,row);if(contact){namespace='archive-contacts';native=[contact.url,contact.key];}break;}
  case 'equipment-document-references':if(id('recordId')&&id('source.url')&&id('sourceField')&&id('start'))native=[id('source.url'),id('recordId'),id('sourceField'),id('start')];break;
  case 'funding':{const a=id('rowId','evidenceId','transactionId','federalAwardDetail.id');if(a)native=[id('documentId','source.url'),a];break;}
  case 'procurement':{const a=id('evidenceId');if(a)native=[id('source.url'),a];break;}
@@ -196,7 +213,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
 }
 function revisionFields(g:FieldGroup,row:FieldValue[]){
  // Association-specific data is preserved in the observation fields, but does not create a new source revision.
- const fields=row.filter(v=>!/^roleIds\[\]|^identityReview\.(providerKey|providerName)$/.test(v.field)&&!(g.id==='wa-contractor'&&v.field==='rateSettingProfile'));
+ const fields=row.filter(v=>!/^roleIds\[\]|^identityReview\.(providerKey|providerName)$/.test(v.field)&&!(g.id==='wa-contractor'&&v.field==='rateSettingProfile')&&!(isArchivedContactGroup(g.id)&&archivedContactLocator(g,row)&&v.field==='billingOnly'));
  return canonicalFields(g.id==='wa-contractor'?fields.map(v=>({...v,field:v.field.replace(/^row\./,''),path:v.path.replace(/^row\./,'')})):fields);
 }
 const priority:Record<string,number>={procurement:0,equipment:1,funding:2,quality:3,operations:4,people:5,claims:6,stations:7,service:8,license:9,identity:10,staff:11};

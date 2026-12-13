@@ -15,6 +15,110 @@ def read_compressed_asset(path):
     with gzip.open(path.with_suffix(".json.gz"), "rb") as compressed:
         assert compressed.read() == raw, f"Published gzip asset differs from the original JSON: {path.name}"
     return json.loads(raw)
+def verify_workflow_research(d, states, physician_original, physician_expected, clinical_projection):
+    """Independently reconstruct native clinician research eligibility and
+    required operating-context dimensions from already validated retained records.
+    Counts are build consumer receipts, not commercial opportunities or live use.
+    """
+    from urllib.parse import urlsplit
+    patterns = {
+        "aed": r"\b(aeds?|bystander cpr|defibrillation|cardiac arrest|rosc)\b",
+        "monitor": r"\b(cardiac arrest|rosc|defibrillation|stemi|12.lead|ecg|ekg|cardiac monitoring)\b",
+        "cpr": r"\b(cpr|rosc|resuscitation|chest compressions?|cardiac arrest)\b",
+        "ventilator": r"\b(ventilat\w*|respiratory|capnograph\w*|etco2|airway|intubat\w*)\b",
+    }
+    def https(value):
+        try:
+            u = urlsplit(value)
+            return u.scheme == "https" and bool(u.hostname) and not u.username and not u.password
+        except (ValueError, TypeError):
+            return False
+    expected = defaultdict(lambda: defaultdict(list))
+    native_candidates = Counter()
+    expected_associations = Counter()
+    for sid, row in physician_original.items():
+        if row["kind"] not in ("procedures", "measures") or not https(row["sourceUrl"]):
+            continue
+        values = row["values"]
+        text = str(values.get("HCPCS_Desc") or "") + " " + str(values.get("measure_title") or "")
+        for family, pattern in patterns.items():
+            if not re.search(pattern, text, re.I | re.ASCII):
+                continue
+            native_candidates[family] += 1
+            for binding in physician_expected["physician-" + row["kind"]][sid]:
+                roles = clinical_projection[binding]["roles"]
+                ids = sorted({r["id"] for r in roles if r["person"].get("npi") == row["npi"]
+                              and str(r["person"].get("name") or "").strip()
+                              and str(r.get("role") or "").strip() and https(r["source"]["url"])})
+                if ids:
+                    expected[binding][family].append({"sourceId": sid, "roleIds": ids})
+                    expected_associations[family] += 1
+    dimensions = defaultdict(set)
+    explicit_ems = set()
+    count = lambda v: type(v) is int and v >= 0
+    ems_keys = ("ems_only_career_ft", "ems_only_career_pt", "ems_only_volunteer")
+    staffing_keys = ems_keys + ("firefighters_career_ft", "firefighters_career_pt", "firefighters_volunteer",
+                              "civilians_career_ft", "civilians_career_pt", "civilians_volunteer")
+    for dataset in ("neris-departments", "neris-incidents", "nfirs-incidents"):
+        ledger = read(d / ("reconciliation-source-" + dataset + ".json"))
+        for record in ledger["records"]:
+            if record["status"] != "linked":
+                continue
+            original = record["operationalObservation"]["row"]
+            for route in record["routes"]:
+                binding = (route["state"], route["route"])
+                if dataset == "neris-departments":
+                    counts, capabilities = original["counts"], original["capabilities"]
+                    if count(counts.get("unit_count")): dimensions[binding].add("fleet")
+                    if count(counts.get("station_count")): dimensions[binding].add("stations")
+                    if any(count(counts.get(k)) for k in staffing_keys): dimensions[binding].add("staffing")
+                    if any(isinstance(capabilities.get(k), str) and capabilities[k].strip()
+                           for k in ("ems_services", "fire_services")): dimensions[binding].add("services")
+                    if any(count(counts.get(k)) for k in ems_keys) or re.search(
+                        r"\b(ALS|BLS|AEMT|EMR|EMT|paramedic|EMS|transport|medical first response)\b",
+                        str(capabilities.get("ems_services") or ""), re.I | re.ASCII):
+                        explicit_ems.add(binding)
+                else:
+                    if count(original[0]): dimensions[binding].add("activity")
+                    if dataset == "nfirs-incidents" and count(original[1]):
+                        explicit_ems.add(binding)
+    totals = Counter()
+    by_family = Counter()
+    checked = set()
+    for state in sorted(states):
+        receipts = read(d / ("source-delivery-public-" + state + ".json"))["providers"]
+        for route, receipt in receipts.items():
+            binding = (state, route)
+            checked.add(binding)
+            actual = receipt.get("clinicianResearch", {})
+            needed = expected.pop(binding, {})
+            assert set(actual) == set(needed), (binding, "clinician product scope mismatch")
+            for family, rows in actual.items():
+                assert sorted(rows, key=lambda r: r["sourceId"]) == sorted(needed[family], key=lambda r: r["sourceId"]), (binding, family, "native clinician relationship mismatch")
+                totals["clinicianCandidateAssociations"] += len(rows)
+                by_family[family] += len(rows)
+            if actual:
+                totals["profilesWithClinicianResearch"] += 1
+            workflow = receipt.get("workflowResearch", {})
+            assert set(workflow) <= set(patterns)
+            for family in patterns:
+                ids = workflow.get(family, [])
+                assert len(ids) == len(set(ids)) and all(i.startswith(family + "/") for i in ids)
+                assert (family + "/clinician-context" in ids) == (family in actual)
+                op = {i.rsplit("/", 1)[-1] for i in ids if i.startswith(family + "/operations/")}
+                assert op <= dimensions[binding], (binding, family, "unsupported operational dimension")
+                if binding in explicit_ems:
+                    assert op == dimensions[binding], (binding, family, "missing native EMS workflow dimension")
+                totals["operationalWorkflowQuestions"] += len(op)
+                totals["workflowQuestions"] += len(ids)
+            if workflow: totals["profilesWithWorkflowResearch"] += 1
+            totals["profilesChecked"] += 1
+    assert not expected and explicit_ems <= checked
+    assert by_family == expected_associations
+    return {**dict(totals), "nativeClinicianCandidatesByFamily": dict(native_candidates),
+            "clinicianAssociationsByFamily": dict(by_family), "nativeEmsContextProfiles": len(explicit_ems),
+            "scope": "Original retained clinician topics and exact reported role IDs; independently validated operational dimensions and build consumer receipts. Not agency outcomes, purchasing opportunities, device demand or live production certification."}
+
 def verify_contact_projection_delivery(d, states, originals, ledger_routes):
     """Compare all provider receipts against checksum-verified native contacts.
     Role associations remain distinct; source identity is shared across roles.
@@ -1468,6 +1572,8 @@ def validate(d):
     from validate_operational_delivery import validate_operational_delivery
     operational_delivery=validate_operational_delivery(d,states,county_state)
     print('Retained operational source and station delivery: '+json.dumps(operational_delivery))
+    workflow_research=verify_workflow_research(d,states,physician_original,physician_expected,clinical_projection)
+    print('National clinician and operational workflow research: '+json.dumps(workflow_research))
     assert billing_seen==set(billing_refs)
     print('Retained organization billing original value delivery: '+json.dumps(dict(billing_original_counts)))
     assert other_seen==set(original_other)
@@ -1502,7 +1608,7 @@ def validate(d):
     print("Retained relationship recovery: "+json.dumps({"historicalStationIdentityBases":dict(station_bases),"femaApplicantAnchorRows":pa_recovered}))
     assert scoped_delivery["verifiedStateDatasetAssets"]==len(states)*len(expected)
     print("Exact state-scoped source ledger delivery: "+json.dumps(dict(scoped_delivery)))
-    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"nativeContractEquipmentNarrativeDelivery":dict(contract_narrative_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"retainedContactProjectionDelivery":contact_projection,"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
+    return {"stateScopedSourceDelivery":dict(scoped_delivery),"schemaVersion":1,"profiles":len(profiles),"counties":len(county_state),"datasets":len(expected),"equipmentPopulationVerification":equipment_population_verification,"retainedEquipmentTextRecovery":dict(equipment_reference_counts),"nativeContractEquipmentNarrativeDelivery":dict(contract_narrative_counts),"retainedEquipmentReferenceGeography":dict(equipment_reference_geography),"geographyResearchCandidates":geography_review,"independentGeographyScope":index["geographyScope"]["national"],"practiceOriginalValuesVerified":len(practice_original_seen),"waOriginalValuesVerified":dict(wa_delivered),"waSourceCountyAssociations":dict(wa_county_associations),"paOriginalValuesVerified":len(pa_seen),"paDeliveryByDisposition":dict(pa_delivery_counts),"retainedFundingOriginalValuesVerified":dict(funding_original_counts),"physicianOriginalValuesVerified":dict(physician_values_verified),"workflowResearchVerification":workflow_research,"physicianNativeFieldOccurrences":physician_native_fields,"physicianSourceStateRows":dict(physician_source_geography),"clinicalFactCategoriesVerified":len(clinical_facts_seen),"retainedOrganizationBillingValuesVerified":dict(billing_original_counts),"retainedOperationalValuesVerified":operational_delivery,"retainedOfficialEligibilityValuesVerified":dict(eligibility_counts),"retainedPublicOrganizationContactsVerified":dict(contact_delivery),"retainedContactProjectionDelivery":contact_projection,"historicalStationIdentityBases":dict(station_bases),"historicalStationIdentityOnly":dict(station_identity_only),"national":index["national"],"scope":index["scope"]}
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path)

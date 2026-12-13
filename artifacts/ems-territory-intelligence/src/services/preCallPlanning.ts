@@ -1,5 +1,6 @@
 import type {Agency} from '../types';
 import {commercialPartyText} from './commercialPartyEvidence';
+import {collectProductAccountEvidence,productAccountPlans,workflowQuestionText} from './productAccountQualification';
 import {formatSourceContext,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
@@ -218,18 +219,18 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   checks.push('Review the dated operational observation and confirm it with the relevant role before relying on it.');
   break;
  }
- // For clinical product discovery, keep agency measures and physician roles
- // separate. A physician's individual/group CMS score never establishes agency performance.
+ // Reuse the same family-scoped evidence and verification question as the
+ // product panel, TPS, coaching and Discovery; never select an unrelated measure.
  if(family){
-  const role=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&o.groupId==='medical-oversight'&&o.fields.some(f=>f.field==='person.name'&&typeof f.value==='string'&&f.value.trim())&&o.fields.some(f=>f.field==='role'&&typeof f.value==='string'&&f.value.trim())&&o.source.url);
-  const measure=context.observations.find(o=>o.kind==='observation'&&o.scope==='provider'&&['quality','operations'].includes(o.groupId)&&o.fields.some(f=>f.field==='clinicalObservation.scope'&&/^(agency|provider|department)$/i.test(String(f.value)))&&o.fields.some(f=>f.field==='clinicalObservation.measureId'&&f.value)&&o.fields.some(f=>f.field==='value'&&f.value!==undefined)&&o.source.url);
-  if(role)notes.push('Reported medical oversight: '+role.detail+' · '+role.source.label+' · '+role.source.date+' · '+role.sourceRecordId+'. Confirm current appointment and responsibility; no purchasing authority inferred.');
-  if(measure)notes.push('Agency-specific reported clinical measurement: '+measure.detail+' · '+measure.source.label+' · '+measure.source.date+' · '+measure.sourceRecordId+'. Confirm cohort, period, denominator and current relevance; no device effect inferred.');
-  if(role||measure){
-   const question=measure?'How does clinical leadership interpret this dated agency measure, which current protocol or workflow needs review, and who approves the clinical evaluation?':'Who currently holds the reported medical direction role, what product-specific clinical and training criteria do they use, and who approves the evaluation?';
-   if(notes.some(n=>n.startsWith('Published operational research:')))questions[1]=questions[1]+' '+question;
-   else questions[1]=question;
-   checks.push('Validate the reported oversight and clinical scope independently of physician/group CMS measures; do not promise outcome improvement.');
+  const assessment=productAccountPlans({...context,productAccountEvidence:context.productAccountEvidence??collectProductAccountEvidence(context.observations)},Date.parse(plan.asOf+'T23:59:59Z')).find(p=>p.family===family);
+  const q=assessment?.workflowQuestions.find(r=>r.kind==='agency-clinical'||r.kind==='clinical-workflow'||r.kind==='clinician-context'||r.kind==='medical-oversight');
+  if(q){
+   const role=assessment?.evidence.oversight[0],measure=assessment?.evidence.clinical[0];
+   if(role)notes.push('Reported medical oversight: '+role.detail+' · '+role.source.label+' · '+role.source.date+' · '+role.sourceRecordId+'. Confirm current appointment and responsibility; no purchasing authority inferred.');
+   if(measure)notes.push('Agency-specific reported clinical measurement: '+measure.detail+' · '+measure.source.label+' · '+measure.source.date+' · '+measure.sourceRecordId+'. Confirm cohort, period, denominator and current relevance; no device effect inferred.');
+   notes.push('Evidence-linked clinical workflow research: '+workflowQuestionText(q));
+   questions[1]=notes.some(n=>n.startsWith('Published operational research:'))?questions[1]+' '+q.question:q.question;
+   checks.push('Validate the reported appointment, clinical scope and protocol; do not promise outcome improvement.');
   }
  }
  if(family){

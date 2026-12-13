@@ -1,9 +1,9 @@
 import {sameProvider,publicSourceUrl,operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation,type FieldValue,type ProviderRef} from './providerSourceContextCore';
 import {commercialActionsForQualifications,commercialActionText} from './commercialTerritoryPlanning';
 import {commercialPartyText} from './commercialPartyEvidence';
-import {productAccountPlans,productAccountDiscoveryText,productAccountSource} from './productAccountQualification';
+import {productAccountPlans,productAccountDiscoveryText,productAccountSource,workflowQuestionText,type AccountProductFamily,type ProductWorkflowQuestion} from './productAccountQualification';
 export type DiscoveryFact={topic:string;detail:string;source:{label:string;date:string;url:string};commercialBasis?:'qualification'};
-export type DiscoveryContextFact=DiscoveryFact&{sourceContext?:SourceObservation;fields?:FieldValue[]};
+export type DiscoveryContextFact=DiscoveryFact&{sourceContext?:SourceObservation;fields?:FieldValue[];researchFamily?:AccountProductFamily;workflowQuestion?:ProductWorkflowQuestion};
 const topics:Record<string,string>={equipment:'Equipment',procurement:'Procurement',funding:'Funding',quality:'Quality',operations:'Operations',people:'People',stations:'Stations',claims:'Billing',identity:'Registry',license:'Registry',staff:'Operations',service:'Operations'};
 
 /** Only structured equipment evidence can enter the device comparison, never a
@@ -23,10 +23,12 @@ export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:Provide
   return source?[{topic:'Capital planning',commercialBasis:'qualification' as const,detail:commercialActionText(action,now)+' · '+action.q.limitations.join(' · '),source}]:[];
  });
  const parties:DiscoveryContextFact[]=(bound?.commercialParties??[]).map(r=>({topic:'Procurement',detail:commercialPartyText(r),source:r.source}));
- const productResearch:DiscoveryContextFact[]=productAccountPlans(bound,now).filter(p=>p.hasResearch).flatMap(p=>{const source=productAccountSource(p);return source?[{topic:'Capital planning',detail:productAccountDiscoveryText(p),source}]:[];});
+ const plans=productAccountPlans(bound,now).filter(p=>p.hasResearch);
+ const productResearch:DiscoveryContextFact[]=plans.flatMap(p=>{const source=productAccountSource(p);return source?[{topic:p.basis==='exploratory'?(p.workflowQuestions.some(q=>q.kind!=='operational')?'Quality':'Operations'):'Capital planning',detail:productAccountDiscoveryText(p),source,researchFamily:p.family}]:[];});
+ const workflowResearch:DiscoveryContextFact[]=plans.flatMap(p=>p.workflowQuestions.map(q=>({topic:q.kind==='operational'?'Operations':'Quality',detail:workflowQuestionText(q),source:q.sources[0].source,researchFamily:p.family,workflowQuestion:q})));
  const fallback=bound?.commercialQualification!==undefined?existing.filter(f=>f.commercialBasis!=='qualification'):existing;
  // Do not discard independently loaded dynamic records solely on URL equality.
- const seen=new Set<string>();return [...qualifications,...productResearch,...parties,...retained,...fallback].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});
+ const seen=new Set<string>();return [...qualifications,...productResearch,...workflowResearch,...parties,...retained,...fallback].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});
 }
 function oAwardMatch(f:DiscoveryContextFact,query:string){const ids=[...f.detail.matchAll(/\bEMW-\d{4}-[A-Z]{2}-\d+\b/gi)].map(x=>x[0]);for(const v of f.fields??[])if(typeof v.value==='string'&&/^EMW-\d{4}-[A-Z]{2}-\d+$/i.test(v.value))ids.push(v.value);return ids.some(id=>query.includes(id.toLowerCase()));}
 const hints:Record<string,string[]>={'Capital planning':['replacement','replace','capital','budget','purchase','procurement','bid','solicitation','award','funding','decision','authority','sell','when'],Equipment:['device','equipment','monitor','aed','defibrillator','ventilator'],Procurement:['purchase','procurement','contract','price','vendor','bid','award','authorization'],Funding:['funding','grant','award','budget'],Quality:['clinical','quality','outcome','physician','medical director'],Billing:['medicare','medicaid','billing','reimbursement','npi','rate','payment'],Stations:['station','fleet','apparatus'],People:['chief','contact','director','authority','stakeholder'],Operations:['operations','response','staffing','calls','incident','rescue','personnel','registered units','capabilities','neris','nfirs','firefighter','annual volume'],Registry:['identity','license','registry']};
@@ -41,8 +43,10 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
  const query=message.toLowerCase();
  const score=(f:DiscoveryContextFact)=>{
   const d=f.sourceContext&&operationalDimension(f.sourceContext);
-  const family=f.sourceContext?.groupId==='equipment-document-references'?f.sourceContext.fields.find(v=>v.field==='family')?.value:f.sourceContext?.groupId==='equipment'?f.sourceContext.fields.find(v=>v.field==='category')?.value:undefined;
+  const family=f.researchFamily??(f.sourceContext?.groupId==='equipment-document-references'?f.sourceContext.fields.find(v=>v.field==='family')?.value:f.sourceContext?.groupId==='equipment'?f.sourceContext.fields.find(v=>v.field==='category')?.value:undefined);
   const matches=family==='aed'?/\b(aeds?|defibrillators?|public access)\b/i.test(query):family==='monitor'?/\b(monitors?|defibrillators?|lifepak|zenix)\b/i.test(query):family==='cpr'?/\b(cpr|lucas|autopulse|compressions?)\b/i.test(query):family==='ventilator'?/\b(ventilat\w*|hamilton|z vent)\b/i.test(query):false;
+  const requestedWorkflow=!!f.workflowQuestion&&matches;
+  const clinicalQuery=/\b(clinical|quality|medical direct\w*|physician|protocol\w*|training|competenc\w*|workflow|outcome\w*)\b/i.test(query);
   const exactAward=oAwardMatch(f,query);
   const intended=f.sourceContext?.fields.find(v=>v.field==='assetContext.capitalProject.intendedApparatus')?.value;
   const phrase=(v:string)=>(v.toLowerCase().match(/[a-z0-9]+/g)??[]).join(' ');
@@ -53,12 +57,19 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const exactYear=requestedPayer&&year!==undefined&&(' '+phrase(query)+' ').includes(' '+String(year)+' ');
   const npi=f.fields?.find(v=>v.field==='npi')?.value;
   const exactNpi=requestedPayer&&typeof npi==='string'&&/^\d{10}$/.test(npi)&&(' '+phrase(query)+' ').includes(' '+npi+' ');
-  return (requestedPayer?48:0)+(exactYear?80:0)+(exactNpi?80:0)+(exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
+  return (requestedWorkflow&&clinicalQuery?72:0)+(requestedPayer?48:0)+(exactYear?80:0)+(exactNpi?80:0)+(exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
  };
  // Retain all projected rows in the visible source catalog. Equivalent native
  // metric projections must not crowd out independent evidence in the AI budget.
  const seenOperational=new Set<string>();
+ const seenWorkflow=new Set<string>();let workflowCount=0;
  return facts.map((f,i)=>({f,i})).sort((a,b)=>score(b.f)-score(a.f)||a.i-b.i).filter(({f})=>{
+  if(f.workflowQuestion){
+   const q=f.workflowQuestion;
+   const key=q.id.split('/').slice(1).join('/')+'|'+q.sources[0].observationId;
+   if(workflowCount>=3||seenWorkflow.has(key))return false;
+   workflowCount++;seenWorkflow.add(key);
+  }
   const key=f.sourceContext&&operationalPreparationKey(f.sourceContext);
   if(!key)return true;
   if(seenOperational.has(key))return false;
@@ -68,8 +79,17 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const url=publicSourceUrl(f.source.url)??'Source URL unreported';
   // The identity, limitations and date are prioritized, and truncation never silently clips a numeric field.
   const dimension=o&&operationalDimension(o);
-  const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',dimension?400:260)].join(' | ');
+  const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:f.workflowQuestion?'Derived verification question, not an observation':'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',dimension?400:260)].join(' | ');
   let out=prefix;
+  if(f.workflowQuestion){
+   const q=f.workflowQuestion;
+   // Reserve both primary and corroborating source identity before optional detail.
+   const links=q.sources.slice(0,2).map(source=>source.sourceRecordId+' '+source.observationId+' '+source.revisionId+' '+safe(source.source.date,60));
+   let head=[safe(f.topic,60),'Derived verification question, not an observation',safe(q.role,90)+': '+safe(q.question,330),safe(q.limitations,300),...links].join(' | ');
+   const optional=[safe(f.source.label,110),url,...(q.sources.length>1&&q.sources[1].source.url!==url?[q.sources[1].source.url]:[]),q.sources.length>2?'Additional supporting observations: '+(q.sources.length-2)+'. See full account assessment.':'','Original supporting context: '+safe(q.sources[0].detail,200)];
+   for(const part of optional){if(part&&head.length+part.length+3<=1800)head+=' | '+part;}
+   return head;
+  }
   if(o){const prioritized=(v:FieldValue)=>v.field==='assetContext.capitalProject.intendedApparatus'||/^(federalGrantArchive\.|federalGrantDetail\.|federalAwardDetail\.|identityReview\.)/.test(v.field)&&/(awardNumber|award_id_fain|recipient_uei|recipientUei|action_date|federal_action_obligation|modification_number|obligation|outlay|method|authority|description|limitation|status|opportunityDisposition)$/i.test(v.field);
    const fields=[...o.fields.filter(prioritized),...o.fields.filter(v=>!prioritized(v)&&(v.field.startsWith('assetContext.')||/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))),...o.fields.filter(v=>!prioritized(v)&&!v.field.startsWith('assetContext.')&&!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
    if(dimension){const q=' | Discovery question: '+safe(o.question,320);if(out.length+q.length+48<=1800)out+=q;}

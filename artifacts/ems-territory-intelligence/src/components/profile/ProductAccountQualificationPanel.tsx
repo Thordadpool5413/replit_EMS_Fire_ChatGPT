@@ -16,7 +16,7 @@ export function ProductAccountQualificationPanel({context,focus}:{context?:Sourc
  const {now}=useOpportunityClock(context?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
  const plans=productAccountPlans(context,now);
  const [selected,setSelected]=useState<AccountProductFamily|''>('');
- const best=plans.find(p=>p.projects.some(x=>x.action.band==='respond'))??plans.find(p=>p.projects.some(x=>x.action.band==='develop'))??plans.find(p=>p.hasResearch)??plans[0];
+ const best=plans.find(p=>p.projects.some(x=>x.action.band==='respond'))??plans.find(p=>p.projects.some(x=>x.action.band==='develop'))??plans.find(p=>p.basis!=='exploratory')??plans.find(p=>p.workflowQuestions.some(q=>['agency-clinical','clinical-workflow','clinician-context'].includes(q.kind)))??plans.find(p=>p.hasResearch)??plans[0];
  const plan=plans.find(p=>p.family===(focus??selected))??best;
  if(!plan||!context)return null;
  return <section className="min-w-0 space-y-2 break-words rounded border p-3" aria-label="Product-specific account qualification" data-testid="product-account-qualification">

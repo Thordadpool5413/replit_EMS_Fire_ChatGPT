@@ -14,7 +14,7 @@ import { HeartPulse } from 'lucide-react';
 import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,loadFundingReconciliation,loadOperationsReconciliation,fundingSources,type Coverage,type FundingSource } from '../services/departmentCoverage';
 
 const fields=Object.keys(coverageLabels) as (keyof typeof coverageLabels)[];
-const clinicalFields=['profiles','directorNpi','agencyOutcomes','medicare'] as const;
+const clinicalFields=['profiles','medicare','medicaid','directorNpi','agencyOutcomes'] as const;
 function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof typeof coverageLabels)[]}){
   return <dl className="cg-coverage__metrics">{keys.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key].toLocaleString('en-US')}</dd></div>)}</dl>;
 }
@@ -35,7 +35,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
   return <section className="cg-coverage" aria-label="Clinical and billing evidence by geography">
     <h3 className="cg-coverage__title"><HeartPulse size={18} aria-hidden="true"/> Provider intelligence · {county?'County '+county:state==='all'?'United States':state}</h3>
     <details className="cg-coverage__scope"><summary>How to read this coverage</summary><p>Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p></details>
-    {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
+    {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><p className="cg-coverage__claim-note">Medicare and Medicaid figures count provider profiles already in this geography that have a retained claim on a linked billing identity. The claim is not a denial rate, and it is not used to assign a county. Identities without a verified provider route stay unassigned. Medicaid years have no source county.</p><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
     <details className="cg-coverage__evidence">
     <summary>Complete provider, station, funding &amp; source details</summary>
     <div className="cg-coverage__library">
@@ -50,7 +50,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
       <div><dt>Retained billing identities</dt><dd>{query.data.organizationReconciliation.retainedNpis.toLocaleString('en-US')}</dd></div>
       <div><dt>Billing identities linked to provider routes</dt><dd>{query.data.organizationReconciliation.linkedNpis.toLocaleString('en-US')}</dd></div>
       <div><dt>Retained billing identities without a verified provider route</dt><dd>{query.data.organizationReconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div>
-    </dl><p className="pr-muted">Distinct NPI identities in the retained billing files, not the number of agencies. Unlinked records are not missing information and require identity reconciliation before agency attribution.</p></details>}
+    </dl><p className="pr-muted">Distinct NPI identities in the retained billing files, not the number of agencies and not a denial rate. Unlinked records stay unassigned. They are not missing information, and they are not placed in a county. Medicaid years have no source county.</p></details>}
     <details><summary>Retained operational and equipment evidence</summary>
       <p className="pr-muted">Provider associations are not station-level inventory or verified current personnel. Historical station counts are source observations; county totals may overlap.</p>
       {operations.isPending?<p role="status">Loading retained operations…</p>:operations.isError?<p role="status">Operations reconciliation unavailable. <button type="button" onClick={()=>void operations.refetch()}>Retry</button></p>:operationsData&&<dl className="cg-coverage__metrics">{([

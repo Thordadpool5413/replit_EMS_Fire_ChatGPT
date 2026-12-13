@@ -76,7 +76,8 @@
   border-radius: .2rem;
 }
 
-.cg-coverage__scope p {
+.cg-coverage__scope p,
+.cg-coverage__claim-note {
   max-width: 92ch;
   margin: -.05rem 0 .7rem;
   color: var(--cg-muted);

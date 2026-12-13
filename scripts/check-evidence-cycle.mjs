@@ -475,7 +475,20 @@ try {
     assert.match(research.text,/not agency outcomes/);
     assert.match(research.text,/No purchasing authority inferred/);
     assert.ok(research.support.length>=2,'Exact clinician and oversight records are required');
-    await requireOriginalSupport('physician-procedures',research.support);
+    // A related MIPS measure may be newer than the procedure. Verify the
+    // selected original kind rather than assuming procedure precedence.
+    const kinds=['physician-procedures',...(relatedReceipts.groupRows['physician-measures']?['physician-measures']:[])];
+    let foundClinicalSupport=false;
+    for(const group of kinds){
+      const selector=await selectNativeEvidenceGroup(group,'original clinician workflow support');
+      for(let page=0;page<12;page++){
+        if((await nativeReceipts(selector)).some(o=>research.support.includes(o.observationId))){foundClinicalSupport=true;break;}
+        const more=await ev(`(()=>{const p=document.querySelector('[aria-label="Provider source observations"]');const b=[...p.querySelectorAll("button")].find(e=>e.innerText==="Show more observations");if(!b)return false;b.click();return true;})()`);
+        if(!more)break;await pause(120);
+      }
+      if(foundClinicalSupport)break;
+    }
+    assert.ok(foundClinicalSupport,'Workflow must retain an original clinician procedure or measure');
     await requireOriginalSupport('medical-oversight',research.support);
     relatedUrl.hash='discovery';await send('Page.navigate',{url:relatedUrl.href});await dismissOpeningSplash();
     const discovery=await inspectWorkflow('.discovery-room [data-testid="product-account-qualification"]','monitor','clinician-context');

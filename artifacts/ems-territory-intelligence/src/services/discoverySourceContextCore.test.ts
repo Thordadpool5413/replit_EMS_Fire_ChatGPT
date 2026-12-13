@@ -122,3 +122,16 @@ test('discovery uses canonical shared commercial qualifications and removes supe
  assert.ok(serializeDiscoveryCoachFacts(facts,'What is the purchasing opportunity?').some(v=>v.includes('canonical-project')));
  assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'wrong'},context,now),[]);
 });
+
+test('a specific Medicaid NPI and reporting year survive the bounded Discovery budget',()=>{
+ const npi='1234567890',sourceUrl='https://opendata.hhs.gov/datasets/medicaid-provider-spending';
+ const annual=Array.from({length:20},(_,i)=>({npi:'9999999999',year:String(2005+i),claimLines:i,paidCents:i*100,sourceUrl}));
+ const target={npi,year:'2024',claimLines:17,paidCents:123456,sourceUrl};
+ const projection:Projection={groups:[makeGroup('medicaid','claims',[...annual,target])],counts:{mapped:{},unmapped:{}}};
+ const ctx=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:19182'),[projection]);
+ const serialized=serializeDiscoveryCoachFacts(mergeDiscoverySourceContext([],ref,ctx),'Medicaid NPI 1234567890 year 2024');
+ assert.equal(serialized.length,12);
+ assert.match(serialized[0],/1234567890/);
+ assert.match(serialized[0],/123456/);
+ assert.ok(serialized[0].includes(sourceUrl));
+});

@@ -128,3 +128,20 @@ test('manufacturer-qualified CPR model retains exact literal quantity and refuse
   assert.equal(text.slice(hit.start,hit.end),hit.matchedText,text);
  }
 });
+
+test('recover original Virginia LIFEPAK 35 spacing and spelling variants without treating award text as inventory',()=>{
+ for(const [native,count,match] of [
+  ['2 Stryker Life Pak 35',2,'Stryker Life Pak 35'],
+  ['3 Stryker Lifepack 35',3,'Stryker Lifepack 35']
+ ] as const){
+  const mentions=equipmentTextMentions(native);
+  assert.equal(mentions.length,1);
+  const [m]=mentions;
+  assert.deepEqual([m.family,m.manufacturer,m.model,m.quantity],['monitor','Stryker / Physio-Control','LIFEPAK 35',count]);
+  assert.equal(m.matchedText,match);
+  assert.equal(native.slice(m.start,m.end),match);
+ }
+ const [battery]=equipmentTextMentions('3 Stryker Life Pak 35 batteries');
+ assert.equal(battery.context,'accessory, service or program reference');
+ assert.equal(battery.quantity,undefined);
+});

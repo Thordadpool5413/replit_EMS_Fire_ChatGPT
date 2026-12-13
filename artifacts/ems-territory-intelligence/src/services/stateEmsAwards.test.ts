@@ -158,7 +158,7 @@ test('new individually reviewed FL and VA source rows retain award identity and 
 });
 
 test('December 13 retained award recovery preserves exact recipient, original quantities and noncommercial scope',()=>{
- const links=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-13');
+ const links=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-13'&&!r.method.startsWith('Bulk retained award recovery:'));
  assert.equal(links.length,7);
  assert.equal(new Set(links.map(r=>r.recordId)).size,7);
  assert.equal(new Set(links.map(r=>r.providerKey)).size,7);
@@ -198,4 +198,35 @@ test('December 13 retained award recovery preserves exact recipient, original qu
   assert.deepEqual(resolveStateEmsAwards(native.state,[{key:'unrelated',name:target.name}],[native],[link]).byProvider,{});
   assert.equal(resolveStateEmsAwards(native.state,[target,target],[native],[link]).candidates[0].reason,'invalid-review');
  }
+});
+
+test('bulk retained RSAF review preserves 29 distinct original items across nine exact award recipients',()=>{
+ const links=reviewedStateAwardLinks.filter(r=>r.method.startsWith('Bulk retained award recovery:'));
+ assert.equal(links.length,29);
+ assert.equal(new Set(links.map(l=>l.recordId)).size,29);
+ assert.equal(new Set(links.map(l=>l.providerKey)).size,9);
+ const originals=links.map(l=>stateEmsAwardRecords.find(r=>r.recordId===l.recordId)!);
+ assert.ok(originals.every(r=>r&&r.state==='VA'));
+ assert.equal(originals.reduce((sum,r)=>sum+Math.round(r.reportedAward*100),0),72214940);
+ for(const link of links){
+  const row=stateEmsAwardRecords.find(r=>r.recordId===link.recordId)!;
+  const provider={key:link.providerKey,name:link.providerName};
+  const result=resolveStateEmsAwards('VA',[provider],[row],[link]);
+  assert.equal(result.counters.attached,1);
+  const award=result.byProvider[link.providerKey][0];
+  assert.equal(award.evidenceId,row.recordId);
+  assert.equal(award.amount,row.reportedAward);
+  assert.equal(award.equipmentSource?.text,row.purpose);
+  assert.equal(award.source.url,row.sourceUrl+'#page='+row.page);
+  assert.equal(award.spendBy,undefined);
+  assert.equal((award as unknown as Record<string,unknown>).quantity,undefined);
+  assert.ok(findProviderEvidenceByConfirmedKeys([link.providerKey])?.funding?.some(f=>f.evidenceId===row.recordId));
+  assert.deepEqual(resolveStateEmsAwards('VA',[{key:'unrelated',name:provider.name}],[row],[link]).byProvider,{});
+ }
+ const roanoke=findProviderEvidenceByConfirmedKeys(['FDID:VA:16100'])!;
+ const target=originals.find(r=>r.awardCode==='WV-C01/06-26')!;
+ const mentions=providerEquipmentReferenceRows(roanoke).filter(r=>r.recordId===target.recordId);
+ assert.ok(mentions.some(r=>r.family==='monitor'&&r.model==='LIFEPAK 35'&&r.quantity===2&&r.originalText===target.purpose));
+ const isolated={registryKey:roanoke.registryKey,registryName:roanoke.registryName,funding:roanoke.funding, equipment:[]};
+ assert.deepEqual(qualifyProviderOpportunities(isolated.equipment,'2026-12-13'),[]);
 });

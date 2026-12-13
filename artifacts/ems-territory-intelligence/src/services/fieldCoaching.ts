@@ -7,6 +7,8 @@ import type {ResolveLocation} from './geographicResearch';
 import {reviewedCallPoints} from './preCallPlanning';
 import {PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind} from './providerCompetitiveProfile';
 import {validIsoDay,DAY_MS} from './documentedIntelligence';
+import {sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {productAccountPlans} from './productAccountQualification';
 
 export type CoachingTopic=ReviewReason|'pre-call';
 export const COACHING_LABELS:Record<CoachingTopic,string>={'pre-call':'Pre-call preparation',deadline:'Purchasing timeline', 'follow-up':'Follow-up accountability','pipeline-risk':'Opportunity advancement','contact-gap':'Account discovery','document-gap':'Evidence validation','location-gap':'Field visit readiness','working-record-gap':'Opportunity qualification'};
@@ -44,6 +46,16 @@ export function coachingPrompt(account:CoachingAccount,topic:CoachingTopic):Prom
   return {objective:p.objective,questions:p.questions,measure:'Verify the source and current account scope; record a confirmed need or evidence gap and an agreed next action if appropriate.'};
  }
  return prompts[topic];
+}
+/** Build an optional internal commitment from the same verified, selected-account
+ * workflow question. Never create a task or change an opportunity automatically. */
+export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:SourceContext|undefined,now=Date.now()){
+ if(!expected||!context||!sameProvider(expected,context.provider.ref))return [];
+ return productAccountPlans(context,now).flatMap(p=>p.workflowQuestions.map(q=>({
+  id:q.id,label:p.label+' · '+q.role,question:q.question,limitations:q.limitations,sources:q.sources,
+  action:'Verify '+p.label+' workflow with '+q.role+'. Review the dated source and confirm current scope and relevance.',
+  measure:'Record a verified workflow requirement or an explicit evidence gap, responsible role and agreed review date. Reference '+q.sources[0].observationId+'.'
+ })));
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

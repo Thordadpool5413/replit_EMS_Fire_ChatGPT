@@ -5828,8 +5828,7 @@ async function checkCountyPolish(cdp, viewport) {
   if(process.env.COUNTY_BRIEF_ONLY === '1') {
     const readability=await evaluate(cdp, `(() => {
       const card=document.querySelector('.county-brief');
-      const expected={population:'184,943',averageTransportMinutes:'18.3',annualCardiacArrestIncidents:'318',
-        annualEmergencyTransports:'15,165',seniorPopPct:'24.3%',medianIncome:'73,943',povertyRatePct:'18.3%',primaryCathLabDistanceMiles:'16.1'};
+      const expected={population:'285,492',seniorPopPct:'15.3%',medianIncome:'61,949',povertyRatePct:'21.2%'};
       const missing=Object.entries(expected).filter(([key,value])=>!card.querySelector('[data-figure-key="'+key+'"] dd')?.innerText.includes(value));
       const overlap=[...card.querySelectorAll('[data-figure-key]')].filter(e=>{
         const d=e.querySelector('dt')?.getBoundingClientRect(),v=e.querySelector('dd')?.getBoundingClientRect();

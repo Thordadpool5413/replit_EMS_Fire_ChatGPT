@@ -313,7 +313,7 @@ async function checkForcedColors(viewport) {
         for (const [index,selector] of surfaces.entries()) {
           const result=await checkForcedSurface(selector,`${label}-forced-${scheme}-${theme}-${index?'directory':'preview'}`);
           readings.push({text:result.text,facts:result.facts});
-          for (const text of ['Population','Avg EMS transport','Cardiac arrests','Relatively Moderate','December 2025'])
+          for (const text of ['Population','Age 65+','Median income','Relatively Moderate','December 2025'])
             assert(result.text.includes(text),`${label}: forced colors lost ${text}`);
         }
         assert.equal(JSON.stringify(readings),baseline,`${label}: high contrast changes county details or source-defined ratings`);
@@ -473,7 +473,7 @@ async function checkInspector(viewport) {
           a.href.startsWith('https://') && decodeURIComponent(a.href).includes('12001')),
         numbers:[...panel.querySelectorAll('dl dd')].map(e=>parseFloat(getComputedStyle(e).fontSize))};
     })()`);
-    for (const text of ['Alachua County','Gainesville','12001','184,943','18.3','Relatively Moderate','90.33','December 2025'])
+    for (const text of ['Alachua County','Gainesville','12001','285,492','61,949','Relatively Moderate','90.33','December 2025','are not published'])
       assert(result.text.includes(text),`${label} ${theme}: inspector lost ${text}`);
     assert.equal(result.closed,0,`${label} ${theme}: county details hidden`);
     assert(result.pageWidth<=viewport.width+1,`${label} ${theme}: inspector page overflow`);
@@ -744,15 +744,17 @@ try {
     assert(row.titleSize >= 14 && !/mono/i.test(row.titleFont), 'County titles too small or monospaced');
     await capture(`${label}-directory`, '[data-testid="row-county-signals-12001"]');
     if (cardsOnly) {
-      // Captioned story groups retain all eight figures without microtype.
+      // Captioned story groups retain the four Census figures and do not print formula operations.
        console.log(`${label}: first card ${Math.round(row.cardHeight)}px tall; care/community columns ${row.ledgerColumns}`);
       assert(row.titleHeight <= row.titleLineHeight * 1.2, `${label}: county name squeezed into multiple lines`);
-      assert.equal(row.figureKeys.length, 8, `${label}: county figures duplicated or removed`);
-      assert.equal(new Set(row.figureKeys).size, 8, `${label}: each county figure must appear once`);
+      assert.deepEqual(row.figureKeys, ['population', 'seniorPopPct', 'medianIncome', 'povertyRatePct'],
+        `${label}: county figures must be the Census demographics, once each`);
       assert(!/data standard|does not establish/.test(row.text), 'Repeated general explanation still inside county card');
-      for (const value of ['184,943', '18.3', '318', '15,165', '24.3', '73,943', '18.3', '16.1', '32618', '32615']) {
+      for (const value of ['285,492', '15.3', '61,949', '21.2', '32618', '32615', 'are not published']) {
         assert(row.text.includes(value), `${label}: missing reference value ${value}`);
       }
+      assert(!row.text.includes('184,943') && !row.text.includes('15,165'),
+        `${label}: unsourced formula county figures are still published`);
       for (const theme of ['daylight', 'dark', 'miami-vice']) {
         await evaluate(`(() => {
           const select = document.querySelector('[data-testid="theme-select-desktop"]');
@@ -763,8 +765,6 @@ try {
         await layout(`${label} ${theme} county`, desktop);
         const pair = await evaluate(`(() => {
           const cards = [...document.querySelectorAll('.county-signal-list > .county-signal-row')].slice(0,2);
-          const cardiac=cards[0].querySelector('[data-testid="text-county-ohca-12001"]');
-          const transport=cards[0].querySelector('[data-testid="text-county-transport-12001"]');
           const metrics=[...cards[0].querySelectorAll('[data-figure-key]')].map(metric=>{
             const value=metric.querySelector('dd'), label=metric.querySelector('dt');
           const icon=metric.querySelector('dt .cfs-ico');
@@ -779,9 +779,7 @@ try {
               valueBottom:value.getBoundingClientRect().bottom,labelTop:label.getBoundingClientRect().top,
               labelSize:parseFloat(getComputedStyle(label).fontSize)};
           });
-           return {metrics,cardiacColor:getComputedStyle(cardiac).color,transportColor:getComputedStyle(transport).color,
-             cardiacIconColor:getComputedStyle(cards[0].querySelector('[data-figure-key="annualCardiacArrestIncidents"] svg')).color,
-             transportIconColor:getComputedStyle(cards[0].querySelector('[data-figure-key="averageTransportMinutes"] svg')).color,
+           return {metrics,
             groups:['.cfs-lead','.cfs-ledger','.cb-risk','.cb-geo'].map(selector=>{
               const section=cards[0].querySelector(selector);
               return {selector,top:section?.getBoundingClientRect().top};
@@ -801,7 +799,6 @@ try {
          assert(!(pair.seatRect.left < pair.titleRect.right && pair.seatRect.right > pair.titleRect.left &&
            pair.seatRect.top < pair.titleRect.bottom && pair.seatRect.bottom > pair.titleRect.top),
            `${label} ${theme}: identity metadata overlaps county name`);
-         assert.notEqual(pair.cardiacIconColor, pair.transportIconColor, `${label} ${theme}: missing distinct cardiac icon accent`);
         const neutralMetrics=pair.metrics.filter(metric=>metric.key!=='annualCardiacArrestIncidents');
         assert.equal(new Set(neutralMetrics.map(metric=>metric.color)).size,1,
           `${label} ${theme}: decorative metric colors returned`);

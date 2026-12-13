@@ -128,8 +128,9 @@ export interface CountyHealthRecord {
   averageTransportMinutes: number | null;
   /** Per-figure provenance; absent metadata must be shown as unavailable, not inferred. */
   figureSources?: Partial<Record<CountyFigureSourceKey, CountyFigureSourceMetadata>>;
-  /** Separate official ACS estimates; these do not overwrite working-reference county figures. */
+  /** Census ACS demographics are the published county figures. Unsourced operational counts stay null. */
   acsCountyContext?: {
+    countyFips?: string;
     population: number | null;
     population65Plus: number | null;
     povertyUniverse: number | null;

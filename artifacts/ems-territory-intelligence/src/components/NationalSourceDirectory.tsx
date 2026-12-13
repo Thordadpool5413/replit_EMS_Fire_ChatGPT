@@ -13,7 +13,7 @@ import { RegistryAccountReview } from './RegistryAccountReview';
 import { NerisStateDirectory } from './NerisStateDirectory';
 import { CountyNerisStationDirectory } from './CountyNerisStationDirectory';
 import { CountySavedProfiles } from './CountySavedProfiles';
-import { getEmsJurisdictionSourceCoverage } from '../data/stateEmsSourceCoverage';
+import { getEmsJurisdictionSourceCoverage, rosterConnection } from '../data/stateEmsSourceCoverage';
 import React,{useEffect,useMemo,useState} from 'react';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
 import {directoryProviders,directorySourceMatches,filterSourceDirectory,loadSourceDirectoryState,type SourceDirectoryRecord} from '../services/nationalSourceDirectory';
@@ -44,14 +44,17 @@ function RegistryDirectory({stateCode='',countyFips='',providerScope='all',city=
    fire:enriched.filter(r=>r[1]==='USFA'&&countyOf(r)===countyFips&&cityMatches(r)).length,
  }),[enriched,countyFips,cityMatches,countyOf]);
  const coverage=getEmsJurisdictionSourceCoverage(state);
+ const roster=coverage?rosterConnection(coverage):undefined;
  const counts=manifest?.byState[state];const countyNames=useMemo(()=>new Map(Object.entries(manifest?.countyNames??{})),[manifest]);
  const change=()=>setPage(1);
  if(!stateCode && state) return <div>
    <label className="dd-state">Browse state<select aria-label="Registry state" value={state} onChange={e=>setState(e.target.value)}><option value="">Choose a state</option>{Object.keys(manifest?.byState ?? {}).sort().map(code=><option key={code} value={code}>{manifest?.stateNames[code] ?? code}</option>)}</select></label>
+   {roster&&<p className="text-sm" data-testid="status-roster-connection"><strong>{roster.label}.</strong> {roster.detail}</p>}
    <AreaDepartmentDirectory key={state+'/'+providerScope} state={state} county="" category={providerScope} agencies={savedAgencies} onOpen={onOpenSavedAgency} onCreate={onCreateAgency} onDecide={onDecideSourceRecord}/>
  </div>;
    return <section id={stateCode ? undefined : "territory-public-source-directory"} className="pi-surface p-4 space-y-3 scroll-mt-20" aria-label={countyScoped?'County provider source directory':'National source directory'}>
    <header><h2 className="text-xl font-bold text-foreground">{countyScoped ? (countyNames.get(countyFips) || countyFips) + ' EMS & Fire' : 'EMS & fire directory'}</h2></header>
+   {roster&&<p className="text-sm" data-testid="status-roster-connection"><strong>{roster.label}.</strong> {roster.detail}</p>}
    <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Sources and coverage</summary>
    {countyScoped&&<p className="text-sm text-slate-600 dark:text-slate-300">Browse EMS organizations, fire department registry listings, and individual station records separately. Address county and point county describe record location only; neither establishes the provider’s service area.</p>}
    {countyScoped&&countyTab==='ems'&&<p className="text-xs text-slate-600 dark:text-slate-300">NPPES organization listings are identity candidates; an NPI record does not confirm EMS licensure or current operations.</p>}

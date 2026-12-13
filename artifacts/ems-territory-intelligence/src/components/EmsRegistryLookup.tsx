@@ -4,7 +4,7 @@ import {
   useGetEmsRegistryMatches,
 } from "@workspace/api-client-react";
 import { ExternalLink, MapPin, RefreshCw } from "lucide-react";
-import { getEmsJurisdictionSourceCoverage } from "../data/stateEmsSourceCoverage";
+import { getEmsJurisdictionSourceCoverage, rosterConnection } from "../data/stateEmsSourceCoverage";
 import type { AgencySourceRecordAssociation } from "../types";
 import { findAgencySourceRecordAssociation } from "../services/agencySourceRecordStore";
 
@@ -71,8 +71,7 @@ export function EmsRegistryLookup({
   const data = query.data;
   const records = data?.records ?? [];
   const jurisdictionSource = getEmsJurisdictionSourceCoverage(stateCode);
-  const isFloridaLicenseReference =
-    jurisdictionSource?.coverageStatus === "official-license-reference";
+  const connection = jurisdictionSource ? rosterConnection(jurisdictionSource) : undefined;
 
   return (
     <section
@@ -115,20 +114,18 @@ export function EmsRegistryLookup({
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-100">
+              {connection && (
+                <p className="text-[11px] font-semibold text-slate-900 dark:text-slate-50" data-testid="status-roster-connection">
+                  {connection.label}. {connection.detail}
+                </p>
+              )}
+              <p className="mt-1 text-[11px] font-semibold text-slate-800 dark:text-slate-100">
                 {jurisdictionSource.name}: {jurisdictionSource.sourceName}
               </p>
               <p className="mt-1 text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
                 {jurisdictionSource.sourceScope}{" "}
                 {jurisdictionSource.appConnection}
               </p>
-              {isFloridaLicenseReference && (
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  Search using the state license number or provider name. The
-                  license record includes its own data-as-of date; it does not
-                  establish this agency’s service area or active equipment.
-                </p>
-              )}
             </div>
             <a
               href={jurisdictionSource.sourceUrl}
@@ -137,7 +134,7 @@ export function EmsRegistryLookup({
               className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-blue-700 hover:underline dark:text-blue-300"
               data-testid={`link-ems-jurisdiction-source-${jurisdictionSource.code.toLowerCase()}`}
             >
-              {isFloridaLicenseReference ? "Search license" : "Open office map"}{" "}
+              {connection?.sourceLinkLabel ?? "Open source"}{" "}
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -148,9 +145,7 @@ export function EmsRegistryLookup({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline dark:text-blue-300"
             >
-              {isFloridaLicenseReference
-                ? "Florida DOH program and roster"
-                : "EMS.gov state-system information"}{" "}
+              {connection?.directoryLinkLabel ?? "State EMS information"}{" "}
               <ExternalLink className="h-3 w-3" />
             </a>
             <span className="text-slate-500 dark:text-slate-400">
@@ -244,7 +239,6 @@ export function EmsRegistryLookup({
             >
               {data?.resultsTruncated ? 'Retrieval was incomplete; no usable organization candidates are available from the retrieved pages.' : 'No NPI organization candidates were returned for this search.'}
               That does not show whether an agency is licensed or operating.
-              Check the state roster and source links below.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -456,15 +450,6 @@ export function EmsRegistryLookup({
             href={NEMSIS_PUBLIC_SOURCE}
             note="Public operational and performance measures are aggregated; these dashboards are not an agency-by-agency licensing registry."
           />
-          {!isFloridaLicenseReference && jurisdictionSource && (
-            <p
-              className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400"
-              data-testid="status-ems-state-license-feed-not-connected"
-            >
-              This is a state-office discovery route, not a connected license
-              roster. No state-level provider records were matched by this app.
-            </p>
-          )}
         </div>
       </details>
     </section>

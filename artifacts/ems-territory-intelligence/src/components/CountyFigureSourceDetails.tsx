@@ -6,6 +6,13 @@ import type {
   CountyFigureSourceMetadata,
 } from '../types';
 import { DataLabel } from './DataLabel';
+import {
+  COUNTY_CONTEXT_FIGURES,
+  COUNTY_LEAD_FIGURES,
+  COUNTY_OPERATIONAL_FIGURES,
+  UNPUBLISHED_COUNTY_OPERATIONS,
+  hasFigureSource,
+} from '../services/countyReferenceFigures';
 
 type CountyFigureValues = Partial<Record<CountyFigureSourceKey, number | null | undefined>>;
 
@@ -26,9 +33,9 @@ interface CountyFigureSourceDetailsProps {
   className?: string;
   /**
    * 'table' (default): flat figure grid and aligned source table, used by generic surfaces.
-   * 'brief': county brief composition. Primary figures (population, average EMS transport time, cardiac arrests)
-   * lead; care/community context follows as a ledger; sources become a citation list that
-   * prints only the metadata actually supplied (no repeated "Not provided" cells).
+   * 'brief': county brief composition. Lead figures are population, age 65+, and median income.
+   * Poverty follows. Operational figures render only when a source is attached.
+   * Sources become a citation list that prints only the metadata actually supplied.
    */
   variant?: 'table' | 'brief';
 }
@@ -57,8 +64,8 @@ const BRIEF: Record<CountyFigureSourceKey, { short: string; Icon: LucideIcon; to
   povertyRatePct: { short: 'Poverty rate', Icon: HandCoins, tone: 'community', unit: '%', num: v => v.toFixed(1) },
   medianIncome: { short: 'Median income', Icon: Wallet, tone: 'community', num: v => `$${v.toLocaleString()}` },
 };
-const PRIMARY: CountyFigureSourceKey[] = ['population', 'averageTransportMinutes', 'annualCardiacArrestIncidents'];
-const CONTEXT: CountyFigureSourceKey[] = ['annualEmergencyTransports', 'primaryCathLabDistanceMiles', 'seniorPopPct', 'povertyRatePct', 'medianIncome'];
+const PRIMARY: readonly CountyFigureSourceKey[] = COUNTY_LEAD_FIGURES;
+const CONTEXT: readonly CountyFigureSourceKey[] = [...COUNTY_CONTEXT_FIGURES, ...COUNTY_OPERATIONAL_FIGURES];
 
 const safeSourceUrl = (value?: string) => {
   if (!value?.trim()) return undefined;
@@ -100,7 +107,11 @@ export const CountyFigureSourceDetails: React.FC<CountyFigureSourceDetailsProps>
   );
 
   if (variant === 'brief') {
-    const shown = (keys: CountyFigureSourceKey[]) => keys.filter(k => !omitValuesFor.includes(k));
+    const shown = (keys: readonly CountyFigureSourceKey[]) => keys.filter((key) => {
+      if (omitValuesFor.includes(key)) return false;
+      if ((COUNTY_OPERATIONAL_FIGURES as readonly CountyFigureSourceKey[]).includes(key) && !hasFigureSource(sources?.[key])) return false;
+      return true;
+    });
     const figure = (key: CountyFigureSourceKey) => {
       const b = BRIEF[key];
       const v = values[key];
@@ -118,6 +129,9 @@ export const CountyFigureSourceDetails: React.FC<CountyFigureSourceDetailsProps>
       <div className={`county-figure-source-details cv-sources cfs-brief${className ? ` ${className}` : ''}`} data-testid={`sources-county-${countyFips}`}>
         {withValues && lead.length > 0 && <dl className="cfs-lead" aria-label="Primary county figures">{lead.map(figure)}</dl>}
         {withValues && ctx.length > 0 && <dl className="cfs-ledger" aria-label="Care access and community context">{ctx.map(figure)}</dl>}
+        {withValues && shown(COUNTY_OPERATIONAL_FIGURES).length === 0 && (
+          <p className="cfs-unpublished">{UNPUBLISHED_COUNTY_OPERATIONS}</p>
+        )}
         {showCitations && attached.length > 0 && (
           <div className="cfs-cites">
             <p className="cv-section-label"><span>Sources</span></p>

@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+
+const report=JSON.parse(readFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json','utf8'));
+assert.equal(report.provenance.gitHead,execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());
+assert.equal(typeof report.provenance.trackedWorkingTreeChanged,'boolean');
+const byPath=new Map(report.datasets.map(row=>[row.path,row]));
+assert.equal(byPath.size,report.datasets.length,'Inventory paths must be unique');
+
+const tracked=(...roots)=>execFileSync('git',['ls-files','-z','--',...roots],{encoding:'utf8'})
+ .split('\0').filter(Boolean).sort();
+const app='artifacts/ems-territory-intelligence';
+const expectedByKind={
+ previous_scope_file:tracked('research',app+'/public/registry',app+'/public/data',app+'/build/data',app+'/src/data')
+  .filter(path=>/\.(json|gz|csv|zip|ts|pdf|xlsx|parquet)$/.test(path)),
+ retained_evidence_file:tracked('scripts/data/evidence'),
+ encoded_registry_file:tracked(app+'/public/registry').filter(path=>path.endsWith('.b64')),
+ build_reference_file:['scripts/fixtures/census-2026-county-identities.json'],
+};
+for(const [kind,paths] of Object.entries(expectedByKind)){
+ const observed=report.datasets.filter(row=>row.inventoryKind===kind).map(row=>row.path).sort();
+ assert.deepEqual(observed,paths,`Tracked inventory file mismatch for ${kind}`);
+ assert.equal(report.datasetInventory.fileCountsByKind[kind],paths.length);
+}
+assert.equal(Object.values(expectedByKind).reduce((sum,paths)=>sum+paths.length,0),byPath.size);
+
+const source='scripts/data/evidence/primary-hifld-fire/2026-11-26/';
+assert.equal(byPath.get(source+'original.zip')?.inventoryKind,'retained_evidence_file');
+assert.equal(byPath.get(source+'manifest.json')?.inventoryKind,'retained_evidence_file');
+assert.equal(byPath.get(app+'/public/registry/nppes/part-000.gz.b64')?.inventoryKind,'encoded_registry_file');
+assert.ok(byPath.get('scripts/fixtures/census-2026-county-identities.json')?.consumers.some(
+ ref=>ref.consumer===app+'/build/assembleProviders.ts'&&ref.kind==='exact_static_path',
+),'The Census county identity reference must trace to the production catalog build');
+if(report.buildLoaderReceipt.status==='collected'&&report.buildLoaderReceipt.trackedDatasetsReadByEither!==undefined){
+ const observed=report.datasets.filter(d=>d.runtimeReadStatus==='build_read_observed');
+ assert.equal(observed.length,report.buildLoaderReceipt.trackedDatasetsReadByEither);
+ assert.equal(observed.length+report.buildLoaderReceipt.trackedDatasetsWithoutObservedBuildRead,report.datasets.length);
+ for(const p of [app+'/build/data/department-awards.json.gz',app+'/build/data/nfirs-2024.json.gz','scripts/fixtures/census-2026-county-identities.json','research/clinical-intelligence/pecos-q4-2026/manifest.json','research/clinical-intelligence/mo-medical-direction-2026-12-02.json','research/clinical-intelligence/ohiohealth-medical-direction-2026-12-02.json']){
+  assert.equal(byPath.get(p)?.directBuildReadReceipt?.status,'read_success_observed','Expected exact direct read: '+p);
+ }
+ assert.ok(report.endpoints.find(x=>x.route==='/auth/user')?.sharedClientReferences.some(x=>x.path==='lib/replit-auth-web/src/use-auth.ts'));
+}
+assert.equal(Object.values(report.datasetDispositions).reduce((n,v)=>n+v,0),report.datasets.length);
+for(const file of ['acs-county-metrics-2024.json.gz','all-counties-database.json.gz']){
+ const row=byPath.get(app+'/src/data/'+file);
+ assert.ok(row?.importReferences.some(r=>r.assetMode==='url'&&!r.typeOnly&&r.staticEntryPaths.includes('frontend')),'Packed geographic asset import missing: '+file);
+}
+assert.equal(byPath.get(app+'/public/registry/national/PR.json')?.indexedSourceContract?.purpose,'retained_outside_51_jurisdiction_catalog');
+assert.equal(byPath.get(app+'/public/registry/usfa-stations/FL.json')?.indexedSourceContract?.purpose,'review_only_historical_station_evidence');
+assert.equal(byPath.get(app+'/public/registry/nppes/part-003.gz.b64')?.indexedSourceContract?.purpose,'optional_bulk_registry_candidate_import');
+const reviewed=report.datasets.filter(row=>row.sourceDispositionContract);
+const trackedRepositoryPaths=new Set(tracked());
+const reachableByModule=new Map(report.dependencyTrace.nodes.map(node=>[node.path,node.reachableFrom]));
+// Regression: a valid service consuming a dataset must not itself be classified as a dataset.
+const areaSource=app+'/public/data/medicaid/areas.json';
+const areaConsumer=app+'/src/services/medicaidAreaEvidence.ts';
+assert.equal(byPath.get(areaSource)?.sourceDispositionContract?.consumer,areaConsumer);
+assert.ok(trackedRepositoryPaths.has(areaConsumer));
+assert.ok(!byPath.has(areaConsumer),'Executable geographic consumer is not a dataset');
+assert.equal(reviewed.length,20,'Explicit reviewed source role population');
+for(const row of reviewed){
+ const contract=row.sourceDispositionContract;
+ assert.ok(contract.scope&&contract.remainingVerification&&contract.purpose);
+ if(contract.consumer)assert.ok(trackedRepositoryPaths.has(contract.consumer),'Documented source consumer is missing: '+contract.consumer);
+ if(['browser_geographic_source_contract','review_only_browser_source_contract'].includes(contract.purpose)){
+  assert.ok(reachableByModule.get(contract.consumer)?.includes('frontend'),'Documented browser consumer lost its frontend dependency path: '+row.path);
+ }
+ if(contract.purpose==='retained_unverified_legacy_no_delivery'){
+  assert.equal(row.disposition,contract.purpose);
+  assert.ok(!row.importReferences.some(ref=>!ref.typeOnly&&ref.staticEntryPaths.length));
+  assert.notEqual(row.runtimeReadStatus,'build_read_observed');
+ }
+}
+assert.equal(reviewed.filter(r=>r.sourceDispositionContract.purpose==='retained_unverified_legacy_no_delivery').length,3);
+assert.equal(reviewed.filter(r=>['browser_geographic_source_contract','review_only_browser_source_contract'].includes(r.sourceDispositionContract.purpose)).length,5);
+console.log('Tracked dataset inventory verified',JSON.stringify(report.datasetInventory.fileCountsByKind));

@@ -1,0 +1,11 @@
+# National capital replacement opportunity verification
+
+Scope: existing canonical provider equipment evidence and its capitalProject metadata. No new database or automatic pipeline records. The provider, national/state/county equipment queue, discovery/coaching source facts and pre-call questions consume the same state reducer. Directory association is not deployment or service area. Package amounts are preserved per document and never summed.
+
+The reducer distinguishes proposal, approval, named-vendor or restricted procurement, notice status review, current competitive notice, award/order, receipt, deployment, cancellation, conflicting or mixed-scope evidence. An active competitive notice requires a same-day official status check, valid future deadline, explicit competitive method and unambiguous exact project scope. No inferred purchasing dates, budgets, contacts, opportunity value or ownership. A named vendor is not proof of sole-source law. Multiple categories cannot close one another. An explicit related program deployment does not prove exact project completion.
+
+Brownsville: original November 27 agenda preview (https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3641) and December 3 official confirmation (https://www.brownsvilletx.gov/m/Newsflash/Home/Detail/3664) of the December 1 approval are bound to the same project. Twenty LIFEPAK 35 monitors and a $900,000 combined package are authorized, not delivered or paid. Incumbent and current balance are unknown. Do not count as open competitive opportunity. The source confirms acquisition modernization, not an explicit replacement cohort.
+
+Existing retained records for Odessa, Muskegon, Lauderhill, Bothell and municipal device approvals are structured without claiming new purchases or dates. Flagler's August deployment remains program-level, and Newport's draft action and Westbrook's first reading are not promoted. Source coverage remains partial; no national completeness claim.
+
+Verification: unit tests exercise stale notices, expired deadlines, conflicting notices, invalid dates, partial date precision, separate categories, cancellation and exact vs related deployment; full existing profile presentation and integration checks remain required.

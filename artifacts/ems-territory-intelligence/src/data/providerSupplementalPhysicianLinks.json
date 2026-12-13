@@ -1,0 +1,431 @@
+[
+  {
+    "roleId": "supplemental:75a4563b0f7b3957b7ca1385",
+    "registryKey": "FDID:WI:13010",
+    "originalName": "Megan Gussick, MD",
+    "fullName": "Megan Elizabeth Gussick",
+    "npi": "1346500642",
+    "license": "WI 62208 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Megan",
+      "middleInitial": "E",
+      "last": "Gussick",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1346500642"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.wemsaexpo.com/wemsa2026/speaker/1890330/megan-gussick"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:4331632004393ec3084bd42b",
+    "registryKey": "FDID:WI:13010",
+    "originalName": "Michael Spigner, MD",
+    "fullName": "Michael Francis Spigner",
+    "npi": "1417319427",
+    "license": "WI 74909-20 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Michael",
+      "middleInitial": "F",
+      "last": "Spigner",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1417319427"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://ems.emed.wisc.edu/medical-direction/medical-directors/"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:c6b92283edae012409b6b2a8",
+    "registryKey": "FDID:WI:13020",
+    "originalName": "Michael Lohmeier, MD",
+    "fullName": "Michael Thomas Lohmeier",
+    "npi": "1669681482",
+    "license": "WI 56110 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Michael",
+      "middleInitial": "T",
+      "last": "Lohmeier",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1669681482"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://media.uwhealth.org/experts/michael-lohmeier/"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:f14c72dd1cd2097bca861d79",
+    "registryKey": "FDID:WI:23070",
+    "originalName": "Michael Spigner, MD",
+    "fullName": "Michael Francis Spigner",
+    "npi": "1417319427",
+    "license": "WI 74909-20 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Michael",
+      "middleInitial": "F",
+      "last": "Spigner",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1417319427"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://ems.emed.wisc.edu/medical-direction/medical-directors/"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:8672bd78bbb625a239569033",
+    "registryKey": "NPI:1033321831",
+    "originalName": "Aaron Klassen, MD",
+    "fullName": "Aaron Bradley Klassen",
+    "npi": "1750745428",
+    "license": "MN 62563 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Aaron",
+      "middleInitial": "B",
+      "last": "Klassen",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1750745428"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/klassen-aaron-b-m-d-m-a/bio-20522635"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:8458a5852633863b65f691cf",
+    "registryKey": "NPI:1366515959",
+    "originalName": "Dennis Laudon, MD",
+    "fullName": "Dennis A Laudon",
+    "npi": "1235103524",
+    "license": "MN 33569 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Dennis",
+      "middleInitial": "A",
+      "last": "Laudon",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1235103524"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/laudon-dennis-a-m-d/bio-20054403"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:44f36c3c48c00a76f13460d9",
+    "registryKey": "NPI:1477638658",
+    "originalName": "Aaron Klassen, MD",
+    "fullName": "Aaron Bradley Klassen",
+    "npi": "1750745428",
+    "license": "MN 62563 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Aaron",
+      "middleInitial": "B",
+      "last": "Klassen",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1750745428"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/klassen-aaron-b-m-d-m-a/bio-20522635"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:d381b2406cb1b143a75e5158",
+    "registryKey": "NPI:1689653610",
+    "originalName": "Michael Mancera, MD",
+    "fullName": "Michael Andrew Mancera",
+    "npi": "1922236322",
+    "license": "WI 60717 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Michael",
+      "middleInitial": "A",
+      "last": "Mancera",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1922236322"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://find-doctor.ama-assn.org/doctor/michael-andrew-mancera-md/28797635"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:c8eb18091dacdd932c9b8af0",
+    "registryKey": "NPI:1689672628",
+    "originalName": "Dennis Laudon, MD",
+    "fullName": "Dennis A Laudon",
+    "npi": "1235103524",
+    "license": "MN 33569 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Dennis",
+      "middleInitial": "A",
+      "last": "Laudon",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1235103524"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/laudon-dennis-a-m-d/bio-20054403"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:a50ecf8b1dae27688a826207",
+    "registryKey": "NPI:1801132600",
+    "originalName": "Dennis Laudon, MD",
+    "fullName": "Dennis A Laudon",
+    "npi": "1235103524",
+    "license": "MN 33569 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Dennis",
+      "middleInitial": "A",
+      "last": "Laudon",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1235103524"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/laudon-dennis-a-m-d/bio-20054403"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:d0dee1d0896f1095c5b34a6a",
+    "registryKey": "NPI:1881701258",
+    "originalName": "Michael Lohmeier, MD",
+    "fullName": "Michael Thomas Lohmeier",
+    "npi": "1669681482",
+    "license": "WI 56110 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Michael",
+      "middleInitial": "T",
+      "last": "Lohmeier",
+      "city": "Madison",
+      "state": "WI",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1669681482"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://media.uwhealth.org/experts/michael-lohmeier/"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:bd40738e20a3ef072551ad9e",
+    "registryKey": "NPI:1881764041",
+    "originalName": "Aaron Klassen, MD",
+    "fullName": "Aaron Bradley Klassen",
+    "npi": "1750745428",
+    "license": "MN 62563 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Aaron",
+      "middleInitial": "B",
+      "last": "Klassen",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1750745428"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/klassen-aaron-b-m-d-m-a/bio-20522635"
+      }
+    ]
+  },
+  {
+    "roleId": "supplemental:bff8a03dcf7011ac796a6452",
+    "registryKey": "NPI:1972702876",
+    "originalName": "Dennis Laudon, MD",
+    "fullName": "Dennis A Laudon",
+    "npi": "1235103524",
+    "license": "MN 33569 (NPPES reported; board status unverified)",
+    "expectedCms": {
+      "first": "Dennis",
+      "middleInitial": "A",
+      "last": "Laudon",
+      "city": "Rochester",
+      "state": "MN",
+      "type": "Emergency Medicine"
+    },
+    "corroboration": [
+      {
+        "label": "CMS NPPES individual registry identity",
+        "date": "Accessed 2026-12-02",
+        "url": "https://npiregistry.cms.hhs.gov/provider-view/1235103524"
+      },
+      {
+        "label": "CMS 2024 individual physician utilization, matching name and practice location",
+        "date": "CY2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-05/7323ba02-52e7-4a86-b2ce-ad210c25d9aa/MUP_PHY_R26_P05_V10_D24_Prov.csv"
+      },
+      {
+        "label": "Professional or institutional affiliation corroboration",
+        "date": "Accessed 2026-12-02",
+        "url": "https://www.mayoclinic.org/biographies/laudon-dennis-a-m-d/bio-20054403"
+      }
+    ]
+  }
+]

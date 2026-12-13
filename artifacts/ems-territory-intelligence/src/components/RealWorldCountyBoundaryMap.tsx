@@ -9,20 +9,26 @@ import {ALL_50_STATES_SUMMARIES} from '../data/nationalGeographicData';
  */
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { countyReferenceFigures } from '../services/countyReferenceFigures';
+import { ACS_COUNTY_SOURCE } from '../data/acsCountyData';
+import { CountySiteMap } from './CountySiteMap';
 import { Agency } from '../types';
 import {
   countyBoundaryHierarchy,
   CountyBoundaryNode,
+  GeoJsonGeometry,
   StateHierarchyNode,
   SvgProjectedCounty,
 } from '../services/countyBoundaryHierarchyService';
+import { PublicProviderEvidenceCoverage } from './PublicProviderEvidenceCoverage';
+import { RegionalAedSources } from './RegionalAedSources';
 import { CountyFigureSourceDetails } from './CountyFigureSourceDetails';
 import { FEMA_NRI_RATING_COLORS } from '../utils/femaNriRisk';
 import {
   getGetNriCountyContextQueryKey,
   useGetNriCountyContext,
 } from '@workspace/api-client-react';
-import { ExternalLink, ChevronRight, ArrowLeft, Users, HeartPulse, Ambulance, Hospital, ZoomIn, ZoomOut, Maximize2, MapPin, Map as MapIcon, ShieldAlert, Landmark, Timer, Shield, BadgeDollarSign, HeartHandshake, FileText } from 'lucide-react';
+import { ExternalLink, ChevronRight, ArrowLeft, Users, ZoomIn, ZoomOut, Maximize2, MapPin, Map as MapIcon, ShieldAlert, Landmark, Shield, BadgeDollarSign, HeartHandshake, FileText } from 'lucide-react';
 import { formatCoordinates } from '../utils/countyPresentation';
 import './countyGeoTokens.css';
 import './CountyFigures.css';
@@ -64,17 +70,19 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
     { includeAgencyRecords: selectedCountyName !== 'all' },
   ),[equipmentAgencies,equipmentFilter,selectedCountyName]);
   const [isLoadingBoundaries, setIsLoadingBoundaries] = useState<boolean>(false);
+  const [googleMapsApiKey] = useState(() => {
+    const envKey = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GOOGLE_MAPS_API_KEY || '';
+    try {
+      return envKey || localStorage.getItem('gmp_api_key') || '';
+    } catch {
+      return envKey;
+    }
+  });
   const [boundaryVersion, setBoundaryVersion] = useState<number>(0);
   const [previewCountyFips, setPreviewCountyFips] = useState<string | null>(null);
   const [hoveredCountyFips, setHoveredCountyFips] = useState<string | null>(null);
-  const [hoveredCityName, setHoveredCityName] = useState<string | null>(null);
   const [countyMapViewBox, setCountyMapViewBox] = useState('0 0 720 400');
   const countyMapPathsRef = useRef<SVGGElement>(null);
-  const singleCountyRef = useRef<SVGGElement>(null);
-  const singleSvgRef = useRef<SVGSVGElement>(null);
-  const [singleMapScale, setSingleMapScale] = useState(1);
-  const [compactCountyMap, setCompactCountyMap] = useState(false);
-  const [singleViewBox, setSingleViewBox] = useState('0 0 520 340');
   const [countyMapLayer] = useState<'nri-risk'>('nri-risk');
   const [countyZoom, setCountyZoom] = useState(1);
   const [countyPan, setCountyPan] = useState({ x: 0, y: 0 });
@@ -244,38 +252,6 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
     return stateNode.countiesByName[clean] || stateNode.countiesByName[raw] || null;
   }, [stateNode, selectedCountyName, boundaryVersion]);
 
-  const projectedSingleCounty = useMemo(() => {
-    if (!activeCountyNode) return null;
-    return countyBoundaryHierarchy.projectSingleCountyBoundaryToSvg(activeCountyNode, agencies, 520, 340, 32);
-  }, [activeCountyNode, agencies, boundaryVersion]);
-
-  useLayoutEffect(() => {
-    const group = singleCountyRef.current;
-    if (!group || !projectedSingleCounty) return;
-    try {
-      const b = group.getBBox();
-      if (b.width <= 0 || b.height <= 0) return;
-      const pad = Math.max(14, Math.max(b.width, b.height) * 0.05);
-      setSingleViewBox([b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2].map((v) => Number(v.toFixed(1))).join(' '));
-    } catch {
-      setSingleViewBox('0 0 520 340');
-    }
-  }, [projectedSingleCounty]);
-
-  useLayoutEffect(() => {
-    const svg = singleSvgRef.current;
-    if (!svg) return;
-    const resize = () => {
-      const scale = svg.getScreenCTM()?.a;
-      if (scale && scale > 0) setSingleMapScale(scale);
-      setCompactCountyMap(svg.getBoundingClientRect().width < 420);
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(svg);
-    return () => observer.disconnect();
-  }, [singleViewBox, activeCountyNode?.countyFips]);
-
   const inspectedCounty: SvgProjectedCounty | null = useMemo(() => {
     if (previewCountyFips) {
       const found = projectedState.projectedCounties.find((c) => c.countyFips === previewCountyFips);
@@ -290,6 +266,10 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
   const inspectedNri = inspectedCounty
     ? nriByCountyFips.get(inspectedCounty.countyFips) ?? null
     : null;
+  const countyFigures = activeCountyNode ? countyReferenceFigures(activeCountyNode.countyRecord, ACS_COUNTY_SOURCE) : undefined;
+  const inspectedFigures = inspectedCounty
+    ? countyReferenceFigures(inspectedCounty.node.countyRecord, ACS_COUNTY_SOURCE)
+    : undefined;
   const activeCountyNri = activeCountyNode
     ? nriByCountyFips.get(activeCountyNode.countyFips) ?? null
     : null;
@@ -391,6 +371,7 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
         </header>
       )}
 
+      {!activeCountyNode && <>
       <EquipmentMapFilter value={equipmentFilter} onChange={setEquipmentFilter} agencies={equipmentAgencies} scopeLabel="loaded records for this state and provider scope, before county selection"/>
       {isEquipmentMapActive&&<EquipmentCoverageLegend
         note={`County records are matched by FIPS or an unambiguous county name within ${stateNode.stateName}. “Both found in area” may be different agencies; candidate records still need confirmation. ${equipmentCoverage.unassignedCounty} loaded records have unresolved county geography and are not assigned to a county.`}
@@ -402,6 +383,7 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
         {' '}equipment details recorded {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.reported||0} · no substantive equipment entry {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.unreported||0}.
         {' '}Loaded-record counts, not a complete equipment census.
       </p>}
+      </>}
       {/* Mode A: statewide county boundaries + inspector */}
       {!activeCountyNode && (
         <>
@@ -580,24 +562,16 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
                     </dl>
                   </header>
 
-                  {(() => {
-                    const rec = inspectedCounty.node.countyRecord;
-                    const n = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-                    const na = <span className="cfs-na">Not reported</span>;
-                    return (
-                      <div className="ci-figs cfs-brief">
-                        <dl className="cfs-lead" aria-label="Primary county figures">
-                          <div className="cfs-fig" data-tone="community"><dt><Users className="cfs-ico" aria-hidden="true" />Population</dt><dd>{(inspectedCounty.population == null ? 'Not available' : inspectedCounty.population.toLocaleString())}</dd></div>
-                          <div className="cfs-fig" data-tone="ops"><dt><Timer className="cfs-ico" aria-hidden="true" />Avg transport time</dt><dd>{n(inspectedCounty.averageTransportMinutes) ? <>{inspectedCounty.averageTransportMinutes}<small>min</small></> : na}</dd></div>
-                          <div className="cfs-fig" data-tone="cardiac"><dt title="Out-of-hospital cardiac arrest (OHCA) incidents per year"><HeartPulse className="cfs-ico" aria-hidden="true" />Cardiac arrests</dt><dd>{n(rec?.annualCardiacArrestIncidents) ? <>{rec!.annualCardiacArrestIncidents.toLocaleString()}<small>/yr</small></> : na}</dd></div>
-                        </dl>
-                        <dl className="cfs-ledger" aria-label="Supporting county figures">
-                          <div className="cfs-fig" data-tone="ops"><dt title="Emergency EMS transports per year"><Ambulance className="cfs-ico" aria-hidden="true" />EMS transports</dt><dd>{n(rec?.annualEmergencyTransports) ? <>{rec!.annualEmergencyTransports.toLocaleString()}<small>/yr</small></> : na}</dd></div>
-                          <div className="cfs-fig" data-tone="access"><dt><Hospital className="cfs-ico" aria-hidden="true" />Nearest cath lab</dt><dd>{n(rec?.primaryCathLabDistanceMiles) ? <>{rec!.primaryCathLabDistanceMiles.toFixed(1)}<small>mi</small></> : na}</dd></div>
-                        </dl>
-                      </div>
-                    );
-                  })()}
+                  {inspectedFigures && (
+                    <CountyFigureSourceDetails
+                      countyFips={inspectedCounty.countyFips}
+                      sources={inspectedFigures.sources}
+                      record={inspectedFigures.values}
+                      variant="brief"
+                      showGeneralNotes={false}
+                      showCitations={false}
+                    />
+                  )}
 
                   <section className="ci-fema" style={riskStyle(inspectedNri?.riskRating)} aria-label="FEMA National Risk Index">
                     <h5 className="ci-section"><Shield className="ci-ico" aria-hidden="true" />FEMA natural hazard</h5>
@@ -648,102 +622,19 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
               )}
             </div>
           </div>
+          <PublicProviderEvidenceCoverage state={stateNode.stateCode} />
+          <RegionalAedSources state={stateNode.stateCode} />
           {sourceStrip}
           {unmatchedSection}
         </>
       )}
 
       {/* Mode B: single county boundary + places */}
-      {activeCountyNode && projectedSingleCounty && (
+      {activeCountyNode && (
         <>
           <div className="cv-state-grid county-selected-grid">
-            <div className="cv-map-panel county-geo county-single-map-panel county-municipality-map-panel">
-              <div className="cv-map-head">
-                <strong className="cv-head-ico"><MapIcon aria-hidden="true" />{activeCountyNode.countyName} boundary and mapped places</strong>
-                <span className="tabular-nums">{activeCountyNode.landAreaSqMiles.toLocaleString()} sq mi · FIPS {activeCountyNode.countyFips}</span>
-              </div>
-              <div className="cv-map-stage cv-map-stage--county">
-                <svg
-                  ref={singleSvgRef}
-                  viewBox={singleViewBox}
-                  preserveAspectRatio="xMidYMid meet"
-                  className="county-single-map-svg select-none"
-                  role="group"
-                  aria-label={`${activeCountyNode.countyName} boundary with ${projectedSingleCounty.cityPins.length} mapped places`}
-                >
-                  <g ref={singleCountyRef}>
-                    {projectedSingleCounty.svgPath && (
-                      <path d={projectedSingleCounty.svgPath} fill={isEquipmentMapActive?'#FFF4E3':'#1A3456'} stroke={isEquipmentMapActive?'#B78B63':'#7FA7F5'} strokeWidth={2.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                    )}
-                    {projectedSingleCounty.cityPins.map((pin) => {
-                      const isSelected = selectedCityName.toLowerCase() === pin.cityName.toLowerCase();
-                      const isHovered = hoveredCityName === pin.cityName;
-                      const showLabel = isSelected || isHovered || pin.isCountySeat || (!compactCountyMap && projectedSingleCounty.cityPins.length <= 10);
-                      const label = pin.cityName.length > 22 && !isHovered && !isSelected ? `${pin.cityName.slice(0, 20)}…` : pin.cityName;
-                      const [viewX, , viewWidth] = singleViewBox.split(' ').map(Number);
-                      const labelOnLeft = pin.svgX > viewX + viewWidth * 0.65;
-                      return (
-                        <g
-                          key={pin.cityName}
-                          className="cv-pin"
-                          tabIndex={0}
-                          role="button"
-                          aria-pressed={isSelected}
-                          data-selected={isSelected}
-                          aria-label={`${pin.cityName}${pin.isCountySeat ? ', county seat' : ''}. Show providers for this place`}
-                          onMouseEnter={() => setHoveredCityName(pin.cityName)}
-                          onMouseLeave={() => setHoveredCityName(null)}
-                          onFocus={() => setHoveredCityName(pin.cityName)}
-                          onBlur={() => setHoveredCityName(null)}
-                          onClick={() => onSelectCity(pin.cityName, activeCountyNode.countyName, stateNode.stateCode)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault();
-                              onSelectCity(pin.cityName, activeCountyNode.countyName, stateNode.stateCode);
-                            }
-                          }}
-                        >
-                          <circle className="cv-pin-ring" cx={pin.svgX} cy={pin.svgY} r={12 / singleMapScale} />
-                          <circle
-                            cx={pin.svgX}
-                            cy={pin.svgY}
-                            r={(isSelected || isHovered ? 6 : pin.isCountySeat ? 6 : 4) / singleMapScale}
-                            fill={isSelected ? '#FFFFFF' : pin.isCountySeat ? '#F5B94A' : '#9DBBF7'}
-                            stroke={isSelected ? '#2456C8' : '#0C1829'}
-                            strokeWidth={isSelected ? 3 : 2}
-                            vectorEffect="non-scaling-stroke"
-                          />
-                          {showLabel && (
-                            <text
-                              className="cv-pin-label"
-                              x={pin.svgX + (labelOnLeft ? -10 : 10) / singleMapScale}
-                              y={pin.svgY + 4 / singleMapScale}
-                              textAnchor={labelOnLeft ? 'end' : 'start'}
-                              fontSize={12 / singleMapScale}
-                              fontWeight={isSelected ? 700 : 600}
-                              fill={isEquipmentMapActive?'#49372C':'#F3F7FC'}
-                              stroke="#0C1829"
-                              strokeWidth={3 / singleMapScale}
-                              paintOrder="stroke"
-                            >
-                              {label}
-                            </text>
-                          )}
-                          <title>
-                            {`${pin.cityName} · ZIP ${pin.zipCodes.join(', ') || 'not listed'} · ${formatCoordinates(pin.latitude, pin.longitude, 4)} · ${pin.providersCount} provider records`}
-                          </title>
-                        </g>
-                      );
-                    })}
-                  </g>
-                </svg>
-              </div>
-              <div className="cv-legend">
-                <span><span className="cv-dot" style={{ backgroundColor: '#F5B94A' }} />County seat · {activeCountyNode.countySeat}</span>
-                <span><span className="cv-dot" style={{ backgroundColor: '#9DBBF7' }} />Place</span>
-                <span><span className="cv-dot" style={{ backgroundColor: '#FFFFFF', boxShadow: '0 0 0 2px #2456C8' }} />Selected</span>
-              </div>
-            </div>
+            <CountySiteMap key={activeCountyNode.countyFips} county={activeCountyNode} apiKey={googleMapsApiKey} scope={providerScope} selectedCity={selectedCityName}
+              onCity={name=>onSelectCity(name,activeCountyNode.countyName,stateNode.stateCode)}/>
 
             <section className="cv-panel county-geo county-reference-panel county-city-directory-panel" aria-label={`${activeCountyNode.countyName} county reference`} data-testid="county-reference-panel">
               <div className="cv-geo-head">
@@ -752,7 +643,7 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
                   <h4 className="cv-geo-title">{activeCountyNode.countyName}</h4>
                   <p className="county-reference-meta">{stateNode.stateName} · County FIPS {activeCountyNode.countyFips}</p>
                 </div>
-                <p className="cv-geo-note">County-level context for confirmation; not agency-level values.</p>
+                <p className="cv-geo-note">County-wide figures · population, age, poverty, and income from the Census ACS.</p>
                 {selectedCityName !== 'all' && onShowAllPlaces && (
                   <button type="button" onClick={onShowAllPlaces} className="cv-btn cv-btn--ghost shrink-0" data-testid="button-show-all-places">
                     <ArrowLeft aria-hidden="true" /> Show all places
@@ -764,8 +655,8 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
                 <h5 className="county-ref-section-title" id="county-reference-figures-title"><Users aria-hidden="true" />County figures</h5>
                 <CountyFigureSourceDetails
                   countyFips={activeCountyNode.countyFips}
-                  sources={activeCountyNode.countyRecord.figureSources}
-                  record={activeCountyNode.countyRecord}
+                  sources={countyFigures?.sources}
+                  record={countyFigures?.values}
                   variant="brief"
                   showGeneralNotes={false}
                   showCitations={false}
@@ -797,19 +688,34 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
 
               <section className="county-reference-section county-reference-sources" aria-labelledby="county-reference-sources-title">
                 <h5 className="county-ref-section-title" id="county-reference-sources-title"><FileText aria-hidden="true" />Sources &amp; coverage</h5>
-                <CountyFigureSourceDetails
+                <details><summary>County data sources and reporting periods</summary><CountyFigureSourceDetails
                   countyFips={activeCountyNode.countyFips}
-                  sources={activeCountyNode.countyRecord.figureSources}
+                  sources={countyFigures?.sources}
                   showValues={false}
                   showGeneralNotes
                   variant="brief"
                   className="cv-ref-figures"
-                />
+                /></details>
+                <PublicProviderEvidenceCoverage state={stateNode.stateCode} county={activeCountyNode.countyFips} />
+                <RegionalAedSources state={stateNode.stateCode} county={activeCountyNode.countyFips} />
                 {sourceStrip}
               </section>
 
             </section>
           </div>
+          <details className="county-layer-options"><summary>Equipment map layers</summary>
+      <EquipmentMapFilter value={equipmentFilter} onChange={setEquipmentFilter} agencies={equipmentAgencies} scopeLabel="loaded records for this state and provider scope, before county selection"/>
+      {isEquipmentMapActive&&<EquipmentCoverageLegend
+        note={`County records are matched by FIPS or an unambiguous county name within ${stateNode.stateName}. “Both found in area” may be different agencies; candidate records still need confirmation. ${equipmentCoverage.unassignedCounty} loaded records have unresolved county geography and are not assigned to a county.`}
+      />}
+      {isEquipmentMapActive&&inspectedCounty&&<p className="cv-note" role="status" data-testid={`equipment-county-rollup-${inspectedCounty.countyFips}`}>
+        {inspectedCounty.countyName} · {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.total||0} loaded records ·
+        {' '}ZOLL {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.zoll||0} · other makers {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.competitor||0} ·
+        {' '}mixed {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.mixed||0} · no recognized maker {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.unknown||0} ·
+        {' '}equipment details recorded {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.reported||0} · no substantive equipment entry {equipmentCoverage.byCounty[inspectedCounty.countyFips]?.unreported||0}.
+        {' '}Loaded-record counts, not a complete equipment census.
+      </p>}
+          </details>
           {unmatchedSection}
         </>
       )}

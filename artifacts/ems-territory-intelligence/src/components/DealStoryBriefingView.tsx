@@ -83,12 +83,12 @@ export const DealStoryBriefingView: React.FC<DealStoryBriefingViewProps> = ({
     ? `the reported ${reportedDefibAge}-year-old ${defibBrand} fleet`
     : 'your current monitor fleet';
   const generated=agency.verificationSource?.includes('Geographic prospect generator');
-  const hasTcoInputs = !generated && hasReportedDefibCount && agency.installedFleet.defibUnitsCount > 0;
+  const hasTcoInputs = !generated && hasReportedDefibCount && tco.unitCount > 0;
   const fiveYrSavings = hasTcoInputs ? `$${Math.round(tco.fiveYearOperatingSavings / 1000)}K` : 'Not calculated';
   const tradeIn = hasTcoInputs ? `$${Math.round(tco.totalTradeInCredit / 1000)}K` : 'Not calculated';
   const tcoMethod = hasTcoInputs
     ? `Inputs: ${reportMetric(tco.unitCount)} reported defibrillator units; five years; benchmark ${tco.incumbentModel} vs ${tco.zollModel}; per-unit annual service ${reportCurrency(tco.matchedIntel.incumbentAnnualServicePerUnit)} vs ${reportCurrency(tco.matchedIntel.zollAnnualServicePerUnit)}, 5-year batteries ${reportCurrency(tco.matchedIntel.incumbentBattery5YrCostPerUnit)} vs ${reportCurrency(tco.matchedIntel.zollBattery5YrCostPerUnit)}, annual consumables ${reportCurrency(tco.matchedIntel.incumbentConsumableAnnualPerUnit)} vs ${reportCurrency(tco.matchedIntel.zollConsumableAnnualPerUnit)}, and separate trade-in assumption ${reportCurrency(tco.matchedIntel.zollTradeInCreditPerUnit)}/unit. Operating differences exclude trade-in; these are modeled values, not an agency quote.`
-    : 'Not calculated: no positive reported defibrillator unit count.';
+    : 'Not calculated: a positive whole reported monitor count and an unambiguous benchmark model are required.';
   const recoverableEstimate = 'Not calculated — agency-specific inputs and a reproducible method are unavailable.';
   const hasGrant = Boolean(agency.grantStatus?.afgAwarded);
   const grantAmt = reportCurrency(agency.grantStatus?.afgAwardAmount);

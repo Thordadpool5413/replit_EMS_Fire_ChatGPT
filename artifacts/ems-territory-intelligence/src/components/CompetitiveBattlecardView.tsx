@@ -48,7 +48,8 @@ export const CompetitiveBattlecardView: React.FC<CompetitiveBattlecardViewProps>
     return COMPETITOR_HARDWARE_INTEL.find(i => i.id === selectedIntelId) || initialIntel;
   }, [selectedIntelId, initialIntel]);
 
-  const unitCount = Math.max(4, agency.installedFleet?.defibUnitsCount || 8);
+  const reportedUnits=agency.installedFleet?.defibUnitsCount;
+  const unitCount=typeof reportedUnits==='number'&&Number.isSafeInteger(reportedUnits)&&reportedUnits>0?reportedUnits:0;
   const fiveYrTco = useMemo(() => {
     return calculateAgencyFleetTco(agency, 5, unitCount, activeIntel.id);
   }, [agency, unitCount, activeIntel]);
@@ -124,7 +125,7 @@ export const CompetitiveBattlecardView: React.FC<CompetitiveBattlecardViewProps>
 
           <div className="flex items-center gap-2 shrink-0">
             <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-              +${Math.round(fiveYrTco.totalSavingsIncludingTradeIn / 1000)}K Total 5-Yr Net Savings
+              {unitCount>0 ? `${Math.round(fiveYrTco.fiveYearOperatingSavings/1000)}K illustrative operating difference` : 'Fleet estimate not calculated'}
             </span>
             {onOpenFullProfile && (
               <button
@@ -263,10 +264,10 @@ export const CompetitiveBattlecardView: React.FC<CompetitiveBattlecardViewProps>
             <tr>
               <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-200">Total 5-Yr Fleet Impact ({unitCount} Units)</td>
               <td className="py-3 px-4 font-mono text-rose-700 dark:text-rose-400 font-semibold tabular-nums">
-                ${fiveYrTco.incumbentOperatingTotal.toLocaleString()} operating cost
+                {unitCount>0?`${fiveYrTco.incumbentOperatingTotal.toLocaleString()} illustrative operating cost`:'Not calculated'}
               </td>
               <td className="py-3 px-4 font-mono text-emerald-700 dark:text-emerald-400 bg-blue-50/30 dark:bg-blue-950/10 font-bold text-sm tabular-nums">
-                +${fiveYrTco.totalSavingsIncludingTradeIn.toLocaleString()} Net 5-Yr Savings
+                {unitCount>0?`${fiveYrTco.fiveYearOperatingSavings.toLocaleString()} illustrative operating difference`:'Not calculated'}
               </td>
             </tr>
           </tbody>
@@ -285,7 +286,7 @@ export const CompetitiveBattlecardView: React.FC<CompetitiveBattlecardViewProps>
               When Chief Says: "We're comfortable renewing our Stryker ProCare service agreement"
             </span>
             <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
-              <strong>TM Response:</strong> "Chief, ProCare contracts on {activeIntel.incumbentModel} typically escalate +14%–18% annually as parts become obsolete. Over 5 years across {unitCount} units, you will spend ${fiveYrTco.incumbentServiceTotal.toLocaleString()} just keeping legacy hardware certified. That same budget pays for a brand new ZOLL fleet under Sourcewell with ${fiveYrTco.totalTradeInCredit.toLocaleString()} in immediate cash trade-in credits."
+              <strong>TM Response:</strong> Confirm the actual service terms, current quantities and written trade-in eligibility before comparing operating cost or replacement capital.
             </p>
           </div>
 

@@ -3,6 +3,7 @@ import { effectiveFactValue, type FactReviewEntry } from './factReviewStore';
 import { calculateScore, calculatePulseIqContributions } from '../utils/pulseIqScoring';
 
 export const REVIEW_FIELDS: Record<string, { path: string; numeric?: boolean; integer?: boolean }> = {
+  'aed.model': {path:'installedFleet.aedBrand'}, 'aed.quantity': {path:'installedFleet.aedUnitsCount',numeric:true,integer:true},
   'monitor.model': {path:'installedFleet.defibBrand'}, 'monitor.quantity': {path:'installedFleet.defibUnitsCount',numeric:true,integer:true},
   'monitor.age': {path:'installedFleet.defibAgeYears',numeric:true}, 'monitor.warranty': {path:'installedFleet.defibWarrantyStatus'},
   'cpr.model': {path:'installedFleet.mechanicalCPR'}, 'cpr.quantity': {path:'installedFleet.cprUnitsCount',numeric:true,integer:true},

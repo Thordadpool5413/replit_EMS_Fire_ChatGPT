@@ -1,0 +1,13 @@
+# End to end intelligence integration verification
+
+This is an extension of the existing reconciliation and provider catalog build, not a new database or application.
+
+The verified predecessor (workflow 47250381191) recovered 521 historical station records and reduced held reconciliation entries by 530 to 103,899. Nine records lacked usable historical measurements. That is the source relationship baseline, not the expected result of the new field coverage expansion.
+
+The public brief projection now detects unregistered populated roots, nested paths and fact categories, and preserves native incident observations, award records, source edition diagnostics, evidence identity metadata and Medicaid identity/annual records. Repeated raw and normalized views are nonadditive. The public allowlist withholds unknown values. A successful source load with no rows is not proof that the agency lacks the information.
+
+The supplemental adapter uses the existing retained official enrollment and credential shards, Washington rate-owner and contractor records, archived station shard, and NPPES secondary source rows joined to the existing exact practice reconciliation ledger. Source dates, identities, roles, row identifiers and reporting scopes are retained. Geography and provider relationships are never inferred from a name or address alone. The canonical build invokes the same adapter and field projection used by public and saved provider source sections. The independent Python verifier compares every provider's supplemental row and populated field counts against the shipped source shards and reconciliation totals. State and county summaries use existing verified geographic relationships.
+
+Ten existing public discovery response pathways now record bounded, session-local path occurrence differences at the actual validation boundary. The response is not refetched or modified by tracing. There is no persistence, value logging or new data acquisition. Path overlap does not establish value equality, complete upstream ingestion, provider association or actual display. The source-to-destination summary shows these limits.
+
+Acceptance requires full CI, independent source row conservation and renderer tests. This increment does not establish completeness for all 589 retained files, every server-side upstream payload, private PostgreSQL records or nested JSON fields, all calculations, every business consumer or deployed Replit browser behavior. Continue expanding the same verification contracts and repairing genuine exceptions. Do not treat inventory or path counts as proof of complete production integration.

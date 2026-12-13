@@ -1,0 +1,107 @@
+{
+  "acquisitionHead": "b78f8b9ba6f1a0a24c1d8ab64bbad7e91f1ea073",
+  "annualCsvObservationsReplayed": 8,
+  "annualSourceSha256": "080bb140cba0a51b5d75099d6781be17511454f384106b3e74332282d2425b63",
+  "archiveReceipts": [
+    {
+      "archive": "contract-068-FY2026.zip",
+      "archiveBytes": 4041805,
+      "archiveSha256": "82a6f138c7aa1cc1a4414bd4c6a71fd76aa86d92196489e97e1ff1efa2d41373",
+      "csvCounts": {
+        "scanned": 10344,
+        "selected": 3
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2026_068_Contracts_Full_20261106.zip",
+      "label": "contract-068-FY2026",
+      "officialArchiveMetadata": {
+        "agency_acronym": "EPA",
+        "agency_name": "Environmental Protection Agency",
+        "file_name": "FY2026_068_Contracts_Full_20261106.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2026_068_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-068-FY2025.zip",
+      "archiveBytes": 5434587,
+      "archiveSha256": "605b43fc7b28ee9b3f14724bc14f3560df1a855fff1e392ed7b732745d8d1872",
+      "csvCounts": {
+        "scanned": 13696,
+        "selected": 2
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2025_068_Contracts_Full_20261106.zip",
+      "label": "contract-068-FY2025",
+      "officialArchiveMetadata": {
+        "agency_acronym": "EPA",
+        "agency_name": "Environmental Protection Agency",
+        "file_name": "FY2025_068_Contracts_Full_20261106.zip",
+        "fiscal_year": 2025,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2025_068_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-080-FY2026.zip",
+      "archiveBytes": 9213066,
+      "archiveSha256": "b7c9819b6a722f4b32a2c01311ec3331f7230d1c94280bebb40fbec56a190cb2",
+      "csvCounts": {
+        "scanned": 23540,
+        "selected": 0
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2026_080_Contracts_Full_20261106.zip",
+      "label": "contract-080-FY2026",
+      "officialArchiveMetadata": {
+        "agency_acronym": "NASA",
+        "agency_name": "National Aeronautics and Space Administration",
+        "file_name": "FY2026_080_Contracts_Full_20261106.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2026_080_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    },
+    {
+      "archive": "contract-080-FY2025.zip",
+      "archiveBytes": 10696595,
+      "archiveSha256": "33aeaf61ca21ef420397aa0863bc777234bb950d7933b4525cf5a2f32a8b8b54",
+      "csvCounts": {
+        "scanned": 25242,
+        "selected": 3
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2025_080_Contracts_Full_20261106.zip",
+      "label": "contract-080-FY2025",
+      "officialArchiveMetadata": {
+        "agency_acronym": "NASA",
+        "agency_name": "National Aeronautics and Space Administration",
+        "file_name": "FY2025_080_Contracts_Full_20261106.zip",
+        "fiscal_year": 2025,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2025_080_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    }
+  ],
+  "artifactDigest": "sha256:1022f3df3d7b9fb3a6f85315d99e5f4014da46976abc346f74a39bd6c048659b",
+  "artifactId": 16178596126,
+  "checkpointDigest": "0b5f1cbb0b2eae74ce4ec6597278b866bd4af338c2fde8f5e9866dd80cd959c4",
+  "completeHistories": 91,
+  "historyCandidateDigest": "f9366089be3fc8d37f18b55ffe25f317586e79a692c03db193c10e55188c1cef",
+  "nativeRestTransactions": 202,
+  "newActiveOpportunities": 0,
+  "newAnnualCsvObservations": 8,
+  "newCompleteHistories": 8,
+  "newProviderRelationships": 0,
+  "openingCompleteHistories": 83,
+  "previousAnnualSourceSha256": "f225dcffd48637a89e986d61e6e9194b2ea378266fb2194ca3b1a2a109bcac05",
+  "restSourceSha256": "568f5372cdfe621abc04404eb35acd820e83ae2d48838429a15a7cbdeeb86ff5",
+  "retainedAnnualCsvObservations": 10,
+  "scope": "Verified historical native records only; no production or live opportunity certification.",
+  "workflowRun": 48083300485
+}

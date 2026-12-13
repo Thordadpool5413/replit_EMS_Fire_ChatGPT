@@ -1,0 +1,30 @@
+{
+  "AMB-3219": {
+    "sourceName": "Cambridge Fire Department",
+    "city": "Cambridge",
+    "postalCode": "02138",
+    "target": "FDID:MA:17049",
+    "basis": "Exact department name, city, and five-digit ZIP agree between the Massachusetts DPH license export and the state-scoped FDID record."
+  },
+  "AMB-3378": {
+    "sourceName": "Easthampton Fire Dept",
+    "city": "Easthampton",
+    "postalCode": "01027",
+    "target": "FDID:MA:15087",
+    "basis": "Department is the only normalized abbreviation: exact organization name, city, and five-digit ZIP agree between the Massachusetts DPH license export and the state-scoped FDID record."
+  },
+  "AMB-3570": {
+    "sourceName": "Maynard Fire Dept.",
+    "city": "Maynard",
+    "postalCode": "01754",
+    "target": "FDID:MA:17174",
+    "basis": "Department is the only normalized abbreviation: exact organization name, city, and five-digit ZIP agree between the Massachusetts DPH license export and the state-scoped FDID record."
+  },
+  "AMB-3964": {
+    "sourceName": "Wilbraham Fire Dept",
+    "city": "Wilbraham",
+    "postalCode": "01095",
+    "target": "FDID:MA:13339",
+    "basis": "Department is the only normalized abbreviation: exact organization name, city, and five-digit ZIP agree between the Massachusetts DPH license export and the state-scoped FDID record."
+  }
+}

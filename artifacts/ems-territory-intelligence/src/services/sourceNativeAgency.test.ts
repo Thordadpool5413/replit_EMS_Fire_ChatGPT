@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validateOhioRoster,ohioRegistryIdentity} from './stateEmsRoster';
+import {validateMassachusettsRoster,massachusettsRegistryIdentity} from './massachusettsEmsRoster';
 import {createSourceNativeAgency} from './sourceNativeAgency';
 import {registryAccountId,registryIdentityKey,canCreateRegistryAccount,createReviewedRegistryAssociation,findRegistryIdentityAccounts,type RegistryIdentity} from './registryAccountLink';
 import {canBulkHydrateAgency,agencyIdentifierLabel} from '../utils/providerRecordTrust';
@@ -12,12 +13,31 @@ import {stripBrowserLocalAgencySourceData} from './agencySourceRecordStore';
 import {auditLoadedProviderIdentities} from './providerIdentityAudit';
 import type {SyncOutboxItem} from '../types';
 const roster=validateOhioRoster(JSON.parse(readFileSync(new URL('../../public/registry/state-ems/OH.json',import.meta.url),'utf8')));
+const massachusettsRoster=validateMassachusettsRoster(JSON.parse(readFileSync(new URL('../../public/registry/state-ems/MA.json',import.meta.url),'utf8')));
 const eligible=roster.records.find(r=>r.serviceLevel==='Paramedic')!;
 const identity=ohioRegistryIdentity(roster,eligible);
+const maEligible=massachusettsRoster.records[0];
+const maIdentity=massachusettsRegistryIdentity(massachusettsRoster,maEligible);
 const account=createSourceNativeAgency(identity,[]);
 test('bundled Ohio source has all 1520 distinct original agency codes',()=>{
  assert.equal(roster.records.length,1520);assert.equal(new Set(roster.records.map(r=>r.identifier)).size,1520);assert.equal(roster.sourceDate,'2026-05-05');
  assert.throws(()=>validateOhioRoster({...roster,records:[...roster.records,roster.records[0]]}),/duplicate/);
+});
+test('Massachusetts roster contains only current in-state ambulance licenses and omits personal export fields',()=>{
+ assert.equal(massachusettsRoster.sourceDate,'2026-11-28');assert.equal(massachusettsRoster.records.length,305);
+ assert.equal(new Set(massachusettsRoster.records.map(r=>r.identifier)).size,305);
+ assert.ok(massachusettsRoster.records.every(r=>r.stateCode==='MA'&&r.licenseStatus==='Current'&&/^AMB-\d{4}$/.test(r.identifier)));
+ assert.ok(massachusettsRoster.records.every(r=>!Object.keys(r).some(k=>/manager|email|holder/i.test(k))));
+ assert.equal(maIdentity.identifierKind,'license');assert.equal(maIdentity.sourceUrl,massachusettsRoster.sourceUrl);
+});
+test('Massachusetts profile creation requires current status and an exact in-state license source',()=>{
+ assert.equal(canCreateRegistryAccount(maIdentity),true);
+ assert.equal(canCreateRegistryAccount({...maIdentity,licenseStatus:'Expired'}),false);
+ assert.equal(canCreateRegistryAccount({...maIdentity,headquartersState:'RI'}),false);
+ assert.equal(canCreateRegistryAccount({...maIdentity,sourceUrl:'https://example.org'}),false);
+ const maAccount=createSourceNativeAgency(maIdentity,[]);
+ assert.equal(maAccount.stateLicenseNumber,maEligible.identifier);assert.equal(maAccount.latitude,null);
+ assert.equal(maAccount.county,'');assert.equal(maAccount.registryIdentity?.licenseStatus,'Current');
 });
 test('native account preserves exact code and does not manufacture operational or geographic data',()=>{
  assert.equal(account.id,registryAccountId(identity));assert.equal(account.fdid,'');assert.equal(account.npiNumber,undefined);assert.equal(account.stateLicenseNumber,undefined);

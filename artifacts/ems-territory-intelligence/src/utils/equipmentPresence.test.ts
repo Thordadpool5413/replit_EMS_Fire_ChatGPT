@@ -59,3 +59,12 @@ test('alternate fleet fields participate in every product category without dupli
  assert.equal(getRecordedVendorMatches(agency,'monitors').length,1);
  assert.equal(equipmentPresence(make({}, {fleet:{currentDefibVendor:'ZOLL'},verificationSource:'Geographic prospect generator'})),'unknown');
 });
+
+test('AED presence is independent from monitor inventory and preserved by saved filters',()=>{
+ const agency=make({aedBrand:'Philips HeartStart FRx',defibBrand:'ZOLL X Series'});
+ assert.equal(equipmentPresence(agency,'aed'),'competitor');
+ assert.equal(equipmentPresence(agency,'monitors'),'zoll');
+ assert.equal(equipmentPresence(make({defibBrand:'ZOLL X Series'}),'aed'),'unknown');
+ assert.equal(equipmentPresence(make({aedBrand:'Philips HeartStart FRx'},{verificationSource:'Geographic prospect generator'}),'aed'),'unknown');
+ assert.deepEqual(parseEquipmentFilter({presence:'competitor',family:'aed',vendor:'philips'}),{presence:'competitor',family:'aed',vendor:'philips'});
+});

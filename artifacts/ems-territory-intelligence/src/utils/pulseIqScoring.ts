@@ -50,11 +50,12 @@ export const PULSE_IQ_FACTOR_RULES: Record<PulseIqFactorEvaluation['key'], strin
   software: 'Any listed ZOLL billing or ePCR software: 35. Otherwise: 95. Missing software names earn no points.'
 };
 
+const validWeight=(value:number|undefined,fallback:number)=>typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.min(value,100):fallback;
 const getActiveWeights = (weights: PredictiveWeights = DEFAULT_WEIGHTS) => [
-  { key: 'fleet' as const, label: 'Fleet replacement pressure', weight: typeof weights?.fleetAgeWeight === 'number' ? weights.fleetAgeWeight : DEFAULT_WEIGHTS.fleetAgeWeight },
-  { key: 'clinical' as const, label: 'Clinical call volume', weight: typeof weights?.cardiacVolumeWeight === 'number' ? weights.cardiacVolumeWeight : DEFAULT_WEIGHTS.cardiacVolumeWeight },
-  { key: 'grant' as const, label: 'Grant readiness', weight: typeof weights?.grantAwardWeight === 'number' ? weights.grantAwardWeight : DEFAULT_WEIGHTS.grantAwardWeight },
-  { key: 'software' as const, label: 'Software whitespace', weight: typeof weights?.softwareWhitespaceWeight === 'number' ? weights.softwareWhitespaceWeight : DEFAULT_WEIGHTS.softwareWhitespaceWeight }
+  { key: 'fleet' as const, label: 'Fleet replacement pressure', weight: validWeight(weights?.fleetAgeWeight, DEFAULT_WEIGHTS.fleetAgeWeight) },
+  { key: 'clinical' as const, label: 'Clinical call volume', weight: validWeight(weights?.cardiacVolumeWeight, DEFAULT_WEIGHTS.cardiacVolumeWeight) },
+  { key: 'grant' as const, label: 'Grant readiness', weight: validWeight(weights?.grantAwardWeight, DEFAULT_WEIGHTS.grantAwardWeight) },
+  { key: 'software' as const, label: 'Software whitespace', weight: validWeight(weights?.softwareWhitespaceWeight, DEFAULT_WEIGHTS.softwareWhitespaceWeight) }
 ];
 
 export function getPulseIqWeightDetails(weights: PredictiveWeights = DEFAULT_WEIGHTS): {
@@ -91,7 +92,7 @@ export function evaluatePulseIqFactors(
 
   const age = agency.installedFleet?.defibAgeYears ?? 0;
   const brand = agency.installedFleet?.defibBrand || '';
-  const isCompetitor = !brand.includes('ZOLL');
+  const isCompetitor = !/\bzoll\b/i.test(brand);
   const fleetScore = isCompetitor
     ? age >= 9 ? 100 : age >= 7 ? 85 : age >= 5 ? 65 : 40
     : age >= 7 ? 75 : 30;
@@ -106,7 +107,7 @@ export function evaluatePulseIqFactors(
 
   const billingSoftware = agency.installedFleet?.billingSoftware || '';
   const epcrSoftware = agency.installedFleet?.epcrCadSoftware || '';
-  const softwareScore = billingSoftware.includes('ZOLL') || epcrSoftware.includes('ZOLL') ? 35 : 95;
+  const softwareScore = /\bzoll\b/i.test(billingSoftware) || /\bzoll\b/i.test(epcrSoftware) ? 35 : 95;
 
   const factors: Array<{
     key: PulseIqFactorEvaluation['key'];
@@ -129,13 +130,13 @@ export function evaluatePulseIqFactors(
           label: 'Defibrillator age',
           valueUsed: agency.installedFleet?.defibAgeYears == null ? 'Not reported' : `${age} years`,
           sourceKey: 'defibrillatorBiomedicalFleet',
-          usedDefault: agency.installedFleet?.defibAgeYears == null
+          usedDefault: agency.installedFleet?.defibAgeYears == null || !Number.isFinite(age) || age < 0
         },
         {
           label: 'Monitor vendor',
           valueUsed: brand || 'Not reported',
           sourceKey: 'monitorModelTransition',
-          usedDefault: !agency.installedFleet?.defibBrand
+          usedDefault: !brand.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(brand.trim())
         }
       ]
     },
@@ -150,7 +151,7 @@ export function evaluatePulseIqFactors(
         label: 'Annual cardiac arrests',
         valueUsed: agency.annualCardiacArrestCalls == null ? 'Not reported' : `${cardiac.toLocaleString()} calls/year`,
         sourceKey: 'clinicalOutcomes',
-        usedDefault: agency.annualCardiacArrestCalls == null
+        usedDefault: agency.annualCardiacArrestCalls == null || !Number.isSafeInteger(cardiac) || cardiac < 0
       }]
     },
     {
@@ -164,7 +165,7 @@ export function evaluatePulseIqFactors(
         label: 'Grant status used',
         valueUsed: `${agency.grantStatus?.afgAwarded ? 'AFG awarded' : 'No AFG award recorded'} · ${agency.grantStatus?.saferGrantActive ? 'SAFER active' : 'No active SAFER grant recorded'}`,
         sourceKey: 'federalGrant',
-        usedDefault: !agency.grantStatus
+        usedDefault: typeof agency.grantStatus?.afgAwarded !== 'boolean' || typeof agency.grantStatus?.saferGrantActive !== 'boolean'
       }]
     },
     {
@@ -179,13 +180,13 @@ export function evaluatePulseIqFactors(
           label: 'Billing software',
           valueUsed: billingSoftware || 'Not listed',
           sourceKey: 'billingSoftware',
-          usedDefault: !billingSoftware
+          usedDefault: !billingSoftware.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(billingSoftware.trim())
         },
         {
           label: 'ePCR software',
           valueUsed: epcrSoftware || 'Not listed',
           sourceKey: 'epcrSystem',
-          usedDefault: !epcrSoftware
+          usedDefault: !epcrSoftware.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(epcrSoftware.trim())
         }
       ]
     }

@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {classifyProviderServices,matchesProviderService,mergeReportedCredentialServices} from './providerServiceClassification';
+import {floridaRegistryIdentity,validateFloridaRoster} from './floridaEmsRoster';
+import type {PublicProviderProfile} from './publicProviderProfile';
+import type {ProviderEvidence} from '../data/providerProfileEvidence';
+
+const florida=validateFloridaRoster(JSON.parse(readFileSync(new URL('../../public/registry/state-ems/FL.json',import.meta.url),'utf8')));
+function profile(name:string):PublicProviderProfile{
+ const r=florida.records.find(r=>r.name===name)!;
+ assert.ok(r,name);
+ const identity=floridaRegistryIdentity(florida,r,new Map())!;
+ assert.ok(identity);
+ return {name,kind:'Fire department',state:'Florida',stateCode:'FL',identity,identifier:identity.identifier,source:{name:florida.sourceName,url:florida.sourceUrl,date:florida.sourceDate}};
+}
+const capabilities=(value:string):ProviderEvidence=>({registryKey:'NERIS:FD12345678',registryName:'Fixture',serviceCapabilities:[{label:'NERIS reported EMS capabilities',value,source:{label:'NERIS department directory',date:'2026-11-29',url:'https://example.gov/source'}}]});
+test('original Florida license records distinguish ALS transport and ALS nontransport',()=>{
+ const brevard=classifyProviderServices([profile('Brevard County Fire Rescue')]);
+ const satellite=classifyProviderServices([profile('Satellite Beach Fire Department')]);
+ assert.deepEqual(brevard.clinical,['ALS']);assert.deepEqual(brevard.transport,['Transport']);
+ assert.deepEqual(satellite.clinical,['ALS']);assert.deepEqual(satellite.transport,['Nontransport']);
+ assert.equal(brevard.observations[0].original,'ALS/T');
+ assert.equal(satellite.observations[0].original,'ALS/N');
+ assert.equal(brevard.observations[0].expires,'2028-12-11');
+ assert.ok(matchesProviderService(brevard,'ALS','Transport'));
+ assert.ok(!matchesProviderService(satellite,'ALS','Transport'));
+});
+test('multiple source-reported clinical levels and operating models do not invent pairings',()=>{
+ const mixed=classifyProviderServices([],capabilities('ALS NO TRANSPORT, BLS TRANSPORT'));
+ assert.deepEqual(mixed.clinical,['BLS','ALS']);assert.deepEqual(mixed.transport,['Transport','Nontransport']);
+ assert.ok(matchesProviderService(mixed,'ALS','Nontransport'));
+ assert.ok(matchesProviderService(mixed,'BLS','Transport'));
+ assert.ok(!matchesProviderService(mixed,'ALS','Transport'));
+ assert.ok(!mixed.conflictingMedicalScope);
+});
+test('unknown, explicit NERIS no medical and conflicting scope are distinct; air does not infer ALS',()=>{
+ const unknown=classifyProviderServices([],undefined);
+ assert.ok(matchesProviderService(unknown,'unknown','unknown'));assert.ok(!unknown.noMedicalReported);
+ const noMedical=classifyProviderServices([],capabilities('NO MEDICAL'));
+ assert.ok(noMedical.noMedicalReported);assert.equal(noMedical.transport.length,0);
+ const air=classifyProviderServices([],capabilities('AERO TRANSPORT'));
+ assert.ok(matchesProviderService(air,'unknown','Transport'));assert.ok(matchesProviderService(air,'unknown','Air transport'));
+ assert.equal(air.clinical.length,0);
+ const conflict=classifyProviderServices([profile('Satellite Beach Fire Department')],capabilities('NO MEDICAL'));
+ assert.ok(conflict.conflictingMedicalScope);assert.ok(conflict.noMedicalReported);
+ assert.ok(matchesProviderService(conflict,'ALS','Nontransport'));
+});
+
+test('segmentation counts observed pairs, no-medical, conflicts and unknown separately across overlapping geography',async()=>{
+ const {measureProviderSegmentation,segmentationByGeography}=await import('./providerSegmentationCoverage');
+ const fixture=(id:string,serviceClassification:ReturnType<typeof classifyProviderServices>)=>({ref:{state:'FL',source:'registry' as const,id:'usfa:FL:'+id},name:id,city:'Example',kind:'combined' as const,countyFips:'12009',serviceClassification});
+ const a={...fixture('1',classifyProviderServices([],capabilities('ALS NO TRANSPORT, BLS TRANSPORT'))),associatedCounties:[{fips:'12095',name:'Orange'}]};
+ const b=fixture('2',classifyProviderServices([],capabilities('NO MEDICAL')));
+ const c=fixture('3',classifyProviderServices([],undefined));
+ const d=fixture('4',classifyProviderServices([],capabilities('ALS TRANSPORT, NO MEDICAL')));
+ const rows=[a,b,c,d],m=measureProviderSegmentation(rows);
+ assert.equal(m.providers,4);assert.equal(m.pairs['ALS/Transport'],1);assert.equal(m.pairs['ALS/Nontransport'],1);assert.equal(m.pairs['BLS/Transport'],1);assert.equal(m.clinicalUnreported,2);assert.equal(m.noMedicalReported,2);assert.equal(m.noSourceClassification,1);assert.equal(m.conflictingMedicalScope,1);
+ const geo=segmentationByGeography(rows);
+ assert.equal(geo.counties['FL/12095'].providers,1);assert.equal(geo.states.FL.providers,4);assert.equal(geo.national.providers,4);
+ assert.throws(()=>measureProviderSegmentation([a,a]));
+});
+
+
+test('retained Missouri ground and EMRA credentials preserve independent source-reported dimensions',()=>{
+ const native=JSON.parse(readFileSync(new URL('../../../../research/clinical-intelligence/mo-operating-credentials-2026-12-02.json',import.meta.url),'utf8'));
+ const fixture=(scope:'ground'|'emra')=>{const source=native.sources.find((s:{scope:string})=>s.scope===scope);const r=source.rows.find((r:{service_license_number:string})=>r.service_license_number===(scope==='ground'?'1015':'101'));assert.ok(r);return {credential:r.service_license_number,scope,classification:r.service_classification,organization:r.service_name,street:r.service_street_1,city:r.service_city,zip:r.service_postal_code,county:r.service_county,reportedState:r.service_state,sourceUrl:source.url};};
+ const ground=fixture('ground'),emra=fixture('emra'),day=native.observedOn;
+ const empty=classifyProviderServices([]),g=mergeReportedCredentialServices(empty,[ground],day),e=mergeReportedCredentialServices(empty,[emra],day);
+ assert.deepEqual(g.transport,['Transport']);assert.deepEqual(g.clinical,[]);assert.equal(g.observations[0].credentialId,'1015');assert.equal(g.observations[0].date,day);
+ assert.deepEqual(e.transport,[]);assert.deepEqual(e.clinical,[]);assert.equal(e.observations[0].original,'EMRA');
+ const base=classifyProviderServices([],capabilities('ALS NO TRANSPORT'));
+ const combined=mergeReportedCredentialServices(base,[ground,emra,ground],day);
+ assert.deepEqual(combined.transport,['Transport','Nontransport']);assert.equal(combined.observations.length,3);assert.ok(!matchesProviderService(combined,'ALS','Transport'));assert.ok(matchesProviderService(combined,'ALS','Nontransport'));
+ assert.deepEqual(mergeReportedCredentialServices(combined,[ground,emra],day),combined);
+ for(const invalid of [{...ground,reportedState:'KS'},{...ground,scope:'air' as const},{...ground,classification:'ALS'},{...ground,sourceUrl:emra.sourceUrl}])assert.equal(mergeReportedCredentialServices(empty,[invalid],day),empty);
+ assert.equal(mergeReportedCredentialServices(empty,[ground],'2026-02-30'),empty);
+});

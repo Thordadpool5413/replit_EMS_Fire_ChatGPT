@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {projectPublicFields,publicFieldGroups,safeLineageLink,type PublicBrief} from './publicFieldLineage';
+
+test('field groups are unique and include every fact category',()=>{
+ assert.equal(new Set(publicFieldGroups.map(g=>g.id)).size,publicFieldGroups.length);
+ for(const g of publicFieldGroups)assert.equal(new Set(g.fields).size,g.fields.length,g.id);
+ assert.equal(new Set(publicFieldGroups.map(g=>g.category)).size,12);
+});
+test('keep false, zero, nested source context and source grain; withhold unknown values',()=>{
+ const brief={payments:[{npi:'1234567890',years:{2024:[0,125]}}],facts:[{kind:'quality',label:'measure',value:'0',source:'report'}],evidence:{equipment:[{category:'aed',quantity:0,source:{label:'report',date:'2024',url:'https://example.org',secret:'not public'}}],quality:[{value:0,clinicalObservation:{denominator:null,numerator:0}}]},records:[{withholdGeography:false,identity:{privateUnknown:'hidden'}}]} as unknown as PublicBrief;
+ const result=projectPublicFields(brief);
+ assert.equal(result.counts.mapped['equipment:quantity'],1);
+ assert.equal(result.counts.mapped['registry-records:withholdGeography'],1);
+ assert.equal(result.counts.mapped['quality:clinicalObservation.numerator'],1);
+ assert.equal(result.counts.mapped['quality:clinicalObservation.denominator'],undefined);
+ assert.equal(result.counts.mapped['medicaid:claimLines'],1);
+ assert.equal(result.counts.unmapped['equipment:source.secret'],1);
+ assert.equal(result.counts.unmapped['registry-records:identity.privateUnknown'],1);
+ assert.equal(result.counts.mapped['fact-quality:value'],1);
+ assert.equal(JSON.stringify(result.groups).includes('not public'),false);
+ assert.equal(JSON.stringify(result.groups).includes('hidden'),false);
+});
+test('links are restricted to HTTP(S) without credentials',()=>{
+ assert.equal(safeLineageLink('javascript:alert(1)'),undefined);
+ assert.equal(safeLineageLink('https://user:password@example.org'),undefined);
+ assert.equal(safeLineageLink('https://example.org/a'),'https://example.org/a');
+});
+
+test('retained Medicare response edition metadata is mapped, not an unresolved source field',()=>{
+ const result=projectPublicFields({payments:[],facts:[],medicare:[{schemaVersion:1}]} as unknown as PublicBrief);
+ assert.equal(result.counts.mapped['medicare:schemaVersion'],1);
+ assert.equal(result.counts.unmapped['medicare:schemaVersion'],undefined);
+});
+
+test('provider equipment text appears in the registered source context, with original role and no installed row',()=>{
+ const source={label:'Grant',date:'2026-01-01',url:'https://example.gov/award'};
+ const brief={payments:[],facts:[],evidence:{funding:[{title:'Grant for AEDs',status:'Awarded',basis:'Grant only',source,equipmentSource:{recordId:'row-1',field:'stateEmsObservation.purpose',text:'AED (4)',role:'grant-recipient'}}]}} as unknown as PublicBrief;
+ const result=projectPublicFields(brief);
+ const rows=result.groups.find(g=>g.id==='equipment-document-references')!.rows;
+ assert.equal(rows.length,1);
+ for(const [field,value] of [['recordId','row-1'],['family','aed'],['quantity',4],['quantityPosition','after'],['originalText','AED (4)']] as const)assert.equal(rows[0].find(f=>f.field===field)?.value,value);
+ assert.equal(result.counts.mapped['equipment:quantity'],undefined);
+ assert.equal(result.counts.unmapped['funding:equipmentSource.text'],undefined);
+});
+
+test('asset allocation and lifecycle fields are preserved in the existing equipment projection',()=>{
+ const source={label:'Historical source',date:'2025-01-06',url:'https://example.gov/packet'};
+ const brief={payments:[],facts:[],evidence:{equipment:[{category:'monitor',status:'Documented historically',quantity:6,source,assetContext:{scope:'response-fleet',quantityBasis:'dated-inventory',allocations:[{kind:'apparatus',label:'Engine 3',quantity:1}],events:[{kind:'allocated',date:'2025-01',note:'Recorded at time'}]}}]}} as unknown as PublicBrief;
+ const result=projectPublicFields(brief);
+ assert.equal(result.counts.mapped['equipment:assetContext.scope'],1);
+ assert.equal(result.counts.mapped['equipment:assetContext.allocations[].label'],1);
+ assert.equal(result.counts.mapped['equipment:assetContext.events[].date'],1);
+ assert.equal(result.counts.unmapped['equipment:assetContext.quantityBasis'],undefined);
+});

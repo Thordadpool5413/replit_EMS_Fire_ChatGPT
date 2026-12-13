@@ -2,7 +2,7 @@ import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import type {loadDepartmentBrief} from './departmentBrief';
-import {isMedicaidYearTuple} from './retainedOrganizationBilling';
+import {isMedicaidYearTuple,retainedMedicaidSource} from './retainedOrganizationBilling';
 
 export type PublicBrief=Awaited<ReturnType<typeof loadDepartmentBrief>>;
 export type Group={id:string;category:string;root:string;subject:string;fields:string[];storage:string;transform:string;access:string;consumer:string;service:string;route:string;validation:string;filterKind?:string};
@@ -24,7 +24,7 @@ export function projectPublicFields(brief:PublicBrief){
   // Project only data already exposed by the public brief. Never accept an Agency,
   // arbitrary database payload, workspace snapshots or client-supplied evidence.
   const validYearTuple=isMedicaidYearTuple;
-  const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1]}]:[]):[]);
+  const medicaidRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'&&object(p.years)?Object.entries(p.years).flatMap(([year,tuple])=>validYearTuple(year,tuple)?[{npi:p.npi,year,claimLines:tuple[0],paidCents:tuple[1],sourceUrl:retainedMedicaidSource}]:[]):[]);
   const paymentIdentityRows=(Array.isArray(brief.payments)?brief.payments:[]).flatMap(p=>object(p)&&typeof p.npi==='string'?[{npi:p.npi,hasRetainedYears:object(p.years)&&Object.entries(p.years).some(([year,tuple])=>validYearTuple(year,tuple))}]:[]);
   const relatedRows=providerPhysicianRows(brief.evidence);
   const physicianRows=Object.fromEntries(physicianKinds.map(kind=>[kind,relatedRows.filter(row=>row.kind===kind)]));

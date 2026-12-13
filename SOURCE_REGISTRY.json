@@ -64,7 +64,35 @@
       "storage": "artifacts/ems-territory-intelligence/src/data/northCarolinaCountyEms.json",
       "evidence": "docs/north-carolina-county-ems-mapping.md",
       "limitations": "County directory and payer billing corroboration. No physical headquarters inference from a ZIP, locality or county heading. This cohort is a subset of the statewide roster.",
-      "nextAction": "Resolve the four pending organizations and reconcile additional roster name formats and ownership models."
+      "nextAction": "The four pending county EMS organizations remain unresolved. The separate December 3 rescue and fire-EMS name format is retained in northCarolinaRescueRoster.json."
+    },
+    {
+      "id": "nc-osfm-rescue-roster-2026-12-03",
+      "owner": "North Carolina Office of State Fire Marshal",
+      "url": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open",
+      "access": "Public dated state directory PDF with federal organization and billing corroboration",
+      "nativeId": "December 3, 2026 edition; county rescue squad and fire-EMS names",
+      "subject": "34 rescue squad and fire-EMS roster observations outside the November 4 county EMS cohort",
+      "scope": "County rescue squads and county or municipal fire-EMS names. Incorporated squads are not treated as the county government.",
+      "reportingPeriod": "2026-12-03 OSFM; retained November NPPES; CY2024 Original Medicare",
+      "fields": [
+        "identity.source",
+        "identity.operatingName",
+        "identity.stateDirectoryId",
+        "identity.countyDirectoryAssociation"
+      ],
+      "attribution": "One exact billing organization name, ambulance taxonomy, emergency ground ambulance billing, and a concordant retained county or roster locality. A county heading is not a headquarters.",
+      "retention": "Pinned December 3 PDF hash and row locators; generated reproducible crosswalk; unmatched names retained",
+      "sha256": "8183d2c68c20cfe0f6d564c9a3c56bf055e7b43308fe7470dc69bb4b154c1e94",
+      "lastSuccessfulRetrieval": "2026-12-13",
+      "acquired": 34,
+      "attributed": 2,
+      "published": 0,
+      "publicationStatus": "Replit publication pending",
+      "storage": "artifacts/ems-territory-intelligence/src/data/northCarolinaRescueRoster.json",
+      "evidence": "docs/north-carolina-county-ems-mapping.md",
+      "limitations": "Does not replace the November 4 county EMS pin. No denial rate. No county assigned from a city or ZIP. Held federal identities stay held. Names without their own billing identity stay held.",
+      "nextAction": "Keep Caswell, Martin, Surry and Union unresolved until an exact organization match exists. Do not link a rescue squad to a county government billing name."
     },
     {
       "id": "nc-osfm-durham-county-ems-03252",

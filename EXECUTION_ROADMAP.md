@@ -30,7 +30,7 @@ The federal NPPES and Original Medicare reconciliation resolves 307 additional p
 
 ## North Carolina county EMS roster integration · December 1, 2026
 
-The official county EMS roster now flows through the existing federal provider, county and claims loaders in a reproducible batch. Source matches and remaining candidate rows are retained in [the North Carolina checkpoint](docs/north-carolina-county-ems-mapping.md). Map the remaining roster formats and separately scoped operators with the same source, government identity and county validation. Continue the clinical and procurement evidence queues independently.
+The official county EMS roster now flows through the existing federal provider, county and claims loaders in a reproducible batch. Source matches and remaining candidate rows are retained in [the North Carolina checkpoint](docs/north-carolina-county-ems-mapping.md). The December 3, 2026 directory adds the rescue-squad and fire-EMS name format in `northCarolinaRescueRoster.json`: two exact billing identities are linked, and 32 names stay held. Caswell, Martin, Surry and Union remain unresolved. Continue the clinical and procurement evidence queues independently.
 
 ## Durham County EMS identity and procurement · November 30, 2026
 

@@ -5,6 +5,7 @@ import {authorityCoverage,providerAuthorityLinks} from '../src/services/procurem
 import {commercialPartyEvidence} from '../src/services/commercialPartyEvidence';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
+import northCarolinaRescueRoster from '../src/data/northCarolinaRescueRoster.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
 import { retainedPracticeCounty, retainedContactCounty, type RetainedContactLocality, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/services/nppesMonthlySecondary';
@@ -788,7 +789,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'New transport profile identity or county changed for ' + link.npi);
   }
   if (state === 'NC') {
-    for (const match of northCarolinaCountyEms.linked) {
+    for (const match of [...northCarolinaCountyEms.linked, ...northCarolinaRescueRoster.linked]) {
       const row = rows.find(({ ref }) => ref.source === 'registry' && ref.id === 'nppes:' + match.npi);
       assert.ok(row, 'Missing North Carolina EMS route for state ID ' + match.fdid);
       assert.equal(row.name, match.serviceName, 'North Carolina EMS name mismatch for ' + match.fdid);

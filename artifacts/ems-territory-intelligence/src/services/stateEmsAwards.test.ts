@@ -4,6 +4,8 @@ import { reviewedStateAwardLinks } from '../data/stateEmsAwardLinks';
 import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
 import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
+import { providerEquipmentReferenceRows } from './equipmentSourceRecovery';
+import { qualifyProviderOpportunities } from './opportunityQualification';
 import { resolveStateEmsAwards, stateEmsAwardRecords, stateAwardFunding } from './stateEmsAwards';
 
 const base = stateEmsAwardRecords[0];
@@ -152,5 +154,47 @@ test('new individually reviewed FL and VA source rows retain award identity and 
   const evidence=findProviderEvidenceByConfirmedKeys([link.providerKey]);
   assert.ok(evidence?.funding?.some(r=>r.evidenceId===row.recordId));
   assert.equal(resolveStateEmsAwards(row.state,[{key:link.providerKey,name:'Unverified identity'}],[row],[link]).candidates[0].reason,'invalid-review');
+ }
+});
+
+test('December 13 retained award recovery preserves exact recipient, original quantities and noncommercial scope',()=>{
+ const links=reviewedStateAwardLinks.filter(r=>r.reviewedOn==='2026-12-13');
+ assert.equal(links.length,7);
+ assert.equal(new Set(links.map(r=>r.recordId)).size,7);
+ assert.equal(new Set(links.map(r=>r.providerKey)).size,7);
+ const expected:Record<string,{family:string;model?:string;quantity?:number}>={
+  'STATE-EMS:FL:license:2401':{family:'monitor',model:'LIFEPAK 35'},
+  'STATE-EMS:FL:license:2601':{family:'monitor'},
+  'FDID:FL:16072':{family:'cpr'},
+  'FDID:VA:03500':{family:'monitor',model:'LIFEPAK 15',quantity:1},
+  'FDID:VA:10100':{family:'cpr',model:'LUCAS 3',quantity:1},
+  'NERIS:FD51133998':{family:'ventilator',quantity:2},
+  'NERIS:FD51197057':{family:'monitor',model:'LIFEPAK 35',quantity:2}
+ };
+ for(const link of links){
+  const native=stateEmsAwardRecords.find(r=>r.recordId===link.recordId)!;
+  assert.ok(native);
+  const target={key:link.providerKey,name:link.providerName};
+  const result=resolveStateEmsAwards(native.state,[target],[native],[link]);
+  assert.equal(result.counters.attached,1);
+  assert.equal(result.candidates.length,0);
+  const funding=result.byProvider[target.key][0];
+  assert.equal(funding.evidenceId,native.recordId);
+  assert.equal(funding.amount,native.reportedAward);
+  assert.equal(funding.source.url,native.sourceUrl+'#page='+native.page);
+  assert.equal(funding.awardedOn,native.awardedOn);
+  assert.equal(funding.publishedOn,native.publishedOn);
+  assert.equal(funding.spendBy,undefined);
+  const linked=findProviderEvidenceByConfirmedKeys([target.key]);
+  assert.ok(linked?.funding?.some(r=>r.evidenceId===native.recordId));
+  const isolated={registryKey:target.key,registryName:target.name,funding:[funding]};
+  const mentions=providerEquipmentReferenceRows(isolated);
+  const e=expected[target.key];
+  assert.ok(e);
+  assert.ok(mentions.some(m=>m.family===e.family&&m.model===e.model&&m.quantity===e.quantity),target.key);
+  assert.ok(mentions.every(m=>m.recordId===native.recordId&&m.originalText===native.purpose&&m.role==='grant-recipient'));
+  assert.deepEqual(qualifyProviderOpportunities([], '2026-12-13'),[]);
+  assert.deepEqual(resolveStateEmsAwards(native.state,[{key:'unrelated',name:target.name}],[native],[link]).byProvider,{});
+  assert.equal(resolveStateEmsAwards(native.state,[target,target],[native],[link]).candidates[0].reason,'invalid-review');
  }
 });

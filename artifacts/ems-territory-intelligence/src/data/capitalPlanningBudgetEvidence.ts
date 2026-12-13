@@ -25,7 +25,12 @@ export const capitalPlanningBudgetEvidence:ProviderEvidence[]=[
    plannedFiscalYear:2027,plannedProjectStartsOn:'2026-10-01',plannedProjectEndsOn:'2027-09-30',projectContact:'Assistant Chief Robert Parks (listed project contact; current role and purchasing authority unverified)',
    limitation:'October 1 is the dated approved-plan transmittal, not a purchase or procurement authorization date. Estimated project dates are not purchasing deadlines. No current notice, addenda, uncommitted balance, order, payment, delivery or installed inventory established.'
   }}
- }],funding:[{title:'Proposed FY2027 cardiac monitor replacement CIP',amount:1825000,status:'Requested',fiscalYear:2027,transactionId:'boca-cip-1250322',basis:'Proposed CIP amount, not available funds or expenditure.',source:boca}]},
+ }],funding:[{title:'Approved FY2027 cardiac monitor replacement capital plan',amount:1825000,status:'Approved',fiscalYear:2027,transactionId:'boca-cip-1250322',
+  basis:'Approved CIP planned capital equipment cost, not a verified adopted line-item appropriation, purchase authorization, uncommitted balance or expenditure. Prior editions are revisions of the identical project, not additive funding.',
+  source:bocaApproved,previousReports:[
+   {amount:1750000,note:'October 2025 approved CIP projected FY2027 cost of $1,750,000 for the same project 1250322 (p. 87). Historical planning estimate, not an additional allocation.',source:{label:'Boca Raton FY2025-26 through FY2030-31 Approved CIP, pp. 8, 87',date:'2025-10-01',url:'https://www.myboca.us/DocumentCenter/View/39805#page=88'}},
+   {amount:1825000,note:'August 2026 proposed CIP requested $1,825,000 for the identical FY2027 project, subsequently retained in the approved edition. Not additional funding.',source:boca}
+  ]}]},
  {registryKey:'FDID:FL:10132',registryName:'North Lauderdale Fire Rescue',equipment:[{
   category:'monitor',status:'Proposed purchase',details:'July 2025 proposed FY2026 budget projects $400,000 for Fire Lifepacks in FY2028. The document reports six LIFEPAK units expected to reach end of service in 2028; it does not state the replacement quantity or exact model.',
   source:north,assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{

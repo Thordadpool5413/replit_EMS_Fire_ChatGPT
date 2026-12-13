@@ -1,0 +1,288 @@
+{
+  "edition": "2026-12-03",
+  "sourceUrl": "https://www.ncosfm.gov/nc-fire-department-rescue-ems-directory-including-fdid/open",
+  "sourceSha256": "8183d2c68c20cfe0f6d564c9a3c56bf055e7b43308fe7470dc69bb4b154c1e94",
+  "format": "County rescue squads and county or municipal fire-EMS names outside the November 4 county EMS cohort. An incorporated squad is linked only to its own billing name.",
+  "linked": [
+    {
+      "serviceName": "Henderson County Rescue Squad, Inc.",
+      "fdid": "04550",
+      "countyFips": "37089",
+      "page": 45,
+      "npi": "1265798243",
+      "legalName": "HENDERSON COUNTY RESCUE SQUAD",
+      "localityBasis": "Same county in retained address snapshot"
+    },
+    {
+      "serviceName": "Pamlico County Rescue Squad, Inc.",
+      "fdid": "06950",
+      "countyFips": "37137",
+      "page": 69,
+      "npi": "1467495457",
+      "legalName": "PAMLICO COUNTY RESCUE SQUAD INC",
+      "localityBasis": "Same five-digit ZIP as state roster"
+    }
+  ],
+  "pending": [
+    {
+      "serviceName": "Alamance County Rescue Squad",
+      "fdid": "00150",
+      "countyFips": "37001",
+      "page": 1,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Alleghany County Rescue Squad, Inc.",
+      "fdid": "00350",
+      "countyFips": "37005",
+      "page": 3,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Ashe County Rescue Squad, Inc.",
+      "fdid": "00550",
+      "countyFips": "37009",
+      "page": 5,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Town of Leland Fire/Rescue",
+      "fdid": "01005",
+      "countyFips": "37019",
+      "page": 10,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "Buncombe County Rescue Squad, Inc.",
+      "fdid": "01150",
+      "countyFips": "37021",
+      "page": 11,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": [
+        "1548221252"
+      ]
+    },
+    {
+      "serviceName": "Chatham County Rescue Squad",
+      "fdid": "01950",
+      "countyFips": "37037",
+      "page": 19,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "New Bern-Craven County Rescue Squad, Inc.",
+      "fdid": "02555",
+      "countyFips": "37049",
+      "page": 25,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Cumberland County Rescue Squad",
+      "fdid": "02650",
+      "countyFips": "37051",
+      "page": 26,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Currituck County Fire and EMS",
+      "fdid": "02708",
+      "countyFips": "37053",
+      "page": 27,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "Davidson County Rescue Squad, Inc.",
+      "fdid": "02950",
+      "countyFips": "37057",
+      "page": 29,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": [
+        "1720316615"
+      ]
+    },
+    {
+      "serviceName": "Gates County Rescue Squad, Inc.",
+      "fdid": "03750",
+      "countyFips": "37073",
+      "page": 37,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": [
+        "1023099611"
+      ]
+    },
+    {
+      "serviceName": "Graham County Rescue Squad, Inc",
+      "fdid": "03850",
+      "countyFips": "37075",
+      "page": 38,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Haywood County Rescue Squad, Inc.",
+      "fdid": "04450",
+      "countyFips": "37087",
+      "page": 44,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": [
+        "1730267360"
+      ]
+    },
+    {
+      "serviceName": "Hoke County Rescue Squad, Inc",
+      "fdid": "04750",
+      "countyFips": "37093",
+      "page": 47,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Iredell County Rescue Squad, Inc.",
+      "fdid": "04950",
+      "countyFips": "37097",
+      "page": 49,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "Jackson County Rescue Squad",
+      "fdid": "05053",
+      "countyFips": "37099",
+      "page": 50,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "McDowell Co. Rescue Squad",
+      "fdid": "05650",
+      "countyFips": "37111",
+      "page": 59,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Montgomery Co. Rescue Squad",
+      "fdid": "06250",
+      "countyFips": "37123",
+      "page": 62,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "New Hanover County Fire/Rescue",
+      "fdid": "06513",
+      "countyFips": "37129",
+      "page": 65,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "Pasquotank County Rescue Squad",
+      "fdid": "07052",
+      "countyFips": "37139",
+      "page": 70,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Perquimans County Rescue Squad",
+      "fdid": "07250",
+      "countyFips": "37143",
+      "page": 72,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Roxboro-Person County Rescue Squad, Inc.",
+      "fdid": "07350",
+      "countyFips": "37145",
+      "page": 73,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Polk County Rescue Squad, Inc.",
+      "fdid": "07550",
+      "countyFips": "37149",
+      "page": 76,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": [
+        "1508329145"
+      ]
+    },
+    {
+      "serviceName": "Richmond County Rescue Squad",
+      "fdid": "07750",
+      "countyFips": "37153",
+      "page": 78,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Rowan County Rescue Squad, Inc.",
+      "fdid": "08051",
+      "countyFips": "37159",
+      "page": 82,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Scotland County Rescue Squad, Inc.",
+      "fdid": "08350",
+      "countyFips": "37165",
+      "page": 85,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Swain County Rescue Squad",
+      "fdid": "08750",
+      "countyFips": "37173",
+      "page": 89,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Transylvania Co. Rescue Squad",
+      "fdid": "08851",
+      "countyFips": "37175",
+      "page": 90,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Warren County Rescue Squad, Inc.",
+      "fdid": "09350",
+      "countyFips": "37185",
+      "page": 95,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Wilson County Rescue Squad",
+      "fdid": "09850",
+      "countyFips": "37195",
+      "page": 100,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    },
+    {
+      "serviceName": "Yadkin County Rescue Squad",
+      "fdid": "09950",
+      "countyFips": "37197",
+      "page": 101,
+      "disposition": "Review existing federal operating identity"
+    },
+    {
+      "serviceName": "Yancey County Rescue Squad",
+      "fdid": "10050",
+      "countyFips": "37199",
+      "page": 102,
+      "disposition": "Exact rescue or fire-EMS name, ambulance taxonomy, emergency ground billing and locality did not resolve one organization",
+      "candidateNpis": []
+    }
+  ]
+}

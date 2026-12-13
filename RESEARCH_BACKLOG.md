@@ -18,7 +18,7 @@ The federal reconciliation leaves 3,497 cohort records unresolved across source,
 
 ## North Carolina operating provider gaps · December 1, 2026
 
-The first reproducible county EMS cohort resolved 39 of 43 targeted roster rows. Caswell, Martin, Surry and Union remain open for an exact link or a standalone state source identity. Caswell publishes an EMS base. Martin lists a county ambulance service. Surry has multiple organizational billing names requiring an operator check. Union EMS reports a contracted manager, so public operating identity and billing representation require separate review. Review other roster naming formats, fire and EMS combinations, rescue squads and municipality-operated agencies after the county cohort.
+The first reproducible county EMS cohort resolved 39 of 43 targeted roster rows. Caswell, Martin, Surry and Union remain open for an exact link or a standalone state source identity. Caswell publishes an EMS base. Martin lists a county ambulance service. Surry has multiple organizational billing names requiring an operator check. Union EMS reports a contracted manager, so public operating identity and billing representation require separate review. The December 3, 2026 directory still contains those 43 names and identifiers. Its separate rescue-squad and fire-EMS name format retains 34 observations: Henderson County Rescue Squad and Pamlico County Rescue Squad link to their own billing identities; the other 32 stay held. A rescue squad is not matched to a county government billing name. Existing federal identities stay unassigned.
 
 ## OpenFEMA Assistance to Firefighters Grants recipient review · December 1, 2026
 

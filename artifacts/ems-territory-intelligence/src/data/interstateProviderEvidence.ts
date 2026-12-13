@@ -91,25 +91,47 @@ export const interstateProviderEvidence: ProviderEvidence[] = [
     registryKey: 'FDID:RI:03500', registryName: 'Warwick Fire Department',
     equipment: [
       { category: 'aed', manufacturer: 'Stryker', model: 'LIFEPAK 1000', status: 'In service reported',
-        details: 'The fire department reports this model in use in its May 2025 procurement memo. No inventory count was stated.', source: warwickSource },
+        details: 'The fire department reports this model in use in its May 2025 procurement memo. No inventory count or later deployment was established.', assetContext:{scope:'department-allocation',quantityBasis:'unresolved'}, source: warwickSource },
       { category: 'aed', manufacturer: 'Stryker', model: 'LIFEPAK 1000', supplier: 'Stryker Sales Corporation', quantity: 2,
-        status: 'Proposed purchase', deployment: 'Frontline fire apparatus',
-        details: 'The request contains a $6,018.98 spending limit for two additional AEDs under Rhode Island MPA-370.', source: warwickSource },
+        status: 'Proposed purchase', deployment: 'Intended frontline fire apparatus; deployment unverified',
+        details: 'Bid 2025-508 requests two additional AEDs through Rhode Island MPA-370 with a $6,018.98 spending limit. Supplier quote 11048999, dated May 7, 2025, expires August 5, 2025; this is a quote expiry, not a solicitation deadline. The packet lists two units at $2,972.34 each and $74.30 freight. No executed order or installed quantity confirmed.',
+        assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{
+          projectId:'warwick-bid-2025-508',sourceRecordId:'2025-508',relationship:'exact-project',stage:'proposal',eventOn:'2025-05-29',scopeId:'2025-508-aed',purpose:'acquisition',
+          reason:'Two additional AEDs for frontline fire apparatus; not a documented replacement.',
+          intendedApparatus:'Frontline fire apparatus',procurementMethod:'cooperative',incumbentManufacturer:'Stryker',incumbentModel:'LIFEPAK 1000',
+          fundingStatus:'requested',packageAmount:6018.98,fundingBasis:'Requested one-time spending ceiling, including freight, EMS Supplies and Equipment budget code 35-367. Not an available balance or payment.',
+          projectContact:'Assistant Chief Jason Umbenhauer (request signatory as of May 29, 2025)',
+          limitation:'Historical council request and attached quote, not an independently verified passed resolution, executed order, delivery, open competition or current quote.'
+        }}, source: warwickSource },
     ],
   },
   {
     registryKey: 'NPI:1457336489', registryName: 'COUNTY OF OURAY',
     equipment: [
       { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15', status: 'In service reported',
-        deployment: 'Primary ambulances', assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Primary ambulances'}]}, details: 'The May 2026 county announcement records this model in use on the primary ambulances at the time.',
+        deployment: 'Primary ambulances', assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Primary ambulances'}]}, details: 'The May 2026 county announcement reports aging LIFEPAK 15 units on primary ambulances and plans their reassignment to quick response vehicles. The later reassignment, actual device age, count and current installation remain unverified.',
         source: ouraySource },
       { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 3, status: 'Proposed purchase',
-        details: 'The county identifies these units in its grant-funded acquisition plan.', source: ouraySource },
+        details: 'County announcement describes a mixed replacement and expansion plan for three LIFEPAK 35 monitors. The existing LIFEPAK 15 units would be reassigned to quick response vehicles. The split between replacement and additional capacity, actual purchase and deployment remain unknown.',
+        assetContext:{scope:'response-fleet',quantityBasis:'requested',events:[{kind:'replacement-proposed',date:'2026-05-13',note:'Replacement of aging primary ambulance monitors and expansion of monitoring capability announced; replacement quantity not isolated.'}],capitalProject:{
+          projectId:'ouray-2026-emts-newsflash-945',sourceRecordId:'newsflash-945',relationship:'exact-project',stage:'proposal',eventOn:'2026-05-13',
+          reason:'Mixed replacement and expansion across primary ambulances, community paramedicine and quick response operations.',
+          incumbentManufacturer:'Stryker',incumbentModel:'LIFEPAK 15',procurementMethod:'unreported',
+          fundingStatus:'budget-identified',fundingBasis:'County announces EMTS Provider Grant funding for this equipment plan. Amount, grant number, uncommitted balance and executed terms unreported.',
+          projectContact:'Nathan McCullough, Chief Paramedic (listed May 13, 2026)',
+          limitation:'County announcement is the source-native project reference, not a grant award identifier, solicitation or contract. No planning deadline, purchase authorization or receipt established.'
+        }}, source: ouraySource },
       { category: 'cpr', manufacturer: 'Stryker', model: 'LUCAS', quantity: 2, status: 'Proposed purchase',
-        details: 'The county identifies these devices in its grant-funded acquisition plan.', source: ouraySource },
+        details: 'County announcement identifies two Stryker LUCAS systems for acquisition; exact model generation, delivery, installation and incumbent CPR equipment unreported.',
+        assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{
+          projectId:'ouray-2026-emts-newsflash-945',sourceRecordId:'newsflash-945',relationship:'exact-project',stage:'proposal',eventOn:'2026-05-13',purpose:'acquisition',procurementMethod:'unreported',
+          fundingStatus:'budget-identified',fundingBasis:'Same county-announced EMTS grant as the monitor plan, with no separately reported CPR allocation.',
+          projectContact:'Nathan McCullough, Chief Paramedic (listed May 13, 2026)',
+          limitation:'No native grant award number, purchase deadline, purchase authorization, delivery or deployment established.'
+        }}, source: ouraySource },
     ],
     funding: [{ title: 'Colorado Emergency Medical and Trauma Services Provider Grant', status: 'Awarded',
-      basis: 'The county announced grant funding for three LIFEPAK 35 monitors and two LUCAS devices. Amount and completion date were not published.',
+      transactionId:'ouray-2026-emts-newsflash-945',basis: 'The county announced grant funding for three LIFEPAK 35 monitors and two LUCAS devices. One grant plan, no amount, executed terms, uncommitted balance or completion date published.',
       source: ouraySource }],
   },
 ];

@@ -33,7 +33,11 @@ const errors = [];
 function send(method, params = {}) {
   return new Promise((resolve, reject) => {
     const current = ++id;
-    const timer = setTimeout(() => { requests.delete(current); reject(new Error(`${method} timed out`)); }, 30_000);
+    const detail = method === 'Page.navigate' && params.url ? ` to ${params.url}` : '';
+    const timer = setTimeout(() => {
+      requests.delete(current);
+      reject(new Error(`${method}${detail} timed out`));
+    }, 30_000);
     requests.set(current, { resolve, reject, timer });
     socket.send(JSON.stringify({ id: current, method, params }));
   });
@@ -51,9 +55,28 @@ async function waitFor(expression, label, timeout = 60_000) {
   }
   throw new Error(`Timed out: ${label}. ${await evaluate('document.body.innerText.slice(-600)')}`);
 }
+async function dismissOpeningSplash() {
+  const splashVisible = await evaluate(`(() => {
+    const button = document.querySelector('.opening-splash__skip');
+    if (!button) return false;
+    const rect = button.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  })()`);
+  if (!splashVisible) return;
+  await evaluate(`document.querySelector('.opening-splash__skip')?.click()`);
+  await waitFor(
+    `!document.querySelector('.opening-splash__skip') &&
+      !document.querySelector('.opening-splash')`,
+    'the opening splash to close before layout checks',
+  );
+}
 async function navigate(query, ready) {
-  await send('Page.navigate', { url: new URL(query, baseUrl).href });
+  const url = new URL(query, baseUrl).href;
+  if (process.env.COUNTY_VERBOSE === '1') console.log(`Navigate: ${url}`);
+  await send('Page.navigate', { url });
   await waitFor(ready, query);
+  await dismissOpeningSplash();
+  await waitFor(ready, `${query} after the opening splash`);
   await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 }
 async function capture(name, selector) {
@@ -68,21 +91,24 @@ async function layout(label, desktop) {
     const sidebar = document.querySelector('.pi-primary-sidebar');
     const logo = sidebar?.querySelector('.pi-sidebar-logo');
     const image = logo?.querySelector('img');
-    const tools = [...(nav?.querySelectorAll('button') ?? [])].filter(button =>
-      /Specialist tools|Data & system/.test(button.innerText));
+    const groups = [...(nav?.querySelectorAll(':scope > .pi-sb-group') ?? [])];
     return {
       width: innerWidth, documentWidth: document.documentElement.scrollWidth,
       clippedCountyContent: [...document.querySelectorAll('.county-signal-row,.county-figure-source-details')]
         .filter(element => element.scrollWidth > element.clientWidth + 1).map(element => element.className),
       navHeight: nav?.clientHeight, navScrollHeight: nav?.scrollHeight,
       sidebarHeight: sidebar?.clientHeight, sidebarScrollHeight: sidebar?.scrollHeight,
-      tools: tools.map(button => {
-        const text = [...button.querySelectorAll('span')].find(span => /Specialist tools|Data & system/.test(span.innerText));
-        return {label:button.innerText.trim(),width:text?.clientWidth,scrollWidth:text?.scrollWidth};
-      }),
+      workspaces: [...(groups[0]?.querySelectorAll('.pi-sb-label') ?? [])].map(label => label.textContent.trim()),
+      manage: [...(groups[1]?.querySelectorAll('.pi-sb-label') ?? [])].map(label => label.textContent.trim()),
+      quickActions: [...(sidebar?.querySelectorAll('.pi-sidebar-quick-actions button') ?? [])]
+        .map(button => [button.getAttribute('aria-label') ?? '', button.textContent.trim()]
+          .filter(Boolean).join(' ').replace(/\s+/g, ' ')),
       rows: [...(sidebar?.querySelectorAll('.pi-sb-item,.pi-sb-tool') ?? [])].map(row => {
         const rect = row.getBoundingClientRect(), icon = row.querySelector('svg')?.getBoundingClientRect();
-        return {left:rect.left,width:rect.width,height:rect.height,iconX:icon?.left,iconWidth:icon?.width};
+        return {
+          group: row.matches('.pi-sb-item') ? 'workspace' : 'utility',
+          left:rect.left,width:rect.width,height:rect.height,iconX:icon?.left,iconWidth:icon?.width,
+        };
       }),
       logo: logo ? {width:logo.getBoundingClientRect().width,rootSize:parseFloat(getComputedStyle(document.documentElement).fontSize),
         src:image?.currentSrc,fit:image && getComputedStyle(image).objectFit} : null,
@@ -93,14 +119,22 @@ async function layout(label, desktop) {
   if (desktop && process.env.COUNTY_CARDS_ONLY !== '1') {
     assert(result.navScrollHeight <= result.navHeight + 1, `${label}: unnecessary nav scroll ${JSON.stringify(result)}`);
     assert(result.sidebarScrollHeight <= result.sidebarHeight + 1, `${label}: unnecessary sidebar scroll ${JSON.stringify(result)}`);
-    assert.equal(result.tools.length, 2, `${label}: missing tool destinations`);
-    assert(result.tools.every(tool => tool.scrollWidth <= tool.width + 1), `${label}: truncated tools ${JSON.stringify(result.tools)}`);
-    assert(Math.abs(result.logo.width - result.logo.rootSize * 8.5) < .2, `${label}: logo size changed`);
+    assert.deepEqual(result.workspaces, ['Map', 'Agencies', 'Field Work', 'Reports'], `${label}: daily workspace destinations changed`);
+    assert.deepEqual(result.manage, ['Settings'], `${label}: system controls are not separated from daily workspaces`);
+    assert(result.quickActions.some(action => action.includes('Search')),
+      `${label}: provider search is missing: ${JSON.stringify(result.quickActions)}`);
+    assert(Math.abs(result.logo.width - 144) < .2,
+      `${label}: logo size changed ${JSON.stringify(result.logo)}`);
     assert(result.logo.src.includes('nicks_ems_logo_1792367124466.jpg') && result.logo.fit === 'cover', `${label}: logo asset/crop changed`);
-    const first = result.rows[0];
-    assert(result.rows.every(row => Math.abs(row.left-first.left)<1 && Math.abs(row.width-first.width)<1 &&
-      Math.abs(row.height-first.height)<1 && Math.abs(row.iconX-first.iconX)<1 && Math.abs(row.iconWidth-first.iconWidth)<1),
-    `${label}: uneven sidebar row or icon alignment ${JSON.stringify(result.rows)}`);
+    const rowGroups = ['workspace', 'utility']
+      .map(group => result.rows.filter(row => row.group === group))
+      .filter(rows => rows.length > 0);
+    assert(rowGroups.every(rows => {
+      const first = rows[0];
+      return rows.every(row => Math.abs(row.left-first.left)<1 && Math.abs(row.width-first.width)<1 &&
+        Math.abs(row.height-first.height)<1 && Math.abs(row.iconX-first.iconX)<1 &&
+        Math.abs(row.iconWidth-first.iconWidth)<1);
+    }), `${label}: uneven sidebar row or icon alignment ${JSON.stringify(result.rows)}`);
     if (label.endsWith(' Home')) {
       await evaluate('document.querySelector(\'.pi-primary-sidebar button[aria-label="Help and sources"]\').click()');
       await waitFor('Boolean(document.querySelector(".pi-sb-utility-menu"))', 'Help and sources menu');
@@ -114,6 +148,47 @@ async function layout(label, desktop) {
       await evaluate('document.querySelector(\'.pi-primary-sidebar button[aria-label="Help and sources"]\').click()');
     }
   }
+}
+async function clickSidebarWorkspace(label) {
+  const clicked = await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.pi-primary-nav .pi-sb-item')]
+      .find(item => item.querySelector('.pi-sb-label')?.textContent.trim() === ${JSON.stringify(label)});
+    button?.click();
+    return Boolean(button);
+  })()`);
+  assert(clicked, `The ${label} workspace navigation is missing`);
+}
+async function checkWorkspaceDestinationGroups() {
+  await clickSidebarWorkspace('Reports');
+  await waitFor('Boolean(document.querySelector(".workspace-hub-grid .workspace-destination"))', 'Reports destination cards');
+  const reports = await evaluate(`[...document.querySelectorAll('.workspace-hub-grid .workspace-destination')]
+    .map(button => button.innerText.replace(/\\s+/g, ' ').trim())`);
+  const expectedReports = [
+    'Purchasing timeline',
+    'Fire grants',
+    'Territory priorities',
+    'Clinical & competitive reference',
+    'Equipment viewer',
+  ];
+  assert(expectedReports.every(destination => reports.some(card => card.includes(destination))),
+    `Reports workspace is missing a specialist destination: ${JSON.stringify(reports)}`);
+
+  await clickSidebarWorkspace('Settings');
+  await waitFor('Boolean(document.querySelector(".workspace-hub-grid .workspace-destination"))', 'Settings destination cards');
+  const settings = await evaluate(`[...document.querySelectorAll('.workspace-hub-grid .workspace-destination')]
+    .map(button => button.innerText.replace(/\\s+/g, ' ').trim())`);
+  const expectedSettings = [
+    'Data status & sync',
+    'Backup & restore',
+    'Source directory',
+    'Public data & imports',
+  ];
+  assert(expectedSettings.every(destination => settings.some(card => card.includes(destination))),
+    `Settings workspace is missing a system destination: ${JSON.stringify(settings)}`);
+
+  await clickSidebarWorkspace('Map');
+  await waitFor('Boolean(document.querySelector(".home-map-state-path"))', 'Map workspace after destination review');
+  console.log('✓ Specialist and system destinations remain available inside Reports and Settings.');
 }
 async function framing(label, single = false) {
   const result = await evaluate(`(() => {
@@ -320,7 +395,7 @@ async function checkDenseFixture(viewport, forcedScheme) {
     assert.equal(result.zeros,6,`${label} ${theme}: zero values lost`);
     assert.equal(result.sources,8,`${label} ${theme}: source records lost`);
     assert(result.sourceMetadata && result.links,`${label} ${theme}: source provenance lost`);
-    assert.equal(result.places,12,`${label} ${theme}: dense mapped places lost`);
+    assert.equal(result.places,0,`${label} ${theme}: county brief duplicates place choices from the dedicated geography panel`);
     assert(result.text.includes('32023'),`${label} ${theme}: final ZIP lost`);
      assert(result.closed.every(testId=>testId?.startsWith('panel-acs-county-context-')),
        `${label} ${theme}: only optional Census source context may start collapsed`);
@@ -599,6 +674,7 @@ try {
       theme.value = 'daylight'; theme.dispatchEvent(new Event('change',{bubbles:true}));
     })()`);
     await layout(`${label} Home`, desktop);
+    if (viewport.width === 1024) await checkWorkspaceDestinationGroups();
     await send('Emulation.setFocusEmulationEnabled', {enabled:true});
     await evaluate(`(() => {
       const state = [...document.querySelectorAll('.home-map-state-path')].find(p=>p.getAttribute('aria-label').startsWith('Texas.'));
@@ -660,7 +736,8 @@ try {
     assert(!/User review not recorded|End-user review/i.test(row.text), 'Review-status clutter remains');
     assert.deepEqual(row.closedDetails, ['panel-acs-county-context-12001'],
       `${label}: only the optional Census source context may start collapsed`);
-    assert.equal(row.placeNames.filter(name => name.toLowerCase() === 'high springs').length, 1, 'Duplicate High Springs');
+    assert.equal(row.placeNames.length, 0,
+      'County brief duplicates city choices that belong in the dedicated geography panel');
     assert(row.text.includes('82.354°W') && !row.text.includes('-82.354°W'), 'Incorrect coordinate sign/direction');
     assert(!/No source mapped|No source details attached/i.test(row.text),
       'County card should not imply source failure when no source record is attached');
@@ -758,10 +835,17 @@ try {
         await evaluate('history.back()');
         await waitFor('Boolean(document.querySelector(\'[data-testid="row-county-signals-12001"]\'))', 'county directory after Back');
       }
-      await evaluate('document.querySelector(\'[data-testid="row-county-signals-12001"] .county-profile-city-list button\').focus()');
+      const inspectFocused = await evaluate(`(() => {
+        const button = document.querySelector('[data-testid="button-inspect-county-12001"]');
+        button?.focus();
+        return Boolean(button && document.activeElement === button);
+      })()`);
+      assert(inspectFocused, `${label}: county Inspect action cannot receive keyboard focus`);
       await pressEnter();
-      await waitFor('Boolean(document.querySelector(\'[data-testid="button-show-all-places"]\'))', 'place link keyboard activation');
-      console.log(`✓ ${label}: all eight figures, visible sources, all ZIPs, three themes and working place link`);
+      await waitFor('Boolean(document.querySelector(".county-city-directory-panel"))', 'county Inspect keyboard activation');
+      await evaluate('history.back()');
+      await waitFor('Boolean(document.querySelector(\'[data-testid="row-county-signals-12001"]\'))', 'county cards after keyboard inspection');
+      console.log(`✓ ${label}: all eight figures, visible sources, all ZIPs, three themes and keyboard county inspection`);
       continue;
     }
     await navigate('/?state=FL&county=Alachua%20County', 'Boolean(document.querySelector(".county-city-directory-panel"))');

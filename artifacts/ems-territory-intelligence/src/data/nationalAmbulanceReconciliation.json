@@ -1,0 +1,3188 @@
+{
+  "schemaVersion": 1,
+  "baseline": "909cff9c9191b39a8b36af0edae2a1ea11e605f8",
+  "nppesEdition": "2026-11-09",
+  "medicareYear": 2024,
+  "sourceReportSha256": {
+    "otherNames": "93a4efffc6a859b480394e0b8530857a97e605e01e3f83da7b7db7ad1e04e518",
+    "reciprocalPhone": "1d3cef364553555c883bfa9646814a9e5c6afccbcf82452387cef17ff034dc4d"
+  },
+  "states": {
+    "AK": {
+      "reviewed": 35,
+      "alreadyRepresented": 12,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 2,
+      "confirmedBilling": 2,
+      "confirmedOperating": 1,
+      "awaitingSource": 18,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "AL": {
+      "reviewed": 117,
+      "alreadyRepresented": 75,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 3,
+      "confirmedBilling": 2,
+      "confirmedOperating": 1,
+      "awaitingSource": 35,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "AR": {
+      "reviewed": 58,
+      "alreadyRepresented": 31,
+      "ineligibleOrInactive": 4,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 2,
+      "confirmedOperating": 2,
+      "awaitingSource": 15,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "AZ": {
+      "reviewed": 104,
+      "alreadyRepresented": 74,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 4,
+      "confirmedOperating": 0,
+      "awaitingSource": 24,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "CA": {
+      "reviewed": 237,
+      "alreadyRepresented": 150,
+      "ineligibleOrInactive": 3,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 2,
+      "confirmedOperating": 1,
+      "awaitingSource": 77,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "CO": {
+      "reviewed": 136,
+      "alreadyRepresented": 101,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 5,
+      "confirmedBilling": 1,
+      "confirmedOperating": 7,
+      "awaitingSource": 21,
+      "unresolvedLocality": 0,
+      "ambiguous": 1
+    },
+    "CT": {
+      "reviewed": 135,
+      "alreadyRepresented": 104,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 28,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "DC": {
+      "reviewed": 2,
+      "alreadyRepresented": 1,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 0,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "DE": {
+      "reviewed": 59,
+      "alreadyRepresented": 45,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 5,
+      "confirmedOperating": 0,
+      "awaitingSource": 7,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "FL": {
+      "reviewed": 164,
+      "alreadyRepresented": 49,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 8,
+      "confirmedBilling": 7,
+      "confirmedOperating": 1,
+      "awaitingSource": 96,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "GA": {
+      "reviewed": 154,
+      "alreadyRepresented": 56,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 16,
+      "confirmedBilling": 2,
+      "confirmedOperating": 2,
+      "awaitingSource": 74,
+      "unresolvedLocality": 1,
+      "ambiguous": 1
+    },
+    "HI": {
+      "reviewed": 3,
+      "alreadyRepresented": 2,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 0,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "IA": {
+      "reviewed": 195,
+      "alreadyRepresented": 64,
+      "ineligibleOrInactive": 5,
+      "existingIdentityConflict": 28,
+      "confirmedBilling": 4,
+      "confirmedOperating": 8,
+      "awaitingSource": 83,
+      "unresolvedLocality": 2,
+      "ambiguous": 1
+    },
+    "ID": {
+      "reviewed": 61,
+      "alreadyRepresented": 36,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 7,
+      "confirmedBilling": 1,
+      "confirmedOperating": 5,
+      "awaitingSource": 10,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "IL": {
+      "reviewed": 492,
+      "alreadyRepresented": 297,
+      "ineligibleOrInactive": 4,
+      "existingIdentityConflict": 10,
+      "confirmedBilling": 12,
+      "confirmedOperating": 7,
+      "awaitingSource": 162,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "IN": {
+      "reviewed": 201,
+      "alreadyRepresented": 82,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 2,
+      "confirmedBilling": 5,
+      "confirmedOperating": 2,
+      "awaitingSource": 109,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "KS": {
+      "reviewed": 121,
+      "alreadyRepresented": 20,
+      "ineligibleOrInactive": 11,
+      "existingIdentityConflict": 17,
+      "confirmedBilling": 1,
+      "confirmedOperating": 22,
+      "awaitingSource": 48,
+      "unresolvedLocality": 2,
+      "ambiguous": 0
+    },
+    "KY": {
+      "reviewed": 160,
+      "alreadyRepresented": 94,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 2,
+      "confirmedOperating": 1,
+      "awaitingSource": 62,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "LA": {
+      "reviewed": 36,
+      "alreadyRepresented": 26,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 9,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MA": {
+      "reviewed": 273,
+      "alreadyRepresented": 61,
+      "ineligibleOrInactive": 4,
+      "existingIdentityConflict": 23,
+      "confirmedBilling": 9,
+      "confirmedOperating": 1,
+      "awaitingSource": 175,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MD": {
+      "reviewed": 96,
+      "alreadyRepresented": 58,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 2,
+      "confirmedOperating": 2,
+      "awaitingSource": 31,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "ME": {
+      "reviewed": 137,
+      "alreadyRepresented": 37,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 17,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 81,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MI": {
+      "reviewed": 224,
+      "alreadyRepresented": 75,
+      "ineligibleOrInactive": 4,
+      "existingIdentityConflict": 3,
+      "confirmedBilling": 4,
+      "confirmedOperating": 2,
+      "awaitingSource": 136,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MN": {
+      "reviewed": 138,
+      "alreadyRepresented": 55,
+      "ineligibleOrInactive": 3,
+      "existingIdentityConflict": 24,
+      "confirmedBilling": 4,
+      "confirmedOperating": 2,
+      "awaitingSource": 49,
+      "unresolvedLocality": 0,
+      "ambiguous": 1
+    },
+    "MO": {
+      "reviewed": 177,
+      "alreadyRepresented": 135,
+      "ineligibleOrInactive": 5,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 32,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MS": {
+      "reviewed": 26,
+      "alreadyRepresented": 21,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 2,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 2,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "MT": {
+      "reviewed": 74,
+      "alreadyRepresented": 45,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 5,
+      "confirmedBilling": 1,
+      "confirmedOperating": 5,
+      "awaitingSource": 16,
+      "unresolvedLocality": 1,
+      "ambiguous": 1
+    },
+    "NC": {
+      "reviewed": 151,
+      "alreadyRepresented": 88,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 9,
+      "confirmedBilling": 0,
+      "confirmedOperating": 19,
+      "awaitingSource": 29,
+      "unresolvedLocality": 3,
+      "ambiguous": 1
+    },
+    "ND": {
+      "reviewed": 72,
+      "alreadyRepresented": 65,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 3,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "NE": {
+      "reviewed": 173,
+      "alreadyRepresented": 72,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 5,
+      "confirmedBilling": 2,
+      "confirmedOperating": 6,
+      "awaitingSource": 86,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "NH": {
+      "reviewed": 111,
+      "alreadyRepresented": 20,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 8,
+      "confirmedBilling": 6,
+      "confirmedOperating": 0,
+      "awaitingSource": 77,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "NJ": {
+      "reviewed": 224,
+      "alreadyRepresented": 129,
+      "ineligibleOrInactive": 3,
+      "existingIdentityConflict": 6,
+      "confirmedBilling": 1,
+      "confirmedOperating": 4,
+      "awaitingSource": 81,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "NM": {
+      "reviewed": 59,
+      "alreadyRepresented": 16,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 3,
+      "confirmedOperating": 0,
+      "awaitingSource": 33,
+      "unresolvedLocality": 0,
+      "ambiguous": 1
+    },
+    "NV": {
+      "reviewed": 38,
+      "alreadyRepresented": 18,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 2,
+      "confirmedBilling": 2,
+      "confirmedOperating": 2,
+      "awaitingSource": 14,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "NY": {
+      "reviewed": 554,
+      "alreadyRepresented": 428,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 6,
+      "confirmedOperating": 1,
+      "awaitingSource": 112,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "OH": {
+      "reviewed": 776,
+      "alreadyRepresented": 241,
+      "ineligibleOrInactive": 5,
+      "existingIdentityConflict": 15,
+      "confirmedBilling": 15,
+      "confirmedOperating": 3,
+      "awaitingSource": 497,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "OK": {
+      "reviewed": 100,
+      "alreadyRepresented": 48,
+      "ineligibleOrInactive": 2,
+      "existingIdentityConflict": 8,
+      "confirmedBilling": 7,
+      "confirmedOperating": 0,
+      "awaitingSource": 35,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "OR": {
+      "reviewed": 102,
+      "alreadyRepresented": 77,
+      "ineligibleOrInactive": 4,
+      "existingIdentityConflict": 3,
+      "confirmedBilling": 0,
+      "confirmedOperating": 7,
+      "awaitingSource": 11,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "PA": {
+      "reviewed": 534,
+      "alreadyRepresented": 460,
+      "ineligibleOrInactive": 9,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 5,
+      "confirmedOperating": 2,
+      "awaitingSource": 57,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "RI": {
+      "reviewed": 48,
+      "alreadyRepresented": 19,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 0,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 28,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "SC": {
+      "reviewed": 74,
+      "alreadyRepresented": 45,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 5,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 23,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "SD": {
+      "reviewed": 91,
+      "alreadyRepresented": 50,
+      "ineligibleOrInactive": 5,
+      "existingIdentityConflict": 7,
+      "confirmedBilling": 1,
+      "confirmedOperating": 2,
+      "awaitingSource": 26,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "TN": {
+      "reviewed": 95,
+      "alreadyRepresented": 39,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 7,
+      "confirmedBilling": 1,
+      "confirmedOperating": 14,
+      "awaitingSource": 33,
+      "unresolvedLocality": 1,
+      "ambiguous": 0
+    },
+    "TX": {
+      "reviewed": 480,
+      "alreadyRepresented": 203,
+      "ineligibleOrInactive": 3,
+      "existingIdentityConflict": 42,
+      "confirmedBilling": 12,
+      "confirmedOperating": 2,
+      "awaitingSource": 217,
+      "unresolvedLocality": 0,
+      "ambiguous": 1
+    },
+    "UT": {
+      "reviewed": 71,
+      "alreadyRepresented": 18,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 0,
+      "confirmedOperating": 6,
+      "awaitingSource": 43,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "VA": {
+      "reviewed": 227,
+      "alreadyRepresented": 123,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 2,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 101,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "VT": {
+      "reviewed": 62,
+      "alreadyRepresented": 41,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 1,
+      "confirmedOperating": 0,
+      "awaitingSource": 16,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "WA": {
+      "reviewed": 182,
+      "alreadyRepresented": 122,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 2,
+      "confirmedOperating": 0,
+      "awaitingSource": 56,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "WI": {
+      "reviewed": 301,
+      "alreadyRepresented": 138,
+      "ineligibleOrInactive": 12,
+      "existingIdentityConflict": 15,
+      "confirmedBilling": 10,
+      "confirmedOperating": 7,
+      "awaitingSource": 117,
+      "unresolvedLocality": 2,
+      "ambiguous": 0
+    },
+    "WV": {
+      "reviewed": 112,
+      "alreadyRepresented": 79,
+      "ineligibleOrInactive": 0,
+      "existingIdentityConflict": 4,
+      "confirmedBilling": 0,
+      "confirmedOperating": 1,
+      "awaitingSource": 28,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    },
+    "WY": {
+      "reviewed": 16,
+      "alreadyRepresented": 7,
+      "ineligibleOrInactive": 1,
+      "existingIdentityConflict": 1,
+      "confirmedBilling": 1,
+      "confirmedOperating": 1,
+      "awaitingSource": 5,
+      "unresolvedLocality": 0,
+      "ambiguous": 0
+    }
+  },
+  "billing": {
+    "AK": [
+      {
+        "target": "FDID:AK:31500",
+        "npi": "1730470667",
+        "legalName": "CITY OF NORTH POLE",
+        "providerName": "North Pole Fire Department",
+        "countyFips": "02090",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17373
+      },
+      {
+        "target": "FDID:AK:24100",
+        "npi": "1952404865",
+        "legalName": "CITY OF VALDEZ",
+        "providerName": "Valdez Fire Department",
+        "countyFips": "02063",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 24781
+      }
+    ],
+    "AL": [
+      {
+        "target": "FDID:AL:00123",
+        "npi": "1184094641",
+        "legalName": "CITY OF WARRIOR",
+        "providerName": "Warrior Fire Department",
+        "countyFips": "01073",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 25404
+      },
+      {
+        "target": "FDID:AL:03702",
+        "npi": "1437221041",
+        "legalName": "CITY OF HEADLAND",
+        "providerName": "Headland Fire and Rescue",
+        "countyFips": "01067",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10855
+      }
+    ],
+    "AR": [
+      {
+        "target": "FDID:AR:08001",
+        "npi": "1770509945",
+        "legalName": "CITY OF EUREKA SPRINGS",
+        "providerName": "Eureka Springs Fire Department",
+        "countyFips": "05015",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 7988
+      },
+      {
+        "target": "FDID:AR:60300",
+        "npi": "1902895055",
+        "legalName": "CITY OF JACKSONVILLE",
+        "providerName": "Jacksonville Fire Department",
+        "countyFips": "05119",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12056
+      }
+    ],
+    "AZ": [
+      {
+        "target": "FDID:AZ:15073",
+        "npi": "1134421993",
+        "legalName": "CITY OF YUMA",
+        "providerName": "Yuma Fire Department",
+        "countyFips": "04027",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 27077
+      },
+      {
+        "target": "FDID:AZ:08192",
+        "npi": "1336692342",
+        "legalName": "CITY OF PEORIA",
+        "providerName": "Peoria Fire Department",
+        "countyFips": "04013",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18676
+      },
+      {
+        "target": "FDID:AZ:02032",
+        "npi": "1417961244",
+        "legalName": "CITY OF BISBEE",
+        "providerName": "Bisbee Fire Department",
+        "countyFips": "04003",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 2056
+      },
+      {
+        "target": "FDID:AZ:12033",
+        "npi": "1801515614",
+        "legalName": "CITY OF CASA GRANDE",
+        "providerName": "City of Casa Grande Fire Department",
+        "countyFips": "04021",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4515
+      }
+    ],
+    "CA": [
+      {
+        "target": "FDID:CA:07090",
+        "npi": "1316339609",
+        "legalName": "CONTRA COSTA COUNTY",
+        "providerName": "Contra Costa County Fire Protection District",
+        "countyFips": "06013",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5590
+      },
+      {
+        "target": "FDID:CA:19030",
+        "npi": "1619972817",
+        "legalName": "CITY OF BURBANK",
+        "providerName": "City of Burbank Fire Department",
+        "countyFips": "06037",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4500
+      }
+    ],
+    "CO": [
+      {
+        "target": "FDID:CO:04520",
+        "npi": "1992884811",
+        "legalName": "CITY OF GLENWOOD SPRINGS",
+        "providerName": "Glenwood Springs Fire Department",
+        "countyFips": "08045",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9570
+      }
+    ],
+    "DC": [
+      {
+        "target": "FDID:DC:11001",
+        "npi": "1992805022",
+        "legalName": "GOVERNMENT OF THE DISTRICT OF COLUMBIA OFFICE OF TAX AND REVENUE",
+        "providerName": "Washington, DC Fire & EMS Department",
+        "countyFips": "11001",
+        "basis": "CMS registered DBA and public agency ambulance record",
+        "sourceRows": [
+          158301,
+          158302
+        ],
+        "corroborationUrl": "https://fems.dc.gov/page/ambulance-billing-policy"
+      }
+    ],
+    "DE": [
+      {
+        "target": "FDID:DE:20011",
+        "npi": "1376522359",
+        "legalName": "BRANDYWINE HUNDRED FIRE CO. NO. 1",
+        "providerName": "Brandywine Hundred Fire Company NO 1",
+        "countyFips": "10003",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:DE:40070",
+        "npi": "1477796050",
+        "legalName": "BETHANY BEACH VOLUNTEER FIRE CO. INC",
+        "providerName": "Bethany Beach Volunteer Fire Company",
+        "countyFips": "10005",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:DE:40086",
+        "npi": "1689770794",
+        "legalName": "REHOBOTH BEACH VOLUNTEER FIRE CO., INC.",
+        "providerName": "Rehoboth Beach Volunteer Fire Company",
+        "countyFips": "10005",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:DE:20023",
+        "npi": "1699797639",
+        "legalName": "MINQUAS FIRE CO 1",
+        "providerName": "Minquas Fire Company No. 1",
+        "countyFips": "10003",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:DE:20022",
+        "npi": "1992854459",
+        "legalName": "MINQUADALE FIRE CO INC",
+        "providerName": "Minquadale Fire Company",
+        "countyFips": "10003",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "FL": [
+      {
+        "target": "FDID:FL:57012",
+        "npi": "1013129147",
+        "legalName": "BOARD OF COUNTY COMMISSIONERS",
+        "providerName": "Okeechobee County Fire Rescue",
+        "countyFips": "12093",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17836
+      },
+      {
+        "target": "FDID:FL:19182",
+        "npi": "1194821595",
+        "legalName": "BREVARD COUNTY BOARD OF COUNTY COMMISSIONER",
+        "providerName": "Brevard County Fire Rescue",
+        "countyFips": "12009",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 2639
+      },
+      {
+        "target": "FDID:FL:42082",
+        "npi": "1649270216",
+        "legalName": "CITY OF STUART OFFICE OF FINANCE",
+        "providerName": "City of Stuart Fire Rescue",
+        "countyFips": "12085",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4839
+      },
+      {
+        "target": "FDID:FL:10082",
+        "npi": "1710028410",
+        "legalName": "CITY OF PEMBROKE PINES",
+        "providerName": "Pembroke Pines Fire Rescue",
+        "countyFips": "12011",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18626
+      },
+      {
+        "target": "FDID:FL:17021",
+        "npi": "1851502116",
+        "legalName": "CITY OF OVIEDO",
+        "providerName": "Oviedo Fire Rescue",
+        "countyFips": "12117",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18193
+      },
+      {
+        "target": "FDID:FL:10132",
+        "npi": "1922019249",
+        "legalName": "CITY OF NORTH LAUDERDALE",
+        "providerName": "North Lauderdale Fire Rescue",
+        "countyFips": "12011",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17319
+      },
+      {
+        "target": "FDID:FL:10202",
+        "npi": "1962414946",
+        "legalName": "CITY OF TAMARAC",
+        "providerName": "Tamarac Fire Rescue",
+        "countyFips": "12011",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 23533
+      }
+    ],
+    "GA": [
+      {
+        "target": "FDID:GA:05603",
+        "npi": "1184791451",
+        "legalName": "CITY OF PEACHTREE CITY",
+        "providerName": "Peachtree City Fire Department",
+        "countyFips": "13113",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18556
+      },
+      {
+        "target": "FDID:GA:01701",
+        "npi": "1699855049",
+        "legalName": "BURKE COUNTY BOARD OF COMMISSIONERS",
+        "providerName": "Burke County Emergency Management Agency",
+        "countyFips": "13033",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3050
+      }
+    ],
+    "IA": [
+      {
+        "target": "FDID:IA:77014",
+        "npi": "1073673463",
+        "legalName": "CITY OF POLK CITY",
+        "providerName": "Polk City Fire Department",
+        "countyFips": "19153",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19293
+      },
+      {
+        "target": "FDID:IA:91002",
+        "npi": "1174568380",
+        "legalName": "CITY OF CARLISLE",
+        "providerName": "Carlisle Fire Department",
+        "countyFips": "19181",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3556
+      },
+      {
+        "target": "FDID:IA:42005",
+        "npi": "1245300151",
+        "legalName": "CITY OF HUBBARD",
+        "providerName": "Hubbard Volunteer Fire Department",
+        "countyFips": "19083",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 11556
+      },
+      {
+        "target": "FDID:IA:78004",
+        "npi": "1366428716",
+        "legalName": "CITY OF COUNCIL BLUFFS",
+        "providerName": "Council Bluffs Fire Department",
+        "countyFips": "19155",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5810
+      }
+    ],
+    "ID": [
+      {
+        "target": "FDID:ID:49350",
+        "npi": "1639361520",
+        "legalName": "CITY OF RIGGINS",
+        "providerName": "Riggins City Fire Department",
+        "countyFips": "16049",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 20312
+      }
+    ],
+    "IL": [
+      {
+        "target": "FDID:IL:CS332",
+        "npi": "1265485007",
+        "legalName": "CITY OF COUNTRY CLUB HILLS",
+        "providerName": "Country Club Hills Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5814
+      },
+      {
+        "target": "FDID:IL:KA162",
+        "npi": "1265516058",
+        "legalName": "VILLAGE OF CARPENTERSVILLE",
+        "providerName": "Carpentersville Fire Department",
+        "countyFips": "17089",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3602
+      },
+      {
+        "target": "FDID:IL:CS312",
+        "npi": "1285798686",
+        "legalName": "VILLAGE OF CHICAGO RIDGE",
+        "providerName": "Chicago Ridge Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4295
+      },
+      {
+        "target": "FDID:IL:CN372",
+        "npi": "1316957020",
+        "legalName": "VILLAGE OF NORTHFIELD",
+        "providerName": "Northfield Fire-Rescue",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17502
+      },
+      {
+        "target": "FDID:IL:CS592",
+        "npi": "1407802721",
+        "legalName": "VILLAGE OF MATTESON",
+        "providerName": "Matteson Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 14972
+      },
+      {
+        "target": "FDID:IL:DD152",
+        "npi": "1437176385",
+        "legalName": "VILLAGE OF DOWNERS GROVE",
+        "providerName": "Downers Grove Fire Department",
+        "countyFips": "17043",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 6870
+      },
+      {
+        "target": "FDID:IL:CS662",
+        "npi": "1447202627",
+        "legalName": "VILLAGE OF NORTH RIVERSIDE",
+        "providerName": "North Riverside Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17385
+      },
+      {
+        "target": "FDID:IL:CN561",
+        "npi": "1639174006",
+        "legalName": "VILLAGE OF LINCOLNWOOD",
+        "providerName": "Lincolnwood Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 13813
+      },
+      {
+        "target": "FDID:IL:CS762",
+        "npi": "1649211954",
+        "legalName": "VILLAGE OF POSEN",
+        "providerName": "Posen Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19457
+      },
+      {
+        "target": "FDID:IL:CN262",
+        "npi": "1699447607",
+        "legalName": "VILLAGE OF GLENWOOD",
+        "providerName": "Glenwood Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9569
+      },
+      {
+        "target": "FDID:IL:LA172",
+        "npi": "1710093372",
+        "legalName": "VILLAGE OF GURNEE",
+        "providerName": "Gurnee Fire Department",
+        "countyFips": "17097",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10288
+      },
+      {
+        "target": "FDID:IL:CS892",
+        "npi": "1760579817",
+        "legalName": "VILLAGE OF WESTCHESTER",
+        "providerName": "Westchester Fire Department",
+        "countyFips": "17031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 26117
+      }
+    ],
+    "IN": [
+      {
+        "target": "FDID:IN:20015",
+        "npi": "1023139722",
+        "legalName": "CITY OF NAPPANEE",
+        "providerName": "Nappanee Fire Department",
+        "countyFips": "18039",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 16516
+      },
+      {
+        "target": "FDID:IN:77010",
+        "npi": "1588762884",
+        "legalName": "CITY OF SULLIVAN",
+        "providerName": "Sullivan Fire Department",
+        "countyFips": "18153",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 23263
+      },
+      {
+        "target": "FDID:IN:45023",
+        "npi": "1598769564",
+        "legalName": "TOWN OF SCHERERVILLE",
+        "providerName": "Schererville Fire Department",
+        "countyFips": "18089",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 21415
+      },
+      {
+        "target": "FDID:IN:29005",
+        "npi": "1881641504",
+        "legalName": "CITY OF FISHERS",
+        "providerName": "Fishers Fire & Emergency Services",
+        "countyFips": "18057",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 8454
+      },
+      {
+        "target": "FDID:IN:20005",
+        "npi": "1982612750",
+        "legalName": "TOWNSHIP OF CONCORD",
+        "providerName": "Concord Township Fire Department",
+        "countyFips": "18039",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5530
+      }
+    ],
+    "KS": [
+      {
+        "target": "FDID:KS:MS302",
+        "npi": "1437267523",
+        "legalName": "CITY OF AXTELL",
+        "providerName": "Axtell Volunteer Fire Department",
+        "countyFips": "20117",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 1122
+      }
+    ],
+    "KY": [
+      {
+        "target": "FDID:KY:41186",
+        "npi": "1174552335",
+        "legalName": "CITY OF DRY RIDGE KENTUCKY",
+        "providerName": "Dry Ridge Fire Department",
+        "countyFips": "21081",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 6923
+      },
+      {
+        "target": "FDID:KY:37170",
+        "npi": "1629034350",
+        "legalName": "CITY OF FRANKFORT",
+        "providerName": "Frankfort Fire & EMS",
+        "countyFips": "21073",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 8866
+      }
+    ],
+    "MA": [
+      {
+        "target": "FDID:MA:01300",
+        "npi": "1184402901",
+        "legalName": "TOWN OF TRURO",
+        "providerName": "Truro Fire Department",
+        "countyFips": "25001",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 24364
+      },
+      {
+        "target": "FDID:MA:21350",
+        "npi": "1194731661",
+        "legalName": "TOWN OF WRENTHAM",
+        "providerName": "Wrentham Fire Department",
+        "countyFips": "25021",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 26922
+      },
+      {
+        "target": "FDID:MA:03345",
+        "npi": "1205899341",
+        "legalName": "TOWN OF WINDSOR",
+        "providerName": "Windsor Volunteer Fire Department",
+        "countyFips": "25003",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 26662
+      },
+      {
+        "target": "FDID:MA:13005",
+        "npi": "1366482606",
+        "legalName": "TOWN OF AGAWAM",
+        "providerName": "Agawam Fire Department",
+        "countyFips": "25013",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 184
+      },
+      {
+        "target": "FDID:MA:11217",
+        "npi": "1386845683",
+        "legalName": "TOWN OF NORTHFIELD",
+        "providerName": "Northfield Fire Department",
+        "countyFips": "25011",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17500
+      },
+      {
+        "target": "FDID:MA:17048",
+        "npi": "1467488361",
+        "legalName": "TOWN OF BURLINGTON",
+        "providerName": "Burlington Fire Department",
+        "countyFips": "25017",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3068
+      },
+      {
+        "target": "FDID:MA:17023",
+        "npi": "1891740684",
+        "legalName": "TOWN OF BEDFORD",
+        "providerName": "Bedford Fire Department",
+        "countyFips": "25017",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 1559
+      },
+      {
+        "target": "FDID:MA:01172",
+        "npi": "1932146826",
+        "legalName": "TOWN OF MASHPEE",
+        "providerName": "Mashpee Fire & Rescue",
+        "countyFips": "25001",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 14920
+      },
+      {
+        "target": "FDID:MA:09107",
+        "npi": "1982695870",
+        "legalName": "CITY OF GLOUCESTER",
+        "providerName": "Gloucester Fire Department",
+        "countyFips": "25009",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9581
+      }
+    ],
+    "MD": [
+      {
+        "target": "FDID:MD:06006",
+        "npi": "1003912973",
+        "legalName": "PLEASANT VALLEY COMMUNITY FIRE CO. INC.",
+        "providerName": "Pleasant Valley Community Fire Company",
+        "countyFips": "24013",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:MD:14007",
+        "npi": "1013958578",
+        "legalName": "ROCK HALL VOLUNTEER FIRE CO INC",
+        "providerName": "Rock Hall Volunteer Fire Company, Inc.",
+        "countyFips": "24029",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "ME": [
+      {
+        "target": "FDID:ME:C0190",
+        "npi": "1134185648",
+        "legalName": "CITY OF PORTLAND",
+        "providerName": "Portland Fire Department",
+        "countyFips": "23005",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19440
+      }
+    ],
+    "MI": [
+      {
+        "target": "FDID:MI:08213",
+        "npi": "1104864271",
+        "legalName": "CITY OF GARDEN CITY",
+        "providerName": "Garden City Fire Department",
+        "countyFips": "26163",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9200
+      },
+      {
+        "target": "FDID:MI:08249",
+        "npi": "1326086794",
+        "legalName": "CITY OF WAYNE",
+        "providerName": "Wayne Fire Department",
+        "countyFips": "26163",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 25638
+      },
+      {
+        "target": "FDID:MI:08236",
+        "npi": "1366470296",
+        "legalName": "TOWNSHIP OF PLYMOUTH",
+        "providerName": "Plymouth Township Fire Department",
+        "countyFips": "26163",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19249
+      },
+      {
+        "target": "FDID:MI:07106",
+        "npi": "1518733062",
+        "legalName": "PRESQUE ISLE TOWNSHIP",
+        "providerName": "Presque Isle Township Fire Department",
+        "countyFips": "26141",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19587
+      }
+    ],
+    "MN": [
+      {
+        "target": "FDID:MN:77102",
+        "npi": "1104915156",
+        "legalName": "CITY OF BROWERVILLE",
+        "providerName": "Browerville Fire Department",
+        "countyFips": "27153",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 2850
+      },
+      {
+        "target": "FDID:MN:43106",
+        "npi": "1427122019",
+        "legalName": "CITY OF SILVER LAKE",
+        "providerName": "Silver Lake Volunteer Fire Department",
+        "countyFips": "27085",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 22003
+      },
+      {
+        "target": "FDID:MN:65106",
+        "npi": "1770589657",
+        "legalName": "CITY OF HECTOR",
+        "providerName": "Hector Volunteer Fire Department",
+        "countyFips": "27129",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10893
+      },
+      {
+        "target": "FDID:MN:34108",
+        "npi": "1891907697",
+        "legalName": "CITY OF RAYMOND",
+        "providerName": "Raymond Fire Department",
+        "countyFips": "27067",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19923
+      }
+    ],
+    "MS": [
+      {
+        "target": "FDID:MS:17012",
+        "npi": "1245218742",
+        "legalName": "CITY OF OLIVE BRANCH",
+        "providerName": "Olive Branch Fire Department",
+        "countyFips": "28033",
+        "basis": "CMS registered DBA and public agency ambulance record",
+        "sourceRows": [
+          24255,
+          24256
+        ],
+        "corroborationUrl": "https://www.obms.us/175/EMS-Division"
+      }
+    ],
+    "MT": [
+      {
+        "target": "FDID:MT:07002",
+        "npi": "1902969686",
+        "legalName": "CITY OF WHITEFISH",
+        "providerName": "Whitefish Fire Department",
+        "countyFips": "30029",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 26358
+      }
+    ],
+    "NE": [
+      {
+        "target": "FDID:NE:48003",
+        "npi": "1164646519",
+        "legalName": "CITY OF INDIANOLA",
+        "providerName": "Indianola Volunteer Fire & Rescue",
+        "countyFips": "31145",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 11827
+      },
+      {
+        "target": "FDID:NE:40002",
+        "npi": "1821027095",
+        "legalName": "CITY OF PIERCE",
+        "providerName": "Pierce Volunteer Fire Department",
+        "countyFips": "31139",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18873
+      }
+    ],
+    "NH": [
+      {
+        "target": "FDID:NH:52614",
+        "npi": "1174500284",
+        "legalName": "TOWN OF PELHAM",
+        "providerName": "Pelham Fire Department",
+        "countyFips": "33011",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18601
+      },
+      {
+        "target": "FDID:NH:74010",
+        "npi": "1376616466",
+        "legalName": "TOWN OF NORTHWOOD",
+        "providerName": "Northwood Fire-Rescue",
+        "countyFips": "33015",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17558
+      },
+      {
+        "target": "FDID:NH:71730",
+        "npi": "1497746028",
+        "legalName": "TOWN OF HAMPTON FALLS",
+        "providerName": "Hampton Falls Fire Department",
+        "countyFips": "33015",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10450
+      },
+      {
+        "target": "FDID:NH:00705",
+        "npi": "1538150248",
+        "legalName": "TOWN OF GILMANTON",
+        "providerName": "Gilmanton Fire Department",
+        "countyFips": "33001",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9455
+      },
+      {
+        "target": "FDID:NH:01105",
+        "npi": "1689658411",
+        "legalName": "TOWN OF NEW HAMPTON",
+        "providerName": "New Hampton Fire Department",
+        "countyFips": "33001",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 16786
+      },
+      {
+        "target": "FDID:NH:73914",
+        "npi": "1922065952",
+        "legalName": "TOWN OF WINDHAM",
+        "providerName": "Windham Fire Department",
+        "countyFips": "33015",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 26644
+      }
+    ],
+    "NJ": [
+      {
+        "target": "FDID:NJ:10910",
+        "npi": "1215553383",
+        "legalName": "QUAKERTOWN FIRE CO INC",
+        "providerName": "Quakertown Fire Company",
+        "countyFips": "34019",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "NM": [
+      {
+        "target": "FDID:NM:31019",
+        "npi": "1053994194",
+        "legalName": "CITY OF GALLUP",
+        "providerName": "Gallup Fire Department",
+        "countyFips": "35031",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9172
+      },
+      {
+        "target": "FDID:NM:41043",
+        "npi": "1336155126",
+        "legalName": "CITY OF PORTALES",
+        "providerName": "Portales Fire Department",
+        "countyFips": "35041",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19418
+      },
+      {
+        "target": "FDID:NM:25007",
+        "npi": "1457493934",
+        "legalName": "CITY OF EUNICE",
+        "providerName": "Eunice Fire and Rescue",
+        "countyFips": "35025",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 7978
+      }
+    ],
+    "NV": [
+      {
+        "target": "FDID:NV:01012",
+        "npi": "1326125055",
+        "legalName": "CARSON CITY FINANCE DEPARTMENT",
+        "providerName": "Carson City Fire Department",
+        "countyFips": "32510",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3636
+      },
+      {
+        "target": "FDID:NV:05000",
+        "npi": "1427126317",
+        "legalName": "CITY OF CARLIN",
+        "providerName": "Carlin Volunteer Fire Department",
+        "countyFips": "32007",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3549
+      }
+    ],
+    "NY": [
+      {
+        "target": "FDID:NY:39016",
+        "npi": "1356328678",
+        "legalName": "CITY OF ONEONTA",
+        "providerName": "City Of Oneonta Fire Department",
+        "countyFips": "36077",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4747
+      },
+      {
+        "target": "FDID:NY:15062",
+        "npi": "1457052151",
+        "legalName": "NEWTON ABBOTT FIRE CO., INC.",
+        "providerName": "Newton Abbott Fire Company, Inc.",
+        "countyFips": "36029",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:NY:32027",
+        "npi": "1639943921",
+        "legalName": "WENDELVILLE FIRE CO., INC.",
+        "providerName": "Wendelville Fire Company Inc.",
+        "countyFips": "36063",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:NY:07037",
+        "npi": "1669100467",
+        "legalName": "SINCLAIRVILLE VOLUNTEER FIRE CO NO 1, INC.",
+        "providerName": "Sinclairville Volunteer Fire Company #1",
+        "countyFips": "36013",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:NY:32022",
+        "npi": "1760235345",
+        "legalName": "SHAWNEE VOLUNTEER FIRE CO INC",
+        "providerName": "Shawnee Volunteer Fire Company, Inc.",
+        "countyFips": "36063",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:NY:52028",
+        "npi": "1962239277",
+        "legalName": "EAST FARMINGDALE VOLUNTEER FIRE CO INC",
+        "providerName": "East Farmingdale Volunteer Fire Company, Inc.",
+        "countyFips": "36103",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "OH": [
+      {
+        "target": "FDID:OH:18017",
+        "npi": "1083603864",
+        "legalName": "CITY OF BROADVIEW HEIGHTS",
+        "providerName": "Broadview Heights Fire Department",
+        "countyFips": "39035",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 2756
+      },
+      {
+        "target": "FDID:OH:29011",
+        "npi": "1265433056",
+        "legalName": "CITY OF FAIRBORN",
+        "providerName": "Fairborn Fire Department",
+        "countyFips": "39057",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 8091
+      },
+      {
+        "target": "FDID:OH:77009",
+        "npi": "1285673160",
+        "legalName": "VILLAGE OF CLINTON",
+        "providerName": "Clinton Fire Department",
+        "countyFips": "39153",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5152
+      },
+      {
+        "target": "FDID:OH:55221",
+        "npi": "1346232287",
+        "legalName": "BETHEL TOWNSHIP TRUSTEES",
+        "providerName": "Bethel Township Fire Department",
+        "countyFips": "39109",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 1895
+      },
+      {
+        "target": "FDID:OH:21117",
+        "npi": "1356906077",
+        "legalName": "LIBERTY TOWNSHIP TRUSTEES",
+        "providerName": "Liberty Township Fire Department",
+        "countyFips": "39041",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 13702
+      },
+      {
+        "target": "FDID:OH:67027",
+        "npi": "1376696740",
+        "legalName": "CITY OF STREETSBORO",
+        "providerName": "Streetsboro Fire Department",
+        "countyFips": "39133",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 23189
+      },
+      {
+        "target": "FDID:OH:76219",
+        "npi": "1427121011",
+        "legalName": "NIMISHILLEN TOWNSHIP TRUSTEES STARK COUNTY",
+        "providerName": "Nimishillen Township Fire Department",
+        "countyFips": "39151",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17077
+      },
+      {
+        "target": "FDID:OH:84243",
+        "npi": "1508535782",
+        "legalName": "WARREN TOWNSHIP TRUSTEES",
+        "providerName": "Warren Township Volunteer Fire Department",
+        "countyFips": "39167",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 25385
+      },
+      {
+        "target": "FDID:OH:76007",
+        "npi": "1518079912",
+        "legalName": "CITY OF CANAL FULTON",
+        "providerName": "Canal Fulton Fire Department",
+        "countyFips": "39151",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3437
+      },
+      {
+        "target": "FDID:OH:09031",
+        "npi": "1538169750",
+        "legalName": "CITY OF OXFORD",
+        "providerName": "City of Oxford Fire Department",
+        "countyFips": "39017",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4751
+      },
+      {
+        "target": "FDID:OH:18087",
+        "npi": "1568581601",
+        "legalName": "CITY OF RICHMOND HEIGHTS",
+        "providerName": "Richmond Heights Fire Department",
+        "countyFips": "39035",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 20248
+      },
+      {
+        "target": "FDID:OH:29119",
+        "npi": "1801042452",
+        "legalName": "SPRING VALLEY TOWNSHIP",
+        "providerName": "Spring Valley Township Fire Department",
+        "countyFips": "39057",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 22727
+      },
+      {
+        "target": "FDID:OH:65011",
+        "npi": "1831203066",
+        "legalName": "HARRISON TOWNSHIP",
+        "providerName": "Harrison Township Fire Department",
+        "countyFips": "39129",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10645
+      },
+      {
+        "target": "FDID:OH:47219",
+        "npi": "1861546541",
+        "legalName": "TOWNSHIP OF LAGRANGE",
+        "providerName": "LaGrange Fire & Rescue",
+        "countyFips": "39093",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12972
+      },
+      {
+        "target": "FDID:OH:29103",
+        "npi": "1972505337",
+        "legalName": "BEAVERCREEK TOWNSHIP",
+        "providerName": "Beavercreek Township Fire Department",
+        "countyFips": "39057",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 1535
+      }
+    ],
+    "OK": [
+      {
+        "target": "FDID:OK:08001",
+        "npi": "1033119326",
+        "legalName": "CITY OF ANADARKO",
+        "providerName": "Anadarko Fire/EMS",
+        "countyFips": "40015",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 564
+      },
+      {
+        "target": "FDID:OK:76006",
+        "npi": "1043213002",
+        "legalName": "CITY OF WAYNOKA",
+        "providerName": "Waynoka Fire Department",
+        "countyFips": "40151",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 25674
+      },
+      {
+        "target": "FDID:OK:60001",
+        "npi": "1235210998",
+        "legalName": "CITY OF CUSHING",
+        "providerName": "Cushing Fire Department",
+        "countyFips": "40119",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 6150
+      },
+      {
+        "target": "FDID:OK:14004",
+        "npi": "1437230331",
+        "legalName": "CITY OF NOBLE",
+        "providerName": "Noble Fire Department",
+        "countyFips": "40027",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 17103
+      },
+      {
+        "target": "FDID:OK:05003",
+        "npi": "1710091269",
+        "legalName": "CITY OF ERICK",
+        "providerName": "Erick Volunteer Fire Department",
+        "countyFips": "40009",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 7894
+      },
+      {
+        "target": "FDID:OK:15002",
+        "npi": "1730182908",
+        "legalName": "CITY OF COALGATE",
+        "providerName": "Coalgate Fire Department",
+        "countyFips": "40029",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5234
+      },
+      {
+        "target": "FDID:OK:36006",
+        "npi": "1962599191",
+        "legalName": "CITY OF NEWKIRK",
+        "providerName": "Newkirk Fire Department/EMS",
+        "countyFips": "40071",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 16986
+      }
+    ],
+    "PA": [
+      {
+        "target": "FDID:PA:65069",
+        "npi": "1033202080",
+        "legalName": "LOWER BURRELL VOLUNTEER FIRE CO #3",
+        "providerName": "Lower Burrell Volunteer Fire Company #3",
+        "countyFips": "42129",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:PA:28011",
+        "npi": "1104194695",
+        "legalName": "PLEASANT HALL VOLUNTEER FIRE CO",
+        "providerName": "Pleasant Hall Volunteer Fire Company",
+        "countyFips": "42055",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:PA:46127",
+        "npi": "1154365344",
+        "legalName": "BRYN ATHYN FIRE CO",
+        "providerName": "Bryn Athyn Fire Company",
+        "countyFips": "42091",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:PA:46139",
+        "npi": "1588672281",
+        "legalName": "HORSHAM FIRE CO. NO. 1",
+        "providerName": "Horsham Fire Company #1",
+        "countyFips": "42091",
+        "basis": "Exact fire organization name and practice address"
+      },
+      {
+        "target": "FDID:PA:15003",
+        "npi": "1669593406",
+        "legalName": "PAOLI FIRE CO",
+        "providerName": "Paoli Fire Company",
+        "countyFips": "42029",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "RI": [
+      {
+        "target": "FDID:RI:00400",
+        "npi": "1861539744",
+        "legalName": "CITY OF CENTRAL FALLS",
+        "providerName": "Central Falls Fire Department",
+        "countyFips": "44007",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 3951
+      }
+    ],
+    "SC": [
+      {
+        "target": "FDID:SC:15501",
+        "npi": "1427154780",
+        "legalName": "COUNTY OF COLLETON",
+        "providerName": "Colleton County Fire Rescue",
+        "countyFips": "45029",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5345
+      }
+    ],
+    "SD": [
+      {
+        "target": "FDID:SD:49001",
+        "npi": "1447233085",
+        "legalName": "CITY OF STURGIS",
+        "providerName": "Sturgis Volunteer Fire Department",
+        "countyFips": "46093",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 23215
+      }
+    ],
+    "TN": [
+      {
+        "target": "FDID:TN:79783",
+        "npi": "1083158570",
+        "legalName": "SHELBY COUNTY GOVERNMENT",
+        "providerName": "Shelby County Fire Department",
+        "countyFips": "47157",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 21787
+      }
+    ],
+    "TX": [
+      {
+        "target": "FDID:TX:SP502",
+        "npi": "1053505347",
+        "legalName": "NUECES COUNTY EMERGENCY SERVICES DISTRICT NO 1",
+        "providerName": "Annaville Fire Department",
+        "countyFips": "48355",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 638
+      },
+      {
+        "target": "FDID:TX:KN614",
+        "npi": "1073588612",
+        "legalName": "CITY OF WESLACO",
+        "providerName": "Weslaco Fire Department",
+        "countyFips": "48215",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 25803
+      },
+      {
+        "target": "FDID:TX:NP604",
+        "npi": "1184653925",
+        "legalName": "CITY OF CLEBURNE",
+        "providerName": "Cleburne Fire Department",
+        "countyFips": "48251",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 5064
+      },
+      {
+        "target": "FDID:TX:AW426",
+        "npi": "1336139633",
+        "legalName": "CITY OF SHAVANO PARK",
+        "providerName": "Shavano Park Fire Department/ EMS",
+        "countyFips": "48029",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 21745
+      },
+      {
+        "target": "FDID:TX:SZ403",
+        "npi": "1336143098",
+        "legalName": "CITY OF FRIONA",
+        "providerName": "Friona Volunteer Fire Department",
+        "countyFips": "48369",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9063
+      },
+      {
+        "target": "FDID:TX:AV604",
+        "npi": "1407941479",
+        "legalName": "CITY OF HARKER HEIGHTS",
+        "providerName": "Harker Heights Fire Department",
+        "countyFips": "48027",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 10557
+      },
+      {
+        "target": "FDID:TX:DX403",
+        "npi": "1578677696",
+        "legalName": "CITY OF SAN DIEGO",
+        "providerName": "San Diego Volunteer Fire Department",
+        "countyFips": "48131",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 21157
+      },
+      {
+        "target": "FDID:TX:PS509",
+        "npi": "1588747331",
+        "legalName": "CITY OF LIBERTY",
+        "providerName": "Liberty Fire Department",
+        "countyFips": "48291",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 13687
+      },
+      {
+        "target": "FDID:TX:WB421",
+        "npi": "1700807625",
+        "legalName": "CITY OF KENNEDALE",
+        "providerName": "Kennedale Fire Department",
+        "countyFips": "48439",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12522
+      },
+      {
+        "target": "FDID:TX:NX604",
+        "npi": "1730186636",
+        "legalName": "CITY OF KERRVILLE",
+        "providerName": "Kerrville Fire Department",
+        "countyFips": "48265",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12574
+      },
+      {
+        "target": "FDID:TX:TD402",
+        "npi": "1851582316",
+        "legalName": "CITY OF PRESIDIO",
+        "providerName": "Presidio Volunteer Fire Department",
+        "countyFips": "48377",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 19585
+      },
+      {
+        "target": "FDID:TX:AW515",
+        "npi": "1851597538",
+        "legalName": "CITY OF KIRBY",
+        "providerName": "Kirby Fire Department",
+        "countyFips": "48029",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12739
+      }
+    ],
+    "VA": [
+      {
+        "target": "FDID:VA:00107",
+        "npi": "1821038530",
+        "legalName": "PARKSLEY VOLUNTEER FIRE CO. INC.",
+        "providerName": "Parksley Volunteer Fire Company",
+        "countyFips": "51001",
+        "basis": "Exact fire organization name and practice address"
+      }
+    ],
+    "VT": [
+      {
+        "target": "FDID:VT:04114",
+        "npi": "1306870381",
+        "legalName": "CITY OF BURLINGTON VERMONT",
+        "providerName": "Burlington Fire Department",
+        "countyFips": "50007",
+        "basis": "CMS registered DBA and public agency ambulance record",
+        "sourceRows": [
+          86562,
+          86563
+        ],
+        "corroborationUrl": "https://www.burlingtonvt.gov/175/Emergency-Medical-Services"
+      }
+    ],
+    "WA": [
+      {
+        "target": "FDID:WA:26D03",
+        "npi": "1215476379",
+        "legalName": "PEND OREILLE FIRE 3",
+        "providerName": "South Pend Oreille Fire & Rescue",
+        "countyFips": "53051",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 22439
+      },
+      {
+        "target": "FDID:WA:17M17",
+        "npi": "1972843860",
+        "legalName": "CITY OF SNOQUALMIE",
+        "providerName": "City of Snoqualmie Fire Department",
+        "countyFips": "53033",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 4821
+      }
+    ],
+    "WI": [
+      {
+        "target": "FDID:WI:02040",
+        "npi": "1073739165",
+        "legalName": "CITY OF MELLEN",
+        "providerName": "Mellen Fire & Rescue",
+        "countyFips": "55003",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 15273
+      },
+      {
+        "target": "FDID:WI:28110",
+        "npi": "1073889580",
+        "legalName": "VILLAGE OF PALMYRA",
+        "providerName": "Palmyra Fire Department",
+        "countyFips": "55055",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 18325
+      },
+      {
+        "target": "FDID:WI:67300",
+        "npi": "1477650687",
+        "legalName": "VILLAGE OF SUSSEX",
+        "providerName": "Sussex Fire Department",
+        "countyFips": "55133",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 23402
+      },
+      {
+        "target": "FDID:WI:40200",
+        "npi": "1487783361",
+        "legalName": "CITY OF MILWAUKEE",
+        "providerName": "Milwaukee Fire Department",
+        "countyFips": "55079",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 15705
+      },
+      {
+        "target": "FDID:WI:64160",
+        "npi": "1558444828",
+        "legalName": "BLOOMFIELD GENOA CITY FIRE & RESCUE",
+        "providerName": "Bloomfield Genoa City Fire and Rescue",
+        "countyFips": "55127",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 2186
+      },
+      {
+        "target": "FDID:WI:64080",
+        "npi": "1609828953",
+        "legalName": "VILLAGE OF SHARON",
+        "providerName": "Sharon Fire & Rescue",
+        "countyFips": "55127",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 21716
+      },
+      {
+        "target": "FDID:WI:63040",
+        "npi": "1720071723",
+        "legalName": "TOWN OF LAC DU FLAMBEAU",
+        "providerName": "Lac Du Flambeau Fire Department",
+        "countyFips": "55125",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 12916
+      },
+      {
+        "target": "FDID:WI:66160",
+        "npi": "1801900279",
+        "legalName": "VILLAGE OF GERMANTOWN",
+        "providerName": "Germantown Fire Department",
+        "countyFips": "55131",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 9386
+      },
+      {
+        "target": "FDID:WI:02010",
+        "npi": "1942207402",
+        "legalName": "CITY OF ASHLAND",
+        "providerName": "Ashland Fire Department",
+        "countyFips": "55003",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 884
+      },
+      {
+        "target": "FDID:WI:67030",
+        "npi": "1972679132",
+        "legalName": "VILLAGE OF MENOMONEE FALLS",
+        "providerName": "Menomonee Falls Fire Department",
+        "countyFips": "55133",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 15330
+      }
+    ],
+    "WY": [
+      {
+        "target": "FDID:WY:25515",
+        "npi": "1396180733",
+        "legalName": "TOWN OF MILLS",
+        "providerName": "Mills Fire Department",
+        "countyFips": "56025",
+        "basis": "Reciprocal CMS and USFA source identity",
+        "usfaRow": 15653
+      }
+    ]
+  },
+  "operating": {
+    "AK": [
+      {
+        "npi": "1316016025",
+        "legalName": "CITY OF HOONAH",
+        "serviceName": "Hoonah Volunteer EMS",
+        "sourceRow": 184650,
+        "countyFips": "02105"
+      }
+    ],
+    "AL": [
+      {
+        "npi": "1497853923",
+        "legalName": "CITY OF LANETT",
+        "serviceName": "City of Lanett Ambulance",
+        "sourceRow": 153123,
+        "countyFips": "01017"
+      }
+    ],
+    "AR": [
+      {
+        "npi": "1376651521",
+        "legalName": "POPE COUNTY",
+        "serviceName": "Pope County Emergency Medical Services",
+        "sourceRow": 133026,
+        "countyFips": "05115"
+      },
+      {
+        "npi": "1992708804",
+        "legalName": "COUNTY OF LOGAN",
+        "serviceName": "Logan County Emergency Medical Services",
+        "sourceRow": 647,
+        "countyFips": "05083"
+      }
+    ],
+    "CA": [
+      {
+        "npi": "1427115377",
+        "legalName": "CITY OF SAN GABRIEL",
+        "serviceName": "City of San Gabriel Ambulance",
+        "sourceRow": 207970,
+        "countyFips": "06037"
+      }
+    ],
+    "CO": [
+      {
+        "npi": "1306823612",
+        "legalName": "COUNTY OF HINSDALE",
+        "serviceName": "Hinsdale County EMS",
+        "sourceRow": 23687,
+        "countyFips": "08053"
+      },
+      {
+        "npi": "1306824891",
+        "legalName": "CONEJOS COUNTY GOVERNMENT",
+        "serviceName": "Conejos County EMS",
+        "sourceRow": 24259,
+        "countyFips": "08021"
+      },
+      {
+        "npi": "1578605309",
+        "legalName": "COUNTY OF CROWLEY",
+        "serviceName": "Crowley County Ambulance Service",
+        "sourceRow": 227492,
+        "countyFips": "08025"
+      },
+      {
+        "npi": "1790760361",
+        "legalName": "COUNTY OF GRAND",
+        "serviceName": "GRAND COUNTY EMERGENCY MEDICAL SERVICES",
+        "sourceRow": 21983,
+        "countyFips": "08049"
+      },
+      {
+        "npi": "1881694313",
+        "legalName": "WASHINGTON COUNTY COLORADO",
+        "serviceName": "Washington County Ambulance Service",
+        "sourceRow": 7412,
+        "countyFips": "08121"
+      },
+      {
+        "npi": "1932298999",
+        "legalName": "TOWN OF LIMON",
+        "serviceName": "LIMON AMBULANCE SERVICE",
+        "sourceRow": 167740,
+        "countyFips": "08073"
+      },
+      {
+        "npi": "1942342951",
+        "legalName": "COUNTY OF CLEAR CREEK",
+        "serviceName": "Clear Creek County EMS",
+        "sourceRow": 228155,
+        "countyFips": "08019"
+      }
+    ],
+    "CT": [
+      {
+        "npi": "1396718581",
+        "legalName": "TOWN OF WESTPORT",
+        "serviceName": "Town of Westport EMS",
+        "sourceRow": 28590,
+        "countyFips": "09190",
+        "corroborationUrl": "https://www.westportct.gov/government/departments-a-z/emergency-medical-services",
+        "countySourceUrl": "https://portal.ct.gov/-/media/OPM/IGPP/Municipal-Directories/Municipalities-Planning-Region-COG.pdf#page=5"
+      }
+    ],
+    "FL": [
+      {
+        "npi": "1639271885",
+        "legalName": "COUNTY OF MANATEE",
+        "serviceName": "Manatee County Emergency Medical Services",
+        "sourceRow": 140993,
+        "countyFips": "12081"
+      }
+    ],
+    "GA": [
+      {
+        "npi": "1295708303",
+        "legalName": "CANDLER COUNTY BOARD OF COMMISSIONERS",
+        "serviceName": "Candler County EMS",
+        "sourceRow": 28561,
+        "countyFips": "13043"
+      },
+      {
+        "npi": "1780969964",
+        "legalName": "MCDUFFIE COUNTY BOARD OF COMMISSIONERS",
+        "serviceName": "McDuffie County Emergency Medical Services",
+        "sourceRow": 400052,
+        "countyFips": "13189"
+      }
+    ],
+    "HI": [
+      {
+        "npi": "1205417243",
+        "legalName": "CITY AND COUNTY OF HONOLULU",
+        "serviceName": "Honolulu EMS",
+        "sourceRow": 680121,
+        "countyFips": "15003",
+        "corroborationUrl": "https://emergencyservices.honolulu.gov/contact-us/"
+      }
+    ],
+    "IA": [
+      {
+        "npi": "1033985585",
+        "legalName": "COUNTY OF SHELBY",
+        "serviceName": "Shelby County Ambulance Service",
+        "sourceRow": 775236,
+        "countyFips": "19165"
+      },
+      {
+        "npi": "1164776076",
+        "legalName": "COUNTY OF TAYLOR",
+        "serviceName": "TAYLOR COUNTY EMS",
+        "sourceRow": 426405,
+        "countyFips": "19173"
+      },
+      {
+        "npi": "1255320420",
+        "legalName": "CITY OF TRAER",
+        "serviceName": "Traer Ambulance Service",
+        "sourceRow": 16383,
+        "countyFips": "19171"
+      },
+      {
+        "npi": "1346246253",
+        "legalName": "COUNTY OF LYON",
+        "serviceName": "LYON COUNTY AMBULANCE",
+        "sourceRow": 3614,
+        "countyFips": "19119"
+      },
+      {
+        "npi": "1811683550",
+        "legalName": "COUNTY OF KOSSUTH",
+        "serviceName": "Kossuth County EMS",
+        "sourceRow": 752650,
+        "countyFips": "19109"
+      },
+      {
+        "npi": "1821217951",
+        "legalName": "COUNTY OF CALHOUN",
+        "serviceName": "Calhoun County EMS",
+        "sourceRow": 259278,
+        "countyFips": "19025"
+      },
+      {
+        "npi": "1932189867",
+        "legalName": "DALLAS COUNTY IOWA",
+        "serviceName": "Dallas County EMS",
+        "sourceRow": 25432,
+        "countyFips": "19049"
+      },
+      {
+        "npi": "1962721324",
+        "legalName": "CITY OF HUXLEY",
+        "serviceName": "HUXLEY AMBULANCE SERVICE",
+        "sourceRow": 366017,
+        "countyFips": "19169"
+      }
+    ],
+    "ID": [
+      {
+        "npi": "1558372847",
+        "legalName": "COUNTY OF LEMHI",
+        "serviceName": "Lemhi County Ambulance",
+        "sourceRow": 124800,
+        "countyFips": "16059"
+      },
+      {
+        "npi": "1700889987",
+        "legalName": "COUNTY OF ADA",
+        "serviceName": "Ada County Emergency Medical Services",
+        "sourceRow": 97,
+        "countyFips": "16001"
+      },
+      {
+        "npi": "1881691491",
+        "legalName": "COUNTY OF POWER",
+        "serviceName": "Power County EMS",
+        "sourceRow": 4020,
+        "countyFips": "16077"
+      },
+      {
+        "npi": "1912915448",
+        "legalName": "COUNTY OF GEM",
+        "serviceName": "GEM COUNTY AMBULANCE",
+        "sourceRow": 120900,
+        "countyFips": "16045"
+      },
+      {
+        "npi": "1982727988",
+        "legalName": "COUNTY OF GOODING",
+        "serviceName": "Gooding County EMS",
+        "sourceRow": 252577,
+        "countyFips": "16047"
+      }
+    ],
+    "IL": [
+      {
+        "npi": "1205943347",
+        "legalName": "COUNTY OF JASPER",
+        "serviceName": "Jasper County Ambulance Service",
+        "sourceRow": 131589,
+        "countyFips": "17079"
+      },
+      {
+        "npi": "1407984297",
+        "legalName": "COUNTY OF JOHNSON",
+        "serviceName": "Johnson County Ambulance Service",
+        "sourceRow": 235712,
+        "countyFips": "17087"
+      },
+      {
+        "npi": "1437260528",
+        "legalName": "JACKSON COUNTY",
+        "serviceName": "Jackson County Ambulance Service",
+        "sourceRow": 138004,
+        "countyFips": "17077"
+      },
+      {
+        "npi": "1629169255",
+        "legalName": "COUNTY OF PIKE",
+        "serviceName": "Pike County Ambulance Service",
+        "sourceRow": 159849,
+        "countyFips": "17149"
+      },
+      {
+        "npi": "1699890145",
+        "legalName": "COUNTY OF CALHOUN",
+        "serviceName": "Calhoun County Ambulance Service",
+        "sourceRow": 245152,
+        "countyFips": "17013"
+      },
+      {
+        "npi": "1740234210",
+        "legalName": "COUNTY OF HANCOCK",
+        "serviceName": "Hancock County EMS",
+        "sourceRow": 50385,
+        "countyFips": "17067"
+      },
+      {
+        "npi": "1982633541",
+        "legalName": "COUNTY OF MENARD",
+        "serviceName": "Menard County EMS",
+        "sourceRow": 79015,
+        "countyFips": "17129"
+      }
+    ],
+    "IN": [
+      {
+        "npi": "1497756043",
+        "legalName": "JAY COUNTY GOVERNMENT",
+        "serviceName": "Jay County Emergency Medical Service",
+        "sourceRow": 8271,
+        "countyFips": "18075"
+      },
+      {
+        "npi": "1780654160",
+        "legalName": "STARKE COUNTY",
+        "serviceName": "Starke County Ambulance Service",
+        "sourceRow": 26700,
+        "countyFips": "18149"
+      }
+    ],
+    "KS": [
+      {
+        "npi": "1053880005",
+        "legalName": "COUNTY OF BOURBON",
+        "serviceName": "Bourbon County EMS",
+        "sourceRow": 596799,
+        "countyFips": "20011"
+      },
+      {
+        "npi": "1104823103",
+        "legalName": "COUNTY OF WOODSON",
+        "serviceName": "Woodson County Ambulance Service",
+        "sourceRow": 4540,
+        "countyFips": "20207"
+      },
+      {
+        "npi": "1174679906",
+        "legalName": "CITY OF MOUNDRIDGE",
+        "serviceName": "Moundridge EMS",
+        "sourceRow": 220032,
+        "countyFips": "20113"
+      },
+      {
+        "npi": "1215033113",
+        "legalName": "CITY OF HALSTEAD",
+        "serviceName": "City of Halstead Emergency Medical Services",
+        "sourceRow": 150570,
+        "countyFips": "20079"
+      },
+      {
+        "npi": "1245321405",
+        "legalName": "COUNTY OF JEFFERSON",
+        "serviceName": "Jefferson County Ambulance Service",
+        "sourceRow": 159705,
+        "countyFips": "20087"
+      },
+      {
+        "npi": "1275519613",
+        "legalName": "COUNTY OF JEWELL",
+        "serviceName": "Jewell County EMS",
+        "sourceRow": 22876,
+        "countyFips": "20089"
+      },
+      {
+        "npi": "1285734236",
+        "legalName": "COUNTY OF CLARK",
+        "serviceName": "Clark County Ambulance",
+        "sourceRow": 156472,
+        "countyFips": "20025"
+      },
+      {
+        "npi": "1326043423",
+        "legalName": "CITY OF LINN",
+        "serviceName": "Linn City Ambulance",
+        "sourceRow": 2296,
+        "countyFips": "20201"
+      },
+      {
+        "npi": "1346347796",
+        "legalName": "COUNTY OF KEARNY",
+        "serviceName": "Kearny County EMS",
+        "sourceRow": 152583,
+        "countyFips": "20093"
+      },
+      {
+        "npi": "1396711362",
+        "legalName": "COUNTY OF WALLACE",
+        "serviceName": "Wallace County Ambulance",
+        "sourceRow": 31175,
+        "countyFips": "20199"
+      },
+      {
+        "npi": "1447334735",
+        "legalName": "CITY OF CANEY",
+        "serviceName": "City of Caney Ambulance Service",
+        "sourceRow": 176231,
+        "countyFips": "20125"
+      },
+      {
+        "npi": "1467455741",
+        "legalName": "COUNTY OF CHEYENNE",
+        "serviceName": "Cheyenne County Ambulance",
+        "sourceRow": 1010,
+        "countyFips": "20023"
+      },
+      {
+        "npi": "1477657864",
+        "legalName": "COUNTY OF RAWLINS",
+        "serviceName": "Rawlins County EMS",
+        "sourceRow": 144708,
+        "countyFips": "20153"
+      },
+      {
+        "npi": "1528167475",
+        "legalName": "COUNTY OF REPUBLIC",
+        "serviceName": "Republic County Ambulance Service",
+        "sourceRow": 153935,
+        "countyFips": "20157"
+      },
+      {
+        "npi": "1548411069",
+        "legalName": "COUNTY OF GRAY",
+        "serviceName": "Gray County EMS",
+        "sourceRow": 325981,
+        "countyFips": "20069"
+      },
+      {
+        "npi": "1588663892",
+        "legalName": "COUNTY OF RICE",
+        "serviceName": "Rice County EMS",
+        "sourceRow": 6490,
+        "countyFips": "20159"
+      },
+      {
+        "npi": "1588702849",
+        "legalName": "COUNTY OF FINNEY",
+        "serviceName": "Finney County EMS",
+        "sourceRow": 222773,
+        "countyFips": "20055"
+      },
+      {
+        "npi": "1699760686",
+        "legalName": "COUNTY OF THOMAS",
+        "serviceName": "Thomas County EMS",
+        "sourceRow": 12155,
+        "countyFips": "20193"
+      },
+      {
+        "npi": "1750322988",
+        "legalName": "COUNTY OF ALLEN",
+        "serviceName": "ALLEN COUNTY EMS",
+        "sourceRow": 63876,
+        "countyFips": "20001"
+      },
+      {
+        "npi": "1770673733",
+        "legalName": "COUNTY OF HODGEMAN",
+        "serviceName": "HODGEMAN COUNTY AMBULANCE",
+        "sourceRow": 170572,
+        "countyFips": "20083"
+      },
+      {
+        "npi": "1790748275",
+        "legalName": "COUNTY OF DECATUR",
+        "serviceName": "Decatur County Ambulance Service",
+        "sourceRow": 36875,
+        "countyFips": "20039"
+      },
+      {
+        "npi": "1861674764",
+        "legalName": "COUNTY OF DICKINSON OFFICE OF COUNTY CLERK",
+        "serviceName": "Dickinson County EMS",
+        "sourceRow": 294121,
+        "countyFips": "20041"
+      }
+    ],
+    "KY": [
+      {
+        "npi": "1821095001",
+        "legalName": "HANCOCK COUNTY",
+        "serviceName": "HANCOCK COUNTY EMS",
+        "sourceRow": 4461,
+        "countyFips": "21091"
+      }
+    ],
+    "LA": [
+      {
+        "npi": "1689835001",
+        "legalName": "CITY OF WESTWEGO",
+        "serviceName": "WESTWEGO EMERGENCY MEDICAL SERVICES",
+        "sourceRow": 316596,
+        "countyFips": "22051"
+      }
+    ],
+    "MA": [
+      {
+        "npi": "1073601787",
+        "legalName": "TOWN OF ACUSHNET",
+        "serviceName": "Acushnet Emergency Medical Service",
+        "sourceRow": 167117,
+        "countyFips": "25005"
+      }
+    ],
+    "MD": [
+      {
+        "npi": "1235645995",
+        "legalName": "HARFORD COUNTY MARYLAND",
+        "serviceName": "Harford County Department of Emergency Medical Services",
+        "sourceRow": 569005,
+        "countyFips": "24025"
+      },
+      {
+        "npi": "1366473779",
+        "legalName": "DORCHESTER COUNTY COMMISSIONERS",
+        "serviceName": "DORCHESTER COUNTY EMS",
+        "sourceRow": 80392,
+        "countyFips": "24019"
+      }
+    ],
+    "MI": [
+      {
+        "npi": "1255419214",
+        "legalName": "COUNTY OF BENZIE",
+        "serviceName": "BENZIE COUNTY EMS",
+        "sourceRow": 181365,
+        "countyFips": "26019"
+      },
+      {
+        "npi": "1720098395",
+        "legalName": "TOWNSHIP OF ALBERT",
+        "serviceName": "Albert Township Ambulance Service",
+        "sourceRow": 122540,
+        "countyFips": "26119"
+      }
+    ],
+    "MN": [
+      {
+        "npi": "1336361716",
+        "legalName": "CITY OF ORR",
+        "serviceName": "Orr Ambulance Service",
+        "sourceRow": 262015,
+        "countyFips": "27137"
+      },
+      {
+        "npi": "1932269750",
+        "legalName": "CITY OF BARNESVILLE",
+        "serviceName": "Barnesville Ambulance Service",
+        "sourceRow": 198913,
+        "countyFips": "27027"
+      }
+    ],
+    "MO": [
+      {
+        "npi": "1316591035",
+        "legalName": "JOHN KNOX VILLAGE",
+        "serviceName": "John Knox Village Emergency Medical Services",
+        "sourceRow": 619768,
+        "countyFips": "29095"
+      }
+    ],
+    "MT": [
+      {
+        "npi": "1255461653",
+        "legalName": "COUNTY OF WHEATLAND",
+        "serviceName": "Wheatland County Ambulance",
+        "sourceRow": 237814,
+        "countyFips": "30107"
+      },
+      {
+        "npi": "1417981028",
+        "legalName": "COUNTY OF MUSSELSHELL",
+        "serviceName": "Musselshell County Ambulance",
+        "sourceRow": 87520,
+        "countyFips": "30065"
+      },
+      {
+        "npi": "1598939282",
+        "legalName": "LIBERTY COUNTY",
+        "serviceName": "LIberty County Ambulance",
+        "sourceRow": 309175,
+        "countyFips": "30051"
+      },
+      {
+        "npi": "1659368512",
+        "legalName": "TOOLE COUNTY",
+        "serviceName": "Toole County Ambulance",
+        "sourceRow": 14537,
+        "countyFips": "30101"
+      },
+      {
+        "npi": "1780629139",
+        "legalName": "COUNTY OF BIG HORN",
+        "serviceName": "Big Horn County Ambulance",
+        "sourceRow": 71286,
+        "countyFips": "30003"
+      }
+    ],
+    "NC": [
+      {
+        "npi": "1033155148",
+        "legalName": "COUNTY OF PITT OFFICE OF AUDITOR",
+        "serviceName": "Pitt County EMS",
+        "sourceRow": 71936,
+        "countyFips": "37147"
+      },
+      {
+        "npi": "1073574786",
+        "legalName": "COUNTY OF BUNCOMBE OFFICE OF ACCOUNTANT",
+        "serviceName": "Buncombe County EMS",
+        "sourceRow": 35526,
+        "countyFips": "37021"
+      },
+      {
+        "npi": "1083651434",
+        "legalName": "COUNTY OF YADKIN OFFICE OF TREASURER",
+        "serviceName": "Yadkin County EMS",
+        "sourceRow": 57813,
+        "countyFips": "37197"
+      },
+      {
+        "npi": "1114193844",
+        "legalName": "JOHNSTON COUNTY",
+        "serviceName": "Johnston County EMS",
+        "sourceRow": 311374,
+        "countyFips": "37101"
+      },
+      {
+        "npi": "1144213778",
+        "legalName": "COUNTY OF AVERY",
+        "serviceName": "Avery County EMS",
+        "sourceRow": 10741,
+        "countyFips": "37011"
+      },
+      {
+        "npi": "1154363380",
+        "legalName": "COUNTY OF WAYNE",
+        "serviceName": "Wayne County EMS",
+        "sourceRow": 66580,
+        "countyFips": "37191"
+      },
+      {
+        "npi": "1184771479",
+        "legalName": "COUNTY OF JONES",
+        "serviceName": "JONES COUNTY EMS",
+        "sourceRow": 210215,
+        "countyFips": "37103"
+      },
+      {
+        "npi": "1194176024",
+        "legalName": "TOWN OF ST. PAULS",
+        "serviceName": "St Pauls Volunteer EMS",
+        "sourceRow": 524497,
+        "countyFips": "37155"
+      },
+      {
+        "npi": "1265479497",
+        "legalName": "COUNTY OF CURRITUCK",
+        "serviceName": "Currituck County EMS",
+        "sourceRow": 56797,
+        "countyFips": "37053"
+      },
+      {
+        "npi": "1275571630",
+        "legalName": "COUNTY OF SWAIN",
+        "serviceName": "Swain County EMS",
+        "sourceRow": 59753,
+        "countyFips": "37173"
+      },
+      {
+        "npi": "1417995309",
+        "legalName": "COUNTY OF HYDE OFFICE OF ACCOUNTANT",
+        "serviceName": "Hyde County EMS",
+        "sourceRow": 59144,
+        "countyFips": "37095"
+      },
+      {
+        "npi": "1437250347",
+        "legalName": "COUNTY OF ROWAN",
+        "serviceName": "Rowan County Ambulance",
+        "sourceRow": 157854,
+        "countyFips": "37159"
+      },
+      {
+        "npi": "1538291760",
+        "legalName": "COUNTY OF BURKE",
+        "serviceName": "Burke County EMS",
+        "sourceRow": 240865,
+        "countyFips": "37023"
+      },
+      {
+        "npi": "1629015516",
+        "legalName": "CRAVEN COUNTY",
+        "serviceName": "Craven County EMS",
+        "sourceRow": 57548,
+        "countyFips": "37049"
+      },
+      {
+        "npi": "1669539458",
+        "legalName": "COUNTY OF WILKES",
+        "serviceName": "Wilkes County Emergency Medical Services",
+        "sourceRow": 208090,
+        "countyFips": "37193"
+      },
+      {
+        "npi": "1780622498",
+        "legalName": "COUNTY OF GUILFORD",
+        "serviceName": "GUILFORD COUNTY EMS",
+        "sourceRow": 59332,
+        "countyFips": "37081"
+      },
+      {
+        "npi": "1831146471",
+        "legalName": "COUNTY OF BRUNSWICK",
+        "serviceName": "Brunswick County EMS",
+        "sourceRow": 55753,
+        "countyFips": "37019"
+      },
+      {
+        "npi": "1932715372",
+        "legalName": "COUNTY OF YANCEY",
+        "serviceName": "Yancey County EMS",
+        "sourceRow": 658572,
+        "countyFips": "37199"
+      },
+      {
+        "npi": "1972685584",
+        "legalName": "COUNTY OF EDGECOMBE OFFICE OF AUDITOR",
+        "serviceName": "EDGECOMBE COUNTY EMS",
+        "sourceRow": 174659,
+        "countyFips": "37065"
+      }
+    ],
+    "ND": [
+      {
+        "npi": "1548597685",
+        "legalName": "COUNTY OF BILLINGS",
+        "serviceName": "BILLINGS COUNTY AMBULANCE",
+        "sourceRow": 353766,
+        "countyFips": "38007"
+      }
+    ],
+    "NE": [
+      {
+        "npi": "1194738179",
+        "legalName": "CITY OF CRETE",
+        "serviceName": "CRETE AMBULANCE SERVICE",
+        "sourceRow": 126146,
+        "countyFips": "31151"
+      },
+      {
+        "npi": "1225190051",
+        "legalName": "COUNTY OF WEBSTER COUNTY CLERK",
+        "serviceName": "Webster County Ambulance Service",
+        "sourceRow": 202166,
+        "countyFips": "31181"
+      },
+      {
+        "npi": "1295704880",
+        "legalName": "CITY OF CHAPPELL",
+        "serviceName": "CHAPPELL AMBULANCE SERVICE",
+        "sourceRow": 33104,
+        "countyFips": "31049"
+      },
+      {
+        "npi": "1598847105",
+        "legalName": "CITY OF COZAD",
+        "serviceName": "City of Cozad Ambulance",
+        "sourceRow": 174449,
+        "countyFips": "31047"
+      },
+      {
+        "npi": "1730352659",
+        "legalName": "COUNTY OF DUNDY",
+        "serviceName": "DUNDY COUNTY AMBULANCE SERVICE",
+        "sourceRow": 308852,
+        "countyFips": "31057"
+      },
+      {
+        "npi": "1952397275",
+        "legalName": "COUNTY OF JOHNSON",
+        "serviceName": "Johnson County Ambulance Service",
+        "sourceRow": 12795,
+        "countyFips": "31097"
+      }
+    ],
+    "NJ": [
+      {
+        "npi": "1306183769",
+        "legalName": "TOWNSHIP OF BERKELEY",
+        "serviceName": "Berkeley Township EMS",
+        "sourceRow": 430635,
+        "countyFips": "34029"
+      },
+      {
+        "npi": "1467699785",
+        "legalName": "TOWN OF WEST NEW YORK",
+        "serviceName": "West New York EMS",
+        "sourceRow": 332897,
+        "countyFips": "34017"
+      },
+      {
+        "npi": "1710967872",
+        "legalName": "CITY OF OCEAN CITY",
+        "serviceName": "City of Ocean City EMS",
+        "sourceRow": 25292,
+        "countyFips": "34009"
+      },
+      {
+        "npi": "1891823068",
+        "legalName": "TOWNSHIP OF MEDFORD",
+        "serviceName": "Medford EMS",
+        "sourceRow": 235779,
+        "countyFips": "34005"
+      }
+    ],
+    "NV": [
+      {
+        "npi": "1649497694",
+        "legalName": "COUNTY OF LANDER",
+        "serviceName": "Lander County EMS",
+        "sourceRow": 257389,
+        "countyFips": "32015"
+      },
+      {
+        "npi": "1891837753",
+        "legalName": "PERSHING COUNTY OFFICE OF AUDITOR",
+        "serviceName": "Pershing County Ambulance",
+        "sourceRow": 228231,
+        "countyFips": "32027"
+      }
+    ],
+    "NY": [
+      {
+        "npi": "1154423051",
+        "legalName": "TOWN OF GREENBURGH",
+        "serviceName": "TOWN OF GREENBURGH EMS",
+        "sourceRow": 140800,
+        "countyFips": "36119"
+      }
+    ],
+    "OH": [
+      {
+        "npi": "1245226067",
+        "legalName": "WYANDOT COUNTY OFFICE OF AUDITOR",
+        "serviceName": "WYANDOT COUNTY EMS",
+        "sourceRow": 13303,
+        "countyFips": "39175"
+      },
+      {
+        "npi": "1962402115",
+        "legalName": "CITY OF RITTMAN",
+        "serviceName": "RITTMAN EMS",
+        "sourceRow": 7731,
+        "countyFips": "39169"
+      },
+      {
+        "npi": "1972503100",
+        "legalName": "VILLAGE OF NEW RICHMOND",
+        "serviceName": "New Richmond EMS",
+        "sourceRow": 7822,
+        "countyFips": "39025"
+      }
+    ],
+    "OR": [
+      {
+        "npi": "1043433592",
+        "legalName": "CITY OF VALE",
+        "serviceName": "Vale Ambulance Service",
+        "sourceRow": 254099,
+        "countyFips": "41045"
+      },
+      {
+        "npi": "1255415261",
+        "legalName": "CITY OF UNION",
+        "serviceName": "Union Volunteer Ambulance",
+        "sourceRow": 177309,
+        "countyFips": "41061"
+      },
+      {
+        "npi": "1437179033",
+        "legalName": "COUNTY OF SHERMAN",
+        "serviceName": "Sherman County Ambulance",
+        "sourceRow": 100208,
+        "countyFips": "41055"
+      },
+      {
+        "npi": "1558442798",
+        "legalName": "CITY OF CASCADE LOCKS",
+        "serviceName": "Cascade Locks Ambulance Service",
+        "sourceRow": 172113,
+        "countyFips": "41027"
+      },
+      {
+        "npi": "1598717514",
+        "legalName": "CITY OF HOOD RIVER",
+        "serviceName": "Hood River Ambulance Service",
+        "sourceRow": 47659,
+        "countyFips": "41027"
+      },
+      {
+        "npi": "1619925997",
+        "legalName": "CITY OF SPRINGFIELD",
+        "serviceName": "City of Springfield Ambulance",
+        "sourceRow": 42485,
+        "countyFips": "41039"
+      },
+      {
+        "npi": "1710068937",
+        "legalName": "CITY OF ELGIN",
+        "serviceName": "Elgin Ambulance Service",
+        "sourceRow": 171970,
+        "countyFips": "41061"
+      }
+    ],
+    "PA": [
+      {
+        "npi": "1982601894",
+        "legalName": "CITY OF READING",
+        "serviceName": "City of Reading EMS",
+        "sourceRow": 4899,
+        "countyFips": "42011"
+      },
+      {
+        "npi": "1992773790",
+        "legalName": "CITY OF PITTSBURGH",
+        "serviceName": "City of Pittsburgh EMS",
+        "sourceRow": 32112,
+        "countyFips": "42003"
+      }
+    ],
+    "SD": [
+      {
+        "npi": "1023749793",
+        "legalName": "COUNTY OF DAY",
+        "serviceName": "Day County Ambulance Service",
+        "sourceRow": 724440,
+        "countyFips": "46037"
+      },
+      {
+        "npi": "1346327459",
+        "legalName": "FAULK COUNTY",
+        "serviceName": "Faulk County Ambulance",
+        "sourceRow": 181679,
+        "countyFips": "46049"
+      }
+    ],
+    "TN": [
+      {
+        "npi": "1053316265",
+        "legalName": "COUNTY OF MONTGOMERY-OFFICE OF COUNTY JUDGE",
+        "serviceName": "Montgomery County EMs",
+        "sourceRow": 2231,
+        "countyFips": "47125"
+      },
+      {
+        "npi": "1154006633",
+        "legalName": "COUNTY OF CLAY OFFICE OF COUNTY",
+        "serviceName": "CLAY COUNTY EMS",
+        "sourceRow": 759114,
+        "countyFips": "47027"
+      },
+      {
+        "npi": "1164486569",
+        "legalName": "MORGAN COUNTY FINANCE OFFICE",
+        "serviceName": "Morgan County Ambulance Service",
+        "sourceRow": 37929,
+        "countyFips": "47129"
+      },
+      {
+        "npi": "1194797761",
+        "legalName": "COUNTY OF HAMILTON",
+        "serviceName": "Hamilton County EMS",
+        "sourceRow": 28062,
+        "countyFips": "47065"
+      },
+      {
+        "npi": "1285745356",
+        "legalName": "COUNTY OF MACON OFFICE OF COUNTY EXECUTIVE",
+        "serviceName": "Macon County EMS",
+        "sourceRow": 137667,
+        "countyFips": "47111"
+      },
+      {
+        "npi": "1518017649",
+        "legalName": "COUNTY OF ANDERSON",
+        "serviceName": "Anderson County EMS",
+        "sourceRow": 212867,
+        "countyFips": "47001"
+      },
+      {
+        "npi": "1518950971",
+        "legalName": "COUNTY OF CROCKETT",
+        "serviceName": "Crockett County Ambulance Service",
+        "sourceRow": 10803,
+        "countyFips": "47033"
+      },
+      {
+        "npi": "1528124484",
+        "legalName": "COUNTY OF CHEATHAM",
+        "serviceName": "Cheatham County EMS",
+        "sourceRow": 206546,
+        "countyFips": "47021"
+      },
+      {
+        "npi": "1649251299",
+        "legalName": "COUNTY OF HICKMAN OFFICE OF COUNTY EXECUTIVE",
+        "serviceName": "Hickman County Ambulance Service",
+        "sourceRow": 19068,
+        "countyFips": "47081"
+      },
+      {
+        "npi": "1689623050",
+        "legalName": "COUNTY OF HARDEMAN",
+        "serviceName": "Hardeman County Ambulance Service",
+        "sourceRow": 43887,
+        "countyFips": "47069"
+      },
+      {
+        "npi": "1730179250",
+        "legalName": "COUNTY OF LAKE",
+        "serviceName": "Lake County Emergency Medical Service",
+        "sourceRow": 17215,
+        "countyFips": "47095"
+      },
+      {
+        "npi": "1750380978",
+        "legalName": "COUNTY OF COFFEE OFFICE OF COUNTY EXECUTIVE",
+        "serviceName": "Coffee County EMS",
+        "sourceRow": 6595,
+        "countyFips": "47031"
+      },
+      {
+        "npi": "1780675942",
+        "legalName": "COUNTY OF GILES",
+        "serviceName": "Giles County Ambulance Service",
+        "sourceRow": 18423,
+        "countyFips": "47055"
+      },
+      {
+        "npi": "1932199460",
+        "legalName": "COUNTY OF LAWRENCE",
+        "serviceName": "Lawrence County Ambulance Service",
+        "sourceRow": 17158,
+        "countyFips": "47099"
+      }
+    ],
+    "TX": [
+      {
+        "npi": "1013919265",
+        "legalName": "COUNTY OF LAVACA",
+        "serviceName": "Lavaca County EMS",
+        "sourceRow": 1286,
+        "countyFips": "48285"
+      },
+      {
+        "npi": "1831138775",
+        "legalName": "CITY OF TEXAS CITY",
+        "serviceName": "City of Texas City EMS",
+        "sourceRow": 61270,
+        "countyFips": "48167"
+      }
+    ],
+    "UT": [
+      {
+        "npi": "1205982345",
+        "legalName": "COUNTY OF SEVIER",
+        "serviceName": "SEVIER COUNTY AMBULANCE SERVICE",
+        "sourceRow": 219253,
+        "countyFips": "49041"
+      },
+      {
+        "npi": "1245300961",
+        "legalName": "COUNTY OF MILLARD",
+        "serviceName": "Millard County Ambulance",
+        "sourceRow": 185551,
+        "countyFips": "49027"
+      },
+      {
+        "npi": "1285780312",
+        "legalName": "COUNTY OF JUAB",
+        "serviceName": "JUAB COUNTY AMBULANCE SERVICE",
+        "sourceRow": 219343,
+        "countyFips": "49023"
+      },
+      {
+        "npi": "1477608719",
+        "legalName": "COUNTY OF CARBON",
+        "serviceName": "CARBON COUNTY AMBULANCE SERVICE",
+        "sourceRow": 219189,
+        "countyFips": "49007"
+      },
+      {
+        "npi": "1609994524",
+        "legalName": "COUNTY OF RICH",
+        "serviceName": "RICH COUNTY AMBULANCE SERVICE",
+        "sourceRow": 248236,
+        "countyFips": "49033"
+      },
+      {
+        "npi": "1689720716",
+        "legalName": "COUNTY OF PIUTE",
+        "serviceName": "PIUTE COUNTY AMBULANCE SERVICE",
+        "sourceRow": 219822,
+        "countyFips": "49031"
+      }
+    ],
+    "WI": [
+      {
+        "npi": "1063615359",
+        "legalName": "VILLAGE OF ARGYLE",
+        "serviceName": "ARGYLE EMS",
+        "sourceRow": 273080,
+        "countyFips": "55065"
+      },
+      {
+        "npi": "1114075389",
+        "legalName": "CITY OF GREEN BAY OFFICE OF COMPTROLLER",
+        "serviceName": "City of Green Bay Ambulance",
+        "sourceRow": 210210,
+        "countyFips": "55009"
+      },
+      {
+        "npi": "1376597922",
+        "legalName": "CITY OF EVANSVILLE",
+        "serviceName": "Evansville EMS",
+        "sourceRow": 49052,
+        "countyFips": "55105"
+      },
+      {
+        "npi": "1568465490",
+        "legalName": "COUNTY OF RICHLAND",
+        "serviceName": "Richland County Ambulance",
+        "sourceRow": 627,
+        "countyFips": "55103"
+      },
+      {
+        "npi": "1598750887",
+        "legalName": "CITY OF SUN PRAIRIE",
+        "serviceName": "City of Sun Prairie EMS",
+        "sourceRow": 11840,
+        "countyFips": "55025"
+      },
+      {
+        "npi": "1619187267",
+        "legalName": "COUNTY OF SAWYER",
+        "serviceName": "Sawyer County Ambulance",
+        "sourceRow": 269866,
+        "countyFips": "55113"
+      },
+      {
+        "npi": "1851421226",
+        "legalName": "VILLAGE OF ONTARIO",
+        "serviceName": "Ontario Ambulance Service",
+        "sourceRow": 237964,
+        "countyFips": "55123"
+      }
+    ],
+    "WV": [
+      {
+        "npi": "1801808456",
+        "legalName": "COUNTY OF CABELL",
+        "serviceName": "Cabell County EMS",
+        "sourceRow": 125436,
+        "countyFips": "54011"
+      }
+    ],
+    "WY": [
+      {
+        "npi": "1821149535",
+        "legalName": "CITY OF PINE BLUFFS",
+        "serviceName": "Pine Bluffs-EMS",
+        "sourceRow": 214415,
+        "countyFips": "56021"
+      }
+    ]
+  }
+}

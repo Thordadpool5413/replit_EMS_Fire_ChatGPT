@@ -1,0 +1,70 @@
+{
+  "NPI:1033459524:secondary:88a32b99f76d4c7798ed1244fffdde542149b341ed0a0d5b7ca09b518547da23": {
+    "sourceRow": 432681,
+    "address": {
+      "street": "3700 Washington Ave",
+      "city": "Evansville",
+      "state": "IN",
+      "zip": "47750"
+    },
+    "county": "18163",
+    "evidence": {
+      "label": "Indiana Department of Health hospital facility directory",
+      "date": "2026-12-03",
+      "url": "https://secure.in.gov/health/reports/QAMIS/hosdir/county_vanderburgh.htm",
+      "matchedBaseAddress": "3700 Washington Ave, Evansville, IN 47750",
+      "limitation": "County of the reported practice address only; hospital directory does not establish ambulance station identity."
+    }
+  },
+  "NPI:1992141949:secondary:cf76b4061af2d94c505e01544a8c6adc241d18f69efcbae80a2844d32188579b": {
+    "sourceRow": 448601,
+    "address": {
+      "street": "10950 Hoover Rd Bldg F",
+      "city": "Rock Falls",
+      "state": "IL",
+      "zip": "61071"
+    },
+    "county": "17195",
+    "evidence": {
+      "label": "Illinois State Fire Marshal facility 1021362",
+      "date": "Reviewed 2026-12-05",
+      "url": "https://webapps.sfm.illinois.gov/ustsearch/Facility.aspx?ID=1021362",
+      "matchedBaseAddress": "10950 Hoover Road, Rock Falls, IL 61071",
+      "limitation": "Airport base address county confirmed; Building F and provider occupancy are not independently verified."
+    }
+  },
+  "NPI:1649963604:secondary:0588e157c104e3ff0193267635c66bfd86405ba51bf9f75301fa1137e2f4bc57": {
+    "sourceRow": 1133811,
+    "address": {
+      "street": "11100 Shadow Creek Pkwy Bldg B",
+      "city": "Pearland",
+      "state": "TX",
+      "zip": "77584"
+    },
+    "county": "48039",
+    "evidence": {
+      "label": "Texas Department of Licensing and Regulation project TABS2026027444",
+      "date": "2026-08-11",
+      "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027444",
+      "matchedBaseAddress": "11100 Shadow Creek Pkwy, Pearland, TX 77584",
+      "limitation": "Hospital base address county confirmed; Building B and provider occupancy are not independently verified."
+    }
+  },
+  "NPI:1306289996:secondary:6076d049def06fd8434057deb000d2b83a49dec6fcbca63c432dd1162193fc50": {
+    "sourceRow": 441632,
+    "address": {
+      "street": "1278 An County Rd 421, Hangar 31",
+      "city": "Palestine",
+      "state": "TX",
+      "zip": "75803"
+    },
+    "county": "48001",
+    "evidence": {
+      "label": "City of Palestine municipal airport",
+      "date": "Reviewed 2026-12-05",
+      "url": "https://www.cityofpalestinetx.com/210/Airport",
+      "matchedBaseAddress": "1278 County Rd 421, Palestine, TX 75803",
+      "limitation": "Airport base address county confirmed; source road qualifier retained and Hangar 31 occupancy unverified."
+    }
+  }
+}

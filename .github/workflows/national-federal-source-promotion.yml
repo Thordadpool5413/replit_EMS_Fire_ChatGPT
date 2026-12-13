@@ -1,0 +1,35 @@
+name: Promote verified national federal evidence
+on:
+  push:
+    branches: [national-federal-source-pack-promotion-20261207]
+    paths: ['.github/workflows/national-federal-source-promotion.yml', 'scripts/data/promote_national_federal_acquisition.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/national-federal-source-pack-promotion-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: national-federal-acquisition-receipts
+          run-id: 47886203494
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/national-acquisition
+      - name: Verify all retained values and publish candidate source packs
+        run: python3 scripts/data/promote_national_federal_acquisition.py --artifact "${RUNNER_TEMP}/national-acquisition" --apply
+      - name: Commit only validated source packs and attempt ledger to dedicated branch
+        run: |
+          git diff --check
+          git add artifacts/ems-territory-intelligence/build/data/federal-award-detail-source.json artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json artifacts/ems-territory-intelligence/build/data/federal-afg-award-detail-source.json docs/national-federal-source-promotion-2026-12-07.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Promote 376 verified contract details and 75 transaction histories from artifact 16091055107'
+          git push origin HEAD:refs/heads/national-federal-source-pack-promotion-20261207

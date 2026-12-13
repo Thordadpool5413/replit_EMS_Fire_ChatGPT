@@ -22,6 +22,20 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/** A private read; public/redacted or malformed responses do not establish acknowledgment. */
+export async function fetchAgencyReviewAcknowledgments(agencyId:string,signal?:AbortSignal):Promise<unknown[]|null>{
+ const row=await apiRequest<AgencyResponse>(`/agencies/${encodeURIComponent(agencyId)}`,{signal});
+ if(row.id!==agencyId||row.agency?.id!==agencyId||!Number.isSafeInteger(row.revision)||row.revision<1)return null;
+ return Array.isArray(row.agency._factReviews)?row.agency._factReviews:null;
+}
+export async function fetchCoordinateDecisionSnapshot(agencyId:string,signal?:AbortSignal){
+ const {parseCoordinateSnapshot}=await import('../services/coordinateDecisionClient');
+ return parseCoordinateSnapshot(await apiRequest<unknown>(`/agencies/${encodeURIComponent(agencyId)}`,{signal}),agencyId);
+}
+export async function saveCoordinateDecision(agencyId:string,request:import('../services/coordinateDecisionClient').CoordinateRequest){
+ const {coordinateReceipt}=await import('../services/coordinateDecisionClient');
+ return coordinateReceipt(await apiRequest<unknown>(`/agencies/${encodeURIComponent(agencyId)}/coordinate-decisions`,{method:'POST',body:JSON.stringify(request)}),request);
+}
 function encodeCursor(cursor?: string) {
   return cursor ? `&after=${encodeURIComponent(cursor)}` : "";
 }
@@ -55,6 +69,31 @@ export async function fetchAgenciesFromReplit(stateCode?: string, county?: strin
   return county && county.toLowerCase() !== "all"
     ? agencies.filter((agency) => agency.county === county)
     : agencies;
+}
+
+/** State-scoped public directory read, deliberately omitting the signed-in session. */
+export async function fetchPublicAgenciesFromReplit(stateCode: string): Promise<Agency[]> {
+  const state = stateCode.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(state)) throw new Error("A valid state code is required.");
+  const agencies: Agency[] = [];
+  let cursor: string | undefined;
+  do {
+    const params = new URLSearchParams({ limit: "500", stateCode: state });
+    if (cursor) params.set("after", cursor);
+    const response = await fetch("/api/agencies?" + params, {
+      credentials: "omit",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error("Public saved provider records are unavailable (HTTP " + response.status + ").");
+    const page = await response.json() as { records?: AgencyResponse[]; nextCursor?: string | null };
+    if (!Array.isArray(page.records) || (page.nextCursor !== undefined && page.nextCursor !== null && typeof page.nextCursor !== "string")) {
+      throw new Error("The public provider directory response is invalid.");
+    }
+    agencies.push(...page.records.map(row => row.agency));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return agencies;
 }
 
 export function subscribeToReplitAgencies(

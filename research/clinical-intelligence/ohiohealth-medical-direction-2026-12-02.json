@@ -1,0 +1,678 @@
+{
+  "observedOn": "2026-12-02",
+  "url": "https://ohiohealthems.com/medical-command/medical-direction",
+  "rows": [
+    {
+      "state": "OH",
+      "agency": "Prairie Township Fire",
+      "city": "Columbus",
+      "person": "Paraq Amin, MD",
+      "role": "Associate Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Jefferson Township Fire Department",
+      "city": "Bellville",
+      "person": "Joe Bocka, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Mansfield Fire Department",
+      "city": "Mansfield",
+      "person": "Joe Bocka, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Monroe Township Fire Department",
+      "city": "Lucas",
+      "person": "Joe Bocka, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Springfield Township Fire Department",
+      "city": "Mansfield",
+      "person": "Joe Bocka, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Troy Township Fire Department",
+      "city": "Lexington",
+      "person": "Joe Bocka, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Critical Care Transport",
+      "city": "Columbus",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Harmony Township Fire Department",
+      "city": "Vienna",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Hustead EMS",
+      "city": "Springfield",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Jefferson Township Fire Department",
+      "city": "West Jefferson",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "London Fire Department",
+      "city": "London",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Madison Township Fire Department",
+      "city": "South Charleston",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Moorefield Township Fire Department",
+      "city": "Springfield",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pitchen-Green Township Fire Department",
+      "city": "Springfield",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Township Fire Department",
+      "city": "Catawba",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Valley Joint Fire District",
+      "city": "Plain City",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Springfield Township Fire Department",
+      "city": "Springfield",
+      "person": "John R Casey, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Franklin Township Fire",
+      "city": "Shelby",
+      "person": "Victor C Cachapero Jr, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Jackson Township Fire Department",
+      "city": "Grove City",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Madison Township Fire Department",
+      "city": "Groveport",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Northeast Champaign County Fire District",
+      "city": "North Lewisburg",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Northwest Fire District, Liberty Township",
+      "city": "Raymond",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Norwich Township Fire Department",
+      "city": "Hilliard",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Township Fire Department",
+      "city": "Grove City",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Prairie Township Fire Department",
+      "city": "Columbus",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Scioto Township Fire Department",
+      "city": "Commercial Point",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Sterling Joint Ambulance District",
+      "city": "Mt Sterling",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Tri-County Joint Fire District",
+      "city": "Mt. Sterling",
+      "person": "Eric J Cortez, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Columbus Division of Fire",
+      "city": "Columbus",
+      "person": "Janine Curcio, DO",
+      "role": "Assistant Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Washington Township Fire Department",
+      "city": "Dublin",
+      "person": "Janine Curcio, DO",
+      "role": "Assistant Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Central Township Fire Department",
+      "city": "London",
+      "person": "Natalie Ferretti, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Township Fire Department",
+      "city": "Grove City",
+      "person": "Natalie Ferretti, MD",
+      "role": "Assistant Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Scioto Township Fire Department",
+      "city": "Commercial Point",
+      "person": "Natalie Ferretti, MD",
+      "role": "Assistant Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Bensen Fire and Safety",
+      "city": "Delaware",
+      "person": "Paul W Gabriel, MD, FACEP",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Delaware Fire Department",
+      "city": "Delaware",
+      "person": "Paul W Gabriel, MD, FACEP",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Washington Township Fire Department",
+      "city": "Dublin",
+      "person": "Paul W Gabriel, MD, FACEP",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Genoa Township Fire Department",
+      "city": "Galena",
+      "person": "Thomas J Gavin, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "New Lexington Fire Department",
+      "city": "New Lexington",
+      "person": "Andrew Kalnow, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Madison Township Fire Department",
+      "city": "Groveport",
+      "person": "Andrew Kalnow, DO",
+      "role": "Associate Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Norwich Township Fire Department",
+      "city": "Hilliard",
+      "person": "Andrew Kalnow, DO",
+      "role": "Associate Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Big Walnut Joint Fire District",
+      "city": "Marengo",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Cardington Fire",
+      "city": "Cardington",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Concord Township Fire",
+      "city": "Delaware",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Green Camp Township Fire",
+      "city": "Green Camp",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Harlem Township Fire",
+      "city": "Galena",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Iberia Joint Fire District",
+      "city": "Galion",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Johnsville Fire",
+      "city": "Mt Gilead",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Liberty Township Fire",
+      "city": "Powell",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Morrow County EMS",
+      "city": "Mt Gilead",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Mt Gilead Fire Department",
+      "city": "Mt Gilead",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Scioto Valley FIre District",
+      "city": "La Rue",
+      "person": "Erika Kube, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Columbus Division of Fire",
+      "city": "Columbus",
+      "person": "Robert Lowe, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Franklin Township Fire Department",
+      "city": "Columbus",
+      "person": "Robert Lowe, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Athens County EMS",
+      "city": "Athens",
+      "person": "Gwen Millesen, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Hamilton Township Fire Department",
+      "city": "Obetz",
+      "person": "Brad Raetzke, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "MedCare Ambulance",
+      "city": "Columbus",
+      "person": "Brad Raetzke, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Battle Run Fire Department",
+      "city": "Prospect",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "First Consolidated Fire Department",
+      "city": "Caledonia",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Ft. Morrow Fire Department",
+      "city": "Waldo",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Green Camp Township Fire Department",
+      "city": "Green Camp",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Marion City Township Fire Department",
+      "city": "Marion",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Marion Township Fire Dept",
+      "city": "Marion",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "New Vision Fire and Rescue",
+      "city": "Marion",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Township Fire Department",
+      "city": "Marion",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Scioto Valley Fire Department",
+      "city": "LaRue",
+      "person": "Paul Robinson, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Life Line Medical Ambulance",
+      "city": "Galion",
+      "person": "Mark Seher, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Washington Township Fire",
+      "city": "Mansfield",
+      "person": "Mark Seher, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Malta-McConnelsville Fire Department",
+      "city": "McConnelsville",
+      "person": "Imran M Shaikh, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Amerimed EMS",
+      "city": "Columbus",
+      "person": "Ryan Squier, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Buckeye Link Ambulance",
+      "city": "Sunbury",
+      "person": "Ryan Squier, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Memorial EMS",
+      "city": "Columbus",
+      "person": "Ryan Squier, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "South Western Ambulance",
+      "city": "Columbus",
+      "person": "Ryan Squier, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Hanover Township Fire Department",
+      "city": "Newark",
+      "person": "Nicholas R Van Malderen, DO",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Battle Run Fire Department",
+      "city": "Prospect",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Fire Consolidated Fire Department",
+      "city": "Caledonia",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Marion City Fire Department",
+      "city": "Marion",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Marion Twp Fire Department",
+      "city": "Marion",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "New Vision Fire-Rescue",
+      "city": "Marion",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Pleasant Township Fire Department",
+      "city": "Marion",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Salt Rock Township Fire Department",
+      "city": "Morral",
+      "person": "Matthew J White MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Plymouth Fire Department",
+      "city": "Plymouth",
+      "person": "Ambrose Wu, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Shelby Fire Department",
+      "city": "Shelby",
+      "person": "Ambrose Wu, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    },
+    {
+      "state": "OH",
+      "agency": "Orange Township Fire Department",
+      "city": "Delaware",
+      "person": "Warren K Yamarick, MD",
+      "role": "Medical Director",
+      "source": "https://ohiohealthems.com/medical-command/medical-direction"
+    }
+  ],
+  "sourceNotes": "Published institutional roles only; no physician license or tenure inference. Unparsed lines not released.",
+  "unparsed": [
+    "Jackson Township Fire Department, Grove City",
+    "OhioHealth EMS, Outreach Education Division",
+    "MedFlight",
+    "OhioHealth EMS, Outreach Education Division",
+    "Fort Morrow Fire District< Waldo OH"
+  ]
+}

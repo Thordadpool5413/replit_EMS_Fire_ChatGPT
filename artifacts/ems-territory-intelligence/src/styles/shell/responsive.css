@@ -248,6 +248,16 @@
   }
 }
 
+@media (max-width: 639px) {
+  .pi-command-header .pi-header-actions > .mobile-provider-search-trigger {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding-inline: 0;
+  }
+}
+
 @media (min-width: 375px) and (max-width: 767px) {
   .pi-header-actions > .nearby-search-trigger {
     width: auto;

@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {historicSites,matchHistoricStations,corroboratedHistoricalStationCounty,reportedStationCounty,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
+import {readFileSync} from 'node:fs';
+import type {NerisCatalogDepartment} from '../src/services/nerisStationCatalog';
+
+const row=(overrides:Partial<HistoricStationSite>={}):HistoricStationSite=>({
+ OBJECTID:1,NAME:'Former Township Fire Department Station 2',TELEPHONE:'3215551212',
+ PHONELOC:'YES',ADDRESS:'10 Main Street',CITY:'Town',STATE:'FL',ZIP:'32901',FDID:'12345',
+ CONTDATE:null,NUMTRKS:1,NUMABUL:0,TOTAL_VEHI:1,FRST_MBRS:0,EMS_MBRS:0,TOTALPERS:0,...overrides
+});
+const canonical='FDID:FL:12345';
+const names=new Map([[canonical,'Current Township Fire Department'],['FDID:FL:54321','Other Fire Department']]);
+const aliases=new Map([[canonical,['Former Township Fire Department']]]);
+test('restore historical station from exact FDID and confirmed operating alias',()=>{
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row()],[],names,dispositions,aliases);
+ assert.equal(result[canonical].length,1);
+ assert.equal(result[canonical][0].identityBasis,'native_fdid_and_confirmed_alias');
+ assert.equal(dispositions[0].status,'linked');
+ assert.equal(dispositions[0].providerKey,canonical);
+ assert.deepEqual(dispositions[0].candidateKeys,[canonical]);
+});
+test('keep unknown FDIDs, near names and generic suffixes unresolved',()=>{
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row({FDID:'99999'}),row({OBJECTID:2,NAME:'Former Township Fire Department Association'}),row({OBJECTID:3,FDID:'54321'})],[],names,dispositions,aliases);
+ assert.deepEqual(result,{});
+ assert.deepEqual(dispositions.map(r=>r.status),['unmatched','identity_conflict','identity_conflict']);
+ assert.equal(dispositions[0].claimedKey,'FDID:FL:99999');
+});
+test('conflicting native station addresses are not rescued by name aliases',()=>{
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Another Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row()],[parent],new Map([...names,['NERIS:FD99999999','Another Fire Department']]),dispositions,aliases);
+ assert.deepEqual(result,{});
+ assert.equal(dispositions[0].status,'identity_conflict');
+ assert.deepEqual(dispositions[0].candidateKeys,[canonical,'NERIS:FD99999999']);
+});
+test('preserve original reporting scope and distinguish rows without historical measures',()=>{
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row({TELEPHONE:'',PHONELOC:'NO',NUMTRKS:0,TOTAL_VEHI:0})],[],names,dispositions,aliases);
+ assert.deepEqual(result,{});
+ assert.equal(dispositions[0].status,'no_historical_measure');
+ assert.equal(dispositions[0].providerKey,canonical);
+ assert.equal(dispositions[0].sourceAddress,'10 Main Street, Town, FL, 32901');
+});
+
+test('recover exact named site with unresolved historic ID, never rewrite an established conflicting FDID',()=>{
+ const name='Former Township Fire Department Station 2';
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Former Township Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const agencyNames=new Map([...names,['NERIS:FD99999999',parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row({FDID:'99999'}),row({OBJECTID:2,FDID:'54321'}),row({OBJECTID:3,FDID:'99999',NAME:'Station 2'})],[parent],agencyNames,dispositions,aliases);
+ assert.equal(result['NERIS:FD99999999'].length,1);
+ assert.equal(result['NERIS:FD99999999'][0].stationId,'ST99999999');
+ assert.equal(dispositions[0].basis,'native_station_name_address_parent_retired_key');
+ assert.equal(dispositions[0].claimedKey,'FDID:FL:99999');
+ assert.deepEqual(dispositions.map(r=>r.status),['linked','identity_conflict','identity_conflict']);
+});
+
+test('recover exact named station at a shared single-parent address but never competing parents or duplicate names',()=>{
+ const name='Former Township Fire Department Station 2';
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Former Township Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:2,departmentType:null,entityType:null,stations:[
+ {id:'ST99999999',parentId:'FD99999999',oid:2,name,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:true,physicalStreetFormat:true,parentNameConflict:false},
+ {id:'ST99999998',parentId:'FD99999999',oid:3,name:'Former Township Fire Department Station 1',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:true,physicalStreetFormat:true,parentNameConflict:false}]};
+ const agencies=new Map([...names,['NERIS:FD99999999',parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[row({FDID:'99999'}),row({OBJECTID:2,FDID:'54321'}),row({OBJECTID:3,FDID:'99999',NAME:'Station 2'}),row({OBJECTID:4,FDID:'99999',STATE:'GA'})],[parent],agencies,dispositions);
+ assert.equal(result['NERIS:FD99999999'].length,1);
+ assert.equal(result['NERIS:FD99999999'][0].stationId,'ST99999999');
+ assert.equal(dispositions[0].basis,'native_shared_address_unique_station_name');
+ assert.deepEqual(dispositions.map(d=>d.status),['linked','identity_conflict','identity_conflict','identity_conflict']);
+ const conflict={...parent,id:'FD99999998',name:'Other department',stations:[{...parent.stations[0],parentId:'FD99999998',id:'ST99999997'}]};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[parent,conflict],new Map([...agencies,['NERIS:FD99999998','Other department']])),{});
+ const duplicate={...parent,stations:parent.stations.map(s=>({...s,name}))};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[duplicate],agencies),{});
+});
+
+test('recover exact named parent and station ordinal at an exact physical address without reassigning historic FDID',()=>{
+ const parent:NerisCatalogDepartment={id:'FD99999999',name:'Former Township Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station No. 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const agencies=new Map([...names,['NERIS:FD99999999',parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const result=matchHistoricStations('FL',[
+  row({FDID:'99999'}),row({OBJECTID:2,FDID:'54321'}),
+  row({OBJECTID:3,FDID:'99999',NAME:'Former Township Fire Department Station 3'}),
+  row({OBJECTID:4,FDID:'99999',NAME:'Station 2'}),
+  row({OBJECTID:5,FDID:'99999',NAME:'Former Township Fire Department Station 02'}),
+  row({OBJECTID:6,FDID:'99999',STATE:'GA'}),
+  row({OBJECTID:7,FDID:'99999',ADDRESS:'11 Main Street'})
+ ],[parent],agencies,dispositions);
+ assert.equal(result['NERIS:FD99999999'].length,1);
+ assert.equal(dispositions[0].basis,'native_station_label_address_parent_unresolved_fdid');
+ assert.equal(dispositions[0].claimedKey,'FDID:FL:99999');
+ assert.equal(dispositions[0].stationId,'ST99999999');
+ assert.ok(dispositions.slice(1).every(d=>d.status!=='linked'));
+ const other={...parent,id:'FD99999998',name:'Other Fire Department',stations:[{...parent.stations[0],id:'ST99999998',parentId:'FD99999998'}]};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999'})],[parent,other],new Map([...agencies,['NERIS:FD99999998',other.name]])),{});
+ const generic={...parent,name:'Township Fire Department'};
+ assert.deepEqual(matchHistoricStations('FL',[row({FDID:'99999',NAME:'Township Fire Department Station 2'})],[generic],agencies),{});
+});
+
+test('recover exact retained Chugiak historical sites across a documented operating-form variation',async()=>{
+ const raw=(await historicSites()).get('AK')!;
+ const sourceIds=[264,273,275];
+ const sites=sourceIds.map(id=>{const found=raw.find(r=>r.OBJECTID===id);assert.ok(found);return found;});
+ const parents=JSON.parse(readFileSync(new URL('../public/registry/neris-stations/AK.json',import.meta.url),'utf8')) as NerisCatalogDepartment[];
+ const parent=parents.find(p=>p.id==='FD02020705');assert.ok(parent);
+ const key='FDID:AK:23150',agencies=new Map([[key,parent.name]]);
+ const dispositions:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',sites,parents,agencies,dispositions);
+ assert.equal(dispositions.length,3);
+ assert.deepEqual(dispositions.map(d=>d.stationId),['FD02020705S008','FD02020705S005','FD02020705S007']);
+ assert.ok(dispositions.every(d=>d.providerKey===key&&d.basis==='native_station_operator_form_ordinal_address'&&['linked','no_historical_measure'].includes(d.status)));
+ assert.deepEqual(dispositions.map(d=>d.claimedKey),[key,undefined,undefined]);
+ const held:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',[
+  {...sites[0],FDID:'99999'},
+  {...sites[0],NAME:'Unrelated Fire Department Station 31'},
+  {...sites[0],NAME:'Chugiak Volunteer Fire Department Station 39'},
+  {...sites[0],ADDRESS:'999 Different Road'},
+  {...sites[0],STATE:'WA'},
+ ],parents,agencies,held);
+ assert.ok(held.every(d=>d.status==='identity_conflict'||d.status==='unmatched'));
+ const competing={...parent,id:'FD99999998',stations:parent.stations.filter(s=>s.id==='FD02020705S008').map(s=>({...s,parentId:'FD99999998',id:'ST99999998'}))};
+ const ambiguous:HistoricStationDisposition[]=[];
+ matchHistoricStations('AK',[sites[0]],[...parents,competing],new Map([...agencies,['NERIS:FD99999998','Competing Fire Company']]),ambiguous);
+ assert.equal(ambiguous[0].status,'identity_conflict');
+});
+
+test('recover only corroborated original historical county scope, never override locality or identity evidence',()=>{
+ const original=row({FIPS:'12009',GEOPREC:'ONENTITY'});
+ const point={latitude:28.1,longitude:-80.6},counties=new Map([['12009','FL'],['13001','GA']]),names={'12009':'Brevard County','13001':'Appling County'};
+ const exact=()=> '12009';
+ const lookup=(r:HistoricStationSite=original,p=point,zip:Record<string,string>={},local:Record<string,string>={},at=exact,state='FL')=>corroboratedHistoricalStationCounty(r,p,state,zip,local,counties,names,at);
+ assert.deepEqual(lookup(),{county:'12009',countyBasis:'HIFLD historical reported county FIPS and on-entity point agree with bundled county boundary'});
+ assert.match(lookup({...original,GEOPREC:'BLOCKFACE'})!.countyBasis,/blockface/);
+ for(const r of [{...original,FIPS:'13001'},{...original,FIPS:'1209'},{...original,GEOPREC:'ZIP'},{...original,STATE:'GA'},{...original,ADDRESS:'PO Box 123'},{...original,ZIP:'3290'},{...original,CITY:''}])assert.equal(lookup(r),undefined);
+ assert.equal(lookup(original,point,{'32901':'13001'}),undefined);
+ assert.equal(lookup(original,point,{}, {'FL:town:32901':'12009'}),undefined);
+ assert.equal(lookup(original,point,{},{},()=> '12011'),undefined);
+ assert.equal(lookup(original,point,{},{},()=> ''),undefined);
+ assert.equal(lookup(original,{latitude:Infinity,longitude:0}),undefined);
+ assert.equal(lookup(original,{latitude:0,longitude:0}),undefined);
+ assert.equal(reportedStationCounty({...original,FIPS:'UNKNOWN'}),'UNKNOWN');
+ assert.equal(reportedStationCounty({...original,FIPS:null}),undefined);
+});
+test('native historical archive exposes WGS84 reported points and FIPS without altering source row count',async()=>{
+ const points=new Map<string,{latitude:number;longitude:number}>();
+ const archive=await historicSites(points);
+ assert.equal([...archive.values()].reduce((n,rows)=>n+rows.length,0),53087);
+ assert.ok(points.size>0&&points.size<=53087);
+ const ak=archive.get('AK')!.find(r=>r.OBJECTID===5366)!;
+ assert.equal(reportedStationCounty(ak),'02110');
+ assert.equal(ak.GEOPREC,'ONENTITY');
+ assert.deepEqual(points.get('AK/5366'),{latitude:58.301127937766125,longitude:-134.42170887093334});
+});

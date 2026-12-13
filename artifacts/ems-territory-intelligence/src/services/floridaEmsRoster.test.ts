@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateFloridaRoster,floridaCounty,floridaRegistryIdentity} from './floridaEmsRoster';
+import {validateFloridaRoster,floridaCounty,floridaRegistryIdentity,floridaServiceName} from './floridaEmsRoster';
 import {registryIdentityKey,canCreateRegistryAccount,findRegistryAccountCandidates} from './registryAccountLink';
 import {createSourceNativeAgency} from './sourceNativeAgency';
 const data=validateFloridaRoster(JSON.parse(readFileSync(new URL('../../public/registry/state-ems/FL.json',import.meta.url),'utf8')));
@@ -26,4 +26,17 @@ test('Florida license identity preserves namespace, source address county, and s
  assert.equal(findRegistryAccountCandidates(identity,[{...account,id:'legacy',registryIdentity:undefined}]).length,1);
  assert.equal(canCreateRegistryAccount({...identity,licenseExpiresAt:'2000-01-01'}),false);
  assert.equal(floridaRegistryIdentity(data,data.records.find(r=>r.headquartersState!=='FL')!,counties),undefined);
+});
+test('every in-state Florida license remains a profile candidate without guessing an operating name',()=>{
+ const counties=new Map([['12009','Brevard County']]);
+ const row=data.records.find(r=>r.identifier==='503')!;
+ assert.equal(row.county,'Brevard');
+ assert.equal(floridaServiceName(row),undefined);
+ const identity=floridaRegistryIdentity(data,row,counties)!;
+ assert.equal(identity.name,row.name);
+ assert.equal(identity.identifier,row.identifier);
+ assert.equal(identity.countyFips,'12009');
+ const inState=data.records.filter(r=>r.headquartersState==='FL');
+ assert.equal(inState.length,332);
+ assert.ok(inState.every(r=>floridaRegistryIdentity(data,r,new Map())!==undefined));
 });

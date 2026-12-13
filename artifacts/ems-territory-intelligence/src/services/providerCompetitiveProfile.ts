@@ -1,13 +1,14 @@
 import type {Agency} from '../types';
-import {canCreateRegistryAccount} from './registryAccountLink';
+import {canCreateRegistryAccount,registryClaimIndex} from './registryAccountLink';
 import {sharedAgencyKey} from './sharedEvidence';
 import {reconcileSharedEvidence,type EvidenceReviewItem} from './sharedEvidenceReconciliation';
 import {INTELLIGENCE_DEFINITIONS,definitionFor,normalizedValue,utcDay,type IntelligenceKind} from './documentedIntelligence';
 import {productMentions,assessNationalCandidates,type ResearchScope,type StateResearch} from './nationalCompetitiveResearch';
 
-export const PROVIDER_EQUIPMENT_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing'] as const;
+export const PROVIDER_EQUIPMENT_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing','installed-aed'] as const;
 export type ProviderEquipmentKind=typeof PROVIDER_EQUIPMENT_KINDS[number];
 const questions:Record<ProviderEquipmentKind,string>={
+ 'installed-aed':'Which AED models and quantities are deployed across stations, response vehicles and public access programs, and who owns and maintains them?',
  'installed-monitor':'Which monitor models are currently in service, how many, and when is replacement planned?',
  'installed-cpr':'Which mechanical CPR devices are deployed, and what is the replacement or evaluation process?',
  'installed-ventilator':'Which transport ventilators are in service, and what are the clinical and service requirements?',
@@ -17,7 +18,9 @@ const questions:Record<ProviderEquipmentKind,string>={
 };
 export function providerIdentityReady(agency:Agency,directory:Agency[]):boolean{
  const identity=agency.registryIdentity,key=sharedAgencyKey(agency);
- if(!agency.id||!key||!identity||!canCreateRegistryAccount(identity)||identity.headquartersState&&identity.headquartersState!==agency.stateCode)return false;
+ if(!agency.id||!key||!identity||!canCreateRegistryAccount(identity)||identity.stateCode!==agency.stateCode||identity.headquartersState&&identity.headquartersState!==agency.stateCode)return false;
+ const claims=registryClaimIndex(directory),own=claims.byAccount.get(directory.find(a=>a.id===agency.id)!);
+ if(!own||!own.keys.includes(key)||own.keys.some(k=>claims.counts.get(k)!==1)||own.conflicts.length||own.invalid.length)return false;
  const byId=directory.filter(a=>a.id===agency.id),byKey=directory.filter(a=>sharedAgencyKey(a)===key);
  return byId.length===1&&byKey.length===1&&byId[0]===byKey[0]&&byId[0].stateCode===agency.stateCode&&normalizedValue(byId[0].name)===normalizedValue(agency.name)&&normalizedValue(byId[0].registryIdentity?.name??'')===normalizedValue(identity.name);
 }

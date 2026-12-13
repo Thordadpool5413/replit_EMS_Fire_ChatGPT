@@ -1,10 +1,12 @@
 import React from 'react';
 import {
   ArrowRight, ExternalLink, Users, Ambulance, HeartPulse, Timer, Hospital, Wallet, UserRound,
-  HandCoins, Shield, MapPinned, Navigation, Hash, Database,
+  HandCoins, Shield, MapPinned, Navigation, Hash, Database, Landmark, ClipboardList,
 } from 'lucide-react';
+import type { Coverage } from '../services/departmentCoverage';
 import type { LucideIcon } from 'lucide-react';
 import type { CountyFigureSourceKey, CountyHealthRecord } from '../types';
+import type { CountySourceListingCounts } from '../services/nationalSourceDirectory';
 import { CountyFigureSourceDetails } from './CountyFigureSourceDetails';
 import { FEMA_NRI_RATING_COLORS } from '../utils/femaNriRisk';
 import { formatCoordinates } from '../utils/countyPresentation';
@@ -27,6 +29,9 @@ interface CountyDirectoryCardProps {
   nriSourceUrl?: string;
   nriLoading: boolean;
   nriError: boolean;
+  registryListings?: CountySourceListingCounts;
+  registryStatus?: 'idle' | 'loading' | 'ready' | 'unavailable';
+  departmentCoverage?: Coverage;
   onInspectCounty: () => void;
 }
 
@@ -44,7 +49,7 @@ const ALL_FIGURE_KEYS: CountyFigureSourceKey[] = [
  * -> FEMA natural-hazard line -> geography -> citations.
  */
 export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
-  county: c, nri, nriSourceUrl, nriLoading, nriError, onInspectCounty,
+  county: c, nri, nriSourceUrl, nriLoading, nriError, registryListings, registryStatus = 'idle', departmentCoverage, onInspectCounty,
 }) => {
   const values = c as unknown as Record<string, unknown>;
   const riskColor = nri?.riskRating ? FEMA_NRI_RATING_COLORS[nri.riskRating] : undefined;
@@ -134,6 +139,41 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
           ) : (
             <span className="cb-risk-chip cb-risk-chip--none" data-testid={`text-fema-nri-rating-${c.countyFips}`}>No county-equivalent record</span>
           )}
+        </p>
+
+        {departmentCoverage && (
+          <section className="cb-provider-coverage" aria-label="Department evidence by topic">
+            <strong>{departmentCoverage.profiles.toLocaleString()} department profiles</strong>
+            <ul>
+              <li><ClipboardList size={13} aria-hidden="true" />{departmentCoverage.aed ?? 0} with AED records</li>
+              <li><Landmark size={13} aria-hidden="true" />{departmentCoverage.funding} with funding</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.agencyOutcomes ?? 'Not loaded'} with agency clinical outcomes</li>
+              <li><UserRound size={13} aria-hidden="true" />{departmentCoverage.directorNpi ?? 'Not loaded'} with resolved medical director NPI</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.physicianAnnual ?? 'Not loaded'} with director Medicare utilization</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.physicianQuality ?? 'Not loaded'} with physician or group MIPS evidence</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.officialEnrollment ?? 'Not loaded'} with matched CMS enrollment</li>
+              {(departmentCoverage.waRates??0)>0&&<li><Wallet size={13} aria-hidden="true" />{departmentCoverage.waRates} with published local ambulance rates</li>}
+            </ul>
+          </section>
+        )}
+        <p className="cb-registry" data-testid={`text-registry-listings-${c.countyFips}`}>
+          <Database className="cfs-ico" aria-hidden="true" />
+          <span className="cb-registry-label">Public registry listings</span>
+          {registryStatus === 'loading' ? (
+            <span role="status">Loading county assignments…</span>
+          ) : registryStatus === 'unavailable' ? (
+            <span role="status">Listing counts unavailable</span>
+          ) : registryStatus === 'ready' ? (
+            <>
+              <strong>{registryListings?.total ?? 0}</strong>
+              <span className="cb-registry-detail">
+                {registryListings ? `USFA ${registryListings.usfa} · NPPES ${registryListings.nppes}` : 'No listings assigned to this county in the loaded snapshot'}
+              </span>
+            </>
+          ) : (
+            <span>County data loads when a state is selected</span>
+          )}
+          <span className="cb-registry-note">source rows, not unique operating agencies</span>
         </p>
 
         {acs && (

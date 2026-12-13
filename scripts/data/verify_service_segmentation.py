@@ -1,0 +1,258 @@
+"""Independent check of every exported canonical provider's reported service dimensions.
+No application JS imports. Counts are not operating authority or exclusive market segments.
+"""
+from collections import defaultdict, Counter
+from datetime import date
+import math
+import re
+import json
+from pathlib import Path
+
+ROOT = Path('artifacts/ems-territory-intelligence/dist/public/data/providers')
+OUT = Path('generated-artifacts/provider-intelligence')
+CLINICAL = ('EMR','EMT','BLS','AEMT','ALS','ALS Advanced','Paramedic','Critical care')
+TRANSPORT = ('Transport','Nontransport','Air transport')
+PAIRS = [c+'/'+t for c in CLINICAL for t in TRANSPORT]
+
+def read(path):
+    return json.loads(path.read_text())
+
+def blank():
+    return {'providers':0,'clinical':dict.fromkeys(CLINICAL,0),
+            'transport':dict.fromkeys(TRANSPORT,0),'pairs':dict.fromkeys(PAIRS,0),
+            **dict.fromkeys(('clinicalUnreported','transportUnreported','noMedicalReported',
+                             'conflictingMedicalScope','communityParamedicine','noSourceClassification'),0)}
+
+def measures(row):
+    s = row.get('serviceClassification') or {}
+    obs = s.get('observations', [])
+    clinical = {v for o in obs for v in o.get('clinical', [])}
+    transport = {v for o in obs for v in o.get('transport', [])}
+    pairs = {c+'/'+t for o in obs for c in o.get('clinical', []) for t in o.get('transport', [])}
+    no_med = any(o.get('noMedical', False) for o in obs)
+    community = any(o.get('communityParamedicine', False) for o in obs)
+    conflict = no_med and bool(clinical or transport or community)
+    assert clinical <= set(CLINICAL) and transport <= set(TRANSPORT)
+    assert clinical == set(s.get('clinical', [])) and transport == set(s.get('transport', []))
+    assert no_med == s.get('noMedicalReported',False) and community == s.get('communityParamedicine',False)
+    assert conflict == s.get('conflictingMedicalScope',False)
+    return {'providers':1,'clinical':{k:1 for k in clinical},
+            'transport':{k:1 for k in transport},'pairs':{k:1 for k in pairs},
+            'clinicalUnreported':int(not clinical),'transportUnreported':int(not transport),
+            'noMedicalReported':int(no_med),'conflictingMedicalScope':int(conflict),
+            'communityParamedicine':int(community),'noSourceClassification':int(not obs)}
+
+def accumulate(dst, src):
+    for key, value in src.items():
+        if isinstance(value,dict):
+            for k,v in value.items(): dst[key][k]+=v
+        else: dst[key]+=value
+
+def verify_missouri_credentials(population, original, audit):
+    """Compare original source rows and existing accepted routes with delivered observations.
+    Neither the source of the route nor an unresolved candidate is promoted by this check.
+    """
+    native = {}
+    for source in original['sources']:
+        scope = source['scope']
+        for row in source['rows']:
+            ident = scope + ':' + row[source['identifierField']]
+            assert ident not in native, ident
+            native[ident] = (scope, row, source['url'])
+    dispositions = {}
+    for entry in audit['states']['MO']:
+        if entry['type'] != 'credential': continue
+        ident = entry['id']
+        assert ident in native and ident not in dispositions, ident
+        dispositions[ident] = entry
+    assert set(native) == set(dispositions)
+    expected = defaultdict(list)
+    scope_counts = Counter()
+    for ident, entry in dispositions.items():
+        if entry['status'] not in ('mapped_exact_name_street_zip','mapped_reviewed_source_native_credential'): continue
+        scope, row, url = native[ident]
+        assert len(entry['candidates']) == 1 and row['service_state'] == 'MO', ident
+        assert (scope, row['service_classification']) in (('ground','Ground Ambulance'),('emra','EMRA')), ident
+        observation = {'original':row['service_classification'],'source':'Missouri Bureau of EMS directory',
+                       'url':url,'date':original['observedOn'],'basis':'mo-credential-directory',
+                       'credentialId':row['service_license_number'],'credentialScope':scope}
+        if scope == 'ground': observation['transport'] = ['Transport']
+        expected[entry['candidates'][0]].append(observation)
+        scope_counts[scope] += 1
+    counties, new_transport_counties = set(), set()
+    delivered, new_transport, new_source, unassigned = 0, 0, 0, 0
+    seen = set()
+    def signature(observations):
+        return sorted(json.dumps(o,sort_keys=True,separators=(',',':')) for o in observations)
+    for p in population:
+        ref = p['ref']; route = ref['source']+'/'+ref['id']; state = ref['state']
+        observations = (p.get('serviceClassification') or {}).get('observations',[])
+        actual = [o for o in observations if o.get('basis')=='mo-credential-directory']
+        assert signature(actual) == signature(expected.get(route,[]) if state=='MO' else []), (state,route)
+        if not actual: continue
+        assert route not in seen, route
+        seen.add(route)
+        delivered += len(actual)
+        prior = [o for o in observations if o.get('basis')!='mo-credential-directory']
+        fips = {c['fips'] for c in p.get('associatedCounties',[])}
+        if p.get('countyFips'): fips.add(p['countyFips'])
+        counties.update(fips)
+        unassigned += int(not fips)
+        new_source += int(not prior)
+        if any('Transport' in o.get('transport',[]) for o in actual) and not any('Transport' in o.get('transport',[]) for o in prior):
+            new_transport += 1
+            new_transport_counties.update(fips)
+    assert seen == set(expected)
+    assert delivered == sum(scope_counts.values())
+    return {'sourceRows':len(native),'linkedRows':delivered,'heldRows':len(native)-delivered,
+            'groundRows':scope_counts['ground'],'emraRows':scope_counts['emra'],
+            'profilesWithCredentialObservations':len(seen),'newReportedTransportProfiles':new_transport,
+            'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
+            'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
+
+# Independent arithmetic oracle: no application JavaScript, no generated
+# vendor classification or production rollups used as source inputs.
+FAMILIES=('aed','monitor','cpr','ventilator')
+VENDOR_ALIASES={
+    'ZOLL':('zoll','zoll medical','zoll medical corporation'),
+    'Stryker / Physio-Control':('stryker','stryker corporation','physio-control','physio control','stryker / physio-control'),
+    'Philips':('philips','philips healthcare','philips medical systems'),
+    'Hamilton Medical':('hamilton','hamilton medical'),
+    'corpuls':('corpuls',),'WEINMANN':('weinmann','weinmann medical technology'),
+    'Dräger':('dräger','draeger'),'Mindray':('mindray',),
+    'Nihon Kohden':('nihon kohden',),'SCHILLER':('schiller',),'Medtronic':('medtronic',)
+}
+MAKERS={alias:maker for maker,aliases in VENDOR_ALIASES.items() for alias in aliases}
+def valid_day(value):
+    if not isinstance(value,str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}',value):return False
+    try:return date.fromisoformat(value).isoformat()==value
+    except ValueError:return False
+
+def maker_for(row):
+    def identify(value):
+        return MAKERS.get(' '.join(value.lower().split())) if isinstance(value,str) else None
+    manufacturer=row.get('manufacturer')
+    maker,brand=identify(manufacturer),identify(row.get('brand'))
+    if isinstance(manufacturer,str) and manufacturer.strip():
+        return None if maker and brand and maker!=brand else maker
+    return brand
+
+def vendor_expected(snapshot,as_of,county_state):
+    assert valid_day(as_of)
+    def key(row):
+        r=row['ref'];return (r['state'],r['source'],r['id'])
+    population={key(p):p for p in snapshot['population']}
+    assert len(population)==len(snapshot['population'])
+    evidence={}
+    for p in snapshot['providers']:
+        k=key(p)
+        assert k in population and k not in evidence and p['evidenceKey']=='/'.join(k)
+        evidence[k]=p['equipment']
+    def empty():
+        return {family:dict(denominator=0,datedInServiceProfiles=0,recognizedMakerProfiles=0,
+                           unrecognizedMakerOnlyProfiles=0,withoutDatedInServiceProfiles=0,mixedMakerProfiles=0,vendors=Counter()) for family in FAMILIES}
+    national=empty()
+    states={state:empty() for state in set(county_state.values())}
+    counties={state+'/'+county:empty() for county,state in county_state.items()}
+    for k,p in population.items():
+        state=k[0]
+        fips={c['fips'] for c in p.get('associatedCounties',[])}
+        if p.get('countyFips'):fips.add(p['countyFips'])
+        assert state in states and all(county_state.get(c)==state for c in fips)
+        scopes=[national,states[state],*(counties[state+'/'+c] for c in fips)]
+        rows=evidence.get(k,[])
+        for family in FAMILIES:
+            eligible=[r for r in rows if r['category']==family and r['status']=='In service reported' and valid_day(r['source'].get('date')) and r['source']['date']<=as_of]
+            makers={m for r in eligible if (m:=maker_for(r)) is not None}
+            for scope in scopes:
+                counts=scope[family]
+                counts['denominator']+=1
+                counts['datedInServiceProfiles']+=bool(eligible)
+                counts['recognizedMakerProfiles']+=bool(makers)
+                counts['unrecognizedMakerOnlyProfiles']+=bool(eligible) and not makers
+                counts['withoutDatedInServiceProfiles']+=not eligible
+                counts['mixedMakerProfiles']+=len(makers)>1
+                counts['vendors'].update(makers)
+    return {'national':national,'states':states,'counties':counties}
+
+def check_vendor_scope(expected,actual):
+    assert set(expected)==set(actual)==set(FAMILIES)
+    for family,counts in expected.items():
+        got=actual[family]
+        assert set(got)==set(counts)
+        for field,n in counts.items():
+            if field!='vendors':
+                assert type(got[field]) is int and got[field]==n,(family,field,got[field],n)
+        assert counts['recognizedMakerProfiles']+counts['unrecognizedMakerOnlyProfiles']==counts['datedInServiceProfiles']
+        assert counts['datedInServiceProfiles']+counts['withoutDatedInServiceProfiles']==counts['denominator']
+        assert counts['mixedMakerProfiles']<=counts['recognizedMakerProfiles']
+        rows=got['vendors']
+        assert isinstance(rows,list) and len(rows)==len({v['name'] for v in rows})
+        assert {v['name']:v['profiles'] for v in rows}==counts['vendors']
+        for row in rows:
+            assert set(row)=={'name','profiles','percent','percentOfRecognizedMakerProfiles'}
+            n=row['profiles']
+            assert type(n) is int and 0<n<=counts['recognizedMakerProfiles']<=counts['denominator']
+            for field,denominator in [('percent',counts['denominator']),('percentOfRecognizedMakerProfiles',counts['recognizedMakerProfiles'])]:
+                assert type(row[field]) in (int,float) and math.isclose(row[field],100*n/denominator,rel_tol=1e-12,abs_tol=1e-12),(family,field,row)
+        assert [r['profiles'] for r in rows]==sorted((r['profiles'] for r in rows),reverse=True)
+
+def verify_vendor_population(snapshot,actual,matrix):
+    county_state={county:row['state'] for county,row in matrix['countyResults'].items()}
+    expected=vendor_expected(snapshot,actual['asOf'],county_state)
+    check_vendor_scope(expected['national'],actual['national'])
+    assert set(actual['states'])==set(expected['states'])==set(matrix['stateResults'])
+    assert set(actual['counties'])==set(expected['counties'])
+    for state,counts in expected['states'].items():
+        check_vendor_scope(counts,actual['states'][state])
+        assert counts['aed']['denominator']==matrix['stateResults'][state]['profiles']
+    for key,counts in expected['counties'].items():
+        check_vendor_scope(counts,actual['counties'][key])
+        assert counts['aed']['denominator']==matrix['countyResults'][key.split('/')[1]]['profiles']
+    assert expected['national']['aed']['denominator']==matrix['profiles']
+    return {'sourceCommit':actual['sourceCommit'],'asOf':actual['asOf'],'profiles':matrix['profiles'],'states':len(expected['states']),'counties':len(county_state),
+            'categoryScopeCalculations':len(FAMILIES)*(1+len(expected['states'])+len(county_state)),
+            'national':actual['national'],'scope':'Independent arithmetic of retained dated in-service observations and canonical geography. Neither denominator establishes live installed base or total market share. County/provider and vendor associations can overlap.'}
+
+def main():
+    snapshot = read(ROOT/'equipment-evidence-priority.json')
+    expected = read(OUT/'service-segmentation-rollups.json')
+    receipt = read(OUT/'build-loader-reads.json')
+    matrix = read(OUT/'completion-matrix/national.json')
+    assert expected['sourceCommit'] == receipt['sourceCommit'] == matrix['inventoryRevision']
+    vendor_rollups=read(OUT/'vendor-penetration-rollups.json')
+    assert vendor_rollups['sourceCommit']==receipt['sourceCommit']
+    vendor_delivery=verify_vendor_population(snapshot,vendor_rollups,matrix)
+    (OUT/'independent-vendor-penetration.json').write_text(json.dumps(vendor_delivery,indent=2)+'\n')
+    print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
+    credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
+    nation = blank()
+    states = defaultdict(blank)
+    counties = defaultdict(blank)
+    keys = set()
+    for row in snapshot['population']:
+        r = row['ref']; state = r['state']; key = (state,r['source'],r['id'])
+        assert key not in keys, ('duplicate canonical route',key)
+        keys.add(key)
+        values = measures(row)
+        accumulate(nation,values); accumulate(states[state],values)
+        fips = {c['fips'] for c in row.get('associatedCounties',[])}
+        if row.get('countyFips'): fips.add(row['countyFips'])
+        for code in fips: accumulate(counties[state+'/'+code],values)
+    assert nation == expected['national']
+    assert states == expected['states']
+    assert counties == expected['counties']
+    assert len(keys) == matrix['profiles'] == receipt['profiles']
+    assert set(states) == set(matrix['stateResults'])
+    # Counties with zero associated profiles are explicitly separate, not missing data.
+    for key, counts in matrix['countyResults'].items():
+        state = counts['state']
+        assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
+    result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
+              'states':len(states),'countyScopesWithProfiles':len(counties),
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,
+              'scope':'Independent reconstruction of reported service rollups and original Missouri credential observations against accepted canonical routes; no current licensing or production certification.'}
+    (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(result))
+
+if __name__ == '__main__': main()

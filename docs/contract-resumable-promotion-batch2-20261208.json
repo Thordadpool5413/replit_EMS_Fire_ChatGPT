@@ -1,0 +1,67 @@
+{
+  "acquisitionHead": "52c77a5d31ce26123fc210c6bd46e690418974fb",
+  "admittedAnnualObservations": 25,
+  "annualCsvObservationsReplayed": 16,
+  "annualSourceSha256": "07af26a1f621a708397c72bd8c6ff6254f3b8a2d660a8021fa1de574d22d3ae6",
+  "archiveReceipts": [
+    {
+      "errorType": "ValueError",
+      "httpStatus": null,
+      "label": "contract-097-FY2026",
+      "reason": "Archive exceeds download cap",
+      "status": "unavailable_or_unverified"
+    },
+    {
+      "errorType": "ValueError",
+      "httpStatus": null,
+      "label": "contract-097-FY2025",
+      "reason": "Archive exceeds download cap",
+      "status": "unavailable_or_unverified"
+    },
+    {
+      "errorType": "ValueError",
+      "httpStatus": null,
+      "label": "contract-097-FY2024",
+      "reason": "Archive exceeds download cap",
+      "status": "unavailable_or_unverified"
+    },
+    {
+      "archive": "contract-036-FY2026.zip",
+      "archiveBytes": 38650642,
+      "archiveSha256": "c8e466e69f562036afb929cb55cc267cef92d70eb6aa7058903929cc9ff78512",
+      "csvCounts": {
+        "scanned": 117246,
+        "selected": 16
+      },
+      "fileUrl": "https://files.usaspending.gov/award_data_archive/FY2026_036_Contracts_Full_20261106.zip",
+      "label": "contract-036-FY2026",
+      "officialArchiveMetadata": {
+        "agency_acronym": "VA",
+        "agency_name": "Department of Veterans Affairs",
+        "file_name": "FY2026_036_Contracts_Full_20261106.zip",
+        "fiscal_year": 2026,
+        "type": "contracts",
+        "updated_date": "2026-11-06",
+        "url": "https://files.usaspending.gov/award_data_archive/FY2026_036_Contracts_Full_20261106.zip"
+      },
+      "status": "downloaded"
+    }
+  ],
+  "artifactDigest": "sha256:5bb91aad4b00ef153cd0aae2c7aeed260c278681da0b63525dc04d311dc311d8",
+  "artifactId": 16178666837,
+  "checkpointDigest": "9efc98b7c84833ea67ce0cd48ab6e7c0b5075d9d63f57e960218e433cbb059db",
+  "completeHistories": 99,
+  "heldAnnualObservations": 1,
+  "historyCandidateDigest": "5b3f60b15e0ee4ee1496a39d15d6c7d1c7efe52597acdd3b32f205096c22079f",
+  "nativeRestTransactions": 212,
+  "newActiveOpportunities": 0,
+  "newAnnualCsvObservations": 16,
+  "newCompleteHistories": 8,
+  "newProviderRelationships": 0,
+  "openingCompleteHistories": 91,
+  "previousAnnualSourceSha256": "080bb140cba0a51b5d75099d6781be17511454f384106b3e74332282d2425b63",
+  "restSourceSha256": "7bf9def38643bbb50577ec9312bd502e032d598ef4edd5c64db4e0b8c2714e4d",
+  "retainedAnnualCsvObservations": 26,
+  "scope": "Verified historical native records only; no production or live opportunity certification.",
+  "workflowRun": 48085185734
+}

@@ -1,0 +1,29 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": ".shared-evidence-integration.tsbuildinfo"
+  },
+  "files": [
+    "../api-server/src/routes/shared-evidence.integration.test.ts"
+  ],
+  "include": [],
+  "exclude": [],
+  "references": [
+    {
+      "path": "../../lib/api-client-react"
+    },
+    {
+      "path": "../../lib/api-zod"
+    },
+    {
+      "path": "../../lib/replit-auth-web"
+    },
+    {
+      "path": "../../lib/db"
+    },
+    {
+      "path": "../../lib/integrations-gemini-ai"
+    }
+  ]
+}

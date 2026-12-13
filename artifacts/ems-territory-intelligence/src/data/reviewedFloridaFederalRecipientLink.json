@@ -1,0 +1,17 @@
+{
+  "state": "FL",
+  "license": "5604",
+  "canonicalKey": "NPI:1649261744",
+  "legalName": "ST LUCIE COUNTY FIRE DISTRICT",
+  "postalCode": "34983",
+  "normalizedStreet": "5160nwmilnerdr",
+  "observedOn": "2026-12-07",
+  "sources": [
+    "https://npiregistry.cms.hhs.gov/provider-view/1649261744",
+    "https://mqa-internet.doh.state.fl.us/MQASearchServices/healthcareproviders/LicenseVerification?LicInd=226&ProCde=2601",
+    "https://slcfd.com/about/index.php",
+    "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2019-FG-01165_070/",
+    "https://api.usaspending.gov/api/v2/awards/ASST_NON_EMW-2022-FG-00033_070/"
+  ],
+  "basis": "Exact legal name and independently corroborated common headquarters; NPI and current state license are separate native identifiers. The legal district is independent of county government. Do not infer physical asset ownership or merge unrelated NPI or FDID."
+}

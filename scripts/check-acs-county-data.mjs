@@ -38,6 +38,21 @@ assert.ok(
 );
 assert.equal(acs.source.reportingPeriod, '2020–2024');
 assert.match(acs.source.sourceUrl, /^https:\/\/www\.census\.gov\//);
+const deBacaIncome = acs.counties.find((county) => county.countyFips === '35011');
+assert.ok(deBacaIncome, 'De Baca County must be joined by its exact county FIPS');
+assert.equal(deBacaIncome.medianHouseholdIncome, null, 'an unavailable Census estimate must remain missing');
+assert.ok(
+  acs.source.limitations.some(
+    (item) =>
+      item.countyFips === '35011' &&
+      item.table === 'B19013' &&
+      item.field === 'B19013_E001' &&
+      item.rawValue === '-666666666' &&
+      item.explanation.includes('insufficient number of sample cases') &&
+      item.sourceUrl === 'https://www.census.gov/help/topics/faq.acs-summary-file-value-meanings.html',
+  ),
+  'the published Census limitation for De Baca County income must be documented',
+);
 
 const stateCodes = [...new Set(counties.map((county) => county.stateCode))].sort();
 const stateRollups = buildAcsStateRollups(
@@ -47,6 +62,16 @@ const stateRollups = buildAcsStateRollups(
   })),
   acs.counties,
   stateCodes,
+);
+assert.equal(
+  stateRollups.NM.medianCountyHouseholdIncome.complete,
+  false,
+  'New Mexico income coverage must remain incomplete while De Baca County is unavailable',
+);
+assert.equal(
+  stateRollups.NM.medianCountyHouseholdIncome.value,
+  null,
+  'an incomplete county-median calculation must not be presented as a statewide value',
 );
 for (const stateCode of stateCodes) {
   const rollup = stateRollups[stateCode];

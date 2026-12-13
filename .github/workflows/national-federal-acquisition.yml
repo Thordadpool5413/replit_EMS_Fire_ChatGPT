@@ -1,0 +1,41 @@
+name: National federal acquisition scale
+on:
+  push:
+    branches: [federal-permanent-evidence-promotion-20261207]
+    paths: ['scripts/data/scale_federal_acquisition.py', '.github/workflows/national-federal-acquisition.yml']
+  workflow_dispatch:
+    inputs:
+      grant_offset:
+        description: Immutable per-state source window offset
+        required: false
+        default: '0'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          run-id: 47874764129
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/national-ledger
+      - name: Test national acquisition and immutable source windows
+        run: python3 -m unittest discover -s scripts/data -p 'test_scale_federal_acquisition.py'
+      - name: Acquire remaining retained contracts, histories and geographically balanced FEMA source windows
+        env:
+          GRANT_OFFSET: ${{ inputs.grant_offset || '0' }}
+        run: |
+          python3 scripts/data/scale_federal_acquisition.py --ledger "${RUNNER_TEMP}/national-ledger/source-destination-record-exceptions.jsonl" --output generated-artifacts/national-federal-acquisition --contract-limit 377 --history-limit 377 --grant-per-state 4 --grant-offset "${GRANT_OFFSET}" --workers 4
+      - name: Preserve original source packs and all attempt receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: national-federal-acquisition-receipts
+          path: generated-artifacts/national-federal-acquisition/
+          if-no-files-found: warn

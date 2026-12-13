@@ -53,6 +53,10 @@ assert.equal(
 assert.equal(EMS_JURISDICTION_SOURCE_URLS.floridaMqaLicenseSearch, florida?.sourceUrl);
 
 assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="VA")?.coverageStatus,"official-license-reference");
-assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-license-reference").map(entry=>entry.code).sort(),["MA","PA","VA"]);
-assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-agency-roster").map(entry=>entry.code),["FL","OH"]);
-console.log("EMS source coverage checks passed: 56 jurisdictions, three official lookup routes and Florida/Ohio agency rosters.");
+assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-license-reference").map(entry=>entry.code).sort(),["PA","TX","VA"]);
+assert.deepEqual(EMS_JURISDICTION_SOURCE_COVERAGE.filter(entry=>entry.coverageStatus==="official-agency-roster").map(entry=>entry.code),["FL","MA","OH"]);
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="MA")?.appConnection ?? "", /305 current Massachusetts-address license listings are included in the statewide directory; 295 use Census ZIP-area or unique locality placement and 9 more use unique U\.S\. Census street-address matches/);
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="MA")?.appConnection ?? "", /AMB-3289 \(Lahey Hospital Ambulance\) stays statewide because the geocoder did not uniquely match its reported street address/);
+assert.match(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="TX")?.appConnection ?? "", /765 named entries/);
+assert.equal(EMS_JURISDICTION_SOURCE_COVERAGE.find(entry=>entry.code==="NY")?.supplementalSources?.[0]?.appConnection.includes("39 named regional listings"), true);
+console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Massachusetts/Ohio official rosters, and Texas/New York source catalogs.");

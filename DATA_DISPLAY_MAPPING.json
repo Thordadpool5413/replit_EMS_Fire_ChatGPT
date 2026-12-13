@@ -3017,7 +3017,8 @@
           "npi",
           "year",
           "claimLines",
-          "paidCents"
+          "paidCents",
+          "sourceUrl"
         ],
         "storage": "data/medicaid/{prefix}.json",
         "transform": "Explode year tuples without summing, preserving integer cents and original NPI.",

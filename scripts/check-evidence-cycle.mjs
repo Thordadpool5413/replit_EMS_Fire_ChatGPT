@@ -20,6 +20,7 @@ const publicContextReceipts = new Map();
 const procurementReceipts = new Map();
 const originalGroupReceipts = new Map();
 let blockedExternal = 0, blockedWrites = 0;
+let injectedBillingFailurePath, injectedBillingFailures=0;
 try {
   let port;
   for (let i = 0; i < 80; i++) {
@@ -47,6 +48,9 @@ try {
       if (url.origin !== new URL(base).origin || request.method !== 'GET') {
         if (request.method !== 'GET') blockedWrites++; else blockedExternal++;
         void send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+      } else if(injectedBillingFailurePath&&url.pathname===injectedBillingFailurePath){
+        injectedBillingFailures++;
+        void send('Fetch.failRequest',{requestId,errorReason:'Failed'}).catch(()=>{});
       } else void send('Fetch.continueRequest', { requestId }).catch(() => {});
     }
   });
@@ -446,7 +450,7 @@ try {
   assert(heldBilling,'An unresolved retained Florida billing identity is required');
   const heldMedicaid=billingRows.find(r=>r.billingReference?.medicaid&&!r.billingReference?.medicare&&!r.routes?.length);
   assert(heldMedicaid,'A Medicaid-only retained identity without a provider route is required');
-  const billingSelect=async(selector,row)=>{
+  const billingSelect=async(selector,row,failedPayer)=>{
     const select=selector+' select[aria-label="Retained source dataset"]';
     await openUntil(selector,'document.querySelector('+JSON.stringify(select)+')','billing reconciliation controls');
     const change=async(s,v)=>ev('(()=>{const e=document.querySelector('+JSON.stringify(s)+');e.value='+JSON.stringify(v)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
@@ -458,17 +462,19 @@ try {
     const record=selector+' tr[data-reconciliation-record='+JSON.stringify(row.id)+']';
     const detail=record+' details[data-billing-reference='+JSON.stringify(row.id)+']';
     const grain=detail+' [data-source-grain="organization-billing-values"]';
-    await openUntil(detail,'document.querySelector('+JSON.stringify(grain)+')','retained original billing '+row.id);
+    const payerStates=Object.fromEntries(['medicare','medicaid'].filter(p=>row.billingReference[p]).map(p=>[p,p===failedPayer?'unavailable':'available']));
+    const settled=Object.entries(payerStates).map(([payer,state])=>'document.querySelector('+JSON.stringify(detail+' [data-billing-payer="'+payer+'"][data-billing-status="'+state+'"]')+')').join(' && ');
+    await openUntil(detail,'document.querySelector('+JSON.stringify(grain)+') && '+settled,'independently settled retained billing '+row.id);
     const rendered=await ev('(()=>{const d=document.querySelector('+JSON.stringify(grain)+');return {text:d.innerText,rows:Object.fromEntries([...d.querySelectorAll("tr[data-billing-source-row]")].map(t=>[t.dataset.billingSourceRow,[...t.cells].map(c=>c.innerText)])),providerLinks:d.closest("tr[data-reconciliation-record]").lastElementChild.querySelectorAll("a").length};})()');
     const expected={};const ref=row.billingReference;const value=v=>v==null||v===''?'Not reported':String(v);
-    if(ref.medicare){
+    if(ref.medicare&&failedPayer!=='medicare'){
       const m=await ev("fetch('/"+ref.medicare.shard+"',{cache:'no-store'}).then(r=>r.json())");
       const p=m.providers[row.id];
       assert.equal(m.dataset,ref.medicare.dataset);assert.equal(m.checked,ref.medicare.checked);
       assert.equal(p[4].length,ref.medicare.rowCount);
       for(const r of p[4])expected['medicare/'+row.id+'/'+r[0]+'/'+r[1]]=[r[0],m.codes[r[0]],...r.slice(1)].map(value);
     }
-    if(ref.medicaid){
+    if(ref.medicaid&&failedPayer!=='medicaid'){
       const m=await ev("fetch('/"+ref.medicaid.shard+"',{cache:'no-store'}).then(r=>r.json())");
       assert.deepEqual(Object.keys(m[row.id]).sort(),ref.medicaid.years);
       for(const [year,[lines,cents]] of Object.entries(m[row.id]))expected['medicaid/'+row.id+'/'+year]=[year,String(lines),String(cents),money(cents/100)];
@@ -476,6 +482,10 @@ try {
     assert.deepEqual(rendered.rows,expected,'Retained billing rendered values mismatch '+row.id);
     assert.match(rendered.text,/not individual physician claims/);
     if(!row.routes?.length)assert.equal(rendered.providerLinks,0,'Held billing identity may not establish a provider route');
+    if(failedPayer){
+      const alert=detail+' [data-billing-payer="'+failedPayer+'"] [role="alert"]';
+      assert.match(await ev('document.querySelector('+JSON.stringify(alert)+').innerText'),/other payer source remains independent/);
+    }
     return Object.keys(expected).length;
   };
   const billingRoute=linkedBilling.routes.find(t=>t.state==='FL');
@@ -512,6 +522,29 @@ try {
   await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county billing evidence coverage');
   const countyBillingRows=await billingSelect(countySelector,linkedBilling);
   results.push({kind:'retained-organization-billing-county-original-values',county:'12031',rows:countyBillingRows,passed:true});
+  // Fail one real retained shard at a time in a fresh local county view. The
+  // other payer must retain every original row and the failed payer must be
+  // explicitly unavailable, not zero. Retry restores only that source.
+  await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
+  for(const payer of ['medicare','medicaid']){
+    injectedBillingFailurePath='/'+linkedBilling.billingReference[payer].shard;
+    const before=injectedBillingFailures;
+    try{
+      await send('Page.navigate',{url:countyUrl.href});await dismissOpeningSplash();
+      await openUntil('.county-reference-sources details.cv-note','document.querySelector('+JSON.stringify(countySelector)+')','county billing partial failure');
+      const survivingRows=await billingSelect(countySelector,linkedBilling,payer);
+      assert.ok(survivingRows>0,'Independent payer rows must survive');
+      assert.ok(injectedBillingFailures>before,'Failure injection must reach the intended native shard');
+      injectedBillingFailurePath=undefined;
+      const detail=countySelector+' tr[data-reconciliation-record='+JSON.stringify(linkedBilling.id)+'] details[data-billing-reference='+JSON.stringify(linkedBilling.id)+']';
+      const retry=detail+' [data-billing-payer="'+payer+'"] button';
+      await ev('document.querySelector('+JSON.stringify(retry)+').click()');
+      const restoredRows=await billingSelect(countySelector,linkedBilling);
+      assert.ok(restoredRows>survivingRows,'Retry must restore the failed source');
+      results.push({kind:'retained-billing-independent-source-recovery',county:'12031',failedPayer:payer,survivingRows,restoredRows,passed:true});
+    }finally{injectedBillingFailurePath=undefined;}
+  }
+  await send('Network.setCacheDisabled',{cacheDisabled:false});
   await send('Page.navigate',{url:stateUrl.href});await dismissOpeningSplash();
   const stateBillingRows=await billingSelect(stateSelector,heldBilling);
   results.push({kind:'retained-organization-billing-state-held-original-values',state:'FL',rows:stateBillingRows,passed:true});

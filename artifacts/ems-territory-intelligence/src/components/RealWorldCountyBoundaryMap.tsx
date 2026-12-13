@@ -28,7 +28,7 @@ import {
   getGetNriCountyContextQueryKey,
   useGetNriCountyContext,
 } from '@workspace/api-client-react';
-import { ExternalLink, ChevronRight, ArrowLeft, Users, HeartPulse, Ambulance, Hospital, ZoomIn, ZoomOut, Maximize2, MapPin, Map as MapIcon, ShieldAlert, Landmark, Timer, Shield, BadgeDollarSign, HeartHandshake, FileText } from 'lucide-react';
+import { ExternalLink, ChevronRight, ArrowLeft, Users, ZoomIn, ZoomOut, Maximize2, MapPin, Map as MapIcon, ShieldAlert, Landmark, Shield, BadgeDollarSign, HeartHandshake, FileText } from 'lucide-react';
 import { formatCoordinates } from '../utils/countyPresentation';
 import './countyGeoTokens.css';
 import './CountyFigures.css';
@@ -267,6 +267,9 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
     ? nriByCountyFips.get(inspectedCounty.countyFips) ?? null
     : null;
   const countyFigures = activeCountyNode ? countyReferenceFigures(activeCountyNode.countyRecord, ACS_COUNTY_SOURCE) : undefined;
+  const inspectedFigures = inspectedCounty
+    ? countyReferenceFigures(inspectedCounty.node.countyRecord, ACS_COUNTY_SOURCE)
+    : undefined;
   const activeCountyNri = activeCountyNode
     ? nriByCountyFips.get(activeCountyNode.countyFips) ?? null
     : null;
@@ -559,24 +562,16 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
                     </dl>
                   </header>
 
-                  {(() => {
-                    const rec = inspectedCounty.node.countyRecord;
-                    const n = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-                    const na = <span className="cfs-na">Not reported</span>;
-                    return (
-                      <div className="ci-figs cfs-brief">
-                        <dl className="cfs-lead" aria-label="Primary county figures">
-                          <div className="cfs-fig" data-tone="community"><dt><Users className="cfs-ico" aria-hidden="true" />Population</dt><dd>{(inspectedCounty.population == null ? 'Not available' : inspectedCounty.population.toLocaleString())}</dd></div>
-                          <div className="cfs-fig" data-tone="ops"><dt><Timer className="cfs-ico" aria-hidden="true" />Avg transport time</dt><dd>{n(inspectedCounty.averageTransportMinutes) ? <>{inspectedCounty.averageTransportMinutes}<small>min</small></> : na}</dd></div>
-                          <div className="cfs-fig" data-tone="cardiac"><dt title="Out-of-hospital cardiac arrest (OHCA) incidents per year"><HeartPulse className="cfs-ico" aria-hidden="true" />Cardiac arrests</dt><dd>{n(rec?.annualCardiacArrestIncidents) ? <>{rec!.annualCardiacArrestIncidents.toLocaleString()}<small>/yr</small></> : na}</dd></div>
-                        </dl>
-                        <dl className="cfs-ledger" aria-label="Supporting county figures">
-                          <div className="cfs-fig" data-tone="ops"><dt title="Emergency EMS transports per year"><Ambulance className="cfs-ico" aria-hidden="true" />EMS transports</dt><dd>{n(rec?.annualEmergencyTransports) ? <>{rec!.annualEmergencyTransports.toLocaleString()}<small>/yr</small></> : na}</dd></div>
-                          <div className="cfs-fig" data-tone="access"><dt><Hospital className="cfs-ico" aria-hidden="true" />Nearest cath lab</dt><dd>{n(rec?.primaryCathLabDistanceMiles) ? <>{rec!.primaryCathLabDistanceMiles.toFixed(1)}<small>mi</small></> : na}</dd></div>
-                        </dl>
-                      </div>
-                    );
-                  })()}
+                  {inspectedFigures && (
+                    <CountyFigureSourceDetails
+                      countyFips={inspectedCounty.countyFips}
+                      sources={inspectedFigures.sources}
+                      record={inspectedFigures.values}
+                      variant="brief"
+                      showGeneralNotes={false}
+                      showCitations={false}
+                    />
+                  )}
 
                   <section className="ci-fema" style={riskStyle(inspectedNri?.riskRating)} aria-label="FEMA National Risk Index">
                     <h5 className="ci-section"><Shield className="ci-ico" aria-hidden="true" />FEMA natural hazard</h5>
@@ -648,7 +643,7 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
                   <h4 className="cv-geo-title">{activeCountyNode.countyName}</h4>
                   <p className="county-reference-meta">{stateNode.stateName} · County FIPS {activeCountyNode.countyFips}</p>
                 </div>
-                <p className="cv-geo-note">County-wide figures · population and income from the Census ACS.</p>
+                <p className="cv-geo-note">County-wide figures · population, age, poverty, and income from the Census ACS.</p>
                 {selectedCityName !== 'all' && onShowAllPlaces && (
                   <button type="button" onClick={onShowAllPlaces} className="cv-btn cv-btn--ghost shrink-0" data-testid="button-show-all-places">
                     <ArrowLeft aria-hidden="true" /> Show all places

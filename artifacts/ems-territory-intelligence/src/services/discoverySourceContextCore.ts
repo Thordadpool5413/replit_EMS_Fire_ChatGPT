@@ -62,7 +62,14 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
  // Retain all projected rows in the visible source catalog. Equivalent native
  // metric projections must not crowd out independent evidence in the AI budget.
  const seenOperational=new Set<string>();
+ const seenWorkflow=new Set<string>();let workflowCount=0;
  return facts.map((f,i)=>({f,i})).sort((a,b)=>score(b.f)-score(a.f)||a.i-b.i).filter(({f})=>{
+  if(f.workflowQuestion){
+   const q=f.workflowQuestion;
+   const key=q.id.split('/').slice(1).join('/')+'|'+q.sources[0].observationId;
+   if(workflowCount>=3||seenWorkflow.has(key))return false;
+   workflowCount++;seenWorkflow.add(key);
+  }
   const key=f.sourceContext&&operationalPreparationKey(f.sourceContext);
   if(!key)return true;
   if(seenOperational.has(key))return false;
@@ -72,18 +79,17 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const url=publicSourceUrl(f.source.url)??'Source URL unreported';
   // The identity, limitations and date are prioritized, and truncation never silently clips a numeric field.
   const dimension=o&&operationalDimension(o);
-  const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',dimension?400:260)].join(' | ');
+  const prefix=[safe(f.topic,60),safe(f.source.label,150),safe(f.source.date,80),safe(url,300),o?`${o.sourceRecordId} ${o.observationId} ${o.revisionId}`:f.workflowQuestion?'Derived verification question, not an observation':'Dynamic source; verify scope',safe(o?.limitation??'Source-reported record only; do not infer agency outcomes, current inventory or buying intent.',dimension?400:260)].join(' | ');
   let out=prefix;
   if(f.workflowQuestion){
    const q=f.workflowQuestion;
-   // The bounded record carries its exact support, not a new clinical finding.
-   const lead=' | '+safe(q.role,100)+': '+safe(q.question,390)+' | '+safe(q.limitations,320);
-   out+=lead;
-   for(const source of q.sources){
-    const link=' | '+source.sourceRecordId+' '+source.observationId+' '+source.revisionId+' '+safe(source.source.date,80)+' '+safe(source.source.url,300);
-    if(out.length+link.length<=1800)out+=link;
-   }
-   return out.slice(0,1800);
+   // Reserve both primary and corroborating source identity before optional detail.
+   const links=q.sources.slice(0,2).map((source,i)=>source.sourceRecordId+' '+source.observationId+' '+source.revisionId+(i?' '+safe(source.source.date,60)+' '+safe(source.source.url,240):''));
+   const head=[safe(f.topic,60),safe(f.source.label,110),safe(f.source.date,60),safe(url,240),'Derived verification question, not an observation',safe(q.role,90)+': '+safe(q.question,330),safe(q.limitations,300),...links].join(' | ');
+   if(head.length>1800)throw Error('Workflow evidence identity exceeds bounded context');
+   const detail=' | Original supporting context: '+safe(q.sources[0].detail,200);
+   const omitted=q.sources.length>2?' | Additional supporting observations: '+(q.sources.length-2)+'. See full account assessment.':'';
+   return head+(head.length+detail.length+omitted.length<=1800?detail:'')+(head.length+omitted.length<=1800?omitted:'');
   }
   if(o){const prioritized=(v:FieldValue)=>v.field==='assetContext.capitalProject.intendedApparatus'||/^(federalGrantArchive\.|federalGrantDetail\.|federalAwardDetail\.|identityReview\.)/.test(v.field)&&/(awardNumber|award_id_fain|recipient_uei|recipientUei|action_date|federal_action_obligation|modification_number|obligation|outlay|method|authority|description|limitation|status|opportunityDisposition)$/i.test(v.field);
    const fields=[...o.fields.filter(prioritized),...o.fields.filter(v=>!prioritized(v)&&(v.field.startsWith('assetContext.')||/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))),...o.fields.filter(v=>!prioritized(v)&&!v.field.startsWith('assetContext.')&&!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}

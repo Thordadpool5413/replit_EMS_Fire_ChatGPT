@@ -1,6 +1,6 @@
 import type {Agency} from '../types';
 import {commercialPartyText} from './commercialPartyEvidence';
-import {productAccountPlans,workflowQuestionText} from './productAccountQualification';
+import {collectProductAccountEvidence,productAccountPlans,workflowQuestionText} from './productAccountQualification';
 import {formatSourceContext,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
@@ -222,9 +222,12 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
  // Reuse the same family-scoped evidence and verification question as the
  // product panel, TPS, coaching and Discovery; never select an unrelated measure.
  if(family){
-  const assessment=productAccountPlans(context,Date.parse(plan.asOf+'T23:59:59Z')).find(p=>p.family===family);
+  const assessment=productAccountPlans({...context,productAccountEvidence:context.productAccountEvidence??collectProductAccountEvidence(context.observations)},Date.parse(plan.asOf+'T23:59:59Z')).find(p=>p.family===family);
   const q=assessment?.workflowQuestions.find(r=>r.kind==='agency-clinical'||r.kind==='clinical-workflow'||r.kind==='clinician-context'||r.kind==='medical-oversight');
   if(q){
+   const role=assessment?.evidence.oversight[0],measure=assessment?.evidence.clinical[0];
+   if(role)notes.push('Reported medical oversight: '+role.detail+' · '+role.source.label+' · '+role.source.date+' · '+role.sourceRecordId+'. Confirm current appointment and responsibility; no purchasing authority inferred.');
+   if(measure)notes.push('Agency-specific reported clinical measurement: '+measure.detail+' · '+measure.source.label+' · '+measure.source.date+' · '+measure.sourceRecordId+'. Confirm cohort, period, denominator and current relevance; no device effect inferred.');
    notes.push('Evidence-linked clinical workflow research: '+workflowQuestionText(q));
    questions[1]=notes.some(n=>n.startsWith('Published operational research:'))?questions[1]+' '+q.question:q.question;
    checks.push('Validate the reported appointment, clinical scope and protocol; do not promise outcome improvement.');

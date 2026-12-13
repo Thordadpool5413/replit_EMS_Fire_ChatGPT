@@ -187,13 +187,14 @@ test('December 13 retained award recovery preserves exact recipient, original qu
   assert.equal(funding.spendBy,undefined);
   const linked=findProviderEvidenceByConfirmedKeys([target.key]);
   assert.ok(linked?.funding?.some(r=>r.evidenceId===native.recordId));
-  const isolated={registryKey:target.key,registryName:target.name,funding:[funding]};
+  const isolated={registryKey:target.key,registryName:target.name,funding:[funding],equipment:[]};
   const mentions=providerEquipmentReferenceRows(isolated);
   const e=expected[target.key];
   assert.ok(e);
   assert.ok(mentions.some(m=>m.family===e.family&&m.model===e.model&&m.quantity===e.quantity),target.key);
   assert.ok(mentions.every(m=>m.recordId===native.recordId&&m.originalText===native.purpose&&m.role==='grant-recipient'));
-  assert.deepEqual(qualifyProviderOpportunities([], '2026-12-13'),[]);
+  assert.equal(isolated.equipment.length,0);
+  assert.deepEqual(qualifyProviderOpportunities(isolated.equipment, '2026-12-13'),[]);
   assert.deepEqual(resolveStateEmsAwards(native.state,[{key:'unrelated',name:target.name}],[native],[link]).byProvider,{});
   assert.equal(resolveStateEmsAwards(native.state,[target,target],[native],[link]).candidates[0].reason,'invalid-review');
  }

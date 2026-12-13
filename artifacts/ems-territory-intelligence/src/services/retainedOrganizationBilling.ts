@@ -72,8 +72,39 @@ export function validateBillingReference(ref:OrganizationBillingReference,medica
  }else if(medicaid)throw Error('Unexpected Medicaid observation');
  return {npi:ref.npi,...(medicare?{medicare}:{}),...(medicaid?{medicaid}:{})};
 }
-/** Only references already established by the public reconciliation ledger. No live query or new association. */
+export type RetainedBillingPayer='medicare'|'medicaid';
+type RetainedBillingLoaders={
+ medicare:(npi:string)=>Promise<RetainedMedicareEvidence|undefined>;
+ medicaid:(npi:string)=>Promise<MedicaidYears>;
+};
+const retainedBillingLoaders:RetainedBillingLoaders={medicare:loadRetainedMedicareSnapshot,medicaid:loadRetainedMedicaidYears};
+
+/** Read and validate one already-linked source without depending on the other payer.
+ * A failed edition or malformed observation is withheld, never converted to zero.
+ * No live query, new identity or operating-provider attribution is created. */
+export async function loadOrganizationBillingSource(
+ ref:OrganizationBillingReference,payer:RetainedBillingPayer,
+ loaders:RetainedBillingLoaders=retainedBillingLoaders
+):Promise<OrganizationBillingValues>{
+ if(!validateNpiCheckDigit(ref.npi).isValid)throw Error('Invalid retained billing identity');
+ if(payer==='medicare'){
+  const m=ref.medicare;
+  if(!m||m.shard!==medicareBillingShard(ref.npi)||m.dataset!==medicareSnapshotDataset)throw Error('Invalid retained Medicare reference');
+  return validateBillingReference({npi:ref.npi,medicare:m},await loaders.medicare(ref.npi));
+ }
+ const m=ref.medicaid;
+ if(!m||m.shard!==medicaidBillingShard(ref.npi))throw Error('Invalid retained Medicaid reference');
+ return validateBillingReference({npi:ref.npi,medicaid:m},undefined,await loaders.medicaid(ref.npi));
+}
+
+/** Preserve the strict full-reference contract for callers requiring both sources.
+ * Interactive consumers use independent source queries so that each can settle,
+ * render and retry without suppressing or reloading the other. */
 export async function loadOrganizationBillingValues(ref:OrganizationBillingReference):Promise<OrganizationBillingValues>{
- const [medicare,medicaid]=await Promise.all([ref.medicare?loadRetainedMedicareSnapshot(ref.npi):undefined,ref.medicaid?loadRetainedMedicaidYears(ref.npi):undefined]);
- return validateBillingReference(ref,medicare,medicaid);
+ if(!validateNpiCheckDigit(ref.npi).isValid||(!ref.medicare&&!ref.medicaid))throw Error('Invalid retained billing identity');
+ const [medicare,medicaid]=await Promise.all([
+  ref.medicare?loadOrganizationBillingSource(ref,'medicare'):undefined,
+  ref.medicaid?loadOrganizationBillingSource(ref,'medicaid'):undefined
+ ]);
+ return validateBillingReference(ref,medicare?.medicare,medicaid?.medicaid);
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
-import {recoverEquipmentReferences,type RetainedEquipmentReferences,type ProviderEquipmentReferenceEntry} from '../src/services/equipmentSourceRecovery';
+import {recoverEquipmentReferences,federalGrantEquipmentNarratives,type RetainedEquipmentReferences,type ProviderEquipmentReferenceEntry} from '../src/services/equipmentSourceRecovery';
 import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
 import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
 import type {ClinicalFactObservation} from '../src/services/clinicalGeographyEvidence';
@@ -55,10 +55,25 @@ export class NationalReconciliation {
     // Preserve the source family and its existing verified/held routes. These
     // are textual references, never newly created inventory or identity matches.
     const o=row.otherFundingObservation;
+    // Derive grant documentary references from the exact retained grant
+    // supplements, including source-only and unresolved recipient records.
+    // Existing state/county/route relationships and monetary fields stay intact.
+    if(dataset==='funding-afg'&&row.fundingObservation){
+      const grant=row.fundingObservation;
+      for(const source of [grant.federalGrantDetail,grant.federalGrantArchive])if(source){
+        assert.equal(source.femaSourceUrl,grant.sourceUrl,'Grant supplement source mismatch');
+        assert.equal(source.awardNumber,grant.awardNumber,'Grant supplement award mismatch');
+      }
+      assert.ok(!row.equipmentNarratives,'Grant narratives must be derived from retained supplements');
+      const narratives=federalGrantEquipmentNarratives(grant.federalGrantDetail,grant.federalGrantArchive);
+      if(narratives.length)row.equipmentNarratives=narratives;
+    }
     if(row.equipmentNarratives){
-      assert.ok(dataset==='funding-other'&&o?.kind==='federal-contract'&&row.equipmentNarratives.length,'Contract narrative requires exact retained contract source');
+      const contract=dataset==='funding-other'&&o?.kind==='federal-contract';
+      const grant=dataset==='funding-afg'&&row.fundingObservation;
+      assert.ok((contract||grant)&&row.equipmentNarratives.length,'Narrative requires exact retained federal source');
       assert.equal(new Set(row.equipmentNarratives.map(n=>n.key)).size,row.equipmentNarratives.length,'Duplicate native narrative field');
-      for(const n of row.equipmentNarratives)assert.ok(n.recordId&&n.role==='contract-recipient'&&n.reference.mentions.length&&n.originalText,'Invalid native contract narrative');
+      for(const n of row.equipmentNarratives)assert.ok(n.recordId&&n.role===(contract?'contract-recipient':'grant-recipient')&&n.reference.mentions.length&&n.originalText,'Invalid native federal narrative');
     }
     const extracted=row.stateEmsObservation?recoverEquipmentReferences('stateEmsObservation.purpose',row.stateEmsObservation.purpose):
       row.paObservation?recoverEquipmentReferences('paObservation.projectTitle',row.paObservation.projectTitle):

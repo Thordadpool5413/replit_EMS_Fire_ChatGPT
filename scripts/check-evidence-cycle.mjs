@@ -436,6 +436,66 @@ try {
   const clinicianReceipt=await inspectFunding(clinicianSelector,'physician-annual',clinician,'physician-cms-source-row',{'Physician NPI':obs.npi,'Source record ID':obs.sourceId,...expectedNative});
   assert.match(clinicianReceipt.text,/not agency claims/);
   results.push({kind:'retained-physician-provider-original-values',profile:clinicianRoute.state+'/'+clinicianRoute.route,nativeFields:Object.keys(expectedNative).length,passed:true});
+
+  // Select an actual retained ECG procedure through its established medical
+  // oversight relationship. No synthetic provider or clinical value.
+  const physicianProcedures=await fundingLedger('physician-procedures');
+  assert.equal(physicianProcedures.status,200);
+  const relatedProcedure=physicianProcedures.body.records.find(r=>r.routes?.length&&/\b(ecg|ekg|12.lead)\b/i.test(r.physicianObservation?.values?.HCPCS_Desc??''));
+  assert.ok(relatedProcedure,'A retained related clinician procedure is required');
+  const relatedRoute=relatedProcedure.routes[0],relatedProfile=relatedRoute.state+'/'+relatedRoute.route;
+  const relatedUrl=new URL(base);relatedUrl.searchParams.set('profile',relatedProfile);
+  const relatedReceipts=await ev("fetch('/data/providers/source-delivery-public-"+relatedRoute.state+".json',{cache:'no-store'}).then(r=>r.json()).then(s=>s.providers["+JSON.stringify(relatedRoute.route)+"])");
+  assert.ok(relatedReceipts.clinicianResearch?.monitor?.some(r=>r.sourceId===relatedProcedure.id),'Native clinician candidate missing product research receipt');
+  const inspectWorkflow=async(panel,family,kind)=>{
+    const select=panel+' select';
+    await openUntil(panel,'document.querySelector('+JSON.stringify(select+' option[value='+JSON.stringify(family)+']')+')','product workflow family selector');
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(select)+');e.value='+JSON.stringify(family)+';e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    const question=panel+' [data-workflow-question='+JSON.stringify(family+'/'+kind)+']';
+    await openUntil(question,'document.querySelector('+JSON.stringify(question)+')','product workflow research question');
+    const result=await ev('(()=>{const row=document.querySelector('+JSON.stringify(question)+');return {text:row.innerText,support:[...row.querySelectorAll("[data-workflow-observation]")].map(e=>e.dataset.workflowObservation),overflow:row.scrollWidth>row.clientWidth+2||document.documentElement.scrollWidth>innerWidth+2};})()');
+    assert.ok(result.support.length);assert(!result.overflow,'Product workflow question overflow');
+    return result;
+  };
+  const requireOriginalSupport=async(group,ids)=>{
+    const selector=await selectNativeEvidenceGroup(group,'original '+group+' supporting workflow');
+    for(let page=0;page<12;page++){
+      const native=await nativeReceipts(selector);
+      if(native.some(o=>ids.includes(o.observationId)))return;
+      const more=await ev('(()=>{const p=document.querySelector(\'[aria-label="Provider source observations"]\');const b=[...p.querySelectorAll("button")].find(e=>e.innerText==="Show more observations");if(!b)return false;b.click();return true;})()');
+      if(!more)break;await pause(120);
+    }
+    assert.fail('Workflow support must retain the original '+group+' association');
+  };
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    relatedUrl.hash='sources';await send('Page.navigate',{url:relatedUrl.href});await dismissOpeningSplash();
+    const panel='[aria-label="Provider source observations"] [data-testid="product-account-qualification"]';
+    const research=await inspectWorkflow(panel,'monitor','clinician-context');
+    assert.match(research.text,/not agency outcomes/);
+    assert.match(research.text,/No purchasing authority inferred/);
+    assert.ok(research.support.length>=2,'Exact clinician and oversight records are required');
+    // A related MIPS measure may be newer than the procedure. Verify the
+    // selected original kind rather than assuming procedure precedence.
+    const kinds=['physician-procedures',...(relatedReceipts.groupRows['physician-measures']?['physician-measures']:[])];
+    let foundClinicalSupport=false;
+    for(const group of kinds){
+      const selector=await selectNativeEvidenceGroup(group,'original clinician workflow support');
+      for(let page=0;page<12;page++){
+        if((await nativeReceipts(selector)).some(o=>research.support.includes(o.observationId))){foundClinicalSupport=true;break;}
+        const more=await ev(`(()=>{const p=document.querySelector('[aria-label="Provider source observations"]');const b=[...p.querySelectorAll("button")].find(e=>e.innerText==="Show more observations");if(!b)return false;b.click();return true;})()`);
+        if(!more)break;await pause(120);
+      }
+      if(foundClinicalSupport)break;
+    }
+    assert.ok(foundClinicalSupport,'Workflow must retain an original clinician procedure or measure');
+    await requireOriginalSupport('medical-oversight',research.support);
+    relatedUrl.hash='discovery';await send('Page.navigate',{url:relatedUrl.href});await dismissOpeningSplash();
+    const discovery=await inspectWorkflow('.discovery-room [data-testid="product-account-qualification"]','monitor','clinician-context');
+    assert.deepEqual(discovery.support,research.support,'Discovery must reuse the same supporting observations');
+    assert.equal(discovery.text,research.text);
+    results.push({kind:'native-clinician-product-workflow-parity',profile:relatedProfile,width,support:research.support.length,passed:true});
+  }
   const clinicalSummary=await ev("fetch('/data/providers/clinical-coverage-national.json',{cache:'no-store'}).then(r=>r.json())");
   assert.equal(clinicalSummary.physicianApiQueries.length,8);
   assert.equal(clinicalSummary.physicianApiQueries.filter(q=>q.matchedRows===0).length,2);

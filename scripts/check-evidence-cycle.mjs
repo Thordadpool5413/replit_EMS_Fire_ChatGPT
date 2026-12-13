@@ -471,6 +471,9 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
     relatedUrl.hash='sources';await send('Page.navigate',{url:relatedUrl.href});await dismissOpeningSplash();
     const panel='[aria-label="Provider source observations"] [data-testid="product-account-qualification"]';
+    // Source fields mount their children only after the outer details is opened.
+    // Wait on that existing ancestor, not on the not-yet-mounted product panel.
+    await openUntil('[aria-label="Provider source observations"]','document.querySelector('+JSON.stringify(panel+' select option[value="monitor"]')+')','source workflow panel mounted');
     const research=await inspectWorkflow(panel,'monitor','clinician-context');
     assert.match(research.text,/not agency outcomes/);
     assert.match(research.text,/No purchasing authority inferred/);
@@ -491,6 +494,7 @@ try {
     assert.ok(foundClinicalSupport,'Workflow must retain an original clinician procedure or measure');
     await requireOriginalSupport('medical-oversight',research.support);
     relatedUrl.hash='discovery';await send('Page.navigate',{url:relatedUrl.href});await dismissOpeningSplash();
+    await openUntil('.discovery-room','document.querySelector(\'.discovery-room [data-testid="product-account-qualification"] select option[value="monitor"]\')','discovery workflow panel mounted');
     const discovery=await inspectWorkflow('.discovery-room [data-testid="product-account-qualification"]','monitor','clinician-context');
     assert.deepEqual(discovery.support,research.support,'Discovery must reuse the same supporting observations');
     assert.equal(discovery.text,research.text);

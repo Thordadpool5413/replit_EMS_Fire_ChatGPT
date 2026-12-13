@@ -22,7 +22,7 @@ const rules:Rule[]=[
  {family:'monitor',manufacturer:'ZOLL',model:'R Series',pattern:/\bZOLL\s+R\s+Series\b/gi},
  {family:'monitor',manufacturer:'ZOLL',model:'Zenix',pattern:/\bZOLL\s+Zenix\b/gi},
  {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 15',pattern:/\bLIFEPAK[\s-]*15\b/gi},
- {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 35',pattern:/\bLIFE[\s-]*PA(?:C)?K[\s-]*35s?\b/gi},
+ {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 35',pattern:/\b(?:(?:Stryker|Physio-Control)\s+)?LIFE[\s-]*PA(?:C)?K[\s-]*35s?\b/gi},
  {family:'monitor',manufacturer:'Stryker / Physio-Control',model:'LIFEPAK 12',pattern:/\bLIFEPAK[\s-]*12\b/gi},
  {family:'monitor',manufacturer:'Philips',model:'HeartStart MRx',pattern:/\b(?:Philips\s+)?HeartStart\s+MRx\b/gi},
  {family:'monitor',manufacturer:'Philips',model:'Tempus Pro',pattern:/\b(?:Philips\s+)?Tempus\s+Pro\b/gi},

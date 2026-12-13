@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {loadOrganizationBillingValues,type OrganizationBillingReference,type OrganizationBillingValues} from '../services/retainedOrganizationBilling';
+import {loadOrganizationBillingSource,type RetainedBillingPayer,type OrganizationBillingReference,type OrganizationBillingValues} from '../services/retainedOrganizationBilling';
 const native=(v:string|number|null|undefined)=>v==null||v===''?'Not reported':String(v);
 const centsText=(v:number)=>(v/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
 export function OrganizationBillingSourceFields({values:v}:{values:OrganizationBillingValues}){
@@ -16,13 +16,27 @@ export function OrganizationBillingSourceFields({values:v}:{values:OrganizationB
 }
 export function RetainedOrganizationBilling({reference:r}:{reference:OrganizationBillingReference}){
  const [open,setOpen]=useState(false);
- const q=useQuery({queryKey:['retained-organization-billing-values',r],queryFn:()=>loadOrganizationBillingValues(r),enabled:open,staleTime:Infinity});
+ const medicare=useQuery({queryKey:['retained-organization-billing-source',r.npi,'medicare',r.medicare],queryFn:()=>loadOrganizationBillingSource(r,'medicare'),enabled:open&&!!r.medicare,staleTime:Infinity,retry:false});
+ const medicaid=useQuery({queryKey:['retained-organization-billing-source',r.npi,'medicaid',r.medicaid],queryFn:()=>loadOrganizationBillingSource(r,'medicaid'),enabled:open&&!!r.medicaid,staleTime:Infinity,retry:false});
  const base=import.meta.env?.BASE_URL??'/';
+ const values:OrganizationBillingValues={npi:r.npi,medicare:medicare.data?.medicare,medicaid:medicaid.data?.medicaid};
+ const status=(payer:RetainedBillingPayer,q:typeof medicare,label:string)=>{
+  const state=q.isFetching&&!q.data?'loading':q.isError?'unavailable':q.data?'available':'loading';
+  return <div data-billing-payer={payer} data-billing-status={state}>
+   {state==='loading'&&<p role="status">Loading retained {label} values…</p>}
+   {state==='unavailable'&&<p role="alert">Retained {label} values unavailable or edition mismatch. The other payer source remains independent. <button type="button" onClick={()=>void q.refetch()}>Retry {label}</button></p>}
+  </div>;
+ };
  return <details data-billing-reference={r.npi} open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
  <summary>Inspect original Medicare / Medicaid billing values</summary>
  <p>Billing NPI {r.npi} · {r.medicare?.rowCount??0} retained Medicare service rows · {r.medicaid?.years.length??0} retained Medicaid years. Counts describe this snapshot, not claims volume.</p>
  {r.medicare&&<p><a href={base+r.medicare.shard}>Retained Medicare source shard</a></p>}
  {r.medicaid&&<p><a href={base+r.medicaid.shard}>Retained Medicaid source shard</a></p>}
- {open&&(q.isError?<p role="alert">Retained billing values unavailable or edition mismatch. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>:q.isPending?<p role="status">Loading retained billing values…</p>:q.data?<OrganizationBillingSourceFields values={q.data}/>:null)}
+ {open&&<>
+  {r.medicare&&status('medicare',medicare,'Medicare')}
+  {r.medicaid&&status('medicaid',medicaid,'Medicaid')}
+  {!r.medicare&&!r.medicaid&&<p role="alert">No retained payer source established for this reference.</p>}
+  {(values.medicare||values.medicaid)&&<OrganizationBillingSourceFields values={values}/>}
+ </>}
  </details>;
 }

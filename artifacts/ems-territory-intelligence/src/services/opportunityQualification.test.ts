@@ -61,3 +61,32 @@ test('capital planning windows require explicit scope, valid dates and unambiguo
  assert.equal(result([proposal],'2027-06-30').outcome,'replacement-research');
  assert.deepEqual(result([row('proposal',{plannedFiscalYear:2028})]).plannedPeriod,{kind:'fiscal-year',year:2028});
 });
+
+
+test('Boca CIP editions are one capital project, one funding record and no confirmed purchasing authorization or balance',()=>{
+ const e=findProviderEvidenceByConfirmedKeys(['STATE-EMS:FL:license:5003'])!;
+ const projectId='boca-cip-1250322';
+ const observations=e.equipment!.filter(r=>r.assetContext?.capitalProject?.projectId===projectId);
+ assert.equal(observations.length,2);
+ assert.deepEqual(observations.map(r=>r.assetContext!.capitalProject!.stage),['proposal','proposal']);
+ const approved=observations.find(r=>r.assetContext!.capitalProject!.sourceRecordId==='FY2027-approved-P01-1250322')!;
+ assert.equal(approved.source.date,'2026-10-01');
+ assert.equal(approved.assetContext!.capitalProject!.fundingStatus,'budget-identified');
+ assert.equal(approved.assetContext!.capitalProject!.packageAmount,1825000);
+ assert.equal(approved.quantity,undefined);
+ assert.equal(approved.acquiredOn,undefined);
+ assert.equal(approved.warrantyEnds,undefined);
+ const funding=e.funding!.filter(r=>r.transactionId===projectId);
+ assert.equal(funding.length,1);
+ assert.equal(funding[0].status,'Approved');
+ assert.equal(funding[0].amount,1825000);
+ assert.deepEqual(funding[0].previousReports!.map(r=>r.amount),[1750000,1825000]);
+ const qualification=qualifyProviderOpportunities(e.equipment!,'2026-12-13').filter(q=>q.projectId===projectId);
+ assert.equal(qualification.length,1);
+ assert.equal(qualification[0].outcome,'future-capital');
+ assert.equal(qualification[0].funding,undefined);
+ assert.equal(qualification[0].remaining,undefined);
+ assert.equal(qualification[0].deadline,undefined);
+ assert.equal(qualification[0].noticeEvidence,undefined);
+ assert.ok(!e.procurement?.some(r=>r.transactionId===projectId));
+});

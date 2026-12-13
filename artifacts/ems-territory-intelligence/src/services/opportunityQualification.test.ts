@@ -90,3 +90,33 @@ test('Boca CIP editions are one capital project, one funding record and no confi
  assert.equal(qualification[0].noticeEvidence,undefined);
  assert.ok(!e.procurement?.some(r=>r.transactionId===projectId));
 });
+
+
+test('retained interstate purchasing documents preserve planned scope and do not manufacture current procurement or inventory',()=>{
+ const warwick=findProviderEvidenceByConfirmedKeys(['FDID:RI:03500'])!;
+ const projectId='warwick-bid-2025-508';
+ const requested=warwick.equipment!.find(r=>r.assetContext?.capitalProject?.projectId===projectId)!;
+ assert.equal(requested.status,'Proposed purchase');
+ assert.equal(requested.quantity,2);
+ assert.equal(requested.assetContext!.quantityBasis,'requested');
+ assert.equal(requested.assetContext!.capitalProject!.packageAmount,6018.98);
+ assert.equal(requested.assetContext!.capitalProject!.procurementMethod,'cooperative');
+ assert.equal(requested.assetContext!.capitalProject!.purpose,'acquisition');
+ assert.equal(requested.assetContext!.capitalProject!.noticeDeadline,undefined);
+ assert.equal(requested.assetContext!.allocations,undefined);
+ const warwickQualification=qualifyProviderOpportunities(warwick.equipment!,'2026-12-13').find(q=>q.projectId===projectId)!;
+ assert.equal(warwickQualification.outcome,'restricted-purchasing');
+ assert.equal(warwickQualification.funding,undefined);
+ assert.equal(warwickQualification.deadline,undefined);
+ const ouray=findProviderEvidenceByConfirmedKeys(['NPI:1457336489'])!;
+ const ourayProject='ouray-2026-emts-newsflash-945';
+ const planned=ouray.equipment!.filter(r=>r.assetContext?.capitalProject?.projectId===ourayProject);
+ assert.deepEqual(planned.map(r=>[r.category,r.quantity,r.assetContext!.quantityBasis]).sort(),[['cpr',2,'requested'],['monitor',3,'requested']]);
+ assert.ok(planned.every(r=>r.status==='Proposed purchase'&&r.assetContext!.allocations===undefined&&r.acquiredOn===undefined&&r.assetContext!.capitalProject!.availableFundingAmount===undefined));
+ assert.ok(planned.find(r=>r.category==='monitor')!.assetContext!.events!.some(e=>e.kind==='replacement-proposed'));
+ assert.equal(planned.find(r=>r.category==='cpr')!.assetContext!.capitalProject!.purpose,'acquisition');
+ assert.equal(ouray.funding!.filter(r=>r.transactionId===ourayProject).length,1);
+ const q=qualifyProviderOpportunities(ouray.equipment!,'2026-12-13').filter(q=>q.projectId===ourayProject);
+ assert.equal(q.length,2);
+ assert.ok(q.every(r=>r.outcome==='replacement-research'&&r.funding===undefined&&r.deadline===undefined));
+});

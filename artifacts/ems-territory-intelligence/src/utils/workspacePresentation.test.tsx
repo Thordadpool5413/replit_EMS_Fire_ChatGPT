@@ -114,10 +114,15 @@ test('provider evidence gaps are scoped to the audited bundle and do not imply z
 
 test('geographic evidence renders the canonical provider counts rather than a legacy listing total',()=>{
  const client=new QueryClient();
- const canonical={...emptyCoverage(),profiles:9,directorNpi:3,agencyOutcomes:2,medicare:5,officialEnrollment:4};
+ const canonical={...emptyCoverage(),profiles:9,directorNpi:3,agencyOutcomes:2,medicare:5,medicaid:4,officialEnrollment:4};
  client.setQueryData(['national-department-clinical-coverage'],{schemaVersion:1,national:canonical,states:{FL:canonical}});
  const html=renderToStaticMarkup(<QueryClientProvider client={client}><ClinicalGeographyCoverage state="FL"/></QueryClientProvider>);
  assert.match(html,/Provider intelligence/);
+ assert.match(html,/Original Medicare ambulance billing<\/dt><dd>5<\/dd>/);
+ assert.match(html,/Medicaid billing<\/dt><dd>4<\/dd>/);
+ assert.match(html,/not a denial rate/);
+ assert.match(html,/stay unassigned/);
+ assert.match(html,/Medicaid years have no source county/);
  assert.match(html,/Medical director with resolved physician NPI<\/dt><dd>3<\/dd>/);
  assert.match(html,/Provider-specific structured clinical outcomes<\/dt><dd>2<\/dd>/);
  assert.match(html,/Matched CMS ambulance enrollment<\/dt><dd>4<\/dd>/);

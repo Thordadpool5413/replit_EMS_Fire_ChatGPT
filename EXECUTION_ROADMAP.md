@@ -206,3 +206,8 @@ Next: verify source conservation and rendered routes, then reconcile original st
 4. After the GitHub release is synchronized to Replit, repeat the live checks in VALIDATION_REPORT.md. Record any differing shards before confirming parity.
 
 Every cycle closes with before-and-after evidence, outstanding blockers, and the next ranked action. Phase dependencies permit independent acquisition while identity or authorization questions remain open.
+
+
+## December 14 national reciprocal billing recovery
+
+Re-use the checksum-bound CMS/USFA native reciprocal identity edition across retained organizational Medicare and Medicaid identities, rather than limiting research to the historical December 1 cohort. Preserve existing links and operating identities. Restrict new billing-only relationships to exact complete native legal/DBA name evidence, active same-state original registry records, unique donor, matching canonical county and supported payer role. Publish each native pair disposition with held candidates excluded from provider geography. Direct public/saved Claims uses all exact linked billing references and the existing shared brief feeds downstream preparation and Discovery. Actual national deltas and independent build/browser verification are pending.

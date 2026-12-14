@@ -7,6 +7,8 @@ import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import northCarolinaRescueRoster from '../src/data/northCarolinaRescueRoster.json';
 import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
+import fireBillingIdentities from '../src/data/fireBillingIdentityMatches.json';
+import {loadNativeBillingPairs,reviewReciprocalBilling,reciprocalBillingReportSha,reciprocalBillingCorroborationUrl,type ReciprocalBillingDecision} from './reciprocalBillingRecovery';
 import { retainedPracticeCounty, retainedContactCounty, type RetainedContactLocality, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';
 import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/services/nppesMonthlySecondary';
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
@@ -41,6 +43,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   departmentProfile,
+  departmentKey,
   departmentAliases,
   isCombinedDepartment,
   profileSourceKey,
@@ -150,6 +153,7 @@ const nfirs = JSON.parse(gunzipSync(nfirsArchive).toString()) as Record<string, 
 const emergencyServiceCodes = new Set(['A0427', 'A0429', 'A0430', 'A0431', 'A0433']);
 const cmsAmbulanceOperators = new Map<string, string[]>();
 const retainedOrganizationClaims=new Map<string,{medicareRows:number;medicaidYears:number}>();
+const positiveRetainedMedicaidNpis=new Set<string>();
 const retainedBillingReferences=new Map<string,OrganizationBillingReference>();
 function billingReference(npi:string):OrganizationBillingReference{const ref=retainedBillingReferences.get(npi)??{npi};retainedBillingReferences.set(npi,ref);return ref;}
 // CMS address state is source geography, not an operating county or service area.
@@ -181,6 +185,7 @@ for(let prefix=10;prefix<=19;prefix++){
   const entries=JSON.parse(await readFile(new URL('../public/data/medicaid/'+prefix+'.json',import.meta.url),'utf8')) as Record<string,Record<string,[number,number]>>;
   for(const [npi,years] of Object.entries(entries)){
     retainedClaimCounts(npi).medicaidYears=Object.keys(years).length;
+    if(Object.values(years).some(row=>row[0]>0))positiveRetainedMedicaidNpis.add(npi);
     const ref=billingReference(npi);assert.ok(!ref.medicaid,'Duplicate retained Medicaid NPI '+npi);
     ref.medicaid={shard:medicaidBillingShard(npi),years:Object.keys(years).sort()};
   }
@@ -191,6 +196,14 @@ const censusCounties = JSON.parse(await readFile(new URL('../../../scripts/fixtu
 };
 const censusCountyState = new Map(censusCounties.counties.map(({ GEOID, USPS }) => [GEOID, USPS]));
 const manifest = await loadSourceDirectoryManifest();
+const nativeBillingPairs=await loadNativeBillingPairs();
+const reciprocalBillingAudit=new Map<string,ReciprocalBillingDecision>();
+const reciprocalTargetCounts=new Map<string,number>();
+for(const p of nativeBillingPairs)reciprocalTargetCounts.set(p.donorPrimaryKey,(reciprocalTargetCounts.get(p.donorPrimaryKey)??0)+1);
+const reservedExplicitBillingNpis=new Set<string>(Object.values(fireBillingIdentities));
+for(const e of providerProfileEvidence){const n=linkedBillingOrganization(e.registryKey,e);if(n)reservedExplicitBillingNpis.add(n);}
+const jurisdictionCodes=Object.keys(manifest.byState);
+assert.ok(nativeBillingPairs.every(p=>jurisdictionCodes.includes(p.state)),'Unsupported native billing pair state');
 const fundingCountyLookup=reportedFundingCountyIndex(censusCounties.counties.filter(c=>manifest.countyNames[c.GEOID]));
 const ohioLocalityCounties = JSON.parse(await readFile(
   new URL('./data/ohio-place-counties.json', import.meta.url), 'utf8',
@@ -525,6 +538,33 @@ for (const state of Object.keys(manifest.byState).sort()) {
       ...('corroborationUrl' in link ? { corroborationUrl: link.corroborationUrl } : {}),
     };
     usedBillingNpis.add(link.npi);
+  }
+  // Reuse the independently retained native reciprocal identity population,
+  // not just the original December 1 ground-Medicare cohort. Never replace a
+  // billing link, merge an operating identity, or borrow source geography.
+  const rawById=new Map(rawRegistry.map(r=>[r[0],r]));
+  for(const pair of nativeBillingPairs.filter(p=>p.state===state)){
+    const npi=pair.cmsNativeRecord.npi,target=pair.donorPrimaryKey;
+    const ref={state,source:'registry',id:'usfa:'+target.slice(5)} as const;
+    const members=byAccount.get(providerProfileHref(ref));
+    const member=members?.find(m=>m.ref.source==='registry'&&m.ref.id===ref.id);
+    const aliases=departmentAliases(state,target);
+    const explicit=linkedBillingOrganization(target,findProviderEvidenceByConfirmedKeys([target,...aliases]));
+    const existing=billingIdentityLinks[target]?.npi;
+    const existingSame=existing===npi||explicit===npi||aliases.includes('NPI:'+npi);
+    const reserved=!!existing||!!explicit||usedBillingNpis.has(npi)||reservedExplicitBillingNpis.has(npi)||
+      aliases.some(k=>k.startsWith('NPI:'))||!!members?.some(m=>m.ref.id.startsWith('nppes:'))||
+      registryById.has('nppes:'+npi)||jurisdictionCodes.some(st=>!!departmentKey(st,'NPI:'+npi));
+    const decision=reviewReciprocalBilling({pair,nppes:rawById.get('nppes:'+npi),usfa:rawById.get(ref.id),
+      target:member&&profileSourceKey(departmentProfile(ref))===target?{name:member.profile.name,county:member.profile.countyFips,route:'registry/'+ref.id}:undefined,
+      activeNppesName:allContacts.get('NPI:'+npi)?.state===state?allContacts.get('NPI:'+npi)?.agency:undefined,
+      hasRetainedPayer:retainedOrganizationClaims.has(npi),medicare:retainedMedicareIdentity.get(npi),positiveMedicaid:positiveRetainedMedicaidNpis.has(npi),
+      targetPairCount:reciprocalTargetCounts.get(target)??0,existingSame,reserved});
+    assert.ok(!reciprocalBillingAudit.has(npi));reciprocalBillingAudit.set(npi,decision);
+    if(decision.status!=='linked')continue;
+    billingIdentityLinks[target]={npi,sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/'+npi,
+      matchBasis:'Reciprocal CMS and USFA source identity',corroborationUrl:reciprocalBillingCorroborationUrl};
+    usedBillingNpis.add(npi);
   }
   await publishSnapshot('billing-links-' + state + '.json', JSON.stringify(billingIdentityLinks));
   counts.nppesIdentityLinks += Object.keys(billingIdentityLinks).length;
@@ -1283,7 +1323,15 @@ const groundCohortByState=Object.fromEntries(Object.keys(manifest.byState).map(s
 const groundEmergency2024={grain:'Distinct billing NPI with positive A0427/A0429/A0433 units; source address state, not provider operating geography',retained:groundCohort.length,linked:groundCohort.filter(([,entry])=>entry.routes.length).length,byState:groundCohortByState};
 const organizationReconciliation={retainedNpis:retainedOrganizationClaims.size,linkedNpis:organizationClaimRoutes.size,unlinkedNpis:retainedOrganizationClaims.size-organizationClaimRoutes.size};
 assert.equal(organizationReconciliation.retainedNpis,organizationReconciliation.linkedNpis+organizationReconciliation.unlinkedNpis);
-await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,groundEmergency2024,byNpi:organizationLedger}));
+assert.equal(reciprocalBillingAudit.size,nativeBillingPairs.length,'Native billing pair disposition conservation');
+const reciprocalDecisions=[...reciprocalBillingAudit.values()].sort((a,b)=>a.npi.localeCompare(b.npi));
+for(const d of reciprocalDecisions.filter(d=>d.status==='linked')){
+  const routes=organizationClaimRoutes.get(d.npi)??[];
+  assert.equal(routes.length,1,'Recovered NPI has conflicting verified provider routes: '+d.npi);
+  assert.equal(routes[0].state,d.route?.state);assert.equal(routes[0].route,d.route?.route);
+}
+await publishSnapshot('billing-reconciliation-national.json',JSON.stringify({schemaVersion:1,...organizationReconciliation,groundEmergency2024,byNpi:organizationLedger,
+  reciprocalRecovery:{sourceReportSha256:reciprocalBillingReportSha,sourcePairs:nativeBillingPairs.length,decisions:reciprocalDecisions}}));
 assert.equal(new Set(clinicalProfiles.map(p=>p.ref.state+'/'+p.ref.source+'/'+p.ref.id)).size,clinicalProfiles.length);
 assert.equal(clinicalProfiles.filter(p=>p.roles.length).length,nationalClinicalCoverage.medicalDirection);
 assert.equal(clinicalProfiles.filter(p=>p.quality.some(q=>q.clinicalObservation?.kind==='outcome'&&q.clinicalObservation.scope==='provider')).length,nationalClinicalCoverage.agencyOutcomes);
@@ -1402,7 +1450,14 @@ for(const [npi,entry] of Object.entries(physicianLedger)){
   }
 }
 assert.equal(retainedBillingReferences.size,retainedOrganizationClaims.size);
-for(const [npi,entry] of Object.entries(organizationLedger))reconciliation.add('organization-billing',{id:npi,billingReference:retainedBillingReferences.get(npi)!,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.routes.length?entry.status:entry.sourceIdentity?.groundEmergency2024?'Retained ground emergency billing NPI without verified provider route':entry.status,sourceState:entry.sourceIdentity?.state,label:entry.sourceIdentity?.name,routes:entry.routes.map(({state,route})=>({state,route})),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+for(const [npi,entry] of Object.entries(organizationLedger)){
+ const review=reciprocalBillingAudit.get(npi);
+ const heldCandidate=!entry.routes.length&&review?.route&&review.status!=='linked'&&review.status!=='existing-relationship'?review.route:undefined;
+ reconciliation.add('organization-billing',{id:npi,billingReference:retainedBillingReferences.get(npi)!,status:entry.routes.length?'linked':'identity_unresolved',
+ reason:entry.routes.length?entry.status:review?'Native CMS/USFA identity review: '+review.status+'; no verified billing route':entry.sourceIdentity?.groundEmergency2024?'Retained ground emergency billing NPI without verified provider route':entry.status,
+ sourceState:entry.sourceIdentity?.state,label:entry.sourceIdentity?.name,routes:entry.routes.map(({state,route})=>({state,route})),
+ ...(heldCandidate?{candidates:[heldCandidate]}:{}),observations:entry.rows.medicareRows+entry.rows.medicaidYears});
+}
 const originalPracticeRows=new Map(secondaryRows.map(row=>[row.sourceKey,row]));
 assert.equal(originalPracticeRows.size,secondaryRows.length);
 for(const entry of practiceLedger){

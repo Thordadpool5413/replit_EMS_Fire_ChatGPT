@@ -564,6 +564,15 @@ try {
   for(const width of [390,1440]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
     billingUrl.hash='claims';await send('Page.navigate',{url:billingUrl.href});await dismissOpeningSplash();
+    const directPanel='[data-testid="provider-retained-organization-billing"]';
+    const directBilling=directPanel+' [data-provider-billing-npi='+JSON.stringify(linkedBilling.id)+']';
+    await openUntil(directPanel,'document.querySelector('+JSON.stringify(directBilling)+')','direct provider original billing relationship');
+    const directDetail=directBilling+' details[data-billing-reference='+JSON.stringify(linkedBilling.id)+']';
+    const directGrain=directDetail+' [data-source-grain="organization-billing-values"]';
+    await openUntil(directDetail,'document.querySelector('+JSON.stringify(directGrain)+') && document.querySelector('+JSON.stringify(directDetail+' [data-billing-payer="medicare"][data-billing-status="available"]')+') && document.querySelector('+JSON.stringify(directDetail+' [data-billing-payer="medicaid"][data-billing-status="available"]')+')','direct original payer observations');
+    const directCount=await ev('document.querySelectorAll('+JSON.stringify(directGrain+' tr[data-billing-source-row]')+').length');
+    assert.equal(directCount,linkedBilling.billingReference.medicare.rowCount+linkedBilling.billingReference.medicaid.years.length);
+    results.push({kind:'direct-provider-original-payer-observations',profile:medicaidCase.profile,width,sourceRows:directCount,passed:true});
     const functional=await functionalReceipts('public','claims','medicaid');
     const expected=functional[0];
     const fields=Object.fromEntries(expected.fields.map(v=>[v.field,v.value]));

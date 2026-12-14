@@ -1,6 +1,8 @@
 import React,{useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {loadOrganizationBillingSource,type RetainedBillingPayer,type OrganizationBillingReference,type OrganizationBillingValues} from '../services/retainedOrganizationBilling';
+import {loadOrganizationBillingSource,loadProviderBillingSourceRecords,type RetainedBillingPayer,type OrganizationBillingReference,type OrganizationBillingValues} from '../services/retainedOrganizationBilling';
+import {departmentProfile} from '../services/departmentIdentity';
+import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 const native=(v:string|number|null|undefined)=>v==null||v===''?'Not reported':String(v);
 const centsText=(v:number)=>(v/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
 export function OrganizationBillingSourceFields({values:v}:{values:OrganizationBillingValues}){
@@ -38,5 +40,25 @@ export function RetainedOrganizationBilling({reference:r}:{reference:Organizatio
   {!r.medicare&&!r.medicaid&&<p role="alert">No retained payer source established for this reference.</p>}
   {(values.medicare||values.medicaid)&&<OrganizationBillingSourceFields values={values}/>}
  </>}
+ </details>;
+}
+
+/** Direct original payer values on both public and saved Claims routes. */
+export function ProviderRetainedOrganizationBilling({record}:{record:ProviderProfileRef}){
+ const ref=departmentProfile(record),route=ref.source+'/'+ref.id;
+ const [open,setOpen]=useState(false);
+ const query=useQuery({queryKey:['provider-retained-billing',ref.state,route],queryFn:({signal})=>loadProviderBillingSourceRecords(ref.state,route,signal),enabled:open,staleTime:Infinity});
+ return <details className="pr-panel min-w-0" data-testid="provider-retained-organization-billing" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
+  <summary>Original billing organizations and payer observations</summary>
+  <p className="pr-muted">All retained billing NPIs with a verified relationship to this provider. A billing identity is not an operating agency, verified service area, current revenue or purchasing authority. Do not add shared NPI values across accounts.</p>
+  {open&&(query.isError?<p role="alert">Original billing relationships unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>:query.isPending?<p role="status">Loading retained billing relationships…</p>:<>
+   <p>{query.data.length.toLocaleString('en-US')} retained billing identities with verified provider relationships.</p>
+   {!query.data.length&&<p>No retained linked payer observations found. This does not establish zero claims or no billing relationship.</p>}
+   {query.data.map(row=><article key={row.id} className="pr-source-tile min-w-0 break-words" data-provider-billing-npi={row.id}>
+     <h4>Billing organization NPI {row.id}</h4>
+     <p>{(row.routes?.length??0)>1?'Shared billing identity; do not sum across linked providers.':'Verified billing relationship; payer observations remain scoped to the NPI.'}</p>
+     <RetainedOrganizationBilling reference={row.billingReference!}/>
+   </article>)}
+  </>)}
  </details>;
 }

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {OrganizationBillingSourceFields} from './RetainedOrganizationBilling';
-import {validateBillingReference,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from '../services/retainedOrganizationBilling';
+import {providerBillingSourceRecords,validateBillingReference,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from '../services/retainedOrganizationBilling';
 import {medicareSnapshotDataset} from '../services/cmsAmbulanceEvidence';
 const npi='1003006180';
 const medicare:RetainedMedicareEvidence={dataset:medicareSnapshotDataset,checked:'2026-12-01',codes:{A0429:'BLS emergency'},provider:['Source organization','Example','FL','Ambulance Service Provider',[['A0429','O',null,0,1,12.3456,0,null]]]};
@@ -28,4 +28,14 @@ test('bad source count, edition, path, annual keys and invalid numeric payloads 
  const only=validateBillingReference({npi,medicaid:ref.medicaid},undefined,medicaid);
  assert.equal(only.medicare,undefined);
  assert.doesNotMatch(renderToStaticMarkup(<OrganizationBillingSourceFields values={only}/>),/Original Medicare Part B/);
+});
+
+test('direct provider claims require exact verified billing route membership; held candidates and shared source geography cannot attach',()=>{
+ const route='registry/usfa:FL:1';
+ const linked={id:npi,status:'linked',reason:'verified',sourceState:'GA',routes:[{state:'FL',route},{state:'GA',route:'registry/usfa:GA:2'}],billingReference:ref};
+ const held={...linked,status:'identity_unresolved',routes:[],candidates:[{state:'FL',route}]};
+ const wrong={...linked,routes:[{state:'FL',route:'registry/usfa:FL:2'}]};
+ assert.deepEqual(providerBillingSourceRecords([linked,held,wrong],'FL',route),[linked]);
+ assert.deepEqual(providerBillingSourceRecords([held,wrong],'FL',route),[]);
+ assert.deepEqual(providerBillingSourceRecords([{...linked,id:'1234567890'}],'FL',route),[]);
 });

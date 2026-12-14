@@ -1,5 +1,6 @@
 import {loadRetainedMedicareSnapshot,medicareSnapshotDataset,type MedicareEdition} from './cmsAmbulanceEvidence';
 import {validateNpiCheckDigit} from './npiVerificationService';
+import {loadReconciliationSourceLedger} from './providerCatalogAssets';
 
 export type MedicaidYears=Record<string,[number,number]>;
 export const retainedMedicaidSource='https://opendata.hhs.gov/datasets/medicaid-provider-spending';
@@ -107,4 +108,17 @@ export async function loadOrganizationBillingValues(ref:OrganizationBillingRefer
   ref.medicaid?loadOrganizationBillingSource(ref,'medicaid'):undefined
  ]);
  return validateBillingReference(ref,medicare?.medicare,medicaid?.medicaid);
+}
+
+/** The verified route, not source-address state, is the billing association.
+ * Shared identities stay at their original NPI grain. */
+export type ProviderBillingSourceRecord={id:string;status:string;reason:string;sourceState?:string;routes?:{state:string;route:string}[];billingReference?:OrganizationBillingReference};
+export function providerBillingSourceRecords(rows:readonly ProviderBillingSourceRecord[],state:string,route:string){
+ return rows.filter(row=>row.status==='linked'&&row.id===row.billingReference?.npi&&validateNpiCheckDigit(row.id).isValid&&
+  row.routes?.some(r=>r.state===state&&r.route===route));
+}
+export async function loadProviderBillingSourceRecords(state:string,route:string,signal?:AbortSignal){
+ const rows=await loadReconciliationSourceLedger<ProviderBillingSourceRecord>('organization-billing',{signal},state);
+ if(rows.some(r=>!r?.billingReference||r.id!==r.billingReference.npi))throw Error('Invalid retained billing source ledger');
+ return providerBillingSourceRecords(rows,state,route);
 }

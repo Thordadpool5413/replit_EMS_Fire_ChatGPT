@@ -2,6 +2,7 @@ import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './profile/ProviderFieldLineage';
 import {ProviderOverviewPreparation} from './profile/ProviderOverviewPreparation';
 import { NationalReconciliationPanel } from './NationalReconciliationPanel';
+import {ProviderRetainedOrganizationBilling} from './RetainedOrganizationBilling';
 import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
 import { savedDepartmentRef, matchedWorkspaceAgency } from '../services/matchedWorkspaceFacts';
 import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
@@ -1699,6 +1700,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {department && (activeSection==='purchasing' || activeSection==='evidence') && <DepartmentAwardLedger record={department} coverage={activeSection==='evidence'}/>}
           {activeSection === 'decision_makers' && department && <DepartmentContacts record={department}/>}
           {activeSection === 'operations' && department && <StationContactHistory record={department}/>}
+          {activeSection === 'medicare' && department && <ProviderRetainedOrganizationBilling key={rawAgency.id} record={department}/>}
           {activeSection === 'evidence' && department && <><DepartmentSourceFields record={department}/><NationalReconciliationPanel record={department}/><ProviderFieldLineage record={department}/></>}
           {activeSection === 'overview' && <ProviderIntelligenceCoverage key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={openProfileSources}/>}
           {activeSection === 'overview' && <ProviderChanges evidence={publicEvidence} />}

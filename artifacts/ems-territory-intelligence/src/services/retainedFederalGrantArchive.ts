@@ -1,3 +1,4 @@
+import {retainedGeographicScope} from './retainedGeographicScope';
 // Exact USAspending assistance CSV observations are not REST award details.
 export type FederalGrantArchiveRow={sourceId:string;femaSourceUrl:string;awardId:string;nativeObservationKey:string;sourceRow:number;recipientState:string;recipientCountyFips:string|null;performanceState:string|null;performanceCountyFips:string|null;values:Record<string,string>};
 export type FederalGrantArchiveSourceEdition={schemaVersion:1;source:'USAspending official CSV';archive:{url:string;sha256:string;member:string;fiscalYear:number;publishedOn:string;workflowRun:number;artifactId:number;sourceRows:number};records:FederalGrantArchiveRow[]};
@@ -52,6 +53,7 @@ export function parseFederalGrantArchive(input:unknown):FederalGrantArchiveEditi
  return rebuilt;
 }
 export function selectFederalGrantArchive(edition:FederalGrantArchiveEdition,state:string,county?:string){
+ if(state==='all'?county!==undefined:!retainedGeographicScope(state,county))return [];
  return edition.records.flatMap(g=>{
   const rows=g.rows.filter(r=>((state==='all'||r.recipientState===state)&&(!county||r.recipientCountyFips===county))||(r.performanceState!==null&&(state==='all'||r.performanceState===state)&&(!county||r.performanceCountyFips===county)));
   return rows.length?[rows.length===g.rows.length?g:{...g,rows}]:[];

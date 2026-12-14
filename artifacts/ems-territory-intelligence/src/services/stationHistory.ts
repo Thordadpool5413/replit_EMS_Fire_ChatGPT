@@ -1,4 +1,5 @@
 import { loadReconciliationSourceLedger } from './providerCatalogAssets';
+import type { DiscoveryFact } from './discoveryEvidence';
 
 export type ArchivedStation = {
   sourceId: number;
@@ -44,6 +45,31 @@ export function filterStationSourceRecords(rows:readonly StationSourceRecord[],s
 export function filterProviderStationSourceRecords(rows:readonly StationSourceRecord[],state:string,route:string){
  return rows.filter(row=>row.stationObservation&&row.status==='linked'&&row.stationIdentity&&
   row.routes?.length===1&&row.routes[0].state===state&&row.routes[0].route===route);
+}
+/** Source records are historical context for a verification conversation, not
+ * current equipment or staffing, nor additional unique stations. */
+export function historicalStationDiscoveryFacts(rows:readonly StationSourceRecord[],state:string,route:string):DiscoveryFact[]{
+ return filterProviderStationSourceRecords(rows,state,route).flatMap(row=>{
+  const o=row.stationObservation!,identity=row.stationIdentity!;
+  if(!o.sourceUrl.startsWith(stationHistorySource+'/'))return [];
+  const d=o.contactDateAsReported;
+  const date=d!==null&&d>0&&Number.isFinite(new Date(d).getTime())?new Date(d).toISOString().slice(0,10):d===null?'Not reported':String(d)+' (raw source value)';
+  const values=Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{
+   const n=o.measurements[key as keyof typeof o.measurements];
+   return label+' as reported: '+(n===null?'Not reported':n<0?String(n)+' (negative source value; not a count)':String(n));
+  });
+  return [{topic:'Stations',detail:[
+   'Historical HIFLD source observation '+row.id+'; verify current site and apparatus with the customer. Not current fleet, staff or equipment inventory.',
+   identity.scope==='historical-site-identity-only'?'Identity only; no publishable positive measures or station phone.':'Historical source measurements only.',
+   o.name,[o.street,o.city,o.state,o.zip].filter(Boolean).join(', '),
+   'Verified relationship: '+identity.providerKey+'; basis: '+identity.basis,
+   identity.stationId?'Corroborating NERIS station ID: '+identity.stationId:'',
+   'Reported historical FDID: '+(o.reportedFdid||'Not reported')+' (not reassigned)',
+   'Source contact date: '+date,'Archive collected: '+o.archiveCollectionDate,
+   row.sourceCounty?'Source-address county: '+row.sourceCounty+' (not a service area)':'',
+   ...values
+  ].filter(Boolean).join(' · '),source:{label:'Original HIFLD historical station observation',date:o.archiveCollectionDate,url:o.sourceUrl}}];
+ });
 }
 export async function loadStationSourceRecords(state='all',signal?:AbortSignal):Promise<StationSourceRecord[]>{
  // Reuse the exact generated per-state ledger instead of downloading the

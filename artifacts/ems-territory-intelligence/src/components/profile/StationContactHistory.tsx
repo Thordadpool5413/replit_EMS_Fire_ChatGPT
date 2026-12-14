@@ -3,6 +3,7 @@ import { Phone, Warehouse } from 'lucide-react';
 import { loadStationHistory, stationHistorySource } from '../../services/stationHistory';
 import { departmentProfile, profileSourceKey } from '../../services/departmentIdentity';
 import type { ProviderProfileRef } from '../../navigation/providerProfileUrl';
+import { HistoricalStationSourceRecords } from '../HistoricalStationSourceRecords';
 
 export function StationContactHistory({ record }: { record: ProviderProfileRef }) {
   const query = useQuery({
@@ -11,14 +12,14 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
     staleTime: Infinity,
   });
   const rows = query.data?.[profileSourceKey(departmentProfile(record))];
-  if (query.isError)
-    return (
+  // Keep original ledger delivery independent of the compact directory,
+  // including when the latter has no positive measures or is unavailable.
+  return (<>
+    {query.isError ? (
       <p role="status">
         Archived station records unavailable. <button onClick={() => void query.refetch()}>Retry</button>
       </p>
-    );
-  if (!rows?.length) return null;
-  return (
+    ) : rows?.length ? (
     <section className="pr-panel db-contacts">
       <h2>
         <Warehouse size={20} />
@@ -57,6 +58,7 @@ export function StationContactHistory({ record }: { record: ProviderProfileRef }
           </article>
         ))}
       </div>
-    </section>
-  );
+    </section>) : null}
+    <HistoricalStationSourceRecords key={[record.state,record.source,record.id].join('/')} record={record}/>
+  </>);
 }

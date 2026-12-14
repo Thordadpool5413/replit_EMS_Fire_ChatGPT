@@ -111,12 +111,20 @@ def michigan_page(data, page):
     start,end,total = map(lambda value:int(value.replace(",","")),display.groups())
     result=[]
     for table,ordinal,cells in p.rows:
-        if len(cells)==3 and re.fullmatch(r"[0-9A-Z]{5}",cells[0]) and cells[1] and cells[2]:
-            result.append({"kind":"fdid","fdid":cells[0],"departmentName":cells[1],
-                "reportedCounty":cells[2],"page":page,"table":table,"row":ordinal,
+        if len(cells)!=3:
+            continue
+        # The production site's responsive cells contain literal hidden labels:
+        # "Departmente ID:", "Departmente Name:", and "County:". Strip only
+        # these source-specific labels, not arbitrary department text.
+        fdid=re.sub(r"^Departmente?\s+ID:\s*","",cells[0],flags=re.I)
+        name=re.sub(r"^Departmente?\s+Name:\s*","",cells[1],flags=re.I)
+        county=re.sub(r"^County:\s*","",cells[2],flags=re.I)
+        if re.fullmatch(r"[0-9A-Z]{5}",fdid) and name and county:
+            result.append({"kind":"fdid","fdid":fdid,"departmentName":name,
+                "reportedCounty":county,"page":page,"table":table,"row":ordinal,
                 "sourceUrl":MI_URL+"?page="+str(page)})
     if len(result)!=end-start+1 or start<1 or end>total:
-        raise ValueError("Michigan reported rows differ from parsed rows")
+        raise ValueError(f"Michigan page {page}: expected {end-start+1} rows, parsed {len(result)}; report total {total}")
     return result,(start,end,total,int(pages[2]))
 
 def utah_rows(data):
@@ -262,6 +270,10 @@ def run(output):
                        "sourceReceipts":receipts,"fdidRows":rows,"independentNerisRows":independent,
                        "counts":{"fdidRows":len(fdids),"nerisRows":len(neris),"delivered":len(mapped),
                                  "dispositions":dict(Counter(r["disposition"] for r in rows))}}
+        # An unrelated state's failure must not erase a successfully parsed
+        # and independently reconciled state population.
+        (output / ("scoped-"+state+".json")).write_text(json.dumps(states[state],indent=2,ensure_ascii=False)+"\n",encoding="utf8")
+        print(json.dumps({state:states[state]["counts"]},sort_keys=True),flush=True)
     result={"schemaVersion":1,"scope":"Official reported institution identity and county context. No account merge, operating license, historical ownership, or service area inferred.","states":states}
     OUT.write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n",encoding="utf8")
     print(json.dumps({state:doc["counts"] for state,doc in states.items()},sort_keys=True))

@@ -7,6 +7,9 @@ class RosterTests(unittest.TestCase):
         rows,receipt=michigan_page(raw,1)
         self.assertEqual(receipt,(1,1,1,1))
         self.assertEqual(rows[0]["fdid"],"04101")
+        responsive=raw.replace(b"04101",b"Departmente ID: 04101").replace(b"Ada Twp FD",b"Departmente Name: Ada Twp FD").replace(b"Kent",b"County: Kent")
+        self.assertEqual(michigan_page(responsive,1),(rows,receipt))
+        self.assertRaises(ValueError,michigan_page,responsive.replace(b"04101",b"invalid"),1)
         self.assertRaises(ValueError,michigan_page,raw,2)
         self.assertRaises(ValueError,michigan_page,raw.replace(b"04101",b""),1)
 

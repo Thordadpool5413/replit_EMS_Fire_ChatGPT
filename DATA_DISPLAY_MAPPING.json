@@ -1933,8 +1933,12 @@
     },
     "operations": {
       "section": "operations",
-      "publicLinkedSections": ["operations"],
-      "savedSections": ["operations"],
+      "publicLinkedSections": [
+        "operations"
+      ],
+      "savedSections": [
+        "operations"
+      ],
       "subject": "Authorized agency workspace",
       "api": "artifacts/api-server/src/routes/provider-sources.ts",
       "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
@@ -1971,8 +1975,13 @@
     },
     "funding": {
       "section": "equipment",
-      "publicLinkedSections": ["equipment", "grants"],
-      "savedSections": ["purchasing"],
+      "publicLinkedSections": [
+        "equipment",
+        "grants"
+      ],
+      "savedSections": [
+        "purchasing"
+      ],
       "subject": "Authorized agency workspace",
       "api": "artifacts/api-server/src/routes/provider-sources.ts",
       "component": "artifacts/ems-territory-intelligence/src/components/profile/ProviderSourceWorkspace.tsx",
@@ -4769,6 +4778,12 @@
       "consumer": "NationalReconciliationPanel / providerCatalogAssets",
       "validation": "validate_national_reconciliation.py independently compares each state dataset asset against original row values and independently reconstructed membership; catalog completeness and state scoped fetch tests. Actual browser and production verification remain separate.",
       "limitations": "Geographic and provider counts can overlap across scopes; no new provider identity, current operating status, equipment or sales opportunity inference."
+    },
+    "accountResearchCandidates": {
+      "storage": "reconciliation-research-{state}.json.gz",
+      "source": "Existing public reconciliation ledger, exact retained candidate routes only",
+      "consumer": "loadProviderSourceContext; ProviderResearchCandidates in account preparation, Sources/Evidence and matching functional sections; Discovery, pre-call/TPS source context and field coaching questions",
+      "limits": "Separate unresolved research projection; no change to verified route, geography, provider observation counts or commercial calculations; end user confirms or corrects original relationship."
     }
   },
   "transactionRelationships": {
@@ -4822,12 +4837,24 @@
     "productAccountQualification": {
       "scope": "Every canonical public provider; AED, monitor/defibrillator, mechanical CPR and transport ventilation families. Product research independent of existing opportunity status.",
       "service": "src/services/productAccountQualification.ts; providerSourceContext.ts attaches shared original observations and existing commercial qualifications; do not infer a relationship across projects or clinical benefit.",
-      "functionalConsumers": ["src/components/profile/ProductAccountQualificationPanel.tsx","src/components/profile/ProviderOverviewPreparation.tsx","src/components/profile/DiscoveryCoach.tsx","src/components/profile/PreCallPlanner.tsx","src/components/profile/ProviderSourceContextPanel.tsx","shared Discovery, TPS, pre-call and field coaching context"],
+      "functionalConsumers": [
+        "src/components/profile/ProductAccountQualificationPanel.tsx",
+        "src/components/profile/ProviderOverviewPreparation.tsx",
+        "src/components/profile/DiscoveryCoach.tsx",
+        "src/components/profile/PreCallPlanner.tsx",
+        "src/components/profile/ProviderSourceContextPanel.tsx",
+        "shared Discovery, TPS, pre-call and field coaching context"
+      ],
       "verification": "productAccountQualification.test.ts, ProductAccountQualificationPanel.test.tsx and population-wide FieldLineageCatalog checks. Build verification and production browser verification required."
     },
     "commercialEquipmentGapResolution": {
       "scope": "Every national, state and county source scope in the three retained equipment-reference funding ledgers. Unlinked original records remain separate from canonical provider equipment and qualified opportunities.",
-      "consumers": ["src/components/NationalReconciliationPanel.tsx","src/components/PublicEquipmentEvidencePriority.tsx","src/services/productAccountQualification.ts","shared Discovery, TPS, pre-call and field coaching context"],
+      "consumers": [
+        "src/components/NationalReconciliationPanel.tsx",
+        "src/components/PublicEquipmentEvidencePriority.tsx",
+        "src/services/productAccountQualification.ts",
+        "shared Discovery, TPS, pre-call and field coaching context"
+      ],
       "review": "Individually reviewed native state EMS award rows bind exact recipient identities. Undated Salem apparatus documentation identifies equipment without inferring inventory count, owner, purchase or replacement date.",
       "verification": "NationalReconciliationPanel.test.tsx, equipmentSourceRecovery.test.ts, stateEmsAwardDirectory.test.ts, productAccountQualification.test.ts and scoped browser count assertions in scripts/check-evidence-cycle.mjs. Regenerated reports and production certification required."
     },
@@ -4841,7 +4868,13 @@
     "retainedFederalNarrativeRecovery": {
       "scope": "Existing retained federal grant descriptions, annual assistance transaction/base descriptions, award detail, REST contract actions and annual contract transactions. Native text references only, no inferred inventory, purchasing status or recipient relationship.",
       "service": "src/services/equipmentSourceRecovery.ts",
-      "consumers": ["src/components/RetainedFederalGrantDetail.tsx","src/components/RetainedFederalGrantArchive.tsx","src/components/RetainedFederalAwardDetail.tsx","src/services/publicFieldLineage.ts","existing provider equipment, geography, Discovery, TPS and coaching source context"],
+      "consumers": [
+        "src/components/RetainedFederalGrantDetail.tsx",
+        "src/components/RetainedFederalGrantArchive.tsx",
+        "src/components/RetainedFederalAwardDetail.tsx",
+        "src/services/publicFieldLineage.ts",
+        "existing provider equipment, geography, Discovery, TPS and coaching source context"
+      ],
       "verification": "equipmentSourceRecovery.test.ts; historical/conflicting contractor names excluded from provider-bound narrative projections. New state grant rows retain individually reviewed native identity links.",
       "preCall": "src/services/preCallPlanning.ts combines exact product document research, available operational observations and explicitly scoped agency clinical observations or reported medical oversight in exploratory plans. No physician-level result attributed to an agency."
     },

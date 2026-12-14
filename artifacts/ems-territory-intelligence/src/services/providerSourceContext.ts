@@ -13,6 +13,7 @@ import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
+import {loadProviderResearchCandidates} from './providerResearchCandidates';
 export * from './providerSourceContextCore';
 export function assertBriefBinding(ref:ProviderProfileRef,brief:PublicBrief){
  if(brief.geographyCandidates!==undefined&&JSON.stringify(brief.geographyCandidates)!==JSON.stringify(reviewedProviderGeography(ref)))throw Error('Reviewed geography evidence differs from canonical provider');
@@ -37,8 +38,10 @@ export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidenc
 }
 export async function loadProviderSourceContext(input:ProviderProfileRef){
  const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));
- const [brief,extra]=await Promise.allSettled([loadDepartmentBrief(ref),loadSupplementalPublicEvidenceResult(ref)]);
- if(brief.status==='rejected'&&extra.status==='rejected')throw Error('Both public source pathways unavailable');
+ const [brief,extra,research]=await Promise.allSettled([loadDepartmentBrief(ref),loadSupplementalPublicEvidenceResult(ref),loadProviderResearchCandidates(ref)]);
+ if(brief.status==='rejected'&&extra.status==='rejected'&&research.status==='rejected')throw Error('Public source pathways unavailable');
  const failures=[...(brief.status==='rejected'?['Canonical public brief']:[]),...(extra.status==='rejected'?['Supplemental public evidence']:extra.value.unavailable.map(k=>supplementalSourceLabels[k]))];
- return buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
+ if(research.status==='rejected')failures.push('Account research candidates');
+ const context=buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
+ return {...context,researchCandidates:research.status==='fulfilled'?research.value:[]};
 }

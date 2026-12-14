@@ -1,25 +1,14 @@
 import assert from 'node:assert/strict';
 import mapping from '../../../DATA_DISPLAY_MAPPING.json';
-import {recoverEquipmentReferences,type RetainedEquipmentReferences,type ProviderEquipmentReferenceEntry} from '../src/services/equipmentSourceRecovery';
-import type {PaSourceObservation} from '../src/services/femaPublicAssistance';
-import type {OtherFundingObservation,StateEmsSourceObservation} from '../src/services/retainedFundingSource';
-import type {ClinicalFactObservation} from '../src/services/clinicalGeographyEvidence';
-import type {OperationalObservation} from '../src/services/retainedOperationalEvidence';
-import type {ArchivedContactObservation} from '../src/services/departmentBrief';
-import type {OfficialEligibilityObservation} from '../src/services/officialEligibilityEvidence';
-import type {OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
-import type {PhysicianSourceRow} from '../src/services/providerPhysicianRelationships';
-import type {AfgSourceObservation} from '../src/services/openFemaAfgAwards';
-import type {PracticeSourceObservation} from '../src/services/nppesMonthlySecondary';
-import type {WaRateObservation} from '../src/services/waAmbulanceRates';
-import type {StationSourceIdentity,StationSourceObservation} from '../src/services/stationHistory';
+import {recoverEquipmentReferences} from '../src/services/equipmentSourceRecovery';
+import {statuses,type Status,type Route,type LedgerRecord} from '../src/services/reconciliationRecord';
+import {isResearchCandidate,type ResearchCandidateEdition} from '../src/services/providerResearchCandidates';
+export {statuses};
+export type {Status,Route,LedgerRecord};
 type Destination={section:string;label:string;scope:string};
 const destinations:Record<string,Destination>=mapping.relationshipDestinations.datasets;
 
-export const statuses=['linked','geography_unresolved','identity_unresolved','ambiguous','identity_conflict','duplicate','excluded','review_required'] as const;
-export type Status=typeof statuses[number];
-export type Route={state:string;route:string};
-export type LedgerRecord={id:string;status:Status;reason:string;sourceState?:string;routes?:Route[];candidates?:Route[];sourceCounty?:string;sourceCounties?:string[];sourceCountyReported?:string;sourceCountyBasis?:string;equipmentReferences?:RetainedEquipmentReferences;equipmentNarratives?:ProviderEquipmentReferenceEntry[];fundingObservation?:AfgSourceObservation;paObservation?:PaSourceObservation;physicianObservation?:PhysicianSourceRow;billingReference?:OrganizationBillingReference;eligibilityObservation?:OfficialEligibilityObservation;contactObservation?:ArchivedContactObservation;operationalObservation?:OperationalObservation;clinicalFact?:ClinicalFactObservation;otherFundingObservation?:OtherFundingObservation;stateEmsObservation?:StateEmsSourceObservation;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;practiceObservation?:PracticeSourceObservation;waRateObservation?:WaRateObservation;observations?:number;label?:string;counties?:string[];sourceScopeStates?:string[];verifiedRouteCounties?:string[]};
+
 type Counts=Record<Status,number>&{records:number;observations:number};
 export type GeographyScopeKind='sourceOnly'|'routeOnly'|'both'|'neither';
 type GeographyScopeCounts=Record<GeographyScopeKind,number>;
@@ -68,6 +57,8 @@ export class NationalReconciliation {
     d.ids.add(row.id);d.rows.push(row);
   }
   async publish(write:(name:string,payload:string)=>Promise<void>){
+    // Candidate associations are a separate, nonadditive account research projection.
+    const research:Record<string,ResearchCandidateEdition>=Object.fromEntries(this.states.map(state=>[state,{schemaVersion:1,state,records:[],byRoute:{}}]));
     const national:Record<string,Counts>={},byState:Record<string,Record<string,Counts>>={},byCounty:Record<string,Record<string,Counts>>={};
     const byProvider:Record<string,Record<string,Record<string,number>>>={};
     const scopeNational:Record<string,GeographyScopeCounts>={},scopeStates:Record<string,Record<string,GeographyScopeCounts>>={},scopeCounties:Record<string,Record<string,GeographyScopeCounts>>={};
@@ -106,6 +97,18 @@ export class NationalReconciliation {
         row.counties=[...countySet].sort();
         row.sourceScopeStates=[...sourceStates].sort();
         row.verifiedRouteCounties=[...routeCounties].sort();
+        if(isResearchCandidate(row)){
+          const candidateStates=new Map<string,Set<string>>();
+          for(const candidate of row.candidates??[]){
+            const routes=candidateStates.get(candidate.state)??new Set<string>();
+            routes.add(candidate.route);candidateStates.set(candidate.state,routes);
+          }
+          for(const [state,routes] of candidateStates){
+            const shard=research[state],index=shard.records.length;
+            shard.records.push({dataset:id,label:d.label,section:destinations[id]?.section??'sources',row});
+            for(const route of routes)(shard.byRoute[route]??=[]).push(index);
+          }
+        }
         nationalScope[scopeKind(sourceStates.size>0||sourceCounties.size>0,routeStates.size>0)]++;
         for(const state of stateSet){scoped[state].push(row);bump(byState[state][id]??=empty(),row);(scopeStates[state][id]??=emptyScope())[scopeKind(sourceStates.has(state),routeStates.has(state))]++;}
         for(const county of countySet){bump(byCounty[county][id]??=empty(),row);(scopeCounties[county][id]??=emptyScope())[scopeKind(sourceCounties.has(county),routeCounties.has(county))]++;}
@@ -118,6 +121,7 @@ export class NationalReconciliation {
       }
     }
     for(const state of this.states){
+      await write('reconciliation-research-'+state+'.json',JSON.stringify(research[state]));
       const counties=Object.fromEntries(Object.entries(byCounty).filter(([c])=>this.countyState.get(c)===state));
       await write('reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,counts:byState[state],counties,providers:byProvider[state],geographyScope:{state:scopeStates[state],counties:Object.fromEntries(Object.keys(counties).map(c=>[c,scopeCounties[c]]))}}));
     }

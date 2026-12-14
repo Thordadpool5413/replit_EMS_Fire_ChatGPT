@@ -7,7 +7,7 @@ import type {ResolveLocation} from './geographicResearch';
 import {reviewedCallPoints} from './preCallPlanning';
 import {PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind} from './providerCompetitiveProfile';
 import {validIsoDay,DAY_MS} from './documentedIntelligence';
-import {sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {candidateResearchObservation,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {productAccountPlans} from './productAccountQualification';
 
 export type CoachingTopic=ReviewReason|'pre-call';
@@ -61,7 +61,13 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
   action:'Verify historical site and current operating responsibility with operations leadership; request a current station and asset record.',
   measure:'Confirm site, apparatus and equipment assignment, responsible role and review date, or record an explicit gap. Reference '+o.observationId+'.'
  }));
- return [...product,...sites];
+ const candidates=(context.researchCandidates??[]).slice(0,8).map(candidate=>{
+  const o=candidateResearchObservation(expected,candidate);
+  return {id:'research-candidate/'+o.observationId,label:'Research candidate · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],
+   action:'Ask the customer whether the reported source record relates to this account; establish its current scope.',
+   measure:'Record the customer confirmation, correction or unresolved relationship and the next action. Reference '+o.sourceRecordId+'.'};
+ });
+ return [...product,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

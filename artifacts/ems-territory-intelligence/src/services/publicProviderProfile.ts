@@ -54,6 +54,7 @@ function fromIdentity(identity: RegistryIdentity): PublicProviderProfile {
     county: identity.countyName,
     countyFips: identity.countyFips,
     address: identity.address,
+    recordedAddress: identity.address,
     source: { name: identity.sourceAuthority ?? identity.sourceName, url: identity.sourceUrl, date: identity.sourceDate },
     identifier: registryIdentityLabel(identity),
     registryKey: registryIdentityKey(identity),
@@ -96,6 +97,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
         city: row.city ?? undefined, zip: row.zip, registryKey: row.sourceKey,
         registryFields: fields([['Legal name',row.name],['Operating name',row.dbaName],['License type',row.licenseType],['License rank',row.licenseRankAsReported],['Roster status',row.status],['Secondary status',row.secondaryStatus],['Issued',row.issuedOn],['Expires',row.expiresOn],['Rank date',row.rankDateAsReported],['Mailing county',row.mailingCounty],['Date review',row.licenseDateConflict ? 'Source license dates conflict' : null]]),
         address: [row.addressAsReported, row.mailingAddress2, row.city, row.state, row.zip].filter(Boolean).join(', '),
+        recordedAddress: [row.addressAsReported, row.mailingAddress2, row.city, row.state, row.zip].filter(Boolean).join(', ') || undefined,
         locationLabel: 'Mailing location reported by Texas DSHS. Physical operating county is unresolved.',
         identifier: (row.rosterKind === 'provider' ? 'State EMS license ' : 'First responder registration ') + row.identifier,
         reportedStationCount: row.stationCountAsReported, stationCountSource: 'Texas DSHS',
@@ -110,6 +112,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
       city: row.cityAsReported ?? undefined, zip: row.postalCodeAsReported ?? undefined, registryKey: row.reviewKey,
       registryFields: fields([['Regional agency code',row.agencyCodeAsReported],['Code status',row.agencyCodeStatus]]),
       address: [row.headquartersStreetAsReported, row.cityAsReported, row.stateAsReported, row.postalCodeAsReported].filter(Boolean).join(', '),
+      recordedAddress: [row.headquartersStreetAsReported, row.cityAsReported, row.stateAsReported, row.postalCodeAsReported].filter(Boolean).join(', ') || undefined,
       locationLabel: 'Headquarters as reported by the regional council. Physical operating county is unresolved.',
       identifier: row.agencyCodeAsReported ? 'Reported agency code ' + row.agencyCodeAsReported : 'Regional directory listing',
       source: { name: 'Westchester Regional EMS Council', url: roster.sourceUrl, date: 'Retrieved ' + roster.retrievedAt.slice(0, 10) },
@@ -146,6 +149,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     if (entry?.status === 'mapped' && entry.match && profile.countyFips && entry.countyFips === profile.countyFips && entry.address?.street.trim().toLowerCase() === row.address.trim().toLowerCase()) {
       profile.coordinates = {latitude:entry.match.latitude,longitude:entry.match.longitude};
       profile.locationLabel = addressMatchLabel(entry.match);
+      profile.mappedAddress = addressText(entry.address);
     }
     return profile;
   }
@@ -198,7 +202,8 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     locationNote: proof ? primaryAssociationLabel(proof) : countyBasis && 'County association based on ' + countyBasis + '.',
     address,
     withholdGeography: location.status === 'review' || location.status === 'historical',
-    recordedAddress: proof?.originalAddress ? addressText(proof.originalAddress) : undefined,
+    recordedAddress: proof?.originalAddress ? addressText(proof.originalAddress) : identity?.address || street || undefined,
+    mappedAddress: acceptedSite && location.match ? addressText(acceptedSite) : undefined,
     addressSource: location.officialAddressEvidence
       ? { label: location.officialAddressEvidence.authority, url: location.officialAddressEvidence.sourceUrl }
       : undefined,

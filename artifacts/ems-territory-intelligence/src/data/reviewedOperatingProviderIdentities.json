@@ -38,6 +38,25 @@
         "https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf#page=1"
       ],
       "basis": "Existing exact reviewed Idaho operating identity: retained NPPES active ambulance taxonomy, official district operated ambulance service and FY2027 EMSAVE recipient. This does not admit other hospitals."
+    },
+    {
+      "state": "ID",
+      "npi": "1669525978",
+      "legalName": "PRIEST LAKE EMERGENCY MEDICAL TECHNICIANS, INC.",
+      "reviewedOn": "2026-12-14",
+      "taxonomy": "3416L0300X",
+      "nativeEvidence": [
+        "NPPES:1669525978",
+        "ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-36",
+        "ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:vehicles-3"
+      ],
+      "evidenceUrls": [
+        "https://npiregistry.cms.hhs.gov/provider-view/1669525978",
+        "https://www.bonnercountyid.gov/departments/ambulancedistrict",
+        "https://ems.idaho.gov/wp-content/uploads/2026/06/FY2025-Award-List-Final.pdf#page=1",
+        "https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf#page=1"
+      ],
+      "basis": "Exact Idaho legal organization and previously represented canonical NPI corroborated by the Bonner County Ambulance District's named independent contract partner and the two original state EMSAVE award rows. Retained registry and ambulance taxonomy must agree at admission. The review does not establish current licensing, a physical county, service boundary, installed equipment or purchasing status."
     }
   ]
 }

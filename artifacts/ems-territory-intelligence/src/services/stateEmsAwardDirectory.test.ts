@@ -5,7 +5,7 @@ import {loadSourceDirectoryState} from './nationalSourceDirectory';
 import {loadPublicProviderProfile} from './publicProviderProfile';
 import {loadNpiDetails} from './providerRegistryDetails';
 import {departmentProfile,profileSourceKey} from './departmentIdentity';
-import {allReviewedStateAwardLinks,resolveStateEmsAwards,stateEmsAwardRecords} from './stateEmsAwards';
+import {allReviewedStateAwardLinks,resolveStateEmsAwards,stateEmsAwardRecords,reviewedStateAwardEvidence} from './stateEmsAwards';
 import {isAgencyOperator,isReviewedNamedRescueOperator,hasProviderServiceName} from './providerServiceName';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {canCreateRegistryAccount} from './registryAccountLink';
@@ -170,4 +170,14 @@ test('Idaho cross-edition batch reaches real public profiles and source funding 
   for(const [id,key,,purpose,cents] of expected){const award=result.byProvider[key].find(row=>row.evidenceId===id)!;assert.ok(award);assert.equal(Math.round(award.amount!*100),cents);assert.equal(award.equipmentSource?.text,purpose);assert.equal(award.status,'Awarded');assert.equal(award.spendBy,undefined);assert.equal((award as unknown as Record<string,unknown>).quantity,undefined);}
   assert.equal(Object.values(result.byProvider).flat().reduce((sum,row)=>sum+Math.round(row.amount!*100),0),89773474);
  }finally{globalThis.fetch=saved;}
+});
+
+test('reviewed award evidence keeps native legal names separately from canonical operating labels',()=>{
+ for(const [key,legal,display] of [['NPI:1982727988','COUNTY OF GOODING','Gooding County EMS'],['NPI:1881691491','COUNTY OF POWER','Power County EMS'],['NPI:1558372847','COUNTY OF LEMHI','Lemhi County Ambulance']]){
+  const row=reviewedStateAwardEvidence.find(item=>item.registryKey===key);
+  assert.equal(row?.registryName,legal);assert.ok(row?.reportedNames?.includes(display));
+  assert.ok(row?.funding?.every(a=>a.identityReview?.providerName===display));
+ }
+ assert.equal(isReviewedNamedRescueOperator('ID','1669525978','PRIEST LAKE EMERGENCY MEDICAL TECHNICIANS, INC.'),true);
+ assert.equal(isReviewedNamedRescueOperator('ID','1669525978','West Priest Lake Fire Department'),false);
 });

@@ -68,7 +68,7 @@ import {
   type PublicProviderProfile,
 } from '../src/services/publicProviderProfile';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
-import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
+import { findProviderEvidenceByConfirmedKeys, resolveCanonicalProviderEvidence, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
@@ -77,7 +77,7 @@ import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './
 import { enrollmentSourceObservation, type MatchCandidate } from '../src/services/officialEligibilityEvidence';
 import { reconcileWaRates, waRateObservation, waReportedServiceCounties, type WaRate, type WaRateShard } from '../src/services/waAmbulanceRates';
 import { clinicalCoverageFlags, physicianCmsRecord, physicianCmsSnapshot, retainedPhysicianApiReceipts } from '../src/services/physicianCmsEvidence';
-import { assertRetainedEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
+import { assertRetainedEvidence, assertRetainedAliasEvidence, observationKey } from '../src/services/reconcileProviderEvidence';
 import type { FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { NationalReconciliation, fundingStatus, holdStatus, reportedFundingCountyIndex, type Route } from './nationalReconciliation';
 
@@ -980,11 +980,14 @@ for (const state of Object.keys(manifest.byState).sort()) {
       const presented=new Set((brief.evidence?.funding??[]).map(observationKey));
       for(const award of retainedAwards)assert.ok(presented.has(observationKey(award)),'Retained award absent from canonical brief: '+profileSourceKey(row.ref)+' '+award.title);
     }
-    if (brief.evidenceRegistryKey) {
-      const retained = retainedEvidenceByKey.get(brief.evidenceRegistryKey);
-      assert.ok(retained && brief.evidence, 'Missing retained provider evidence '+brief.evidenceRegistryKey);
-      assertRetainedEvidence(retained,brief.evidence);
-      attachedEvidence.add(brief.evidenceRegistryKey);
+    const retainedRouteEvidence=resolveCanonicalProviderEvidence(state,profileSourceKey(row.ref));
+    assert.equal(brief.evidenceRegistryKey,retainedRouteEvidence.evidence?.registryKey,'Canonical evidence projection identity differs');
+    for(const sourceKey of retainedRouteEvidence.sourceKeys){
+      const retained=retainedEvidenceByKey.get(sourceKey);
+      assert.ok(retained&&brief.evidence,'Missing retained provider evidence '+sourceKey);
+      if(retained.registryKey===brief.evidence.registryKey)assertRetainedEvidence(retained,brief.evidence);
+      else assertRetainedAliasEvidence(retained,brief.evidence,retainedRouteEvidence.allowedKeys);
+      attachedEvidence.add(sourceKey);
     }
     assert.ok(
       brief.records.length && brief.facts.some((r) => r.kind === 'identity'),

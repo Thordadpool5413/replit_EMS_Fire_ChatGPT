@@ -10,7 +10,7 @@ import { reconcileProviderEvidence } from './reconcileProviderEvidence';
 import { departmentAliases, departmentProfile, profileSourceKey } from './departmentIdentity';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import {
-  findProviderEvidenceByConfirmedKeys,
+  resolveCanonicalProviderEvidence,
   linkedBillingOrganization,
   type DepartmentMetric,
   type ProviderEquipmentEvidence,
@@ -136,7 +136,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
   const ref = departmentProfile(input),
     key = profileSourceKey(ref);
   const keys = [key, ...departmentAliases(ref.state, key)];
-  const localEvidence = findProviderEvidenceByConfirmedKeys(keys);
+  const localEvidence = resolveCanonicalProviderEvidence(ref.state,key).evidence;
   const unavailable = new Set<string>();
   async function read<T>(label: string, task: Promise<T>): Promise<T | undefined> {
     try {

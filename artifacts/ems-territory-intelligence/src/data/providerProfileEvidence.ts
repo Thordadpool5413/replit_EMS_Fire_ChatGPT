@@ -24,7 +24,8 @@ import { municipalProcurementDecisions } from './municipalProcurementDecisions';
 import { municipalMonitorEvidence } from './municipalMonitorEvidence';
 import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
 import { northCarolinaCountyEmsEvidence } from '../services/reviewedMunicipalAmbulance';
-import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
+import { reconcileProviderEvidence, reconcileConfirmedAliasEvidence } from '../services/reconcileProviderEvidence';
+import { departmentAliases, departmentKey } from '../services/departmentIdentity';
 import { reviewedStateAwardEvidence } from '../services/stateEmsAwards';
 import { officialStateIdentityEvidence } from '../services/officialStateIdentityEvidence';
 import type { ReviewedStateAwardLink } from './stateEmsAwardTypes';
@@ -849,6 +850,20 @@ export function findProviderEvidenceByConfirmedKeys(keys: string[]): ProviderEvi
   const identities = new Set(keys.map(key => registryEvidenceMatches.get(key)?.fdid ?? key));
   const matches = providerProfileEvidence.filter(entry => identities.has(entry.registryKey));
   return reconcileProviderEvidence(matches);
+}
+
+/** Resolve all evidence records belonging to a verified canonical route.
+ * The generic key lookup still rejects unrelated records. Route-specific
+ * reconciliation is authorized exclusively by the existing native aliases. */
+export function resolveCanonicalProviderEvidence(state:string,key:string){
+  if((departmentKey(state,key)??key)!==key)throw Error('Canonical evidence requested for alias '+key);
+  const allowedKeys=new Set([key,...departmentAliases(state,key)]);
+  const identities=new Set([...allowedKeys].map(native=>registryEvidenceMatches.get(native)?.fdid??native));
+  const matches=providerProfileEvidence.filter(entry=>identities.has(entry.registryKey));
+  if(matches.length<=1)return {evidence:matches[0],sourceKeys:matches.map(row=>row.registryKey),allowedKeys};
+  const evidence=reconcileConfirmedAliasEvidence(key,allowedKeys,matches);
+  if(!evidence)throw Error('Conflicting canonical evidence identities for '+key);
+  return {evidence,sourceKeys:matches.map(row=>row.registryKey),allowedKeys};
 }
 
 function linkedSourceId(evidence: ProviderEvidence | undefined, prefix: string) {

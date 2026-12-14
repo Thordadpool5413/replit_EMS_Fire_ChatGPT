@@ -59,3 +59,28 @@ export function assertRetainedEvidence(retained: ProviderEvidence, actual: Provi
   const actualNames = new Set(actual.reportedNames ?? [actual.registryName]);
   for(const name of retained.reportedNames ?? [retained.registryName])if(!actualNames.has(name))throw Error('Retained source name lost: '+retained.registryKey);
 }
+
+/** Reconcile observations only after the caller has resolved the same canonical
+ * route using the authoritative native identity index. Original source keys
+ * and names remain in the retained input; only the display projection is
+ * normalized. Arbitrary distinct organization keys still fail closed. */
+export function reconcileConfirmedAliasEvidence(
+  canonicalKey:string, allowedKeys:ReadonlySet<string>, rows:readonly ProviderEvidence[],
+):ProviderEvidence|undefined {
+  if(!rows.length||!allowedKeys.has(canonicalKey)||rows.some(row=>!allowedKeys.has(row.registryKey)))return undefined;
+  if(rows.length===1)return rows[0];
+  const primary=rows.find(row=>row.registryKey===canonicalKey)??rows[0];
+  return reconcileProviderEvidence([primary,...rows.filter(row=>row!==primary)].map(row=>({
+    ...row,registryKey:primary.registryKey,registryName:primary.registryName,
+    reportedNames:[...new Set([row.registryName,...(row.reportedNames??[])])],
+  })));
+}
+
+/** Verify each original observation independently against the actual canonical
+ * brief without changing the retained source identity or original values. */
+export function assertRetainedAliasEvidence(retained:ProviderEvidence, actual:ProviderEvidence, allowedKeys:ReadonlySet<string>){
+  if(!allowedKeys.has(retained.registryKey)||!allowedKeys.has(actual.registryKey))
+    throw Error('Unconfirmed retained evidence alias: '+retained.registryKey);
+  assertRetainedEvidence({...retained,registryKey:actual.registryKey,
+    reportedNames:[...new Set([retained.registryName,...(retained.reportedNames??[])])]},actual);
+}

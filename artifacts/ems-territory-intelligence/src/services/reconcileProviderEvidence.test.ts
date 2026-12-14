@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertRetainedEvidence, reconcileProviderEvidence, observationKey } from './reconcileProviderEvidence';
-import { findProviderEvidenceByConfirmedKeys, type ProviderEvidence } from '../data/providerProfileEvidence';
+import { assertRetainedEvidence, assertRetainedAliasEvidence, reconcileConfirmedAliasEvidence, reconcileProviderEvidence, observationKey } from './reconcileProviderEvidence';
+import { findProviderEvidenceByConfirmedKeys, resolveCanonicalProviderEvidence, type ProviderEvidence } from '../data/providerProfileEvidence';
 
 const source = { label: 'Isolated test source', date: '2025', url: 'https://example.test/report' };
 const base: ProviderEvidence = { registryKey: 'FDID:ZZ:test', registryName: 'Test provider' };
@@ -147,4 +147,31 @@ test('retained observation fields must survive the actual canonical brief, not m
   assert.throws(()=>assertRetainedEvidence(retained,{...actual,quality:[actual.quality![1]]}),/observation lost/);
   assert.throws(()=>assertRetainedEvidence(retained,{...actual,billing:[]}),/billing/);
   assert.throws(()=>assertRetainedEvidence(retained,{...actual,registryKey:'other'}),/identity changed/);
+});
+
+test('authoritative canonical route preserves distinct native alias observations without suppressing either',()=>{
+ const canonical:ProviderEvidence={registryKey:'FDID:MN:36302',registryName:'International Falls Fire Department',identitySources:[source]};
+ const alias:ProviderEvidence={registryKey:'NPI:1386704674',registryName:'CITY OF INTERNATIONAL FALLS',funding:[{title:'Original ambulance grant',amount:235512.6,status:'Awarded',basis:'Source amount; not inventory',source}]};
+ const allowed=new Set([canonical.registryKey,alias.registryKey]);
+ const projected=reconcileConfirmedAliasEvidence(canonical.registryKey,allowed,[alias,canonical])!;
+ assert.equal(projected.registryKey,canonical.registryKey);
+ assert.equal(projected.registryName,canonical.registryName);
+ assert.equal(projected.funding?.[0].amount,235512.6);
+ assert.ok(projected.reportedNames?.includes(alias.registryName));
+ assert.doesNotThrow(()=>assertRetainedAliasEvidence(alias,projected,allowed));
+ assert.doesNotThrow(()=>assertRetainedAliasEvidence(canonical,projected,allowed));
+ assert.throws(()=>assertRetainedAliasEvidence(alias,{...projected,funding:[]},allowed),/funding/);
+ assert.equal(reconcileConfirmedAliasEvidence(canonical.registryKey,new Set([canonical.registryKey]),[alias,canonical]),undefined);
+ assert.equal(reconcileProviderEvidence([alias,canonical]),undefined);
+});
+
+test('International Falls crosswalk and retained native NPI grant reach one existing canonical route',()=>{
+ const result=resolveCanonicalProviderEvidence('MN','FDID:MN:36302');
+ assert.ok(result.sourceKeys.includes('NPI:1386704674'));
+ assert.ok(result.sourceKeys.includes('FDID:MN:36302'));
+ assert.equal(result.evidence?.registryKey,'FDID:MN:36302');
+ assert.ok(result.evidence?.identitySources?.some(row=>row.label.includes('State Fire Marshal')));
+ assert.ok(result.evidence?.funding?.some(row=>row.amount===235512.6));
+ assert.ok(result.evidence?.reportedNames?.includes('CITY OF INTERNATIONAL FALLS'));
+ assert.throws(()=>resolveCanonicalProviderEvidence('MN','NPI:1386704674'),/requested for alias/);
 });

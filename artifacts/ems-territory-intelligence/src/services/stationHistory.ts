@@ -34,9 +34,16 @@ export const stationSourceMeasurementLabels={
  FRST_MBRS:'Fire personnel',EMS_MBRS:'EMS personnel',TOTALPERS:'Total personnel',
 } as const;
 export type StationSourceIdentity={providerKey:string;basis:string;stationId?:string;scope:'historical-site-identity-only'|'historical-site-measures'};
-export type StationSourceRecord={id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity};
+export type StationSourceRecord={id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;routes?:readonly {state:string;route:string}[]};
 export function filterStationSourceRecords(rows:readonly StationSourceRecord[],state='all',county?:string){
  return rows.filter(row=>row.stationObservation&&(state==='all'||row.sourceState===state)&&(!county||row.sourceCounty===county));
+}
+/** The generated ledger's verified canonical route is the only provider attribution.
+ * Source geography, a matching name or FDID, and candidate routes are not authority.
+ * Include historical identity-only observations without promoting them to operational measures. */
+export function filterProviderStationSourceRecords(rows:readonly StationSourceRecord[],state:string,route:string){
+ return rows.filter(row=>row.stationObservation&&row.status==='linked'&&row.stationIdentity&&
+  row.routes?.length===1&&row.routes[0].state===state&&row.routes[0].route===route);
 }
 export async function loadStationSourceRecords(state='all',signal?:AbortSignal):Promise<StationSourceRecord[]>{
  // Reuse the exact generated per-state ledger instead of downloading the

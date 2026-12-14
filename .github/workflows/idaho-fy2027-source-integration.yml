@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Ensure PDF text extractor
+        run: |
+          if ! command -v pdftotext >/dev/null; then sudo apt-get update && sudo apt-get install -y poppler-utils; fi
       - name: Reproduce exact original FY2027 edition
         run: |
           mkdir -p /tmp/idaho-fy2027

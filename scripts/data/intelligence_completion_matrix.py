@@ -72,7 +72,7 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
             count=target.setdefault(dest,[0,0]);count[0]+=rows;count[1]+=fields
     categories=defaultdict(list)
     for g in groups.values():categories[g["category"]].append(g["id"])
-    assert set(FAMILIES.values())==set(contract["integrationVerification"]["sourceFamilies"])
+    assert set(FAMILIES.values())|{'historical-station-identity-only'}==set(contract["integrationVerification"]["sourceFamilies"])
 
     assert set(PUBLIC_FAMILIES)==set(contract["integrationVerification"]["populationCompletionMatrix"]["independentPublicFamilies"])
     assert set(ALL_EXACT_FAMILIES.values())<=groups.keys()
@@ -142,6 +142,8 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
                         assert actual==verify_public_family_ids(ids.get(dataset,set()),receipt_ids.get(group,[])),(st,route,dataset)
                     else:
                         assert actual==sr["groupRows"].get(group,0),(st,route,dataset)
+                    if dataset=='historical-stations':
+                        assert rows.get('historical-station-identity-only',0)==other[dataset],(st,route,'historical identity-only functional delivery')
                     checks[dataset]=verify_family(expected[dataset],actual,other[dataset])
                     totals[dataset].update(checks[dataset])
                 add(national,status);add(state,status)
@@ -172,7 +174,7 @@ def build_completion_matrix(root,out,contract,reconciliation,inventory):
         "countyEquivalents":len(county_results),"registeredFieldOccurrences":fields,"unmappedFieldOccurrences":unmapped,
         "categoryCounts":national,"functionalDestinationCounts":functional_national,"functionalDestinationMeasure":"Primary public and saved section delivery contract, counts are [projected rows, registered fields]. Includes labeled summaries and source metadata; not unique records, browser or commercial calculation certification.","independentFamilyDelivery":totals,"retainedLedgerCoverage":ledger_coverage,"categoriesWithoutObservedProjection":review,
         "sourceInventoryFileCount":len(inventory["datasets"]),"sourceInventoryStaticClassifications":files,"buildLoaderReceipt":inventory.get("buildLoaderReceipt",{"status":"not_collected"}),
-        "limitations":["Build projection only, not per-route browser or commercial certification.","All registered ledgers reconcile source-to-route membership. Independent projection checks cover six supplemental and four physician row families only; other families require separate projection/functional verification.","A source row may have multiple verified provider associations; route totals are not unique source records.","Missing projection does not establish source absence or negative provider fact.","Eligibility is per metric, not blanket category exclusion.","County provider associations overlap; independent geographic records are separate.","Municipal population, private runtime and production remain unverified."]}
+        "limitations":["Build projection only, not per-route browser or commercial certification.","All registered ledgers reconcile source-to-route membership. Independent projection checks cover seven supplemental projection groups across six source families and four physician row families only; other families require separate projection/functional verification.","A source row may have multiple verified provider associations; route totals are not unique source records.","Missing projection does not establish source absence or negative provider fact.","Eligibility is per metric, not blanket category exclusion.","County provider associations overlap; independent geographic records are separate.","Municipal population, private runtime and production remain unverified."]}
     write(target/"national.json",{**result,"categoryGroups":categories,"stateResults":state_results,"countyResults":county_results})
     write(target/"geographic-source-scope.json",geo)
     print("Population completion matrix "+json.dumps(result,sort_keys=True))

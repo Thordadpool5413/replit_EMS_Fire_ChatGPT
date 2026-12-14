@@ -4,7 +4,7 @@ import {useState} from 'react';
 type Totals={profiles:number;rows:Record<string,number>;mapped:number;unmapped:number;reviewPaths:Record<string,number>};
 type Nation={schemaVersion:1;scope:string;national:Totals;states:Record<string,Totals>};
 type State={schemaVersion:1;state:string;summary:Totals;counties:Record<string,Totals>};
-const labels:Record<string,string>={'official-enrollments':'Official Medicare enrollment','official-credentials':'Official operating credentials','wa-rate-owner':'Washington rate setting','wa-contractor':'Washington contracted rates','historical-station-details':'Archived stations','secondary-practice-details':'Retained NPPES practice addresses'};
+const labels:Record<string,string>={'official-enrollments':'Official Medicare enrollment','official-credentials':'Official operating credentials','wa-rate-owner':'Washington rate setting','wa-contractor':'Washington contracted rates','historical-station-details':'Archived station measurements','historical-station-identity-only':'Original archived station identities (no current measures)','secondary-practice-details':'Retained NPPES practice addresses'};
 async function load<T>(scope:string):Promise<T>{
  const r=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/integration-verification-'+scope+'.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
  if(!r.ok)throw Error('Integration verification unavailable');

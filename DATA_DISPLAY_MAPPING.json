@@ -4111,6 +4111,46 @@
         "validation": "scripts/data/validate_integration_verification.py; src/services/supplementalPublicEvidence.test.ts"
       },
       {
+        "id": "historical-station-identity-only",
+        "category": "stations",
+        "root": "supplemental.stationIdentities",
+        "subject": "Original historical station identity-only observation; not current operating or equipment measures",
+        "fields": [
+          "sourceId",
+          "scope",
+          "providerKey",
+          "identityBasis",
+          "stationId",
+          "date",
+          "sourceUrl",
+          "name",
+          "street",
+          "city",
+          "state",
+          "zip",
+          "reportedFdid",
+          "contactDateAsReported",
+          "contactDateReported",
+          "measurements.NUMTRKS",
+          "measurements.NUMABUL",
+          "measurements.TOTAL_VEHI",
+          "measurements.FRST_MBRS",
+          "measurements.EMS_MBRS",
+          "measurements.TOTALPERS",
+          "missingMeasurements[]",
+          "sourceCounty",
+          "sourceCountyReported",
+          "sourceCountyBasis"
+        ],
+        "storage": "reconciliation-scope-{state}-historical-stations.json.gz",
+        "transform": "Exact linked canonical route and original source-row identity; preserve zero, negative and explicit missing fields. No duplicate compact measures or operational inference.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; shared provider source context, TPS, Discovery and field coaching",
+        "service": "src/services/supplementalPublicEvidence.ts -> publicFieldLineage.ts",
+        "route": "Public Stations; saved Operations; Sources/Evidence; shared account preparation",
+        "validation": "scripts/data/validate_integration_verification.py and validate_source_value_delivery.py independently compare original source values and every verified identity-only route; supplementalPublicEvidence.test.ts"
+      },
+      {
         "id": "secondary-practice-details",
         "category": "identity",
         "root": "supplemental.practices",
@@ -4729,6 +4769,7 @@
     "scope": "Existing public retained source projection and destination verification; no private row publication.",
     "sourceFamilies": [
       "historical-station-details",
+      "historical-station-identity-only",
       "official-enrollments",
       "official-credentials",
       "wa-rate-owner",
@@ -4751,7 +4792,7 @@
     ],
     "originalValueVerification": "scripts/data/validate_source_value_delivery.py independently reconstructs registered typed supplemental source values, source row counts and canonical destinations from shipped original shards.",
     "populationCompletionMatrix": {
-      "scope": "Full public provider population, per route, state and county. All registered reconciliation ledgers checked for route membership and source counts. Six supplemental and four physician families independently checked against projections; physician native source IDs retained in public receipts.",
+      "scope": "Full public provider population, per route, state and county. All registered reconciliation ledgers checked for route membership and source counts. Seven supplemental and four physician families independently checked against projections; physician native source IDs retained in public receipts.",
       "independentPublicFamilies": [
         "physician-annual",
         "physician-procedures",
@@ -4907,6 +4948,7 @@
           "stationDirectory",
           "stationDirectories",
           "historical-station-details",
+          "historical-station-identity-only",
           "secondary-practice-details",
           "fact-stations"
         ]

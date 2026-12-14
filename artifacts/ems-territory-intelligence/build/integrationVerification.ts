@@ -13,7 +13,7 @@ function add(t:Totals,p:Projected){
  for(const [id,n] of Object.entries(p.rows))t.rows[id]=(t.rows[id]??0)+n;
  for(const [id,n] of Object.entries(p.reviewPaths))t.reviewPaths[id]=(t.reviewPaths[id]??0)+n;
 }
-const groups=[['official-enrollments','enrollments','enrollmentId'],['official-credentials','credentials','credential'],['wa-rate-owner','rates','sourceRow'],['wa-contractor','contractors','row.sourceRow'],['historical-station-details','stations','sourceId'],['secondary-practice-details','practices','sourceKey']] as const;
+const groups=[['official-enrollments','enrollments','enrollmentId'],['official-credentials','credentials','credential'],['wa-rate-owner','rates','sourceRow'],['wa-contractor','contractors','row.sourceRow'],['historical-station-details','stations','sourceId'],['historical-station-identity-only','stationIdentities','sourceId'],['secondary-practice-details','practices','sourceKey']] as const;
 export async function verifySupplementalIntegration(entries:Entry[],write:(name:string,payload:string)=>Promise<void>){
  const national=empty(),states:Record<string,Totals>={};
  const delivery=new SourceDeliveryCatalog('supplemental');

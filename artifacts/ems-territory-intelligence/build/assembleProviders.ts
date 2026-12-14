@@ -106,8 +106,10 @@ function recordLoaderRead(asset:string,kind:LoaderReceipt['kind'],status:'succes
 globalThis.fetch = async (input) => {
   const url = new URL(String(input), 'https://build.local');
   assert.equal(url.origin, 'https://build.local');
-  const generated = generatedFiles.get(url.pathname);
-  if (generated !== undefined) {recordLoaderRead(url.pathname.slice(1),'generated','success');return new Response(generated);}
+  // Use the exact newly built payload for compressed state ledger requests.
+  const compressedGenerated=url.pathname.endsWith('.json.gz')?generatedFiles.get(url.pathname.slice(0,-3)):undefined;
+  const generated = generatedFiles.get(url.pathname)??compressedGenerated;
+  if (generated !== undefined) {recordLoaderRead(url.pathname.slice(1),'generated','success');return new Response(compressedGenerated!==undefined?gzipSync(generated):generated);}
   const file = path.resolve(root, '.' + url.pathname);
   assert.ok(file.startsWith(root));
   const asset='artifacts/ems-territory-intelligence/public/'+path.relative(root,file).split(path.sep).join('/');

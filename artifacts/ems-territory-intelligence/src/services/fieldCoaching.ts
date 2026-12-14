@@ -51,11 +51,17 @@ export function coachingPrompt(account:CoachingAccount,topic:CoachingTopic):Prom
  * workflow question. Never create a task or change an opportunity automatically. */
 export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:SourceContext|undefined,now=Date.now()){
  if(!expected||!context||!sameProvider(expected,context.provider.ref))return [];
- return productAccountPlans(context,now).flatMap(p=>p.workflowQuestions.map(q=>({
+ const product=productAccountPlans(context,now).flatMap(p=>p.workflowQuestions.map(q=>({
   id:q.id,label:p.label+' · '+q.role,question:q.question,limitations:q.limitations,sources:q.sources,
   action:'Verify '+p.label+' workflow with '+q.role+'. Review the dated source and confirm current scope and relevance.',
   measure:'Record a verified workflow requirement or an explicit evidence gap, responsible role and agreed review date. Reference '+q.sources[0].observationId+'.'
  })));
+ const sites=context.observations.filter(o=>o.groupId==='historical-station-identity-only'&&o.scope==='station'&&o.kind==='observation'&&o.identityBasis==='native').slice(0,5).map(o=>({
+  id:'historical-site/'+o.observationId,label:'Historical site · '+String(o.fields.find(f=>f.field==='name')?.value??'Verify site'),question:o.question,limitations:o.limitation,sources:[o],
+  action:'Verify historical site and current operating responsibility with operations leadership; request a current station and asset record.',
+  measure:'Confirm site, apparatus and equipment assignment, responsible role and review date, or record an explicit gap. Reference '+o.observationId+'.'
+ }));
+ return [...product,...sites];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

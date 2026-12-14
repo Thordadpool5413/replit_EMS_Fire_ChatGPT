@@ -99,6 +99,17 @@ def validate(root,receipt_check=None):
     rates=read(root/"wa-ambulance-rates.json")
     historical_provider_routes={}
     historical_measure_sites={}
+    historical_ledger=read(root/"reconciliation-source-historical-stations.json")["records"]
+    identities=defaultdict(list)
+    for row in historical_ledger:
+        identity=row.get('stationIdentity') or {}
+        if row['status']!='linked' or identity.get('scope')!='historical-site-identity-only':continue
+        assert len(row['routes'])==1
+        target=row['routes'][0];o=row['stationObservation'];sid=row['id']
+        assert sid.startswith(target['state']+'/') and o['state']==target['state']==row['sourceState']
+        assert o['sourceUrl']=='https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Critical_Infrastructure_Map_Service/FeatureServer/12/'+sid.split('/',1)[1]
+        record=dict(sourceId=sid,scope=identity['scope'],providerKey=identity['providerKey'],identityBasis=identity['basis'],stationId=identity.get('stationId'),date=o['archiveCollectionDate'],sourceUrl=o['sourceUrl'],name=o['name'],street=o['street'],city=o['city'],state=o['state'],zip=o['zip'],reportedFdid=o['reportedFdid'],contactDateAsReported=o['contactDateAsReported'],contactDateReported=o['contactDateAsReported'] is not None,measurements=o['measurements'],missingMeasurements=sorted(k for k,v in o['measurements'].items() if v is None),sourceCounty=row.get('sourceCounty'),sourceCountyReported=row.get('sourceCountyReported'),sourceCountyBasis=row.get('sourceCountyBasis'))
+        identities[(target['state'],target['route'])].append(record)
     for state,summary in national["states"].items():
         shard=read(root/("integration-verification-"+state+".json"))
         directory=read(root/(state+".json"))
@@ -118,6 +129,7 @@ def validate(root,receipt_check=None):
                 "wa-rate-owner":[dict(r,observedOn=rates["observedOn"],sourceUrl=rates["sourceUrl"]) for r in rates["byProfile"].get(key,[])] if state=="WA" else [],
                 "wa-contractor":[dict(r,observedOn=rates["observedOn"],sourceUrl=rates["sourceUrl"]) for r in rates["byContractorProfile"].get(key,[])] if state=="WA" else [],
                 "historical-station-details":[dict(r,sourceUrl="https://services.arcgis.com/XG15cJAlne2vxtgt/ArcGIS/rest/services/Critical_Infrastructure_Map_Service/FeatureServer/12") for r in stations.get(native_key(ref),[])],
+                "historical-station-identity-only":identities.get((state,key),[]),
                 "secondary-practice-details":by_route.get((state,key),[]),
             }
             native=(state,native_key(ref))
@@ -166,14 +178,15 @@ def validate(root,receipt_check=None):
         assert source_key not in contractor_rows
         same_profile+=1
     assert same_profile==sum(row["disposition"]=="same_rate_setting_profile" for row in audit.values())
-    historical_ledger=read(root/"reconciliation-source-historical-stations.json")["records"]
     historical_identity_only=verify_historical_delivery(historical_ledger,historical_provider_routes,historical_measure_sites)
     assert len(historical_measure_sites)==total["rows"]["historical-station-details"]
+    assert set(identities)<=visited
+    assert total["rows"].get("historical-station-identity-only",0)==historical_identity_only
     for group,dataset in {"official-enrollments":"official-enrollment","official-credentials":"official-credential","wa-rate-owner":"wa-rates","wa-contractor":"wa-contractors","historical-station-details":"historical-stations","secondary-practice-details":"nppes-practices"}.items():
         covered=same_profile if group=="wa-contractor" else historical_identity_only if group=="historical-station-details" else 0
         assert total["rows"][group]+covered==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
     assert sum(mapped_paths.values())==total['mapped']
-    return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile,historicalIdentityOnlyRowsDeliveredInSourceLedger=historical_identity_only)
+    return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile,historicalIdentityOnlyRowsDeliveredInSourceLedger=historical_identity_only,historicalIdentityOnlyRowsDeliveredInSharedContext=historical_identity_only)
 
 if __name__=="__main__":
     root=Path("artifacts/ems-territory-intelligence/dist/public/data/providers")

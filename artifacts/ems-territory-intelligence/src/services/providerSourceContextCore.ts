@@ -136,6 +136,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(s==='physician')return 'Physician or source-reported group measures, not agency clinical outcomes or agency billing.';
  if(g.id==='medicaid')return 'Published Medicaid transport and mileage claim lines and paid cents for the named billing NPI and reporting year. Small cells suppressed; not unique transports, agency revenue, denial rates or purchasing funds.';
  if(s==='billing-organization')return 'Billing organization or source-reported billing scope, not operating-agency clinical outcomes, revenue or reimbursement beyond the reported measure.';
+ if(g.id==='historical-station-identity-only')return 'Historical identity-only source observation; no publishable positive operational measures or station phone. Zero, missing and negative source values remain distinct. Not current fleet, staffing, installed equipment, ownership, service area or purchasing authority.';
  if(s==='station')return 'Reported station or directory information; historical records do not establish current staffing, fleet or service territory.';
  if(s==='source-edition'||s==='geography')return 'Source edition or geographic context. Do not attribute aggregate figures to the provider.';
  if(s==='unresolved')return 'Formatted or unresolved scope. Use original evidence before attributing a claim.';
@@ -166,6 +167,7 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(s==='physician')return 'Which current medical direction responsibilities and agency-specific quality measures can be confirmed separately?';
  if(g.id==='medicaid')return 'Which billing organization, reporting period and service lines are relevant, and which current financial records can confirm the actual operating agency relationship and budget?';
  if(s==='billing-organization')return 'Which legal entity, reporting period and billing scope does this record cover?';
+ if(g.id==='historical-station-identity-only')return 'Verify whether this historical site is still operated by the reported provider, which apparatus and medical equipment are assigned there, and who owns the deployment and replacement decisions. Request a current dated station and asset record.';
  if(s==='station')return 'Is this still a physical operating station, and which assets and responsibilities are current?';
  if(s==='geography'||s==='source-edition'||s==='unresolved')return 'Which part of this context applies to this exact provider, and what direct evidence supports that?';
  if(g.category==='procurement'||g.category==='funding')return 'What is the current status, authorized scope and next permissible milestone of this documented event?';
@@ -185,7 +187,7 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
 function sourceFor(g:FieldGroup,row:FieldValue[]){
  const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
  const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate');
- const label=g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
+ const label=g.id==='historical-station-identity-only'?'Original HIFLD historical station observation':g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
  return {url:isArchivedContactGroup(g.id)?archivedContactLocator(g,row)?.url??'':publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
 // Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.
@@ -200,7 +202,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  case 'official-enrollments':if(id('npi')&&id('enrollmentId'))native=[id('npi'),id('enrollmentId')];break;
  case 'official-credentials':if(id('reportedState')&&id('scope')&&id('credential'))native=[id('reportedState'),id('scope'),id('credential')];break;
  case 'wa-rate-owner':case 'wa-contractor':namespace='wa-rate-source';if(id('sourceRow','row.sourceRow'))native=[id('observedOn'),id('sourceRow','row.sourceRow')];break;
- case 'historical-station-details':if(id('sourceId'))native=[id('sourceUrl'),id('sourceId')];break;
+ case 'historical-station-details':case 'historical-station-identity-only':if(id('sourceId'))native=[id('sourceUrl'),id('sourceId')];break;
  case 'reviewed-provider-geography':if(id('sourceId')&&id('source.url'))native=[id('source.url'),id('sourceId')];break;
  case 'secondary-practice-details':if(id('sourceKey'))native=[id('sourceUrl'),id('sourceKey')];break;
  case 'medical-oversight':if(id('id'))native=[id('source.url'),id('id')];break;
@@ -248,10 +250,12 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
  const cats=new Set<string>();
  const documentReference=candidates.find(o=>o.groupId==='equipment-document-references');
  const assetReference=candidates.find(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'));
- const breadthLimit=12-byDimension.size-(documentReference?1:0)-(assetReference?1:0);
+ const historicalIdentity=candidates.find(o=>o.groupId==='historical-station-identity-only');
+ const breadthLimit=12-byDimension.size-(documentReference?1:0)-(assetReference?1:0)-(historicalIdentity?1:0);
  for(const o of candidates){if(preparation.length>=breadthLimit)break;if(cats.has(o.category))continue;if(select(o))cats.add(o.category);}
  if(documentReference)select(documentReference);
  if(assetReference)select(assetReference);
+ if(historicalIdentity)select(historicalIdentity);
  for(const d of operationalDimensions){if(preparation.length>=12)break;if(preparation.some(o=>operationalDimension(o)===d))continue;const o=byDimension.get(d);if(o&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;if(!cats.has(o.category)&&select(o))cats.add(o.category);}
  for(const o of candidates){if(preparation.length>=12)break;select(o);}
@@ -266,6 +270,7 @@ export function assertProjectionDelivery(context:SourceContext,projections:reado
  if(new Set(context.preparation.map(o=>o.revisionId+'/'+o.scope)).size!==context.preparation.length)throw Error('Duplicate preparation evidence');
  const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});
  if(new Set(opKeys).size!==opKeys.length)throw Error('Duplicate operational preparation evidence');
+ if(context.observations.some(o=>o.groupId==='historical-station-identity-only')&&!context.preparation.some(o=>o.groupId==='historical-station-identity-only'))throw Error('Historical site identity missing from bounded preparation');
  if(context.observations.some(o=>o.groupId==='equipment-document-references')&&!context.preparation.some(o=>o.groupId==='equipment-document-references'))throw Error('Equipment reference missing from bounded preparation');
  if(context.observations.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'))&&!context.preparation.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope')))throw Error('Asset lifecycle observation missing from bounded preparation');
  const expectedDimensions=new Set(context.observations.map(operationalDimension).filter(Boolean));

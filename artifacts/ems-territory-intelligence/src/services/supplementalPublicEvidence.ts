@@ -2,7 +2,7 @@ import {departmentProfile,profileSourceKey} from './departmentIdentity';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {parseOfficialEligibility} from './officialEligibilityEvidence';
 import {parseWaRateShard} from './waAmbulanceRates';
-import {loadStationHistory,stationHistorySource} from './stationHistory';
+import {loadStationHistory,stationHistorySource,loadStationSourceRecords,historicalIdentityOnlyProjection} from './stationHistory';
 import {loadAllMonthlySecondaryRows,type MonthlySecondaryRow} from './nppesMonthlySecondary';
 
 import type {ReviewedPracticeCountyEvidence} from './countyPracticeLocations';
@@ -48,18 +48,26 @@ const stations=new Map<string,ReturnType<typeof loadStationHistory>>();
 function stationIndex(state:string){
  let pending=stations.get(state);if(!pending){pending=loadStationHistory(state).catch(e=>{stations.delete(state);throw e;});stations.set(state,pending);}return pending;
 }
+const originalStationIdentities=new Map<string,Promise<ReturnType<typeof historicalIdentityOnlyProjection>>>();
+function identityStationIndex(state:string){
+ let pending=originalStationIdentities.get(state);
+ if(!pending){pending=loadStationSourceRecords(state).then(rows=>historicalIdentityOnlyProjection(rows,state)).catch(e=>{originalStationIdentities.delete(state);throw e;});originalStationIdentities.set(state,pending);}
+ return pending;
+}
 // Runtime failures are isolated by source family. The strict build loader below
 // still fails verification if any required source is unavailable.
 export const supplementalSourceLabels={
  official:'Official enrollment and credentials',
  wa:'Washington ambulance rates and contractor relationships',
  history:'Historical station records',
+ identityHistory:'Original historical station identity-only observations',
  practices:'NPPES secondary practice addresses',
 } as const;
 type Sources={
  official:ReturnType<typeof officialIndex>;
  wa:ReturnType<typeof ratesIndex>|Promise<undefined>;
  history:ReturnType<typeof stationIndex>;
+ identityHistory:ReturnType<typeof identityStationIndex>;
  practices:ReturnType<typeof practiceIndex>;
 };
 export async function settleSupplementalSources(sources:Sources){
@@ -67,17 +75,18 @@ export async function settleSupplementalSources(sources:Sources){
  async function read<K extends keyof Sources>(key:K):Promise<Awaited<Sources[K]>|undefined>{
   try{return await sources[key];}catch{unavailable.push(key);return undefined;}
  }
- const [official,wa,history,practice]=await Promise.all([read('official'),read('wa'),read('history'),read('practices')]);
- return {official,wa,history,practice,unavailable:unavailable.sort()};
+ const [official,wa,history,identityHistory,practice]=await Promise.all([read('official'),read('wa'),read('history'),read('identityHistory'),read('practices')]);
+ return {official,wa,history,identityHistory,practice,unavailable:unavailable.sort()};
 }
 export async function loadSupplementalPublicEvidenceResult(input:ProviderProfileRef){
  const ref=departmentProfile(input);
  if(!/^[A-Z]{2}$/.test(ref.state))throw Error('Invalid provider state');
  const key=ref.source+'/'+ref.id;
- const {official,wa,history,practice,unavailable}=await settleSupplementalSources({
+ const {official,wa,history,identityHistory,practice,unavailable}=await settleSupplementalSources({
   official:officialIndex(ref.state),
   wa:ref.state==='WA'?ratesIndex():Promise.resolve(undefined),
   history:stationIndex(ref.state),
+  identityHistory:identityStationIndex(ref.state),
   practices:practices??=(practiceIndex().catch(e=>{practices=undefined;throw e;})),
  });
  const e=official?.byProfile[key];
@@ -87,6 +96,7 @@ export async function loadSupplementalPublicEvidenceResult(input:ProviderProfile
   rates:wa?(wa.byProfile[key]??[]).map(r=>({...r,observedOn:wa.observedOn,sourceUrl:wa.sourceUrl})):[],
   contractors:wa?(wa.byContractorProfile[key]??[]).map(r=>({...r,observedOn:wa.observedOn,sourceUrl:wa.sourceUrl})):[],
   stations:(history?.[profileSourceKey(ref)]??[]).map(r=>({...r,sourceUrl:stationHistorySource})),
+  stationIdentities:identityHistory?.get(key)??[],
   practices:practice?.get(route(ref))??[],
  }};
 }

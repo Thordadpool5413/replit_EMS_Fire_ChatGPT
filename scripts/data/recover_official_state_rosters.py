@@ -133,7 +133,7 @@ def utah_rows(data):
     for table,ordinal,cells in p.rows:
         if len(cells)==2 and re.fullmatch(r"\d{5}",cells[1]) and cells[0]:
             fdids.append({"kind":"fdid","fdid":cells[1],"departmentName":cells[0],
-                          "page":1,"table":table,"row":ordinal,"sourceUrl":UT_URL})
+                          "reportedCounty":"","page":1,"table":table,"row":ordinal,"sourceUrl":UT_URL})
         elif len(cells)==11 and cells[0] and cells[0].casefold()!="department":
             # Only institutional columns. Deliberately exclude names, personal
             # contact numbers and mailing addresses from persisted data.

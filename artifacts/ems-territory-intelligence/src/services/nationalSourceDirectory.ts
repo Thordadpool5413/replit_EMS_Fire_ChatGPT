@@ -77,8 +77,8 @@ export function loadSourceDirectoryState(state:string):Promise<SourceDirectoryRe
    const ambulanceTaxonomy = billing.taxonomies.some(code => code.startsWith('3416'));
    if (active && ambulanceTaxonomy && reviewedMunicipalAmbulance(state, npi, row[2])) return true;
    // Require the exact native identity and active ambulance taxonomy; the
-   // individual review is not a general life-saving-crew name exception.
-   if (active && ambulanceTaxonomy && billing.legalName === row[2] &&
+   // individual review is not a general rescue or hospital name exception.
+   if (active && !row[9] && ambulanceTaxonomy && billing.legalName === row[2] &&
        isReviewedNamedRescueOperator(state, npi, row[2])) return true;
    return isTransportBillingOperator(row[2], npi, active, ambulanceTaxonomy, ambulanceOperators);
   });

@@ -410,3 +410,7 @@ The official [FY2027 EMSAVE award schedule](https://ems.idaho.gov/wp-content/upl
   }
 ]
 ```
+
+### Verified original integration
+
+GitHub Actions run 49206269925, artifact 16714414162 independently retrieved the original FY2027 PDF and reproduced all 39 retained rows ($1,699,640). The original and layout hashes are pinned in `build/importIdahoEmsAwards.ts`; `research/idaho-emsave-fy2027-source-receipt.json` retains the acquisition receipt. The existing state-award resolver now consumes this edition. Eight independently reviewed recipient rows ($154,115.72) are eligible for exact canonical attachment; 31 remain in review. These are grant awards, not installed devices, supplier relationships or available funds. Production deployment is not asserted.

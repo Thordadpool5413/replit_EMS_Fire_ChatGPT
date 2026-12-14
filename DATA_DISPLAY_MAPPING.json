@@ -62,6 +62,36 @@
       ],
       "verification": "build/importIdahoEmsaveVehicleAwards.ts; src/services/idahoEmsAwards.test.tsx; scripts/check-idaho-multiyear-award-display.mjs"
     },
+    "idaho-emsave-fy2027": {
+      "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf",
+      "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveFy2027AwardRecords.json",
+      "identity": "idahoEmsAwardLinks.ts: exact FY2027 source row -> reviewed state-qualified FDID, NPI or NERIS; 31 unresolved rows remain candidates",
+      "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
+      "database": "Public bundled evidence; not a PostgreSQL write, private source snapshot or production import",
+      "public": "Existing canonical provider profile -> ProviderEquipmentFunding",
+      "saved": "FocusedProviderProfile existing publicEvidence -> equipment and purchasing sections",
+      "geography": "Provider-native recipient link to existing geographic associations; never infer service territory or copy to all agencies in a county",
+      "fields": [
+        "funding.title",
+        "funding.amount",
+        "funding.stateAward",
+        "funding.recipient",
+        "funding.awardCycle",
+        "funding.rowId",
+        "funding.documentId",
+        "funding.source",
+        "funding.identityReview"
+      ],
+      "excludedInferences": [
+        "current equipment inventory",
+        "delivered quantity",
+        "payment",
+        "supplier",
+        "last vendor",
+        "clinical outcomes"
+      ],
+      "verification": "build/importIdahoEmsAwards.ts; src/services/idahoEmsAwards.test.tsx; scripts/data/validate_national_reconciliation.py; independent original source acquisition"
+    },
     "idaho-emsave-fy2025": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY2025-Award-List-Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsAwardRecords.json",
@@ -4421,6 +4451,7 @@
         "src/data/stateEmsAwardRecords.json",
         "src/data/idahoEmsAwardRecords.json",
         "src/data/idahoEmsaveVehicleAwardRecords.json",
+        "src/data/idahoEmsaveFy2027AwardRecords.json",
         "public/data/national-aed-procurement.json",
         "build/data/texas-fire-grants.json.gz"
       ],

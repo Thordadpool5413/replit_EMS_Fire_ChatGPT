@@ -1,6 +1,7 @@
 import importedRows from '../data/stateEmsAwardRecords.json';
 import idahoRows from '../data/idahoEmsAwardRecords.json';
 import idahoVehicleRows from '../data/idahoEmsaveVehicleAwardRecords.json';
+import idahoFy2027Rows from '../data/idahoEmsaveFy2027AwardRecords.json';
 import { reviewedStateAwardLinks } from '../data/stateEmsAwardLinks';
 import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
@@ -8,7 +9,7 @@ import type { ProviderEvidence, ProviderFundingEvidence } from '../data/provider
 import { observationKey } from './reconcileProviderEvidence';
 
 export const stateEmsAwardRecords: readonly StateEmsAward[] = [
-  ...importedRows, ...idahoRows, ...idahoVehicleRows,
+  ...importedRows, ...idahoRows, ...idahoVehicleRows, ...idahoFy2027Rows,
 ] as StateEmsAward[];
 export const allReviewedStateAwardLinks = [...reviewedStateAwardLinks, ...reviewedIdahoAwardLinks];
 const packet = {

@@ -1,3 +1,4 @@
+import {retainedGeographicScope} from './retainedGeographicScope';
 // Federal grant details supplement the exact original FEMA row, not an inferred purchase.
 export type ReviewedFederalGrantPurchase={awardNumber:string;recipient:string;recipientUei:string;purpose:string;scope:'nonmedical-communications';status:'payment-reported';supplier:string;product:string;requestedQuantity:number;recommendedAgreementCeiling:number;reportedPaymentApproximate:number;reportedReimbursementApproximate:number;paymentDate:string;reimbursementDate:string;authority:string;checkedOn:string;opportunityDisposition:'exclude-grant-from-medical-pipeline';limitation:string;evidence:{kind:'grant-purpose'|'solicitation-award'|'award-status'|'payment';date:string;sourceUrl:string;detail:string}[]};
 export type FederalGrantDetail={id:string;femaSourceUrl:string;sourceUrl:string;observedOn:string;payloadSha256:string;awardNumber:string;recipient:string;recipientUei:string|null;recipientDuns:string|null;parentRecipient:string|null;parentUei:string|null;state:string;recipientCountyFips:string|null;performanceState:string|null;performanceCountyFips:string|null;description:string|null;startDate:string|null;endDate:string|null;lastModifiedDate:string|null;obligation:number|null;outlay:number|null;accountObligation:number|null;accountOutlay:number|null;nonFederalFunding:number|null;totalFunding:number|null;assistanceListing:'97.044';reviewedPurchase?:ReviewedFederalGrantPurchase};
@@ -30,6 +31,7 @@ export function parseFederalGrantEdition(input:unknown):FederalGrantEdition{
  return input as unknown as FederalGrantEdition;
 }
 export function selectFederalGrantGeography(edition:FederalGrantEdition,state:string,county?:string){
+ if(state==='all'?county!==undefined:!retainedGeographicScope(state,county))return [];
  return edition.records.flatMap(record=>{
   const recipient=(state==='all'||record.state===state)&&(!county||record.recipientCountyFips===county);
   const performance=record.performanceState!==null&&(state==='all'||record.performanceState===state)&&(!county||record.performanceCountyFips===county);

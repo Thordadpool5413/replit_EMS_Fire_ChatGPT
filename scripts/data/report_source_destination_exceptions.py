@@ -157,6 +157,18 @@ def report(root,out,contract,registry=REGISTRY):
                  presentationVerification="not_established_by_field_counts") for k,v in sorted(declared.items())]
     from federal_field_investigation import audit_federal_field_paths, classify_unobserved
     federal_audit=audit_federal_field_paths(root,states,field,declared)
+    geographic_receipt=out/"federal-geographic-field-receipt.json"
+    geographic=None
+    if geographic_receipt.exists():
+        from verify_federal_geographic_receipt import verify_federal_geographic_receipt
+        geographic=verify_federal_geographic_receipt(root,read(geographic_receipt),declared,inventory['provenance']['gitHead'])
+        for key,trace in federal_audit['paths'].items():
+            path=declared[key]['field']
+            trace['geographicOriginalValueOccurrences']=geographic['populatedPaths'].get(path,0)+geographic['heldPopulatedPaths'].get(path,0)
+            assert geographic['populatedPaths'].get(path,0)==trace['independentEditionOccurrences'],key
+            assert geographic['heldPopulatedPaths'].get(path,0)==trace['heldArchiveOccurrences'],key
+        geographic['unobservedProviderPathsWithVerifiedGeographicValues']=sum(not mapped[key] and trace['geographicOriginalValueOccurrences']>0 for key,trace in federal_audit['paths'].items())
+        federal_audit['geographicDelivery']=geographic
     write(out/"federal-field-path-verification.json",federal_audit)
     investigations=[dict(v,**classify_unobserved(v,federal_audit["paths"].get(v["key"]))) for v in fields if not v["occurrences"]]
     write(out/"unobserved-field-investigation.json",{
@@ -281,7 +293,7 @@ def report(root,out,contract,registry=REGISTRY):
         "heldSourceRecords":held,"retainedIdentityReview":{"records":sum(identity_review_counts.values()),"groups":len(identity_groups),"byDataset":dict(identity_review_counts),"scope":"Original retained review evidence and exact grouping; not identity resolution"},"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
         "providerLinkedGeographyReview":{"records":geography_reviewed,"byClassification":dict(geography_counts),"scope":"Retained exact-source assessment; not a county assignment or exception closure"},
         "unobservedFieldInvestigation":dict(Counter(v["investigationStatus"] for v in investigations)),
-        "federalFieldPathVerification":{"editionRecords":federal_audit["editionRecords"],"attachedUniqueRecords":federal_audit["attachedUniqueRecords"]},
+        "federalFieldPathVerification":{"editionRecords":federal_audit["editionRecords"],"attachedUniqueRecords":federal_audit["attachedUniqueRecords"],"independentGeographicDelivery":None if geographic is None else {k:v for k,v in geographic.items() if k not in {'populatedPaths','heldPopulatedPaths','unregisteredPaths'}}},
         "retainedDatasetInventory":len(inventory["datasets"]),
         "retainedDatasetFileScope":inventory["datasetInventory"],
         "staticInventoryProvenance":inventory["provenance"],

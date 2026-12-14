@@ -4747,6 +4747,21 @@
       "consumer": "NationalReconciliationPanel / HistoricalStationSourceFields; shared StationContactHistory on public and saved provider profiles; useDiscoverySources / DiscoveryCoach via exact canonical route",
       "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, original county FIPS, corroborated historical point county fallback, identity-only disposition and exact NERIS site, parent and station label; focused route, renderer and Discovery tests; check-evidence-cycle.mjs verifies retained identity-only source values on the public provider route"
     },
+    "federalGeographicOriginalValueDelivery": {
+      "datasets": [
+        "funding-other",
+        "funding-afg"
+      ],
+      "sources": [
+        "federal-award-details.json",
+        "federal-afg-award-details.json",
+        "federal-afg-archive.json"
+      ],
+      "projection": "Reuse the existing funding and retained-awards registered field paths, preserving original scalar types and native array positions. Held contract conflicts expose registered annual observations independently.",
+      "consumer": "Existing ClinicalGeographyCoverage / RetainedFederalGeography / RetainedFederalGrantGeography / FederalGrantArchiveGeography and shared FederalOriginalValues renderer.",
+      "validation": "build/verifyFederalGeography.ts executes native parsers, geographic selectors and original-value renderer; scripts/data/verify_federal_geographic_receipt.py independently compares all built source fields and national, 51 jurisdiction and 3144 county source memberships. Existing source-destination exception summary reports independently verified geographic paths separately from provider projections.",
+      "limits": "No change to provider identity, geographic assignment, source grain, award counts, commercial scoring or production certification. Explicit source geography only. Do not add the independent geographic projection to provider mapping counts."
+    },
     "stateScopedLedgerDelivery": {
       "scope": "Existing reconciliation source ledgers; exact state native/verified route membership. County and provider inspectors further filter by their independently validated scopes. National originals remain accessible.",
       "asset": "reconciliation-scope-{state}-{dataset}.json.gz",

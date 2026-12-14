@@ -189,3 +189,8 @@ Billing, identity, display, coverage and validation requirements remain in progr
 ## December 6 retained NERIS and NFIRS operational intelligence delivery
 
 Operational, staffing, stations, identity, display, coverage and validation requirements remain in progress. Bounded retained source delivery preserves actual original department observations and native station facts. Department totals are not station, municipality or service-area measurements. No requirement is closed pending exact-head source, rendered and deployment verification.
+
+
+## December 14 existing-data mapping completion increment
+
+The user-authorized mapping-first directive takes priority over broad acquisition and unrelated features. Baseline main f96a287: 45,581 profiles, 51 jurisdictions, 3,144 counties; 1,406 registered provider field pathways, 1,066 observed, 340 unobserved; 508 of 894 retained files with observed build reads; 103,705 held relationships. This increment addresses the 178 independent federal field pathways with original values outside provider projection: existing national/state/county funding consumers now expose every registered original retained scalar with original array positions, null/empty/zero distinctions, lazy expansion and pagination. Reuse the existing allowlist and retained selectors; do not attach independent geography to provider records. Exact built-edition projection and source-scope verification is integrated into the existing source-destination report. Actual closure counts, final-head CI, broader file/consumer/API/database disposition and deployed verification remain pending. No new source acquisition, provider identity promotion or commercial calculation changes.

@@ -1,3 +1,4 @@
+import {retainedGeographicScope} from './retainedGeographicScope';
 import {validateFederalTransactionHistory,type FederalTransactionHistory} from './federalTransactionLifecycle';
 // Exact retained public award details. Source recipient is a contractor, not an inferred end user.
 export const federalRetainedFields=["recipientName","recipientUei","recipientDuns","recipientId","parentRecipientName","parentRecipientUei","recipientState","recipientCity","recipientCounty","recipientCountyFips","performanceState","performanceCity","performanceCounty","performanceCountyFips","description","contractType","dateSigned","performanceStart","performanceEnd","lastModified","totalObligation","totalOutlay","accountObligation","accountOutlay","baseExercisedOptions","baseAllOptions","subawardCount","totalSubawardAmount","awardingAgency","awardingSubAgency","awardingOffice","fundingAgency","fundingSubAgency","fundingOffice","naics","naicsDescription","psc","pscDescription","solicitationId","competition","setAside","numberOfOffers","pricingType"] as const;
@@ -57,6 +58,7 @@ export function parseFederalAwardDetailEdition(input:unknown):FederalAwardDetail
  return input as unknown as FederalAwardDetailEdition;
 }
 export function federalGeographicDetails(edition:FederalAwardDetailEdition,state:string,county?:string){
+ if(state==='all'?county!==undefined:!retainedGeographicScope(state,county))return [];
  return edition.records.flatMap(record=>{
   const f=record.fields;
   const recipient=(state==='all'||f.recipientState===state)&&(!county||f.recipientCountyFips===county);
@@ -65,6 +67,7 @@ export function federalGeographicDetails(edition:FederalAwardDetailEdition,state
  });
 }
 export function federalCountyConflicts(edition:FederalAwardDetailEdition,state:string,county?:string){
+ if(state==='all'?county!==undefined:!retainedGeographicScope(state,county))return [];
  return (edition.heldCountyConflicts??[]).flatMap(record=>{
   const original=(state==='all'||record.originalState===state)&&(!county||record.originalCountyFips===county);
   const reported=(state==='all'||record.reportedState===state)&&(!county||record.reportedCountyFips===county);

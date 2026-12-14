@@ -30,6 +30,15 @@ test('retained source rows conserve status counts and verified routes only',asyn
  assert.deepEqual(files['reconciliation-scope-FL-test.json'].records.map((r:{id:string})=>r.id),['1','2']);
  assert.deepEqual(files['reconciliation-scope-GA-test.json'].records.map((r:{id:string})=>r.id),['1']);
  assert.equal(files['reconciliation-scope-FL-test.json'].state,'FL');
+ // The exact same held source row is available as a research candidate to both
+ // accounts, including the out-of-source-state candidate. It is not counted.
+ for(const [state,route] of [['FL',a.route],['GA',b.route]]){
+  const research=files['reconciliation-research-'+state+'.json'];
+  assert.deepEqual(research.byRoute[route],[0]);
+  assert.deepEqual(research.records[0].row,files['reconciliation-source-test.json'].records[1]);
+  assert.equal(research.records.length,1);
+ }
+ assert.equal(files['reconciliation-GA.json'].providers[b.route].test,1);
 });
 test('reject duplicate identities, unverified assignments and phantom routes',async()=>{
  const e=fixture();

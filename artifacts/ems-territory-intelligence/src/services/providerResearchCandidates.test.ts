@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {researchCandidatesFor,researchCandidateSummary,researchSection,type ResearchCandidateEdition} from './providerResearchCandidates';
+import {candidateResearchObservation,makeContext,formatSourceContext} from './providerSourceContextCore';
+import {mergeDiscoverySourceContext,equipmentComparisonFacts} from './discoverySourceContextCore';
+import {coachingWorkflowOptions} from './fieldCoaching';
+const ref={state:'FL',source:'registry' as const,id:'usfa:FL:1'};
+const row={id:'FL/123',status:'identity_conflict' as const,reason:'Conflicting retained FDID',sourceState:'GA',candidates:[{state:'FL',route:'registry/usfa:FL:1'},{state:'GA',route:'registry/usfa:GA:2'}]};
+const edition:ResearchCandidateEdition={schemaVersion:1,state:'FL',records:[{dataset:'historical-stations',label:'Archived stations',section:'stations',row}],byRoute:{'registry/usfa:FL:1':[0,0]}};
+test('account candidate routes remain separate from confirmed intelligence and reach working preparation',()=>{
+ const records=researchCandidatesFor(edition,ref);
+ assert.equal(records.length,1);
+ assert.deepEqual(researchCandidatesFor(edition,{...ref,id:'other'}),[]);
+ assert.throws(()=>researchCandidatesFor({...edition,byRoute:{'registry/usfa:other':[0]}},{...ref,id:'other'}),/source binding/);
+ const context={...makeContext(ref,'?profile=FL/registry/usfa:FL:1',[]),researchCandidates:records};
+ const observation=candidateResearchObservation(ref,records[0]);
+ assert.equal(observation.scope,'unresolved');
+ assert.match(researchCandidateSummary(records[0]).detail,/Conflicting retained FDID/);
+ assert.equal(researchSection(records[0],'saved'),'operations');
+ assert.equal(context.observations.length,0);
+ assert.match(formatSourceContext(context),/Research candidate only/);
+ const facts=mergeDiscoverySourceContext([],ref,context);
+ assert.equal(facts.length,1);
+ assert.equal(facts[0].sourceContext?.scope,'unresolved');
+ assert.deepEqual(equipmentComparisonFacts(facts),[]);
+ assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'other'},context),[]);
+ assert.ok(coachingWorkflowOptions(ref,context).some(v=>v.id.startsWith('research-candidate/')));
+});

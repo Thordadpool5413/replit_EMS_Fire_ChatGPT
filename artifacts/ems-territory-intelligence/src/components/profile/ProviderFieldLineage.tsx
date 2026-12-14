@@ -1,4 +1,6 @@
 import React,{useState} from 'react';
+import {ProviderResearchCandidates} from './ProviderResearchCandidates';
+import {researchSection} from '../../services/providerResearchCandidates';
 import {safeLineageLink,type FieldGroup} from '../../services/publicFieldLineage';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import type {SourceObservation} from '../../services/providerSourceContextCore';
@@ -61,6 +63,7 @@ export function FunctionalFieldEvidenceView({context,mode,section,loading,error,
   {error&&<p role="alert">Section records unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
    {!!context.unavailable.length&&<p role="status">Partial source coverage: {context.unavailable.join('; ')}. Available records remain visible independently. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
+   <ProviderResearchCandidates key={context.provider.key+'/'+mode+'/'+section} records={(context.researchCandidates??[]).filter(c=>researchSection(c,mode)===section)}/>
    <p data-testid="functional-field-count" data-rows={rows} data-fields={fields}>{rows.toLocaleString()} projected records · {fields.toLocaleString()} registered values in this section.</p>
    {group?<><label>Section evidence group <select aria-label="Section evidence group" data-testid="functional-evidence-group" className="block w-full min-w-0" value={group.id} onChange={e=>{setSelected(e.target.value);setLimit(25);}}>{groups.map(g=><option key={g.id} value={g.id}>{g.id} ({g.rows.length})</option>)}</select></label>
     <p>{group.subject}. Source: {group.storage}</p>

@@ -1,5 +1,6 @@
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import React from 'react';
+import {ProviderResearchCandidates} from './ProviderResearchCandidates';
 import {CommercialPartyEvidence} from './CommercialPartyEvidence';
 import type {SourceContext} from '../../services/providerSourceContextCore';
 import {publicSourceUrl} from '../../services/providerSourceContextCore';
@@ -22,6 +23,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {loading&&<p role="status">Loading retained provider observations...</p>}
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
+   <ProviderResearchCandidates key={context.provider.key} records={context.researchCandidates??[]}/>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
    <ProductAccountQualificationPanel key={context.provider.key} context={context}/>
    <CommercialPartyEvidence parties={context.commercialParties??[]}/>

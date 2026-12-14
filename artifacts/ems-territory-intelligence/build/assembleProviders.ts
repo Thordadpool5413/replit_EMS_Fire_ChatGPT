@@ -126,7 +126,7 @@ async function publishSnapshot(name: string, payload: string) {
   if (process.argv[2]) {
     const output = path.join(process.argv[2], name);
     // State-scoped ledger copies are served compressed only; keep the national originals unchanged.
-    if (name.startsWith('reconciliation-scope-')) {
+    if (name.startsWith('reconciliation-scope-') || name.startsWith('reconciliation-research-')) {
       await writeFile(output + '.gz', gzipSync(payload));
       return;
     }

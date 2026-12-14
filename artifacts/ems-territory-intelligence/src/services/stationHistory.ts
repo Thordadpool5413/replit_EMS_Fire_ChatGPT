@@ -81,3 +81,33 @@ export async function loadStationSourceRecords(state='all',signal?:AbortSignal):
  if(records.some(row=>!row?.stationObservation))throw Error('Incomplete historical station observations');
  return records;
 }
+
+/** Historical identity-only observations are not compact operational measures. */
+export function historicalIdentityOnlyProjection(rows:readonly StationSourceRecord[],state:string){
+ const byRoute=new Map<string,HistoricalIdentityOnlyRecord[]>();
+ const seen=new Set<string>();
+ for(const row of rows){
+  if(row.status!=='linked'||row.stationIdentity?.scope!=='historical-site-identity-only'||row.routes?.length!==1)continue;
+  const route=row.routes[0];
+  if(route.state!==state)continue;
+  const o=row.stationObservation,objectId=row.id.split('/')[1];
+  if(!o||row.sourceState!==state||o.state!==state||!new RegExp('^'+state+'/\\d+$').test(row.id)||
+     o.sourceUrl!==stationHistorySource+'/'+objectId||!row.stationIdentity.providerKey||!row.stationIdentity.basis||
+     !route.route||seen.has(row.id))throw Error('Invalid historical identity-only source binding');
+  seen.add(row.id);
+  const value:HistoricalIdentityOnlyRecord={sourceId:row.id,scope:row.stationIdentity.scope,providerKey:row.stationIdentity.providerKey,
+   identityBasis:row.stationIdentity.basis,stationId:row.stationIdentity.stationId,date:o.archiveCollectionDate,sourceUrl:o.sourceUrl,
+   name:o.name,street:o.street,city:o.city,state:o.state,zip:o.zip,reportedFdid:o.reportedFdid,
+   contactDateAsReported:o.contactDateAsReported,contactDateReported:o.contactDateAsReported!==null,
+   measurements:{...o.measurements},missingMeasurements:Object.keys(o.measurements).filter(k=>o.measurements[k as keyof typeof o.measurements]===null).sort(),
+   sourceCounty:row.sourceCounty,sourceCountyReported:row.sourceCountyReported,sourceCountyBasis:row.sourceCountyBasis};
+  const list=byRoute.get(route.route)??[];list.push(value);byRoute.set(route.route,list);
+ }
+ return byRoute;
+}
+export type HistoricalIdentityOnlyRecord={
+ sourceId:string;scope:'historical-site-identity-only';providerKey:string;identityBasis:string;stationId?:string;
+ date:string;sourceUrl:string;name:string;street:string;city:string;state:string;zip:string;reportedFdid:string;
+ contactDateAsReported:number|null;contactDateReported:boolean;measurements:StationSourceObservation['measurements'];missingMeasurements:string[];
+ sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;
+};

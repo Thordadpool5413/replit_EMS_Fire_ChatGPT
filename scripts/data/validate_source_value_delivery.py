@@ -49,6 +49,10 @@ def check_values(expected,actual,allowed):
             # Scope is verified independently of the implementation's classifier.
             expected_scope={'linked_operating_identity':'geography','linked_billing_identity':'billing-organization'}.get(fields.get('relationship'))
             assert expected_scope is not None and r.get('scope')==expected_scope, 'Incorrect secondary practice relationship scope'
+        if r['groupId']=='historical-station-identity-only':
+            fields={f['field']:f['value'] for f in r['fields']}
+            assert r['scope']=='station' and fields['scope']=='historical-site-identity-only'
+            assert fields['sourceId'].startswith(fields['state']+'/')
         for key,prefix in [('sourceRecordId','src:'),('associationId','assoc:'),('observationId','obs:'),('revisionId','rev:')]:
             v=r[key]; assert v.startswith(prefix) and len(v)==len(prefix)+64 and all(c in '0123456789abcdef' for c in v[len(prefix):]),key
     return {'rows':len(actual),'values':sum(len(r['fields']) for r in actual)}
@@ -286,6 +290,6 @@ def main():
     audit=ReceiptAudit(APP);baseline=validate(APP,receipt_check=audit);audit.finish_state()
     assert audit.total['values']==baseline['mapped']
     assert audit.families==Counter(baseline['rows'])
-    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'nativeMedicaidProjection':verify_medicaid_population(APP),'nativeMercedIntendedApparatus':verify_merced_intended_apparatus(APP),'limitations':'Original-value comparisons cover the six retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Medicaid NPI/year tuples and source locators are independently checked against retained shards and verified billing routes. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
+    report={'publicProjection':verify_delivery_population(APP,'public'),'supplementalProjection':verify_delivery_population(APP,'supplemental'),'independentSupplementalValues':dict(audit.total),'independentSupplementalFamilies':dict(audit.families),'nativeEligibility':native_eligibility(APP),'nativeFemaAwardProjection':verify_afg_population(APP),'nativeMedicaidProjection':verify_medicaid_population(APP),'nativeMercedIntendedApparatus':verify_merced_intended_apparatus(APP),'limitations':'Original-value comparisons cover the seven retained supplemental families against independently reconstructed source shards and native PECOS/Missouri credential values. Linked FEMA AFG award IDs, original amounts, recipient, year and source URL are independently checked in both public funding groups. Medicaid NPI/year tuples and source locators are independently checked against retained shards and verified billing routes. Other registered groups are checked against the public projection, not independently against all upstream documents. Browser and production checks remain separate.'}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

@@ -662,6 +662,11 @@ try {
     assert.match(actual.text,/not current fleet or staff totals/);
     assert.equal(actual.url,identityOnly.stationObservation.sourceUrl);
     results.push({kind:'provider-original-historical-station-identity-only',profile:stationTarget.state+'/'+stationTarget.route,width,sourceId:identityOnly.id,passed:true});
+    const identityReceipts=await functionalReceipts('public','stations','historical-station-identity-only');
+    const identityReceipt=identityReceipts.find(r=>r.fields.some(f=>f.field==='sourceId'&&f.value===identityOnly.id));
+    assert.ok(identityReceipt,'Original identity-only station missing from shared functional projection');
+    assert.ok(identityReceipt.fields.some(f=>f.field==='identityBasis'&&f.value===identityOnly.stationIdentity.basis));
+    results.push({kind:'shared-functional-historical-station-identity',profile:stationTarget.state+'/'+stationTarget.route,width,sourceId:identityOnly.id,passed:true});
     stationUrl.hash='discovery';
     await send('Page.navigate',{url:stationUrl.href});await dismissOpeningSplash();
     const optionExpression='[...document.querySelectorAll(".discovery-room option")].find(o=>o.value.includes('+JSON.stringify('Historical HIFLD source observation '+identityOnly.id+';')+')&&o.value.includes('+JSON.stringify(identityOnly.stationObservation.sourceUrl)+'))';

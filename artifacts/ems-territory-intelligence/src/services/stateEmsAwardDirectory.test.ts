@@ -8,6 +8,7 @@ import {departmentProfile,profileSourceKey} from './departmentIdentity';
 import {allReviewedStateAwardLinks,resolveStateEmsAwards,stateEmsAwardRecords} from './stateEmsAwards';
 import {isAgencyOperator,isReviewedNamedRescueOperator,hasProviderServiceName} from './providerServiceName';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
+import {canCreateRegistryAccount} from './registryAccountLink';
 
 test('individually reviewed rescue operator does not broaden name-only provider eligibility',()=>{
  const name='WASHINGTON COUNTY LIFE SAVING CREW INC',npi='1295723658';
@@ -85,4 +86,58 @@ test('second Virginia equipment review batch preserves exact native award purpos
   assert.equal(result.counters.attached,1);assert.equal(result.byProvider[key][0].evidenceId,id);
   assert.equal(result.byProvider[key][0].equipmentSource?.text,purpose);
  }
+});
+
+// The FY2027 unit fixture previously derived its "canonical" identities from the
+// award review itself, hiding the actual source-directory exclusion.
+test('Idaho FY2027 North Custer award resolves through the real retained operating directory and account contract',async()=>{
+ const original=globalThis.fetch,root=new URL('../../public/',import.meta.url);
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input),'https://build.local');
+  assert.equal(url.origin,'https://build.local');
+  const file=new URL('.'+url.pathname,root);
+  assert.ok(file.href.startsWith(root.href));
+  try{return new Response(await readFile(file));}
+  catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return new Response(null,{status:404});throw error;}
+ };
+ try{
+  const state='ID',npi='1871717272',name='NORTH CUSTER HOSPITAL DISTRICT';
+  const id='ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:equipment-28';
+  assert.equal(hasProviderServiceName(name),false);
+  assert.equal(isReviewedNamedRescueOperator(state,npi,name),true);
+  assert.equal(isReviewedNamedRescueOperator('VA',npi,name),false);
+  assert.equal(isReviewedNamedRescueOperator(state,'1487764551',name),false);
+  assert.equal(isReviewedNamedRescueOperator(state,npi,'OTHER HOSPITAL DISTRICT'),false);
+  const detail=(await loadNpiDetails(state)).get(npi);
+  assert.equal(detail?.legalName,name);
+  assert.ok(detail?.taxonomies.includes('3416L0300X'));
+  assert.ok(!detail?.deactivationDate || (!!detail.reactivationDate && Date.parse(detail.reactivationDate)>Date.parse(detail.deactivationDate)));
+  const ref:ProviderProfileRef={state,source:'registry',id:'nppes:'+npi};
+  const directory=await loadSourceDirectoryState(state);
+  assert.equal(directory.filter(row=>row[0]===ref.id&&row[2]===name).length,1);
+  assert.deepEqual(departmentProfile(ref),ref);
+  const profile=await loadPublicProviderProfile(ref);
+  assert.equal(profile?.name,name);
+  assert.equal(profile?.kind,'EMS organization');
+  assert.equal(profile?.stateCode,state);
+  assert.ok(profile?.identity);
+  const identity=profile!.identity!;
+  assert.ok(canCreateRegistryAccount(identity));
+  assert.ok(isAgencyOperator({name,registryIdentity:identity}));
+  assert.equal(isAgencyOperator({name,registryIdentity:{...identity,identifier:'1487764551'}}),false);
+  assert.equal(isAgencyOperator({name,registryIdentity:{...identity,deactivatedAt:'2026-01-01'}}),false);
+  assert.equal(isAgencyOperator({name:'Other Hospital District',registryIdentity:identity}),false);
+  assert.equal(canCreateRegistryAccount({...identity,name:'Other Hospital District'}),false);
+  assert.equal(canCreateRegistryAccount({...identity,deactivatedAt:'2026-01-01'}),false);
+  const records=stateEmsAwardRecords.filter(row=>row.recordId===id);
+  assert.equal(records.length,1);
+  const resolved=resolveStateEmsAwards(state,[{key:profileSourceKey(ref),name:profile!.name}],records);
+  assert.deepEqual(resolved.candidates,[]);
+  assert.equal(resolved.counters.attached,1);
+  const award=resolved.byProvider['NPI:'+npi][0];
+  assert.equal(award.amount,32500);
+  assert.equal(award.status,'Awarded');
+  assert.equal(award.equipmentSource?.text,'Monitor/AED');
+  assert.equal((award as unknown as Record<string,unknown>).supplier,undefined);
+ }finally{globalThis.fetch=original;}
 });

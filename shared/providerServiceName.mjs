@@ -21,21 +21,31 @@ export function hasProviderServiceName(name) {
  * VDH agency 00209: https://www.vdh.virginia.gov/content/uploads/sites/23/EMS-Agency-Data-Quality-Report-March-2026.pdf
  * This review establishes an operating identity, not current licensure, service
  * scope, equipment ownership or a new commercial opportunity. */
+// Idaho: NPPES 1871717272, active 3416L0300X, 611 Clinic Rd, Challis.
+// The provider describes its district-operated 911 BLS ambulance service at
+// https://cahcinc.com/ambulance-services/; the FY2027 EMSAVE award identifies the
+// same district. Permit this exact EMS identity only, not other hospitals.
+// https://npiregistry.cms.hhs.gov/provider-view/1871717272
 export function isReviewedNamedRescueOperator(state, npi, legalName) {
-  return state === 'VA' && npi === '1295723658' &&
-    typeof legalName === 'string' && legalName.trim().toUpperCase() === 'WASHINGTON COUNTY LIFE SAVING CREW INC';
+  if (typeof legalName !== 'string') return false;
+  const name = legalName.trim().toUpperCase();
+  return (state === 'VA' && npi === '1295723658' && name === 'WASHINGTON COUNTY LIFE SAVING CREW INC') ||
+    (state === 'ID' && npi === '1871717272' && name === 'NORTH CUSTER HOSPITAL DISTRICT');
 }
 
 /** Shared eligibility for stored accounts entering the app or the agency API. */
 export function isAgencyOperator(record) {
   const name = String(record.name ?? '');
   const native = record.registryIdentity ?? {};
+  // A facility-name exclusion must not hide an individually corroborated,
+  // active EMS identity. Both the native and display names must agree.
+  if (native.sourceName === 'NPPES' && !native.deactivatedAt &&
+      isReviewedNamedRescueOperator(native.stateCode, native.identifier, native.name) &&
+      isReviewedNamedRescueOperator(native.stateCode, native.identifier, name)) return true;
   if (unrelatedProviderName(name)) return false;
   if (native.sourceName === 'USFA NFDR' || native.sourceName === 'NERIS') return true;
   if (hasProviderServiceName(name)) return true;
-  if (native.sourceName === 'NPPES') return !native.deactivatedAt &&
-    isReviewedNamedRescueOperator(native.stateCode, native.identifier, native.name) &&
-    isReviewedNamedRescueOperator(native.stateCode, native.identifier, name);
+  if (native.sourceName === 'NPPES') return false;
   return /\b(?:fire|EMS|ambulance|paramedics?)\b/i.test(String(record.agencyType ?? '')) ||
     (native.sourceName === 'State EMS' && !!native.serviceLevel && native.serviceLevel !== 'None');
 }

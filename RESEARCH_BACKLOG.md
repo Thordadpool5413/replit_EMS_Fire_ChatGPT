@@ -149,3 +149,8 @@ Complete original retained billing value delivery verification, then audit billi
 ## December 6 retained NERIS and NFIRS operational intelligence delivery
 
 Verify every retained NERIS incident and department source row and NFIRS source row, including unresolved identities. Verify native parent/child station field conservation and source address state separately from derived point county. Retained NERIS incident aggregates do not include individual classifications, response intervals or full annual call counts. NFIRS has only primary and 300-series rescue/EMS report counts for CY2024. No apparatus-level identity, historic time series or incorporated municipal boundary is inferred. Existing source-locality filtering is not verified municipal jurisdiction. Audit remaining unresolved provider links independently; preserve the existing 103,846 last-established exception baseline until fresh results. Next retained credentials/authority and operational calculation verification.
+
+
+## National retained billing identity continuation · December 14
+
+Replay the full retained 307-pair native CMS/USFA identity archive against the current directory and all retained payer identities. Preserve conflicting or unsupported rows as research candidates in the existing reconciliation ledger; never infer operating-provider, service area, current billing authority or revenue. Continue with other held NPIs using authoritative organization/credential and documented billing-service relationships. The reciprocal archive is only a subset of the nationwide payer and contact exception population; its completion does not close remaining NPI, funding, station, equipment, or functional gaps.

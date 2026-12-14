@@ -1,6 +1,7 @@
 import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './ProviderFieldLineage';
 import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
+import {ProviderRetainedOrganizationBilling} from '../RetainedOrganizationBilling';
 import { TexasLinkedLocations } from './TexasHistoricalLocationEvidence';
 import { loadDepartmentBrief } from '../../services/departmentBrief';
 import { ProviderCapabilities } from './ProviderCapabilities';
@@ -364,7 +365,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
             } />}
             {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
           {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
-            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} /></>}
+            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} />{ref&&<ProviderRetainedOrganizationBilling key={reference} record={ref}/>}</>}
           {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} record={ref} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}

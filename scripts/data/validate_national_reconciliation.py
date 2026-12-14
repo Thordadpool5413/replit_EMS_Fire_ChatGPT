@@ -884,12 +884,15 @@ def validate(d):
     contract=read(Path("DATA_DISPLAY_MAPPING.json"))["relationshipDestinations"]["datasets"]
     assert set(contract)==set(index["datasets"])
     assert all(index["datasets"][k]["destination"]==v for k,v in contract.items())
-    billing_ledger=read(d/"billing-reconciliation-national.json")["byNpi"]
+    billing_snapshot=read(d/"billing-reconciliation-national.json")
+    billing_ledger=billing_snapshot["byNpi"]
     expected["organization-billing"]=len(billing_ledger)
     # Compare all actually shipped source values against the retained editions, not only counts.
     billing_app=Path("artifacts/ems-territory-intelligence")
     billing_refs={}
     billing_source_states={}
+    ground_payer_npis=set()
+    positive_medicaid_npis=set()
     billing_original_counts=Counter()
     for digit in range(10):
         name=f"medicare-2024-{digit}.json"
@@ -905,6 +908,7 @@ def validate(d):
             assert len({(r[0],r[1]) for r in rows})==len(rows)
             billing_refs[npi]={"npi":npi,"medicare":{"shard":"data/providers/"+name,"dataset":original_medicare["dataset"],"checked":original_medicare["checked"],"rowCount":len(rows)}}
             billing_source_states[npi]=provider[2]
+            if provider[3]=='Ambulance Service Provider' and any(r[0] in {'A0427','A0429','A0433'} and (r[3] or 0)>0 for r in rows):ground_payer_npis.add(npi)
             billing_original_counts["medicareNpis"]+=1
             billing_original_counts["medicareServiceRows"]+=len(rows)
             billing_original_counts["medicarePackedFieldOccurrences"]+=sum(len(r) for r in rows)+4
@@ -918,10 +922,61 @@ def validate(d):
             assert "medicaid" not in ref
             assert all(re.fullmatch(r"\d{4}",year) and len(row)==2 and all(type(v)==int and abs(v)<=9007199254740991 for v in row) for year,row in years.items())
             ref["medicaid"]={"shard":"data/medicaid/"+name,"years":sorted(years)}
+            if any(v[0]>0 for v in years.values()):positive_medicaid_npis.add(npi)
             billing_original_counts["medicaidNpis"]+=1
             billing_original_counts["medicaidAnnualRows"]+=len(years)
             billing_original_counts["medicaidNumericFieldOccurrences"]+=2*len(years)
     assert set(billing_refs)==set(billing_ledger)
+    reciprocal_root=Path("scripts/data/evidence/primary-nppes-phone-dba-identity/2026-11-26")
+    reciprocal_zip=(reciprocal_root/"original.zip").read_bytes()
+    assert hashlib.sha256(reciprocal_zip).hexdigest()=="cdcf7a2906f271c997d4699a0fe8b9a807c6ee304ba3579cfa19a32edd00eb1f"
+    with zipfile.ZipFile(reciprocal_root/"original.zip") as archive:
+        assert archive.namelist()==["report.json"]
+        reciprocal_raw=archive.read("report.json")
+    reciprocal_sha=hashlib.sha256(reciprocal_raw).hexdigest()
+    assert reciprocal_sha=="1d3cef364553555c883bfa9646814a9e5c6afccbcf82452387cef17ff034dc4d"
+    pairs=json.loads(reciprocal_raw)["candidatePairs"]
+    recovery=billing_snapshot["reciprocalRecovery"]
+    assert recovery["sourceReportSha256"]==reciprocal_sha and recovery["sourcePairs"]==len(pairs)==307
+    decisions={r["npi"]:r for r in recovery["decisions"]}
+    assert len(decisions)==len(recovery["decisions"])==len(pairs)
+    target_counts=Counter(p["donorPrimaryKey"] for p in pairs)
+    normalized=lambda v: re.sub(r"[^A-Z0-9]","",unicodedata.normalize("NFKD",v or "").upper())
+    registry_cache={}
+    directory_cache={}
+    link_cache={}
+    for p in pairs:
+        npi=p["key"][4:];decision=decisions[npi];state=p["state"];target=p["donorPrimaryKey"]
+        assert decision["state"]==state and decision["target"]==target and decision["nameRule"]==p["nameBasis"]["rule"]
+        native=p["cmsNativeRecord"]["native"]
+        taxonomies={v for k,v in native.items() if re.fullmatch(r"Healthcare Provider Taxonomy Code_\d+",k)}
+        ground=bool(taxonomies & {"341600000X","3416L0300X"})
+        basis="ground-emergency-medicare" if ground and npi in ground_payer_npis and billing_source_states.get(npi)==state else "positive-medicaid-land-taxonomy" if "3416L0300X" in taxonomies and npi not in billing_source_states and npi in positive_medicaid_npis else "none"
+        assert decision["payerBasis"]==basis,npi
+        assert (decision["status"]=="no-retained-payer")== (npi not in billing_refs),npi
+        if decision["status"]!="linked":continue
+        assert basis!="none" and target_counts[target]==1 and p["nameBasis"]["rule"]=="normalized-complete-native-name",npi
+        assert native["NPI"]==npi and native["Entity Type Code"]=="2",npi
+        assert p["reciprocalPhoneOwners"]=={"cmsType2AmbulanceOrganizations":1,"usfaNativeDepartments":1},npi
+        if state not in registry_cache:
+            registry_cache[state]={r[0]:r for r in read(billing_app/"public/registry/national"/(state+".json"))}
+            directory_cache[state]={r["ref"]["source"]+"/"+r["ref"]["id"]:r for r in read(d/(state+".json"))}
+            link_cache[state]=read(d/("billing-links-"+state+".json"))
+        raw=registry_cache[state]["nppes:"+npi]
+        donor=registry_cache[state]["usfa:"+target[5:]]
+        route="registry/usfa:"+target[5:]
+        assert decision["route"]=={"state":state,"route":route},npi
+        assert raw[1]=="NPPES" and raw[3]==state and not raw[9] and normalized(raw[2])==normalized(p["primaryName"])==normalized(p["cmsNativeRecord"]["name"]),npi
+        assert donor[1]=="USFA" and donor[3]==state and normalized(donor[2])==normalized(p["donorOriginalName"]),npi
+        native_address=p["cmsNativeRecord"]["primaryAddress"];native_fire=p["usfaNativeRecord"]["native"]
+        assert native_address["state"]==state and native_address["country"] in ("","US") and normalized(raw[4])==normalized(native_address["city"]) and raw[5][:5]==native_address["postalCode"][:5],npi
+        assert normalized(donor[4])==normalized(native_fire["HQ city"]) and donor[5][:5]==native_fire["HQ zip"][:5],npi
+        provider=directory_cache[state][route]
+        assert normalized(provider["name"])==normalized(donor[2]) and provider["county"]==p["nativeCountyBinding"]["countyFips"],npi
+        assert link_cache[state][target]=={"npi":npi,"sourceUrl":"https://npiregistry.cms.hhs.gov/provider-view/"+npi,"matchBasis":"Reciprocal CMS and USFA source identity","corroborationUrl":"https://apps.usfa.fema.gov/registry/api/download/national"},npi
+        assert [(t["state"],t["route"]) for t in billing_ledger[npi]["routes"]]==[(state,route)],npi
+    reciprocal_counts=Counter(r["status"] for r in decisions.values())
+    print("Nationwide retained native billing identity recovery: "+json.dumps(dict(reciprocal_counts),sort_keys=True))
     billing_seen=set()
     billing_original_counts["distinctBillingNpis"]=len(billing_refs)
     practice_ledger=read(d/"practice-reconciliation-national.json")
@@ -1362,6 +1417,9 @@ def validate(d):
                 assert not row.get("sourceCounty"),npi
                 assert {(t["state"],t["route"]) for t in row.get("routes",[])}=={(t["state"],t["route"]) for t in entry["routes"]},npi
                 assert row["status"]==("linked" if entry["routes"] else "identity_unresolved"),npi
+                review=decisions.get(npi)
+                candidate=review.get("route") if review and not entry["routes"] and review["status"] not in {"linked","existing-relationship"} else None
+                assert row.get("candidates",[])==([candidate] if candidate else []),npi
                 assert row["observations"]==ref.get("medicare",{}).get("rowCount",0)+len(ref.get("medicaid",{}).get("years",[])),npi
             else:assert "billingReference" not in row,dataset
             if dataset in physician_expected:

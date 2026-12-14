@@ -46,5 +46,15 @@ class RosterTests(unittest.TestCase):
         self.assertIsNone(result[0]["providerKey"])
         self.assertEqual(len(held),1)
 
+
+    def test_michigan_blank_county_is_retained_not_inferred(self):
+        html=b'<p>Displaying 1 - 1 of 1 items Page 1 of 1</p><table><tr><td>Departmente ID: 02806</td><td>Departmente Name: Cherry Capital Airport FD</td><td>County:</td></tr></table>'
+        rows,receipt=michigan_page(html,1)
+        self.assertEqual(receipt,(1,1,1,1))
+        self.assertEqual(rows[0]["reportedCounty"],"")
+        result,_=reconcile("MI",rows,[],[["usfa:MI:02806","USFA","Cherry Capital Airport FD","","","","26055"]],[],{},{},[])
+        self.assertEqual(result[0]["disposition"],"held_missing_reported_county")
+        self.assertIsNone(result[0]["providerKey"])
+
 if __name__=="__main__":
     unittest.main()

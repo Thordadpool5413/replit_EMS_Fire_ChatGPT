@@ -119,7 +119,7 @@ def michigan_page(data, page):
         fdid=re.sub(r"^Departmente?\s+ID:\s*","",cells[0],flags=re.I)
         name=re.sub(r"^Departmente?\s+Name:\s*","",cells[1],flags=re.I)
         county=re.sub(r"^County:\s*","",cells[2],flags=re.I)
-        if re.fullmatch(r"[0-9A-Z]{5}",fdid) and name and county:
+        if re.fullmatch(r"[0-9A-Z]{5}",fdid) and name:
             result.append({"kind":"fdid","fdid":fdid,"departmentName":name,
                 "reportedCounty":county,"page":page,"table":table,"row":ordinal,
                 "sourceUrl":MI_URL+"?page="+str(page)})
@@ -171,7 +171,9 @@ def reconcile(state, fdids, neris, registry, native_neris, aliases, sites, count
         if len(by_id[code])!=1:
             status="held_duplicate_fdid"
         elif target:
-            if row.get("reportedCounty") and (not county or target[6]!=county):
+            if state=="MI" and not row.get("reportedCounty"):
+                status="held_missing_reported_county"
+            elif row.get("reportedCounty") and (not county or target[6]!=county):
                 status="held_county_conflict"
             elif name==name_key(target[2]):
                 status="verified_native_fdid"

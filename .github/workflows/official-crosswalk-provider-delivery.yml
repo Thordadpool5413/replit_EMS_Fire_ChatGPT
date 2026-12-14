@@ -1,0 +1,73 @@
+name: Verified official crosswalk provider delivery
+on:
+  push:
+    branches: [intelligence/official-crosswalk-provider-delivery-20261214]
+permissions:
+  contents: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: write
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Replay exact original evidence artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/official-crosswalk
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/16715170804/zip" > /tmp/official-crosswalk/MN.zip
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/16714776419/zip" > /tmp/official-crosswalk/WV.zip
+          python3 scripts/data/integrate_official_state_crosswalks.py --artifacts /tmp/official-crosswalk
+          git add scripts/data/evidence/official-state-crosswalk artifacts/ems-territory-intelligence/src/data/officialStateDepartmentCrosswalks.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain exact original official crosswalk editions and provider evidence'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-ems-unit.mjs
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+        env:
+          ATLAS_BUILD_LOADER_RECEIPT: ${{ github.workspace }}/generated-artifacts/provider-intelligence/build-loader-reads.json
+      - name: Verify actual national delivery and regenerate coverage
+        run: |
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-intelligence-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger
+          python3 scripts/data/validate_national_reconciliation.py
+          python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_integration_verification.py
+          python3 scripts/data/validate_source_value_delivery.py
+          node scripts/full-stack-inventory.mjs
+          node scripts/check-full-stack-inventory.mjs
+          python3 scripts/data/report_source_destination_exceptions.py
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-crosswalk-provider-delivery
+          path: |
+            artifacts/ems-territory-intelligence/src/data/officialStateDepartmentCrosswalks.json
+            scripts/data/evidence/official-state-crosswalk/
+            DATA_COVERAGE_REPORT.json
+            INTELLIGENCE_ELIGIBILITY_REPORT.json
+            generated-artifacts/provider-intelligence/
+          if-no-files-found: warn
+      - name: Publish only fully verified evidence and coverage to feature branch
+        run: |
+          git diff --check
+          git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json
+          if ! git diff --cached --quiet; then git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain independently measured official crosswalk coverage'; fi
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"

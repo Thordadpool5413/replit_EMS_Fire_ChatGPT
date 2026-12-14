@@ -31,6 +31,30 @@
     "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
   },
   "publicSourceEditions": {
+    "official-state-fdid-neris-crosswalk-mn-wv": {
+      "source": "Official Minnesota and West Virginia State Fire Marshal crosswalks, original verified editions",
+      "storage": "artifacts/ems-territory-intelligence/src/data/officialStateDepartmentCrosswalks.json",
+      "identity": "Exact original FDID route; confirmed existing alias or separately qualified reported pair. Never promote a new canonical alias automatically.",
+      "backend": "officialStateIdentityEvidence -> providerProfileEvidence -> existing loadDepartmentBrief and profile build",
+      "database": "Public source provenance only; no PostgreSQL change",
+      "public": "ProviderRecord Sources / identity evidence",
+      "saved": "Existing provider evidence lookup; no private account migration",
+      "geography": "Existing provider geographic memberships unchanged; no service territory inferred from roster county",
+      "fields": [
+        "identitySources[].label",
+        "identitySources[].date",
+        "identitySources[].url",
+        "identitySources[].excerpt"
+      ],
+      "excludedInferences": [
+        "canonical merge",
+        "current license",
+        "historical station ownership",
+        "service territory",
+        "equipment ownership"
+      ],
+      "verification": "scripts/data/integrate_official_state_crosswalks.py; src/services/officialStateIdentityEvidence.test.ts; full national build"
+    },
     "idaho-emsave-fy22-fy26": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY22-FY26-EMSAVE-Report_Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveVehicleAwardRecords.json",

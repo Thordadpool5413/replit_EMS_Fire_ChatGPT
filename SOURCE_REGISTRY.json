@@ -6,6 +6,38 @@
   "batchScope": "Public FEMA AFG recipient awards, FEMA category-E award-project rows, retained procurement records, nationwide NERIS summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
+      "id": "official-state-fdid-neris-crosswalk-mn-wv",
+      "owner": "Minnesota and West Virginia State Fire Marshals",
+      "url": "https://assets.dps.mn.gov/files/sfm/minnesota_fire_departments_fdid_nerisid.pdf",
+      "supportingSource": "https://firemarshal.wv.gov/media/39817/download?inline=",
+      "access": "Public original official PDFs; exact pinned acquisition artifacts",
+      "pagination": "Both complete original editions; 766 MN and 435 WV parsed rows plus retained unparsed identifier lines",
+      "nativeId": "Source PDF SHA-256, page and line, state-qualified FDID and reported NERIS identifier",
+      "subject": "Official reported department identity pairs; no account merge or station ownership inferred",
+      "scope": "1,201 source pairs; 1,034 existing aliases corroborated; 50 separate canonical identity candidates; 117 held. Evidence delivered to 1,084 existing FDID profiles.",
+      "reportingPeriod": "Original retained editions retrieved 2026-12-14; not current operating licensure",
+      "fields": [
+        "identitySources[].label",
+        "identitySources[].date",
+        "identitySources[].url",
+        "identitySources[].excerpt"
+      ],
+      "attribution": "Exact original artifact, original PDF and layout fingerprints, complete row replay and current native registry/alias agreement",
+      "retention": "Original public PDF and extracted layout retained under scripts/data/evidence/official-state-crosswalk",
+      "cadence": "Pinned source edition; future editions require verified replay",
+      "rateLimit": "No new public retrieval needed for replay",
+      "lastSuccessfulRetrieval": "2026-12-14",
+      "lastFailure": null,
+      "acquired": 1201,
+      "attributed": 1084,
+      "published": 0,
+      "publicationStatus": "Production publication not verified",
+      "storage": "artifacts/ems-territory-intelligence/src/data/officialStateDepartmentCrosswalks.json",
+      "evidence": "docs/official-state-crosswalk-provider-delivery.md",
+      "limitations": "50 new pairs are documentary identity evidence only; no canonical merge authorization. 117 conflicting, missing or historical review rows remain held. No provider count, station relationship, service area, equipment or current license inferred.",
+      "nextAction": "Continue official crosswalk acquisition in additional jurisdictions; reconcile historical station ownership and separately verify safe account migrations"
+    },
+    {
       "id": "national-cms-usfa-ambulance-profile-reconciliation-2026-12-01",
       "owner": "Centers for Medicare & Medicaid Services and U.S. Fire Administration",
       "url": "https://download.cms.gov/nppes/NPI_Files.html",

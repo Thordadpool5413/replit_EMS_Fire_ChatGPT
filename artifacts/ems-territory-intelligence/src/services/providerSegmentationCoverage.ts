@@ -26,3 +26,20 @@ export function segmentationByGeography(providers:readonly PortfolioDirectoryPro
  const rollup=(m:Map<string,PortfolioDirectoryProvider[]>)=>Object.fromEntries([...m].sort(([a],[b])=>a.localeCompare(b)).map(([key,rows])=>[key,measureProviderSegmentation(rows)]));
  return {national:measureProviderSegmentation(providers),states:rollup(states),counties:rollup(counties)};
 }
+
+export type ServiceSegmentationSummary=ReturnType<typeof measureProviderSegmentation>;
+export type ServiceSegmentationEdition={schemaVersion:1;state:string;summary:ServiceSegmentationSummary;counties:Record<string,ServiceSegmentationSummary>};
+export function serviceSegmentationForArea(edition:ServiceSegmentationEdition,state:string,county?:string){
+ if(edition.schemaVersion!==1||edition.state!==state||!edition.summary||!edition.counties||!Number.isSafeInteger(edition.summary.providers)||edition.summary.providers<0)throw Error('Invalid service segmentation edition');
+ if(!county)return edition.summary;
+ if(state==='all'||!/^[0-9]{5}$/.test(county))throw Error('Invalid service segmentation geography');
+ return Object.hasOwn(edition.counties,county)?edition.counties[county]:undefined;
+}
+export async function loadServiceSegmentation(state:string){
+ if(state!=='all'&&!/^[A-Z]{2}$/.test(state))throw Error('Invalid service segmentation state');
+ const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/service-segmentation-'+(state==='all'?'national':state)+'.json',{signal:AbortSignal.timeout(20000),cache:'no-store'});
+ if(!response.ok)throw Error('Reported service segmentation unavailable');
+ const edition=await response.json() as ServiceSegmentationEdition;
+ serviceSegmentationForArea(edition,state);
+ return edition;
+}

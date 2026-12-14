@@ -1,5 +1,6 @@
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
+import {matchesProviderService,type ProviderServiceClassification} from './providerServiceClassification';
 
 declare const __APP_SOURCE_COMMIT__: string;
 
@@ -13,6 +14,8 @@ export type DirectoryProvider = {
   countyMatchAddress?: string;
   countyConflict?: { registry: string; streetMatch: string };
   kind: 'ems' | 'fire' | 'combined';
+  // Optional for legacy editions. An explicit empty classification is not missing delivery.
+  serviceClassification?:ProviderServiceClassification;
   address?: string;
   point?: [number, number];
   pointBasis?: string;
@@ -20,6 +23,23 @@ export type DirectoryProvider = {
   aliases?: string[];
   otherPlaces?: { county: string; city: string; basis: string }[];
 };
+
+export type DirectoryServiceFilter={clinical:string;transport:string;context:'all'|'combined'|'fire-medical'|'unreported'|'no-medical'|'conflicting'};
+export const DEFAULT_DIRECTORY_SERVICE_FILTER:DirectoryServiceFilter={clinical:'all',transport:'all',context:'all'};
+export function activeDirectoryServiceFilter(f:DirectoryServiceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER){
+ return f.clinical!=='all'||f.transport!=='all'||f.context!=='all';
+}
+export function matchesDirectoryServiceFilter(row:DirectoryProvider,f:DirectoryServiceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER){
+ if(!activeDirectoryServiceFilter(f))return true;
+ if(f.context==='combined'&&row.kind!=='combined')return false;
+ const s=row.serviceClassification;
+ if(!s)return f.context==='combined'&&f.clinical==='all'&&f.transport==='all';
+ if(f.context==='unreported'&&s.observations.length)return false;
+ if(f.context==='no-medical'&&!s.noMedicalReported)return false;
+ if(f.context==='conflicting'&&!s.conflictingMedicalScope)return false;
+ if(f.context==='fire-medical'&&((row.kind!=='fire'&&row.kind!=='combined')||!(s.clinical.length||s.transport.length||s.communityParamedicine)))return false;
+ return matchesProviderService(s,f.clinical,f.transport);
+}
 
 const pending = new Map<string, Promise<DirectoryProvider[]>>();
 
@@ -66,6 +86,7 @@ export function filterProviders(
     zip?: string;
     query?: string;
     unassignedOnly?: boolean;
+    serviceFilter?:DirectoryServiceFilter;
   },
 ) {
   const words = (scope.query ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -86,6 +107,7 @@ export function filterProviders(
       return false;
     if (scope.zip && !row.zip.startsWith(scope.zip)) return false;
     if (scope.category !== 'all' && row.kind !== 'combined' && row.kind !== scope.category) return false;
+    if(!matchesDirectoryServiceFilter(row,scope.serviceFilter))return false;
     const searchable = [
       row.name,
       row.ref.id,

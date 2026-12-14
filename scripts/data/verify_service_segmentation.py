@@ -239,6 +239,20 @@ def main():
         fips = {c['fips'] for c in row.get('associatedCounties',[])}
         if row.get('countyFips'): fips.add(row['countyFips'])
         for code in fips: accumulate(counties[state+'/'+code],values)
+    # Software regression: published directory and geographic views use the same classifications.
+    population_by_route={(p['ref']['state'],p['ref']['source'],p['ref']['id']):p for p in snapshot['population']}
+    catalog_routes=set()
+    for state, summary in states.items():
+        directory=read(ROOT/(state+'.json'))
+        for row in directory:
+            ref=row['ref']; key=(ref['state'],ref['source'],ref['id'])
+            assert key not in catalog_routes and key in population_by_route, key
+            assert 'serviceClassification' in row and row['serviceClassification']==population_by_route[key]['serviceClassification'], key
+            catalog_routes.add(key)
+        edition=read(ROOT/('service-segmentation-'+state+'.json'))
+        assert edition=={'schemaVersion':1,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
+    assert catalog_routes==keys
+    assert read(ROOT/'service-segmentation-national.json')=={'schemaVersion':1,'state':'all','summary':nation,'counties':{}}
     assert nation == expected['national']
     assert states == expected['states']
     assert counties == expected['counties']

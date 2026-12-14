@@ -206,3 +206,25 @@ test('partial provider evidence requires a unique exact directory route, not a n
   assert.equal(exactDirectoryProvider(undefined,row.ref),undefined);
   assert.equal(exactDirectoryProvider([row],undefined),undefined);
 });
+
+test('geographic directory service filters preserve reported pairings and unknowns',()=>{
+ const original={original:'ALS NO TRANSPORT',source:'NERIS',url:'https://www.usfa.fema.gov/',date:'2026-12-01',basis:'neris-reported' as const};
+ const row:DirectoryProvider={ref:{state:'FL',source:'registry',id:'usfa:FL:1'},name:'County Fire',city:'A',zip:'12345',county:'12001',kind:'fire',
+   otherPlaces:[{county:'12003',city:'B',basis:'Reported station'}],
+   serviceClassification:{clinical:['ALS','BLS'],transport:['Transport','Nontransport'],noMedicalReported:false,conflictingMedicalScope:false,communityParamedicine:false,
+    observations:[{...original,clinical:['ALS'],transport:['Nontransport']},{...original,original:'BLS TRANSPORT',clinical:['BLS'],transport:['Transport']}]}};
+ const unknown:DirectoryProvider={...row,ref:{...row.ref,id:'usfa:FL:2'},serviceClassification:{clinical:[],transport:[],noMedicalReported:false,conflictingMedicalScope:false,communityParamedicine:false,observations:[]}};
+ const unavailable:DirectoryProvider={...unknown,ref:{...row.ref,id:'usfa:FL:3'},serviceClassification:undefined};
+ const noMedical:DirectoryProvider={...unknown,ref:{...row.ref,id:'usfa:FL:4'},serviceClassification:{...unknown.serviceClassification!,noMedicalReported:true,observations:[{...original,original:'NO MEDICAL',noMedical:true}]}};
+ const rows=[row,unknown,unavailable,noMedical],scope={category:'all' as const,countyFips:'12003'};
+ const select=(clinical:string,transport:string,context:'all'|'unreported'|'no-medical'|'fire-medical'='all')=>filterProviders(rows,{...scope,serviceFilter:{clinical,transport,context}});
+ assert.deepEqual(select('ALS','Nontransport'),[row]);
+ assert.deepEqual(select('BLS','Transport'),[row]);
+ assert.deepEqual(select('ALS','Transport'),[]);
+ assert.deepEqual(select('all','all','fire-medical'),[row]);
+ assert.deepEqual(select('all','all','unreported'),[unknown]);
+ assert.deepEqual(select('all','all','no-medical'),[noMedical]);
+ assert.deepEqual(select('unknown','unknown'),[unknown,noMedical]);
+ assert.equal(filterProviders(rows,{...scope,countyFips:'12005',serviceFilter:{clinical:'ALS',transport:'all',context:'all'}}).length,0);
+ assert.equal(filterProviders(rows,scope).length,4);
+});

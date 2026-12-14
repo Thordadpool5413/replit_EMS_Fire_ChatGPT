@@ -2,6 +2,9 @@ import type { Agency, AgencySourceRecordAssociation } from '../types';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
 import type { PublicSearchScope } from '../services/publicProviderSearch';
 import { DepartmentResults } from './DepartmentDirectory';
+import {useState} from 'react';
+import {DirectoryServiceFilters} from './DirectoryServiceFilters';
+import {activeDirectoryServiceFilter,DEFAULT_DIRECTORY_SERVICE_FILTER} from '../services/providerCatalog';
 export function PublicProviderSearch({
   scope,
   countyUnresolved = false,
@@ -20,7 +23,8 @@ export function PublicProviderSearch({
   onDecide?: (id: string, a: AgencySourceRecordAssociation) => void;
 }) {
   const { manifest, error: manifestError, retry: retryManifest } = useNationalSourceDirectory();
-  const ready = scope.state !== 'all' || scope.query.trim().length >= 2 || scope.zip.trim().length >= 3;
+  const [serviceFilter,setServiceFilter]=useState(DEFAULT_DIRECTORY_SERVICE_FILTER);
+  const ready = scope.state !== 'all' || scope.query.trim().length >= 2 || scope.zip.trim().length >= 3 || activeDirectoryServiceFilter(serviceFilter);
   const blocked = countyUnresolved;
 
   return (
@@ -49,6 +53,7 @@ export function PublicProviderSearch({
           </select>
         </label>
       </header>
+      {!blocked&&<DirectoryServiceFilters value={serviceFilter} onChange={setServiceFilter}/>}
       {manifestError && (
         <p role="alert">
           {manifestError} <button onClick={retryManifest}>Retry</button>
@@ -57,11 +62,11 @@ export function PublicProviderSearch({
       {!manifest && !manifestError && <p role="status">Loading directory…</p>}
       {blocked && <p role="alert">Select the county again to load its departments.</p>}
       {!ready && !blocked && (
-        <p>Choose a state or search nationwide by department name, city, ZIP or identifier.</p>
+        <p>Choose a state, select a reported service classification, or search nationwide by department name, city, ZIP or identifier.</p>
       )}
       {ready && !blocked && manifest && (
         <DepartmentResults
-          scope={scope}
+          scope={{...scope,serviceFilter}}
           states={scope.state === 'all' ? Object.keys(manifest.byState) : [scope.state]}
           agencies={agencies}
           onOpen={onOpen}

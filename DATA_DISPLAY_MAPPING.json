@@ -4784,6 +4784,12 @@
       "source": "Existing public reconciliation ledger, exact retained candidate routes only",
       "consumer": "loadProviderSourceContext; ProviderResearchCandidates in account preparation, Sources/Evidence and matching functional sections; Discovery, pre-call/TPS source context and field coaching questions",
       "limits": "Separate unresolved research projection; no change to verified route, geography, provider observation counts or commercial calculations; end user confirms or corrects original relationship."
+    },
+    "sharedServiceClassificationGeography": {
+      "source": "Existing canonical classifyProviderServices and linked Missouri credential merge",
+      "storage": "data/providers/{state}.json#serviceClassification; data/providers/service-segmentation-{state|national}.json",
+      "consumers": "PublicProviderSearch and AreaDepartmentDirectory via shared filterProviders; ServiceBrief; ClinicalGeographyCoverage via ProviderServiceGeography; existing portfolio equipment and segmentation consumers",
+      "scope": "Exact canonical routes and existing directory county memberships; reported paired designations; unknown and unavailable delivery distinct; no new service authority or identity inference."
     }
   },
   "transactionRelationships": {

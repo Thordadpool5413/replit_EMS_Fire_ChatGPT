@@ -16,7 +16,8 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
-import { filterProviders, loadProviderCatalog, type DirectoryProvider } from '../services/providerCatalog';
+import { activeDirectoryServiceFilter, DEFAULT_DIRECTORY_SERVICE_FILTER, filterProviders, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
+import {DirectoryServiceFilters} from './DirectoryServiceFilters';
 import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
 import type { PublicSearchScope } from '../services/publicProviderSearch';
@@ -64,7 +65,7 @@ export function DepartmentResults({
   states,
   evidenceCategory='',
   ...actions
-}: { scope: PublicSearchScope & { unassignedOnly?: boolean }; states: string[]; evidenceCategory?: EvidenceCategory|'' } & Actions) {
+}: { scope: PublicSearchScope & { unassignedOnly?: boolean;serviceFilter?:DirectoryServiceFilter }; states: string[]; evidenceCategory?: EvidenceCategory|'' } & Actions) {
   const stateKey = states.join(',');
   const query = useQuery({
     queryKey: ['department-results', stateKey],
@@ -104,7 +105,7 @@ export function DepartmentResults({
     [query.data, scope,evidenceCategory,evidenceIndex.data],
   );
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
-  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory].join(
+  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context].join(
     '|',
   );
   const pages = Math.ceil(matches.length / 8),
@@ -123,6 +124,8 @@ export function DepartmentResults({
           </button>
         </p>
       )}
+      {activeDirectoryServiceFilter(scope.serviceFilter)&&query.data?.records.some(row=>!row.serviceClassification)&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
+      {activeDirectoryServiceFilter(scope.serviceFilter)&&<p className="pr-muted">Filters use source-reported provider designations, not current operating authority or county-wide service coverage. Combined clinical/transport matches require the same source designation.</p>}
       <div className="dd-count" role="status" data-testid="public-provider-count">
         <Building2 size={16} />
         <strong>{matches.length.toLocaleString()}</strong>{' '}
@@ -278,6 +281,7 @@ export function AreaDepartmentDirectory({
   const [query, setQuery] = useState('');
   const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [evidenceCategory,setEvidenceCategory]=useState<EvidenceCategory|''>('');
+  const [serviceFilter,setServiceFilter]=useState(DEFAULT_DIRECTORY_SERVICE_FILTER);
   const [selected, setSelected] = useState<PublicSearchScope['category'] | 'stations'>(category);
   const tabs = [
     { id: 'all', label: 'All departments', Icon: Layers3 },
@@ -313,6 +317,7 @@ export function AreaDepartmentDirectory({
       <CoverageDetails state={state} county={county}/>
       {!city&&<AreaGeographyReview state={state} county={county}/>}
       {selected!=='stations'&&<label className="dd-unassigned">Evidence category <select aria-label="Filter departments by mapped evidence" value={evidenceCategory} onChange={e=>setEvidenceCategory(e.target.value as EvidenceCategory|'')}><option value="">All provider records</option>{evidenceCategories.map(key=><option key={key} value={key}>{coverageLabels[key]}</option>)}</select></label>}
+      {selected!=='stations'&&<DirectoryServiceFilters value={serviceFilter} onChange={setServiceFilter}/>}
       {!county && <label className="dd-unassigned">
         <input type="checkbox" checked={unassignedOnly} onChange={(e) => setUnassignedOnly(e.target.checked)} />
         Show only departments awaiting a county
@@ -345,7 +350,7 @@ export function AreaDepartmentDirectory({
         <DepartmentResults
           states={[state]}
           evidenceCategory={evidenceCategory}
-          scope={{ state, countyFips: county, city, zip: '', category: selected, query, unassignedOnly }}
+          scope={{ state, countyFips: county, city, zip: '', category: selected, query, unassignedOnly,serviceFilter }}
           {...actions}
         />
       )}

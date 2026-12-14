@@ -1,4 +1,5 @@
 import React from 'react';
+import {ProviderServiceGeography} from './ProviderServiceGeography';
 import './ClinicalGeographyCoverage.css';
 import {ClinicalEvidenceDirectory} from './ClinicalEvidenceDirectory';
 import {HeldClinicalRosterDirectory} from './HeldClinicalRosterDirectory';
@@ -34,6 +35,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
   const localPhysicians=reconciliation?Object.values(reconciliation.byNpi).filter(entry=>entry.routes.some(route=>(state==='all'||route.state===state)&&(!county||route.counties.includes(county)))).length:undefined;
   return <section className="cg-coverage" aria-label="Clinical and billing evidence by geography">
     <h3 className="cg-coverage__title"><HeartPulse size={18} aria-hidden="true"/> Provider intelligence · {county?'County '+county:state==='all'?'United States':state}</h3>
+    <ProviderServiceGeography state={state} county={county}/>
     <details className="cg-coverage__scope"><summary>How to read this coverage</summary><p>Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p></details>
     {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><p className="cg-coverage__claim-note">Medicare and Medicaid figures count provider profiles already in this geography that have a retained claim on a linked billing identity. The claim is not a denial rate, and it is not used to assign a county. Identities without a verified provider route stay unassigned. Medicaid years have no source county.</p><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
     <details className="cg-coverage__evidence">

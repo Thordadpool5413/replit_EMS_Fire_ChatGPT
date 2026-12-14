@@ -26,6 +26,7 @@ import { durhamCountyEmsEvidence } from './durhamCountyEmsEvidence';
 import { northCarolinaCountyEmsEvidence } from '../services/reviewedMunicipalAmbulance';
 import { reconcileProviderEvidence } from '../services/reconcileProviderEvidence';
 import { reviewedStateAwardEvidence } from '../services/stateEmsAwards';
+import { officialStateRosterEvidence } from '../services/officialStateRosterEvidence';
 import type { ReviewedStateAwardLink } from './stateEmsAwardTypes';
 
 export type ProviderEvidenceSource = {
@@ -735,6 +736,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
   ...municipalAedPurchases,
   ...departmentPublishedReports,
   ...reviewedStateAwardEvidence,
+  ...officialStateRosterEvidence(),
   ...agencyCoverageEvidence,
   ...reviewedDistrictEvidence,
   ...procurementEvidenceCycle,

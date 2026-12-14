@@ -6,6 +6,33 @@
   "batchScope": "Public FEMA AFG recipient awards, FEMA category-E award-project rows, retained procurement records, nationwide NERIS summaries and omitted department fields; no claim of complete equipment or clinical coverage",
   "sources": [
     {
+      "id": "official-institutional-fire-rosters-ut-mi",
+      "owner": "Utah and Michigan State Fire Marshals",
+      "url": "https://firemarshal.utah.gov/services/fire-department-resources/fire-department-list-and-fdids/",
+      "supportingSource": "https://fireservicedirectory.apps.lara.state.mi.us/Home/CrossRefReport",
+      "access": "Public HTTPS production institutional rosters; no test environment",
+      "pagination": "Full Michigan reported page ranges and total; Utah complete two institutional tables; fail closed on partial retrieval",
+      "nativeId": "Source page hash, table and row, state-qualified FDID and separately reported NERIS ID",
+      "subject": "Institutional name and source-reported county; existing provider identity only",
+      "scope": "Utah and Michigan institutional rows, exact native FDID and source name with county corroboration where reported; original report totals measured by the acquisition workflow",
+      "reportingPeriod": "Acquisition-date roster edition; not proof of historical ownership or license",
+      "fields": [
+        "identitySources[].label",
+        "identitySources[].date",
+        "identitySources[].url",
+        "identitySources[].excerpt"
+      ],
+      "attribution": "Exact native registry identity; no fuzzy name, cross-state or conflicting alias promotion",
+      "retention": "Scoped institutional rows and source hashes; exclude personnel names and contact data",
+      "cadence": "Explicit feature-branch acquisition, no production writer",
+      "rateLimit": "Bounded public page retrieval",
+      "publicationStatus": "Pending verified integration and production publication",
+      "storage": "artifacts/ems-territory-intelligence/src/data/officialStateRosterEvidence.json",
+      "evidence": "docs/official-state-roster-delivery.md",
+      "limitations": "Official roster county is source context, not verified service area. Historical station association still requires original historical FDID and corroborated operating name. No automatic canonical merge.",
+      "nextAction": "Measure delivered populations and independently verified historical station changes after full national build"
+    },
+    {
       "id": "national-cms-usfa-ambulance-profile-reconciliation-2026-12-01",
       "owner": "Centers for Medicare & Medicaid Services and U.S. Fire Administration",
       "url": "https://download.cms.gov/nppes/NPI_Files.html",

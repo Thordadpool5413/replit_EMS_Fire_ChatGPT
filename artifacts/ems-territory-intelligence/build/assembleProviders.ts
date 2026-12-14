@@ -31,6 +31,7 @@ import { archivedContactObservation, factSection, loadDepartmentBrief } from '..
 import { historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint } from './stationHistory';
 import {createSourceCoverageGeography} from '../../../scripts/lib/sourceCoverageGeography.mts';
 import { archivedContacts } from './archivedContacts';
+import { officialStateRosterOperatingNames } from '../src/services/officialStateRosterEvidence';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -683,7 +684,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
             : members.find((m) => m.profile.coordinates && county && m.profile.countyFips === county)?.profile
           : undefined;
     const operatingNames=members.filter(m=>m.ref.source!=='registry'||m.ref.id.startsWith('usfa:')).flatMap(m=>[m.profile.name,...(m.profile.registryFields??[]).filter(f=>f.label==='Operating name').map(f=>f.value)]);
-    stationOperatingNames.set(key,[...new Set(operatingNames.filter(Boolean))]);
+    stationOperatingNames.set(key,[...new Set([...operatingNames,...officialStateRosterOperatingNames(state,key)].filter(Boolean))]);
     const alias = new Set<string>();
     for (const m of members) {
       if (m.profile.name !== p.name) alias.add(m.profile.name);

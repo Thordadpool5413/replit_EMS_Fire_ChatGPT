@@ -31,6 +31,30 @@
     "workspaceRenderer": "artifacts/ems-territory-intelligence/src/components/profile/WorkspaceDepartmentFacts.tsx"
   },
   "publicSourceEditions": {
+    "official-institutional-fire-rosters-ut-mi": {
+      "source": "Utah State Fire Marshal FDID/NERIS directories and Michigan production FDID/county report",
+      "storage": "artifacts/ems-territory-intelligence/src/data/officialStateRosterEvidence.json",
+      "identity": "Existing exact same-state FDID and corroborated institutional name/county; new reported crosswalk pairs cannot merge accounts",
+      "backend": "officialStateRosterEvidence -> providerProfileEvidence -> loadDepartmentBrief; verified native names supplement existing historical station matcher",
+      "database": "Public source evidence only; no private account changes",
+      "public": "ProviderRecord source evidence and existing historical station section",
+      "saved": "Shared provider evidence lookup",
+      "geography": "Reported source county preserved separately; no service territory or new coordinate inferred",
+      "fields": [
+        "identitySources[].label",
+        "identitySources[].date",
+        "identitySources[].url",
+        "identitySources[].excerpt"
+      ],
+      "excludedInferences": [
+        "canonical merge",
+        "current license",
+        "current station ownership",
+        "service territory",
+        "equipment ownership"
+      ],
+      "verification": "scripts/data/recover_official_state_rosters.py; test_recover_official_state_rosters.py; src/services/officialStateRosterEvidence.test.ts; national source validators"
+    },
     "idaho-emsave-fy22-fy26": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY22-FY26-EMSAVE-Report_Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveVehicleAwardRecords.json",

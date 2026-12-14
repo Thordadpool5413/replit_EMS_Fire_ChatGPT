@@ -141,3 +141,33 @@ test('Idaho FY2027 North Custer award resolves through the real retained operati
   assert.equal((award as unknown as Record<string,unknown>).supplier,undefined);
  }finally{globalThis.fetch=original;}
 });
+
+// Exact existing canonical identities and original funding values, not a fixture derived from reviews.
+test('Idaho cross-edition batch reaches real public profiles and source funding consumers',async()=>{
+ const saved=globalThis.fetch,root=new URL('../../public/',import.meta.url);
+ globalThis.fetch=async input=>{
+  const url=new URL(String(input),'https://build.local');assert.equal(url.origin,'https://build.local');
+  const file=new URL('.'+url.pathname,root);assert.ok(file.href.startsWith(root.href));
+  try{return new Response(await readFile(file));}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return new Response(null,{status:404});throw error;}
+ };
+ try{
+  const expected=[["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:vehicles-6","NERIS:FD16015191","Wilderness Ranch Fire Protection District","Non Transport/Rescue",11500000],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-44","NERIS:FD16015191","Wilderness Ranch Fire Protection District","Cutter",1268000],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-12","NPI:1861558868","COUNCIL VALLEY AMBULANCE","CPR",1600000],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-18","FDID:ID:09302","Gateway Fire Protection District","Rad-57 Kit (3)",1198320],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:equipment-14","FDID:ID:09302","Gateway Fire Protection District","PED Restraints (3)",210105],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-19","NPI:1982727988","Gooding County EMS","IV Pumps (2)",400000],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:equipment-15","NPI:1982727988","Gooding County EMS","iPADs (3)",414400],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-30","NPI:1871717272","NORTH CUSTER HOSPITAL DISTRICT","Oximeter (2)",674698],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-34","NPI:1881691491","Power County EMS","Radios (10)",3692770],["ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:vehicles-FY2024-7","NPI:1881691491","Power County EMS","Ambulance",18500000],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-24","NPI:1558372847","Lemhi County Ambulance","Cutter",1263000],["ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:vehicles-FY2026-5","NPI:1558372847","Lemhi County Ambulance","Non-Transport/Rescue",10042000],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:vehicles-5","NPI:1558372847","Lemhi County Ambulance","Patient Transport",21500000],["ID:sha256:5cbc79aaef5e45da97d422b1fad2211a3379777254682f148a3c6cb2913d02ba:equipment-36","NPI:1669525978","PRIEST LAKE EMERGENCY MEDICAL TECHNICIANS, INC.","Radio Package (25)",851845],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:vehicles-3","NPI:1669525978","PRIEST LAKE EMERGENCY MEDICAL TECHNICIANS, INC.","Non-Transport",11500000],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:equipment-22","FDID:ID:85339","McCall Fire Protection District","Monitor/AED",3250000],["ID:sha256:c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4:equipment-23","FDID:ID:03340","Meadows Valley Fire Protection District","Communication Devices (3)",1908336]] as const;
+  const source=stateEmsAwardRecords.filter(row=>expected.some(e=>e[0]===row.recordId));
+  assert.equal(source.length,17);
+  const identities=new Map<string,{key:string;name:string}>();
+  for(const [id,key,name,purpose,cents] of expected){
+   const native=source.find(row=>row.recordId===id)!;assert.equal(native.purpose,purpose);assert.equal(Math.round(native.reportedAward*100),cents);
+   const link=allReviewedStateAwardLinks.find(row=>row.recordId===id)!;assert.equal(link.providerKey,key);assert.equal(link.providerName,name);assert.ok(link.evidenceUrls.includes(native.sourceUrl+'#page='+native.page));
+   if(identities.has(key))continue;
+   const ref:ProviderProfileRef={state:'ID',source:key.startsWith('NERIS:')?'neris':'registry',id:key.startsWith('NERIS:')?key.slice(6):key.startsWith('NPI:')?'nppes:'+key.slice(4):'usfa:'+key.slice(5)};
+   assert.equal(profileSourceKey(departmentProfile(ref)),key);
+   const profile=await loadPublicProviderProfile(ref);assert.equal(profile?.name,name,'Canonical profile: '+key);assert.equal(profile?.stateCode,'ID');
+   if(key.startsWith('NPI:')){const detail=(await loadNpiDetails('ID')).get(key.slice(4));assert.ok(detail?.taxonomies.some(t=>t.startsWith('3416')));assert.ok(!detail.deactivationDate||(detail.reactivationDate&&Date.parse(detail.reactivationDate)>Date.parse(detail.deactivationDate)));}
+   identities.set(key,{key,name:profile!.name});
+  }
+  const result=resolveStateEmsAwards('ID',[...identities.values()],source);
+  assert.equal(result.candidates.length,0);assert.equal(result.counters.attached,17);assert.equal(identities.size,10);
+  for(const [id,key,,purpose,cents] of expected){const award=result.byProvider[key].find(row=>row.evidenceId===id)!;assert.ok(award);assert.equal(Math.round(award.amount!*100),cents);assert.equal(award.equipmentSource?.text,purpose);assert.equal(award.status,'Awarded');assert.equal(award.spendBy,undefined);assert.equal((award as unknown as Record<string,unknown>).quantity,undefined);}
+  assert.equal(Object.values(result.byProvider).flat().reduce((sum,row)=>sum+Math.round(row.amount!*100),0),89773474);
+ }finally{globalThis.fetch=saved;}
+});

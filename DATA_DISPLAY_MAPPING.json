@@ -34,7 +34,7 @@
     "idaho-emsave-fy22-fy26": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY22-FY26-EMSAVE-Report_Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveVehicleAwardRecords.json",
-      "identity": "idahoEmsAwardLinks.ts: six exact report-row reviews to existing state-qualified FDID/NPI profiles; ambiguous recipients stay unattached",
+      "identity": "idahoEmsAwardLinks.ts: eight exact report-row reviews to existing state-qualified FDID/NPI profiles; ambiguous recipients stay unattached",
       "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
       "database": "Public bundled award observations; not a PostgreSQL write, private source snapshot or production import",
       "public": "?profile=ID/registry/{provider-key}#equipment -> ProviderEquipmentFunding",
@@ -65,7 +65,7 @@
     "idaho-emsave-fy2027": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsaveFy2027AwardRecords.json",
-      "identity": "idahoEmsAwardLinks.ts: exact FY2027 source row -> reviewed state-qualified FDID, NPI or NERIS; 31 unresolved rows remain candidates",
+      "identity": "idahoEmsAwardLinks.ts: exact FY2027 source row -> reviewed state-qualified FDID, NPI or NERIS; 25 unresolved rows remain candidates",
       "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
       "database": "Public bundled evidence; not a PostgreSQL write, private source snapshot or production import",
       "public": "Existing canonical provider profile -> ProviderEquipmentFunding",
@@ -95,7 +95,7 @@
     "idaho-emsave-fy2025": {
       "source": "https://ems.idaho.gov/wp-content/uploads/2026/06/FY2025-Award-List-Final.pdf",
       "storage": "artifacts/ems-territory-intelligence/src/data/idahoEmsAwardRecords.json",
-      "identity": "idahoEmsAwardLinks.ts: exact document-row review -> state-qualified FDID; unreviewed rows remain candidates",
+      "identity": "idahoEmsAwardLinks.ts: exact document-row review -> state-qualified FDID, NPI or NERIS; 25 unresolved rows remain candidates",
       "backend": "Existing Replit Vite assembly -> data/providers/awards-ID.json; resolveStateEmsAwards -> loadDepartmentBrief",
       "database": "Public bundled evidence; not a PostgreSQL write, private source snapshot or production import",
       "public": "?profile=ID/registry/usfa:ID:{fdid}#equipment -> ProviderEquipmentFunding",

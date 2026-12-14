@@ -205,7 +205,7 @@ export function ServiceBrief({
   const label = identityCandidate ? 'NPPES organization listing'
     : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
   const clinical=clinicalCoverageFlags(data?.evidence);
-  const service=data?classifyProviderServices(data.records,data.evidence):undefined;
+  const service=directoryRow?.serviceClassification??(data?classifyProviderServices(data.records,data.evidence):undefined);
   const facts = selectFacts([...(data?.facts ?? []), ...workspaceFacts]),
     lead = facts[0],
     Lead = lead ? symbols[lead.kind] : ClipboardList;
@@ -266,7 +266,7 @@ export function ServiceBrief({
         </a>
       )}
       {status}
-      {(service||ref.state==='MO')&&<ProviderServiceClassificationView record={ref} service={service??classifyProviderServices([])} compact/>}
+      {(service||ref.state==='MO')&&<ProviderServiceClassificationView record={directoryRow?.serviceClassification?undefined:ref} service={service??classifyProviderServices([])} compact/>}
       {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
         <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
           {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">

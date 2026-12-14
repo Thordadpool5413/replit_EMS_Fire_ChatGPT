@@ -402,6 +402,7 @@ type PartyCounts={profilesEvaluated:number;profilesWithParties:number;relationsh
 const emptyPartyCounts=():PartyCounts=>({profilesEvaluated:0,profilesWithParties:0,relationships:0,byRole:{}});
 const partyNational=emptyPartyCounts(),partyStates:Record<string,PartyCounts>={};
 for (const state of Object.keys(manifest.byState).sort()) {
+  const stateEquipmentStart=equipmentEvidencePriorityInputs.length;
   fieldLineage.start(state);
   const partyState=partyStates[state]=emptyPartyCounts();
   await publishSnapshot('ambulance-operators-' + state + '.json', JSON.stringify(cmsAmbulanceOperators.get(state) ?? []));
@@ -1170,6 +1171,15 @@ for (const state of Object.keys(manifest.byState).sort()) {
     assert.ok(input.serviceClassification);
     input.serviceClassification=mergeReportedCredentialServices(input.serviceClassification,entry.credentials,official.shard.credentialObservedOn);
   }
+  // Use the exact post-credential-merge classification already used by portfolio segmentation.
+  const classifications=new Map(equipmentEvidencePriorityInputs.slice(stateEquipmentStart).map(p=>[p.ref.source+'/'+p.ref.id,p.serviceClassification]));
+  assert.equal(classifications.size,rows.length,'Service classification directory population '+state);
+  for(const row of rows){
+    const service=classifications.get(row.ref.source+'/'+row.ref.id);
+    assert.ok(service,'Missing canonical service classification '+state+'/'+row.ref.id);
+    row.serviceClassification=service;
+  }
+  if(process.argv[2])await writeFile(path.join(process.argv[2],state+'.json'),JSON.stringify(rows));
   for(const [route,facts] of Object.entries(scopeFactsByProfile)){
     const entry=official.shard.byProfile[route];
     facts.officialEnrollmentRows=entry?.enrollments.length??0;
@@ -1530,6 +1540,14 @@ assert.equal(
 );
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
+const serviceSegmentation=segmentationByGeography(equipmentEvidencePriority.population!);
+await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:1,state:'all',summary:serviceSegmentation.national,counties:{}}));
+for(const state of Object.keys(manifest.byState)){
+ const summary=serviceSegmentation.states[state];
+ assert.ok(summary,'Missing state service segmentation '+state);
+ const counties=Object.fromEntries(Object.entries(serviceSegmentation.counties).filter(([key])=>key.startsWith(state+'/')).map(([key,value])=>[key.split('/')[1],value]));
+ await publishSnapshot('service-segmentation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary,counties}));
+}
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');
 assert.equal(commercialCoverage.total.providers,counts.profiles);
@@ -1546,7 +1564,7 @@ if(buildReceiptPath){
  const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
  assert.match(sourceCommit,/^[a-f0-9]{40,64}$/);
  await mkdir(path.dirname(buildReceiptPath),{recursive:true});
- await writeFile(path.join(path.dirname(buildReceiptPath),'service-segmentation-rollups.json'),JSON.stringify({sourceCommit,scope:'Source-reported classifications; overlapping county membership and segments, not licensing or installed inventory.',...segmentationByGeography(equipmentEvidencePriority.population!)})+'\n');
+ await writeFile(path.join(path.dirname(buildReceiptPath),'service-segmentation-rollups.json'),JSON.stringify({sourceCommit,scope:'Source-reported classifications; overlapping county membership and segments, not licensing or installed inventory.',...serviceSegmentation})+'\n');
  const vendorRollups=portfolioVendorPenetrationByGeography(equipmentEvidencePriority,commercialCoverage.asOf,censusCountyState);
  assert.ok(vendorRollups,'Vendor penetration requires complete directory evidence');
  await writeFile(path.join(path.dirname(buildReceiptPath),'vendor-penetration-rollups.json'),JSON.stringify({sourceCommit,scope:'Dated in-service reports at canonical profile grain; directory and recognized-maker denominators are distinct. Overlapping county and manufacturer counts are not additive or market share.',...vendorRollups})+'\n');

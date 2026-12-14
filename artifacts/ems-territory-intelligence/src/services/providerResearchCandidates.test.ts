@@ -10,8 +10,11 @@ const edition:ResearchCandidateEdition={schemaVersion:1,state:'FL',records:[{dat
 test('account candidate routes remain separate from confirmed intelligence and reach working preparation',()=>{
  const records=researchCandidatesFor(edition,ref);
  assert.equal(records.length,1);
- assert.deepEqual(researchCandidatesFor(edition,{...ref,id:'other'}),[]);
- assert.throws(()=>researchCandidatesFor({...edition,byRoute:{'registry/usfa:other':[0]}},{...ref,id:'other'}),/source binding/);
+ const otherRef={...ref,id:'usfa:FL:2'};
+ const otherRoute=otherRef.source+'/'+otherRef.id;
+ assert.deepEqual(researchCandidatesFor(edition,otherRef),[]);
+ // Index the unrelated account's exact lookup route so validation actually sees the forged binding.
+ assert.throws(()=>researchCandidatesFor({...edition,byRoute:{[otherRoute]:[0]}},otherRef),/source binding/);
  const context={...makeContext(ref,'?profile=FL/registry/usfa:FL:1',[]),researchCandidates:records};
  const observation=candidateResearchObservation(ref,records[0]);
  assert.equal(observation.scope,'unresolved');
@@ -23,6 +26,6 @@ test('account candidate routes remain separate from confirmed intelligence and r
  assert.equal(facts.length,1);
  assert.equal(facts[0].sourceContext?.scope,'unresolved');
  assert.deepEqual(equipmentComparisonFacts(facts),[]);
- assert.deepEqual(mergeDiscoverySourceContext([],{...ref,id:'other'},context),[]);
+ assert.deepEqual(mergeDiscoverySourceContext([],otherRef,context),[]);
  assert.ok(coachingWorkflowOptions(ref,context).some(v=>v.id.startsWith('research-candidate/')));
 });

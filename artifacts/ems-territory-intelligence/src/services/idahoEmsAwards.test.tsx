@@ -44,11 +44,11 @@ test('a partial, changed or malformed Idaho schedule fails rather than publishin
   ]) assert.throws(() => parseIdahoEmsAwards(text));
 });
 
-test('the original Idaho schedule retains prior links plus three individually reviewed equipment awards', () => {
+test('the original Idaho schedule retains all prior links and the cross-edition recipient recovery', () => {
   const resolved = resolveStateEmsAwards('ID', identities, records, reviewedIdahoAwardLinks);
-  assert.equal(Object.keys(resolved.byProvider).length, 15);
-  assert.equal(Object.values(resolved.byProvider).flat().length, 16);
-  assert.equal(resolved.candidates.length, 34);
+  assert.equal(Object.keys(resolved.byProvider).length, 23);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 25);
+  assert.equal(resolved.candidates.length, 25);
   assert.deepEqual(resolveStateEmsAwards('ID', identities, records, []).byProvider, {});
   assert.deepEqual(resolveStateEmsAwards('VA', identities, records).byProvider, {});
   const record = records[0];
@@ -69,7 +69,7 @@ test('reviewed fire identities match the bundled USFA records; EMS identities us
     assert.ok(matches[0][10]);
   }
   const emsLinks = reviewedIdahoAwardLinks.filter(link => link.providerKey.startsWith('NPI:'));
-  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1174130074', 'NPI:1720082712', 'NPI:1841291630', 'NPI:1861558868', 'NPI:1871717272', 'NPI:1962485946']);
+  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1174130074', 'NPI:1558372847', 'NPI:1669525978', 'NPI:1720082712', 'NPI:1841291630', 'NPI:1861558868', 'NPI:1871717272', 'NPI:1881691491', 'NPI:1962485946', 'NPI:1982727988']);
   for (const link of emsLinks) {
     assert.ok(link.evidenceUrls.some(url =>
       url === `https://npiregistry.cms.hhs.gov/api/?version=2.1&number=${link.providerKey.slice(4)}`));
@@ -161,24 +161,24 @@ test('the multi-year source adds 29 nonduplicate vehicle awards and cross-checks
   ));
 });
 
-test('only six individually reviewed report rows attach; ambiguous and unsupported agencies stay candidates', () => {
+test('eight individually reviewed vehicle report rows attach; ambiguous and unsupported agencies stay candidates', () => {
   const idahoRows = stateEmsAwardRecords.filter(row => row.state === 'ID' && row.cycle !== 'FY2027');
   const resolved = resolveStateEmsAwards('ID', identities, idahoRows, reviewedIdahoAwardLinks);
-  assert.equal(Object.keys(resolved.byProvider).length, 18);
-  assert.equal(Object.values(resolved.byProvider).flat().length, 22);
-  assert.equal(resolved.candidates.length, 57);
+  assert.equal(Object.keys(resolved.byProvider).length, 25);
+  assert.equal(Object.values(resolved.byProvider).flat().length, 33);
+  assert.equal(resolved.candidates.length, 46);
   assert.equal(resolved.byProvider['NPI:1962485946'].length, 2);
-  assert.equal(resolved.byProvider['NPI:1861558868'].length, 1);
+  assert.equal(resolved.byProvider['NPI:1861558868'].length, 2);
   assert.ok(!resolved.byProvider['NPI:1053801035'], 'East Boise has multiple same-locality NPI identities');
   assert.ok(!resolved.byProvider['NPI:1881582195'], 'Marsing has multiple same-locality NPI identities');
   assert.equal(resolved.candidates.filter(candidate =>
-    candidate.recordId.startsWith('ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:')).length, 23);
+    candidate.recordId.startsWith('ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:')).length, 21);
 });
 
 test('new vehicle grants appear as award evidence on exact profiles, not equipment inventory', () => {
   const newlyLinked = reviewedIdahoAwardLinks.filter(link =>
     link.recordId.startsWith('ID:sha256:69fbb80ffe27ceaba58581ce78f3ae2bee59cfcea3ff80a3fc0e1ec40539b69b:'));
-  assert.equal(newlyLinked.length, 6);
+  assert.equal(newlyLinked.length, 8);
   for (const link of newlyLinked) {
     const evidence = findProviderEvidenceByConfirmedKeys([link.providerKey])!;
     const award = evidence.funding?.find(entry => entry.evidenceId === link.recordId);
@@ -208,10 +208,10 @@ test('FY2027 complete original edition and exact provider relationships', () => 
   assert.ok(current.every(r=>stateEmsAwardRecords.some(v=>v.recordId===r.recordId)));
   const resolved=resolveStateEmsAwards('ID', identities, current, reviewedIdahoAwardLinks);
   const attached=Object.values(resolved.byProvider).flat();
-  assert.equal(attached.length,8);
-  assert.equal(Object.keys(resolved.byProvider).length,8);
-  assert.equal(resolved.candidates.length,31);
-  assert.equal(attached.reduce((s,r)=>s+Math.round(r.amount!*100),0),15411572);
+  assert.equal(attached.length,14);
+  assert.equal(Object.keys(resolved.byProvider).length,14);
+  assert.equal(resolved.candidates.length,25);
+  assert.equal(attached.reduce((s,r)=>s+Math.round(r.amount!*100),0),54194413);
   assert.ok(attached.every(r=>r.status==='Awarded' && r.spendBy===undefined && r.awardedOn===null &&
     (r as unknown as Record<string,unknown>).supplier===undefined &&
     (r as unknown as Record<string,unknown>).quantity===undefined));

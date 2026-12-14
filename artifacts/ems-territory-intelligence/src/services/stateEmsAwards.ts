@@ -7,6 +7,7 @@ import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwardTypes';
 import type { ProviderEvidence, ProviderFundingEvidence } from '../data/providerProfileEvidence';
 import { observationKey } from './reconcileProviderEvidence';
+import { reviewedOperatingProviderIdentities, reviewedOperatingProviderDisplayName } from '../../../../shared/reviewedOperatingProvider.mjs';
 
 export const stateEmsAwardRecords: readonly StateEmsAward[] = [
   ...importedRows, ...idahoRows, ...idahoVehicleRows, ...idahoFy2027Rows,
@@ -138,7 +139,16 @@ const reviewedIdentities = [...new Map(allReviewedStateAwardLinks.map(link =>
   [link.providerKey, { key: link.providerKey, name: link.providerName }])).values()];
 export const reviewedStateAwardEvidence: ProviderEvidence[] = [...new Set(stateEmsAwardRecords.map(row => row.state))].flatMap(state => {
   const resolved = resolveStateEmsAwards(state, reviewedIdentities);
-  return Object.entries(resolved.byProvider).map(([registryKey, funding]) => ({
-    registryKey, registryName: reviewedIdentities.find(provider => provider.key === registryKey)!.name, funding,
-  }));
+  return Object.entries(resolved.byProvider).map(([registryKey, funding]) => {
+    const displayName = reviewedIdentities.find(provider => provider.key === registryKey)!.name;
+    // An exact reviewed DBA is a valid directory label, not a replacement
+    // for the legal organization name in source-native profile evidence.
+    const operating = registryKey.startsWith('NPI:') ? reviewedOperatingProviderIdentities()
+      .find(row => row.state === state && row.npi === registryKey.slice(4)) : undefined;
+    if (operating && !reviewedOperatingProviderDisplayName(operating, displayName))
+      throw Error('Reviewed award display name conflicts with operating identity: ' + registryKey);
+    return {registryKey, registryName: operating?.legalName ?? displayName,
+      ...(operating?.serviceName ? {reportedNames: [...new Set([operating.legalName,operating.serviceName])]} : {}),
+      funding};
+  });
 });

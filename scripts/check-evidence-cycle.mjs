@@ -629,6 +629,43 @@ try {
   const nationalBillingRows=await billingSelect(nationalBillingSelector,heldMedicaid);
   results.push({kind:'retained-organization-billing-national-held-original-values',rows:nationalBillingRows,passed:true});
 
+  // A linked identity-only station must reach the actual public Stations view
+  // even though the older compact station directory intentionally omits it.
+  const stationLedger=await fundingLedger('historical-stations');
+  assert.equal(stationLedger.status,200);
+  const identityOnly=stationLedger.body.records.find(r=>r.status==='linked'&&r.routes?.length===1&&r.stationIdentity?.scope==='historical-site-identity-only'&&r.stationObservation);
+  assert(identityOnly,'A retained verified historical identity-only row is required');
+  const stationTarget=identityOnly.routes[0],stationUrl=new URL(base);
+  stationUrl.searchParams.set('profile',stationTarget.state+'/'+stationTarget.route);stationUrl.hash='stations';
+  const stationPanel='[data-testid="provider-historical-station-observations"]';
+  const stationSearch=stationPanel+' input[aria-label="Find an archived site"]';
+  const stationRow=stationPanel+' [data-historical-source-id='+JSON.stringify(identityOnly.id)+']';
+  for(const width of [390,1440]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:950,deviceScaleFactor:1,mobile:width<700});
+    await send('Page.navigate',{url:stationUrl.href});await dismissOpeningSplash();
+    await openUntil(stationPanel,'document.querySelector('+JSON.stringify(stationSearch)+')','provider original historical station records');
+    await ev('(()=>{const e=document.querySelector('+JSON.stringify(stationSearch)+');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(identityOnly.id)+');e.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    await wait('document.querySelector('+JSON.stringify(stationRow)+')','identity-only original station row');
+    const actual=await ev('(()=>{const p=document.querySelector('+JSON.stringify(stationRow)+');return {basis:p.querySelector("[data-testid=historical-site-identity-basis]").innerText,values:Object.fromEntries([...p.querySelectorAll("dd[data-source-field]")].map(e=>[e.dataset.sourceField,e.innerText])),text:p.innerText,url:p.querySelector("a").href};})()');
+    assert.equal(actual.basis,identityOnly.stationIdentity.basis);
+    assert.deepEqual(actual.values,Object.fromEntries(Object.entries(identityOnly.stationObservation.measurements).map(([k,v])=>[k,v===null?'Not reported':v<0?String(v)+' (negative source value; not a count)':String(v)])));
+    assert.match(actual.text,/Identity only; no publishable positive measures or station phone/);
+    assert.match(actual.text,/not current fleet or staff totals/);
+    assert.equal(actual.url,identityOnly.stationObservation.sourceUrl);
+    results.push({kind:'provider-original-historical-station-identity-only',profile:stationTarget.state+'/'+stationTarget.route,width,sourceId:identityOnly.id,passed:true});
+    stationUrl.hash='discovery';
+    await send('Page.navigate',{url:stationUrl.href});await dismissOpeningSplash();
+    const optionExpression='[...document.querySelectorAll(".discovery-room option")].find(o=>o.value.includes('+JSON.stringify('Historical HIFLD source observation '+identityOnly.id+';')+')&&o.value.includes('+JSON.stringify(identityOnly.stationObservation.sourceUrl)+'))';
+    await wait(optionExpression,'provider historical station Discovery evidence');
+    await ev('(()=>{const o='+optionExpression+';const s=o.parentElement;s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await wait('document.querySelector("[data-testid=discovery-visible-source-evidence]")?.innerText.includes('+JSON.stringify('Historical HIFLD source observation '+identityOnly.id+';')+')','selected historical Discovery observation');
+    const discoveryText=await ev('document.querySelector("[data-testid=discovery-visible-source-evidence]").innerText');
+    assert.match(discoveryText,/Not current fleet, staff or equipment inventory/);
+    assert.ok(discoveryText.includes(identityOnly.stationIdentity.basis));
+    results.push({kind:'provider-original-historical-station-discovery',profile:stationTarget.state+'/'+stationTarget.route,width,sourceId:identityOnly.id,passed:true});
+    stationUrl.hash='stations';
+  }
+
   // Retained source values at all four geographic/provider levels; no synthetic rows.
   const incidents=await fundingLedger('neris-incidents');
   const departments=await fundingLedger('neris-departments');

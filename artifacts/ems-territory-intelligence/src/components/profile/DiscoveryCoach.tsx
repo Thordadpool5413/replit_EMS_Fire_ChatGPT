@@ -51,8 +51,8 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
   const [index,setIndex]=useState(0),[role,setRole]=useState('Training captain'),[mode,setMode]=useState<Mode>('ask');
   const key=identity && registryIdentityKey(identity);
   const npi=billingNpi === undefined ? (identity?.sourceName==='NPPES' ? identity.identifier : linkedBillingOrganization(key,evidence)) : billingNpi;
-  const sources=useDiscoverySources(npi || undefined,evidence?.registryKey ?? key,identity?.sourceName==='NERIS'?identity.identifier:providerEvidenceNerisId(evidence));
   const ref=discoveryContextRef(providerRef,identity,evidence);
+  const sources=useDiscoverySources(npi || undefined,evidence?.registryKey ?? key,identity?.sourceName==='NERIS'?identity.identifier:providerEvidenceNerisId(evidence),ref);
   const sourceContext=useProviderSourceContext(ref);
   const boundContext=sourceContext.data&&ref&&sameProvider(sourceContext.data.provider.ref,ref)?sourceContext.data:undefined;
   const {now}=useOpportunityClock(boundContext?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);

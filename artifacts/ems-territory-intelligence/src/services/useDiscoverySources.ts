@@ -6,7 +6,12 @@ import { commercialResearchStatus, COMMERCIAL_RESEARCH_LABELS } from './national
 import type { DiscoveryFact } from './discoveryEvidence';
 import {loadRetainedMedicaidYears,medicaidDiscoveryFacts} from './retainedOrganizationBilling';
 
-export function useDiscoverySources(npi?:string, key?:string, neris?:string) {
+import {historicalStationDiscoveryFacts,loadStationSourceRecords} from './stationHistory';
+import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
+
+export function useDiscoverySources(npi?:string, key?:string, neris?:string,ref?:ProviderProfileRef) {
+  const historical=useQuery({queryKey:['historical-station-source-records',ref?.state],enabled:!!ref,queryFn:({signal})=>loadStationSourceRecords(ref!.state,signal),staleTime:Infinity});
+  const historicalFacts=ref?historicalStationDiscoveryFacts(historical.data??[],ref.state,ref.source+'/'+ref.id):[];
   const medicaid=useQuery({queryKey:['discovery-medicaid',npi],enabled:!!npi,queryFn:async()=>medicaidDiscoveryFacts(npi!,await loadRetainedMedicaidYears(npi!))});
   const cms=useQuery({queryKey:['discovery-medicare',npi],enabled:!!npi,queryFn:async({signal})=>{
     return cmsDiscoveryFacts(await loadPreferredCmsServiceEvidence(npi!,signal));
@@ -17,6 +22,6 @@ export function useDiscoverySources(npi?:string, key?:string, neris?:string) {
   }});
   const purchases=useQuery({queryKey:['provider-purchases',key],enabled:!!providerProcurementSource(key),queryFn:({signal})=>loadProviderPurchases(key!,signal),staleTime:600000});
   const procurement=(purchases.data?.records??[]).map(r=>({topic:'Procurement',detail:[r.organization,r.title,COMMERCIAL_RESEARCH_LABELS[commercialResearchStatus(r)],r.vendor,r.amount!=null && '$'+r.amount,r.deadlineLocal && 'Bid deadline '+r.deadlineLocal].filter(Boolean).join(' · '),source:{label:r.source,date:r.publishedDay??'Unreported',url:r.sourceUrl}}));
-  const facts:DiscoveryFact[]=[...medicaid.data??[],...cms.data??[],...stations.data??[],...procurement];
-  return {facts,loading:[medicaid,cms,stations,purchases].some(q=>q.isFetching), unavailable:[medicaid.isError && 'Medicaid',cms.isError && 'Medicare',stations.isError && 'stations',purchases.isError && 'procurement'].filter(Boolean).join(', '),partial:!!purchases.data?.incomplete};
+  const facts:DiscoveryFact[]=[...medicaid.data??[],...cms.data??[],...stations.data??[],...historicalFacts,...procurement];
+  return {facts,loading:[medicaid,cms,stations,historical,purchases].some(q=>q.isFetching), unavailable:[medicaid.isError && 'Medicaid',cms.isError && 'Medicare',stations.isError && 'stations',historical.isError && 'historical station observations',purchases.isError && 'procurement'].filter(Boolean).join(', '),partial:!!purchases.data?.incomplete};
 }

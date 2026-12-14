@@ -58,6 +58,7 @@ export function providerCatalog(root: string): Plugin {
       '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
       '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
       '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
+      '../../shared',
       '../../DATA_DISPLAY_MAPPING.json',
     ].map((file) => newestMtime(path.join(root, file)))));
     if ((await stat(path.join(publicDir, 'index.html'))).mtimeMs < latestSource) return undefined;
@@ -107,7 +108,7 @@ export function providerCatalog(root: string): Plugin {
         '../../docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json',
         '../../docs/clinical-intelligence/2026-12-02-second-pass-reconciliation-audit.json',
         '../../research/financial-intelligence/wa-ground-ambulance-locally-set-rates-2026-12-02.json',
-        '../../DATA_DISPLAY_MAPPING.json'].map(file=>path.resolve(root,file));
+        '../../shared','../../DATA_DISPLAY_MAPPING.json'].map(file=>path.resolve(root,file));
       server.watcher.add(dependencies.filter(file=>!file.startsWith(root+path.sep)));
       server.watcher.on('all',(event,file)=>{
         if(!['add','change','unlink','addDir','unlinkDir'].includes(event))return;

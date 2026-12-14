@@ -56,13 +56,14 @@ import {
   type SourceDirectoryRecord,
 } from '../src/services/nationalSourceDirectory';
 import { loadNationalLocationState } from '../src/services/nationalLocationSnapshot';
+import { loadNpiDetails } from '../src/services/providerRegistryDetails';
 import { loadNerisStateCatalog } from '../src/services/nerisStationCatalog';
 import { loadFloridaRoster } from '../src/services/floridaEmsRoster';
 import { loadOhioRoster } from '../src/services/stateEmsRoster';
 import { loadMassachusettsRoster } from '../src/services/massachusettsEmsRoster';
 import { loadTexasReviewRoster } from '../src/services/texasEmsReviewRoster';
 import { loadWestchesterCatalog } from '../src/services/westchesterEmsReview';
-import { buildExactBillingIdentityLinks, type BillingIdentityCandidate, type BillingIdentityLink } from '../src/services/providerBillingIdentity';
+import { buildExactBillingIdentityLinks, buildExactFirePracticeBillingLinks, type BillingIdentityCandidate, type BillingIdentityLink } from '../src/services/providerBillingIdentity';
 import {
   loadPublicProviderProfile,
   type PublicProviderProfile,
@@ -526,6 +527,35 @@ for (const state of Object.keys(manifest.byState).sort()) {
     };
     usedBillingNpis.add(link.npi);
   }
+  // Existing authoritative links and standalone canonical NPI accounts always
+  // take precedence. Only original CMS ground-emergency organization evidence
+  // and exact retained primary practice locations can add a billing-only link.
+  const occupiedFireTargets=new Set(Object.keys(billingIdentityLinks));
+  const occupiedPracticeNpis=new Set(usedBillingNpis);
+  for(const members of byAccount.values()){
+    const key=profileSourceKey(departmentProfile(members[0].ref));
+    const explicit=linkedBillingOrganization(key,findProviderEvidenceByConfirmedKeys([key]));
+    if(explicit){occupiedFireTargets.add(key);occupiedPracticeNpis.add(explicit);}
+    for(const native of [...members.map(m=>profileSourceKey(m.ref)),...departmentAliases(state,key)]){
+      if(native.startsWith('NPI:')){occupiedFireTargets.add(key);occupiedPracticeNpis.add(native.slice(4));}
+    }
+  }
+  const details=await loadNpiDetails(state);
+  const qualifiedPracticeNpis=new Set<string>();
+  for(const row of rawRegistry){
+    if(row[1]!=='NPPES'||row[9])continue;
+    const npi=row[0].slice(6),d=details.get(npi),cms=retainedMedicareIdentity.get(npi);
+    if(cms?.state===state&&cms.groundEmergency2024&&d&&d.location.state===state&&
+      !d.deactivationDate&&d.legalName===row[2]&&d.taxonomies.some(t=>t.startsWith('3416')))
+      qualifiedPracticeNpis.add(npi);
+  }
+  const practiceBilling=buildExactFirePracticeBillingLinks(state,rawRegistry,locations.entries,
+    qualifiedPracticeNpis,new Set(billingCandidates.map(c=>c.profileKey)),occupiedFireTargets,occupiedPracticeNpis);
+  for(const [key,link] of Object.entries(practiceBilling)){
+    assert.ok(!billingIdentityLinks[key]&&!usedBillingNpis.has(link.npi),'New billing identity collides with authoritative link');
+    billingIdentityLinks[key]=link;usedBillingNpis.add(link.npi);
+  }
+  if(Object.keys(practiceBilling).length)console.log('Verified exact fire practice billing identities',state,Object.keys(practiceBilling).length);
   await publishSnapshot('billing-links-' + state + '.json', JSON.stringify(billingIdentityLinks));
   counts.nppesIdentityLinks += Object.keys(billingIdentityLinks).length;
   const byParent = new Map<string, Map<string, { county: string; city: string; basis: string }>>();

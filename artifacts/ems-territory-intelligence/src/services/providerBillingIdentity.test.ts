@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildExactBillingIdentityLinks, type BillingIdentityCandidate } from './providerBillingIdentity';
+import { buildExactBillingIdentityLinks, buildExactFirePracticeBillingLinks, type BillingIdentityCandidate } from './providerBillingIdentity';
 import type { SourceDirectoryRecord } from './nationalSourceDirectory';
 
 const provider: BillingIdentityCandidate = {
@@ -73,4 +73,31 @@ test('a second department with multiple possible NPIs still prevents reuse of on
     identities: [...provider.identities, { name: 'Separate billing identity', city: 'Rockledge', postalCode: '32955' }],
   };
   assert.deepEqual(buildExactBillingIdentityLinks([provider, ambiguous], [row, other]), {});
+});
+
+
+import type {SnapshotLocation} from './nationalLocationSnapshot';
+test('original WV and UT practice sites corroborate billing-only institution aliases, never geography or account merges',()=>{
+ for(const [state,target,npi] of [['WV','FDID:WV:25105','1801892013'],['UT','FDID:UT:53004','1710289830']]){
+  const rows=JSON.parse(readFileSync(new URL('../../public/registry/national/'+state+'.json',import.meta.url),'utf8')) as SourceDirectoryRecord[];
+  const locations=JSON.parse(readFileSync(new URL('../../public/registry/locations/'+state+'.json',import.meta.url),'utf8')) as SnapshotLocation[];
+  const originals=new Map(locations.map(loc=>[loc.key,loc]));
+  const selected=rows.filter(row=>row[0]==='usfa:'+target.slice(5)||row[0]==='nppes:'+npi);
+  assert.equal(selected.length,2);
+  const ground=new Set([npi]),eligible=new Set([target]),none=new Set<string>();
+  const run=(raw:SourceDirectoryRecord[]=selected,locs=originals,qualified=ground,blockedTargets=none,blockedNpis=none)=>
+   buildExactFirePracticeBillingLinks(state,raw,locs,qualified,eligible,blockedTargets,blockedNpis);
+  assert.equal(run()[target]?.npi,npi);
+  assert.deepEqual(run(selected,originals,none),{});
+  assert.deepEqual(run(selected,originals,ground,eligible),{});
+  assert.deepEqual(run(selected,originals,ground,none,ground),{});
+  const original=originals.get('NPI:'+npi)!;
+  const different=new Map(originals);different.set(original.key,{...original,address:{...original.address!,street:'999 Different Street'}});
+  assert.deepEqual(run(selected,different),{});
+  const wrongCounty=new Map(originals);wrongCounty.set(original.key,{...original,countyFips:'99999'});
+  assert.deepEqual(run(selected,wrongCounty),{});
+  const other='NPI:1235103029',duplicated=new Map(originals);duplicated.set(other,{...original,key:other});
+  const copied=[...selected.find(r=>r[1]==='NPPES')!] as SourceDirectoryRecord;copied[0]='nppes:1235103029';
+  assert.deepEqual(run([...selected,copied],duplicated),{});
+ }
 });

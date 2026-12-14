@@ -1,1 +1,1 @@
-export { isAgencyOperator, hasProviderServiceName, unrelatedProviderName, isReviewedNamedRescueOperator } from '../../../../shared/providerServiceName.mjs';
+export { isAgencyOperator, hasProviderServiceName, unrelatedProviderName, isReviewedNamedRescueOperator, reviewedOperatingProviderIdentity } from '../../../../shared/providerServiceName.mjs';

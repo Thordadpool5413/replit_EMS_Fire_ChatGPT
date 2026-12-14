@@ -1,4 +1,4 @@
-import { unrelatedProviderName, isReviewedNamedRescueOperator } from './providerServiceName';
+import { unrelatedProviderName, reviewedOperatingProviderIdentity } from './providerServiceName';
 import { departmentKey } from './departmentIdentity';
 import type { Agency, AgencySourceRecordAssociation } from '../types';
 import type { SourceDirectoryRecord } from './nationalSourceDirectory';
@@ -132,7 +132,7 @@ export function registryIdentityLabel(identity:RegistryIdentity):string{
 }
 export function canCreateRegistryAccount(identity:RegistryIdentity):boolean{
  if(!registryIdentityKey(identity)||!identity.name?.trim()||identity.deactivatedAt)return false;
- const reviewedOperator=identity.sourceName==='NPPES' && isReviewedNamedRescueOperator(identity.stateCode,identity.identifier,identity.name);
+ const reviewedOperator=identity.sourceName==='NPPES' && reviewedOperatingProviderIdentity(identity.stateCode,identity.identifier,identity.name);
  if(identity.sourceName!=='NERIS' && identity.sourceName!=='USFA NFDR' && unrelatedProviderName(identity.name) && !reviewedOperator && !departmentKey(identity.stateCode,registryIdentityKey(identity)))return false;
  if(identity.sourceName==='State EMS'&&identity.stateCode==='OH'&&!['Paramedic','AEMT','EMT','EMR'].includes(identity.serviceLevel??''))return false;
  try {

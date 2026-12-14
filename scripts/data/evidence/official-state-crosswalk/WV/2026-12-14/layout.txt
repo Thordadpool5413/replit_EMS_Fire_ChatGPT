@@ -1,0 +1,466 @@
+NERIS ID NUMBERS
+
+   NERIS ID                FIRE DEPT NAME    FDID      COUNTY
+FD54 097 445   Adrian VFD                   49101   Upshur
+FD54 077 520   Albright VFD                 39101   Preston
+FD54 063 497   Alderson VFD                 13110   Greenbrier
+FD54 095 798   Alma VFD                     48101   Tyler
+FD54 043 888   Alum Creek VFD               22101   Lincoln
+FD54 047 025   Anawalt VFD                  27101   McDowell
+FD54 033 430   Anmoore VFD                  17101   Harrison
+FD54 019 884   Ansted FD                    10101   Fayette
+FD54 025 982   Anthony Creek FD             13111   Greenbrier
+FD54 019 596   Armstrong Creek FD           10116   Fayette
+FD54 013 498   Arnoldsburg VFD              07102   Calhoun
+FD54 055 463   Athens VFD                   28101   Mercer
+FD54 027 582   Augusta VFD                  14101   Hampshire
+FD54 077 929   Aurora Vol. Fire & Rescue    39102   Preston
+FD54 003 544   Back Creek Valley VFD        02105   Berkeley
+FD54 059 587   Baisden VFD                  29106   Mingo
+FD54 003 279   Baker Heights VF Co.         02106   Berkeley
+FD54 037 635   Bakerton VFD                 19106   Jefferson
+FD54 063 066   Ballard Vol. Fire & Rescue   32101   Monroe
+FD54 079 000   Bancroft Community VFD       40101   Putnam
+FD54 017 313   BANCS VFD, Inc.              09106   Doddridge
+FD54 097 898   Banks District FD            49104   Upshur
+FD54 011 020   Barboursville VFD            06102   Cabell
+FD54 049 532   Barrackville VFD             24101   Marion
+FD54 075 505   Bartow-Frank-Durbin FD       38108   Pocahontas
+FD54 049 096   Baxter VFD                   24102   Marion
+FD54 023 510   Bayard VFD                   12101   Grant
+FD54 081 831   Beaver VFD                   41101   Raleigh
+FD54 081 242   Beckley FD                   41202   Raleigh
+FD54 003 286   Bedington VFD                02101   Berkeley
+FD54 009 829   Beech Bottom VFD             05101   Brooke
+FD54 059 042   Beech Creek VFD              29110   Mingo
+FD54 001 122   Belington VFD                01101   Barbour
+FD54 039 289   Belle VFD                    20105   Kanawha
+FD54 073 696   Belmont VFD                  37101   Pleasants
+FD54 051 095   Benwood VFD                  25101   Marshall
+FD54 003 984   Berkeley Co. Fire            02207   Berkeley
+FD54 065 556   Berkeley Springs VFD         33101   Morgan
+FD54 047 106   Berwind VFD, Inc.            27115   McDowell
+FD54 009 027   Bethany VFD                  05103   Brooke
+FD54 069 742   Bethlehem VFD                35101   Ohio
+FD54 083 662   Beverly VF Co.               42101   Randolph
+FD54 015 754   Big Otter VFD                08103   Clay
+FD54 067 668   Birch River VFD              34102   Nicholas
+FD54 061 446   Blacksville FD               31101   Monongalia
+FD54 107 731   Blennerhassett FD            54101   Wood
+FD54 037 175   Blue Ridge Mtn. VFD          19105   Jefferson
+FD54 055 502   Bluefield FD                 28302   Mercer
+NERIS ID NUMBERS
+
+   NERIS ID                FIRE DEPT NAME    FDID      COUNTY
+FD54 055 539   Bluestone Valley VFD         28102   Mercer
+FD54 055 730   Bluewell VFD                 28103   Mercer
+FD54 019 164   Boomer VFD                   10107   Fayette
+FD54 049 284   Boothsville VFD              24115   Marion
+FD54 081 321   Bradley-Prosperity VFD       41103   Raleigh
+FD54 047 498   Bradshaw VFD, Inc.           27113   McDowell
+FD54 055 623   Bramwell VFD                 28104   Mercer
+FD54 109 691   Brenton VFD                  55108   Wyoming
+FD54 033 146   Bridgeport VFD               17302   Harrison
+FD54 061 190   Brookhaven FD                31102   Monongalia
+FD54 077 454   Bruceton-Brandonville        39103   Preston
+FD54 097 131   Buckhannon FD                49302   Upshur
+FD54 045 308   Buffalo Creek VFD            23110   Logan
+FD54 079 218   Buffalo VFD                  40102   Putnam
+FD54 049 194   Bunners Ridge VFD            24103   Marion
+FD54 057 300   Burlington VFD, Inc.         30102   Mineral
+FD54 007 448   Burnsville VFD               04103   Braxton
+FD54 039 860   Cabin Creek VFD              20113   Kanawha
+FD54 085 555   Cairo FD                     43101   Ritchie
+FD54 051 961   Cameron VFD                  25103   Marshall
+FD54 093 960   Canaan Valley VFD            47104   Tucker
+FD54 027 067   Capon Bridge VF Co, Inc.     14102   Hampshire
+FD54 027 265   Capon Springs FD, Inc.       14108   Hampshire
+FD54 031 218   Capon Valley VF Co.          16101   Hardy
+FD54 075 185   Cass VFD                     38106   Pocahontas
+FD54 039 426   Cedar Grove VFD              20106   Kanawha
+FD54 099 403   Ceredo FD                    50101   Wayne
+FD54 007 247   Chapel Volunteer Fire        04106   Braxton
+FD54 045 796   Chapmanville VFD             23101   Logan
+FD54 039 754   Charleston FD                20205   Kanawha
+FD54 059 422   Chattaroy VFD                29101   Mingo
+FD54 061 976   Cheat Lake VFD               31104   Monongalia
+FD54 039 898   Chesapeake VFD               20114   Kanawha
+FD54 029 201   Chester VFD                  15101   Hancock
+FD54 071 289   Circleville VFD              36102   Pendleton
+FD54 037 604   Citizens Fire Co.            19102   Jefferson
+FD54 033 701   Clarksburg FD                17221   harrison
+FD54 015 811   Clay VFD                     08101   Clay
+FD54 081 287   Clear Creek VFD              41114   Raleigh
+FD54 069 644   Clearview VFD                35102   Ohio
+FD54 039 841   Clendenin VFD, Inc.          20101   Kanawha
+FD54 061 742   Clinton District VFD         31103   Monongalia
+FD54 025 653   Clintonville FD              13190   Greenbrier
+FD54 087 022   Clover-Roane VFD             44106   Roane
+FD54 081 453   Coal City VFD                41105   Raleigh
+FD54 109 639   Coal Mountain VFD            55101   Wyoming
+FD54 081 011   Coal River VFD               41106   Raleigh
+FD54 083 172   Coalton VFD                  42102   Randolph
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME    FDID      COUNTY
+FD54 047 815   Coalwood/Caretta VFD        27103   McDowell
+FD54 009 808   Colliers FD                 05104   Brooke
+FD54 061 151   Cool Springs VFD            31105   Monongalia
+FD54 045 442   Cora VFD                    23102   Logan
+FD54 035 855   Cottageville VFD            18101   Jackson
+FD54 101 806   Cowen VFD                   51101   Webster
+FD54 067 324   Craigsville VFD             34101   Nicholas
+FD54 011 101   Culloden VFD                06105   Cabell
+FD54 109 634   Cyclone FD                  55106   Wyoming
+FD54 051 238   Dallas VFD                  25104   Marshall
+FD54 019 757   Danese VFD                  10102   Fayette
+FD54 005 926   Danville VFD                03101   Boone
+FD54 039 702   Davis Creek/Ruthdale VF     20118   Kanawha
+FD54 093 339   Davis FD                    47101   Tucker
+FD54 047 036   Davy VFD                    27104   McDowell
+FD54 107 345   Deerwalk VFD                54102   Wood
+FD54 059 413   Delbarton VFD               29102   Mingo
+FD54 101 058   Diana VFD                   51103   Webster
+FD54 039 425   Dunbar FD                   20325   Kanawha
+FD54 043 910   Duval District VFD          22102   Lincoln
+FD54 039 046   East Bank VFD, Inc.         20112   Kanawha
+FD54 059 415   East Fork VFD               29108   Mingo
+FD54 099 417   East Lynn VFD               50109   Wayne
+FD54 055 086   East River VFD              28105   Mercer
+FD54 107 655   East Wood VFD               54103   Wood
+FD54 079 982   Eleanor VFD, Inc.           40103   Putnam
+FD54 105 235   Elizabeth-Wirt VFD          53101   Wirt
+FD54 057 522   Elk District FD             30103   Mineral
+FD54 083 888   Elkins FD                   42303   Randolph
+FD54 097 448   Ellamore VFD                49105   Upshur
+FD54 085 437   Ellenboro VFD               43102   Ritchie
+FD54 101 088   Erbacon VFD                 51105   Webster
+FD54 025 346   Fairlea VFD                 13145   Greenbrier
+FD54 049 570   Fairmont FD                 24204   Marion
+FD54 049 517   Fairview VFD                24106   Marion
+FD54 049 242   Farmington VFD              24107   Marion
+FD54 019 818   Fayetteville VFD            10103   Fayette
+FD54 077 579   Fellowsville VFD            39104   Preston
+FD54 053 012   Flatrock VFD                26106   Mason
+FD54 007 492   Flatwoods Comm. VFD         04107   Braxton
+FD54 091 288   Flemington VFD              46101   Taylor
+FD54 009 799   Follansbee VFD              05105   Brooke
+FD54 103 088   Folsom VFD                  52101   Wetzel
+FD54 089 984   Forest Hills VFD            45104   Summers
+FD54 051 190   Fork Ridge VFD              25115   Marshall
+FD54 057 074   Fort Ashby VF Co., Inc.     30104   Mineral
+FD54 099 304   Fort Gay FD                 50102   Wayne
+FD54 057 157   Fountain VF Co.             30105   Mineral
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME     FDID      COUNTY
+FD54 039 931   Frame VFD                    20135   Kanawha
+FD54 007 702   Frametown VFD                04104   Braxton
+FD54 025 316   Frankford VFD                13112   Greenbrier
+FD54 009 296   Franklin Community VFD       05106   Brooke
+FD54 071 428   Franklin VFD                 36101   Pendleton
+FD54 037 921   Friendship FD                19101   Jefferson
+FD54 075 386   Frost VFD                    38105   Pocahontas
+FD54 087 412   Gandeeville-Harmony VF       44105   Roane
+FD54 047 235   Gary FD                      27105   McDowell
+FD54 007 154   Gassaway VFD                 04102   Braxton
+FD54 019 854   Gauley Bridge FD             10108   Fayette
+FD54 019 129   Gauley River FD              10109   Fayette
+FD54 081 775   Ghent VFD                    41107   Raleigh
+FD54 059 090   Gilbert VFD                  29103   Mingo
+FD54 021 756   Gilmer County FD             11101   Gilmer
+FD54 039 741   Glasgow VFD                  20107   Kanawha
+FD54 051 501   Glen Dale VFD                25105   Marshall
+FD54 091 605   Grafton FD                   46302   Taylor
+FD54 103 445   Grandview FD                 52102   Wetzel
+FD54 049 586   Grant Town VFD               24108   Marion
+FD54 013 359   Grantsville VFD              07101   Calhoun
+FD54 061 666   Granville VFD                31106   Monongalia
+FD54 065 062   Great Cacapon Fire Com       33102   Morgan
+FD54 089 131   Green Sulphur District       45109   Summers
+FD54 011 547   Green Valley VFD             06108   Cabell
+FD54 055 884   Green Valley/Glenwood VFD    28106   Mercer
+FD54 017 801   Greenwood VFD                09102   Doddridge
+FD54 043 090   Guyan River VFD              22106   Lincoln
+FD54 101 702   Hacker Valley VFD            51104   Webster
+FD54 043 727   Hamlin VFD                   22104   Lincoln
+FD54 039 010   Handley Community VFD        20109   Kanawha
+FD54 109 850   Hanover VFD                  55109   Wyoming
+FD54 083 518   Harman VFD                   42104   Randolph
+FD54 085 578   Harrisville FD               43103   Ritchie
+FD54 043 822   Harts VFD                    22103   Lincoln
+FD54 003 167   Hedgesville VFD              02102   Berkeley
+FD54 045 321   Henlawson VFD                23106   Logan
+FD54 075 223   Hillsboro FD                 38102   Pocahontas
+FD54 089 255   Hinton FD                    45301   Summers
+FD54 009 233   Hooverson Heights VFD        05107   Brooke
+FD54 103 165   Hundred FD                   52103   Wetzel
+FD54 011 119   Huntington FD                06204   Cabell
+FD54 079 108   Hurricane VFD                40104   Putnam
+FD54 083 270   Huttonsville/Mill Creek VF   42105   Randolph
+FD54 047 673   Iaeger VFD                   27106   McDowell
+FD54 037 698   Independent Fire Co. #1      19104   Jefferson
+FD54 039 365   Institute VFD                20124   Kanawha
+FD54 103 476   Jacksonburg VFD              52104   Wetzel
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME    FDID      COUNTY
+FD54 041 486   Jackson's Mill FD           21101   Lewis
+FD54 041 716   Jane Lew VFD, Inc.          21102   Lewis
+FD54 037 750   Jefferson County ESA        19208   Jefferson
+FD54 039 612   Jefferson VFD, Inc.         20119   Kanawha
+FD54 033 874   Johnstown VFD               17116   Harrison
+FD54 089 540   Jumping Branch/Nimitz V     45102   Summers
+FD54 001 185   Junior Community VFD        01102   Barbour
+FD54 099 247   Kenova VFD                  50107   Wayne
+FD54 059 686   Kermit FD                   29104   Mingo
+FD54 067 905   Keslers Cross Lanes VFD     34107   Nicholas
+FD54 057 176   Keyser VFD                  30106   Mineral
+FD54 047 112   Keystone FD                 27108   McDowell
+FD54 047 885   Kimball VFD                 27107   McDowell
+FD54 077 015   Kingwood VFD                39105   Preston
+FD54 045 583   Lake VFD                    23112   Logan
+FD54 039 468   Lakewood VFD                20120   Kanawha
+FD54 099 065   Lavalette FD                50104   Wayne
+FD54 029 014   Lawrenceville VFD           15104   Hancock
+FD54 083 275   Leading Creek VFD           42106   Randolph
+FD54 059 471   Lenore VFD, Inc.            29107   Mingo
+FD54 053 164   Leon VFD                    26101   Mason
+FD54 081 747   Lester VFD                  41108   Raleigh
+FD54 027 199   Levels VFD                  14103   Hampshire
+FD54 025 265   Lewisburg VFD               13120   Greenbrier
+FD54 051 299   Limestone VFD               25106   Marshall
+FD54 063 556   Lindside VFD                32102   Monroe
+FD54 015 316   Lizemore VFD                08104   Clay
+FD54 045 605   Logan County FD             23107   Logan
+FD54 045 467   Logan FD                    23303   Logan
+FD54 033 126   Lost Creek VFD              17103   Harrison
+FD54 039 088   Loudendale VFD              20116   Kanawha
+FD54 019 887   Loup Creek VFD              10115   Fayette
+FD54 107 380   Lubeck VFD                  54104   Wood
+FD54 033 560   Lumberport VFD              17104   Harrison
+FD54 081 204   Mabscott FD                 41109   Raleigh
+FD54 005 744   Madison VFD                 03102   Boone
+FD54 045 687   Main Harts Creek VFD, In    23111   Logan
+FD54 045 780   Main Island Creek VFD       23104   Logan
+FD54 039 406   Malden VFD                  20103   Kanawha
+FD54 049 569   Mannington VFD              24109   Marion
+FD54 075 963   Marlinton FD                38103   Pocahontas
+FD54 039 370   Marmet Community VFD        20115   Kanawha
+FD54 003 460   Martinsburg FD              02201   Berkeley
+FD54 053 997   Mason VFD                   26102   Mason
+FD54 077 629   Masontown VFD               39106   Preston
+FD54 059 726   Matewan FD                  29105   Mingo
+FD54 031 451   Mathias Baker VF Co.        16102   Hardy
+FD54 055 147   Matoaka VFD                 28107   Mercer
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME    FDID      COUNTY
+FD54 023 187   Maysville VFD               12102   Grant
+FD54 017 544   McClellan District VFD      09104   Doddridge
+FD54 009 530   McKinleyville VFD           05108   Brooke
+FD54 051 423   McMechen VFD                25108   Marshall
+FD54 019 248   Meadow Bridge VFD           10104   Fayette
+FD54 095 703   Middlebourne/Tyler VFD      48102   Tyler
+FD54 037 978   Middleway VFD, Inc.         19107   Jefferson
+FD54 041 768   Midway VFD                  21105   Lewis
+FD54 011 983   Milton VFD, Inc.            06104   Cabell
+FD54 107 173   Mineral Wells VFD           54106   Wood
+FD54 049 970   Monongah VFD                24110   Marion
+FD54 055 095   Montcalm VFD, Inc.          28108   Mercer
+FD54 039 869   Montgomery FD               10110   Fayette
+FD54 031 421   Moorefield VFD              16103   Hardy
+FD54 061 174   Morgantown FD               31207   Monongalia
+FD54 005 588   Morrisvale VFD              03107   Boone
+FD54 051 176   Moundsville City FD         25210   Marshall
+FD54 051 136   Moundsville VFD             25109   Marshall
+FD54 077 077   Mount Grove VFD, Inc.       39112   Preston
+FD54 019 284   Mount Hope FD               10105   Fayette
+FD54 051 062   Mount Olivet VFD            25111   Marshall
+FD54 023 413   Mount Storm FD              12103   Grant
+FD54 069 548   Mozart VFD                  35103   Ohio
+FD54 033 710   Mt. Clare VFD               17105   Harrison
+FD54 043 178   Mud River VFD               22107   Lincoln
+FD54 109 589   Mullens FD                  55103   Wyoming
+FD54 067 130   Nettie FD                   34103   Nicholas
+FD54 057 907   New Creek VFD, Inc.         30107   Mineral
+FD54 029 677   New Cumberland VFD          15102   Hancock
+FD54 053 661   New Haven VFD               26104   Mason
+FD54 029 909   New Manchester FD           15105   Hancock
+FD54 103 896   New Martinsville FD         52106   Wetzel
+FD54 077 260   Newburg VFD                 39107   Preston
+FD54 029 677   Newell VFD                  15103   Hancock
+FD54 087 919   Newton VFD                  44104   Roane
+FD54 039 045   Nitro FD                    20318   Kanawha
+FD54 027 284   North River Valley FD       14104   Hampshire
+FD54 047 339   Northfork VFD               27109   McDowell
+FD54 019 131   Nuttall VFD                 10117   Fayette
+FD54 033 080   Nutter Fort VFD             17107   Harrison
+FD54 019 845   Oak Hill FD                 10112   Fayette
+FD54 029 642   Oakland District VFD        15108   Hancock
+FD54 055 011   Oakvale FD                  28109   Mercer
+FD54 109 896   Oceana FD                   55104   Wyoming
+FD54 011 537   Ohio River Road VFD         06106   Cabell
+FD54 011 726   Ona VFD                     06107   Cabell
+FD54 103 868   Paden City VFD              52108   Wetzel
+FD54 107 687   Parkersburg FD              54205   Wood
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME    FDID      COUNTY
+FD54 093 150   Parsons VFD                 47102   Tucker
+FD54 057 564   Patterson Creek FD          30108   Mineral
+FD54 065 309   Paw Paw VF Co., Inc.        33103   Morgan
+FD54 019 322   Pax VFD                     10113   Fayette
+FD54 085 598   Pennsboro VFD               43104   Ritchie
+FD54 023 882   Petersburg VFD              12104   Grant
+FD54 063 029   Peterstown VFD              32103   Monroe
+FD54 001 593   Philippi FD                 01103   Barbour
+FD54 083 614   Pickens VFD                 42107   Randolph
+FD54 039 076   Pinch VFD                   20102   Kanawha
+FD54 103 135   Pine Grove VFD              52109   Wetzel
+FD54 089 819   Pipestem VFD                45105   Summers
+FD54 079 500   Poca VFD                    40105   Putnam
+FD54 053 217   Point Pleasant FD           26103   Mason
+FD54 107 780   Pond Creek VFD              54111   Wood
+FD54 039 375   Pratt Community VFD         20111   Kanawha
+FD54 041 057   Pricetown VFD               21103   Lewis
+FD54 099 891   Prichard VFD                50106   Wayne
+FD54 055 805   Princeton FD                28310   Mercer
+FD54 025 664   Quinwood VFD                13101   Greenbrier
+FD54 005 691   Racine FD                   03103   Boone
+FD54 025 195   Rainelle VFD                13160   Greenbrier
+FD54 039 610   Rand VFD                    20104   Kanawha
+FD54 035 801   Ravenswood VFD              18102   Jackson
+FD54 047 612   Raysal VFD                  27110   McDowell
+FD54 103 064   Reader FD                   52110   Wetzel
+FD54 077 692   Reedsville VFD              39108   Preston
+FD54 087 502   Reedy FD                    44102   Roane
+FD54 025 640   Renick VFD                  13170   Greenbrier
+FD54 033 090   Reynoldsville VF Co.        17108   Harrison
+FD54 067 843   Richwood VFD                34104   Nicholas
+FD54 057 243   Ridgeley VFD                30109   Mineral
+FD54 035 199   Ripley VFD, Inc.            18103   Jackson
+FD54 061 255   River Road VFD              31109   Monongalia
+FD54 049 574   Rivesville VFD              24111   Marion
+FD54 051 081   Roberts Ridge VFD           25116   Marshall
+FD54 047 355   Roderfield VFD              27111   McDowell
+FD54 027 576   Romney VFD                  14105   Hampshire
+FD54 025 741   Ronceverte VFD              13140   Greenbrier
+FD54 077 247   Rowlesburg VFD              39109   Preston
+FD54 079 720   Rt. 34 VFD                  40107   Putnam
+FD54 025 234   Rupert VFD                  13150   Greenbrier
+FD54 039 703   Saint Albans FD             20324   Kanawha
+FD54 051 067   Saint Joseph VFD            25117   Marshall
+FD54 073 563   Saint Marys VFD             37102   Pleasants
+FD54 033 935   Salem VFD                   17109   Harrison
+FD54 011 279   Salt Rock VFD, Inc.         06103   Cabell
+FD54 061 559   Scotts Run VFD              31111   Monongalia
+NERIS ID NUMBERS
+
+   NERIS ID               FIRE DEPT NAME    FDID      COUNTY
+FD54 097 211   Selbyville VFD              49106   Upshur
+FD54 071 382   Seneca Rocks VFD            36105   Pendleton
+FD54 007 785   Servia VFD                  04105   Braxton
+FD54 075 290   Shaver's Fork Fire Rescu    38304   Pocahontas
+FD54 037 266   Shepherdstown FD            19103   Jefferson
+FD54 051 948   Sherrard VFD                25112   Marshall
+FD54 033 404   Shinnston VFD, Inc.         17110   Harrison
+FD54 095 125   Shirley VFD, Inc.           48104   Tyler
+FD54 057 848   Short Gap VFD               30110   Mineral
+FD54 103 873   Silver Hill VFD, Inc.       52114   Wetzel
+FD54 035 917   Silverton VFD               18104   Jackson
+FD54 039 165   Sissonville VFD             20126   Kanawha
+FD54 095 369   Sistersville VFD            48103   Tyler
+FD54 027 776   Slanesville VFD             14106   Hampshire
+FD54 017 277   Smithburg VFD               09105   Doddridge
+FD54 085 361   Smithville VFD              43105   Ritchie
+FD54 025 920   Smoot VFD                   13195   Greenbrier
+FD54 081 724   Sophia Area VFD             41111   Raleigh
+FD54 003 977   South Berkeley VFD          02104   Berkeley
+FD54 039 907   South Charleston FD         20206   Kanawha
+FD54 071 159   South Fork VFD              36104   Pendleton
+FD54 065 535   South Morgan VFD            33104   Morgan
+FD54 035 389   Southern Jackson Co. VFD    18105   Jackson
+FD54 033 645   Spelter VFD                 17111   Harrison
+FD54 087 852   Spencer-Roane VFD           44101   Roane
+FD54 027 597   Springfield Valley VFD      14107   Hampshire
+FD54 005 756   Spruce River VFD            03104   Boone
+FD54 061 564   Star City VFD               31110   Monongalia
+FD54 069 843   Stone Church VFD            35104   Ohio
+FD54 033 444   Stonewood VFD               17112   Harrison
+FD54 089 248   Summers Co. VFD & Res       45106   Summers
+FD54 067 970   Summersville FD             34105   Nicholas
+FD54 033 727   Summit Park VFD             17113   Harrison
+FD54 007 755   Sutton VFD, Inc.            04101   Braxton
+FD54 089 182   Talcott FD                  45107   Summers
+FD54 079 823   Teays Valley VFD            40108   Putnam
+FD54 077 951   Terra Alta VFD              39110   Preston
+FD54 093 911   Thomas VFD                  47103   Tucker
+FD54 045 552   Town of Man FD              23105   Logan
+FD54 081 694   Town of Sophia VFD          41113   Raleigh
+FD54 081 027   Trap Hill VFD               41112   Raleigh
+FD54 069 670   Triadelphia VFD             35105   Ohio
+FD54 025 452   Tri-County VF Co.           13116   Greenbrier
+FD54 057 931   Tri-Towns Fire Co.          30111   Mineral
+FD54 061 310   Triune-Halleck FD           31112   Monongalia
+FD54 077 820   Tunnelton VFD               39111   Preston
+FD54 083 998   Tygart Valley VFD           42108   Randolph
+FD54 039 033   Tyler Mountain VFD, Inc.    20123   Kanawha
+NERIS ID NUMBERS
+
+   NERIS ID                FIRE DEPT NAME    FDID      COUNTY
+FD54 063 119   Union Community VFD          32105   Monroe
+FD54 109 209   Upper Laurel VFD, Inc.       55107   Wyoming
+FD54 071 460   Upper Tract VFD, Inc.        36103   Pendleton
+FD54 013 666   Upper West Fork VFD          07104   Calhoun
+FD54 053 662   Valley Fire & Rescue, Inc.   26105   Mason
+FD54 069 002   Valley Grove VFD             35106   Ohio
+FD54 083 047   Valley Head VFD              42109   Randolph
+FD54 049 023   Valley VFD                   24112   Marion
+FD54 005 739   Van FD                       03105   Boone
+FD54 045 570   Verdunville VFD              23108   Logan
+FD54 107 660   Vienna FD                    54107   Wood
+FD54 061 106   Wadestown FD                 31113   Monongalia
+FD54 041 950   Walkersville VFD, Inc.       21104   Lewis
+FD54 033 069   Wallace VFD                  17114   Harrison
+FD54 087 090   Walton VFD                   44103   Roane
+FD54 047 713   War VFD                      27112   McDowell
+FD54 097 874   Warren District VFD          49107   Upshur
+FD54 107 492   Washington Bottom VFD        54108   Wood
+FD54 097 083   Washington District VFD      49103   Upshur
+FD54 051 317   Washington Lands VFD         25113   Marshall
+FD54 107 371   Waverly VF Co.               54109   Wood
+FD54 099 009   Wayne VFD                    50105   Wayne
+FD54 101 379   Webster Springs FD           51102   Webster
+FD54 029 952   Weirton City FD              15310   Hancock
+FD54 047 238   Welch FD                     27116   McDowell
+FD54 009 314   Wellsburg VFD                05110   Brooke
+FD54 043 004   West Hamlin FD               22105   Lincoln
+FD54 069 219   West Liberty VFD             35107   Ohio
+FD54 033 549   West Milford VFD             17115   Harrison
+FD54 039 026   West Side Vol. Firefighter   20129   Kanawha
+FD54 017 495   West Union VFD               09103   Doddridge
+FD54 041 370   Weston FD                    21305   Lewis
+FD54 061 380   Westover FD                  31114   Monongalia
+FD54 039 026   Westside VFD Inc. #2         20121   Kanawha
+FD54 059 833   Wharncliffe VFD              29109   Mingo
+FD54 005 320   Wharton-Barrett VFD          03108   Boone
+FD54 069 046   Wheeling FD                  35208   Ohio
+FD54 025 025   White Sulphur Springs        13130   Greenbrier
+FD54 005 310   Whitesville VFD, Inc.        03106   Boone
+FD54 083 364   Whitmer VFD                  42110   Randolph
+FD54 067 035   Wilderness VFD, Inc.         34106   Nicholas
+FD54 057 154   Wiley Ford FC, Inc.          30112   Mineral
+FD54 103 175   Wileyville VFD, Inc.         52113   Wetzel
+FD54 025 840   Williamsburg VFD             13180   Greenbrier
+FD54 059 566   Williamson FD                29306   Mingo
+FD54 107 013   Williamstown VFD             54110   Wood
+FD54 009 485   Windsor Heights VFD          05111   Brooke
+FD54 049 481   Winfield District VFD        24113   Marion
+NERIS ID NUMBERS
+
+   NERIS ID              FIRE DEPT NAME    FDID      COUNTY
+FD54 079 738 Winfield VFD                 40109   Putnam
+FD54 049 655 Worthington VFD              24114   Marion
+FD54 109 657 Wyoming Co. VFD              55105   Wyoming
+

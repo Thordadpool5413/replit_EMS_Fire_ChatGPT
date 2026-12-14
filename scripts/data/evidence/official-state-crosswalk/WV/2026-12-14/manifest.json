@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "state": "WV",
+  "sourceUrl": "https://firemarshal.wv.gov/media/39817/download?inline=",
+  "sourceCommit": "556a90bbb2a759b6926d712de09e04ff12f69956",
+  "acquiredAt": "2026-12-14T03:34:55.836097+00:00",
+  "pdfSha256": "f35c30d52d59a01d13cae440a8ff4ed383163f00b33c6ae028363b21823aabc4",
+  "layoutSha256": "29801dbb76a7b694852676e8552c17e802cee6afd6d800ef0fe836dd4d78b82a",
+  "sourceBytes": 165049,
+  "parsedSourceRows": 435,
+  "unparsedIdentifierLines": 0,
+  "dispositions": {
+    "official_pair_requires_name_or_history_review": 32,
+    "existing_alias_confirmed_by_authority": 386,
+    "native_identity_missing_from_current_catalog": 9,
+    "conflicting_existing_alias": 3,
+    "official_pair_with_both_native_identities": 1,
+    "conflicting_official_pair": 4
+  },
+  "distinctPairs": 435,
+  "disposition": "source_acquired_and_native_pairs_reconciled",
+  "canonicalMergesPromoted": 0,
+  "artifactId": 16714776419,
+  "artifactSha256": "4a85b8b61be50f1929888197aad1620c8c2ef4144a4ee9a172d00a429fce33a2",
+  "acquisitionRunId": 49206269925,
+  "reviewedDestinations": 387
+}

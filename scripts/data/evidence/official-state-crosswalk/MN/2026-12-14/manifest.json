@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "state": "MN",
+  "sourceUrl": "https://assets.dps.mn.gov/files/sfm/minnesota_fire_departments_fdid_nerisid.pdf",
+  "sourceCommit": "556a90bbb2a759b6926d712de09e04ff12f69956",
+  "acquiredAt": "2026-12-14T03:34:56.416085+00:00",
+  "pdfSha256": "88de407c8a6ecc6078bc0cab0f24c6deb03d500dab3199ae7c0d296069cb59b9",
+  "layoutSha256": "4b7fccc8718a70f69cc168a27779e88e82957932756d294250fa2dad288e2ac8",
+  "sourceBytes": 1072226,
+  "parsedSourceRows": 766,
+  "unparsedIdentifierLines": 2,
+  "dispositions": {
+    "existing_alias_confirmed_by_authority": 648,
+    "official_pair_with_both_native_identities": 49,
+    "native_identity_missing_from_current_catalog": 63,
+    "official_pair_requires_name_or_history_review": 4,
+    "conflicting_existing_alias": 2
+  },
+  "distinctPairs": 766,
+  "disposition": "source_acquired_and_native_pairs_reconciled",
+  "canonicalMergesPromoted": 0,
+  "artifactId": 16715170804,
+  "artifactSha256": "96a790d27ccf194c0f4cc498febe69ec53ab01977c850be7c332067c787e7634",
+  "acquisitionRunId": 49206269925,
+  "reviewedDestinations": 697
+}

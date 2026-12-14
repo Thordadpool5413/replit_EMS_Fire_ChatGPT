@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { parseIdahoEmsAwards } from '../../build/importIdahoEmsAwards';
+import { parseIdahoEmsAwards, parseIdahoFy2027Awards } from '../../build/importIdahoEmsAwards';
 import {
   parseIdahoEmsaveVehicleAwardLine,
   removeAlreadyImportedIdahoFy2025VehicleAwards,
 } from '../../build/importIdahoEmsaveVehicleAwards';
 import rows from '../data/idahoEmsAwardRecords.json';
 import vehicleRows from '../data/idahoEmsaveVehicleAwardRecords.json';
+import fy2027Rows from '../data/idahoEmsaveFy2027AwardRecords.json';
 import { reviewedIdahoAwardLinks } from '../data/idahoEmsAwardLinks';
 import { findProviderEvidenceByConfirmedKeys } from '../data/providerProfileEvidence';
 import { resolveStateEmsAwards, stateAwardFunding, stateEmsAwardRecords } from './stateEmsAwards';
@@ -68,7 +69,7 @@ test('reviewed fire identities match the bundled USFA records; EMS identities us
     assert.ok(matches[0][10]);
   }
   const emsLinks = reviewedIdahoAwardLinks.filter(link => link.providerKey.startsWith('NPI:'));
-  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1174130074', 'NPI:1720082712', 'NPI:1841291630', 'NPI:1861558868', 'NPI:1962485946']);
+  assert.deepEqual([...new Set(emsLinks.map(link => link.providerKey))].sort(), ['NPI:1174130074', 'NPI:1720082712', 'NPI:1841291630', 'NPI:1861558868', 'NPI:1871717272', 'NPI:1962485946']);
   for (const link of emsLinks) {
     assert.ok(link.evidenceUrls.some(url =>
       url === `https://npiregistry.cms.hhs.gov/api/?version=2.1&number=${link.providerKey.slice(4)}`));
@@ -161,7 +162,7 @@ test('the multi-year source adds 29 nonduplicate vehicle awards and cross-checks
 });
 
 test('only six individually reviewed report rows attach; ambiguous and unsupported agencies stay candidates', () => {
-  const idahoRows = stateEmsAwardRecords.filter(row => row.state === 'ID');
+  const idahoRows = stateEmsAwardRecords.filter(row => row.state === 'ID' && row.cycle !== 'FY2027');
   const resolved = resolveStateEmsAwards('ID', identities, idahoRows, reviewedIdahoAwardLinks);
   assert.equal(Object.keys(resolved.byProvider).length, 18);
   assert.equal(Object.values(resolved.byProvider).flat().length, 22);
@@ -189,4 +190,33 @@ test('new vehicle grants appear as award evidence on exact profiles, not equipme
     assert.equal(Boolean(evidence.equipment?.some(item => item.source.url.includes('FY22-FY26-EMSAVE-Report'))), false);
     assert.equal((award as unknown as Record<string, unknown>).supplier, undefined);
   }
+});
+
+test('FY2027 complete original edition and exact provider relationships', () => {
+  const current = fy2027Rows as StateEmsAward[];
+  const text = ['FY2027 EMS Agency Vehicle and', 'Equipment (EMSAVE) Grant Awards',
+    ...['vehicles','equipment'].flatMap(section => [section === 'vehicles' ? 'Vehicles' : 'Equipment',
+      ...current.filter(r => r.rowId.startsWith(section + '-')).map(r =>
+        r.rowId.split('-')[1] + '. ' + r.recipient + '    ' + r.purpose + '    $' +
+        r.reportedAward.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))])
+  ].join('\n');
+  assert.deepEqual(parseIdahoFy2027Awards(text), current);
+  assert.equal(current.length,39);
+  assert.equal(new Set(current.map(r=>r.recordId)).size,39);
+  assert.equal(current.reduce((s,r)=>s+Math.round(r.reportedAward*100),0),169964000);
+  assert.throws(()=>parseIdahoFy2027Awards(text.replace(/^34\..+$/m,'')));
+  assert.ok(current.every(r=>stateEmsAwardRecords.some(v=>v.recordId===r.recordId)));
+  const resolved=resolveStateEmsAwards('ID', identities, current, reviewedIdahoAwardLinks);
+  const attached=Object.values(resolved.byProvider).flat();
+  assert.equal(attached.length,8);
+  assert.equal(Object.keys(resolved.byProvider).length,8);
+  assert.equal(resolved.candidates.length,31);
+  assert.equal(attached.reduce((s,r)=>s+Math.round(r.amount!*100),0),15411572);
+  assert.ok(attached.every(r=>r.status==='Awarded' && r.spendBy===undefined && r.awardedOn===null &&
+    (r as unknown as Record<string,unknown>).supplier===undefined &&
+    (r as unknown as Record<string,unknown>).quantity===undefined));
+  assert.equal(resolved.byProvider['FDID:ID:57301'][0].title,'Idaho EMSAVE · Monitor/AED');
+  assert.ok(resolved.byProvider['NERIS:FD16015191']);
+  const neris=JSON.parse(readFileSync(new URL('../../public/registry/neris-stations/ID.json', import.meta.url),'utf8')) as {id:string;name:string;state:string}[];
+  assert.equal(neris.filter(r=>r.id==='FD16015191' && r.state==='ID' && r.name==='Wilderness Ranch Fire Protection District').length,1);
 });

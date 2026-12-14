@@ -546,7 +546,7 @@ def validate(d):
     funding_scope_counts=Counter()
     app_root=Path("artifacts/ems-territory-intelligence")
     state_ems_native=defaultdict(list)
-    for filename in ("stateEmsAwardRecords.json","idahoEmsAwardRecords.json","idahoEmsaveVehicleAwardRecords.json"):
+    for filename in ("stateEmsAwardRecords.json","idahoEmsAwardRecords.json","idahoEmsaveVehicleAwardRecords.json","idahoEmsaveFy2027AwardRecords.json"):
         for native in read(app_root/"src/data"/filename):
             assert native["state"] in states
             state_ems_native[native["state"]].append(native)

@@ -9,7 +9,6 @@ import { NationalSourceDirectory } from './NationalSourceDirectory';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
 import { countSourceListingsByCounty, loadSourceDirectoryState, type CountySourceListingCounts } from '../services/nationalSourceDirectory';
 import { enrichRegistryRow, loadNationalLocationState } from '../services/nationalLocationSnapshot';
-import { hasCountyPlanningInputs } from '../utils/countyPlanningInputs';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -25,7 +24,9 @@ import { ALL_50_STATES_SUMMARIES, NATIONAL_COUNTIES_DIRECTORY, CountyHealthRecor
 import { ACS_COUNTY_METRICS, ACS_COUNTY_SOURCE } from '../data/acsCountyData';
 import { buildAcsStateRollups, type AcsStateRollup } from '../data/acsCountyRollups';
 import { US_STATES_SVG_PATHS, EAST_COAST_CALLOUT_STATES } from '../data/usStatesSvgPaths';
-import { NATIONAL_ZIP_CITY_REGISTRY, lookupZipCode, searchLocations, getZipCodesForState, ZipCityRecord } from '../data/nationalZipCityRegistry';
+import { NATIONAL_ZIP_CITY_REGISTRY } from '../data/nationalZipCityRegistry';
+import { ALL_NATIONWIDE_COUNTIES } from '../data/allCountiesDatabase';
+import { createGeographicLocationSearch } from '../utils/geographicLocationSearch';
 import { territoryEngine } from '../services/territoryIntelligenceEngine';
 import { nationalProviderDb } from '../services/nationalProviderDatabase';
 import { ProviderDenialDetails } from './ProviderDenialDetails';
@@ -420,24 +421,9 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     return countyBoundaryHierarchy.getHierarchy(agencies);
   }, [agencies]);
 
-  // Search locations query matching across cities, counties, and zips
-  const matchingLocations = useMemo(() => {
-    if (!zipSearchQuery.trim()) return [];
-    return searchLocations(zipSearchQuery).slice(0, 8);
-  }, [zipSearchQuery]);
-
-  // Direct Zip search result or primary matched record
-  const searchedZipRecord = useMemo(() => {
-    if (!zipSearchQuery.trim()) return null;
-    const clean = zipSearchQuery.trim();
-    if (/^\d{5}$/.test(clean)) {
-      return lookupZipCode(clean) || null;
-    }
-    if (matchingLocations.length > 0) {
-      return matchingLocations[0];
-    }
-    return null;
-  }, [zipSearchQuery, matchingLocations]);
+  // Geographic navigation never depends on operational or financial inputs.
+  const geographicSearch = useMemo(() => createGeographicLocationSearch(ALL_NATIONWIDE_COUNTIES, NATIONAL_ZIP_CITY_REGISTRY), []);
+  const matchingLocations = useMemo(() => geographicSearch.search(zipSearchQuery).slice(0, 15), [geographicSearch, zipSearchQuery]);
 
   // States list sorted alphabetically and filtered by region / stateFilterInput
   const statesList = useMemo(() => {
@@ -707,43 +693,6 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       return c.countyName.toLowerCase() === selectedCountyName.toLowerCase() || normCandidate === normTarget;
     }) || null;
   }, [selectedCountyName, availableCounties]);
-
-  // Available postal zip codes in this jurisdiction
-  const availableZipRecords = useMemo(() => {
-    if (selectedStateCode === 'all') {
-      return NATIONAL_ZIP_CITY_REGISTRY.slice(0, 36);
-    }
-
-    if (selectedCountyName !== 'all' && activeCountyRecord && activeCountyRecord.primaryZipCodes) {
-      const county = activeCountyRecord;
-      if (!hasCountyPlanningInputs(county)) return [];
-      return county.primaryZipCodes.map(z => {
-        const found = lookupZipCode(z);
-        if (found) return found;
-        return {
-          zipCode: z,
-          city: county.countySeat,
-          county: county.countyName,
-          stateCode: county.stateCode,
-          stateName: county.stateName,
-          fipsCounty: county.countyFips,
-          population: Math.round(county.population * 0.45),
-          seniorPopPct: county.seniorPopPct,
-          medianIncome: county.medianIncome,
-          latitude: 38.0,
-          longitude: -95.0,
-          primaryAgencyName: `${county.countySeat} Fire & EMS`,
-          annualEmergencyTransports: Math.round(county.annualEmergencyTransports * 0.4),
-          annualCardiacCalls: Math.round(county.annualCardiacArrestIncidents * 0.4),
-          cathLabDistanceMiles: county.primaryCathLabDistanceMiles,
-          avgTransportMinutes: county.averageTransportMinutes,
-          medicareDenialRate: null
-        } as ZipCityRecord;
-      });
-    }
-
-    return getZipCodesForState(selectedStateCode).slice(0, 48);
-  }, [selectedStateCode, selectedCountyName, activeCountyRecord, activeStateSummary]);
 
   // Base agency pool for the active geographic jurisdiction (before EMS/Fire category filter)
   const jurisdictionBaseAgencies = useMemo(() => {
@@ -1827,24 +1776,33 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                   {matchingLocations.length > 0 ? (
                     matchingLocations.map((loc) => (
                       <button
-                        key={`${loc.zipCode}-${loc.city}`}
+                        key={`${loc.fipsCounty}-${loc.zipCode ?? ''}-${loc.city ?? ''}`}
                         type="button"
                         onClick={() => {
-                          handleSelectCity(loc.city, loc.county, loc.stateCode);
+                          setSelectedStateCode(loc.stateCode);
+                          setSelectedCountyName(loc.county);
+                          setSelectedCityName(loc.city ?? 'all');
+                          setMiddleTab('cities');
+                          setCityPage(1);
+                          setAgencyPage(1);
+                          setCountyPage(1);
+                          setCountyFilterInput('');
+                          setCityFilterInput('');
+                          onSyncGlobalGeography?.(loc.stateCode, loc.county, loc.city ?? 'all', agencyCategoryFilter);
                           setZipSearchQuery('');
                         }}
                         className="w-full text-left px-3 py-2.5 hover:bg-white dark:hover:bg-slate-700 transition-colors flex items-center justify-between gap-2 text-xs cursor-pointer"
                       >
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white">
-                            {loc.city}, {loc.stateCode} <span className="font-mono text-[#1E3A8A] dark:text-blue-400">({loc.zipCode})</span>
+                            {loc.city ?? loc.county}, {loc.stateCode} {loc.zipCode && <span className="font-mono text-[#1E3A8A] dark:text-blue-400">({loc.zipCode})</span>}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">{loc.county}</div>
                         </div>
                         <span className="text-xs font-bold text-[#1E3A8A] dark:text-blue-400 shrink-0">Open &rarr;</span>
                       </button>
                     ))
-                  ) : availableCounties.length > 0 ? (
+                  ) : !/^\d{5}$/.test(zipSearchQuery.trim()) && availableCounties.length > 0 ? (
                     availableCounties.slice(0, 6).map((c) => (
                       <button
                         key={`${c.stateCode}-${c.countyFips}`}

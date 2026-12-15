@@ -55,7 +55,7 @@ test('segmentation counts observed pairs, no-medical, conflicts and unknown sepa
  const c=fixture('3',classifyProviderServices([],undefined));
  const d=fixture('4',classifyProviderServices([],capabilities('ALS TRANSPORT, NO MEDICAL')));
  const rows=[a,b,c,d],m=measureProviderSegmentation(rows);
- assert.equal(m.providers,4);assert.equal(m.pairs['ALS/Transport'],1);assert.equal(m.pairs['ALS/Nontransport'],1);assert.equal(m.pairs['BLS/Transport'],1);assert.equal(m.clinicalUnreported,2);assert.equal(m.noMedicalReported,2);assert.equal(m.noSourceClassification,1);assert.equal(m.conflictingMedicalScope,1);
+ assert.equal(m.providers,4);assert.deepEqual(m.organization,{fire:0,ems:0,combined:4});assert.equal(m.pairs['ALS/Transport'],1);assert.equal(m.pairs['ALS/Nontransport'],1);assert.equal(m.pairs['BLS/Transport'],1);assert.equal(m.clinicalUnreported,2);assert.equal(m.noMedicalReported,2);assert.equal(m.noSourceClassification,1);assert.equal(m.conflictingMedicalScope,1);
  const geo=segmentationByGeography(rows);
  assert.equal(geo.counties['FL/12095'].providers,1);assert.equal(geo.states.FL.providers,4);assert.equal(geo.national.providers,4);
  assert.throws(()=>measureProviderSegmentation([a,a]));
@@ -75,4 +75,21 @@ test('retained Missouri ground and EMRA credentials preserve independent source-
  assert.deepEqual(mergeReportedCredentialServices(combined,[ground,emra],day),combined);
  for(const invalid of [{...ground,reportedState:'KS'},{...ground,scope:'air' as const},{...ground,classification:'ALS'},{...ground,sourceUrl:emra.sourceUrl}])assert.equal(mergeReportedCredentialServices(empty,[invalid],day),empty);
  assert.equal(mergeReportedCredentialServices(empty,[ground],'2026-02-30'),empty);
+});
+
+test('service geography edition validates independent organization, clinical, transport and county counts',async()=>{
+ const {measureProviderSegmentation,validateServiceSegmentationEdition,serviceSegmentationForArea}=await import('./providerSegmentationCoverage');
+ const rows=[{ref:{state:'FL',source:'registry' as const,id:'usfa:FL:123'},name:'Example Fire',city:'Example',kind:'fire' as const,countyFips:'12009',serviceClassification:classifyProviderServices([],capabilities('ALS NO TRANSPORT'))}];
+ const summary=measureProviderSegmentation(rows);
+ const edition={schemaVersion:2 as const,state:'FL',summary,counties:{'12009':summary}};
+ assert.deepEqual(summary.organization,{fire:1,ems:0,combined:0});
+ assert.equal(summary.clinical.ALS,1);assert.equal(summary.transport.Nontransport,1);assert.equal(summary.pairs['ALS/Transport'],0);
+ assert.equal(serviceSegmentationForArea(validateServiceSegmentationEdition(edition,'FL'),'FL','12009'),summary);
+ assert.equal(serviceSegmentationForArea(edition,'FL','12095'),undefined);
+ assert.throws(()=>validateServiceSegmentationEdition({...edition,schemaVersion:1},'FL'));
+ assert.throws(()=>validateServiceSegmentationEdition({...edition,summary:{...summary,organization:{fire:1,ems:1,combined:0}}},'FL'));
+ assert.throws(()=>validateServiceSegmentationEdition({...edition,summary:{...summary,pairs:{...summary.pairs,'ALS/Transport':1}}},'FL'));
+ assert.throws(()=>validateServiceSegmentationEdition({...edition,summary:{...summary,clinical:{ALS:1}}},'FL'));
+ assert.throws(()=>validateServiceSegmentationEdition({...edition,counties:{'bad':summary}},'FL'));
+ assert.throws(()=>validateServiceSegmentationEdition(edition,'GA'));
 });

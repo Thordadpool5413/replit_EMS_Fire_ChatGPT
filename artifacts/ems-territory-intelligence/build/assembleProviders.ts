@@ -1541,12 +1541,12 @@ assert.equal(
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const serviceSegmentation=segmentationByGeography(equipmentEvidencePriority.population!);
-await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:1,state:'all',summary:serviceSegmentation.national,counties:{}}));
+await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:2,state:'all',summary:serviceSegmentation.national,counties:{}}));
 for(const state of Object.keys(manifest.byState)){
  const summary=serviceSegmentation.states[state];
  assert.ok(summary,'Missing state service segmentation '+state);
  const counties=Object.fromEntries(Object.entries(serviceSegmentation.counties).filter(([key])=>key.startsWith(state+'/')).map(([key,value])=>[key.split('/')[1],value]));
- await publishSnapshot('service-segmentation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary,counties}));
+ await publishSnapshot('service-segmentation-'+state+'.json',JSON.stringify({schemaVersion:2,state,summary,counties}));
 }
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');

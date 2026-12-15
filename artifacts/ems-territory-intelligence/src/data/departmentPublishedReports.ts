@@ -175,6 +175,8 @@ export const departmentPublishedReports: ProviderEvidence[] = [
         capitalProject: { projectId: 'dearborn-resolution-1-47-26', sourceRecordId: 'dearborn-resolution-1-47-26-approval',
           relationship: 'exact-project', scopeId: 'X06254:monitor', stage: 'authorization', eventOn: dearbornMonitorApproval.date,
           packageAmount: 643660, fundingStatus: 'unknown', procurementMethod: 'sole-source',
+          restrictionDisposition:'restricted',restrictionsCheckedOn:'2026-01-27',restrictionsSourceUrl:dearbornMonitorApproval.url,
+          restrictionsBasis:'Adopted resolution 1-47-26 designated Stryker Sales, LLC as sole source for the ten-monitor package under the municipal procurement ordinance; contract execution subject to legal approval.',
           authority: 'Dearborn City Council',
           limitation: 'Adopted resolution authorizes a formal contract subject to legal approval. Budget availability, contract execution, delivery, payment and trade-in completion are not established.' } },
       details: 'City Council approved ten monitor defibrillators with accessories and service coverage for the Fire Department.',
@@ -353,6 +355,19 @@ export const departmentPublishedReports: ProviderEvidence[] = [
       assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'Primary rescue units'}]},
       details: 'The February 2026 grant attachment describes then-current LIFEPAK 15 units as 14 years old. The county sought two LIFEPAK 35 replacements, one for each of two primary rescue units.',
       source: { ...stateGrant, label: 'Baker County Fire Rescue local grant request and equipment description' },
+    },{
+      category:'monitor',manufacturer:'Stryker',model:'LIFEPAK 35',supplier:'Stryker',quantity:2,status:'Proposed purchase',
+      assetContext:{scope:'response-fleet',quantityBasis:'requested',capitalProject:{
+        projectId:'baker-county-2026-ems-monitor-grant-request',sourceRecordId:'2026-02-17:agenda:p94:VI-3',
+        relationship:'exact-project',scopeId:'2025-26-ems-grant:monitor-replacement',stage:'proposal',eventOn:'2026-02-10',
+        fundingStatus:'requested',packageAmount:130000,procurementMethod:'sole-source',purpose:'replacement',
+        incumbentManufacturer:'Stryker / Physio-Control',incumbentModel:'LIFEPAK 15',
+        restrictionDisposition:'restricted',restrictionsCheckedOn:'2026-02-10',restrictionsSourceUrl:stateGrant.url+'#page=94',
+        restrictionsBasis:'February 10 agenda request proposed purchasing directly from Stryker as sole source if the grant-acceptance motion were approved.',
+        intendedApparatus:'Two primary rescue units',limitation:'Historical conditional proposal only. Separate grant award is retained in the state award record; no purchase approval, order, receipt, current inventory or available balance established by this request.'
+      }},
+      details:'The February 17 meeting packet reports a request for two replacement LIFEPAK 35 monitors with a total proposed cost of $130,000.',
+      source:{...stateGrant,label:'Baker County February 17 agenda, page 94, submitted February 10',url:stateGrant.url+'#page=94'}
     }],
     // Award observations are reconciled by exact document/row in stateEmsAwards.
     // This independently sourced historical equipment observation remains separate.

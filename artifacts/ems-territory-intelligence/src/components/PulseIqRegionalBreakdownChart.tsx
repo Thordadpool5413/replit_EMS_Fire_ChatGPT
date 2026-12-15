@@ -23,13 +23,16 @@ import {
   Radar,
   Cell
 } from 'recharts';
-import { Agency, PredictiveWeights, ScoreBreakdown } from '../types';
-import { calculatePulseIqContributions, calculateScore, DEFAULT_WEIGHTS, getPulseIqFormula, getPulseIqWeightDetails } from '../utils/pulseIqScoring';
+import { Agency, PredictiveWeights } from '../types';
+import { calculatePulseIqContributions, DEFAULT_WEIGHTS, getPulseIqWeightDetails } from '../utils/pulseIqScoring';
 import { getPulseIqTerritoryRanks, rankByPulseIqScore, type PulseIqTerritoryRank } from '../utils/pulseIqRanking';
 import { PulseIqRegionalTooltipFactors } from './PulseIqRegionalTooltipFactors';
 import { ALL_50_STATES_SUMMARIES } from '../data/nationalGeographicData';
 import { territoryEngine } from '../services/territoryIntelligenceEngine';
-import { nationalProviderDb } from '../services/nationalProviderDatabase';
+import { canonicalizeAgencyCounty } from '../utils/countyIdentity';
+import { matchesAgencyScope } from '../utils/providerRecordTrust';
+import { availableTerritoryScore, documentedPlanningEstimate, reportedMonitorFleet, selectedTerritoryAccounts, summarizeKnownNumbers, averageKnownNumbers } from '../utils/territoryCommercialValues';
+import { formatCurrency } from '../utils/formatters';
 import { 
   BarChart3, 
   Layers, 
@@ -69,9 +72,9 @@ type ChartMode = 'stacked_breakdown' | 'benchmark' | 'radar' | 'pipeline';
 
 type RegionalScoreRow = {
   id: string;
-  score: number;
-  pipelineValue: number;
-  fleetAge: number;
+  score: number | null;
+  pipelineValue: number | null;
+  fleetAge: number | null;
   name: string;
   hasAgencies?: boolean;
   territoryRank?: PulseIqTerritoryRank;
@@ -79,7 +82,7 @@ type RegionalScoreRow = {
 
 function addTerritoryRanks<T extends RegionalScoreRow>(rows: readonly T[]): T[] {
   if (rows.length < 2) return [...rows];
-  const ranks = getPulseIqTerritoryRanks(rows, (row) => row.score);
+  const ranks = getPulseIqTerritoryRanks(rows.filter(row=>row.score!==null), (row) => row.score ?? -1);
   return rows.map((row) => ({ ...row, territoryRank: ranks.get(row) }));
 }
 
@@ -88,27 +91,15 @@ function sortRegionalRows<T extends RegionalScoreRow>(
   sortBy: 'score' | 'value' | 'fleetAge' | 'name'
 ): T[] {
   if (sortBy === 'score') {
-    return rankByPulseIqScore(rows, (row) => row.score);
+    return rankByPulseIqScore(rows, (row) => row.score ?? -1);
   }
 
   return [...rows].sort((a, b) => {
-    if (sortBy === 'value') return b.pipelineValue - a.pipelineValue;
-    if (sortBy === 'fleetAge') return b.fleetAge - a.fleetAge;
+    if (sortBy === 'value') return (b.pipelineValue ?? -1) - (a.pipelineValue ?? -1);
+    if (sortBy === 'fleetAge') return (b.fleetAge ?? -1) - (a.fleetAge ?? -1);
     return a.name.localeCompare(b.name);
   });
 }
-
-const NO_INPUT_PULSEIQ_AGENCY = {
-  id: 'regional-pulseiq-default-inputs',
-  annualCardiacArrestCalls: 600,
-  installedFleet: {
-    defibBrand: 'Stryker LIFEPAK 15',
-    defibAgeYears: 7,
-    billingSoftware: '',
-    epcrCadSoftware: ''
-  },
-  grantStatus: { afgAwarded: false, saferGrantActive: false }
-} as Agency;
 
 export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownChartProps> = ({
   selectedState,
@@ -134,11 +125,8 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
     }
   }, [globalCategory]);
 
-  // Full dataset fallback guarantee: never default to a partial or empty agency set
-  const effectiveAgencies = useMemo(() => {
-    if (agencies && agencies.length > 50) return agencies;
-    return nationalProviderDb.getInitialBaselineAgencies();
-  }, [agencies]);
+  // The supplied population is authoritative for this view, even when empty.
+  const effectiveAgencies = useMemo(() => selectedTerritoryAccounts(agencies ?? []), [agencies]);
 
   // Helper to resolve state code reliably from any format (2-letter code or state name)
   const resolveStateCode = (raw?: string): string => {
@@ -158,432 +146,103 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
   const normalizedState = resolveStateCode(selectedState);
   const normalizedCounty = (selectedCounty || 'all').trim();
 
-  // Compute breakdown data depending on whether State, County, or All is active
+  // Aggregate one selected account at most once. Geography is recorded county
+  // assignment, not an assertion of exclusive operating/service territory.
   const { chartData, regionalStats, scopeTitle, scopeSubtitle } = useMemo(() => {
-    // 1. Filter agencies by category
-    const categoryAgencies = effectiveAgencies.filter(a => {
-      if (categoryFilter === 'ems' && (a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire'))) return false;
-      if (categoryFilter === 'fire' && (a.providerCategory !== 'FIRE' && !a.agencyType.toLowerCase().includes('fire'))) return false;
-      return true;
-    });
-
-    // Keep the regional chart aligned with the active four-factor score.
-    const getBreakdown = (agency: Agency): ScoreBreakdown => {
-      const stored = agency.zollOpportunity?.scoreBreakdown;
-      const contributions = calculatePulseIqContributions(agency, weights);
+    const categoryAgencies = effectiveAgencies.filter(a =>
+      categoryFilter === 'all' || matchesAgencyScope(a, categoryFilter));
+    const countyOf = (a: Agency) => {
+      const c = canonicalizeAgencyCounty(a);
+      if (!c.stateCode || !ALL_50_STATES_SUMMARIES[c.stateCode.toUpperCase()]) return undefined;
+      const name = c.county ? territoryEngine.getCountyRecord(c.stateCode, c.county) : undefined;
+      if (c.countyFips) {
+        const record = territoryEngine.getCountyRecord(c.stateCode, String(c.countyFips));
+        return record && (!c.county || name?.countyFips === record.countyFips) ? record : undefined;
+      }
+      return name;
+    };
+    const selected = normalizedCounty !== 'all'
+      ? territoryEngine.getCountyRecord(normalizedState, normalizedCounty) : undefined;
+    const scoped = categoryAgencies.filter(a =>
+      normalizedCounty !== 'all' ? !!selected && countyOf(a)?.countyFips === selected.countyFips
+      : normalizedState === 'all' || a.stateCode?.toUpperCase() === normalizedState);
+    const groupMap = new Map<string,{name:string;stateCode:string;accounts:Agency[];agencyObj?:Agency;drillable:boolean}>();
+    for (const a of scoped) {
+      if (normalizedCounty !== 'all') {
+        groupMap.set(a.id,{name:a.name,stateCode:a.stateCode,accounts:[a],agencyObj:a,drillable:true});
+        continue;
+      }
+      const state = a.stateCode?.toUpperCase() ?? '';
+      const county = normalizedState === 'all' ? undefined : countyOf(a);
+      const knownState = !!ALL_50_STATES_SUMMARIES[state];
+      const key = normalizedState === 'all' ? (knownState ? state : 'unassigned-state') : (county?.countyFips ?? 'unassigned-county');
+      const name = normalizedState === 'all' ? (knownState ? ALL_50_STATES_SUMMARIES[state].state : 'State not mapped') : (county?.countyName ?? 'County not mapped');
+      let group = groupMap.get(key);
+      if (!group) {
+        group={name,stateCode:knownState?state:'',accounts:[],drillable:normalizedState==='all'?knownState:!!county};
+        groupMap.set(key,group);
+      }
+      group.accounts.push(a);
+    }
+    const scoreFor = (a:Agency) => availableTerritoryScore(a,weights);
+    const aggregate = (accounts: Agency[]) => {
+      const scored=accounts.map(a=>({a,score:scoreFor(a)})).filter(x=>x.score!==null);
+      const scores=scored.map(x=>x.score);
+      const score=averageKnownNumbers(scores);
+      const contributions=scored.map(x=>calculatePulseIqContributions(x.a,weights));
+      const factor=(key:keyof ReturnType<typeof calculatePulseIqContributions>)=>averageKnownNumbers(contributions.map(c=>c[key]));
+      const model=summarizeKnownNumbers(accounts.map(documentedPlanningEstimate));
+      const fleets=accounts.map(reportedMonitorFleet);
+      const brands=new Map<string,number>();
+      for(const f of fleets)if(f.brand)brands.set(f.brand,(brands.get(f.brand)??0)+1);
+      const fleetBrand=[...brands].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??null;
+      const top=[...scored].sort((a,b)=>(b.score??-1)-(a.score??-1))[0];
       return {
-        ...stored,
-        clinicalAcuityPts: contributions.clinicalAcuityPts,
-        fleetObsolescencePts: contributions.fleetObsolescencePts,
-        cmsFinancialPts: 0,
-        demographicVulnerabilityPts: 0,
-        budgetGrantReadinessPts: contributions.budgetGrantReadinessPts,
-        softwareWhitespacePts: contributions.softwareWhitespacePts
+        score:score===null?null:Math.round(score*10)/10,
+        peakScore:top?.score??null, scoreCount:scored.length,
+        pipelineValue:model.value, modelCount:model.knownCount,
+        pipelineFormatted:formatCurrency(model.value,{fallback:'Not reported'}),
+        accountCount:accounts.length, fleetBrand, fleetAge:averageKnownNumbers(fleets.map(f=>f.age)),
+        clinicalAcuity:factor('clinicalAcuityPts'), fleetObsolescence:factor('fleetObsolescencePts'),
+        softwareWhitespace:factor('softwareWhitespacePts'), budgetGrant:factor('budgetGrantReadinessPts'),
+        cmsRecovery:0, demographics:0, topAccountName:top?.a.name, topAccountObj:top?.a
       };
     };
-
-    // SCENARIO A: A specific county is selected -> Break down by City / Jurisdiction within this County
-    if (normalizedCounty !== 'all') {
-      const cleanTargetCounty = normalizedCounty.replace(/\s+(County|Parish|Borough|Census Area|Municipality)$/i, '').trim().toLowerCase();
-      
-      const targetState = normalizedState !== 'all' 
-        ? normalizedState.toUpperCase() 
-        : (categoryAgencies.find(a => a.county.toLowerCase().includes(cleanTargetCounty))?.stateCode || 'GA');
-
-      // Get full agency and municipal jurisdiction roster for this county
-      const countyAgencies = territoryEngine.getAgenciesForCounty(
-        targetState,
-        normalizedCounty,
-        categoryAgencies,
-        categoryFilter
-      );
-
-      const inCountyAgencies = countyAgencies.length > 0 ? countyAgencies : categoryAgencies.filter(a => {
-        if (targetState !== 'all' && a.stateCode.toUpperCase() !== targetState.toUpperCase()) return false;
-        const cleanA = a.county.replace(/\s+(County|Parish|Borough|Census Area|Municipality)$/i, '').trim().toLowerCase();
-        return cleanA === cleanTargetCounty || a.county.toLowerCase() === normalizedCounty.toLowerCase();
-      });
-
-      // Deduplicate agencies by unique ID to prevent double-counting
-      const uniqueMap = new Map<string, Agency>();
-      for (const a of inCountyAgencies) {
-        if (!uniqueMap.has(a.id)) {
-          uniqueMap.set(a.id, a);
-        }
-      }
-      const uniqueAgencies = Array.from(uniqueMap.values());
-
-      // Group by agency / city jurisdiction
-      const data = uniqueAgencies.map(agency => {
-        const bd = getBreakdown(agency);
-        const finalScore = calculateScore(agency, weights);
-        return {
-          id: agency.id,
-          name: agency.name.length > 20 ? agency.name.substring(0, 18) + '...' : agency.name,
-          fullName: agency.name,
-          shortName: agency.city,
-          axisLabel: agency.name.length > 16 ? `${agency.name.slice(0, 14)}…` : agency.name,
-          city: agency.city,
-          county: agency.county,
-          stateCode: agency.stateCode,
-          score: finalScore,
-          peakScore: finalScore,
-          hasAgencies: true,
-          pipelineValue: agency.zollOpportunity.projectedPipelineValue,
-          pipelineFormatted: `$${(agency.zollOpportunity.projectedPipelineValue / 1000).toLocaleString()}K`,
-          fleetBrand: agency.installedFleet.defibBrand,
-          fleetAge: agency.installedFleet.defibAgeYears,
-          clinicalAcuity: bd.clinicalAcuityPts,
-          fleetObsolescence: bd.fleetObsolescencePts,
-          cmsRecovery: 0,
-          demographics: 0,
-          softwareWhitespace: bd.softwareWhitespacePts ?? 0,
-          budgetGrant: bd.budgetGrantReadinessPts,
-          agencyObj: agency,
-          type: agency.agencyType
-        };
-      });
-
-      // Sort
-      const sortedData = sortRegionalRows(addTerritoryRanks(data), sortBy);
-
-      const sliced = limitCount === -1 ? sortedData : sortedData.slice(0, limitCount);
-      const avgScore = data.length > 0 ? Math.round(data.reduce((acc, d) => acc + d.score, 0) / data.length) : 0;
-      const totalPipeline = data.reduce((acc, d) => acc + d.pipelineValue, 0);
-      const topLead = sortedData[0];
-
-      return {
-        chartData: sliced,
-        regionalStats: {
-          avgScore,
-          totalAccounts: data.length,
-          totalPipeline,
-          topLeadName: topLead ? topLead.fullName : 'None',
-          topLeadScore: topLead ? topLead.score : 0,
-          primaryCompetitor: topLead ? topLead.fleetBrand : 'Competitor'
-        },
-        scopeTitle: `${normalizedCounty} Jurisdiction & Agency Breakdown`,
-        scopeSubtitle: `PulseIQ score comparison across EMS & Fire accounts within ${normalizedCounty} (${targetState})`
-      };
-    }
-
-    // SCENARIO B: A state is selected -> Break down by County across this State (Deduplicated canonical county keys)
-    if (normalizedState !== 'all') {
-      const stUpper = normalizedState.toUpperCase();
-      const stateObj = ALL_50_STATES_SUMMARIES[stUpper];
-      const stateCounties = territoryEngine.getCountiesForState(stUpper);
-      const inStateAgencies = categoryAgencies.filter(a => a.stateCode.toUpperCase() === stUpper);
-
-      // Normalizer helper: strips County/Parish suffix, trailing state codes, and non-alphanumeric chars to guarantee no duplicated bars
-      const normCounty = (raw: string) => 
-        (raw || '').toLowerCase()
-          .replace(/,\s*[a-z]{2}$/i, '')
-          .replace(/\s+(county|parish|borough|census area|municipality)$/i, '')
-          .replace(/[^a-z0-9]/g, '')
-          .trim();
-
-      // Canonical county aggregation map
-      const countyMap = new Map<string, {
-        displayName: string;
-        fullName: string;
-        agencies: Agency[];
-      }>();
-
-      // 1. Seed with official counties from territoryEngine
-      stateCounties.forEach(sc => {
-        const key = normCounty(sc.countyName);
-        if (!countyMap.has(key)) {
-          countyMap.set(key, {
-            displayName: sc.rawName || sc.countyName.replace(/\s+(County|Parish|Borough|Census Area|Municipality)$/i, '').trim(),
-            fullName: sc.countyName,
-            agencies: []
-          });
-        }
-      });
-
-      // 2. Associate each agency in this state to its canonical county
-      inStateAgencies.forEach(a => {
-        const key = normCounty(a.county || `${stUpper} County`);
-        if (!countyMap.has(key)) {
-          const rawName = a.county || `${stUpper} County`;
-          countyMap.set(key, {
-            displayName: rawName.replace(/\s+(County|Parish|Borough|Census Area|Municipality)$/i, '').trim(),
-            fullName: rawName,
-            agencies: []
-          });
-        }
-        countyMap.get(key)!.agencies.push(a);
-      });
-
-      const data: any[] = [];
-      countyMap.forEach((entry, countyKey) => {
-        const { displayName, fullName, agencies: countyAgencies } = entry;
-        const hasAgencies = countyAgencies.length > 0;
-
-        let avgScore: number;
-        let maxScore: number;
-        let totalPipeline: number;
-        let clinicalAcuity: number;
-        let fleetObsolescence: number;
-        let cmsRecovery: number;
-        let demographics: number;
-        let softwareWhitespace: number;
-        let budgetGrant: number;
-        let topAccount: Agency | undefined;
-        let fleetBrand = 'Stryker LIFEPAK 15';
-        let fleetAge = 8;
-
-        if (hasAgencies) {
-          const totalSc = countyAgencies.reduce((acc, a) => acc + calculateScore(a, weights), 0);
-          avgScore = Math.round(totalSc / countyAgencies.length);
-          maxScore = Math.max(...countyAgencies.map(a => calculateScore(a, weights)));
-          totalPipeline = countyAgencies.reduce((acc, a) => acc + (a.zollOpportunity?.projectedPipelineValue || 125000), 0);
-          topAccount = rankByPulseIqScore(
-            countyAgencies,
-            (agency) => calculateScore(agency, weights)
-          )[0];
-
-          clinicalAcuity = Number((countyAgencies.reduce((acc, a) => acc + getBreakdown(a).clinicalAcuityPts, 0) / countyAgencies.length).toFixed(1));
-          fleetObsolescence = Number((countyAgencies.reduce((acc, a) => acc + getBreakdown(a).fleetObsolescencePts, 0) / countyAgencies.length).toFixed(1));
-          cmsRecovery = 0;
-          demographics = 0;
-          softwareWhitespace = Number((countyAgencies.reduce((acc, a) => acc + (getBreakdown(a).softwareWhitespacePts ?? 0), 0) / countyAgencies.length).toFixed(1));
-          budgetGrant = Number((countyAgencies.reduce((acc, a) => acc + getBreakdown(a).budgetGrantReadinessPts, 0) / countyAgencies.length).toFixed(1));
-          fleetBrand = topAccount?.installedFleet?.defibBrand || 'Stryker LIFEPAK 15';
-          fleetAge = topAccount?.installedFleet?.defibAgeYears || 7.5;
-        } else {
-          // Use the score calculator's documented input defaults when no accounts are matched.
-          const scMeta = stateCounties.find(sc => normCounty(sc.countyName) === countyKey);
-          const defaultBreakdown = getBreakdown(NO_INPUT_PULSEIQ_AGENCY);
-          clinicalAcuity = defaultBreakdown.clinicalAcuityPts;
-          fleetObsolescence = defaultBreakdown.fleetObsolescencePts;
-          cmsRecovery = 0;
-          demographics = 0;
-          softwareWhitespace = defaultBreakdown.softwareWhitespacePts ?? 0;
-          budgetGrant = defaultBreakdown.budgetGrantReadinessPts;
-          avgScore = calculateScore(NO_INPUT_PULSEIQ_AGENCY, weights);
-          maxScore = avgScore;
-          totalPipeline = (scMeta?.activeEmsAgencies || 2) * 135000;
-        }
-
-        data.push({
-          id: `${stUpper}-${countyKey}`,
-          name: displayName,
-          fullName,
-          shortName: displayName,
-          axisLabel: displayName.length > 14 ? `${displayName.slice(0, 12)}…` : displayName,
-          stateCode: stUpper,
-          score: avgScore,
-          peakScore: maxScore,
-          hasAgencies,
-          accountCount: hasAgencies ? countyAgencies.length : 2,
-          pipelineValue: totalPipeline,
-          pipelineFormatted: totalPipeline >= 1000000 
-            ? `$${(totalPipeline / 1000000).toFixed(1)}M` 
-            : `$${(totalPipeline / 1000).toFixed(0)}K`,
-          fleetBrand,
-          fleetAge,
-          clinicalAcuity,
-          fleetObsolescence,
-          cmsRecovery,
-          demographics,
-          softwareWhitespace,
-          budgetGrant,
-          topAccountName: topAccount?.name || `${displayName} Emergency Medical Services`,
-          topAccountObj: topAccount
-        });
-      });
-
-      // Sort counties dynamically
-      const sortedData = sortRegionalRows(addTerritoryRanks(data), sortBy);
-
-      const sliced = limitCount === -1 ? sortedData : sortedData.slice(0, limitCount);
-      const avgScore = data.length > 0 ? Math.round(data.reduce((acc, d) => acc + d.score, 0) / data.length) : 0;
-      const totalPipeline = data.reduce((acc, d) => acc + d.pipelineValue, 0);
-      const topLead = sortedData[0];
-
-      return {
-        chartData: sliced,
-        regionalStats: {
-          avgScore,
-          totalAccounts: inStateAgencies.length > 0 ? inStateAgencies.length : data.length * 2,
-          totalPipeline,
-          topLeadName: topLead ? `${topLead.name} (${topLead.peakScore || topLead.score} pts)` : 'None',
-          topLeadScore: topLead ? topLead.score : 0,
-          primaryCompetitor: topLead ? topLead.fleetBrand : 'Competitor'
-        },
-        scopeTitle: `${stateObj?.state || stUpper} County-by-County PulseIQ Breakdown`,
-        scopeSubtitle: `Comparative four-factor prioritization across unique counties in ${stateObj?.state || stUpper}`
-      };
-    }
-
-    // SCENARIO C: All 50 states view -> Comparative breakdown across all 50 States + DC
-    const stateMap = new Map<string, Agency[]>();
-    categoryAgencies.forEach(a => {
-      const st = (a.stateCode || '').trim().toUpperCase();
-      if (!st) return;
-      if (!stateMap.has(st)) {
-        stateMap.set(st, []);
-      }
-      stateMap.get(st)!.push(a);
-    });
-
-    const data: any[] = [];
-    const seenStates = new Set<string>();
-
-    Object.entries(ALL_50_STATES_SUMMARIES).forEach(([stCode, stateObj]) => {
-      const canonicalCode = stCode.toUpperCase();
-      if (seenStates.has(canonicalCode)) return;
-      seenStates.add(canonicalCode);
-
-      const agenciesInState = stateMap.get(canonicalCode) || [];
-      const hasAgencies = agenciesInState.length > 0;
-
-      // Active four-factor contributions averaged across accounts in this state
-      const defaultBreakdown = getBreakdown(NO_INPUT_PULSEIQ_AGENCY);
-      const clinicalAcuity = hasAgencies
-        ? Number((agenciesInState.reduce((sum, a) => sum + getBreakdown(a).clinicalAcuityPts, 0) / agenciesInState.length).toFixed(1))
-        : defaultBreakdown.clinicalAcuityPts;
-
-      const fleetObsolescence = hasAgencies
-        ? Number((agenciesInState.reduce((sum, a) => sum + getBreakdown(a).fleetObsolescencePts, 0) / agenciesInState.length).toFixed(1))
-        : defaultBreakdown.fleetObsolescencePts;
-
-      const cmsRecovery = hasAgencies
-        ? 0
-        : 0;
-
-      const demographics = 0;
-
-      const softwareWhitespace = hasAgencies
-        ? Number((agenciesInState.reduce((sum, a) => sum + (getBreakdown(a).softwareWhitespacePts ?? 0), 0) / agenciesInState.length).toFixed(1))
-        : defaultBreakdown.softwareWhitespacePts ?? 0;
-
-      const budgetGrant = hasAgencies
-        ? Number((agenciesInState.reduce((sum, a) => sum + getBreakdown(a).budgetGrantReadinessPts, 0) / agenciesInState.length).toFixed(1))
-        : defaultBreakdown.budgetGrantReadinessPts;
-
-      // Active factor contributions sum to the displayed score; claim and demographic fields are excluded.
-      const avgScore = hasAgencies
-        ? Math.round(agenciesInState.reduce((sum, agency) => sum + calculateScore(agency, weights), 0) / agenciesInState.length)
-        : calculateScore(NO_INPUT_PULSEIQ_AGENCY, weights);
-
-      const peakScore = hasAgencies
-          ? Math.max(...agenciesInState.map(a => calculateScore(a, weights)))
-        : avgScore;
-
-      // Real total pipeline
-      const totalPipeline = hasAgencies
-        ? agenciesInState.reduce((sum, a) => sum + (a.zollOpportunity?.projectedPipelineValue || 140000), 0)
-        : (stateObj.totalAgencies || 200) * 165000;
-
-      // Real fleet age average
-      const avgFleetAge = hasAgencies
-        ? +(agenciesInState.reduce((sum, a) => sum + a.installedFleet.defibAgeYears, 0) / agenciesInState.length).toFixed(1)
-        : +(7.4 + ((stateObj.totalAgencies % 15) / 10)).toFixed(1);
-
-      // Dominant competitor brand
-      const brandCounts: Record<string, number> = {};
-      if (hasAgencies) {
-        agenciesInState.forEach(a => {
-          const b = a.installedFleet?.defibBrand || 'Stryker LIFEPAK 15';
-          brandCounts[b] = (brandCounts[b] || 0) + 1;
-        });
-      }
-      const dominantBrand = Object.entries(brandCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Stryker LIFEPAK 15';
-
-      // Top account in state
-      const topAccount = hasAgencies
-        ? rankByPulseIqScore(
-            agenciesInState,
-            (agency) => calculateScore(agency, weights)
-          )[0]
-        : undefined;
-
-      const topAccountName = topAccount 
-        ? topAccount.name 
-        : `${stateObj.state} Emergency Medical Services`;
-
-      data.push({
-        id: stCode,
-        name: stateObj.state,
-        fullName: stateObj.state,
-        shortName: stCode,
-        axisLabel: limitCount <= 12 ? `${stCode} · ${stateObj.state.slice(0, 8)}` : stCode,
-        stateCode: stCode,
-        score: avgScore,
-        peakScore,
-        hasAgencies,
-        accountCount: hasAgencies ? agenciesInState.length : stateObj.totalAgencies || 150,
-        pipelineValue: totalPipeline,
-        pipelineFormatted: totalPipeline >= 1000000000 
-          ? `$${(totalPipeline / 1000000000).toFixed(2)}B` 
-          : `$${(totalPipeline / 1000000).toFixed(1)}M`,
-        fleetBrand: dominantBrand,
-        fleetAge: avgFleetAge,
-        clinicalAcuity,
-        fleetObsolescence,
-        cmsRecovery,
-        demographics,
-        softwareWhitespace,
-        budgetGrant,
-        topAccountName,
-        topAccountObj: topAccount
-      });
-    });
-
-    // Sort states dynamically
-    const sortedData = sortRegionalRows(addTerritoryRanks(data), sortBy);
-
-    const sliced = limitCount === -1 ? sortedData : sortedData.slice(0, limitCount);
-    const avgScore = data.length > 0 ? +(data.reduce((acc, d) => acc + d.score, 0) / data.length).toFixed(1) : 0;
-    const totalPipeline = data.reduce((acc, d) => acc + d.pipelineValue, 0);
-
-    // Identify true highest-scoring priority opportunity
-    const topOpportunity = rankByPulseIqScore(data, (row) => row.score)[0];
-
-    // Primary competitor brand across top-ranking states
-    const topBrandCounts: Record<string, number> = {};
-    sliced.forEach(d => {
-      topBrandCounts[d.fleetBrand] = (topBrandCounts[d.fleetBrand] || 0) + 1;
-    });
-    const primaryCompetitorBrand = Object.entries(topBrandCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Stryker LIFEPAK 15';
-
+    const rows=[...groupMap].map(([id,g])=>({
+      id,name:g.name,fullName:g.name,shortName:normalizedState==='all'?(g.stateCode||'Unmapped'):g.name,
+      axisLabel:g.name.length>16?g.name.slice(0,14)+'…':g.name,
+      stateCode:g.stateCode,city:g.agencyObj?.city,county:g.agencyObj?.county,
+      agencyObj:g.agencyObj,hasAgencies:true,drillable:g.drillable,...aggregate(g.accounts)
+    }));
+    const sorted=sortRegionalRows(addTerritoryRanks(rows),sortBy);
+    const overall=aggregate(scoped);
     return {
-      chartData: sliced,
-      regionalStats: {
-        avgScore: Number(avgScore),
-        totalAccounts: categoryAgencies.length,
-        totalPipeline,
-        topLeadName: topOpportunity ? `${topOpportunity.fullName} (${topOpportunity.score} pts)` : 'None',
-        topLeadScore: topOpportunity ? topOpportunity.score : 0,
-        primaryCompetitor: primaryCompetitorBrand
-      },
-      scopeTitle: 'Nationwide State-by-State PulseIQ Score Comparison',
-      scopeSubtitle: 'Comparative four-factor scoring across states in the territory'
+      chartData:limitCount===-1?sorted:sorted.slice(0,limitCount),
+      regionalStats:{avgScore:overall.score,totalAccounts:scoped.length,totalPipeline:overall.pipelineValue,
+        modelCount:overall.modelCount,scoreCount:overall.scoreCount,topLeadName:overall.topAccountName??'Not reported',
+        topLeadScore:overall.peakScore,primaryCompetitor:overall.fleetBrand??'Not reported',
+        clinicalAcuity:overall.clinicalAcuity,fleetObsolescence:overall.fleetObsolescence,
+        budgetGrant:overall.budgetGrant,softwareWhitespace:overall.softwareWhitespace},
+      scopeTitle:normalizedCounty!=='all'?(selected?.countyName??'County not resolved')+' account breakdown'
+        :normalizedState!=='all'?(ALL_50_STATES_SUMMARIES[normalizedState]?.state??'State not resolved')+' county breakdown'
+        :'Nationwide state-by-state PulseIQ estimates',
+      scopeSubtitle:normalizedCounty!=='all'&&!selected?'Select an unambiguous state and county; no substitute geography is used'
+        :'Selected account population only; unassigned geography is kept separate'
     };
   }, [effectiveAgencies, normalizedState, normalizedCounty, categoryFilter, limitCount, sortBy, weights]);
 
-  // Radar chart data comparing active average vs national benchmark
+  // Compare the same selected account factors with their active weight ceilings.
+  // These ceilings are not an empirical national benchmark.
   const radarData = useMemo(() => {
-    if (chartData.length === 0) return [];
-    
-    // Calculate averages of current dataset
-    const avgClinical = Math.round(chartData.reduce((acc, d) => acc + (d.clinicalAcuity || 20), 0) / chartData.length);
-    const avgFleet = Math.round(chartData.reduce((acc, d) => acc + (d.fleetObsolescence || 20), 0) / chartData.length);
-    const avgGrant = Math.round(chartData.reduce((acc, d) => acc + (d.budgetGrant || 11), 0) / chartData.length);
-    const avgSoftware = Math.round(chartData.reduce((acc, d) => acc + (d.softwareWhitespace || 0), 0) / chartData.length);
-    const weightsByFactor = Object.fromEntries(
-      getPulseIqWeightDetails(weights).factors.map((factor) => [factor.key, factor.weightPct])
-    ) as Record<'fleet' | 'clinical' | 'grant' | 'software', number>;
-
+    if (!regionalStats.scoreCount) return [];
+    const weightsByFactor=Object.fromEntries(getPulseIqWeightDetails(weights).factors.map(f=>[f.key,f.weightPct])) as Record<'fleet'|'clinical'|'grant'|'software',number>;
     return [
-      { pillar: 'Clinical call volume', score: avgClinical, benchmark: (18 / 27) * weightsByFactor.clinical, fullMark: weightsByFactor.clinical },
-      { pillar: 'Fleet replacement pressure', score: avgFleet, benchmark: (17 / 40) * weightsByFactor.fleet, fullMark: weightsByFactor.fleet },
-      { pillar: 'Grant readiness', score: avgGrant, benchmark: (10 / 20) * weightsByFactor.grant, fullMark: weightsByFactor.grant },
-      { pillar: 'Software whitespace', score: avgSoftware, benchmark: (12 / 13) * weightsByFactor.software, fullMark: weightsByFactor.software }
+      {pillar:'Clinical call volume',score:regionalStats.clinicalAcuity,benchmark:weightsByFactor.clinical,fullMark:weightsByFactor.clinical},
+      {pillar:'Fleet replacement pressure',score:regionalStats.fleetObsolescence,benchmark:weightsByFactor.fleet,fullMark:weightsByFactor.fleet},
+      {pillar:'Grant readiness',score:regionalStats.budgetGrant,benchmark:weightsByFactor.grant,fullMark:weightsByFactor.grant},
+      {pillar:'Software whitespace',score:regionalStats.softwareWhitespace,benchmark:weightsByFactor.software,fullMark:weightsByFactor.software}
     ];
-  }, [chartData, weights]);
+  }, [regionalStats, weights]);
 
   // List of all 50 states + DC for interactive dropdown selection
   const allStatesList = useMemo(() => {
@@ -602,7 +261,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
 
   // Handle bar click with full drill-down (Nationwide -> State -> County -> Agency)
   const handleBarClick = (data: any) => {
-    if (!data) return;
+    if (!data || data.drillable === false) return;
     if (data.agencyObj && onSelectAgency) {
       onSelectAgency(data.agencyObj);
       return;
@@ -633,14 +292,14 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
           <div className="flex min-w-0 items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-1.5">
             <span className="min-w-0 flex-1 break-words font-semibold text-slate-900 dark:text-white text-sm tracking-[-0.01em]">{item.fullName || label}</span>
             <span className="shrink-0 tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#1E3A8A] dark:text-blue-400">
-              Score: {item.score}
+              PulseIQ estimate: {item.score ?? 'Not reported'}
             </span>
           </div>
 
           <div className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed tabular-nums">
             {item.hasAgencies === false && (
               <div className="mb-1 text-amber-700 dark:text-amber-300">
-                No matched accounts; this row uses the model&apos;s documented default inputs.
+                No matched accounts.
               </div>
             )}
             {item.territoryRank && (
@@ -652,8 +311,8 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
             {item.city && <div><strong>City:</strong> {item.city}, {item.stateCode}</div>}
             {item.county && <div><strong>County:</strong> {item.county}</div>}
             {item.topAccountName && <div><strong>Top Lead:</strong> {item.topAccountName}</div>}
-            {item.fleetBrand && <div><strong>Installed Fleet:</strong> {item.fleetBrand} (<span className="tabular-nums font-semibold">{item.fleetAge} yrs</span>)</div>}
-            {item.pipelineFormatted && <div><strong>Projected Pipeline:</strong> <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">{item.pipelineFormatted}</span></div>}
+            {item.fleetBrand && <div><strong>Installed Fleet:</strong> {item.fleetBrand} (<span className="tabular-nums font-semibold">{item.fleetAge === null ? 'age not reported' : item.fleetAge.toFixed(1)+' yrs'}</span>)</div>}
+            {item.pipelineFormatted && <div><strong>Documented model subtotal:</strong> <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">{item.pipelineFormatted}</span> · {item.modelCount}/{item.accountCount} accounts modeled; not a qualified opportunity.</div>}
           </div>
 
           {/* PulseIQ score contribution details */}
@@ -781,10 +440,10 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
                   ? 'bg-[#0F172A] dark:bg-blue-600 text-white shadow-2xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title="Pipeline Value vs PulseIQ"
+              title="Documented planning model vs PulseIQ"
             >
               <DollarSign className="w-3.5 h-3.5" />
-              <span>Score vs Pipeline</span>
+              <span>Score vs model</span>
             </button>
           </div>
 
@@ -818,49 +477,47 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-200 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
         
         <div className="bg-white dark:bg-slate-900 p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Mean regional PulseIQ</div>
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Mean account PulseIQ estimate</div>
           <div className="flex items-baseline gap-2">
             <span className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
-              {regionalStats.avgScore}
+              {regionalStats.avgScore ?? 'Not reported'}
             </span>
             <span className="text-xs tabular-nums text-[#1E3A8A] dark:text-blue-400 font-medium">
               / 100
             </span>
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed tabular-nums">
-            {regionalStats.totalAccounts.toLocaleString()} USFA / NPI providers
+            {regionalStats.scoreCount}/{regionalStats.totalAccounts.toLocaleString()} selected accounts scored
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Top priority opportunity</div>
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Highest available estimate</div>
           <div className="text-sm font-semibold text-slate-900 dark:text-white truncate" title={regionalStats.topLeadName}>
             {regionalStats.topLeadName}
           </div>
           <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium leading-relaxed flex items-center gap-1">
-            <span>Tier-1 conversion readiness</span>
+            <span>Research prioritization, not qualification</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Addressable pipeline</div>
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Documented model subtotal</div>
           <div className="text-xl sm:text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-            {regionalStats.totalPipeline >= 1000000000
-              ? `$${(regionalStats.totalPipeline / 1000000000).toFixed(2)}B`
-              : `$${(regionalStats.totalPipeline / 1000000).toFixed(1)}M`}
+            {formatCurrency(regionalStats.totalPipeline,{fallback:'Not reported'})}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            Sourcewell / NPPGov Schedule
+            {regionalStats.modelCount}/{regionalStats.totalAccounts} modeled · qualified dollar pipeline not recorded
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 p-4 space-y-1">
-          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Primary displacement target</div>
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Most common reported monitor brand</div>
           <div className="text-sm font-semibold text-amber-700 dark:text-amber-400 truncate">
             {regionalStats.primaryCompetitor}
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed tabular-nums">
-            Legacy fleet cycle (&gt;7 yrs)
+            Selected accounts with mapped fleet evidence
           </div>
         </div>
 
@@ -976,7 +633,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
               className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-800 dark:text-white font-semibold focus:outline-none focus:border-sky-500 shadow-2xs cursor-pointer"
             >
               <option value="score">PulseIQ Score (Highest)</option>
-              <option value="value">Pipeline Value ($)</option>
+              <option value="value">Documented model value ($)</option>
               <option value="fleetAge">Installed Fleet Age</option>
               <option value="name">Alphabetical (A–Z)</option>
             </select>
@@ -1001,6 +658,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
 
       </div>
 
+      {!chartData.length && <p role="status" className="text-sm text-slate-500">No accounts match the selected geography and scope. No substitute estimates are generated.</p>}
       {/* Main Chart Rendering Container */}
       <div className="w-full min-w-0 overflow-hidden h-[460px] sm:h-[500px] pt-2">
         
@@ -1087,13 +745,13 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
               />
               <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(2, 132, 199, 0.06)' }} />
               <Legend wrapperStyle={{ paddingTop: '10px', fontSize: '11px' }} iconType="circle" iconSize={8} />
-              <ReferenceLine y={regionalStats.avgScore} stroke="#d97706" strokeWidth={1.5} label={{ value: `Territory Mean (${regionalStats.avgScore} pts)`, position: 'insideTopLeft', fill: '#d97706', fontSize: 10, fontWeight: 'bold' }} />
+              {regionalStats.avgScore !== null && <ReferenceLine y={regionalStats.avgScore} stroke="#d97706" strokeWidth={1.5} label={{ value: `Territory Mean (${regionalStats.avgScore} pts)`, position: 'insideTopLeft', fill: '#d97706', fontSize: 10, fontWeight: 'bold' }} />}
               
               <Bar dataKey="score" name="PulseIQ Score (Average / Account)" fill="#1E3A8A" radius={[4, 4, 0, 0]} cursor="pointer">
                 {chartData.map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`} 
-                    fill={entry.score >= 82 ? '#1E3A8A' : entry.score >= 74 ? '#2563EB' : '#64748B'} 
+                    fill={(entry.score ?? -1) >= 82 ? '#1E3A8A' : (entry.score ?? -1) >= 74 ? '#2563EB' : '#64748B'} 
                   />
                 ))}
               </Bar>
@@ -1118,7 +776,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
             <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
               <PolarGrid stroke="#cbd5e1" />
               <PolarAngleAxis dataKey="pillar" stroke="#334155" fontSize={11} fontWeight={600} />
-              <PolarRadiusAxis angle={30} domain={[0, 25]} stroke="#64748b" fontSize={10} />
+              <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#64748b" fontSize={10} />
               <Tooltip 
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
@@ -1127,7 +785,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 shadow-md text-xs font-mono tabular-nums">
                         <div className="font-bold text-slate-900 dark:text-white">{d.pillar}</div>
                         <div className="text-[#1E3A8A] dark:text-blue-400 font-bold mt-1 tabular-nums">Regional Average: {d.score} / {d.fullMark} pts</div>
-                        <div className="text-slate-600 dark:text-slate-400 tabular-nums">National Baseline: {d.benchmark} / {d.fullMark} pts</div>
+                        <div className="text-slate-600 dark:text-slate-400 tabular-nums">Active weight ceiling: {d.benchmark} / {d.fullMark} pts</div>
                       </div>
                     );
                   }
@@ -1144,7 +802,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
                 strokeWidth={2}
               />
               <Radar
-                name="National Clinical Baseline"
+                name="Active weight ceiling"
                 dataKey="benchmark"
                 stroke="#64748B"
                 fill="#64748B"
@@ -1216,7 +874,7 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
                 yAxisId="right"
                 type="monotone"
                 dataKey="pipelineValue"
-                name="Pipeline Opportunity ($)"
+                name="Documented planning model ($)"
                 stroke="#059669"
                 strokeWidth={2.5}
                 dot={{ r: 4, fill: '#059669' }}
@@ -1260,23 +918,19 @@ export const PulseIqRegionalBreakdownChart: React.FC<PulseIqRegionalBreakdownCha
         <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-[10px] text-slate-600 dark:text-slate-400">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#1E3A8A]"></span>
-            <span>Clinical Acuity (25)</span>
+            <span>Clinical call volume</span>
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#2563EB]"></span>
-            <span>Fleet Obsolescence (25)</span>
+            <span>Fleet replacement pressure</span>
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#60A5FA]"></span>
             <span>Software whitespace</span>
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#93C5FD]"></span>
-            <span>Demographics (15)</span>
-          </span>
-          <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#059669]"></span>
-            <span>FEMA Grants (15)</span>
+            <span>Grant readiness</span>
           </span>
         </div>
       </div>

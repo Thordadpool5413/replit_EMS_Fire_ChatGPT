@@ -9,6 +9,8 @@ import {matchesEquipmentFilter,equipmentGeographyScope} from '../utils/equipment
 import React, { useState, useMemo, useRef } from 'react';
 import { Agency, PredictiveWeights, TerritoryCluster } from '../types';
 import { DEFAULT_WEIGHTS } from '../utils/pulseIqScoring';
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
+import { formatCurrency as formatPlanningCurrency } from '../utils/formatters';
 import { TERRITORY_CLUSTERS } from '../data/healthcareData';
 import { ALL_50_STATES_SUMMARIES } from '../data/nationalGeographicData';
 import { US_STATES_SVG_PATHS, EAST_COAST_CALLOUT_STATES } from '../data/usStatesSvgPaths';
@@ -4301,7 +4303,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                   <h4 className="font-semibold text-sm text-white">{hoveredAgency.name}</h4>
                   <p className="text-xs text-slate-400">{hoveredAgency.city}, {hoveredAgency.stateCode} · {hoveredAgency.county}</p>
                   <div className="mt-2 text-xs text-emerald-400 font-semibold tabular-nums">
-                    Target: {hoveredAgency.zollOpportunity.primaryTargetProduct} (${(hoveredAgency.zollOpportunity.estimatedDealValue || hoveredAgency.zollOpportunity.projectedPipelineValue).toLocaleString()})
+                    Target: {hoveredAgency.zollOpportunity.primaryTargetProduct} · model {formatPlanningCurrency(documentedPlanningEstimate(hoveredAgency),{fallback:'Not reported'})}
                   </div>
                   <button
                     onClick={() => {
@@ -4347,7 +4349,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                       <div className="text-xs text-slate-400">{agency.city}, {agency.stateCode}</div>
                       <div className="mt-1 flex items-center justify-between text-xs tabular-nums">
                         <span className="text-rose-400 font-medium">{getAgencyLayerVisual(agency, selectedLayer).metricDisplay}</span>
-                        <span className="text-emerald-400 font-semibold">${(agency.zollOpportunity.estimatedDealValue || agency.zollOpportunity.projectedPipelineValue).toLocaleString()}</span>
+                        <span className="text-emerald-400 font-semibold">Model {formatPlanningCurrency(documentedPlanningEstimate(agency),{fallback:'Not reported'})}</span>
                       </div>
                     </div>
                   ))}

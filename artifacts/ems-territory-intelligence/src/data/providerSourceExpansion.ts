@@ -14,6 +14,7 @@ const fairfaxPayments = source('Fairfax County FY2024 budget questions, EMS char
 const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');
 
 const elginInventory = source('City of Elgin council inventory report', '2025-09-24', 'https://elginil.gov/Archive/ViewFile/Item/9437');
+const elginBudget = source('City of Elgin September 24, 2025 council packet, page 137 budget impact table', '2025-09-24', 'https://elginil.gov/Archive/ViewFile/Item/9437#page=137');
 const elginApproval = source('City of Elgin council minutes', '2025-09-24', 'https://elginil.gov/Archive.aspx?ADID=9488');
 const middletownDeployment = source('Town of Middletown AED deployment announcement', '2024-03-07',
   'https://www.middletownri.gov/m/newsflash/Archive/Item/2513?arcId=4430');
@@ -34,12 +35,30 @@ export const expandedProviderRecords: ProviderEvidence[] = [
         assetContext:{scope:'municipal-mixed',quantityBasis:'dated-inventory'},
         details: 'The September 2025 report counts 142 deployed municipal AEDs. It identifies ZOLL AED 3 units in the program and does not give a complete model-by-model count.',
         source: elginInventory },
+      { category: 'aed', status: 'Proposed purchase', manufacturer: 'ZOLL', model: 'AED 3',
+        supplier: 'Second Chance Cardiac Solutions', quantity: 22,
+        assetContext:{scope:'municipal-mixed',quantityBasis:'requested',capitalProject:{
+          projectId:'elgin-aed-replacement-289199-2025',sourceRecordId:'9437:p137:289199',relationship:'exact-project',
+          scopeId:'289199:aed-replacement',stage:'proposal',eventOn:'2025-09-24',fundingStatus:'budget-identified',
+          availableFundingAmount:40000,availableFundingAsOf:'2025-09-24',
+          availableFundingBasis:'Council packet budget impact table: General Fund, account 010-2802-735.92-46, project 289199; budgeted and available amounts both $40,000 at reporting.',
+          packageAmount:35151,procurementMethod:'cooperative',purpose:'replacement',
+          limitation:'Historical reported budget availability, not a current uncommitted balance, payment or separate additive purchase.'
+        }},
+        details:'Staff requested replacement of 22 AEDs using the state purchasing contract; the proposed price and available budget are different measures.',
+        source:elginBudget },
       { category: 'aed', status: 'Purchase approved', manufacturer: 'ZOLL', model: 'AED 3',
         supplier: 'Second Chance Cardiac Solutions', quantity: 22, approvedOn: '2025-09-24',
-        deployment: 'Citywide AED replacement program', assetContext:{scope:'municipal-mixed',quantityBasis:'authorized'}, details: 'Council authorized the contract. The minutes do not include an invoice, payment or delivery date.',
+        deployment: 'Citywide AED replacement program', assetContext:{scope:'municipal-mixed',quantityBasis:'authorized',capitalProject:{
+          projectId:'elgin-aed-replacement-289199-2025',sourceRecordId:'9488:aed-replacement',relationship:'exact-project',
+          scopeId:'289199:aed-replacement',stage:'authorization',eventOn:'2025-09-24',fundingStatus:'authorized',
+          packageAmount:35151,procurementMethod:'cooperative',purpose:'replacement',
+          fundingBasis:'Council approval of 22 AEDs; not a disbursement or current available balance.',
+          limitation:'Order, delivery and payment remain unverified.'
+        }}, details: 'Council authorized the contract. The minutes do not include an invoice, payment or delivery date.',
         source: elginApproval },
     ],
-    funding: [{ title: 'Replacement AED contract', status: 'Approved', amount: 35151,
+    funding: [{ title: 'Replacement AED contract', status: 'Approved', amount: 35151, transactionId:'elgin-aed-replacement-289199-2025',
       basis: 'Council authorized the replacement contract for 22 devices through the State of Illinois contract.',
       source: elginApproval }],
   },

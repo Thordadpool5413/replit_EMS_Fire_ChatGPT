@@ -32,6 +32,21 @@ export const nycFireProcurement = {
       source: aedAward,
     },
     {
+      category: 'aed', supplier: 'RediCare LLC', status: 'Proposed purchase',
+      assetContext:{scope:'maintenance-scope',quantityBasis:'unresolved',capitalProject:{
+        projectId:'nyc-pin-05727Y0677',sourceRecordId:'20261112022',relationship:'exact-project',
+        scopeId:'05727Y0677:AED-2100-service',stage:'solicitation-closed',eventOn:'2026-12-15',
+        documentKind:'status-check',noticeId:'05727Y0677',noticeStatus:'closed',
+        noticeDeadline:'2026-11-30',noticeDeadlineAt:'2026-11-30T19:00:00Z',noticeTimeZone:'America/New_York',
+        noticeSubmissionChannel:'PASSPort (EPIN 05727Y0677)',officialStatusCheckedOn:'2026-12-15',
+        noticeStatusSourceUrl:fleetNotice.url,procurementMethod:'sole-source',
+        authority:'FDNY Fleet Maintenance',
+        limitation:'City Record displayed Archived on 2026-12-15. Intent to award / RFI, not a confirmed award, equipment purchase, delivery, owned inventory, current competition or current supplier eligibility. Original publication 2026-11-19; archive observation date is not an asserted closure date.'
+      }},
+      details:'Historical notice title PIN 057270000481; CROL record 20261112022; EPIN 05727Y0677. The service scope includes ten AED-2100 service-and-parts units, not a device inventory count. Other vendors could express interest exclusively through PASSPort before the published deadline.',
+      source:fleetNotice,
+    },
+    {
       category: 'ventilator', manufacturer: 'ZOLL', supplier: 'ZOLL Medical Corporation',
       status: 'Service agreement', deployment: 'FDNY Rescue Paramedics',
       assetContext:{scope:'maintenance-scope',quantityBasis:'unresolved'},
@@ -58,7 +73,7 @@ export const nycFireProcurement = {
     },
     {
       title: 'First aid kits, AEDs and replenishment service', status: 'Requested', purchasingVehicle: '05727Y0677', transactionId:'nyc-pin-05727Y0677',
-      basis: 'FDNY Fleet Maintenance published an intent to negotiate with RediCare LLC for supplies and monthly inventory service. The notice records a November 30, 2026, 2:00 p.m. local response deadline.',
+      basis: 'FDNY Fleet Maintenance published an intent to negotiate with RediCare LLC for supplies and monthly inventory service. The notice records a November 30, 2026, 2:00 p.m. New York local response deadline via PASSPort (EPIN 05727Y0677). The City Record displayed Archived on December 15, 2026; no award or payment inferred.',
       source: fleetNotice,
     },
   ],

@@ -1,4 +1,4 @@
-import { hasCountyPlanningInputs } from '../utils/countyPlanningInputs';
+import { createGeographicLocationIndex } from '../utils/geographicLocationSearch';
 import { canonicalizeAgencyCounty } from '../utils/countyIdentity';
 /**
  * @license
@@ -284,159 +284,12 @@ export const NATIONAL_ZIP_CITY_REGISTRY: ZipCityRecord[] = LEGACY_ZIP_CITY_REGIS
 });
 
 import { ALL_NATIONWIDE_COUNTIES } from './allCountiesDatabase';
-import { ALL_50_STATES_SUMMARIES } from './nationalGeographicData';
 
-/**
- * ZIP code index and lookup cache
- */
-const dynamicZipCache = new Map<string, ZipCityRecord>();
+// Retain the legacy registry for existing sourced-denial consumers, but
+// geographic navigation must never use its illustrative operational inputs.
+const geographicIndex = createGeographicLocationIndex(ALL_NATIONWIDE_COUNTIES, NATIONAL_ZIP_CITY_REGISTRY);
 
-// Pre-seed cache with national zip registry
-NATIONAL_ZIP_CITY_REGISTRY.forEach(r => dynamicZipCache.set(r.zipCode, r));
-
-/**
- * Fast indexing and authoritative query helper functions spanning all 3,144 counties & municipalities.
- */
-export function lookupZipCode(zip: string): ZipCityRecord | undefined {
-  const clean = zip.trim().slice(0, 5);
-  if (!clean) return undefined;
-
-  // 1. Check pre-seeded cache / curated registry
-  if (dynamicZipCache.has(clean)) {
-    return dynamicZipCache.get(clean);
-  }
-
-  // 2. Search all 3,144 nationwide counties for primary zip code match
-  const matchedCounty = ALL_NATIONWIDE_COUNTIES.find(c => 
-    c.primaryZipCodes && c.primaryZipCodes.includes(clean)
-  );
-
-  if (hasCountyPlanningInputs(matchedCounty)) {
-    const city = matchedCounty.countySeat || (matchedCounty.cities && matchedCounty.cities[0]) || matchedCounty.rawName;
-    const rec: ZipCityRecord = {
-      zipCode: clean,
-      city: city,
-      county: matchedCounty.countyName,
-      stateCode: matchedCounty.stateCode,
-      stateName: matchedCounty.stateName,
-      fipsCounty: matchedCounty.countyFips,
-      population: Math.round(matchedCounty.population * 0.45),
-      seniorPopPct: matchedCounty.seniorPopPct,
-      medianIncome: matchedCounty.medianIncome,
-      latitude: 38.0,
-      longitude: -95.0,
-      primaryAgencyName: `${city} Fire & Emergency Medical Services`,
-      annualEmergencyTransports: Math.round(matchedCounty.annualEmergencyTransports * 0.4),
-      annualCardiacCalls: Math.round(matchedCounty.annualCardiacArrestIncidents * 0.4),
-      cathLabDistanceMiles: matchedCounty.primaryCathLabDistanceMiles,
-      avgTransportMinutes: matchedCounty.averageTransportMinutes,
-      medicareDenialRate: null
-    };
-    dynamicZipCache.set(clean, rec);
-    return rec;
-  }
-
-  // A ZIP prefix identifies no exact county. Leave unmatched ZIPs unresolved.
-
-  return undefined;
-}
-
-export function searchLocations(query: string): ZipCityRecord[] {
-  const q = query.toLowerCase().trim();
-  if (!q) return NATIONAL_ZIP_CITY_REGISTRY.slice(0, 20);
-
-  const results: ZipCityRecord[] = [];
-  const seenKeys = new Set<string>();
-
-  // 1. Search in curated registry first
-  for (const r of NATIONAL_ZIP_CITY_REGISTRY) {
-    if (
-      r.zipCode.includes(q) ||
-      r.city.toLowerCase().includes(q) ||
-      r.county.toLowerCase().includes(q) ||
-      r.stateCode.toLowerCase() === q ||
-      r.stateName.toLowerCase().includes(q) ||
-      r.primaryAgencyName.toLowerCase().includes(q)
-    ) {
-      results.push(r);
-      seenKeys.add(`${r.stateCode}-${r.zipCode}`);
-      if (results.length >= 15) break;
-    }
-  }
-
-  // 2. If user searched city or county name, expand with all matching nationwide counties
-  if (results.length < 15) {
-    for (const c of ALL_NATIONWIDE_COUNTIES) {
-      if (!hasCountyPlanningInputs(c)) continue;
-      const countyMatch = 
-        c.countyName.toLowerCase().includes(q) ||
-        c.rawName.toLowerCase().includes(q) ||
-        c.countySeat.toLowerCase().includes(q) ||
-        c.stateCode.toLowerCase() === q ||
-        c.stateName.toLowerCase().includes(q) ||
-        (c.cities && c.cities.some(city => city.toLowerCase().includes(q))) ||
-        (c.primaryZipCodes && c.primaryZipCodes.some(z => z.includes(q)));
-
-      if (countyMatch) {
-        const zip = (c.primaryZipCodes && c.primaryZipCodes[0]) || `${c.countyFips}`;
-        const key = `${c.stateCode}-${zip}`;
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          const stSummary = ALL_50_STATES_SUMMARIES[c.stateCode];
-          results.push({
-            zipCode: zip,
-            city: c.countySeat,
-            county: c.countyName,
-            stateCode: c.stateCode,
-            stateName: c.stateName,
-            fipsCounty: c.countyFips,
-            population: c.population,
-            seniorPopPct: c.seniorPopPct,
-            medianIncome: c.medianIncome,
-            latitude: 38.0,
-            longitude: -95.0,
-            primaryAgencyName: `${c.countySeat || c.rawName} Fire & EMS`,
-            annualEmergencyTransports: c.annualEmergencyTransports,
-            annualCardiacCalls: c.annualCardiacArrestIncidents,
-            cathLabDistanceMiles: c.primaryCathLabDistanceMiles,
-            avgTransportMinutes: c.averageTransportMinutes,
-            medicareDenialRate: null
-          });
-          if (results.length >= 15) break;
-        }
-      }
-    }
-  }
-
-  return results;
-}
-
-export function getZipCodesForState(stateCode: string): ZipCityRecord[] {
-  const sc = stateCode.toUpperCase().trim();
-  const list: ZipCityRecord[] = [];
-  const seen = new Set<string>();
-
-  // Add curated
-  for (const r of NATIONAL_ZIP_CITY_REGISTRY) {
-    if (r.stateCode === sc) {
-      list.push(r);
-      seen.add(r.zipCode);
-    }
-  }
-
-  // Add from counties
-  const counties = ALL_NATIONWIDE_COUNTIES.filter(c => c.stateCode === sc);
-  for (const c of counties) {
-    if (c.primaryZipCodes) {
-      for (const z of c.primaryZipCodes) {
-        if (!seen.has(z)) {
-          seen.add(z);
-          const item = lookupZipCode(z);
-          if (item) list.push(item);
-        }
-      }
-    }
-  }
-
-  return list;
-}
+export const lookupZipCode = geographicIndex.lookupZip;
+export const lookupZipCandidates = geographicIndex.zipCandidates;
+export const searchLocations = geographicIndex.search;
+export const getZipCodesForState = geographicIndex.forState;

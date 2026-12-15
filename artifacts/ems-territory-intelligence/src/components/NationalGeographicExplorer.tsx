@@ -25,9 +25,6 @@ import { ACS_COUNTY_METRICS, ACS_COUNTY_SOURCE } from '../data/acsCountyData';
 import { buildAcsStateRollups, type AcsStateRollup } from '../data/acsCountyRollups';
 import { US_STATES_SVG_PATHS, EAST_COAST_CALLOUT_STATES } from '../data/usStatesSvgPaths';
 import { searchLocations } from '../data/nationalZipCityRegistry';
-import { NATIONAL_ZIP_CITY_REGISTRY } from '../data/nationalZipCityRegistry';
-import { ALL_NATIONWIDE_COUNTIES } from '../data/allCountiesDatabase';
-import { createGeographicLocationSearch } from '../utils/geographicLocationSearch';
 import { territoryEngine } from '../services/territoryIntelligenceEngine';
 import { nationalProviderDb } from '../services/nationalProviderDatabase';
 import { ProviderDenialDetails } from './ProviderDenialDetails';
@@ -422,14 +419,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     return countyBoundaryHierarchy.getHierarchy(agencies);
   }, [agencies]);
 
-  // Search locations query matching across cities, counties, and zips
-  const matchingLocations = useMemo(() => {
-    if (!zipSearchQuery.trim()) return [];
-    return searchLocations(zipSearchQuery, 8);
-  }, [zipSearchQuery]);
-  // Geographic navigation never depends on operational or financial inputs.
-  const geographicSearch = useMemo(() => createGeographicLocationSearch(ALL_NATIONWIDE_COUNTIES, NATIONAL_ZIP_CITY_REGISTRY), []);
-  const matchingLocations = useMemo(() => geographicSearch.search(zipSearchQuery).slice(0, 15), [geographicSearch, zipSearchQuery]);
+  // Geographic navigation uses the shared catalog index, independent of operational inputs.
+  const matchingLocations = useMemo(() => searchLocations(zipSearchQuery, 15), [zipSearchQuery]);
 
   // States list sorted alphabetically and filtered by region / stateFilterInput
   const statesList = useMemo(() => {
@@ -695,12 +686,6 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     if (selectedCountyName === 'all') return null;
     return territoryEngine.getCountyRecord(selectedStateCode, selectedCountyName) ?? null;
   }, [selectedCountyName, selectedStateCode]);
-    const normTarget = selectedCountyName.toLowerCase().replace(/\s+(county|parish|borough|census area|municipality)$/i, '').trim();
-    return availableCounties.find(c => {
-      const normCandidate = c.countyName.toLowerCase().replace(/\s+(county|parish|borough|census area|municipality)$/i, '').trim();
-      return c.countyName.toLowerCase() === selectedCountyName.toLowerCase() || normCandidate === normTarget;
-    }) || null;
-  }, [selectedCountyName, availableCounties]);
 
   // Base agency pool for the active geographic jurisdiction (before EMS/Fire category filter)
   const jurisdictionBaseAgencies = useMemo(() => {
@@ -1799,19 +1784,6 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           setAgencyPage(1);
                           setCountyFilterInput('');
                           setCityFilterInput('');
-                        key={`${loc.fipsCounty}-${loc.zipCode ?? ''}-${loc.city ?? ''}`}
-                        type="button"
-                        onClick={() => {
-                          setSelectedStateCode(loc.stateCode);
-                          setSelectedCountyName(loc.county);
-                          setSelectedCityName(loc.city ?? 'all');
-                          setMiddleTab('cities');
-                          setCityPage(1);
-                          setAgencyPage(1);
-                          setCountyPage(1);
-                          setCountyFilterInput('');
-                          setCityFilterInput('');
-                          onSyncGlobalGeography?.(loc.stateCode, loc.county, loc.city ?? 'all', agencyCategoryFilter);
                           setZipSearchQuery('');
                           onSyncGlobalGeography?.(loc.stateCode, county.countyName, city, agencyCategoryFilter);
                         }}
@@ -1820,33 +1792,13 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white">
                             {loc.kind === 'city' ? loc.city : loc.county}, {loc.stateCode} {loc.zipCode && <span className="font-mono text-[#1E3A8A] dark:text-blue-400">(ZIP {loc.zipCode})</span>}
-                            {loc.city ?? loc.county}, {loc.stateCode} {loc.zipCode && <span className="font-mono text-[#1E3A8A] dark:text-blue-400">({loc.zipCode})</span>}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">{loc.county} · FIPS {loc.fipsCounty} · {loc.basis}</div>
                         </div>
                         <span className="text-xs font-bold text-[#1E3A8A] dark:text-blue-400 shrink-0">Open &rarr;</span>
                       </button>
                     ))
-                  ) : !/^\d{5}$/.test(zipSearchQuery.trim()) && availableCounties.length > 0 ? (
-                    availableCounties.slice(0, 6).map((c) => (
-                      <button
-                        key={`${c.stateCode}-${c.countyFips}`}
-                        type="button"
-                        onClick={() => {
-                          handleSelectCounty(c.countyName, c.stateCode);
-                          setZipSearchQuery('');
-                        }}
-                        className="w-full text-left px-3 py-2.5 hover:bg-white dark:hover:bg-slate-700 transition-colors flex items-center justify-between gap-2 text-xs cursor-pointer"
-                      >
-                        <div>
-                          <div className="font-bold text-slate-900 dark:text-white">
-                            {c.countyName}, {c.stateCode}
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">County Seat: {c.countySeat}</div>
-                        </div>
-                         <span className="text-xs font-bold text-[var(--pi-action-ink)] shrink-0">Inspect &rarr;</span>
-                      </button>
-                    ))
+
                   ) : (
                     <div className="p-3 text-xs text-slate-500 text-center">
                       No matching county, city, or retained ZIP association found.

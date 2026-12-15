@@ -120,3 +120,18 @@ test('retained interstate purchasing documents preserve planned scope and do not
  assert.equal(q.length,2);
  assert.ok(q.every(r=>r.outcome==='replacement-research'&&r.funding===undefined&&r.deadline===undefined));
 });
+
+test('ATLAS historical notice and funds retain linkage but are not current opportunities',()=>{
+ const day='2026-12-15';
+ const fdny=findProviderEvidenceByConfirmedKeys(['FDID:NY:31000'])!;
+ const n=qualifyProviderOpportunities(fdny.equipment??[],day).find(q=>q.projectId==='nyc-pin-05727Y0677')!;
+ assert.ok(n);assert.notEqual(n.outcome,'active-competitive');assert.equal(n.noticeEvidence,undefined);
+ const history=exactProjectTransactions(fdny,'nyc-pin-05727Y0677');
+ assert.equal(history.length,1);assert.equal(history[0].status,'Requested');
+ const elgin=findProviderEvidenceByConfirmedKeys(['FDID:IL:KA191'])!;
+ const q=qualifyProviderOpportunities(elgin.equipment??[],day).find(q=>q.projectId==='elgin-aed-replacement-289199-2025')!;
+ assert.equal(q.funding?.value,40000);assert.equal(q.funding?.current,false);
+ const approval=exactProjectTransactions(elgin,'elgin-aed-replacement-289199-2025');
+ assert.equal(approval.length,1);assert.equal(approval[0].amount,35151);
+ assert.notEqual(q.outcome,'active-competitive');
+});

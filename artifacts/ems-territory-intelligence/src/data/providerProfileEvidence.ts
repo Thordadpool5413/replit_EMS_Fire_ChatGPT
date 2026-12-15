@@ -506,8 +506,15 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
     publicAwardRecipients: ['Orange County Board of County Commissioners', 'Orange County, Florida', 'County of Orange'],
     equipment: [{
       category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15', quantity: 137, owner: 'Orange County Fire Rescue Department',
-      supplier: 'Stryker Medical', status: 'Service agreement', approvedOn: '2024-07-30', serviceEnds: '2025-07-30',
-      assetContext:{scope:'maintenance-scope',quantityBasis:'dated-inventory'},
+      supplier: 'Stryker Medical', status: 'Service agreement', approvedOn: '2024-07-30', warrantyEnds: '2025-07-30', serviceEnds: '2025-07-30',
+      assetContext:{scope:'maintenance-scope',quantityBasis:'dated-inventory',serviceTerm:'Extended warranty and maintenance/repair coverage from 2024-08-01 through 2025-07-30, as described in purchase order M115372.',capitalProject:{
+        projectId:'orange-county-m115372',sourceRecordId:'M115372',relationship:'exact-project',
+        scopeId:'M115372:maintenance',stage:'authorization',eventOn:'2024-07-30',documentKind:'purchase-order',
+        fundingStatus:'authorized',packageAmount:309775.42,procurementMethod:'sole-source',
+        restrictionDisposition:'restricted',restrictionsCheckedOn:'2024-07-05',restrictionsSourceUrl:orangeProCare.url,
+        restrictionsBasis:'July 5, 2024 staff memorandum identified Stryker Medical as the sole authorized provider of annual maintenance and repairs for its equipment; this applies to the historical maintenance scope.',
+        limitation:'Historical coverage and approval; no current warranty, service contract, purchase opportunity or device replacement inferred.'
+      }},
       details: 'The county reported 137 department-owned units in its July 2024 staff memo and authorized extended warranty, repairs and preventive maintenance. The count belongs to that historical inventory snapshot.',
       source: orangeProCare,
     }, {
@@ -540,7 +547,7 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         title: 'LIFEPAK 15 warranty and maintenance purchase order', amount: 309775.42, status: 'Approved',
         basis: 'Purchase order M115372, Stryker Medical. Historical service coverage August 2024 through July 2025.',
-        purchasingVehicle: 'M115372', source: orangeProCare,
+        purchasingVehicle: 'M115372', transactionId:'orange-county-m115372', source: orangeProCare,
       },
       {
         title: 'Department expenditures', amount: 266284891, status: 'Reported expenditure',

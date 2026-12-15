@@ -8,7 +8,7 @@ type MunicipalApproval = Pick<ProviderEvidence, 'registryKey' | 'registryName'> 
   details: string;
   source: ProviderEvidenceSource;
   device?: { category: EquipmentCategory; manufacturer: string; model: string; quantity: number };
-  reviewedProjectContext?: Pick<EquipmentCapitalProject, 'purpose' | 'reason' | 'intendedApparatus' | 'fundingBasis'>;
+  reviewedProjectContext?: Pick<EquipmentCapitalProject, 'purpose' | 'reason' | 'intendedApparatus' | 'fundingBasis' | 'procurementMethod' | 'scopeId' | 'restrictionDisposition' | 'restrictionsCheckedOn' | 'restrictionsSourceUrl' | 'restrictionsBasis'>;
 };
 
 const brokenArrowCouncilMinutes = 'https://brokenarrow.legistar.com/View.ashx?GUID=C27D136F-6DCB-45A9-BE60-5EB18E3B361D&ID=16107475&M=F#page=2';
@@ -57,7 +57,10 @@ const approvals: MunicipalApproval[] = [
     registryKey: 'FDID:TX:KZ601', registryName: 'Borger Fire Department',
     transactionId: 'borger-council-2025-02-04-lifepak35', title: 'LIFEPAK 35 monitor and associated equipment',
     supplier: 'Stryker Sales, LLC', amount: 66655.37,
-    details: 'The city council carried the motion for one monitor and associated equipment for the Fire Department’s EMS operations. The amount covers the package.',
+    details: 'The city council approved one monitor and associated equipment for EMS operations and approved the sole-source determination. The amount covers the package.',
+    reviewedProjectContext:{procurementMethod:'sole-source',scopeId:'2025-02-04:lifepak35',restrictionDisposition:'restricted',
+      restrictionsCheckedOn:'2025-02-04',restrictionsSourceUrl:'https://www.borgertx.gov/AgendaCenter/ViewFile/Minutes/_02042025-481#page=7',
+      restrictionsBasis:'The carried motion approved Stryker as sole supplier for the specified LIFEPAK 35 package; not a determination about subsequent projects.'},
     device: { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 35', quantity: 1 },
     source: {
       label: 'Borger City Council · February 4 minutes', date: '2025-02-04',
@@ -69,6 +72,9 @@ const approvals: MunicipalApproval[] = [
     transactionId: 'cookeville-council-2026-03-19-6d', title: 'ZOLL X Series monitor defibrillator',
     supplier: 'ZOLL Medical Corporation', amount: 45728.94,
     details: 'Council approved the Fire Department’s sole source purchase of one monitor. The matching staff recommendation in Appendix 6D specifies the $45,728.94 package.',
+    reviewedProjectContext:{procurementMethod:'sole-source',scopeId:'6D:monitor',restrictionDisposition:'restricted',
+      restrictionsCheckedOn:'2026-03-19',restrictionsSourceUrl:'https://www.cookeville-tn.gov/AgendaCenter/ViewFile/Minutes/_03192026-783#page=2',
+      restrictionsBasis:'The adopted March 19 consent agenda identifies ZOLL as sole-source provider for one X Series monitor/defibrillator; historical project scope only.'},
     device: { category: 'monitor', manufacturer: 'ZOLL', model: 'X Series', quantity: 1 },
     source: {
       label: 'Cookeville City Council · March 19 minutes and Appendix 6D', date: '2026-03-19',

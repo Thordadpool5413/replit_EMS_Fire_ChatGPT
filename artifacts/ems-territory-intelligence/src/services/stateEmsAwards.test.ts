@@ -111,7 +111,9 @@ test('legacy imports reconcile to one award per project and preserve the Jackson
     reviewedStateAwardLinks.filter(review => review.providerKey === identity.key)).byProvider[identity.key];
   const reconciled = reconcileProviderEvidence([baker, { ...baker, funding: generated }])!;
   assert.equal(reconciled.funding?.length, 2);
-  assert.ok(baker.equipment?.every(item => item.status === 'Documented historically' && item.model === 'LIFEPAK 15'));
+  assert.ok(baker.equipment?.some(item => item.status === 'Documented historically' && item.model === 'LIFEPAK 15'));
+  assert.ok(baker.equipment?.some(item => item.status === 'Proposed purchase' && item.model === 'LIFEPAK 35' && item.assetContext?.quantityBasis === 'requested'));
+  assert.ok(!baker.equipment?.some(item => item.model === 'LIFEPAK 35' && item.status !== 'Proposed purchase'));
   const jax = findProviderEvidenceByConfirmedKeys(['FDID:FL:02072'])!.funding!.filter(f => f.evidenceId);
   assert.equal(jax.length, 1);
   assert.equal(jax[0].localMatch, 8624.06);

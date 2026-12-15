@@ -95,3 +95,52 @@ test('Merced authorized acquisition delivers intended apparatus without inventin
  assert.ok(serialized.some(v=>v.includes('assetContext.capitalProject.intendedApparatus: Truck 51')));
  assert.ok(capitalProjectFacts([r],today)[0].detail.includes('Documented acquisition scope'));
 });
+
+test('ATLAS-017 through 020 retain exact historical source values without promoting response readiness',()=>{
+ const day='2026-12-15', get=(key:string)=>findProviderEvidenceByConfirmedKeys([key])!;
+ const project=(key:string,id:string)=>buildCapitalProjects(get(key).equipment??[],day).find(p=>p.projectId===id)!;
+ const fdny=project('FDID:NY:31000','nyc-pin-05727Y0677'),notice=fdny.observations[0];
+ assert.equal(notice.project.noticeId,'05727Y0677');
+ assert.equal(notice.project.sourceRecordId,'20261112022');
+ assert.equal(notice.project.noticeDeadline,'2026-11-30');
+ assert.equal(notice.project.noticeDeadlineAt,'2026-11-30T19:00:00Z');
+ assert.equal(notice.project.noticeStatus,'closed');
+ assert.match(notice.project.limitation??'',/Archived/);
+ assert.equal(notice.project.noticeSubmissionChannel,'PASSPort (EPIN 05727Y0677)');
+ assert.equal(notice.equipment.quantity,undefined);
+ assert.equal(fdny.activeCompetitiveNotice,false);
+ assert.ok(capitalObservationFields(notice).some(([k,v])=>k==='noticeSubmissionChannel'&&v.includes('PASSPort')));
+ const elgin=project('FDID:IL:KA191','elgin-aed-replacement-289199-2025');
+ assert.deepEqual(elgin.observations.map(o=>o.project.stage),['proposal','authorization']);
+ assert.equal(elgin.observations[0].project.availableFundingAmount,40000);
+ assert.equal(elgin.observations[0].project.availableFundingAsOf,'2025-09-24');
+ assert.match(elgin.observations[0].project.availableFundingBasis??'',/289199/);
+ assert.equal(elgin.observations[1].project.packageAmount,35151);
+ assert.equal(elgin.observations[1].project.availableFundingAmount,undefined);
+ const orange=project('FDID:FL:07252','orange-county-m115372').observations[0].equipment;
+ assert.equal(orange.warrantyEnds,'2025-07-30');
+ assert.equal(orange.serviceEnds,'2025-07-30');
+ const cases=[
+  ['FDID:FL:07252','orange-county-m115372','authorization'],
+  ['FDID:FL:52021','baker-county-2026-ems-monitor-grant-request','proposal'],
+  ['FDID:MI:08205','dearborn-resolution-1-47-26','authorization'],
+  ['FDID:TN:71333','cookeville-council-2026-03-19-6d','authorization'],
+  ['FDID:TX:KZ601','borger-council-2025-02-04-lifepak35','authorization']
+ ];
+ for(const [key,id,stage] of cases){
+  const p=project(key,id),o=p.observations.find(o=>o.project.stage===stage)!;
+  assert.equal(o.project.procurementMethod,'sole-source',id);
+  assert.equal(o.project.restrictionDisposition,'restricted',id);
+  assert.ok(o.project.restrictionsCheckedOn!<day,id);
+  assert.ok(o.project.restrictionsSourceUrl&&o.project.restrictionsBasis,id);
+  assert.equal(p.activeCompetitiveNotice,false,id);
+  assert.ok(capitalObservationFields(o).some(([k,v])=>k==='restrictionDisposition'&&v==='restricted'),id);
+  const brief={payments:[],facts:[],evidence:{...get(key),equipment:[o.equipment]}} as unknown as PublicBrief;
+  const projection=projectPublicFields(brief);
+  assert.equal(projection.counts.mapped['equipment:assetContext.capitalProject.restrictionDisposition'],1,id);
+  assert.equal(projection.counts.unmapped['equipment:assetContext.capitalProject.restrictionDisposition'],undefined,id);
+ }
+ const baker=project('FDID:FL:52021','baker-county-2026-ems-monitor-grant-request').observations[0];
+ assert.equal(baker.equipment.status,'Proposed purchase');
+ assert.equal(baker.equipment.assetContext?.quantityBasis,'requested');
+});

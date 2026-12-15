@@ -285,6 +285,12 @@ const reviewedSourceContracts=new Map(Object.entries({
     "consumer": "scripts/data/audit_leadership_candidates.py",
     "remainingVerification": "Verify original appointments and provider role before commercial use."
   },
+  "research/idaho-emsave-fy2027-source-receipt.json": {
+    "purpose": "maintenance_reference_contract",
+    "scope": "Historical acquisition and source-integrity receipt for the pinned FY2027 Idaho EMSAVE award edition. Not a separate award population, current recipient review count, available funds or runtime claim.",
+    "consumer": "artifacts/ems-territory-intelligence/build/importIdahoEmsAwards.ts",
+    "remainingVerification": "Validate receipt against the pinned importer and retained edition; replay original binary and individually reviewed award rows through public/saved consumers."
+  },
   "research/provider-evidence-source-inventory.csv": {
     "purpose": "research_source_catalog_contract",
     "scope": "Historical source discovery catalog, not imported provider observations.",
@@ -306,6 +312,26 @@ for(const [source,contract] of reviewedSourceContracts){
  if(!pathSet.has(source)||!datasets.some(d=>d.path===source))throw Error('Reviewed source inventory changed: '+source);
  // Source membership is a dataset invariant; consumer membership is a repository invariant.
  if(contract.consumer&&!trackedPathSet.has(contract.consumer))throw Error('Documented source consumer changed: '+source);
+}
+// The acquisition receipt is provenance, not another financial input. Check its
+// immutable edition against the retained rows, without treating acquisition-time
+// recipient review counts as the latest provider-link population.
+{
+ const receipt=JSON.parse(readFileSync('research/idaho-emsave-fy2027-source-receipt.json','utf8'));
+ const importer=readFileSync(appRoot+'build/importIdahoEmsAwards.ts','utf8');
+ const rows=JSON.parse(readFileSync(appRoot+'src/data/idahoEmsaveFy2027AwardRecords.json','utf8'));
+ const edition=importer.match(/export const idahoFy2027AwardSource = \{ sha256: '([a-f0-9]{64})', layoutSha256: '([a-f0-9]{64})', url: '([^']+)' \}/);
+ if(receipt.schemaVersion!==1||receipt.state!=='ID'||!edition||
+    receipt.pdfSha256!==edition[1]||receipt.layoutSha256!==edition[2]||receipt.sourceUrl!==edition[3]||
+    !Array.isArray(rows)||rows.length!==receipt.sourceRows||
+    new Set(rows.map(row=>row.recordId)).size!==rows.length||
+    rows.some(row=>row.state!=='ID'||row.cycle!=='FY2027'||row.documentId!=='ID:sha256:'+receipt.pdfSha256||
+      row.recordId!==row.documentId+':'+row.rowId||row.sourceUrl!==receipt.sourceUrl||
+      !Number.isFinite(row.reportedAward)||row.reportedAward<=0)||
+    rows.reduce((sum,row)=>sum+Math.round(row.reportedAward*100),0)!==receipt.awardCents||
+    ![receipt.sourceRows,receipt.reviewedRows,receipt.heldRows,receipt.reviewedAwardCents,receipt.awardCents].every(v=>Number.isSafeInteger(v)&&v>=0)||
+    receipt.reviewedRows+receipt.heldRows!==receipt.sourceRows||receipt.reviewedAwardCents>receipt.awardCents)
+  throw Error('Idaho FY2027 acquisition receipt does not reconcile to the pinned retained edition');
 }
 for(const item of datasets){
  const index=indexed.get(item.path),imports=item.importReferences.filter(r=>!r.typeOnly&&r.staticEntryPaths.length);

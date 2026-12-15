@@ -1175,11 +1175,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const classifications=new Map(equipmentEvidencePriorityInputs.slice(stateEquipmentStart).map(p=>[p.ref.source+'/'+p.ref.id,p.serviceClassification]));
   assert.equal(classifications.size,rows.length,'Service classification directory population '+state);
   for(const row of rows){
-    const service=classifications.get(row.ref.source+'/'+row.ref.id);
-    assert.ok(service,'Missing canonical service classification '+state+'/'+row.ref.id);
-    row.serviceClassification=service;
+    assert.ok(classifications.get(row.ref.source+'/'+row.ref.id),'Missing canonical service classification '+state+'/'+row.ref.id);
   }
-  if(process.argv[2])await writeFile(path.join(process.argv[2],state+'.json'),JSON.stringify(rows));
+  // Additive state asset preserves the original directory byte contract and its
+  // existing consumers. Both assets use the same canonical provider routes.
+  await publishSnapshot('service-classification-'+state+'.json',JSON.stringify({schemaVersion:1,state,byRoute:Object.fromEntries(classifications)}));
   for(const [route,facts] of Object.entries(scopeFactsByProfile)){
     const entry=official.shard.byProfile[route];
     facts.officialEnrollmentRows=entry?.enrollments.length??0;

@@ -1,7 +1,7 @@
 import type {Agency} from '../types';
 import {commercialPartyText} from './commercialPartyEvidence';
 import {collectProductAccountEvidence,productAccountPlans,workflowQuestionText} from './productAccountQualification';
-import {formatSourceContext,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {formatSourceContext,reportedServiceResearchObservations,sameProvider,operationalDimension,type OperationalDimension,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {buildProviderCompetitiveProfile,PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind,type ProfileDocument} from './providerCompetitiveProfile';
 import {buildOpportunityPriorities,PRIORITY_LABELS,type PrioritySignal} from './opportunityPrioritization';
 import {utcDay} from './documentedIntelligence';
@@ -237,6 +237,15 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   const parties=(context.commercialParties??[]).filter(r=>r.category===family&&(r.role==='historically-reported-end-user'||(r.relationship==='exact-project'&&['named-intended-beneficiary','named-supplier','reported-owner','reported-allocation-destination'].includes(r.role))));
   const party=parties.find(r=>r.role==='historically-reported-end-user')??parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
   if(party){notes.push('Documented purchasing party: '+commercialPartyText(party)+' Source: '+party.source.label+' · '+party.source.date+'.');questions[2]='Who actually received or operates the equipment for this documented project, what milestone remains, and which authorized role can verify the current purchasing process?';checks.push('Confirm end-user identity, completion and authority separately; a named supplier or intended beneficiary is not proof of delivery.');}
+ }
+ const service=reportedServiceResearchObservations(context);
+ if(service.length){
+  notes.push('Reported service designations: '+service.map(o=>o.subject+' ('+o.source.label+' · '+o.source.date+')').join('; ')+'. Confirm current clinical and transport scope; do not combine unrelated designations.');
+  if(!notes.some(n=>n.startsWith('Published operational research:')||n.startsWith('Evidence-linked clinical workflow research:')))questions[1]=service[0].question;
+  checks.push('Clarify current service designations, locations and clinical protocols.');
+ }else if(context.serviceClassification){
+  notes.push('No recognized service designation in the published classification edition. This does not establish absence of services.');
+  if(!notes.some(n=>n.startsWith('Published operational research:')||n.startsWith('Evidence-linked clinical workflow research:')))questions[1]='Which clinical service levels and transport capabilities are currently provided, and from which operating locations?';
  }
  if(!notes.length)return plan;
  return {...plan,context:plan.context+' '+notes.join(' '),points:{...plan.points,questions},preparation:plan.preparation+' '+checks.join(' ')};

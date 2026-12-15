@@ -7,7 +7,7 @@ import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import {departmentAliases,departmentProfile,profileSourceKey} from './departmentIdentity';
 import {loadDepartmentBrief} from './departmentBrief';
-import {loadProviderCatalog} from './providerCatalog';
+import {loadClassifiedProviderCatalog,exactDirectoryProvider} from './providerCatalog';
 import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from './supplementalPublicEvidence';
 import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './publicFieldLineage';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
@@ -37,11 +37,13 @@ export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidenc
  return {...c,commercialQualification:qualifyProviderOpportunities(evidence?.equipment??[]),procurementAuthorities:authorities,purchasingLifecycle:reconcilePurchasingLifecycle(evidence),commercialParties:commercialPartyEvidence(evidence,authorities),productAccountEvidence:collectProductAccountEvidence(c.observations)};
 }
 export async function loadProviderSourceContext(input:ProviderProfileRef){
- const ref=uniqueProvider(await loadProviderCatalog(input.state),departmentProfile(input));
+ const rows=await loadClassifiedProviderCatalog(input.state);
+ const ref=uniqueProvider(rows,departmentProfile(input));
+ const serviceClassification=exactDirectoryProvider(rows,ref)?.serviceClassification;
  const [brief,extra,research]=await Promise.allSettled([loadDepartmentBrief(ref),loadSupplementalPublicEvidenceResult(ref),loadProviderResearchCandidates(ref)]);
  if(brief.status==='rejected'&&extra.status==='rejected'&&research.status==='rejected')throw Error('Public source pathways unavailable');
  const failures=[...(brief.status==='rejected'?['Canonical public brief']:[]),...(extra.status==='rejected'?['Supplemental public evidence']:extra.value.unavailable.map(k=>supplementalSourceLabels[k]))];
  if(research.status==='rejected')failures.push('Account research candidates');
  const context=buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
- return {...context,researchCandidates:research.status==='fulfilled'?research.value:[]};
+ return {...context,serviceClassification,researchCandidates:research.status==='fulfilled'?research.value:[],unavailable:serviceClassification?context.unavailable:[...new Set([...context.unavailable,'Shared provider service classification'])].sort()};
 }

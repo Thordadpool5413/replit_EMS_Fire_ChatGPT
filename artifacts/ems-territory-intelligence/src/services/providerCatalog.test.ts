@@ -3,7 +3,7 @@ import type { Agency } from '../types';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { departmentProfile, departmentAliases } from './departmentIdentity';
-import { filterProviders, exactDirectoryProvider, type DirectoryProvider } from './providerCatalog';
+import { filterProviders, exactDirectoryProvider, attachDirectoryServiceEdition, type DirectoryProvider } from './providerCatalog';
 import { countyViewport, worldPoint } from './countyMapProjection';
 import { createReviewedRegistryAssociation, type RegistryIdentity } from './registryAccountLink';
 
@@ -227,4 +227,15 @@ test('geographic directory service filters preserve reported pairings and unknow
  assert.deepEqual(select('unknown','unknown'),[unknown,noMedical]);
  assert.equal(filterProviders(rows,{...scope,countyFips:'12005',serviceFilter:{clinical:'ALS',transport:'all',context:'all'}}).length,0);
  assert.equal(filterProviders(rows,scope).length,4);
+});
+
+test('separate classification edition binds only the full exact directory population',()=>{
+ const row:DirectoryProvider={ref:{state:'FL',source:'registry',id:'usfa:FL:1'},name:'Test',city:'A',zip:'12345',county:'12001',kind:'fire'};
+ const s={clinical:[],transport:[],noMedicalReported:false,conflictingMedicalScope:false,communityParamedicine:false,observations:[]};
+ const edition={schemaVersion:1 as const,state:'FL',byRoute:{'registry/usfa:FL:1':s}};
+ assert.deepEqual(attachDirectoryServiceEdition([row],'FL',edition),[{...row,serviceClassification:s}]);
+ assert.equal(row.serviceClassification,undefined);
+ assert.throws(()=>attachDirectoryServiceEdition([row],'GA',edition),/Unexpected/);
+ assert.throws(()=>attachDirectoryServiceEdition([row],'FL',{...edition,byRoute:{'registry/usfa:FL:other':s}}),/Unexpected/);
+ assert.throws(()=>attachDirectoryServiceEdition([row,row],'FL',edition),/Unexpected/);
 });

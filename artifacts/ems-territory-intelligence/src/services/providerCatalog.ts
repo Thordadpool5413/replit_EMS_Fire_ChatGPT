@@ -41,7 +41,43 @@ export function matchesDirectoryServiceFilter(row:DirectoryProvider,f:DirectoryS
  return matchesProviderService(s,f.clinical,f.transport);
 }
 
+export type DirectoryServiceEdition={schemaVersion:1;state:string;byRoute:Record<string,ProviderServiceClassification>};
+/** Bind only the exact same state and complete route population. Do not mix
+ * editions or turn unavailable delivery into a source-reported unknown. */
+export function attachDirectoryServiceEdition(rows:DirectoryProvider[],state:string,edition:DirectoryServiceEdition){
+ if(edition?.schemaVersion!==1||edition.state!==state||!edition.byRoute||Object.keys(edition.byRoute).length!==rows.length)throw Error('Unexpected service classification edition');
+ const seen=new Set<string>();
+ return rows.map(row=>{
+  const route=row.ref.source+'/'+row.ref.id,service=edition.byRoute[route];
+  if(row.ref.state!==state||seen.has(route)||!Object.hasOwn(edition.byRoute,route)||!service||!Array.isArray(service.clinical)||!Array.isArray(service.transport)||!Array.isArray(service.observations))throw Error('Unexpected service classification route');
+  seen.add(route);
+  return {...row,serviceClassification:service};
+ });
+}
 const pending = new Map<string, Promise<DirectoryProvider[]>>();
+const pendingClassifications=new Map<string,Promise<DirectoryServiceEdition>>();
+function loadDirectoryServiceEdition(state:string,refresh=false){
+ if(refresh)pendingClassifications.delete(state);
+ let task=pendingClassifications.get(state);
+ if(!task){
+  task=fetch((import.meta.env?.BASE_URL??'/')+'data/providers/service-classification-'+state+'.json',{signal:AbortSignal.timeout(30000),cache:'no-store'}).then(async response=>{
+   if(!response.ok)throw Error('Service classifications unavailable');
+   const revision=response.headers.get('X-Provider-Catalog-Commit');
+   const expected=typeof __APP_SOURCE_COMMIT__==='string'?__APP_SOURCE_COMMIT__.toLowerCase():'';
+   if(revision&&expected&&revision.toLowerCase()!==expected)throw Error('Service classification edition differs from running app');
+   return await response.json() as DirectoryServiceEdition;
+  }).catch(error=>{pendingClassifications.delete(state);throw error;});
+  pendingClassifications.set(state,task);
+ }
+ return task;
+}
+/** Load classification only for consumers that need it; preserve existing
+ * registry/geography callers and tolerate unavailable enrichment explicitly. */
+export async function loadClassifiedProviderCatalog(state:string,refresh=false){
+ const rows=await loadProviderCatalog(state,refresh);
+ try{return attachDirectoryServiceEdition(rows,state,await loadDirectoryServiceEdition(state,refresh));}
+ catch{pendingClassifications.delete(state);return rows;}
+}
 
 export function loadProviderCatalog(state: string, refresh = false) {
   if (!/^[A-Z]{2}$/.test(state)) return Promise.reject(new Error('Invalid state'));

@@ -16,7 +16,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
-import { activeDirectoryServiceFilter, DEFAULT_DIRECTORY_SERVICE_FILTER, filterProviders, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
+import { activeDirectoryServiceFilter, DEFAULT_DIRECTORY_SERVICE_FILTER, filterProviders, loadClassifiedProviderCatalog, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
 import {DirectoryServiceFilters} from './DirectoryServiceFilters';
 import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
@@ -77,7 +77,7 @@ export function DepartmentResults({
         while (next < states.length) {
           const code = states[next++];
           try {
-            records.push(...(await loadProviderCatalog(code)));
+            records.push(...(await loadClassifiedProviderCatalog(code)));
           } catch {
             failed.push(code);
           }

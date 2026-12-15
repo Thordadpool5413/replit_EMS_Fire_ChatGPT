@@ -4,13 +4,24 @@ import {validNpi} from './providerLocationContract';
 export const STAGES=['research','qualified','evaluation','procurement','won','closed'] as const;
 type Stage=typeof STAGES[number];
 const limits={need:300,authority:160,milestone:300,reference:300,nextAction:300,dueDate:10} as const;
-type Input={stage:Stage}&Record<keyof typeof limits,string>;
+type CommercialValue={amount:string;currency:'USD'|'CAD';asOf:string;reference:string};
+type Input={stage:Stage;commercialValue?:CommercialValue|null}&Record<keyof typeof limits,string>;
 const obj=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const day=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 export function parsePipelineInput(v:unknown):Input|undefined{
  const p=obj(v),stage=p.stage as Stage;if(!STAGES.includes(stage))return;
  const input={stage} as Input;
  for(const k of Object.keys(limits) as (keyof typeof limits)[]){const value=p[k];if(typeof value!=='string'||value.length>limits[k]||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value))return;input[k]=value.trim();}
+ if(p.commercialValue!==undefined){
+  if(p.commercialValue===null)input.commercialValue=null;
+  else{
+   const v=obj(p.commercialValue);
+   if(typeof v.amount!=='string'||!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(v.amount)||
+      (v.currency!=='USD'&&v.currency!=='CAD')||!day(v.asOf)||v.asOf>new Date().toISOString().slice(0,10)||
+      typeof v.reference!=='string'||!v.reference.trim()||v.reference.length>300||/[\x00-\x1f\x7f]/.test(v.reference))return;
+   input.commercialValue={amount:v.amount,currency:v.currency,asOf:v.asOf,reference:v.reference.trim()};
+  }
+ }
  if(input.dueDate&&!day(input.dueDate))return;
  if(stage!=='research'&&stage!=='closed'&&(!input.need||!input.authority||!input.reference))return;
  if(['evaluation','procurement','won','closed'].includes(stage)&&!input.milestone)return;

@@ -35,8 +35,13 @@ test('shared pipeline validates scope, permissions, optimistic revisions and dur
   const outcomes=await Promise.all([request('pipeline-editor',write),request('pipeline-editor2',write)]);
   assert.deepEqual(outcomes.map(x=>x.status).sort(),[200,409]);
   const shared=await request('pipeline-viewer');assert.equal(shared.body.record.revision,1);assert.equal(shared.body.record.stage,'qualified');
-  const next=await request('pipeline-editor2',{...write,expectedRevision:1,input:{...input,stage:'evaluation',milestone:'CI evaluation'}});
+  const commercialValue={amount:'0',currency:'USD',asOf:'2026-11-25',reference:'CI account-specific supported amount'};
+  const next=await request('pipeline-editor2',{...write,expectedRevision:1,input:{...input,stage:'evaluation',milestone:'CI evaluation',commercialValue}});
   assert.equal(next.status,200);assert.equal(next.body.record.revision,2);assert.equal(next.body.record.history.length,2);
+  assert.deepEqual(next.body.record.commercialValue,commercialValue);
+  assert.deepEqual((await request('pipeline-viewer')).body.record.commercialValue,commercialValue);
+  assert.equal((await request('pipeline-editor',{...write,expectedRevision:2})).status,409);
+  assert.equal((await request('pipeline-editor',{...write,expectedRevision:2,input:{...input,commercialValue:{...commercialValue,amount:'-1'}}})).status,400);
   assert.equal((await request('pipeline-editor',write)).status,409);
   const audit=await db.select().from(workingPipelineHistoryTable).where(eq(workingPipelineHistoryTable.agencyId,id));assert.equal(audit.length,2);assert.ok(audit.some(r=>r.revision===2&&r.actorUid==='pipeline-editor2'));
   const [saved]=await db.select().from(agencyRecordsTable).where(eq(agencyRecordsTable.id,id));assert.equal(saved.revision,1);assert.deepEqual(saved.payload.zollOpportunity,agency.zollOpportunity);

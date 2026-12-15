@@ -22,7 +22,8 @@ test('retained Westbrook proposal and Pembroke authorization are distinct docume
 });
 test('historic service and acquisition dates cannot establish open replacement opportunity',()=>{
  const orange=records('FDID:FL:07252').find(r=>r.serviceEnds==='2025-07-30')!;
- assert.deepEqual(replacementEvidence(orange).dates,[{label:'Service end reported',date:'2025-07-30'}]);
+ assert.deepEqual(replacementEvidence(orange).dates,[{label:'Warranty end reported',date:'2025-07-30'},{label:'Service end reported',date:'2025-07-30'}]);
+ assert.equal(replacementEvidence(orange).currentOpportunityVerified,false);
  assert.equal(replacementEvidence(orange).hasDocumentedPlan,false);
  const normal=records('FDID:IL:MK332').find(r=>r.lastPurchasedOn==='2016')!;
  assert.deepEqual(replacementEvidence(normal).dates,[{label:'Purchase reported',date:'2016'}]);

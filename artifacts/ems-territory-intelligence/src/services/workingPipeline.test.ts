@@ -32,3 +32,21 @@ test('only explicit records count, no inferred stage from CRM or source; exclude
  assert.equal(buildWorkingPipeline([a],[a.id],[],[d],now,today,now+300000).eligible,0);
  assert.equal(buildWorkingPipeline([a],[a.id],[],[d,d],now,today,now).qualified,0);
 });
+
+test('selected confirmed commercial amounts preserve zero and currency, never infer public-model values',()=>{
+ const value={amount:'0',currency:'USD' as const,asOf:today,reference:'Validated zero amount in account-specific evidence'};
+ const zero=advanceDeal({...qualified,commercialValue:value},a.id,key,undefined,true,now);
+ const cad=advanceDeal({...qualified,commercialValue:{...value,amount:'12.34',currency:'CAD'}},b.id,sharedAgencyKey(b)!,undefined,true,now);
+ const r=buildWorkingPipeline([a,b],[a.id,b.id],[],[zero,cad],now,today,now);
+ assert.deepEqual(r.commercial,{active:2,reported:2,unreported:0,totals:[{currency:'USD',reported:1,cents:0},{currency:'CAD',reported:1,cents:1234}]});
+ const unknown=advanceDeal(qualified,a.id,key,undefined,true,now);
+ assert.equal(buildWorkingPipeline([a,b],[a.id,b.id],[],[unknown,cad],now,today,now).commercial.totals[0].cents,null);
+ assert.equal(buildWorkingPipeline([a,b],[a.id],[],[zero,cad],now,today,now).commercial.totals[1].cents,null);
+ assert.equal(buildWorkingPipeline([a,b],[a.id],[],[zero,zero],now,today,now).commercial.reported,0);
+ for(const invalid of [{...value,amount:'-1'},{...value,amount:'1.001'},{...value,reference:''},{...value,asOf:'2027-01-01'}])assert.throws(()=>advanceDeal({...qualified,commercialValue:invalid},a.id,key,undefined,true,now));
+ assert.throws(()=>advanceDeal(qualified,a.id,key,zero,true,now));
+ const clear=advanceDeal({...qualified,commercialValue:null},a.id,key,zero,true,now);
+ assert.equal(clear.commercialValue,null);
+ const won=advanceDeal({...qualified,stage:'won',milestone:'Actual closure',commercialValue:value},a.id,key,zero,true,now);
+ assert.equal(buildWorkingPipeline([a],[a.id],[],[won],now,today,now).commercial.active,0);
+});

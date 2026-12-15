@@ -37,6 +37,8 @@ router.put(path,requireAgencyWorkspace,async(req,res)=>{
   const result=await db.transaction(async tx=>{
    const current=await scoped(tx,id);
    if(!current||current.identity.key!==body.identityKey||current.identity.binding!==body.binding||(current.row?.revision??0)!==body.expectedRevision)return undefined;
+   // A legacy client may update a legacy record but cannot silently erase a confirmed value.
+   if(current.row?.record.commercialValue!=null&&body.input.commercialValue===undefined)return undefined;
    const revision=body.expectedRevision+1,at=new Date();
    const prior=await tx.select({record:history.record,revision:history.revision,createdAt:history.createdAt}).from(history).where(eq(history.agencyId,id)).orderBy(sql`${history.revision} desc`).limit(49);
    if(prior.length!==Math.min(49,body.expectedRevision)||prior.some((p,i)=>p.revision!==body.expectedRevision-i||!STAGES.some(s=>s===p.record.stage)))throw Error('Inconsistent pipeline history');

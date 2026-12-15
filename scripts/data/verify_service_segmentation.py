@@ -13,12 +13,13 @@ OUT = Path('generated-artifacts/provider-intelligence')
 CLINICAL = ('EMR','EMT','BLS','AEMT','ALS','ALS Advanced','Paramedic','Critical care')
 TRANSPORT = ('Transport','Nontransport','Air transport')
 PAIRS = [c+'/'+t for c in CLINICAL for t in TRANSPORT]
+ORGANIZATION = ('fire','ems','combined')
 
 def read(path):
     return json.loads(path.read_text())
 
 def blank():
-    return {'providers':0,'clinical':dict.fromkeys(CLINICAL,0),
+    return {'providers':0,'organization':dict.fromkeys(ORGANIZATION,0),'clinical':dict.fromkeys(CLINICAL,0),
             'transport':dict.fromkeys(TRANSPORT,0),'pairs':dict.fromkeys(PAIRS,0),
             **dict.fromkeys(('clinicalUnreported','transportUnreported','noMedicalReported',
                              'conflictingMedicalScope','communityParamedicine','noSourceClassification'),0)}
@@ -36,7 +37,8 @@ def measures(row):
     assert clinical == set(s.get('clinical', [])) and transport == set(s.get('transport', []))
     assert no_med == s.get('noMedicalReported',False) and community == s.get('communityParamedicine',False)
     assert conflict == s.get('conflictingMedicalScope',False)
-    return {'providers':1,'clinical':{k:1 for k in clinical},
+    assert row['kind'] in ORGANIZATION
+    return {'providers':1,'organization':{row['kind']:1},'clinical':{k:1 for k in clinical},
             'transport':{k:1 for k in transport},'pairs':{k:1 for k in pairs},
             'clinicalUnreported':int(not clinical),'transportUnreported':int(not transport),
             'noMedicalReported':int(no_med),'conflictingMedicalScope':int(conflict),
@@ -253,9 +255,9 @@ def main():
             assert classifications['byRoute'][ref['source']+'/'+ref['id']]==population_by_route[key]['serviceClassification'], key
             catalog_routes.add(key)
         edition=read(ROOT/('service-segmentation-'+state+'.json'))
-        assert edition=={'schemaVersion':1,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
+        assert edition=={'schemaVersion':2,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
     assert catalog_routes==keys
-    assert read(ROOT/'service-segmentation-national.json')=={'schemaVersion':1,'state':'all','summary':nation,'counties':{}}
+    assert read(ROOT/'service-segmentation-national.json')=={'schemaVersion':2,'state':'all','summary':nation,'counties':{}}
     assert nation == expected['national']
     assert states == expected['states']
     assert counties == expected['counties']
@@ -268,7 +270,7 @@ def main():
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
               'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,
-              'scope':'Independent reconstruction of reported service rollups and original Missouri credential observations against accepted canonical routes; no current licensing or production certification.'}
+              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

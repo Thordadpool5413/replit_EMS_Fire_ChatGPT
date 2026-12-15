@@ -4,6 +4,8 @@
  */
 
 import { Agency } from '../types';
+import { hasMappedFactSource } from './agencyFactEvidence';
+import { availableTerritoryScore, documentedPlanningEstimate, nonnegativeNumber, reportedContractDays, reportedMonitorFleet, selectedTerritoryAccounts } from '../utils/territoryCommercialValues';
 import { getAgencyMedicareDenialMetric } from '../services/agencyMedicareDenialService';
 
 export interface NationwideIngestState {
@@ -35,20 +37,17 @@ export interface DerivedProcurementOpportunity {
   stateCode: string;
   npiNumber: string;
   fdid: string;
-  sourceProvenance: 'Replit Backend Verified' | 'Live Federal Registry (CMS NPPES / OpenFEMA)' | 'USFA & Municipal Contract Horizon';
-  scopeCategory: 'Monitor-Defibrillators (ALS)' | 'Mechanical CPR Systems' | 'Transport Ventilators' | 'ePCR & CAD Telemetry Software';
+  sourceProvenance: string;
+  researchSignals: Array<'Monitor fleet research' | 'Contract research' | 'Grant research'>;
   incumbentSystem: string;
-  fleetAgeYears: number;
-  unitCount: number;
-  contractEndDate: string;
-  monthsUntilExpiry: number;
-  estimatedCapExBase: number;
-  estimatedCapExLow: number;
-  estimatedCapExHigh: number;
+  fleetAgeYears: number | null;
+  unitCount: number | null;
+  contractEndDate: string | null;
+  contractDays: number | null;
+  documentedPlanningValue: number | null;
   afgGrantAwarded: boolean;
-  afgAwardAmount: number;
-  recommendedCoopVehicle: string;
-  pulseIqScore: number;
+  afgAwardAmount: number | null;
+  pulseIqScore: number | null;
   nppesRegistryUrl: string;
   usfaRegistryUrl: string;
 }
@@ -60,13 +59,11 @@ export interface DerivedFleetTelemetryRecord {
   stateCode: string;
   fdid: string;
   incumbentModel: string;
-  unitCount: number;
-  fleetAgeYears: number;
-  warrantyStatus: string;
-  contractEndDate: string;
-  recommendedZollTarget: string;
-  replacementUrgencyScore: number;
-  estimatedFiveYearTcoSavings: number;
+  unitCount: number | null;
+  fleetAgeYears: number | null;
+  warrantyStatus: string | null;
+  contractEndDate: string | null;
+  estimatedFiveYearTcoSavings: number | null;
   provenanceTier: string;
 }
 
@@ -179,117 +176,60 @@ export function computeNationwideStateAggregations(
   return results.sort((a, b) => b.totalBilledVolumeDollars - a.totalBilledVolumeDollars);
 }
 
-/**
- * Derives active capital replacement & software procurement opportunities mathematically
- * from real agency fleet ages, contract expiration horizons, and FEMA AFG grant liquidity.
- */
-export function deriveProcurementOpportunitiesFromAgencies(agencies: Agency[]): DerivedProcurementOpportunity[] {
-  return agencies
-    .filter(a => (a.installedFleet?.defibAgeYears ?? 7) >= 6 || (a.competitorContract?.renewalWindowDays ?? 180) <= 540 || Boolean(a.grantStatus?.afgAwarded))
-    .map(a => {
-      const unitCount = Math.max(1, a.installedFleet?.defibUnitsCount || a.totalAmbulances || 4);
-      const baseMsrp = 38500;
-      const estimatedCapExBase = a.zollOpportunity?.projectedPipelineValue || unitCount * baseMsrp;
-      const estimatedCapExLow = Math.round(estimatedCapExBase * 0.85);
-      const estimatedCapExHigh = Math.round(estimatedCapExBase * 1.15);
-      const monthsUntilExpiry = Math.max(1, Math.round((a.competitorContract?.renewalWindowDays || 180) / 30));
-
-      const isFire = a.providerCategory === 'FIRE' || (a.agencyType || '').toLowerCase().includes('fire');
-      const targetProd = a.zollOpportunity?.primaryTargetProduct || 'ZOLL X Series Advanced';
-      const scopeCategory: DerivedProcurementOpportunity['scopeCategory'] =
-        targetProd.includes('AutoPulse')
-          ? 'Mechanical CPR Systems'
-          : targetProd.includes('Z Vent')
-            ? 'Transport Ventilators'
-            : targetProd.includes('RescueNet') || targetProd.includes('Billing')
-              ? 'ePCR & CAD Telemetry Software'
-              : 'Monitor-Defibrillators (ALS)';
-
-      const recommendedCoopVehicle = isFire
-        ? 'NPPGov / FireRescue GPO #PS20210-ZOL or Sourcewell #041823-ZOL'
-        : 'Sourcewell #041823-ZOL or HGACBuy #EE08-24';
-
-      const sourceProvenance: DerivedProcurementOpportunity['sourceProvenance'] =
-        a.isCloudPersisted || a.dataProvenanceTier === 'replit_backend_synced'
-          ? 'Replit Backend Verified'
-          : a.dataProvenanceTier === 'live_federal_registry'
-            ? 'Live Federal Registry (CMS NPPES / OpenFEMA)'
-            : 'USFA & Municipal Contract Horizon';
-
-      const npi = a.npiNumber || '';
-      return {
-        id: `proc-${a.id}`,
-        agencyId: a.id,
-        agencyName: a.name,
-        city: a.city,
-        county: a.county,
-        stateCode: a.stateCode,
-        npiNumber: npi,
-        fdid: a.fdid || 'Not source-verified',
-        sourceProvenance,
-        scopeCategory,
-        incumbentSystem: a.installedFleet?.defibBrand || 'Stryker LIFEPAK 15',
-        fleetAgeYears: a.installedFleet?.defibAgeYears ?? 7,
-        unitCount,
-        contractEndDate: a.competitorContract?.contractEndDate || '2026-09-30',
-        monthsUntilExpiry,
-        estimatedCapExBase,
-        estimatedCapExLow,
-        estimatedCapExHigh,
-        afgGrantAwarded: Boolean(a.grantStatus?.afgAwarded),
-        afgAwardAmount: a.grantStatus?.afgAwardAmount || 0,
-        recommendedCoopVehicle,
-        pulseIqScore: a.zollOpportunity?.pulseIqScore ?? 80,
-        nppesRegistryUrl: npi ? `https://npiregistry.cms.hhs.gov/provider-view/${npi}` : 'https://npiregistry.cms.hhs.gov/',
-        usfaRegistryUrl: 'https://apps.usfa.fema.gov/registry/'
-      };
-    })
-    .sort((a, b) => b.pulseIqScore - a.pulseIqScore);
+/** Public, mapped observations support research, not a qualified sale or current funding. */
+export function deriveProcurementOpportunitiesFromAgencies(agencies: Agency[], today?: string): DerivedProcurementOpportunity[] {
+  return selectedTerritoryAccounts(agencies).flatMap(a => {
+    const fleet = reportedMonitorFleet(a), contractDays = reportedContractDays(a, today);
+    const grant = a.factEvidence?.federalGrant;
+    const award = grant?.sourceKind !== 'logic' && hasMappedFactSource(grant) && a.grantStatus?.afgAwarded === true;
+    const signals: DerivedProcurementOpportunity['researchSignals'] = [];
+    const evidenceNames: string[] = [];
+    if (fleet.brand !== null || fleet.units !== null || fleet.age !== null) {
+      signals.push('Monitor fleet research');
+      evidenceNames.push(a.factEvidence!.defibrillatorBiomedicalFleet!.sourceName);
+    }
+    if (contractDays !== null) {
+      signals.push('Contract research');
+      evidenceNames.push(a.factEvidence!.maintenanceContracts!.sourceName);
+    }
+    if (award) {
+      signals.push('Grant research');
+      evidenceNames.push(grant!.sourceName);
+    }
+    if (!signals.length) return [];
+    const npi = a.npiNumber || '';
+    return [{
+      id: `proc-${a.id}`, agencyId:a.id, agencyName:a.name, city:a.city || '', county:a.county || '',
+      stateCode:a.stateCode || '', npiNumber:npi, fdid:a.fdid || 'Not source-verified',
+      sourceProvenance:[...new Set(evidenceNames)].join(' · '), researchSignals:signals,
+      incumbentSystem:fleet.brand ?? 'Not reported', fleetAgeYears:fleet.age, unitCount:fleet.units,
+      contractEndDate:contractDays === null ? null : a.competitorContract.contractEndDate,
+      contractDays, documentedPlanningValue:documentedPlanningEstimate(a),
+      afgGrantAwarded:award, afgAwardAmount:award ? nonnegativeNumber(a.grantStatus?.afgAwardAmount) : null,
+      pulseIqScore:availableTerritoryScore(a),
+      nppesRegistryUrl:npi ? `https://npiregistry.cms.hhs.gov/provider-view/${npi}` : 'https://npiregistry.cms.hhs.gov/',
+      usfaRegistryUrl:'https://apps.usfa.fema.gov/registry/'
+    }];
+  }).sort((a,b)=>(b.pulseIqScore ?? -1)-(a.pulseIqScore ?? -1));
 }
 
-/**
- * Derives fleet lifecycle & replacement telemetry directly from real agency records.
- */
-export function deriveFleetTelemetryFromAgencies(agencies: Agency[]): DerivedFleetTelemetryRecord[] {
-  return agencies
-    .map(a => {
-      const unitCount = Math.max(1, a.installedFleet?.defibUnitsCount || a.totalAmbulances || 4);
-      const monthsLeft = Math.max(1, Math.round((a.competitorContract?.renewalWindowDays || 180) / 30));
-      const fleetAge = a.installedFleet?.defibAgeYears ?? 7;
-      const warrantyStatus = a.installedFleet?.defibWarrantyStatus || 'Out of Warranty';
-      const urgency = Math.min(
-        99,
-        Math.round(
-          (fleetAge / 10) * 55 +
-            (warrantyStatus.toLowerCase().includes('expired') ? 25 : 10) +
-            (monthsLeft <= 12 ? 19 : 5)
-        )
-      );
-      // 5-Yr TCO savings per unit: service differential ($670/yr * 5 = $3,350) + battery differential ($1,120) + trade-in ($4,000)
-      const estimatedFiveYearTcoSavings = unitCount * 8470;
-      return {
-        agencyId: a.id,
-        agencyName: a.name,
-        city: a.city,
-        stateCode: a.stateCode,
-        fdid: a.fdid || 'Not source-verified',
-        incumbentModel: a.installedFleet?.defibBrand || 'Stryker LIFEPAK 15',
-        unitCount,
-        fleetAgeYears: fleetAge,
-        warrantyStatus,
-        contractEndDate: a.competitorContract?.contractEndDate || '2026-09-30',
-        recommendedZollTarget: a.zollOpportunity?.primaryTargetProduct || 'ZOLL X Series Advanced',
-        replacementUrgencyScore: urgency,
-        estimatedFiveYearTcoSavings,
-        provenanceTier:
-          a.isCloudPersisted || a.dataProvenanceTier === 'replit_backend_synced'
-            ? 'Replit Backend Synced'
-            : a.dataProvenanceTier === 'live_federal_registry'
-              ? 'Live Federal Registry'
-              : 'Public Federal Baseline'
-      };
-    })
-    .sort((a, b) => b.replacementUrgencyScore - a.replacementUrgencyScore);
+/** Preserve documented fleet values and unknowns. No unit-count, cost, urgency or warranty defaults. */
+export function deriveFleetTelemetryFromAgencies(agencies: Agency[], today?: string): DerivedFleetTelemetryRecord[] {
+  return selectedTerritoryAccounts(agencies).map(a => {
+    const fleet = reportedMonitorFleet(a), contractDays = reportedContractDays(a, today);
+    const evidence = a.factEvidence?.defibrillatorBiomedicalFleet;
+    const mapped = evidence?.sourceKind !== 'logic' && hasMappedFactSource(evidence);
+    const warranty = a.installedFleet?.isVerifiedWarranty && a.installedFleet?.warrantyContractDoc?.trim() && mapped
+      ? a.installedFleet?.defibWarrantyStatus?.trim() || null : null;
+    return {
+      agencyId:a.id, agencyName:a.name, city:a.city || '', stateCode:a.stateCode || '',
+      fdid:a.fdid || 'Not source-verified', incumbentModel:fleet.brand ?? 'Not reported',
+      unitCount:fleet.units, fleetAgeYears:fleet.age, warrantyStatus:warranty,
+      contractEndDate:contractDays === null ? null : a.competitorContract.contractEndDate,
+      estimatedFiveYearTcoSavings:null,
+      provenanceTier:[mapped ? evidence!.sourceName : null, contractDays !== null ? a.factEvidence!.maintenanceContracts!.sourceName : null].filter(Boolean).join(' · ') || 'No mapped fleet or contract evidence'
+    };
+  }).sort((a,b)=>(b.fleetAgeYears ?? -1)-(a.fleetAgeYears ?? -1));
 }
 
 /**

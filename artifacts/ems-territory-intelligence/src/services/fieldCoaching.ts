@@ -7,7 +7,7 @@ import type {ResolveLocation} from './geographicResearch';
 import {reviewedCallPoints} from './preCallPlanning';
 import {PROVIDER_EQUIPMENT_KINDS,type ProviderEquipmentKind} from './providerCompetitiveProfile';
 import {validIsoDay,DAY_MS} from './documentedIntelligence';
-import {candidateResearchObservation,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {candidateResearchObservation,reportedServiceResearchObservations,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {productAccountPlans} from './productAccountQualification';
 
 export type CoachingTopic=ReviewReason|'pre-call';
@@ -67,7 +67,8 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
    action:'Ask the customer whether the reported source record relates to this account; establish its current scope.',
    measure:'Record the customer confirmation, correction or unresolved relationship and the next action. Reference '+o.sourceRecordId+'.'};
  });
- return [...product,...sites,...candidates];
+ const service=reportedServiceResearchObservations(context).slice(0,5).map(o=>({id:'reported-service/'+o.observationId,label:'Reported service · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],action:'Discuss the reported service designation with the responsible clinical or operations leader; clarify current scope.',measure:'Record current service designation, applicable locations and follow-up. Reference '+o.sourceRecordId+'.'}));
+ return [...product,...service,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

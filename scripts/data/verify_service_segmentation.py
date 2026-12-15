@@ -244,10 +244,13 @@ def main():
     catalog_routes=set()
     for state, summary in states.items():
         directory=read(ROOT/(state+'.json'))
+        classifications=read(ROOT/('service-classification-'+state+'.json'))
+        assert classifications['schemaVersion']==1 and classifications['state']==state
+        assert set(classifications['byRoute'])=={r['ref']['source']+'/'+r['ref']['id'] for r in directory}
         for row in directory:
             ref=row['ref']; key=(ref['state'],ref['source'],ref['id'])
             assert key not in catalog_routes and key in population_by_route, key
-            assert 'serviceClassification' in row and row['serviceClassification']==population_by_route[key]['serviceClassification'], key
+            assert classifications['byRoute'][ref['source']+'/'+ref['id']]==population_by_route[key]['serviceClassification'], key
             catalog_routes.add(key)
         edition=read(ROOT/('service-segmentation-'+state+'.json'))
         assert edition=={'schemaVersion':1,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state

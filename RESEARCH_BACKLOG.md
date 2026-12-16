@@ -193,3 +193,5 @@ Both remain unresolved in the canonical county index. Remaining source-specific 
 ## December 16 remaining source scope
 
 Retained service classifications and native USFA counts are not a current service-authority or operational census. The 32,568 clinical and 33,705 transport unreported populations remain subject to separate, authoritative state roster/native identity recovery. The 269 absent county memberships, 28 practice exceptions, 127 source-specific field investigations, 103,705 held source records and outstanding API/database/runtime gates are not closed by geographic subtotal or classification-consumer changes. Keep county and provider relationships independent. Continue the existing worklist at docs/atlas-implementation-worklist.md after exact-head verification.
+
+December 16: Texas award source semantics are recovered for the 1,587 explicitly dated retained final-approval rows. Original recipient and county are evidence fields, not newly accepted geographic or purchasing-authority links. Actual purchasing, payment, deadline, installation, remaining quantity and other grant edition dates remain separate source-research obligations.

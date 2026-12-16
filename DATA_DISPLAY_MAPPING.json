@@ -4547,7 +4547,7 @@
         "public/data/national-aed-procurement.json",
         "build/data/texas-fire-grants.json.gz"
       ],
-      "transformation": "Existing state EMS and other funding adapters preserve source row order and identity. Exact same-state federal recipient county FIPS supports independent geographic delivery, not a purchaser or service area.",
+      "transformation": "Existing state EMS and other funding adapters preserve source row order and identity. Exact same-state federal recipient county FIPS supports independent geographic delivery, not a purchaser or service area. The two reviewed Texas FY26 final-approval editions map explicitly stated award dates to awardedOn; provider funding and retained-award projections preserve native recipient, reportedCounty, rowId and amountBasis on existing accepted routes only.",
       "fields": {
         "stateEms": [
           "recordId",
@@ -4607,8 +4607,8 @@
         "reconciliation-source-funding-state-ems.json#records[].stateEmsObservation",
         "reconciliation-source-funding-other.json#records[].otherFundingObservation"
       ],
-      "consumer": "NationalReconciliationPanel.tsx / StateEmsSourceFields / OtherFundingSourceFields; national, state, county and verified provider-route views",
-      "validation": "validate_national_reconciliation.py reconstructs all observations from retained source editions; unit tests preserve missing and zero values, revisions, exact county jurisdiction and recipient scope.",
+      "consumer": "NationalReconciliationPanel.tsx / StateEmsSourceFields / OtherFundingSourceFields; national, state, county and verified provider-route views; Texas funding metadata on shared provider/working-account funding views",
+      "validation": "validate_national_reconciliation.py reconstructs all observations from retained source editions; unit tests preserve missing and zero values, revisions, exact county jurisdiction and recipient scope. texasGrantFunding.test.ts checks every retained Texas row, exact edition semantics and both registered field groups.",
       "limits": "Partial federal search; award and recipient evidence are not verified payments, purchases, installed equipment or service territory. Existing identity dispositions unchanged."
     },
     "physicianOriginalValueDelivery": {

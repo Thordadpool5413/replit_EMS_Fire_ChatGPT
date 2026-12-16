@@ -7,7 +7,7 @@ import {readFileSync} from './directBuildReads';
 import { profileSourceKey } from '../src/services/departmentIdentity';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidence';
-import {federalContractObservation,texasGrantObservation,type FederalContractSourceRow,type TexasGrantSourceRow,type OtherFundingObservation} from '../src/services/retainedFundingSource';
+import {federalContractObservation,texasGrantObservation,texasGrantProviderFunding,type FederalContractSourceRow,type TexasGrantSourceRow,type OtherFundingObservation} from '../src/services/retainedFundingSource';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
 import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
@@ -145,20 +145,7 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
     for (const edition of texasGrantEditions) {
       for (const row of edition.rows) {
         counters.stateGrantRows++;
-        accept(byCountyAndName.get(texasRecipientKey(row.recipient, row.county)), {
-          title: 'Texas HB 2604 award · ' + row.purpose,
-          equipmentSource:{recordId:'texas:'+edition.date+':'+row.index+':'+row.page,field:'otherFundingObservation.record.purpose',text:row.purpose,role:'grant-recipient'},
-          status: 'Awarded',
-          fiscalYear: 2026,
-          amount: row.amount,
-          basis: row.recipient + ' · ' + row.county + ' County · Grant approval for ' + row.purpose +
-            '. The funding table records the award amount. Delivery and payment dates are unspecified.',
-          source: {
-            label: 'Texas A&M Forest Service · final approval ' + row.index,
-            date: edition.date,
-            url: edition.url + '#page=' + row.page,
-          },
-        },'texas:'+edition.date+':'+row.index+':'+row.page,row.recipient,texasGrantObservation(row,edition),row.county);
+        accept(byCountyAndName.get(texasRecipientKey(row.recipient, row.county)), texasGrantProviderFunding(row,edition),'texas:'+edition.date+':'+row.index+':'+row.page,row.recipient,texasGrantObservation(row,edition),row.county);
       }
     }
   }

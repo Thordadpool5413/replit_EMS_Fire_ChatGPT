@@ -4,6 +4,12 @@ export function fundingEvidenceMetadata(
   entry: ProviderFundingEvidence,
   currency: Intl.NumberFormat,
 ): [string, string | number | undefined][] {
+  if(entry.equipmentSource?.role==='grant-recipient'&&entry.equipmentSource.recordId.startsWith('texas:'))
+    return [
+      ['Grant recipient',entry.recipient],['Grant-table county as reported',entry.reportedCounty],
+      ['Final-approval row',entry.rowId],['Award date',entry.awardedOn??'Not reported'],['Amount basis',entry.amountBasis],
+    ];
+
   if (entry.evidenceType === 'fema-public-assistance')
     return [
       ['FEMA disaster', entry.awardCycle],

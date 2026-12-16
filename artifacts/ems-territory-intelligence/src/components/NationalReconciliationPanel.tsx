@@ -1,3 +1,4 @@
+import {texasGrantAwardedOn} from '../services/retainedFundingSource';
 import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
 import {FederalGrantArchiveFields} from './RetainedFederalGrantArchive';
 import {FederalGrantDetailFields} from './RetainedFederalGrantDetail';
@@ -114,7 +115,7 @@ export function OtherFundingSourceFields({observation:o}:{observation:OtherFundi
  }
  const r=o.record;
  return <dl data-source-grain="texas-fire-grant" className="break-words"><OriginalFundingFields fields={[
- ['State',o.state],['Edition date',o.editionDate],['Source row index',r.index],['Source page',r.page],['Recipient',r.recipient],['Grant-table county as reported',r.county],['Grant purpose',r.purpose],['Grant award amount',amountText(r.amount)]]}/>
+ ['State',o.state],['Edition date',o.editionDate],['Award date (final approvals)',texasGrantAwardedOn({date:o.editionDate,url:o.editionUrl})],['Source row index',r.index],['Source page',r.page],['Recipient',r.recipient],['Grant-table county as reported',r.county],['Grant purpose',r.purpose],['Grant award amount',amountText(r.amount)]]}/>
  <dd>{o.editionUrl.startsWith('https://')&&<a href={o.editionUrl+'#page='+r.page} target="_blank" rel="noreferrer">Original Texas fire grant document</a>}</dd>
  <dd className="pr-muted">Retained grant authorization only; not verified payment, delivery, equipment ownership or provider service territory.</dd></dl>;
 }

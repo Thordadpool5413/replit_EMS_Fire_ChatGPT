@@ -7,6 +7,7 @@ import {WorkspaceIcon} from './design/WorkspaceIcon';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useGetAfgGrants } from '@workspace/api-client-react';
 import { Agency } from '../types';
+import { hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ALL_50_STATES_SUMMARIES } from '../data/nationalGeographicData';
 import { territoryEngine } from '../services/territoryIntelligenceEngine';
 import { Award, ChevronRight, ExternalLink, Filter, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -122,7 +123,7 @@ export const AfgGrantsTracker: React.FC<AfgGrantsTrackerProps> = ({
 
   const grantedAgencies = useMemo(() => {
     const base = agencies.filter(a => {
-      if (!a.grantStatus.afgAwarded) return false;
+      if (!hasMappedAfgAward(a)) return false;
       if (selectedState !== 'all' && a.stateCode !== selectedState) return false;
       if (selectedCounty !== 'all') {
         const cleanTarget = selectedCounty.replace(/\s+(County|Parish|Borough)$/i, '').toLowerCase();

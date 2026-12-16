@@ -24,7 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { Agency, AgencyFactEvidenceKey } from '../../types';
-import { hasAgencyFactEvidence } from '../../data/agencyFactEvidence';
+import { hasAgencyFactEvidence, hasMappedAfgAward, hasMappedFederalGrantStatus } from '../../data/agencyFactEvidence';
 import { DataLabel, dataLabelTone, inferDataLabelKind, type DataLabelKind } from '../DataLabel';
 import {
   NOT_REPORTED,
@@ -100,7 +100,7 @@ const buildFindings = (agency: Agency): Finding[] => {
       next: contract.actionRecommendation || 'Confirm the end date and renewal process with purchasing.',
     });
   }
-  const grants = agency.femaGrantHistory ?? [];
+  const grants = hasMappedFederalGrantStatus(agency) ? agency.femaGrantHistory ?? [] : [];
   const latest = [...grants].filter((g) => isNum(g.fiscalYear)).sort((a, b) => b.fiscalYear - a.fiscalYear)[0];
   if (latest) {
     out.push({
@@ -357,9 +357,9 @@ export const AgencyIntelligenceBrief: React.FC<AgencyIntelligenceBriefProps> = (
                 <Row label="Contract status" kind="contract">{agency.competitorContract.status || 'Not reported'}</Row>
                 <Row label="Lost claim revenue" kind="claims" tone="muted">Not reported with a reproducible method</Row>
                 <Row label="FEMA AFG grants" kind="funding">
-                  {agency.grantStatus.afgAwarded
+                  {hasMappedAfgAward(agency)
                     ? `${money(agency.grantStatus.afgAwardAmount)} (FY${fmt(agency.grantStatus.afgFiscalYear)})`
-                    : 'No award indicated in this record'}
+                    : 'No source-linked AFG award in this profile'}
                 </Row>
               </dl>
             </section>

@@ -1,13 +1,12 @@
+import {assertEvidenceCiDatabase} from '../../../../lib/db/scripts/evidence-ci-target.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { once } from "node:events";
 import express from "express";
 
 // Refuse to run against any database other than the disposable CI service.
-const expected = "postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci";
 test("Replit evidence API enforces membership, independent review, and immutable records", async () => {
-  assert.equal(process.env.ATLAS_EVIDENCE_CI, "1");
-  assert.equal(process.env.DATABASE_URL, expected);
+  assertEvidenceCiDatabase();
   const { db, pool, sessionsTable, workspaceMembershipsTable, sharedEvidenceRecordsTable } = await import("@workspace/db");
   const { authMiddleware } = await import("../middlewares/authMiddleware");
   const { default: router } = await import("./shared-evidence");

@@ -1,3 +1,4 @@
+import {assertEvidenceCiDatabase} from '../../../../lib/db/scripts/evidence-ci-target.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import {once} from "node:events";
@@ -29,8 +30,7 @@ test("AED is a distinct station equipment category with exact quantity scope",()
  assert.ok(parseObservation({...aed,basis:"public-document",sourceUrl:"https://example.gov/inventory",quantityScope:"documented-station-total"},"2026-01-01"));
 });
 test("station equipment is private, immutable, independently reviewed and station scoped",async()=>{
- assert.equal(process.env.ATLAS_EVIDENCE_CI,"1");
- assert.equal(process.env.DATABASE_URL,"postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci");
+ assertEvidenceCiDatabase();
  process.env.ATLAS_AGENCY_EDITOR_IDS="eq-author,eq-reviewer";process.env.ATLAS_AGENCY_VIEWER_IDS="eq-viewer";
  const {db,pool,sessionsTable,agencyRecordsTable}=await import("@workspace/db");
  const {authMiddleware}=await import("../middlewares/authMiddleware");

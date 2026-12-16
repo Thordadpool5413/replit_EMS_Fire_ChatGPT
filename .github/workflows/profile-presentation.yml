@@ -149,7 +149,6 @@ jobs:
     permissions:
       contents: read
     env:
-      DATABASE_URL: postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci
       ATLAS_EVIDENCE_CI: '1'
     steps:
       - uses: actions/checkout@v4
@@ -167,8 +166,14 @@ jobs:
           set -euo pipefail
           pg_bin=/usr/lib/postgresql/17/bin
           if [[ ! -x "$pg_bin/initdb" ]]; then
-            # GitHub's Ubuntu image includes the official PostgreSQL apt repository.
-            sudo apt-get update
+            # https://www.postgresql.org/download/linux/ubuntu/
+            key="$RUNNER_TEMP/atlas-pgdg.asc"
+            curl --fail --silent --show-error --location --retry 3 --output "$key" https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            fingerprint=$(gpg --batch --show-keys --with-colons "$key" | awk -F: '$1=="fpr" && !seen++ {print $10}')
+            [[ "$fingerprint" == B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ]]
+            sudo install -m 0644 "$key" /usr/share/keyrings/atlas-pgdg.asc
+            printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/atlas-pgdg.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/atlas-pgdg.list >/dev/null
+            sudo apt-get update -o APT::Update::Error-Mode=any
             sudo apt-get install --no-install-recommends -y postgresql-17
           fi
           # A package-managed cluster must not occupy the test-only port.
@@ -176,17 +181,30 @@ jobs:
           pg_data="$RUNNER_TEMP/atlas-evidence-pg17"
           pg_socket="$RUNNER_TEMP/atlas-evidence-pg17-socket"
           install -d -m 700 "$pg_data" "$pg_socket"
+          # This password exists only for the disposable CI job. Never read a
+          # repository or production database secret.
+          password=$(openssl rand -hex 32)
+          [[ "$password" =~ ^[0-9a-f]{64}$ ]]
+          database_url="postgresql://atlas_ci:${password}@127.0.0.1:5432/atlas_ci"
+          printf '::add-mask::%s\n' "$password" "$database_url"
           pwfile=$(mktemp)
           trap 'rm -f "$pwfile"' EXIT
-          printf '%s\n' atlas_ci_local_only > "$pwfile"
+          printf '%s\n' "$password" > "$pwfile"
           "$pg_bin/initdb" -D "$pg_data" -U atlas_ci --pwfile="$pwfile" --auth-host=scram-sha-256 --auth-local=trust
           "$pg_bin/pg_ctl" -D "$pg_data" -l "$RUNNER_TEMP/atlas-evidence-pg17.log" -o "-h 127.0.0.1 -p 5432 -k $pg_socket" -w start
-          export PGPASSWORD=atlas_ci_local_only
+          export PGPASSWORD="$password"
           "$pg_bin/createdb" -h 127.0.0.1 -p 5432 -U atlas_ci atlas_ci
-          version=$("$pg_bin/psql" "$DATABASE_URL" -XAt -v ON_ERROR_STOP=1 -c "SHOW server_version_num")
+          version=$("$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -XAt -v ON_ERROR_STOP=1 -c "SHOW server_version_num")
           [[ "$version" -ge 170000 && "$version" -lt 180000 ]]
+          identity=$("$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -XAt -v ON_ERROR_STOP=1 -c "SELECT current_database() || ':' || current_user")
+          [[ "$identity" == atlas_ci:atlas_ci ]]
+          printf 'DATABASE_URL=%s\nATLAS_EVIDENCE_CI_PASSWORD=%s\n' "$database_url" "$password" >> "$GITHUB_ENV"
+      - name: Verify disposable CI credential and target guards
+        run: node --test lib/db/scripts/evidence-ci-target.test.mjs
       - name: Provision disposable test schema
-        run: pnpm --filter @workspace/db run push-force
+        run: |
+          node --input-type=module -e 'import { assertEvidenceCiDatabase } from "./lib/db/scripts/evidence-ci-target.mjs"; assertEvidenceCiDatabase()'
+          pnpm --filter @workspace/db run push-force
       - name: Compare reviewed six-table restoration with canonical schema (disposable CI only)
         run: node lib/db/scripts/verify-reviewed-workspace-migration.mjs
       - name: Verify Replit evidence authorization and immutability

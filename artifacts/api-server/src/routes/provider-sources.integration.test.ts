@@ -1,3 +1,4 @@
+import {assertEvidenceCiDatabase} from '../../../../lib/db/scripts/evidence-ci-target.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -45,8 +46,7 @@ test('source templates enforce registry identity, evidence scope, stage, denomin
 });
 
 test('private provider evidence survives reloads and revisions with access and identity controls', async () => {
-  assert.equal(process.env.ATLAS_EVIDENCE_CI, '1');
-  assert.equal(process.env.DATABASE_URL, 'postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci');
+  assertEvidenceCiDatabase();
   process.env.ATLAS_AGENCY_EDITOR_IDS = 'provider-source-editor';
   process.env.ATLAS_AGENCY_VIEWER_IDS = 'provider-source-viewer';
   const { db, pool, agencyRecordsTable, sessionsTable, providerSourceSnapshotsTable } = await import('@workspace/db');

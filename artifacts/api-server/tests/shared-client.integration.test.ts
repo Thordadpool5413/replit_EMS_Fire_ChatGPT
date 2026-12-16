@@ -1,3 +1,4 @@
+import {assertEvidenceCiDatabase} from '../../../lib/db/scripts/evidence-ci-target.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -9,8 +10,7 @@ import {EMPTY_DEAL, type DealInput} from '../../ems-territory-intelligence/src/s
 import {commandSelection,currentCommandSample} from '../../ems-territory-intelligence/src/services/commandSession';
 
 test('production API mounting, cookie sessions and actual shared-pipeline client integrate with analytics',async()=>{
- assert.equal(process.env.ATLAS_EVIDENCE_CI,'1');
- assert.equal(process.env.DATABASE_URL,'postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci');
+ assertEvidenceCiDatabase();
  process.env.NODE_ENV='production';
  process.env.LOG_LEVEL='silent';
  // The AI constructor needs configuration at import time; this suite never calls AI or external services.

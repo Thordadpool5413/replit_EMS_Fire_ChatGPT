@@ -10,8 +10,8 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory';
-  credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration';
+  credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
   clinical:Clinical[];transport:Transport[];communityParamedicine:boolean;
@@ -35,9 +35,37 @@ const neris:Record<string,Meaning>={
  'NO MEDICAL':{noMedical:true},
 };
 const norm=(s:string)=>s.trim().toUpperCase().replace(/\s+/g,' ');
+// A Texas FRO registration establishes the nontransport scope of that
+// registration, not an exclusive agency service model, present authority or
+// an ALS/BLS level. The official rule is linked by DSHS; its own report
+// explicitly describes the nontransport scope (25 TAC 157.14(a)(3)).
+const TX_FRO_ROSTER='https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsfirstresponderroster.xlsx';
+const TX_FRO_SCOPE='https://www.dshs.texas.gov/sites/default/files/legislative/2021-Reports/EMS-Complaints-and-Investigations-Report-FY2021.pdf#page=18';
+const validDay=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+function texasFirstResponderRegistration(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ if(record.stateCode!=='TX'||record.source.name!=='Texas DSHS source roster'||record.source.url!==TX_FRO_ROSTER)return;
+ const credential=/^TX-DSHS:registration:(\d{6,7})$/.exec(record.registryKey??'')?.[1];
+ if(!credential||record.identifier!=='First responder registration '+credential)return;
+ const fields=new Map<string,string>();
+ for(const f of record.registryFields??[]){if(fields.has(f.label))return;fields.set(f.label,f.value);}
+ const date=record.source.date?.replace(/^Retrieved /,''),issued=fields.get('Issued'),expires=fields.get('Expires');
+ if(fields.get('License type')!=='First Responder Organization'||fields.get('License rank')!=='First Responder'||
+    fields.get('Roster status')!=='Current'||fields.has('Secondary status')||fields.has('Date review')||
+    !validDay(date)||!validDay(issued)||!validDay(expires)||issued>date||expires<date)return;
+ return {transport:['Nontransport'],original:'First Responder Organization',source:record.source.name,url:TX_FRO_ROSTER,date,
+   basis:'tx-first-responder-registration',credentialId:credential,credentialScope:'first-responder',credentialStatus:'Current',issued,expires,scopeSourceUrl:TX_FRO_SCOPE};
+}
+function validTexasFirstResponderObservation(o:ServiceClassificationObservation){
+ return o.original==='First Responder Organization'&&o.source==='Texas DSHS source roster'&&o.url===TX_FRO_ROSTER&&o.scopeSourceUrl===TX_FRO_SCOPE&&
+  o.credentialScope==='first-responder'&&o.credentialStatus==='Current'&&typeof o.credentialId==='string'&&/^\d{6,7}$/.test(o.credentialId)&&
+  validDay(o.date)&&validDay(o.issued)&&validDay(o.expires)&&o.issued<=o.date&&o.date<=o.expires&&
+  o.clinical===undefined&&o.communityParamedicine===undefined&&o.noMedical===undefined&&JSON.stringify(o.transport)==='["Nontransport"]';
+}
+
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{
  const observations:ServiceClassificationObservation[]=[];
  for(const record of records){
+  const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
   const identity=record.identity,original=identity?.serviceLevel?.trim();
   if(identity?.sourceName!=='State EMS'||!original)continue;
   const table=record.stateCode==='FL'?florida:record.stateCode==='MA'?massachusetts:record.stateCode==='OH'?ohio:undefined;
@@ -73,7 +101,8 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration'].includes(o.basis)||
+    (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
     (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
     (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
     (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||

@@ -112,6 +112,54 @@ def verify_missouri_credentials(population, original, audit):
             'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
             'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
 
+def verify_texas_first_responder_registrations(population, roster, identity_ledger):
+    # Reconstruct from original native roster values and the already accepted
+    # canonical identity ledger. No use of the classification adapter here.
+    day = roster['retrievedAt']
+    assert valid_day(day) and roster['jurisdiction'] == 'TX'
+    native = {r['sourceKey']:r for r in roster['records'] if r['rosterKind']=='first-responder'}
+    assert len(native) == roster['sources']['first-responder']['count']
+    source_url = roster['sources']['first-responder']['sourceUrl']
+    assert source_url == 'https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsfirstresponderroster.xlsx'
+    scope_url = 'https://www.dshs.texas.gov/sites/default/files/legislative/2021-Reports/EMS-Complaints-and-Investigations-Report-FY2021.pdf#page=18'
+    expected = defaultdict(list)
+    seen_ids = set()
+    for entry in identity_ledger['records']:
+        key = entry['id'].rsplit('/',1)[-1]
+        if key not in native or entry['sourceState']!='TX' or entry['status']!='linked': continue
+        assert key not in seen_ids, key
+        seen_ids.add(key)
+        assert len(entry['routes'])==1 and entry['routes'][0]['state']=='TX', key
+        r=native[key]
+        if r['licenseType']!='First Responder Organization' or r['licenseRankAsReported']!='First Responder' or r['status']!='Current' or r['secondaryStatus'] or r['licenseDateConflict']: continue
+        if not valid_day(r['issuedOn']) or not valid_day(r['expiresOn']) or not r['issuedOn']<=day<=r['expiresOn']: continue
+        expected[entry['routes'][0]['route']].append({
+            'transport':['Nontransport'],'original':r['licenseType'],'source':'Texas DSHS source roster','url':source_url,'date':day,
+            'basis':'tx-first-responder-registration','credentialId':r['identifier'],'credentialScope':'first-responder',
+            'credentialStatus':r['status'],'issued':r['issuedOn'],'expires':r['expiresOn'],'scopeSourceUrl':scope_url})
+    def signature(obs): return sorted(json.dumps(o,sort_keys=True,separators=(',',':')) for o in obs)
+    found=set(); delivered=0; new_reported=0; new_nontransport=0; new_source=0; counties=set()
+    for p in population:
+        ref=p['ref'];route=ref['source']+'/'+ref['id'];state=ref['state']
+        observations=p.get('serviceClassification',{}).get('observations',[])
+        actual=[o for o in observations if o.get('basis')=='tx-first-responder-registration']
+        assert signature(actual)==signature(expected.get(route,[]) if state=='TX' else []),(state,route)
+        if not actual: continue
+        assert route not in found
+        found.add(route);delivered+=len(actual)
+        prior=[o for o in observations if o.get('basis')!='tx-first-responder-registration']
+        new_reported+=not any(o.get('transport') for o in prior)
+        new_nontransport+=not any('Nontransport' in o.get('transport',[]) for o in prior)
+        new_source+=not prior
+        counties.update(c['fips'] for c in p.get('associatedCounties',[]))
+        if p.get('countyFips'):counties.add(p['countyFips'])
+    assert found==set(expected) and delivered==sum(map(len,expected.values()))
+    return {'nativeFirstResponderRows':len(native),'acceptedIdentityRows':len(seen_ids),'deliveredRegistrationRows':delivered,
+            'acceptedRowsWithIncompleteOrConflictingTerm':len(seen_ids)-delivered,'unassociatedNativeRows':len(native)-len(seen_ids),
+            'profiles':len(found),'newReportedTransportProfiles':new_reported,'newNontransportProfiles':new_nontransport,
+            'newSourceClassificationProfiles':new_source,'associatedCounties':len(counties),
+            'scope':'Nontransport scope of dated first-responder registrations only; no new identity, current operating authority or clinical level.'}
+
 # Independent arithmetic oracle: no application JavaScript, no generated
 # vendor classification or production rollups used as source inputs.
 FAMILIES=('aed','monitor','cpr','ventilator')
@@ -228,6 +276,7 @@ def main():
     (OUT/'independent-vendor-penetration.json').write_text(json.dumps(vendor_delivery,indent=2)+'\n')
     print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
     credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
+    texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)
@@ -269,8 +318,8 @@ def main():
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,
-              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential observations against accepted canonical routes; no current licensing or production certification.'}
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,
+              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

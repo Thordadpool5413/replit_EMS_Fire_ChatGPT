@@ -48,10 +48,11 @@ function ClassificationContent({service,compact,credentialState,partial=false,re
     {credentialState&&<p className="w-full text-xs" role="status">{credentialState} {retry&&<button type="button" onClick={retry}>Retry classification</button>}</p>}
     <details className="w-full text-xs"><summary>Service classification sources</summary>
       {service.observations.length?service.observations.map((o,i)=>{
-        const url=safeSourceUrl(o.url);
-        return <p key={i} className="break-words">{o.original} · {o.source}{o.date?' · '+o.date:''}{o.credentialId?' · Credential '+o.credentialId:''}{o.credentialScope?' · Reported scope '+o.credentialScope:''}{o.issued?' · Issued '+o.issued:''}{o.expires?' · Term ends '+o.expires:''}{o.credentialStatus?' · Reported status '+o.credentialStatus:''}{url&&<> · <a className="pr-source-link" href={url} target="_blank" rel="noreferrer">Source</a></>}</p>;
+        const url=safeSourceUrl(o.url),scopeUrl=o.scopeSourceUrl?safeSourceUrl(o.scopeSourceUrl):undefined;
+        return <p key={i} className="break-words">{o.original} · {o.source}{o.date?' · '+o.date:''}{o.credentialId?' · Credential '+o.credentialId:''}{o.credentialScope?' · Reported scope '+o.credentialScope:''}{o.issued?' · Issued '+o.issued:''}{o.expires?' · Term ends '+o.expires:''}{o.credentialStatus?' · Reported status '+o.credentialStatus:''}{url&&<> · <a className="pr-source-link" href={url} target="_blank" rel="noreferrer">Source</a></>}{scopeUrl&&<> · <a className="pr-source-link" href={scopeUrl} target="_blank" rel="noreferrer">Registration scope</a></>}</p>;
       }):<p>No recognized clinical or transport designation in the loaded sources.</p>}
       <p>Clinical and transport levels are independent summaries. Only the original source designation establishes a reported pairing. Reported capability or credential, not independent confirmation of active authority or equipment inventory. Missouri Ground Ambulance is a reported transport designation; EMRA alone establishes neither clinical level nor transport status.</p>
+      {service.observations.some(o=>o.basis==='tx-first-responder-registration')&&<p>Texas first-responder registration supports nontransport scope for that registration only; it does not rule out separate transport operations or establish an ALS/BLS level.</p>}
     </details>
   </Container>;
 }

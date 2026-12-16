@@ -1,6 +1,6 @@
 import copy
 import unittest
-from verify_service_segmentation import verify_missouri_credentials
+from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations
 
 class MissouriServiceDeliveryTests(unittest.TestCase):
     def fixture(self):
@@ -33,6 +33,41 @@ class MissouriServiceDeliveryTests(unittest.TestCase):
             if kind=='duplicate': obs.append(copy.deepcopy(obs[0]))
             with self.subTest(kind=kind),self.assertRaises(AssertionError):
                 verify_missouri_credentials(p,s,a)
+
+class TexasFirstResponderDeliveryTests(unittest.TestCase):
+    def fixture(self):
+        url='https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsfirstresponderroster.xlsx'
+        scope='https://www.dshs.texas.gov/sites/default/files/legislative/2021-Reports/EMS-Complaints-and-Investigations-Report-FY2021.pdf#page=18'
+        def row(n, **overrides):
+            return dict({'sourceKey':'TX-DSHS:registration:'+n,'identifier':n,'rosterKind':'first-responder','licenseType':'First Responder Organization','licenseRankAsReported':'First Responder','status':'Current','secondaryStatus':'','licenseDateConflict':False,'issuedOn':'2025-12-01','expiresOn':'2027-12-01'},**overrides)
+        native=[row('100001'),row('100002',issuedOn=None),row('100003')]
+        roster={'jurisdiction':'TX','retrievedAt':'2026-12-02','sources':{'first-responder':{'sourceUrl':url,'count':3}},'records':native}
+        route='registry/usfa:TX:1'
+        ledger={'records':[{'id':'TX/'+route+'/'+r['sourceKey'],'sourceState':'TX','status':'linked','routes':[{'state':'TX','route':route}]} for r in native[:2]]}
+        obs={'transport':['Nontransport'],'original':'First Responder Organization','source':'Texas DSHS source roster','url':url,'date':'2026-12-02','basis':'tx-first-responder-registration','credentialId':'100001','credentialScope':'first-responder','credentialStatus':'Current','issued':'2025-12-01','expires':'2027-12-01','scopeSourceUrl':scope}
+        population=[{'ref':{'state':'TX','source':'registry','id':'usfa:TX:1'},'countyFips':'48001','serviceClassification':{'observations':[obs]}}]
+        return population,roster,ledger
+
+    def test_independent_conservation(self):
+        p,r,l=self.fixture()
+        found=verify_texas_first_responder_registrations(p,r,l)
+        self.assertEqual([found[k] for k in ('nativeFirstResponderRows','acceptedIdentityRows','deliveredRegistrationRows','acceptedRowsWithIncompleteOrConflictingTerm','unassociatedNativeRows','profiles','newReportedTransportProfiles','associatedCounties')],[3,2,1,1,1,1,1,1])
+        p[0]['serviceClassification']['observations'].append({'basis':'neris-reported','clinical':['ALS'],'transport':['Transport']})
+        self.assertEqual(verify_texas_first_responder_registrations(p,r,l)['newReportedTransportProfiles'],0)
+
+    def test_held_rows_or_conflicting_scope_cannot_leak(self):
+        for fault in ('held','incomplete','clinical','wrong-state','missing','duplicate','expiry'):
+            p,r,l=self.fixture()
+            obs=p[0]['serviceClassification']['observations']
+            if fault=='held':obs[0]['credentialId']='100003'
+            if fault=='incomplete':obs[0]['credentialId']='100002'
+            if fault=='clinical':obs[0]['clinical']=['ALS']
+            if fault=='wrong-state':p[0]['ref']['state']='LA'
+            if fault=='missing':obs.clear()
+            if fault=='duplicate':obs.append(copy.deepcopy(obs[0]))
+            if fault=='expiry':obs[0]['expires']='2028-12-01'
+            with self.subTest(fault=fault),self.assertRaises(AssertionError):
+                verify_texas_first_responder_registrations(p,r,l)
 
 class VendorArithmeticTests(unittest.TestCase):
     def test_independent_denominators_and_conflict_controls(self):

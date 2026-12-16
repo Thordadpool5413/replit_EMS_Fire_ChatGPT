@@ -58,3 +58,17 @@ test('canonical provider views use preloaded exact directory classification inst
  assert.doesNotMatch(wrong,/ALS NO TRANSPORT/);
  client.clear();
 });
+
+test('Texas first-responder source, dates and scope render in both profile consumers without implying clinical level',()=>{
+ const service=classifyProviderServices([{stateCode:'TX',registryKey:'TX-DSHS:registration:109017',identifier:'First responder registration 109017',
+  source:{name:'Texas DSHS source roster',url:'https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsfirstresponderroster.xlsx',date:'Retrieved 2026-12-02'},
+  registryFields:[{label:'License type',value:'First Responder Organization'},{label:'License rank',value:'First Responder'},{label:'Roster status',value:'Current'},{label:'Issued',value:'2025-12-01'},{label:'Expires',value:'2027-12-01'}]} as Parameters<typeof classifyProviderServices>[0][number]]);
+ assert.equal(service.observations.length,1);
+ for(const compact of [true,false]){
+  const html=renderToStaticMarkup(<ProviderServiceClassificationView service={service} compact={compact}/>);
+  assert.match(html,/Clinical: Unknown/);assert.match(html,/Transport: Nontransport/);
+  assert.match(html,/Credential 109017/);assert.match(html,/Issued 2025-12-01/);assert.match(html,/Term ends 2027-12-01/);
+  assert.match(html,/Registration scope/);assert.match(html,/does not rule out separate transport operations/);
+ }
+ assert.doesNotMatch(renderToStaticMarkup(<ProviderServiceClassificationView service={classifyProviderServices([])}/>),/Texas first-responder registration/);
+});

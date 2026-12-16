@@ -5,31 +5,47 @@ import {mergeReportedCredentialServices,type ProviderServiceClassification} from
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {departmentProfile} from '../../services/departmentIdentity';
 import {officialIndex} from '../../services/supplementalPublicEvidence';
+import {loadClassifiedProviderCatalog,exactDirectoryProvider} from '../../services/providerCatalog';
 
 /** Shared source-reported service classification for overview and functional operations. */
 type Props={service:ProviderServiceClassification;compact?:boolean;record?:ProviderProfileRef|null};
 export function ProviderServiceClassificationView({service,compact=false,record}:Props){
   const ref=record&&departmentProfile(record);
-  return ref?.state==='MO'?<MissouriCredentialClassification service={service} compact={compact} record={ref}/>:<ClassificationContent service={service} compact={compact}/>;
+  return ref?<CanonicalClassification service={service} compact={compact} record={ref}/>:<ClassificationContent service={service} compact={compact}/>;
 }
-function MissouriCredentialClassification({service,compact,record}:{service:ProviderServiceClassification;compact:boolean;record:ProviderProfileRef}){
+/** Every canonical profile uses the same complete classification as its
+ * state/county directory and account preparation. Independently available local
+ * evidence remains visible if the canonical edition cannot be retrieved. */
+function CanonicalClassification({service,compact,record}:{service:ProviderServiceClassification;compact:boolean;record:ProviderProfileRef}){
+ const query=useQuery({queryKey:['canonical-service-classification',record.state],staleTime:5*60000,queryFn:async()=>{
+  const rows=await loadClassifiedProviderCatalog(record.state);
+  if(rows.some(row=>!row.serviceClassification))throw Error('Canonical service classification unavailable');
+  return rows;
+ }});
+ const effective=exactDirectoryProvider(query.data,record)?.serviceClassification;
+ if(effective)return <ClassificationContent service={effective} compact={compact}/>;
+ const credentialState=query.isPending?'Loading canonical service classification…':'Canonical service classification unavailable; only independently loaded source designations are shown.';
+ const retry=query.isPending?undefined:()=>void query.refetch();
+ return record.state==='MO'?<MissouriCredentialClassification service={service} compact={compact} record={record} canonicalState={credentialState} retry={retry}/>:<ClassificationContent service={service} compact={compact} credentialState={credentialState} partial retry={retry}/>;
+}
+function MissouriCredentialClassification({service,compact,record,canonicalState,retry}:{service:ProviderServiceClassification;compact:boolean;record:ProviderProfileRef;canonicalState:string;retry?:()=>void}){
   const query=useQuery({queryKey:['official-eligibility',record.state],staleTime:15*60000,queryFn:()=>officialIndex(record.state)});
   const entry=query.data?.byProfile[record.source+'/'+record.id];
   const effective=entry&&query.data?mergeReportedCredentialServices(service,entry.credentials,query.data.credentialObservedOn):service;
-  return <ClassificationContent service={effective} compact={compact} credentialState={query.isError?'Missouri credential snapshot unavailable; other reported classifications remain visible.':query.isPending?'Checking retained Missouri credential evidence…':undefined}/>;
+  return <ClassificationContent service={effective} compact={compact} partial retry={retry} credentialState={[canonicalState,query.isError?'Missouri credential snapshot unavailable; other reported classifications remain visible.':query.isPending?'Checking retained Missouri credential evidence…':''].filter(Boolean).join(' ')}/>;
 }
-function ClassificationContent({service,compact,credentialState}:{service:ProviderServiceClassification;compact:boolean;credentialState?:string}){
+function ClassificationContent({service,compact,credentialState,partial=false,retry}:{service:ProviderServiceClassification;compact:boolean;credentialState?:string;partial?:boolean;retry?:()=>void}){
   const Container=compact?'div':'section';
   return <Container className={compact?'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm px-2 py-1':'pr-reported pr-capabilities min-w-0 break-words'} data-testid="provider-service-classification" aria-label="Source-reported provider service classification">
     {!compact&&<h3>Reported clinical and transport classifications</h3>}
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="font-medium">Clinical: {service.clinical.join(' / ')||'Unknown'}</span>
-      <span>Transport: {service.transport.join(' / ')||'Unknown'}</span>
+      <span className="font-medium">Clinical: {service.clinical.join(' / ')||(partial?'Not established in loaded sources':'Unknown')}</span>
+      <span>Transport: {service.transport.join(' / ')||(partial?'Not established in loaded sources':'Unknown')}</span>
       {service.communityParamedicine&&<span>Community paramedicine reported</span>}
       {service.noMedicalReported&&<span>No medical services reported by NERIS</span>}
       {service.conflictingMedicalScope&&<span className="font-medium">Conflicting medical scope</span>}
     </div>
-    {credentialState&&<p className="w-full text-xs" role="status">{credentialState}</p>}
+    {credentialState&&<p className="w-full text-xs" role="status">{credentialState} {retry&&<button type="button" onClick={retry}>Retry classification</button>}</p>}
     <details className="w-full text-xs"><summary>Service classification sources</summary>
       {service.observations.length?service.observations.map((o,i)=>{
         const url=safeSourceUrl(o.url);

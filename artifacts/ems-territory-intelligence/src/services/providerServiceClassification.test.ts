@@ -93,3 +93,10 @@ test('service geography edition validates independent organization, clinical, tr
  assert.throws(()=>validateServiceSegmentationEdition({...edition,counties:{'bad':summary}},'FL'));
  assert.throws(()=>validateServiceSegmentationEdition(edition,'GA'));
 });
+
+test('unavailable classification is not a reported unknown service designation',()=>{
+ assert.equal(matchesProviderService(undefined,'all','all'),true);
+ assert.equal(matchesProviderService(undefined,'unknown','all'),false);
+ assert.equal(matchesProviderService(undefined,'all','unknown'),false);
+ assert.equal(matchesProviderService(classifyProviderServices([]),'unknown','unknown'),true);
+});

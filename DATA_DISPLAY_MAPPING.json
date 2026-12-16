@@ -3525,9 +3525,9 @@
         "storage": "public/registry/usfa-operations; loadUsfaProfileOperations",
         "transform": "One reported nonnegative integer per exact state-qualified FDID and metric; preserve zero and source retrieval edition. Duplicate aggregate projection is not additive.",
         "access": "public",
-        "consumer": "src/components/profile/ProviderFieldLineage.tsx; shared account preparation, Discovery and coaching",
-        "service": "src/services/usfaProfileOperations.ts -> publicFieldLineage.ts -> providerSourceContextCore.ts",
-        "route": "Public and saved Operations; Sources/Evidence and commercial research",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; shared account preparation, Discovery and coaching; src/components/UsfaGeographicOperations.tsx",
+        "service": "src/services/usfaProfileOperations.ts -> publicFieldLineage.ts -> providerSourceContextCore.ts; build/assembleProviders.ts -> operations-reconciliation assets -> departmentCoverage.ts",
+        "route": "Public and saved Operations; Sources/Evidence and commercial research; national, state and county retained operations evidence (department-associated subtotal, not physical station or personnel location)",
         "validation": "scripts/data/build_usfa_profile_operations.py --verify; scripts/data/validate_national_reconciliation.py; publicFieldLineage.test.ts"
       },
       {

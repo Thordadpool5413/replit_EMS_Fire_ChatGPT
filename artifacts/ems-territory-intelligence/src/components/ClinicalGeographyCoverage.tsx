@@ -1,5 +1,6 @@
 import React from 'react';
 import {ProviderServiceGeography} from './ProviderServiceGeography';
+import {UsfaGeographicOperations} from './UsfaGeographicOperations';
 import './ClinicalGeographyCoverage.css';
 import {ClinicalEvidenceDirectory} from './ClinicalEvidenceDirectory';
 import {HeldClinicalRosterDirectory} from './HeldClinicalRosterDirectory';
@@ -68,6 +69,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
         ['Unmatched station rows',operationsData.unmatchedStationRows],
         ['Station rows without retained phone or historical measure',operationsData.noHistoricalMeasureRows],
       ] as [string,number|undefined][]).filter(([,value])=>value!==undefined).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value?.toLocaleString('en-US')}</dd></div>)}</dl>}
+      {operationsData&&!operations.isError&&<UsfaGeographicOperations summary={operationsData.usfa} population={operationsData.profiles} onRetry={()=>void operations.refetch()}/>}
     </details>
     <details><summary>Retained funding reconciliation</summary>
       <p className="pr-muted">{county?'County figures include verified source-reported jurisdictions and verified provider routes. Unverified candidates alone do not establish county scope. Each source row is counted once per county; county totals can overlap. These are source observations, not verified agency awards or funding dollars.':'Retained source rows, not unique grants or funding dollars. Unresolved recipients are not missing data. Duplicate observations and ineligible source rows are not counted as additional awards.'}</p>

@@ -90,6 +90,7 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
                    "Paid-per-call firefighters", "Civilian support personnel",
                    "Volunteer support personnel")
     usfa_expected = {}
+    usfa_geographic_original = {}
     for shard in {v["file"] for v in usfa_index["states"].values()}:
         with gzip.open(usfa_dir / shard, "rt") as handle:
             state_rows = json.load(handle)
@@ -108,6 +109,46 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
                                    "source.date": usfa_index["retrievedAt"],
                                    "source.url": "https://apps.usfa.fema.gov/registry/api/download/national"})
                 usfa_expected[binding] = values
+                usfa_geographic_original[binding] = raw[1:]
+    # Compare the actual geographic operation-consumer payload against native
+    # original measurements and the independently assembled directory membership.
+    # State totals partition providers; a county may contain the same provider as
+    # another county. Never interpret department counts as locations in a county.
+    def summarize_usfa_geo(rows):
+        rows = list(rows)
+        totals = []
+        for i, label in enumerate(usfa_labels):
+            reported = [values[i] for values in rows if values[i] is not None]
+            totals.append({"label": label, "reportedProfiles": len(reported),
+                           "total": sum(reported) if reported else None})
+        return {"sourceUrl": "https://apps.usfa.fema.gov/registry/api/download/national",
+                "retrievedAt": usfa_index["retrievedAt"] if rows else None,
+                "profilesWithEvidence": sum(any(v is not None for v in values) for values in rows),
+                "metrics": totals}
+    national_geo = read(d / "operations-reconciliation-national.json")["usfa"]
+    matched = set()
+    for state in sorted(states):
+        directory = {r["ref"]["source"] + "/" + r["ref"]["id"]: r for r in read(d / (state + ".json"))}
+        operations = read(d / ("operations-reconciliation-" + state + ".json"))
+        assert set(operations["profiles"]) == set(directory), (state, "geographic operations route population")
+        geographic_values = []
+        for route, profile in operations["profiles"].items():
+            original = usfa_geographic_original.get((state, route))
+            row = directory[route]
+            counties = sorted({p for p in [row.get("county"), *(place["county"] for place in row.get("otherPlaces", []))] if p})
+            assert profile["counties"] == counties, (state, route, "geographic operational membership")
+            if original is None:
+                assert profile["usfa"] is None, (state, route, "unsupported USFA geographic observation")
+                continue
+            expected_row = {"registryKey": "FDID:" + route.removeprefix("registry/usfa:"),
+                            "retrievedAt": usfa_index["retrievedAt"], "counts": original}
+            assert profile["usfa"] == expected_row, (state, route, "native geographic values")
+            matched.add((state, route))
+            geographic_values.append(original)
+        expected_state = summarize_usfa_geo(geographic_values)
+        assert operations["usfa"] == national_geo["states"][state] == expected_state, (state, "USFA geographic subtotal")
+    assert matched == set(usfa_geographic_original), "Native USFA geography observations missing from consumer"
+    assert national_geo["national"] == summarize_usfa_geo(usfa_geographic_original.values()), "USFA national subtotal"
     totals = Counter()
     by_family = Counter()
     checked = set()
@@ -149,6 +190,8 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
             totals["profilesChecked"] += 1
     assert not expected and explicit_ems <= checked
     assert not usfa_expected, ("USFA native source rows without canonical consumer", len(usfa_expected))
+    totals["usfaGeographicProfiles"] = len(matched)
+    totals["usfaGeographicStates"] = len(states)
     assert by_family == expected_associations
     return {**dict(totals), "nativeClinicianCandidatesByFamily": dict(native_candidates),
             "clinicianAssociationsByFamily": dict(by_family), "nativeEmsContextProfiles": len(explicit_ems),

@@ -41,3 +41,20 @@ test('linked Missouri credential context reaches compact and full source-reporte
  const service=mergeReportedCredentialServices(classifyProviderServices([]),[{credential:'1015',scope:'ground',classification:'Ground Ambulance',organization:'Fixture',street:'',city:'',zip:'',county:'',reportedState:'MO',sourceUrl:'https://data.mo.gov/resource/e7p8-a69d.json'}],'2026-12-02');
  for(const compact of [true,false]){const html=renderToStaticMarkup(<ProviderServiceClassificationView service={service} compact={compact}/>);assert.match(html,/Clinical: Unknown/);assert.match(html,/Transport: Transport/);assert.match(html,/Ground Ambulance/);assert.match(html,/Credential 1015/);assert.match(html,/2026-12-02/);assert.match(html,/not independent confirmation of active authority/);}
 });
+
+test('canonical provider views use preloaded exact directory classification instead of partial brief',async()=>{
+ const {QueryClient,QueryClientProvider}=await import('@tanstack/react-query');
+ const ref={state:'FL',source:'registry' as const,id:'usfa:FL:01001'};
+ const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ const service=classifyProviderServices([],evidence);
+ client.setQueryData(['canonical-service-classification','FL'],[{ref,serviceClassification:service}]);
+ const html=renderToStaticMarkup(<QueryClientProvider client={client}><ProviderServiceClassificationView record={ref} service={classifyProviderServices([])}/></QueryClientProvider>);
+ assert.match(html,/ALS NO TRANSPORT/);
+ assert.match(html,/Conflicting medical scope/);
+ assert.doesNotMatch(html,/Canonical service classification unavailable/);
+ const wrong=renderToStaticMarkup(<QueryClientProvider client={client}><ProviderServiceClassificationView record={{...ref,id:'usfa:FL:01002'}} service={classifyProviderServices([])}/></QueryClientProvider>);
+ assert.match(wrong,/Canonical service classification unavailable/);
+ assert.match(wrong,/Not established in loaded sources/);
+ assert.doesNotMatch(wrong,/ALS NO TRANSPORT/);
+ client.clear();
+});

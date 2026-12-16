@@ -1,6 +1,6 @@
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
-import {matchesProviderService,type ProviderServiceClassification} from './providerServiceClassification';
+import {matchesProviderService,validateProviderServiceClassification,type ProviderServiceClassification} from './providerServiceClassification';
 
 declare const __APP_SOURCE_COMMIT__: string;
 
@@ -51,7 +51,7 @@ export function attachDirectoryServiceEdition(rows:DirectoryProvider[],state:str
   const route=row.ref.source+'/'+row.ref.id,service=edition.byRoute[route];
   if(row.ref.state!==state||seen.has(route)||!Object.hasOwn(edition.byRoute,route)||!service||!Array.isArray(service.clinical)||!Array.isArray(service.transport)||!Array.isArray(service.observations))throw Error('Unexpected service classification route');
   seen.add(route);
-  return {...row,serviceClassification:service};
+  return {...row,serviceClassification:validateProviderServiceClassification(service)};
  });
 }
 const pending = new Map<string, Promise<DirectoryProvider[]>>();

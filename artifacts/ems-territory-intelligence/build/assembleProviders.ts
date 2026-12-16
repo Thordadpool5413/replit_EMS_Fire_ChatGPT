@@ -73,6 +73,7 @@ import {
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
+import {packUsfaGeographicRow,summarizeUsfaGeographicOperations,mergeUsfaStateSummaries,type UsfaGeographicRow,type UsfaGeographicSummary} from '../src/services/usfaGeographicOperations';
 import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
 import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
@@ -279,6 +280,7 @@ const {countyAtPoint:stationCountyAtPoint}=createSourceCoverageGeography(station
 const historicSiteRows=new Map([...siteArchive].flatMap(([state,sites])=>sites.map(site=>[state+'/'+site.OBJECTID,site] as const)));
 assert.equal(historicSiteRows.size,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
 const operationsByState:Record<string,Record<string,number>>={};
+const usfaOperationsByState:Record<string,UsfaGeographicSummary>={};
 const linkedContactKeys=new Set<string>();
 const counts = {
   renderableBriefs: 0,
@@ -983,7 +985,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     [[state, state] as const, ...censusCountyState].flatMap(([area, jurisdiction]) =>
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
-  const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];billingContactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number}>={};
+  const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];billingContactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number;usfa:UsfaGeographicRow|null}>={};
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
@@ -1109,7 +1111,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const contactSourceKeys=[...new Set(brief.contacts.map(contact=>contact.key))].sort();
     const billingContactSourceKeys=[...new Set(brief.billingContacts.map(contact=>contact.key))].sort();
     for(const sourceKey of [...contactSourceKeys,...billingContactSourceKeys])linkedContactKeys.add(sourceKey);
-    operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,billingContactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0};
+    operationProfiles[profileRoute]={counties:countyKeys,contactSourceKeys,billingContactSourceKeys,historicStationIds:(stationHistory[profileSourceKey(row.ref)]??[]).map(site=>site.sourceId),equipmentRows:equipment.length,procurementRows:brief.evidence?.procurement?.length??0,namedLeadershipRows:brief.evidence?.contacts?.filter(contact=>contact.name?.trim()).length??0,operationsRows:brief.evidence?.operations?.length??0,usfa:packUsfaGeographicRow(brief.ops??null,state,profileRoute)};
     const factCounts:Record<string,number>={};
     for(const fact of brief.facts)factCounts[fact.kind]=(factCounts[fact.kind]??0)+1;
     const clinicalProfile=clinicalGeographyProfile(row.ref,row.name,countyKeys,brief.evidence);
@@ -1301,7 +1303,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
   assert.equal(Object.keys(operationProfiles).length,rows.length);
   assert.equal(Object.values(operationProfiles).reduce((n,row)=>n+row.historicStationIds.length,0),operationSummary.linkedHistoricStationRows);
   operationsByState[state]=operationSummary;
-  await publishSnapshot('operations-reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:operationSummary,profiles:operationProfiles,stationDispositions}));
+  usfaOperationsByState[state]=summarizeUsfaGeographicOperations(Object.values(operationProfiles).map(p=>p.usfa),state);
+  await publishSnapshot('operations-reconciliation-'+state+'.json',JSON.stringify({schemaVersion:1,state,summary:operationSummary,usfa:usfaOperationsByState[state],profiles:operationProfiles,stationDispositions}));
   assert.equal(Object.keys(clinicalLinkage).length,rows.length);
   await fieldLineage.finish(publishSnapshot);
   await publishSnapshot('clinical-linkage-'+state+'.json',JSON.stringify(clinicalLinkage));
@@ -1450,7 +1453,7 @@ assert.equal(nationalOperations.profiles,counts.profiles);
 const unlinkedContactKeys=[...allContacts.keys()].filter(key=>!linkedContactKeys.has(key)).sort();
 const outsideStationRows=[...siteArchive].filter(([state])=>!Object.hasOwn(operationsByState,state)).flatMap(([state,sites])=>sites.map(site=>({state,sourceId:site.OBJECTID})));
 assert.equal(nationalOperations.retainedHistoricStationRows+outsideStationRows.length,[...siteArchive.values()].reduce((n,sites)=>n+sites.length,0));
-await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
+await publishSnapshot('operations-reconciliation-national.json',JSON.stringify({schemaVersion:1,national:nationalOperations,states:operationsByState,usfa:{national:mergeUsfaStateSummaries(Object.values(usfaOperationsByState)),states:usfaOperationsByState},archiveContacts:{eligibleRecords:allContacts.size,linkedKeys:linkedContactKeys.size,unlinkedKeys:unlinkedContactKeys},outsideStationRows}));
 for(const [npi,entry] of Object.entries(physicianLedger))reconciliation.add('physician-cms',{id:npi,status:entry.routes.length?'linked':'identity_unresolved',reason:entry.status,routes:entry.routes.map(({state,route})=>({state,route})),observations:Object.values(entry.rows).reduce((a,b)=>a+b,0)});
 const physicianSourceStates=new Set(Object.keys(manifest.byState));
 for(const [npi,entry] of Object.entries(physicianLedger)){

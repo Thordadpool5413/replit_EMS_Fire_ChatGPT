@@ -67,6 +67,24 @@ function summarizeServiceObservations(observations:readonly ServiceClassificatio
  return {clinical,transport,communityParamedicine,noMedicalReported,conflictingMedicalScope:noMedicalReported&&(clinical.length>0||transport.length>0||communityParamedicine),observations:unique};
 }
 
+/** A published summary must agree with the original designation rows. A
+ * missing/corrupt classification cannot become a reported unknown or pair. */
+export function validateProviderServiceClassification(value:unknown):ProviderServiceClassification{
+ const s=value as ProviderServiceClassification;
+ if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
+    typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
+    !['state-roster','neris-reported','mo-credential-directory'].includes(o.basis)||
+    (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
+    (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
+    (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||
+    (o.noMedical!==undefined&&typeof o.noMedical!=='boolean')))throw Error('Unexpected service classification observation');
+ const expected=summarizeServiceObservations(s.observations);
+ if(JSON.stringify(s.clinical)!==JSON.stringify(expected.clinical)||JSON.stringify(s.transport)!==JSON.stringify(expected.transport)||
+    s.communityParamedicine!==expected.communityParamedicine||s.noMedicalReported!==expected.noMedicalReported||
+    s.conflictingMedicalScope!==expected.conflictingMedicalScope||s.observations.length!==expected.observations.length)throw Error('Unexpected service classification summary');
+ return s;
+}
+
 /** Reuse only already linked Missouri credential rows, never search candidates.
  * Ground Ambulance supplies a reported transport designation, not active authority.
  * EMRA supplies the original credential classification without inferring clinical
@@ -87,6 +105,7 @@ export function mergeReportedCredentialServices(base:ProviderServiceClassificati
 /** Combined positive selections require a single observation establishing the
  * pairing; ALS nontransport plus BLS transport cannot become ALS transport. */
 export function matchesProviderService(service:ProviderServiceClassification|undefined,clinical='all',transport='all'){
+ if(!service)return clinical==='all'&&transport==='all';
  const clinicalMatch=clinical==='all'||(clinical==='unknown'?!service?.clinical.length:service?.clinical.some(x=>x===clinical));
  const transportMatch=transport==='all'||(transport==='unknown'?!service?.transport.length:service?.transport.some(x=>x===transport));
  if(!clinicalMatch||!transportMatch)return false;

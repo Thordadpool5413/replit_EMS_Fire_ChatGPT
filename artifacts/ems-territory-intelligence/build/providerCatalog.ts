@@ -161,7 +161,7 @@ const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME M
 const RECONCILIATION_SOURCES = ['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'];
 export function requiredProviderCatalogAssets() {
   const stateAssets=STATE_CODES.flatMap(state=>[
-    state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,
+    state,'billing-links-'+state,'coverage-'+state,'official-eligibility-'+state,'service-classification-'+state,'service-segmentation-'+state,
     'clinical-linkage-'+state,'evidence-presence-'+state,'eligibility-facts-'+state,
     'ambulance-operators-'+state,'stations-'+state,'contacts-'+state,
     'awards-'+state,'nfirs-'+state,'practices-'+state,'funding-reconciliation-'+state,'operations-reconciliation-'+state,'reconciliation-'+state,'field-lineage-'+state,'integration-verification-'+state,'source-delivery-public-'+state,'source-delivery-supplemental-'+state,
@@ -171,7 +171,7 @@ export function requiredProviderCatalogAssets() {
   const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
   return ['index.html','source-revision.json','data/providers/equipment-evidence-priority.json.gz',...[
     ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
-    'clinical-coverage-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
+    'clinical-coverage-national','service-segmentation-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
   ].map(file=>'data/providers/'+file+'.json'), ...RECONCILIATION_SOURCES.flatMap(id => {
     const ledger = 'data/providers/reconciliation-source-' + id + '.json';

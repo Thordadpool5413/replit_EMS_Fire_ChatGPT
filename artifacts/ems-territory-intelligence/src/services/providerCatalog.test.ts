@@ -238,4 +238,5 @@ test('separate classification edition binds only the full exact directory popula
  assert.throws(()=>attachDirectoryServiceEdition([row],'GA',edition),/Unexpected/);
  assert.throws(()=>attachDirectoryServiceEdition([row],'FL',{...edition,byRoute:{'registry/usfa:FL:other':s}}),/Unexpected/);
  assert.throws(()=>attachDirectoryServiceEdition([row,row],'FL',edition),/Unexpected/);
+ assert.throws(()=>attachDirectoryServiceEdition([row],'FL',{...edition,byRoute:{'registry/usfa:FL:1':{...s,clinical:['ALS']}}}),/summary/);
 });

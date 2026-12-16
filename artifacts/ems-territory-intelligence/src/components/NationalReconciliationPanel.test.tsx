@@ -84,9 +84,14 @@ test('federal county is recipient-only, requires an exact same-state known FIPS,
  assert.match(html,/Federal award amount<\/dt><dd>\$0\.00<\/dd>/);
  const missing=renderToStaticMarkup(<OtherFundingSourceFields observation={federalContractObservation('FL',{...r,awardAmount:null},edition,'partial')}/>);
  assert.match(missing,/Federal award amount<\/dt><dd>Not reported<\/dd>/);
- const g=texasGrantObservation({index:1,page:3,recipient:'Example fire',county:'Travis',purpose:'Training',amount:2500},{date:'2026-01-01',url:'https://example.org/texas.pdf'});
+ const grantRow={index:1,page:3,recipient:'Example fire',county:'Travis',purpose:'Training',amount:2500};
+ const g=texasGrantObservation(grantRow,{date:'2026-01-01',url:'https://example.org/texas.pdf'});
  assert.equal(retainedFederalRecipientCounty(g,'TX',c,n),undefined);
  const tx=renderToStaticMarkup(<OtherFundingSourceFields observation={g}/>);
+ assert.match(tx,/Award date \(final approvals\)<\/dt><dd>Not reported<\/dd>/);
+ const verified=texasGrantObservation(grantRow,{date:'2026-02-13',url:'https://tfsweb.tamu.edu/wp-content/uploads/2026/02/FY26-Equipment-Round-3-February-13-2026-Funding-Summary-1.pdf'});
+ const verifiedHtml=renderToStaticMarkup(<OtherFundingSourceFields observation={verified}/>);
+ assert.match(verifiedHtml,/Award date \(final approvals\)<\/dt><dd>2026-02-13<\/dd>/);
  assert.match(tx,/Travis/);assert.match(tx,/Training/);assert.match(tx,/\$2,500\.00/);assert.match(tx,/grant authorization only/);
 });
 

@@ -64,6 +64,15 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
  // Verify the actual shared preparation logic for each public provider,
  // without copying clinical values, personal details or additional raw data.
  const clinicianResearch:Record<string,{sourceId:string;roleIds:string[]}[]>={};
+ // Independently compare the original dated, provider-scoped USFA counts by FDID.
+ const usfaOperations:Record<string,string|number|boolean>[]=[];
+ for(const o of c.observations){
+  if(o.groupId!=='usfa-native-metrics')continue;
+  assert.equal(o.scope,'provider');assert.equal(o.identityBasis,'native');
+  usfaOperations.push(Object.fromEntries(o.fields.map(f=>[f.field,f.value])));
+ }
+ assert.equal(new Set(usfaOperations.map(v=>v.label)).size,usfaOperations.length,'Duplicate USFA metric');
+ usfaOperations.sort((a,b)=>String(a.label).localeCompare(String(b.label)));
  const workflowResearch:Record<string,string[]>={};
  if(!includeValues){
   for(const e of collectProductAccountEvidence(c.observations)){
@@ -84,7 +93,7 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(usfaOperations.length?{usfaOperations}:{}),...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

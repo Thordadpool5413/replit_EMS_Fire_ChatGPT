@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectPublicFields,publicFieldGroups,safeLineageLink,type PublicBrief} from './publicFieldLineage';
 
+import {makeContext,assertProjectionDelivery,operationalDimension} from './providerSourceContextCore';
+import {usfaOperationsSourceUrl} from './usfaProfileOperations';
 test('field groups are unique and include every fact category',()=>{
  assert.equal(new Set(publicFieldGroups.map(g=>g.id)).size,publicFieldGroups.length);
  for(const g of publicFieldGroups)assert.equal(new Set(g.fields).size,g.fields.length,g.id);
@@ -52,4 +54,22 @@ test('asset allocation and lifecycle fields are preserved in the existing equipm
  assert.equal(result.counts.mapped['equipment:assetContext.allocations[].label'],1);
  assert.equal(result.counts.mapped['equipment:assetContext.events[].date'],1);
  assert.equal(result.counts.unmapped['equipment:assetContext.quantityBasis'],undefined);
+});
+
+test('exact USFA registry counts retain dated native identity, zero and independent operations dimensions',()=>{
+ const ops={registryKey:'FDID:FL:19182',sourceUrl:usfaOperationsSourceUrl,retrievedAt:'2026-11-26',departmentType:'Career',metrics:[
+  {label:'Fire stations',value:0},{label:'Career firefighters',value:17},{label:'Unsupported measurement',value:1},{label:'Volunteer firefighters',value:-1}
+ ]};
+ const projected=projectPublicFields({ops} as unknown as PublicBrief);
+ const ref={state:'FL',source:'registry' as const,id:'usfa:FL:19182'};
+ const context=makeContext(ref,'?profile=FL%2Fregistry%2Fusfa%3AFL%3A19182',[projected]);
+ assertProjectionDelivery(context,[projected]);
+ const rows=context.observations.filter(o=>o.groupId==='usfa-native-metrics');
+ assert.equal(rows.length,2);
+ assert.deepEqual(rows.map(o=>operationalDimension(o)),['stations','staffing']);
+ assert.deepEqual(rows.map(o=>o.fields.find(f=>f.field==='value')?.value),[0,17]);
+ assert.ok(rows.every(o=>o.source.date===ops.retrievedAt&&o.source.url===ops.sourceUrl&&o.identityBasis==='native'&&o.scope==='provider'));
+ assert.match(rows[0].limitation,/not current staffing/);
+ assert.throws(()=>makeContext({...ref,id:'usfa:FL:19999'},'?profile=FL%2Fregistry%2Fusfa%3AFL%3A19999',[projected]),/differs from canonical provider/);
+ assert.equal(projectPublicFields({ops:{...ops,sourceUrl:'https://example.org'}} as unknown as PublicBrief).groups.find(g=>g.id==='usfa-native-metrics')?.rows.length??0,0);
 });

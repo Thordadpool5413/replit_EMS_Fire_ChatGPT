@@ -26,7 +26,7 @@ export type ProductWorkflowQuestion={id:string;kind:'agency-clinical'|'clinical-
 export type ProductAccountEvidence={clinicianContext?:ClinicianResearch[];family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
 export function collectProductAccountEvidence(observations:readonly SourceObservation[]):ProductAccountEvidence[]{
  const rows=observations.filter(eligible);
- const operations=ordered(rows.filter(o=>['operations','neris-native-metrics','nfirs-native-metrics','service-capabilities'].includes(o.groupId)&&!value(o,'clinicalObservation.measureId')&&typeof value(o,'label')==='string'&&value(o,'value')!==undefined));
+ const operations=ordered(rows.filter(o=>['operations','neris-native-metrics','nfirs-native-metrics','usfa-native-metrics','service-capabilities'].includes(o.groupId)&&!value(o,'clinicalObservation.measureId')&&typeof value(o,'label')==='string'&&value(o,'value')!==undefined));
  const oversight=ordered(rows.filter(o=>o.groupId==='medical-oversight'&&str(o,'person.name').trim()&&str(o,'role').trim()));
  // Exact retained role IDs AND NPI are required. The physician record is never
  // promoted into agency measurements, operating authority or purchasing evidence.

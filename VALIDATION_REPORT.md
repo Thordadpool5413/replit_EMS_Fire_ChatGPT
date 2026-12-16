@@ -481,3 +481,7 @@ The first candidate revision exposed two existing telemetry tests that still nee
 - [Repository integration gate](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/49846530619): success.
 
 No merge, production publication, database migration or production write was performed. Replit/live release parity remains a separate check.
+
+## December 16 USFA operational source-to-consumer candidate
+
+At base `72d2d2751801b5c69365406e485ce48f392f91e3`, `python3 scripts/data/build_usfa_profile_operations.py --verify` passed for 26,892 exact original records. Independent enumeration of the retained compressed source returned 161,346 populated six-field measurements, and comparison against the prior successful completion matrix found 26,892 of 26,892 matching canonical routes. Focused projection and working-account tests (37/37) and workspace type checks passed. The full EMS unit suite, including both new regressions, passed 1,123/1,123. Native zero counts, source date, source URL, scope, metric recognition, cross-provider isolation and EMS/related-evidence product gates are checked by the added regressions. National build/receipt validation and exact-head GitHub workflows are not yet certified. No production or database changes.

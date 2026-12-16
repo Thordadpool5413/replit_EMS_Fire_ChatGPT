@@ -17,7 +17,9 @@ import {loadProviderResearchCandidates} from './providerResearchCandidates';
 export * from './providerSourceContextCore';
 export function assertBriefBinding(ref:ProviderProfileRef,brief:PublicBrief){
  if(brief.geographyCandidates!==undefined&&JSON.stringify(brief.geographyCandidates)!==JSON.stringify(reviewedProviderGeography(ref)))throw Error('Reviewed geography evidence differs from canonical provider');
- const key=profileSourceKey(ref),allowed=new Set([key,...departmentAliases(ref.state,key)].map(normalizedSourceKey));
+ const key=profileSourceKey(ref);
+ if(brief.ops&&brief.ops.registryKey!==key)throw Error('USFA operations identity differs from the canonical provider');
+ const allowed=new Set([key,...departmentAliases(ref.state,key)].map(normalizedSourceKey));
  for(const candidate of [brief.evidence?.registryKey,brief.evidenceRegistryKey,...(brief.records??[]).map(r=>r.registryKey)]){
   if(candidate&&!allowed.has(normalizedSourceKey(candidate)))throw Error('Public brief identity differs from the canonical provider: '+candidate);
  }

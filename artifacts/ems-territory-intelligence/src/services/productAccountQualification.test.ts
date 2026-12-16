@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeContext,formatSourceContext,type Projection,type Scalar,type ProviderRef} from './providerSourceContextCore';
-import {collectProductAccountEvidence,productAccountPlans,productAccountDiscoveryText,productAccountText,accountProductFamilies} from './productAccountQualification';
+import {collectProductAccountEvidence,productAccountPlans,productAccountDiscoveryText,productWorkflowQuestions,productAccountText,accountProductFamilies} from './productAccountQualification';
 import {buildProviderSourceContext} from './providerSourceContext';
 import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts} from './discoverySourceContextCore';
 import type {Qualification} from './opportunityQualification';
@@ -161,4 +161,22 @@ test('native operating context yields independent verification questions, not a 
  assert.ok(productAccountPlans(onlyFleet,now).every(p=>!p.hasResearch&&!p.workflowQuestions.length));
  const unrelated=context([group('operations','operations',[{label:'Generic fleet count',value:14}])]);
  assert.ok(productAccountPlans(unrelated,now).every(p=>!p.hasResearch));
+});
+
+test('dated USFA station and staffing facts support commercial research only with related EMS evidence',()=>{
+ const counts=group('usfa-native-metrics','operations',[
+  {registryKey:'FDID:WA:12345',label:'Fire stations',value:0,'source.label':'USFA National Fire Department Registry','source.url':'https://apps.usfa.fema.gov/registry/api/download/national','source.date':'2026-11-26'},
+  {registryKey:'FDID:WA:12345',label:'Career firefighters',value:17,'source.label':'USFA National Fire Department Registry','source.url':'https://apps.usfa.fema.gov/registry/api/download/national','source.date':'2026-11-26'}
+ ]);
+ const bare=context([counts]);
+ assert.equal(bare.productAccountEvidence[0].operational.length,2);
+ assert.ok(bare.productAccountEvidence.every(e=>productWorkflowQuestions(e).length===0));
+ const ems=group('nfirs-native-metrics','operations',[{label:'NFIRS rescue and EMS incident reports',value:12,'source.label':'USFA NFIRS Public Data Release Lite · FDID WA:12345','source.url':'https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae36377218229d8'}]);
+ const c=context([counts,ems]);
+ for(const e of c.productAccountEvidence){
+  const questions=productWorkflowQuestions(e);
+  assert.ok(questions.some(q=>q.id===e.family+'/operations/stations'&&q.sources.some(s=>s.groupId==='usfa-native-metrics')));
+  assert.ok(questions.some(q=>q.id===e.family+'/operations/staffing'&&q.sources.some(s=>s.groupId==='usfa-native-metrics')));
+  assert.ok(questions.every(q=>q.limitations.includes('no product demand')));
+ }
 });

@@ -157,7 +157,33 @@
         "county service area",
         "clinical or operational outcome"
       ],
-      "verification": "src/services/openFemaAfgAwards.test.ts; build/assembleProviders.ts source-count partition assertions; scripts/report-project-coverage.py"
+      "verification": "src/services/openFemaAfgAwards.test.ts; build/assembleProviders.ts source-count partition assertions; scripts/report-project-coverage.py",
+      "awardStatusConsumerContract": {
+        "evidenceFields": [
+          "grantStatus.afgAwarded",
+          "grantStatus.afgAwardAmount",
+          "grantStatus.afgFiscalYear",
+          "factEvidence.federalGrant"
+        ],
+        "evidenceRule": "Use grantStatus as an AFG award or status only when the provider has a mapped, non-model federal grant source. Missing or logic-only evidence is unknown and cannot contribute to award counts, amounts, filters, profile statements, grant-related discovery prompts or PulseIQ grant scoring.",
+        "sharedHelpers": [
+          "hasMappedAfgAward",
+          "hasMappedFederalGrantStatus"
+        ],
+        "consumerPaths": [
+          "src/components/AfgGrantsTracker.tsx",
+          "src/components/NationalGeographicExplorer.tsx",
+          "src/components/PredictiveLeadQueue.tsx",
+          "src/components/FocusedProviderProfile.tsx",
+          "src/components/profile/AgencyIntelligenceBrief.tsx",
+          "src/components/DealStoryBriefingView.tsx",
+          "src/services/providerCardIntelligence.ts",
+          "src/data/procurementAndTelemetryData.ts",
+          "src/utils/pulseIqScoring.ts",
+          "src/utils/pulseIqExplanation.ts"
+        ],
+        "verification": "src/services/dataTrust.test.ts; Profile presentation workflow; project continuity; repository integration; remaining documentary source lineage workflow."
+      }
     },
     "fema-public-assistance-category-e": {
       "source": "https://www.fema.gov/api/open/v2/PublicAssistanceGrantAwardActivities",

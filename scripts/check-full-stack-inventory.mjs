@@ -58,7 +58,7 @@ const areaConsumer=app+'/src/services/medicaidAreaEvidence.ts';
 assert.equal(byPath.get(areaSource)?.sourceDispositionContract?.consumer,areaConsumer);
 assert.ok(trackedRepositoryPaths.has(areaConsumer));
 assert.ok(!byPath.has(areaConsumer),'Executable geographic consumer is not a dataset');
-assert.equal(reviewed.length,20,'Explicit reviewed source role population');
+assert.equal(reviewed.length,21,'Explicit reviewed source role population, including the Idaho acquisition receipt');
 for(const row of reviewed){
  const contract=row.sourceDispositionContract;
  assert.ok(contract.scope&&contract.remainingVerification&&contract.purpose);

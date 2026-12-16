@@ -1,6 +1,6 @@
 import {commercialAction} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities} from './opportunityQualification';
-import { hasAgencyContractEvidence, hasMappedFactSource } from '../data/agencyFactEvidence';
+import { hasAgencyContractEvidence, hasMappedAfgAward, hasMappedFactSource } from '../data/agencyFactEvidence';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
 import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
 import type { Agency, AgencyFactEvidenceKey } from '../types';
@@ -120,7 +120,7 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
         details([['Vendor', text(agency.competitorContract.vendor)], ['Contract', text(agency.competitorContract.contractNumber)]]));
     }
     const grant = agency.grantStatus;
-    if (grant?.afgAwarded) {
+    if (hasMappedAfgAward(agency)) {
       const amount = number(grant.afgAwardAmount) === undefined ? undefined : providerCurrency.format(grant.afgAwardAmount);
       add('funding', 'federalGrant', 'FEMA Assistance to Firefighters Grant', amount ?? 'Award reported',
         details([['Fiscal year', number(grant.afgFiscalYear)], ['Award number', text(grant.afgAwardNumber)], ['Purpose', text(grant.afgPurpose)]]));

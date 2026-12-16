@@ -19,7 +19,7 @@ import { Agency, PredictiveWeights } from '../types';
 import { DEFAULT_WEIGHTS } from '../utils/pulseIqScoring';
 import { PulseIqEstimateLabel } from './PulseIqEstimateLabel';
 import { AgencyCompareButton } from './AgencyCompareButton';
-import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
+import { hasAgencyFactEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ALL_50_STATES_SUMMARIES, NATIONAL_COUNTIES_DIRECTORY, CountyHealthRecord } from '../data/nationalGeographicData';
 import { ACS_COUNTY_METRICS, ACS_COUNTY_SOURCE } from '../data/acsCountyData';
 import { buildAcsStateRollups, type AcsStateRollup } from '../data/acsCountyRollups';
@@ -857,7 +857,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       if (!a.installedFleet.defibBrand.toLowerCase().includes('zoll')) {
         competitorFleetCount++;
       }
-      if (a.grantStatus.afgAwarded) {
+      if (hasMappedAfgAward(a)) {
         afgAwardedCount++;
         totalAfgGrantDollars += a.grantStatus.afgAwardAmount;
       }
@@ -2473,7 +2473,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                               NPI {agency.npiNumber}
                             </span>
                           )}
-                          {hasAgencyFactEvidence(agency, 'federalGrant') && agency.grantStatus.afgAwarded && (
+                          {hasMappedAfgAward(agency) && (
                             <span className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold tabular-nums text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
                                 FEMA AFG ${(agency.grantStatus.afgAwardAmount / 1000).toFixed(0)}K
                             </span>

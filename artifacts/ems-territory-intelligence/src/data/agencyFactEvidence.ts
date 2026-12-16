@@ -103,6 +103,24 @@ export function hasMappedAgencyFactEvidence(
   return hasMappedFactSource(agency.factEvidence?.[key]);
 }
 
+/** True only when an AFG award is tied to a mapped, non-model source record. */
+export function hasMappedAfgAward(
+  agency: Pick<Agency, 'factEvidence' | 'grantStatus'>,
+): boolean {
+  const evidence = agency.factEvidence?.federalGrant;
+  return agency.grantStatus?.afgAwarded === true &&
+    evidence?.sourceKind !== 'logic' &&
+    hasMappedFactSource(evidence);
+}
+
+/** True when grant-status values have a mapped, non-model source record. */
+export function hasMappedFederalGrantStatus(
+  agency: Pick<Agency, 'factEvidence'>,
+): boolean {
+  const evidence = agency.factEvidence?.federalGrant;
+  return evidence?.sourceKind !== 'logic' && hasMappedFactSource(evidence);
+}
+
 function containsDisplayableValue(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;

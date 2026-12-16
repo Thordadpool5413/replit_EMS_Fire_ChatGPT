@@ -1,5 +1,6 @@
 import type { Agency, PredictiveWeights } from '../types';
 import { calculateScore, DEFAULT_WEIGHTS, evaluatePulseIqFactors } from './pulseIqScoring';
+import { hasMappedAfgAward, hasMappedFederalGrantStatus } from '../data/agencyFactEvidence';
 
 export interface PulseIqFactorBreakdown {
   id: string;
@@ -34,6 +35,9 @@ export function explainAgencyScore(
   const warrantyStatus = agency.installedFleet?.defibWarrantyStatus || 'Not reported';
   const afgAmount = typeof agency.grantStatus?.afgAwardAmount==='number' && Number.isFinite(agency.grantStatus.afgAwardAmount) ? '$'+agency.grantStatus.afgAwardAmount.toLocaleString() : 'amount not reported';
   const afgYear = agency.grantStatus?.afgFiscalYear || 'not reported';
+  const grantStatusMapped = hasMappedFederalGrantStatus(agency);
+  const grantAwarded = hasMappedAfgAward(agency);
+  const saferGrantActive = grantStatusMapped && agency.grantStatus?.saferGrantActive === true;
   const epcrName = agency.installedFleet?.epcrCadSoftware || 'Legacy ePCR';
   const billingName = agency.installedFleet?.billingSoftware || 'In-House Billing';
   const factors: PulseIqFactorBreakdown[] = evaluatePulseIqFactors(agency, weights).map((factor) => {
@@ -57,17 +61,21 @@ export function explainAgencyScore(
         urgencyLevel = cardiac >= 1200 ? 'Critical' : cardiac >= 700 ? 'Elevated' : 'Moderate';
         break;
       case 'grant':
-        agencyMetricValue = agency.grantStatus?.afgAwarded
+        agencyMetricValue = grantAwarded
           ? `FEMA AFG award recorded: ${afgAmount} (FY${afgYear})`
-          : agency.grantStatus?.saferGrantActive
+          : saferGrantActive
             ? 'Active SAFER grant; no AFG award recorded'
-            : 'No AFG award or active SAFER grant recorded';
-        clinicalImpactSummary = agency.grantStatus?.afgAwarded
+            : grantStatusMapped
+              ? 'No AFG award indicated in the source-linked status'
+              : 'Grant status not source-linked';
+        clinicalImpactSummary = grantAwarded
           ? `FEMA AFG award recorded (${afgAmount}, FY${afgYear}). Verify eligible scope, remaining funds and terms before any purchase discussion.`
-          : agency.grantStatus?.saferGrantActive
-            ? 'An active SAFER grant is recorded.'
-            : 'No active federal grant is recorded in this profile.';
-        urgencyLevel = agency.grantStatus?.afgAwarded ? 'Critical' : agency.grantStatus?.saferGrantActive ? 'Elevated' : 'Moderate';
+          : saferGrantActive
+            ? 'An active SAFER grant is recorded in the linked source.'
+            : grantStatusMapped
+              ? 'No active grant is indicated in the source-linked status.'
+              : 'Confirm grant status from a current source before discussing funding.';
+        urgencyLevel = grantAwarded ? 'Critical' : saferGrantActive ? 'Elevated' : 'Moderate';
         break;
       case 'software':
         agencyMetricValue = `Charting: ${epcrName} · Billing: ${billingName}`;

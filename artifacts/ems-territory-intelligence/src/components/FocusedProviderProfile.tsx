@@ -19,7 +19,7 @@ import { ProviderSourceWorkspace } from './profile/ProviderSourceWorkspace';
 import { RegionalAedSources } from './RegionalAedSources';
 import { useAuth } from '@workspace/replit-auth-web';
 import { agencyIdentifierLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
-import { hasAgencyContractEvidence } from '../data/agencyFactEvidence';
+import { hasAgencyContractEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ProfileContactDisclosure } from './profile/ProfileContactDisclosure';
 import { AgencyIdentityStrip } from './profile/AgencyIdentityStrip';
 import { DealDiscoveryWorkspace } from './profile/DealDiscoveryWorkspace';
@@ -321,7 +321,7 @@ function ensureCompleteAgencyData(raw: Agency): Agency {
         status: 'Award recorded — disbursement not reported' as const,
         applicationRound: a.awardNumber || 'Not reported'
       }))
-    : (raw.grantStatus?.afgAwarded && hasReportedValue(raw.grantStatus.afgFiscalYear) && hasReportedValue(raw.grantStatus.afgAwardAmount)
+    : (hasMappedAfgAward(raw) && hasReportedValue(raw.grantStatus.afgFiscalYear) && hasReportedValue(raw.grantStatus.afgAwardAmount)
         ? [
             {
               fiscalYear: raw.grantStatus.afgFiscalYear,
@@ -916,7 +916,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     {
       id: 'intel-purchasing',
       category: 'Purchasing & grant liquidity',
-      primaryFact: agency.grantStatus.afgAwarded
+      primaryFact: hasMappedAfgAward(agency)
         ? `${reportCurrency(agency.grantStatus.afgAwardAmount)} FEMA AFG award (FY${reportMetric(agency.grantStatus.afgFiscalYear)})`
         : 'Public-sector cooperative purchasing contracts are listed; verify local eligibility and terms.',
       secondaryFact: actuarialForecast.hasTcoInputs
@@ -945,7 +945,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
   // Comprehensive Evidence-Backed Account Assessment
   const accountAssessment = useMemo(() => {
-    const hasGrant = Boolean(agency.grantStatus?.afgAwarded);
+    const hasGrant = hasMappedAfgAward(agency);
     const grantAmt = agency.grantStatus?.afgAwardAmount ?? 0;
     const defibBrand = agency.installedFleet?.defibBrand || 'Not reported';
     const defibAge = agency.installedFleet?.defibAgeYears;
@@ -2717,7 +2717,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                     FEMA Assistance to Firefighters Grant (AFG)
                   </div>
                   <div className="text-base font-bold text-slate-900 dark:text-white">
-                    {agency.grantStatus.afgAwarded ? (
+                    {hasMappedAfgAward(agency) ? (
                       <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-mono tabular-nums">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Awarded: {reportCurrency(agency.grantStatus.afgAwardAmount)} (FY {reportMetric(agency.grantStatus.afgFiscalYear)})</span>
@@ -3170,7 +3170,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   <tr>
                     <td className="font-semibold text-[#14283F] dark:text-white">FEMA AFG &amp; SAFER Grants</td>
                     <td className="pi-data-table font-semibold">
-                      {agency.grantStatus.afgAwarded
+                      {hasMappedAfgAward(agency)
                         ? `${formatCurrency(agency.grantStatus.afgAwardAmount, { compact: false })} (FY${agency.grantStatus.afgFiscalYear})`
                         : 'No award listed in the agency record'}
                     </td>

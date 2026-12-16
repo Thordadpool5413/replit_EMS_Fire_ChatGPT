@@ -52,7 +52,7 @@ import { PulseIqScoreExplainerHub } from './PulseIqScoreExplainerHub';
 import { InteractiveSparkline } from './InteractiveSparkline';
 import { UnderstandingPulseIqModal } from './UnderstandingPulseIqModal';
 import { formatCurrency, formatEquipmentDisplay, formatInteger, formatPercent } from '../utils/formatters';
-import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
+import { hasAgencyFactEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { availableTerritoryScore, documentedPlanningEstimate, nonnegativeNumber, reportedMonitorFleet, selectedTerritoryAccounts, summarizeKnownNumbers } from '../utils/territoryCommercialValues';
 import { hasMappedFactSource } from '../data/agencyFactEvidence';
 import { PulseIqEstimateLabel } from './PulseIqEstimateLabel';
@@ -334,7 +334,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
       }
 
       if (quickSegment === 'high_priority' && (availableTerritoryScore(agency, weights) ?? -1) < 80) return false;
-      if (quickSegment === 'afg' && !agency.grantStatus.afgAwarded) return false;
+      if (quickSegment === 'afg' && !hasMappedAfgAward(agency)) return false;
       if (quickSegment === 'bookmarked' && !agency.isBookmarked) return false;
 
       return true;
@@ -921,7 +921,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                               <span>NPI <span className="font-mono text-[11px]">{agency.npiNumber}</span></span>
                             </>
                           )}
-                          {hasAgencyFactEvidence(agency, 'federalGrant') && agency.grantStatus.afgAwarded && (
+                          {hasMappedAfgAward(agency) && (
                             <>
                               <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
                               <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
@@ -1488,7 +1488,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
 
                       {/* AFG Grant */}
                       <td className="py-2.5 px-3 text-right hidden lg:table-cell">
-                        {hasAgencyFactEvidence(agency, 'federalGrant') && agency.grantStatus.afgAwarded ? (
+                        {hasMappedAfgAward(agency) ? (
                           <>
                             <div className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                               {formatCurrency(agency.grantStatus.afgAwardAmount)}

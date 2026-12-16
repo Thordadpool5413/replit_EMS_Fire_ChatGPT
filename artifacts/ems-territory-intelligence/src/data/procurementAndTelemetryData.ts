@@ -4,7 +4,7 @@
  */
 
 import { Agency } from '../types';
-import { hasMappedFactSource } from './agencyFactEvidence';
+import { hasMappedAfgAward } from './agencyFactEvidence';
 import { availableTerritoryScore, documentedPlanningEstimate, nonnegativeNumber, reportedContractDays, reportedMonitorFleet, selectedTerritoryAccounts } from '../utils/territoryCommercialValues';
 import { getAgencyMedicareDenialMetric } from '../services/agencyMedicareDenialService';
 
@@ -116,7 +116,7 @@ export function computeNationwideStateAggregations(
     );
     const recoverableRevenueRecords = list.filter(a => hasReportedValue(a.cmsData?.estimatedRecoverableRevenue));
     const afgAwardAmountRecords = list.filter(
-      a => a.grantStatus?.afgAwarded && hasReportedValue(a.grantStatus.afgAwardAmount)
+      a => hasMappedAfgAward(a) && hasReportedValue(a.grantStatus.afgAwardAmount)
     );
     const totalMedicareClaims = medicareClaimsRecords.reduce(
       (sum, a) => sum + a.cmsData.medicareClaimsVolume!,
@@ -146,7 +146,7 @@ export function computeNationwideStateAggregations(
       (sum, a) => sum + (a.cmsData.estimatedRecoverableRevenue ?? 0),
       0
     );
-    const afgGrantRecipients = list.filter(a => a.grantStatus?.afgAwarded).length;
+    const afgGrantRecipients = list.filter(hasMappedAfgAward).length;
     const totalAfgDollars = afgAwardAmountRecords.reduce((sum, a) => sum + a.grantStatus.afgAwardAmount, 0);
 
     results.push({
@@ -181,7 +181,7 @@ export function deriveProcurementOpportunitiesFromAgencies(agencies: Agency[], t
   return selectedTerritoryAccounts(agencies).flatMap(a => {
     const fleet = reportedMonitorFleet(a), contractDays = reportedContractDays(a, today);
     const grant = a.factEvidence?.federalGrant;
-    const award = grant?.sourceKind !== 'logic' && hasMappedFactSource(grant) && a.grantStatus?.afgAwarded === true;
+    const award = hasMappedAfgAward(a);
     const signals: DerivedProcurementOpportunity['researchSignals'] = [];
     const evidenceNames: string[] = [];
     if (fleet.brand !== null || fleet.units !== null || fleet.age !== null) {

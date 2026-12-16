@@ -1,5 +1,5 @@
 import { requiresAgencyFieldEvidence } from './providerRecordTrust';
-import { hasMappedFactSource } from '../data/agencyFactEvidence';
+import { hasMappedAfgAward, hasMappedFederalGrantStatus, hasMappedFactSource } from '../data/agencyFactEvidence';
 import type { Agency, AgencyFactEvidenceKey, PredictiveWeights } from '../types';
 
 export const DEFAULT_WEIGHTS: PredictiveWeights = {
@@ -99,9 +99,11 @@ export function evaluatePulseIqFactors(
 
   const cardiac = agency.annualCardiacArrestCalls ?? 0;
   const cardiacScore = cardiac >= 1800 ? 100 : cardiac >= 1000 ? 85 : cardiac >= 500 ? 70 : 50;
-  const grantScore = agency.grantStatus?.afgAwarded
+  const grantStatusMapped = hasMappedFederalGrantStatus(agency);
+  const grantAwarded = hasMappedAfgAward(agency);
+  const grantScore = grantAwarded
     ? 100
-    : agency.grantStatus?.saferGrantActive
+    : grantStatusMapped && agency.grantStatus?.saferGrantActive === true
       ? 60
       : 25;
 
@@ -163,9 +165,11 @@ export function evaluatePulseIqFactors(
       method: PULSE_IQ_FACTOR_RULES.grant,
       inputs: [{
         label: 'Grant status used',
-        valueUsed: `${agency.grantStatus?.afgAwarded ? 'AFG awarded' : 'No AFG award recorded'} · ${agency.grantStatus?.saferGrantActive ? 'SAFER active' : 'No active SAFER grant recorded'}`,
+        valueUsed: !grantStatusMapped
+          ? 'Grant status not source-linked'
+          : `${grantAwarded ? 'AFG awarded' : 'No AFG award recorded'} · ${agency.grantStatus?.saferGrantActive === true ? 'SAFER active' : 'No active SAFER grant recorded'}`,
         sourceKey: 'federalGrant',
-        usedDefault: typeof agency.grantStatus?.afgAwarded !== 'boolean' || typeof agency.grantStatus?.saferGrantActive !== 'boolean'
+        usedDefault: !grantStatusMapped
       }]
     },
     {

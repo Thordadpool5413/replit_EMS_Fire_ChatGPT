@@ -467,3 +467,17 @@ Apply the user-authorized optimized mapping-first directive. Extend the existing
 ## December 14 shared service delivery repair and functional context
 
 Main fc6550b built successfully but the existing eligibility coverage report rejected the changed directory input hashes. Preserve the original directory asset byte contract and publish the exact same source-reported classifications in a separate state-scoped canonical route edition. Classification-aware directory and provider source consumers join only the complete matching edition; failures remain explicitly unavailable. Preserve the existing coverage checks and compare the new asset against the existing canonical population and geographic rollups. Connect original dated service designations to shared source context, Discovery, pre-call research and field coaching without changing canonical source counts, authority, commercial scores or source classifications. No acquisition or additional certification initiative. Exact-head checks and deployed delivery remain pending. Continue with actual source classification recovery and public-to-working-account calculation inputs.
+
+
+## December 16 source-backed grant consumer correction
+
+Candidate PR #450 reviewed the existing OpenFEMA AFG source-to-consumer path at main `8d24484770e61096ba05ebbcfea1401aabddffc5`. A positive `grantStatus.afgAwarded` flag was used by multiple provider and commercial consumers without consistently requiring mapped federal grant evidence. The candidate adds shared non-model evidence gates and applies them to grant totals, filters, provider cards, profile/purchasing and discovery language, and the PulseIQ grant factor and explanation. Missing or model-only evidence remains unknown. The direct OpenFEMA response remains a separately sourced record stream.
+
+The first candidate revision exposed two existing telemetry tests that still needed `hasMappedFactSource`; the import was restored. Corrected code head `43bb579f6ba8c250e12060ac2e4d969e9e41757d` passed all applicable PR workflows:
+
+- [Profile presentation](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/49846530195): success; 1,121 unit tests passed, production frontend build, responsive read-only profile checks, and public/isolated saved procurement parity.
+- [Project continuity](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/49846531113): success.
+- [Verify remaining documentary source lineage](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/49846530183): success across current map/consumer and retained NPPES, historical, Overture, registry, NERIS and federal replays.
+- [Repository integration gate](https://github.com/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/runs/49846530619): success.
+
+No merge, production publication, database migration or production write was performed. Replit/live release parity remains a separate check.

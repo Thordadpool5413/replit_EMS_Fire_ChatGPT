@@ -7,6 +7,7 @@ export type ProviderRef={state:string;source:'registry'|'neris'|'state-ems'|'reg
 export type Scope='provider'|'billing-organization'|'physician'|'station'|'geography'|'source-edition'|'unresolved';
 export type Kind='observation'|'summary'|'metadata';
 export type SourceObservation={groupId:string;category:string;subject:string;scope:Scope;kind:Kind;sourceRecordId:string;associationId:string;observationId:string;revisionId:string;identityBasis:'native'|'content';source:{label:string;date:string;url:string};fields:FieldValue[];detail:string;limitation:string;question:string};
+import {usfaOperationsLabels,usfaOperationsSourceUrl} from './usfaProfileOperations';
 import {archivedContactRegistryUrl} from './professionalContacts';
 import {cooperativeOptions,cooperativeText} from './cooperativePurchasing';
 import {commercialActionsForQualifications,commercialActionText} from './commercialTerritoryPlanning';
@@ -80,6 +81,7 @@ function scope(g:FieldGroup,fields:FieldValue[]):Scope{
 // registered observation groups; a generic operations metric is not NERIS or NFIRS.
 function operationalSource(g:Pick<FieldGroup,'id'>,fields:FieldValue[]){
  const label=get(fields,'source.label'),url=get(fields,'source.url');
+ if(g.id==='usfa-native-metrics'&&label==='USFA National Fire Department Registry'&&url===usfaOperationsSourceUrl&&/^FDID:[A-Z]{2}:[A-Za-z0-9]{5}$/.test(get(fields,'registryKey'))&&/^\d{4}-\d{2}-\d{2}$/.test(get(fields,'source.date')))return 'usfa-registry';
  if(['operations','nfirs-native-metrics'].includes(g.id)&&/^USFA NFIRS Public Data Release Lite · FDID [A-Z]{2}:[A-Za-z0-9]{5}$/.test(label)&&url==='https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae36377218229d8')return 'nfirs';
  if(['operations','neris-native-metrics'].includes(g.id)&&/^NERIS Public Incident Basics · FD\d{8}$/.test(label)&&url==='https://hub.arcgis.com/datasets/241c7985c3b14da39ae67d2925a677e0_0/about')return 'neris-incidents';
  const match=/^NERIS department directory · (FD\d{8})$/.exec(label);
@@ -98,6 +100,10 @@ function operationalDimensionFor(groupId:string,scope:Scope,fields:FieldValue[])
  const count=typeof value==='number'&&Number.isSafeInteger(value)&&value>=0;
  if(family==='nfirs'&&count&&['NFIRS primary incident reports','NFIRS rescue and EMS incident reports'].includes(label))return 'activity';
  if(family==='neris-incidents'&&count&&label==='NERIS public incident report rows')return 'activity';
+ if(family==='usfa-registry'&&count){
+  if(label==='Fire stations')return 'stations';
+  if(usfaOperationsLabels.some((v,i)=>i>0&&v===label))return 'staffing';
+ }
  if(family!=='neris-departments')return;
  if(count&&label==='NERIS registered units (all types)')return 'fleet';
  if(count&&label==='NERIS reported stations')return 'stations';
@@ -145,6 +151,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(g.category==='equipment'||g.category==='procurement'||g.category==='funding')return 'Source-reported event or status only. Proposal, authorization, award, purchase, payment, delivery and current installed inventory are distinct. No buying intent inferred.';
  if(g.category==='people')return 'Reported contact or relationship only; current tenure and purchasing authority require confirmation.';
  const operational=s==='provider'?operationalSource(g,fields):undefined;
+ if(operational==='usfa-registry')return 'Dated USFA registry department-level count; not current staffing, active stations, equipment deployment, service level or operating authority. Confirm the current observation independently.';
  if(operational==='nfirs')return 'CY2024 submitted NFIRS primary reports; rescue/EMS (300 series) is a subset, not an additional total. Participation varies. Not complete calls, transports, station activity, response time, or a comparable NERIS trend.';
  if(operational==='neris-incidents')return 'Rolling NERIS department report rows, not unique incidents, complete annual calls, response times, station activity, clinical outcomes or a comparable NFIRS trend. Verify the reported interval and reporting completeness.';
  if(operational==='neris-departments')return 'Source-reported department snapshot and capabilities. Counts are not individual apparatus, installed equipment or station staffing. Do not infer current inventory, operating authority, service area or buying intent.';
@@ -188,8 +195,8 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
 }
 function sourceFor(g:FieldGroup,row:FieldValue[]){
  const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
- const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate');
- const label=g.id==='historical-station-identity-only'?'Original HIFLD historical station observation':g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
+ const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate','retrievedAt');
+ const label=g.id==='usfa-operations'?'USFA National Fire Department Registry':g.id==='historical-station-identity-only'?'Original HIFLD historical station observation':g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
  return {url:isArchivedContactGroup(g.id)?archivedContactLocator(g,row)?.url??'':publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
 // Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.
@@ -197,6 +204,8 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
  let native:string[]=[],namespace=family;
  switch(family){
+ case 'usfa-native-metrics':if(operationalSource(g,row)==='usfa-registry'&&usfaOperationsLabels.some(v=>v===id('label')))native=[id('registryKey'),id('label')];break;
+ case 'usfa-operations':if(id('registryKey')&&id('sourceUrl')===usfaOperationsSourceUrl)native=[id('registryKey')];break;
  case 'operating-contacts':case 'billing-contacts':{const contact=archivedContactLocator(g,row);if(contact){namespace='archive-contacts';native=[contact.url,contact.key];}break;}
  case 'equipment-document-references':if(id('recordId')&&id('source.url')&&id('sourceField')&&id('start'))native=[id('source.url'),id('recordId'),id('sourceField'),id('start')];break;
  case 'funding':{const a=id('rowId','evidenceId','transactionId','federalAwardDetail.id');if(a)native=[id('documentId','source.url'),a];break;}
@@ -236,7 +245,7 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
  const seenGroups=new Set<string>();
  for(const p of projections)for(const type of ['mapped','unmapped'] as const)for(const [k,n] of Object.entries(p.counts[type]))counts[type][k]=(counts[type][k]??0)+n;
  for(const g of groups){if(seenGroups.has(g.id))throw Error('Duplicate source group '+g.id);seenGroups.add(g.id);
-  for(const original of g.rows){const fields=original.map(v=>({...v}));if(!fields.length)throw Error('Empty projected row');const kind=kinds(g),s=scope(g,fields),l=locator(g,fields,ref),source=sourceFor(g,fields);
+  for(const original of g.rows){const fields=original.map(v=>({...v}));if(!fields.length)throw Error('Empty projected row');if(['usfa-operations','usfa-native-metrics'].includes(g.id)&&!(ref.source==='registry'&&ref.id.startsWith('usfa:'+ref.state+':')&&get(fields,'registryKey')===ref.id.replace(/^usfa:/,'FDID:')))throw Error('USFA source row differs from canonical provider');const kind=kinds(g),s=scope(g,fields),l=locator(g,fields,ref),source=sourceFor(g,fields);
    const sourceRecordId='src:'+digest([kind,l.value]),revisionId='rev:'+digest([sourceRecordId,revisionFields(g,fields)]),associationId='assoc:'+digest([sourceRecordId,routeKey(ref),g.id,s]);
    const observationId='obs:'+digest([associationId,revisionId,canonicalFields(fields)]);
    observations.push({groupId:g.id,category:g.category,subject:g.subject,scope:s,kind,sourceRecordId,associationId,observationId,revisionId,identityBasis:l.basis,source,fields,detail:displayDetail(fields),limitation:qualification(g,s,fields),question:question(g,s,fields)});

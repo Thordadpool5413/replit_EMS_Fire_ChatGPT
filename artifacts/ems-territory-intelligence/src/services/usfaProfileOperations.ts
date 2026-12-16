@@ -7,6 +7,7 @@ type OperationCount = number | null;
 type OperationsRow = [string | null, OperationCount, OperationCount, OperationCount, OperationCount, OperationCount, OperationCount];
 type PackedOperations = Record<string, Record<string, OperationsRow>>;
 
+export const usfaOperationsSourceUrl = 'https://apps.usfa.fema.gov/registry/api/download/national';
 export const usfaOperationsLabels = [
   'Fire stations',
   'Career firefighters',
@@ -83,6 +84,8 @@ export async function loadUsfaProfileOperations(state: string, registryKey: stri
     throw Error('Invalid USFA operations record');
   }
   return {
+    registryKey,
+    sourceUrl: usfaOperationsSourceUrl,
     departmentType,
     retrievedAt: edition.retrievedAt,
     metrics: usfaOperationsLabels.flatMap((label, index) => counts[index] === null ? [] : [{ label, value: counts[index] as number }]),

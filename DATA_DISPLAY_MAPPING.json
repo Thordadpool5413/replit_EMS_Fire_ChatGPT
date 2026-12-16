@@ -1318,7 +1318,8 @@
       "fieldLineageGroups": [
         "staffing",
         "fact-staff",
-        "usfa-operations"
+        "usfa-operations",
+        "usfa-native-metrics"
       ]
     },
     "service": {
@@ -3500,6 +3501,8 @@
         "root": "ops",
         "subject": "Archived USFA department type, staffing and station counts; distinct from current staffing or deployment",
         "fields": [
+          "registryKey",
+          "sourceUrl",
           "departmentType",
           "retrievedAt",
           "metrics[].label",
@@ -3512,6 +3515,20 @@
         "service": "src/services/usfaProfileOperations.ts -> departmentBrief.ts",
         "route": "Public and saved Operations; Sources/Evidence",
         "validation": "src/services/publicFieldLineage.test.ts; existing USFA checksum verification"
+      },
+      {
+        "id": "usfa-native-metrics",
+        "category": "operations",
+        "root": "usfaMetricRows",
+        "subject": "Dated USFA registry department-level station and personnel observations",
+        "fields": ["registryKey", "label", "value", "source.label", "source.date", "source.url"],
+        "storage": "public/registry/usfa-operations; loadUsfaProfileOperations",
+        "transform": "One reported nonnegative integer per exact state-qualified FDID and metric; preserve zero and source retrieval edition. Duplicate aggregate projection is not additive.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; shared account preparation, Discovery and coaching",
+        "service": "src/services/usfaProfileOperations.ts -> publicFieldLineage.ts -> providerSourceContextCore.ts",
+        "route": "Public and saved Operations; Sources/Evidence and commercial research",
+        "validation": "scripts/data/build_usfa_profile_operations.py --verify; scripts/data/validate_national_reconciliation.py; publicFieldLineage.test.ts"
       },
       {
         "id": "nfirs-native-metrics",
@@ -5001,6 +5018,7 @@
           "service-areas",
           "staffing",
           "usfa-operations",
+          "usfa-native-metrics",
           "nfirs-native-metrics",
           "neris-native-metrics",
           "fact-operations",

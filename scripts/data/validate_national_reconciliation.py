@@ -82,6 +82,32 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
                     if count(original[0]): dimensions[binding].add("activity")
                     if dataset == "nfirs-incidents" and count(original[1]):
                         explicit_ems.add(binding)
+    # Independently decode the native, edition-bound USFA counts (not the JS
+    # projection). Compare every typed value and provider association.
+    usfa_dir = d.parent.parent / "registry" / "usfa-operations"
+    usfa_index = read(usfa_dir / "index.json")
+    usfa_labels = ("Fire stations", "Career firefighters", "Volunteer firefighters",
+                   "Paid-per-call firefighters", "Civilian support personnel",
+                   "Volunteer support personnel")
+    usfa_expected = {}
+    for shard in {v["file"] for v in usfa_index["states"].values()}:
+        with gzip.open(usfa_dir / shard, "rt") as handle:
+            state_rows = json.load(handle)
+        for state, rows in state_rows.items():
+            for key, raw in rows.items():
+                assert key.startswith("usfa:" + state + ":") and len(raw) == 7
+                binding = (state, "registry/" + key)
+                assert binding not in usfa_expected
+                values = []
+                for i, (label, value) in enumerate(zip(usfa_labels, raw[1:])):
+                    if value is None: continue
+                    assert count(value)
+                    dimensions[binding].add("stations" if i == 0 else "staffing")
+                    values.append({"registryKey": "FDID:" + key[5:], "label": label, "value": value,
+                                   "source.label": "USFA National Fire Department Registry",
+                                   "source.date": usfa_index["retrievedAt"],
+                                   "source.url": "https://apps.usfa.fema.gov/registry/api/download/national"})
+                usfa_expected[binding] = values
     totals = Counter()
     by_family = Counter()
     checked = set()
@@ -90,6 +116,14 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
         for route, receipt in receipts.items():
             binding = (state, route)
             checked.add(binding)
+            usfa_values = receipt.get("usfaOperations", [])
+            usfa_needed = usfa_expected.pop(binding, [])
+            assert sorted(usfa_values, key=lambda r: r["label"]) == sorted(usfa_needed, key=lambda r: r["label"]), (binding, "USFA source value/identity mismatch")
+            assert all(type(v["value"]) is int for v in usfa_values)
+            if usfa_values:
+                totals["usfaNativeProfiles"] += 1
+                totals["usfaNativeMetrics"] += len(usfa_values)
+                totals["usfaReportedZeros"] += sum(v["value"] == 0 for v in usfa_values)
             actual = receipt.get("clinicianResearch", {})
             needed = expected.pop(binding, {})
             assert set(actual) == set(needed), (binding, "clinician product scope mismatch")
@@ -114,6 +148,7 @@ def verify_workflow_research(d, states, physician_original, physician_expected, 
             if workflow: totals["profilesWithWorkflowResearch"] += 1
             totals["profilesChecked"] += 1
     assert not expected and explicit_ems <= checked
+    assert not usfa_expected, ("USFA native source rows without canonical consumer", len(usfa_expected))
     assert by_family == expected_associations
     return {**dict(totals), "nativeClinicianCandidatesByFamily": dict(native_candidates),
             "clinicianAssociationsByFamily": dict(by_family), "nativeEmsContextProfiles": len(explicit_ems),

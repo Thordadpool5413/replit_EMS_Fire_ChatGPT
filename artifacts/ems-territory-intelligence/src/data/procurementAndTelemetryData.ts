@@ -4,7 +4,7 @@
  */
 
 import { Agency } from '../types';
-import { hasMappedAfgAward } from './agencyFactEvidence';
+import { hasMappedAfgAward, hasMappedFactSource } from './agencyFactEvidence';
 import { availableTerritoryScore, documentedPlanningEstimate, nonnegativeNumber, reportedContractDays, reportedMonitorFleet, selectedTerritoryAccounts } from '../utils/territoryCommercialValues';
 import { getAgencyMedicareDenialMetric } from '../services/agencyMedicareDenialService';
 

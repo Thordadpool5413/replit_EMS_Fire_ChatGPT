@@ -1,6 +1,7 @@
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
 import type { PublicProviderProfile } from './publicProviderProfile';
 import type {CredentialRow} from './officialEligibilityEvidence';
+import kentuckyRoster from '../data/kentuckyEmsLicenses.json';
 
 /** Separate source-reported clinical and transport dimensions. Never infer
  * operating authority, inventory, or an absence from missing information. */
@@ -10,7 +11,7 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope'|'ky-native-license';
   credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
@@ -125,9 +126,44 @@ function validMassachusettsAmbulanceScope(o:ServiceClassificationObservation){
    o.noMedical===undefined&&o.communityParamedicine===undefined&&o.credentialScope===undefined;
 }
 
+// Source-native Kentucky license records retain the permit and service type as
+// separate original values. Only exact name/address crosswalks to accepted
+// canonical source identities are admitted; no name-only matching in runtime.
+const KY_LINKS=new Map(kentuckyRoster.exactNativeLinks.map(l=>[l.key,l.licenseId]));
+const KY_ROWS=new Map(kentuckyRoster.rows.map(r=>[r[1],r]));
+const KY_PERMITS:Record<string,Clinical[]>={
+ 'ALS/BLS 911 & Non-911 Response':['BLS','ALS'],
+ 'ALS/BLS 911 Scene Response Only':['BLS','ALS'],
+ 'BLS 911 & Non-911 Response':['BLS'],
+};
+const KY_PRIMARY:Record<string,Transport[]>={
+ '911 Response (Scene) with Transport Capability':['Transport'],
+ '911 Response (Scene) without Transport Capability':['Nontransport'],
+};
+function kentuckyLicenseObservation(id:string):ServiceClassificationObservation|undefined{
+ const r=KY_ROWS.get(id);
+ if(!r||r[11]!=='KY'||!/^\d+$/.test(id)||!KY_PERMITS[r[5]]||!KY_PRIMARY[r[6]])return;
+ return {original:r[5]+' · '+r[6],clinical:KY_PERMITS[r[5]],transport:KY_PRIMARY[r[6]],
+  source:kentuckyRoster.source.authority,url:kentuckyRoster.source.workbookUrl,date:kentuckyRoster.source.observedOn,
+  basis:'ky-native-license',credentialId:id};
+}
+function kentuckyReportedLicense(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ if(record.stateCode!=='KY'||!record.registryKey||
+   !(record.registryKey.startsWith('NPI:')&&record.source.name==='CMS NPPES'||
+     record.registryKey.startsWith('FDID:KY:')&&record.source.name==='USFA Fire Department Registry'))return;
+ const id=KY_LINKS.get(record.registryKey);return id?kentuckyLicenseObservation(id):undefined;
+}
+function validKentuckyLicenseObservation(o:ServiceClassificationObservation){
+ const expected=o.credentialId&&kentuckyRoster.exactNativeLinks.some(l=>l.licenseId===o.credentialId)
+  ?kentuckyLicenseObservation(o.credentialId):undefined;
+ return Boolean(expected)&&Object.keys(o).length===Object.keys(expected!).length&&
+  Object.entries(expected!).every(([k,v])=>JSON.stringify(o[k as keyof ServiceClassificationObservation])===JSON.stringify(v));
+}
+
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{
  const observations:ServiceClassificationObservation[]=[];
  for(const record of records){
+  const ky=kentuckyReportedLicense(record);if(ky)observations.push(ky);
   const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
   const ohioScope=ohioReportedClinicalScope(record);if(ohioScope){observations.push(ohioScope);continue;}
   const maScope=massachusettsAmbulanceScope(record);if(maScope){observations.push(maScope);continue;}
@@ -166,10 +202,11 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope','ky-native-license'].includes(o.basis)||
     (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
     (o.basis==='oh-roster-clinical-scope'&&!validOhioReportedClinicalScope(o))||
     (o.basis==='ma-ambulance-license-scope'&&!validMassachusettsAmbulanceScope(o))||
+    (o.basis==='ky-native-license'&&!validKentuckyLicenseObservation(o))||
     (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
     (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
     (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||

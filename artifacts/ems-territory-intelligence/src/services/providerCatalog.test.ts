@@ -194,6 +194,12 @@ test('conflicting counties can find the same profile while headquarters stays un
   assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17053' }), [row]);
   assert.deepEqual(filterProviders([row], { category: 'all', unassignedOnly: true }), [row]);
   assert.deepEqual(filterProviders([row], { category: 'all', countyFips: '17095' }), []);
+  // Evidence counts are scoped to existing county associations, not candidate counties.
+  for(const countyFips of ['17091','17053'])assert.deepEqual(filterProviders([row],{category:'all',countyFips,documentedCountyOnly:true}),[]);
+  const withStation={...row,otherPlaces:[{county:'17091',city:'Cabery',basis:'Reported station'}]};
+  assert.deepEqual(filterProviders([withStation],{category:'all',countyFips:'17091',documentedCountyOnly:true}),[withStation]);
+  assert.deepEqual(filterProviders([withStation],{category:'all',countyFips:'17053',documentedCountyOnly:true}),[]);
+  assert.deepEqual(filterProviders([row],{category:'all',documentedCountyOnly:true}),[row]);
   assert.equal(row.point, undefined);
 });
 

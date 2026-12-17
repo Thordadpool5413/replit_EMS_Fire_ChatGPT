@@ -1,3 +1,7 @@
+import {AdditionalSourceObservations} from './AdditionalSourceObservations';
+import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
+import {ProcurementAuthorityLifecycle} from './ProcurementAuthorityLifecycle';
+import {CommercialPartyEvidence} from './CommercialPartyEvidence';
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import React from 'react';
 import {ProviderResearchCandidates} from './ProviderResearchCandidates';
@@ -44,12 +48,20 @@ export function ProviderOverviewPreparationView({context,loading,error,onRetry}:
        <p>Showing {Math.min(3,commercial.actions.length)} prioritized purchasing classifications from {commercial.total.actions} linked qualifications. Review full evidence for other projects.</p>
        <CommercialOpportunitySummary items={commercial.actions.slice(0,3).map(a=>a.q)} showEmpty={false}/>
      </div>}
+     {context.serviceClassification&&<ProviderServiceClassificationView service={context.serviceClassification}/>}
+     {commercial&&(commercial.total.authorities>0||commercial.total.lifecycle>0||commercial.total.parties>0)&&<details className="min-w-0">
+       <summary>Purchasing authorities, lifecycle and commercial parties</summary>
+       <p className="pr-muted">Showing {commercial.authorities.length}/{commercial.total.authorities} authority links, {commercial.lifecycle.length}/{commercial.total.lifecycle} projects and {commercial.parties.length}/{commercial.total.parties} party relationships.</p>
+       <ProcurementAuthorityLifecycle links={commercial.authorities} projects={commercial.lifecycle}/>
+       <CommercialPartyEvidence key={context.provider.key} parties={commercial.parties}/>
+     </details>}
      <ProviderResearchCandidates key={context.provider.key} records={context.researchCandidates??[]}/>
      <ProductAccountQualificationPanel key={context.provider.key} context={context}/>
      <p>{items.length} selected preparation observations from {total} projected source records. Additional evidence is available in Sources.</p>
      {!items.length&&<p>No eligible preparation observations are currently available. Confirm service capabilities, equipment, decision roles and purchasing process; missing evidence is not evidence of absence.</p>}
      <div className="pr-source-grid">{items.slice(0,3).map(o=><PreparationItem key={o.observationId} item={o}/>)}</div>
      {items.length>3&&<details className="min-w-0"><summary>More account-specific questions ({items.length-3})</summary><div className="pr-source-grid">{items.slice(3).map(o=><PreparationItem key={o.observationId} item={o}/>)}</div></details>}
+     <AdditionalSourceObservations key={context.provider.key} observations={context.observations} shown={items}/>
      <a className="pr-source-link" href={context.provider.route+'#sources'}>Open complete provider evidence</a>
    </div>}
  </section>;

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {classifyProviderServices,matchesProviderService,mergeReportedCredentialServices} from './providerServiceClassification';
+import {classifyProviderServices,matchesProviderService,mergeReportedCredentialServices,validateProviderServiceClassification} from './providerServiceClassification';
 import {floridaRegistryIdentity,validateFloridaRoster} from './floridaEmsRoster';
+import {massachusettsRegistryIdentity,validateMassachusettsRoster} from './massachusettsEmsRoster';
 import type {PublicProviderProfile} from './publicProviderProfile';
 import type {ProviderEvidence} from '../data/providerProfileEvidence';
 
@@ -99,4 +100,32 @@ test('unavailable classification is not a reported unknown service designation',
  assert.equal(matchesProviderService(undefined,'unknown','all'),false);
  assert.equal(matchesProviderService(undefined,'all','unknown'),false);
  assert.equal(matchesProviderService(classifyProviderServices([]),'unknown','unknown'),true);
+});
+
+test('all retained Massachusetts ambulance licenses preserve dated transport scope, holding term conflicts',()=>{
+ const roster=validateMassachusettsRoster(JSON.parse(readFileSync(new URL('../../public/registry/state-ems/MA.json',import.meta.url),'utf8')));
+ let delivered=0,held=0;
+ for(const row of roster.records){
+  const identity=massachusettsRegistryIdentity(roster,row);
+  const record:PublicProviderProfile={name:row.name,kind:'EMS organization',state:'Massachusetts',stateCode:'MA',identity,
+    identifier:'State EMS license '+row.identifier,registryKey:'STATE-EMS:MA:license:'+row.identifier,
+    source:{name:roster.sourceName,url:roster.sourceUrl,date:roster.sourceDate}};
+  const classification=classifyProviderServices([record]);
+  const original=classification.observations.find(o=>o.basis==='ma-ambulance-license-scope');
+  const eligible=row.issuedAt<=roster.sourceDate&&roster.sourceDate<=row.expiresAt;
+  assert.equal(Boolean(original),eligible,row.identifier);
+  assert.deepEqual(validateProviderServiceClassification(classification),classification);
+  if(eligible){
+   delivered++;assert.deepEqual(original?.transport,['Transport']);assert.equal(original?.original,row.serviceLevel);
+   assert.equal(original?.credentialId,row.identifier);assert.equal(original?.issued,row.issuedAt);assert.equal(original?.expires,row.expiresAt);
+   assert.ok(original?.clinical?.every(level=>matchesProviderService(classification,level,'Transport')));
+   assert.throws(()=>validateProviderServiceClassification({...classification,observations:[{...original,transport:['Nontransport']}]}));
+  }else{held++;assert.deepEqual(classification.transport,[]);assert.ok(classification.clinical.length);}
+  for(const bad of [{...record,registryKey:'STATE-EMS:MA:license:AMB-0000'},
+    {...record,source:{...record.source,url:'https://example.org/roster'}},
+    {...record,identity:{...identity,licenseStatus:'Expired'}}]){
+   assert.ok(!classifyProviderServices([bad]).observations.some(o=>o.basis==='ma-ambulance-license-scope'));
+  }
+ }
+ assert.equal(delivered,303);assert.equal(held,2);
 });

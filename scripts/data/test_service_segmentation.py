@@ -1,6 +1,6 @@
 import copy
 import unittest
-from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations
+from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope
 
 class MissouriServiceDeliveryTests(unittest.TestCase):
     def fixture(self):
@@ -68,6 +68,36 @@ class TexasFirstResponderDeliveryTests(unittest.TestCase):
             if fault=='expiry':obs[0]['expires']='2028-12-01'
             with self.subTest(fault=fault),self.assertRaises(AssertionError):
                 verify_texas_first_responder_registrations(p,r,l)
+
+class OhioClinicalScopeTests(unittest.TestCase):
+    def fixture(self):
+        url='https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list'
+        roster={'stateCode':'OH','sourceName':'Ohio Department of Public Safety Division of EMS','sourceUrl':url,'sourceDate':'2026-12-01','records':[{'identifier':'01-123','serviceLevel':'Paramedic'},{'identifier':'02-456','serviceLevel':'EMT'},{'identifier':'03-789','serviceLevel':'AEMT'}]}
+        route='registry/usfa:OH:1'
+        ledger={'records':[{'id':'state-ems/STATE-EMS:OH:agency-code:'+r['identifier'],'status':'linked' if n==0 else 'held','sourceState':'OH','routes':[{'state':'OH','route':route}] if n==0 else []} for n,r in enumerate(roster['records'])]}
+        obs={'basis':'oh-roster-clinical-scope','original':'Paramedic','clinical':['Paramedic','ALS'],'source':roster['sourceName'],'url':url,'date':roster['sourceDate'],'credentialId':'01-123','scopeSourceUrl':'https://codes.ohio.gov/ohio-revised-code/section-4766.01'}
+        population=[{'ref':{'state':'OH','source':'registry','id':'usfa:OH:1'},'countyFips':'39001','serviceClassification':{'observations':[obs]}}]
+        return population,roster,ledger
+
+    def test_conservation(self):
+        p,r,l=self.fixture()
+        result=verify_ohio_clinical_scope(p,r,l)
+        self.assertEqual([result[k] for k in ('nativeAgencyRows','acceptedAgencyRows','eligibleNativeRows','deliveredAgencyRows','newAlsProfiles','newBlsProfiles','associatedCounties')],[3,1,2,1,1,0,1])
+        p[0]['serviceClassification']['observations'].append({'basis':'neris-reported','clinical':['ALS']})
+        self.assertEqual(verify_ohio_clinical_scope(p,r,l)['newAlsProfiles'],0)
+
+    def test_bad_delivery_rejected(self):
+        for fault in ('transport','wrong-level','wrong-provider','held','missing','duplicate'):
+            p,r,l=self.fixture()
+            obs=p[0]['serviceClassification']['observations']
+            if fault=='transport':obs[0]['transport']=['Transport']
+            if fault=='wrong-level':obs[0]['clinical']=['Paramedic','BLS']
+            if fault=='wrong-provider':p[0]['ref']['id']='usfa:OH:2'
+            if fault=='held':obs[0]['credentialId']='02-456'
+            if fault=='missing':obs.clear()
+            if fault=='duplicate':obs.append(copy.deepcopy(obs[0]))
+            with self.subTest(fault=fault),self.assertRaises(AssertionError):
+                verify_ohio_clinical_scope(p,r,l)
 
 class VendorArithmeticTests(unittest.TestCase):
     def test_independent_denominators_and_conflict_controls(self):

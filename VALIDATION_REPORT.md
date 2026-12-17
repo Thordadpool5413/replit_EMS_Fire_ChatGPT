@@ -491,3 +491,8 @@ The first local production bundle generated all 51 state/DC receipts. An indepen
 ## December 16 geographic native operational consumer candidate
 
 Base 2739ffb05a73a755752f31c3416b7b81d5216352. The existing national source validator is extended to replay every native USFA row against the generated operational reconciliation assets and compare department-level source values, accepted county membership and exact state/national totals. Focused tests cover zero, null, source edition, duplicate and cross-provider rejection, state/county selection, cached service asset completeness, classification summary consistency, source-reported unknown versus unavailable, and rendered direct-profile parity. Initial five focused geographic tests passed locally; final code, full national build and exact-head CI remain pending. No publication or production data mutation.
+
+
+## December 16 Ohio agency clinical scope candidate
+
+Baseline 4b0271e67495f1e07dd2793ee96262d90f14bc20, artifact 17062911972. Native source: 1,520 agency rows, 952 eligible Paramedic/EMT. Local node source-to-profile/filters regression passed; six rendered classification tests passed; seven independent Python service segmentation tests passed; full local 1,138-test suite passed. The first typecheck identified a test fixture typing issue; repaired fixture and application typecheck passed; other workspace projects had passed. Production-style national Vite build started with PORT=5173 BASE_PATH=/ and exact pinned dependencies. National result, final revision CI and production delivery are separate pending gates. No unsupported transport or license inferred, no production mutation.

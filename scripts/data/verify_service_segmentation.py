@@ -280,7 +280,7 @@ def verify_massachusetts_ambulance_scope(population, roster, identity_ledger):
             'newTransportProfiles':new_transport,'newReportedPairs':dict(new_pairs),'associatedCounties':len(counties),
             'scope':'Dated ambulance-license transport capability, not actual transport or active operating authority.'}
 
-def verify_kentucky_license_scope(population, roster, locations):
+def verify_kentucky_license_scope(population, roster, locations, identity_ledger):
     # Independently replay exact organization and physical-address matches against
     # retained source-native location keys; never infer from name alone.
     source=roster['source']
@@ -304,13 +304,25 @@ def verify_kentucky_license_scope(population, roster, locations):
         if address.get('state')!='KY':continue
         f=fingerprint(l['name'],address.get('street'),address.get('city'),'KY',address.get('zip'))
         if all(f):by_fingerprint[f].append(l['key'])
-    matches={}
+    native_routes=defaultdict(set)
+    for entry in identity_ledger['records']:
+        if entry.get('status')!='linked' or entry.get('sourceState')!='KY':continue
+        native_routes[entry['id'].rsplit('/',1)[-1]].update(r['route'] for r in entry['routes'] if r['state']=='KY')
+    matches={}; corroborated={}
     for row in rows:
         if row[11]!='KY' or row[8]:continue
         f=fingerprint(row[0],row[7],row[9],row[11],row[12])
         candidates=by_fingerprint[f]
         if all(f) and len(candidates)==1 and re.fullmatch(r'(?:NPI:\d{10}|FDID:KY:[A-Z0-9]+)',candidates[0]):
             matches[row[1]]=candidates[0]
+        elif all(f) and len(candidates)==2:
+            fire=[k for k in candidates if k.startswith('FDID:KY:')]
+            ems=[k for k in candidates if re.fullmatch(r'NPI:\d{10}',k)]
+            if len(fire)==len(ems)==1:
+                primary='registry/usfa:'+fire[0][5:]
+                if native_routes[fire[0]]==native_routes[ems[0]]=={primary}:
+                    matches[row[1]]=fire[0];corroborated[row[1]]=ems[0]
+    assert {r['licenseId']:r['corroboratingKey'] for r in roster['exactNativeLinks'] if r.get('corroboratingKey')}==corroborated
     declared={r['licenseId']:r['key'] for r in roster['exactNativeLinks']}
     assert len(declared)==len(roster['exactNativeLinks'])==len(set(declared.values()))
     assert matches==declared,(sorted(matches.items()),sorted(declared.items()))
@@ -341,7 +353,7 @@ def verify_kentucky_license_scope(population, roster, locations):
         if p.get('countyFips'):counties.add(p['countyFips'])
     assert seen==set(expected),(seen,set(expected))
     return {'nativeLicenseRows':len(rows),'inStateAddressRows':sum(r[11]=='KY' for r in rows),
-        'outOfStateAddressRows':sum(r[11]!='KY' for r in rows),'exactLinkedRows':len(matches),
+        'outOfStateAddressRows':sum(r[11]!='KY' for r in rows),'exactLinkedRows':len(matches),'convergingFederalIdentityPairs':len(corroborated),
         'unlinkedRows':len(rows)-len(matches),'newClassifiedProfiles':new_profiles,'associatedCounties':len(counties),
         'newReportedPairs':dict(new_pairs),'scope':'Source-reported permit and primary-service classification, not present operating authority.'}
 
@@ -464,7 +476,7 @@ def main():
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
-    kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')))
+    kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)

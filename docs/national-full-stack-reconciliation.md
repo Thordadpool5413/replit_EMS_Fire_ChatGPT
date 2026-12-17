@@ -176,3 +176,6 @@ Baseline main 4b0271e67495f1e07dd2793ee96262d90f14bc20; artifact 17062911972. Th
 ## December 17 retained organization and Discovery continuation
 
 Resume from [the mapping-only execution checkpoint](retained-integration-execution-20261217.md). Source-to-consumer code covers existing original organizational contact fields and typed Discovery retrieval. Exact main baseline ed39f8b; local replay and focused tests pass. Preserve the 320 unobserved-path and 103,444 held-record denominators pending national build measurement. No new source acquisition or production change.
+
+
+December 17 equipment/lifecycle/funding/procurement portfolio continuation: original provider-bound equipment document values and transaction-bound purchasing context now feed the existing national/state/county equipment report and capital planning panel in the candidate. Prior exact inventory measured 102 mentions, not 102 devices. No changes to identity or new acquisition; see docs/retained-integration-execution-20261217.md for implementation and verification.

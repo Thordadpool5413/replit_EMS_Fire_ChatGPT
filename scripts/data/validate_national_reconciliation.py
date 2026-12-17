@@ -907,8 +907,13 @@ def validate(d):
         key=(ref["state"],ref["source"]+"/"+ref["id"])
         assert key not in equipment_rows and key in equipment_population and p["equipment"],key
         assert p["serviceClassification"]==equipment_population[key]["serviceClassification"],key
+        assert p.get("documentReferences")==equipment_population[key].get("documentReferences"),key
+        assert p.get("purchasingEvidence")==equipment_population[key].get("purchasingEvidence"),key
         equipment_rows[key]=p["equipment"]
     equipment_counts=Counter()
+    portfolio_delivery=Counter()
+    portfolio_states=Counter()
+    portfolio_counties=set()
     asset_context_counts=Counter()
     asset_context_providers=set()
     category_counts=Counter()
@@ -916,6 +921,7 @@ def validate(d):
     for st in states:
         directory=read(d/(st+".json"))
         ops=read(d/("operations-reconciliation-"+st+".json"))["profiles"]
+        source_receipts=read(d/("source-delivery-public-"+st+".json"))["providers"]
         for row in directory:
             route=row["ref"]["source"]+"/"+row["ref"]["id"]
             key=(st,route)
@@ -953,6 +959,36 @@ def validate(d):
                 if any(r["status"]=="In service reported" for r in selected):equipment_counts[c+":inServiceReported"]+=1
             refs=p.get("documentReferenceFamilies",[])
             assert len(refs)==len(set(refs)) and set(refs)<={"aed","monitor","cpr","ventilator"},key
+            documents=p.get("documentReferences",[])
+            assert {r["family"] for r in documents}==set(refs),key
+            receipt=source_receipts[route]["groupRows"]
+            assert len(documents)==receipt.get("equipment-document-references",0),key
+            if documents:
+                portfolio_delivery["documentProfiles"]+=1
+                portfolio_delivery["originalMentions"]+=len(documents)
+                portfolio_states[st]+=len(documents)
+                portfolio_counties.update(profiles[key])
+                for doc in documents:
+                    encoded=doc["originalText"].encode("utf-16-le")
+                    assert type(doc["start"]) is int and type(doc["end"]) is int and 0<=doc["start"]<doc["end"]<=len(encoded)//2,key
+                    assert encoded[doc["start"]*2:doc["end"]*2].decode("utf-16-le")==doc["matchedText"],key
+                    assert doc["source"]["label"] and doc["source"]["date"] and doc["source"]["url"].startswith("https://"),key
+                    assert doc["status"] and doc["role"] and doc["title"] and doc["sourceField"],key
+                    for field in ("model","manufacturer","quantity","contractStartsOn","contractEndsOn"):
+                        if field in doc:portfolio_delivery["mentionsWith:"+field]+=1
+            purchasing=p.get("purchasingEvidence")
+            if purchasing:
+                assert set(purchasing)<={"registryKey","registryName","funding","procurement"},key
+                assert purchasing["registryKey"] and purchasing["registryName"] and (observations or documents),key
+                assert len(purchasing.get("procurement",[]))==receipt.get("procurement",0),key
+                assert len(purchasing.get("funding",[]))<=receipt.get("funding",0),key
+                portfolio_delivery["purchasingContextProfiles"]+=1
+                portfolio_delivery["fundingTransactionRows"]+=len(purchasing.get("funding",[]))
+                portfolio_delivery["procurementRows"]+=len(purchasing.get("procurement",[]))
+                for transaction in purchasing.get("funding",[])+purchasing.get("procurement",[]):
+                    assert transaction["transactionId"] and transaction["source"]["url"].startswith("https://"),key
+            elif observations or documents:
+                assert not receipt.get("procurement",0),key
             for c in refs:equipment_counts[c+":documentReferences"]+=1
             for c in refs:
                 if not any(r["category"]==c for r in observations):equipment_counts[c+":documentOnly"]+=1
@@ -971,7 +1007,7 @@ def validate(d):
     assert equipment_index["categoryProviderCounts"]=={c:category_counts[c] for c in ("aed","monitor","cpr","ventilator","supplies")}
     asset_context_counts["providers"]=len(asset_context_providers)
     print("Retained asset lifecycle observations: "+json.dumps(dict(asset_context_counts)))
-    equipment_population_verification={"assetLifecycle":dict(asset_context_counts),"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
+    equipment_population_verification={"portfolioOriginalDelivery":{**dict(portfolio_delivery),"statesWithMentions":dict(portfolio_states),"directoryCountiesWithMentions":len(portfolio_counties)},"assetLifecycle":dict(asset_context_counts),"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
     print("National canonical equipment population and service segmentation: "+json.dumps(equipment_population_verification))
     expected["provider-geography"]=len(profiles)
     physician_ledger=read(d/"clinical-coverage-national.json")["physicianReconciliation"]["byNpi"]

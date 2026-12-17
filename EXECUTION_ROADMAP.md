@@ -258,3 +258,6 @@ The retained Texas DSHS first-responder roster now contributes the reported nont
 ## December 17 retained organization and Discovery consumer integration
 
 Mapping-only owner direction: extend the existing source-to-consumer pipeline without new acquisition or factual confirmation. See [execution checkpoint](docs/retained-integration-execution-20261217.md). Candidate adds four original organizational NPPES fields to both contact scopes and the independent geographic source inspector, and makes complete retained typed records searchable and query-selectable in Discovery within existing request bounds. Local source adapter replay and focused tests pass; national build and release gates remain open. Continue with retained equipment/lifecycle and funding/procurement source-family consumers.
+
+
+December 17 continuation: connect original provider-bound documentary equipment values and exact transaction-bound purchasing evidence to the national/state/county equipment portfolio, including the reports filter and capital-plan/lifecycle consumer. Retain the separate evidence and opportunity denominators; see docs/retained-integration-execution-20261217.md.

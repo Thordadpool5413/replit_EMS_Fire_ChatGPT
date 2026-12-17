@@ -220,6 +220,11 @@ export type ProviderContact = {
   name?: string;
   phone?: string;
   email?: string;
+  /** Explicit retained directory limitation, not a purchasing delegation. */
+  authority?: 'not-established';
+  endUserValidationRequired?: boolean;
+  /** Corroborates the listed role; does not establish current employment. */
+  corroborationUrl?: string;
   source: ProviderEvidenceSource;
 };
 

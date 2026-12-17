@@ -1225,7 +1225,7 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point.",
+      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point. Reconcile singular compatibility alias with plural dated editions by exact observation identity; do not count duplicate aliases or imply physical-station uniqueness. Preserve directory and station contact scope and source dates in public coverage, card, saved overview, Discovery and audit delivery.",
       "fieldDefinitions": [
         {
           "id": "reportedStationCount",
@@ -2698,6 +2698,9 @@
           "name",
           "phone",
           "email",
+          "authority",
+          "endUserValidationRequired",
+          "corroborationUrl",
           "source.label",
           "source.date",
           "source.url",
@@ -2709,7 +2712,7 @@
         "consumer": "src/components/profile/ProviderFieldLineage.tsx",
         "service": "src/services/publicFieldLineage.ts",
         "route": "Canonical public or saved provider Sources/Evidence",
-        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+        "validation": "src/services/publicFieldLineage.test.ts; src/data/providerLeadership.test.ts; src/components/profile/ProviderLeadershipDelivery.test.tsx; build/fieldLineageCatalog.ts"
       },
       {
         "id": "medical-oversight",
@@ -2779,12 +2782,12 @@
           "stations[].activity.responses"
         ],
         "storage": "ProviderEvidence.stationDirectory",
-        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "transform": "Preserve original editions and direct/visit contact scope; shared exact-observation deduplication removes the singular compatibility alias from counts without conflating physical stations or dates.",
         "access": "public",
         "consumer": "src/components/profile/ProviderFieldLineage.tsx",
         "service": "src/services/publicFieldLineage.ts",
         "route": "Canonical public or saved provider Sources/Evidence",
-        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts; src/services/providerStationDirectoryDelivery.test.ts; src/components/profile/ProviderStationDirectoryDelivery.test.tsx; scripts/test-map-provider-source-coverage.mjs"
       },
       {
         "id": "stationDirectories",
@@ -2823,12 +2826,12 @@
           "stations[].activity.responses"
         ],
         "storage": "ProviderEvidence.stationDirectories",
-        "transform": "Preserve source values and units; no aggregation of amounts or clinical rates.",
+        "transform": "Preserve original editions and direct/visit contact scope; shared exact-observation deduplication removes the singular compatibility alias from counts without conflating physical stations or dates.",
         "access": "public",
         "consumer": "src/components/profile/ProviderFieldLineage.tsx",
         "service": "src/services/publicFieldLineage.ts",
         "route": "Canonical public or saved provider Sources/Evidence",
-        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts; src/services/providerStationDirectoryDelivery.test.ts; src/components/profile/ProviderStationDirectoryDelivery.test.tsx; scripts/test-map-provider-source-coverage.mjs"
       },
       {
         "id": "offices",

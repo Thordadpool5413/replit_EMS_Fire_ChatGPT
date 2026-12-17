@@ -4,6 +4,7 @@ import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { NerisDepartmentStations } from './NerisDepartmentStations';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
 import { providerCurrency } from '../../services/providerCardIntelligence';
+import { providerStationDirectories } from '../../services/reconcileProviderEvidence';
 import './ProviderStory.css';
 
 type Event = { date: string; stage: string; title: string; detail: string };
@@ -28,7 +29,8 @@ function Timeline({ events, empty }: { events: Event[]; empty: string }) {
 
 const views = [['Equipment', CalendarClock], ['Stations', Warehouse], ['Funding', Landmark]] as const;
 export function ProviderStory({ evidence, nerisId, stationDevices, topic }: { evidence?: ProviderEvidence; nerisId?: string; stationDevices?: React.ReactNode; topic?: 'Equipment' | 'Funding' }) {
-  const [view,setView] = useState<string>(evidence?.equipment?.length ? 'Equipment' : evidence?.funding?.length ? 'Funding' : (nerisId || evidence?.stationDirectory) ? 'Stations' : 'Equipment');
+  const directories = providerStationDirectories(evidence);
+  const [view,setView] = useState<string>(evidence?.equipment?.length ? 'Equipment' : evidence?.funding?.length ? 'Funding' : (nerisId || directories.length) ? 'Stations' : 'Equipment');
   const equipment: Event[] = [];
   const funding: Event[] = [];
   for (const unit of evidence?.equipment ?? []) {
@@ -60,20 +62,19 @@ export function ProviderStory({ evidence, nerisId, stationDevices, topic }: { ev
       <Timeline events={events} empty="" />
     </section>;
   }
-  const directory = evidence?.stationDirectory;
-  return <section className="pr-panel provider-story"><h2>Equipment, stations &amp; funding</h2>
+   return <section className="pr-panel provider-story"><h2>Equipment, stations &amp; funding</h2>
     <div className="provider-story-switch" role="group" aria-label="Account views">{views.map(([name, Icon]) =>
       <button type="button" key={name} aria-pressed={view === name} onClick={() => setView(name)}><Icon size={17} aria-hidden="true"/>{name}</button>)}</div>
     {view === 'Equipment' && <Timeline events={equipment} empty="No public equipment milestones on file."/>}
     {view === 'Funding' && <Timeline events={funding} empty="No public funding or purchase milestones on file."/>}
     {view === 'Stations' && <>
-      {directory && <><p>{directory.source.label} · {directory.source.date}</p><div className="provider-station-grid">{directory.stations.map(station =>
-        <article key={station.number + station.address}><strong>Station {station.number} · {station.name}</strong><p>{station.address}</p>
+      {directories.map((directory,index) => <React.Fragment key={index}><p>{directory.source.label} · {directory.source.date}</p>{directory.visitContact && <p>Published visit contact: {[directory.visitContact.role,directory.visitContact.name,directory.visitContact.phone,directory.visitContact.email].filter(Boolean).join(' · ')}</p>}<div className="provider-station-grid">{directory.stations.map(station =>
+        <article key={station.number + station.address}><strong>Station {station.number} · {station.name}</strong><p>{station.category} · {station.address}</p>
           {station.apparatus && <p><Truck size={16} aria-hidden="true"/> {station.apparatus}</p>}
-          {station.contact && <small>{[station.contact.role, station.contact.name, station.contact.phone].filter(Boolean).join(' · ')}</small>}
-        </article>)}</div></>}
+          {station.contact && <small>{[station.contact.role, station.contact.name, station.contact.phone, station.contact.email].filter(Boolean).join(' · ')}</small>}
+        </article>)}</div></React.Fragment>)}
       {nerisId && <NerisDepartmentStations id={nerisId} autoLoad/>}
-      {!directory?.stations.length && !nerisId && <p>No public station assignments on file.</p>}
+      {!directories.some(directory=>directory.stations.length) && !nerisId && <p>No public station assignments on file.</p>}
       {stationDevices}
     </>}
   </section>;

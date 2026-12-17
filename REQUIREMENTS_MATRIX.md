@@ -230,3 +230,7 @@ December 17 portfolio mapping: candidate delivery of original equipment mentions
 
 
 December 17 documentary source record consumer: original value, source, purchasing and funding status, revision and native contract fields are bound to canonical equipment mentions by exact source ordinal. Keep national parent requirements open pending generated validation and exact-head CI.
+
+December 17 retained municipal leadership correction: existing People, Sources, Discovery, preparation and account planning requirements remain in progress. The five existing native provider associations now preserve 28 original contact authority/field-validation dispositions and one corroborating locator, without adding provider relationships or asserting current employment or purchasing authority. Exact candidate CI and runtime verification remain open.
+
+December 17 station-directory delivery: retain directory editions and visit/station contact source and scope. Counts describe observations, not physically distinct active sites. The station, county, Discovery and preparation requirements remain in progress until full population and rendered verification pass.

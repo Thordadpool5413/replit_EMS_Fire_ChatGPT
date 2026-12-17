@@ -1,3 +1,4 @@
+import {providerStationDirectories} from '../services/reconcileProviderEvidence';
 import minnesotaGrants from '../data/minnesotaAmbulanceGrants.json';
 import { minnesotaGrantSource } from '../data/interstateProviderEvidence';
 import { MedicaidAmbulanceTotals } from './MedicaidAmbulanceTotals';
@@ -180,7 +181,7 @@ export function ProviderEvidenceStatus({ evidence }: { evidence?: ProviderEviden
           ['Quality and outcomes', evidence?.quality?.length],
           ['Billing', (evidence?.billing?.length ?? 0) + (evidence?.billingDenials?.length ?? 0)],
           ['Contacts', evidence?.contacts?.length],
-          ['Station directory', (evidence?.stationDirectory?.stations.length ?? 0) + (evidence?.stationDirectories?.reduce((n, row) => n + row.stations.length, 0) ?? 0)],
+          ['Station directory', providerStationDirectories(evidence).reduce((n, row) => n + row.stations.length, 0)],
           ['Explicit service areas', evidence?.serviceAreas?.length],
           ['Procurement events', evidence?.procurement?.length],
         ].map(([label, count]) => <li key={label as string}>

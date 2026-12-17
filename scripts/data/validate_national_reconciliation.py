@@ -581,6 +581,43 @@ def validate(d):
                 x,y=geom.get('x'),geom.get('y')
                 if wgs84 and type(x) in (int,float) and type(y) in (int,float) and -180<=x<=180 and -90<=y<=90 and (x or y): station_points[key]=(x,y)
     assert len(station_original)==station_manifest["sourceCount"]
+    def contact_archive(folder,member):
+        base=Path("scripts/data/evidence")/folder/"2026-11-26"
+        manifest=read(base/"manifest.json")
+        with (base/"original.zip").open("rb") as file:
+            assert hashlib.file_digest(file,"sha256").hexdigest()==manifest["archiveSha256"]
+        with zipfile.ZipFile(base/"original.zip") as archive:
+            raw=archive.read(member)
+        assert hashlib.sha256(raw).hexdigest()==manifest["members"][member]["sha256"]
+        return json.loads(raw)
+    # Replay the unique native physical headquarters address and source
+    # agency-name/FDID proof independently of the TypeScript association rule.
+    fire=contact_archive("usfa-native-national","source/native-usfa.json")
+    native_fire_rows={r["sourceRowNumber"]:r["native"] for r in fire["rows"]}
+    def hq_words(v):return " ".join(re.findall(r"[a-z0-9]+",(v or "").lower()))
+    def hq_address(street,city,state,postal):
+        if not re.fullmatch(r"[A-Z]{2}",state or "") or not re.fullmatch(r"\d{5}(?:-\d{4})?",postal or "") or not re.match(r"^\d",street or "") or not hq_words(city) or not re.search(r"[a-z]",street,re.I):return None
+        replacements={"road":"rd","avenue":"ave","street":"st","boulevard":"blvd","drive":"dr","highway":"hwy","north":"n","south":"s","east":"e","west":"w"}
+        return (state," ".join(replacements.get(w,w) for w in hq_words(street).split()),hq_words(city),postal[:5])
+    def hq_native_address(r):return hq_address(r["HQ addr1"],r["HQ city"],r["HQ state"],r["HQ zip"])
+    hq_address_counts=Counter(k for r in native_fire_rows.values() if (k:=hq_native_address(r)))
+    hq_accepted={}
+    for link in fire["baselineReconciliation"]:
+        if link["outcome"]!="exact-fdid-state-name-city-zip" or len(link["nativeSourceRowNumbers"])!=1:continue
+        r=native_fire_rows[link["nativeSourceRowNumbers"][0]]
+        assert link["primaryKey"]=="FDID:"+r["HQ state"]+":"+r["FDID"]
+        k=hq_native_address(r)
+        if k and hq_address_counts[k]==1 and not r["HQ addr2"].strip():hq_accepted[link["primaryKey"]]=r
+    def hq_name(v):
+        v=re.sub(r"^(city|town|village) of ","",hq_words(v))
+        v=re.sub(r"\bdept\b","department",v)
+        v=re.sub(r"\bvol\b","volunteer",v)
+        v=" ".join(w for w in v.split() if w!="and")
+        v=re.sub(r"\bfire co\b","fire company",v)
+        v=re.sub(r"\bvfd\b","volunteer fire department",v)
+        v=re.sub(r"\bfd\b","fire department",v)
+        return re.sub(r"\s+(?:inc|incorporated)$","",v).strip()
+    hq_neris_sites={}
     station_seen=set()
     station_delivery=Counter()
     funding_geography={}
@@ -745,6 +782,29 @@ def validate(d):
                 assert entry["claimedKey"]==provider
                 assert provider in entry["candidateKeys"]
                 assert set(entry["candidateKeys"])=={provider}
+            if entry["basis"]=="native_fdid_name_verified_usfa_hq_address":
+                assert entry["claimedKey"]==provider=="FDID:"+st+":"+original["FDID"].strip()
+                assert entry["candidateKeys"]==[provider] and not entry.get("stationId") and not (original.get("ADDRESS2") or "").strip()
+                native=hq_accepted[provider]
+                address=hq_address(original["ADDRESS"],original["CITY"],original["STATE"],original["ZIP"])
+                assert address and address==hq_native_address(native)
+                name,reported=hq_name(native["Fire dept name"]),hq_name(original["NAME"])
+                assert re.search(r"\b(?:fire|rescue|ems|emergency)\b",name)
+                assert re.search(r"[a-z]",re.sub(r"\b(?:fire|department|rescue|district|volunteer|station|county|ems|emergency|services|service|city|town|township|village|company|of|the)\b","",name))
+                assert reported==name or (reported.startswith(name+" ") and re.fullmatch(r"(?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [a-z0-9]+)?",reported[len(name)+1:]))
+                if st not in hq_neris_sites:
+                    physical=defaultdict(list)
+                    for parent in read(app_root/"public/registry/neris-stations"/(st+".json")):
+                        for child in parent["stations"]:
+                            a=child["address"]
+                            if child["parentNameConflict"] or not child["physicalStreetFormat"] or a[3]!=st:continue
+                            # Match the historical site-key convention for
+                            # vetoes even if the current postal text is malformed.
+                            postal=a[4] or ""
+                            k=hq_address(a[0],a[2],a[3],postal[:5])
+                            if k:physical[k].append("NERIS:"+parent["id"])
+                    hq_neris_sites[st]=physical
+                assert all(native_routes.get(k)==native_routes[provider] for k in hq_neris_sites[st].get(address,[]))
             if entry["basis"]=="native_station_name_address_parent_retired_key":
                 assert entry["claimedKey"]!=provider and entry["claimedKey"] not in native_routes
                 assert set(entry["candidateKeys"])=={provider} and site.get("stationId")
@@ -1157,19 +1217,9 @@ def validate(d):
     expected["archive-contacts"]=ops["archiveContacts"]["eligibleRecords"]
     # Read independently from the two checksum-pinned original public
     # organization archives, without relying on the contact projection.
-    def contact_archive(folder,member):
-        base=Path("scripts/data/evidence")/folder/"2026-11-26"
-        manifest=read(base/"manifest.json")
-        with (base/"original.zip").open("rb") as file:
-            assert hashlib.file_digest(file,"sha256").hexdigest()==manifest["archiveSha256"]
-        with zipfile.ZipFile(base/"original.zip") as archive:
-            raw=archive.read(member)
-        assert hashlib.sha256(raw).hexdigest()==manifest["members"][member]["sha256"]
-        return json.loads(raw)
     contact_original={}
     contact_localities={}
-    fire=contact_archive("usfa-native-national","source/native-usfa.json")
-    source_rows={r["sourceRowNumber"]:r["native"] for r in fire["rows"]}
+    source_rows=native_fire_rows
     for link in fire["baselineReconciliation"]:
         if link["outcome"]!="exact-fdid-state-name-city-zip" or len(link["nativeSourceRowNumbers"])!=1:continue
         r=source_rows[link["nativeSourceRowNumbers"][0]]

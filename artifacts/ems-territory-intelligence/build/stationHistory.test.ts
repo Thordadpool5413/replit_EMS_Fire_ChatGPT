@@ -154,3 +154,21 @@ test('native historical archive exposes WGS84 reported points and FIPS without a
  assert.equal(ak.GEOPREC,'ONENTITY');
  assert.deepEqual(points.get('AK/5366'),{latitude:58.301127937766125,longitude:-134.42170887093334});
 });
+
+test('exact native FDID, distinctive normalized operator and unique USFA HQ address recover historical association only',()=>{
+ const native=new Map([[canonical,{name:'Alpine Volunteer Fire Department, Inc.',state:'FL',street:'10 Main St',city:'Town',zip:'32901'}]]);
+ const canonicalNames=new Map([[canonical,'Alpine Volunteer Fire Department, Inc.']]);
+ const dispositions:HistoricStationDisposition[]=[];
+ const r=row({NAME:'ALPINE VFD STATION 1'});
+ const result=matchHistoricStations('FL',[r],[],canonicalNames,dispositions,new Map(),native);
+ assert.equal(result[canonical].length,1);
+ assert.equal(result[canonical][0].identityBasis,'native_fdid_name_verified_usfa_hq_address');
+ assert.equal(result[canonical][0].stationId,undefined);
+ assert.equal(dispositions[0].claimedKey,canonical);
+ assert.deepEqual(dispositions[0].candidateKeys,[canonical]);
+ for(const r of [row({NAME:'ALPINE VALLEY VFD'}),row({NAME:'ALPINE VFD',ADDRESS:'12 Main St'}),row({NAME:'ALPINE VFD',ADDRESS2:'Suite 2'}),row({NAME:'ALPINE VFD',FDID:'76543'}),row({NAME:'ALPINE VFD',STATE:'GA'}),row({NAME:'ALPINE VFD',ZIP:'32902'})]){
+   assert.deepEqual(matchHistoricStations('FL',[r],[],canonicalNames,[],new Map(),native),{});
+ }
+ const other:NerisCatalogDepartment={id:'FD99999999',name:'Other Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ assert.deepEqual(matchHistoricStations('FL',[r],[other],new Map([...canonicalNames,['NERIS:FD99999999','Other Fire Department']]),[],new Map(),native),{});
+});

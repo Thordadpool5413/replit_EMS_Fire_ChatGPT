@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, loadPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage, documentaryResearchQueue,portfolioPurchasingEvidence,portfolioPurchasingContext } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, loadPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage, documentaryResearchQueue,portfolioPurchasingEvidence,portfolioPurchasingContext,portfolioDocumentaryPurchasingRecords,selectDocumentaryPurchasingRecords } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -175,4 +175,33 @@ test('portfolio purchasing context preserves retained Chicago purchasing authori
  assert.deepEqual(reconcilePurchasingLifecycle(projected,'2026-12-17'),original);
  assert.deepEqual(providerAuthorityLinks(projected),providerAuthorityLinks(evidence));
  assert.ok(!('contacts' in projected!));
+});
+
+test('documentary source rows preserve unbound award amounts, exact roles and procurement without joining by title',()=>{
+ const source={label:'Original government report',date:'2025-02-01',url:'https://example.gov/award'};
+ const evidence={registryKey:'FDID:FL:1',registryName:'Example',funding:[
+  {title:'AED grant',status:'Awarded' as const,amount:23500,stateAward:15000,localMatch:8500,projectTotal:23500,recipient:'Example FD',evidenceId:'grant-123',awardCode:'A-123',basis:'Original award',source,previousReports:[{amount:22000,note:'Earlier report',source}]},
+  {title:'AED grant',status:'Requested' as const,amount:1000,basis:'Separate request',source},
+  {title:'PPE grant',status:'Awarded' as const,amount:100000,basis:'Unrelated funding',source},
+ ],procurement:[{evidenceId:'contract-987',transactionId:'proc-987',title:'2 LIFEPAK 35',details:'LIFEPAK 35 and 1 AED Plus',status:'Awarded' as const,amount:48000,amountBasis:'Contract ceiling' as const,eventDate:'2025-02-01',startsOn:'2025-02-02',endsOn:'2028-02-02',retrievedOn:'2025-02-02',source}]};
+ const refs=providerEquipmentReferenceRows(evidence);
+ const records=portfolioDocumentaryPurchasingRecords(evidence);
+ assert.deepEqual(records.map(g=>[g.kind,g.sourceIndex,g.record.amount,g.referenceIndexes.length]),[['funding',0,23500,1],['funding',1,1000,1],['procurement',0,48000,3]]);
+ assert.equal(portfolioPurchasingEvidence(evidence)?.funding,undefined);
+ const a={...provider('1','FL',[]),documentReferenceFamilies:['aed','monitor'] as ('aed'|'monitor')[],documentReferences:refs,documentaryPurchasingRecords:records};
+ const b={...provider('2','FL',[]),countyFips:'12095',countyName:'Orange'};
+ const snapshot=parsePortfolioEquipmentPriority(JSON.parse(JSON.stringify(buildPortfolioEquipmentPriority([a,b]))));
+ const actual=snapshot.population![0];
+ assert.equal(selectDocumentaryPurchasingRecords(actual,['monitor']).length,1);
+ assert.equal(selectDocumentaryPurchasingRecords(actual,['aed']).length,3);
+ for(const [state,county] of [['all','all'],['FL','all'],['FL','FL/12009']]){
+  const q=documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,state,county)!.providers,'aed','23500 A-123');
+  assert.equal(q.length,1);assert.equal(q[0].purchasingRecords.length,3);
+ }
+ assert.equal(documentaryResearchQueue(snapshot,snapshot.population!,'monitor','23500').length,0);
+ assert.equal(documentaryResearchQueue(snapshot,snapshot.population!,'aed','100000').length,0);
+ assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'FL','FL/12095')!.providers,'aed','23500').length,0);
+ assert.equal(snapshot.equipmentRecordCount,0);
+ assert.throws(()=>buildPortfolioEquipmentPriority([{...a,documentaryPurchasingRecords:records.slice(1)}]),/mention without original record/);
+ assert.throws(()=>buildPortfolioEquipmentPriority([{...a,documentaryPurchasingRecords:[{...records[0],referenceIndexes:[2]},...records.slice(1)]}]),/source mismatch/);
 });

@@ -1,8 +1,8 @@
 import { fetchCompressedCatalogJson } from './providerCatalogAssets';
-import type {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
+import {providerEquipmentTextReferences, providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {assetEvidenceFlags} from './equipmentAssetLifecycle';
 import { matchesProviderService, type ProviderServiceClassification } from './providerServiceClassification';
-import type { ProviderEquipmentEvidence, ProviderEvidence } from '../data/providerProfileEvidence';
+import type { ProviderEquipmentEvidence, ProviderEvidence, ProviderFundingEvidence, ProviderProcurementEvidence } from '../data/providerProfileEvidence';
 import { parseProviderProfileRef, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 
 export const PORTFOLIO_EQUIPMENT_PRIORITY = [
@@ -26,6 +26,7 @@ export type PortfolioEquipmentProviderInput = {
   documentReferenceFamilies?:PrimaryEquipmentCategory[];
   /** Exact source-bound textual mentions; independent of structured equipment. */
   documentReferences?:ReturnType<typeof providerEquipmentReferenceRows>;
+  documentaryPurchasingRecords?:DocumentaryPurchasingRecord[];
   purchasingEvidence?:Pick<ProviderEvidence,'registryKey'|'registryName'|'funding'|'procurement'>;
   equipment: ProviderEquipmentEvidence[];
 };
@@ -50,6 +51,41 @@ export function referenceOnlyFamilies(provider:Pick<PortfolioDirectoryProvider,'
 export function portfolioDocumentReferences(provider:Pick<PortfolioDirectoryProvider,'documentReferences'>,families:readonly string[]){
  return (provider.documentReferences??[]).filter(r=>families.includes(r.family));
 }
+export type DocumentaryPurchasingRecord=(
+ {kind:'funding';record:ProviderFundingEvidence}|{kind:'procurement';record:ProviderProcurementEvidence}
+)&{sourceIndex:number;referenceIndexes:number[]};
+/** Source ordinal derives from the same canonical extractor, not a title, dollar
+ * amount, recipient name or product match. One original row per source index,
+ * even when its title, detail and archive transactions contain many mentions. */
+export function portfolioDocumentaryPurchasingRecords(evidence:ProviderEvidence|undefined):DocumentaryPurchasingRecord[]{
+ if(!evidence)return [];
+ const groups=new Map<string,DocumentaryPurchasingRecord>();
+ let offset=0;
+ for(const entry of providerEquipmentTextReferences(evidence)){
+  const [kind,indexText]=entry.key.split(':');
+  const sourceIndex=Number(indexText),key=kind+':'+indexText;
+  if(!Number.isSafeInteger(sourceIndex)||sourceIndex<0)throw Error('Invalid documentary purchasing ordinal');
+  let group=groups.get(key);
+  if(!group){
+   if(kind==='funding'&&evidence.funding?.[sourceIndex])group={kind,sourceIndex,referenceIndexes:[],record:evidence.funding[sourceIndex]};
+   else if(kind==='procurement'&&evidence.procurement?.[sourceIndex])group={kind,sourceIndex,referenceIndexes:[],record:evidence.procurement[sourceIndex]};
+   else throw Error('Original documentary purchasing record missing');
+   groups.set(key,group);
+  }
+  for(const _ of entry.reference.mentions)group.referenceIndexes.push(offset++);
+ }
+ return [...groups.values()];
+}
+export function selectDocumentaryPurchasingRecords(provider:Pick<PortfolioDirectoryProvider,'documentReferences'|'documentaryPurchasingRecords'>,families:readonly string[]){
+ return (provider.documentaryPurchasingRecords??[]).filter(group=>group.referenceIndexes.some(i=>families.includes(provider.documentReferences?.[i]?.family??'')));
+}
+export function documentaryPurchasingSearchText(records:readonly DocumentaryPurchasingRecord[]){
+ return records.flatMap(g=>{
+  const r=g.record;
+  return [r.title,r.status,r.amount,r.transactionId,r.source.label,r.source.date,
+   ...(g.kind==='funding'?[g.record.evidenceId,g.record.awardCode,g.record.recipient,g.record.rowId,g.record.reportedCounty,g.record.amountBasis,g.record.stateAward,g.record.projectTotal,g.record.localMatch,g.record.fundingStatus,g.record.purchasingVehicle,g.record.spendBy,g.record.basis]:[g.record.evidenceId,g.record.supplier,g.record.amountBasis,g.record.eventDate,g.record.startsOn,g.record.endsOn,g.record.details])];
+ }).join(' ');
+}
 /** Reuse the canonical public transaction bindings without copying unrelated
  * contact, clinical or billing evidence into the geographic portfolio. */
 export function portfolioPurchasingEvidence(evidence:ProviderEvidence|undefined){
@@ -73,13 +109,14 @@ export function documentaryResearchQueue(snapshot:PortfolioEquipmentPrioritySnap
   const families=referenceOnlyFamilies(provider,byKey.get(key)??[],category);
   if(!families.length)return [];
   const references=portfolioDocumentReferences(provider,families);
+  const purchasingRecords=selectDocumentaryPurchasingRecords(provider,families);
   const labels=families.map(f=>PORTFOLIO_EQUIPMENT_PRIORITY.find(item=>item.category===f)!.label);
-  const searchable=[provider.name,provider.city,provider.ref.state,...equipmentDirectoryCounties({...provider,equipment:[]}).map(c=>c.name),...families,...labels,equipmentDocumentSearchText(references)].join(' ').toLocaleLowerCase();
+  const searchable=[provider.name,provider.city,provider.ref.state,...equipmentDirectoryCounties({...provider,equipment:[]}).map(c=>c.name),...families,...labels,equipmentDocumentSearchText(references),documentaryPurchasingSearchText(purchasingRecords)].join(' ').toLocaleLowerCase();
   // Match numeric components in full: a provider number must not match a
   // fragment of a county FIPS code or a different numbered provider.
   const numericTokens=new Set(searchable.match(/\d+/g)??[]);
   if(!terms.every(term=>/^\d+$/.test(term)?numericTokens.has(term):searchable.includes(term)))return [];
-  return [{provider,key,families,labels,references}];
+  return [{provider,key,families,labels,references,purchasingRecords}];
  }).sort((a,b)=>b.families.length-a.families.length||a.provider.ref.state.localeCompare(b.provider.ref.state)||a.provider.name.localeCompare(b.provider.name)||a.key.localeCompare(b.key));
 }
 
@@ -170,6 +207,24 @@ export function buildPortfolioEquipmentPriority(
       if(!Array.isArray(refs)||refs.some(r=>!r||!PRIMARY_EQUIPMENT_CATEGORIES.includes(r.family)||typeof r.originalText!=='string'||typeof r.matchedText!=='string'||!r.matchedText||!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.start<0||r.end<=r.start||r.originalText.slice(r.start,r.end)!==r.matchedText||!r.source?.label||!r.source.date||!/^https:\/\//i.test(r.source.url)||!r.sourceField||!r.role||!r.title||!r.status))throw Error('Invalid equipment document source: '+key);
       if(JSON.stringify([...new Set(refs.map(r=>r.family))].sort())!==JSON.stringify([...(provider.documentReferenceFamilies??[])].sort()))throw Error('Equipment document families and original values disagree: '+key);
     }
+    if(provider.documentaryPurchasingRecords!==undefined){
+      const groups=provider.documentaryPurchasingRecords,refs=provider.documentReferences??[];
+      if(!Array.isArray(groups))throw Error('Invalid documentary purchasing records: '+key);
+      const claimed=new Set<number>(),ordinals=new Set<string>();
+      for(const g of groups){
+        const id=g.kind+':'+g.sourceIndex;
+        if(!['funding','procurement'].includes(g.kind)||!Number.isSafeInteger(g.sourceIndex)||g.sourceIndex<0||ordinals.has(id)||!g.record?.source?.url||!Array.isArray(g.referenceIndexes)||!g.referenceIndexes.length)throw Error('Invalid documentary purchasing source: '+key);
+        ordinals.add(id);
+        const expected=providerEquipmentReferenceRows({registryKey:'document',registryName:'document',...(g.kind==='funding'?{funding:[g.record]}:{procurement:[g.record]})});
+        const actual=g.referenceIndexes.map(i=>{
+          if(!Number.isSafeInteger(i)||i<0||i>=refs.length||claimed.has(i))throw Error('Invalid documentary purchasing mention index: '+key);
+          claimed.add(i);
+          return refs[i];
+        });
+        if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('Documentary purchasing source mismatch: '+key);
+      }
+      if(claimed.size!==refs.length)throw Error('Documentary purchasing mention without original record: '+key);
+    }
     if(provider.purchasingEvidence){
       const e=provider.purchasingEvidence;
       if(!e.registryKey||!e.registryName||Object.keys(e).some(k=>!['registryKey','registryName','funding','procurement'].includes(k))||e.funding?.some(r=>!r.transactionId?.trim())||e.procurement?.some(r=>!r.transactionId?.trim()||!r.evidenceId))throw Error('Invalid portfolio purchasing context: '+key);
@@ -233,7 +288,7 @@ export function parsePortfolioEquipmentPriority(value: unknown): PortfolioEquipm
     if(byKey.size!==snapshot.providers.length)throw Error('Duplicate equipment evidence route');
     rebuilt=buildPortfolioEquipmentPriority(snapshot.population.map(p=>{
       const row=byKey.get(portfolioProviderKey(p.ref));
-      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||JSON.stringify(row.serviceClassification)!==JSON.stringify(p.serviceClassification)||JSON.stringify(row.documentReferenceFamilies)!==JSON.stringify(p.documentReferenceFamilies)||JSON.stringify(row.documentReferences)!==JSON.stringify(p.documentReferences)||JSON.stringify(row.purchasingEvidence)!==JSON.stringify(p.purchasingEvidence)||
+      if(row&&(row.name!==p.name||row.kind!==p.kind||row.city!==p.city||row.countyFips!==p.countyFips||JSON.stringify(row.serviceClassification)!==JSON.stringify(p.serviceClassification)||JSON.stringify(row.documentReferenceFamilies)!==JSON.stringify(p.documentReferenceFamilies)||JSON.stringify(row.documentReferences)!==JSON.stringify(p.documentReferences)||JSON.stringify(row.purchasingEvidence)!==JSON.stringify(p.purchasingEvidence)||JSON.stringify(row.documentaryPurchasingRecords)!==JSON.stringify(p.documentaryPurchasingRecords)||
         JSON.stringify(equipmentDirectoryCounties(row))!==JSON.stringify(equipmentDirectoryCounties({...p,equipment:[]}))))throw Error('Equipment evidence and directory scope disagree');
       return {...p,equipment:row?.equipment??[]};
     }));

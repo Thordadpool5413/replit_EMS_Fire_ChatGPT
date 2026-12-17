@@ -261,3 +261,6 @@ Mapping-only owner direction: extend the existing source-to-consumer pipeline wi
 
 
 December 17 continuation: connect original provider-bound documentary equipment values and exact transaction-bound purchasing evidence to the national/state/county equipment portfolio, including the reports filter and capital-plan/lifecycle consumer. Retain the separate evidence and opportunity denominators; see docs/retained-integration-execution-20261217.md.
+
+
+December 17 original documentary purchasing record continuation: from verified PR #475, connect exact retained source ordinals for original funding and procurement to the existing filtered equipment report. Include awards lacking a transaction identifier and earlier reported amounts without changing commercial qualification or installed-equipment counts.

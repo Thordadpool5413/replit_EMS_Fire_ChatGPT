@@ -90,10 +90,14 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
    if(questions.length)workflowResearch[e.family]=questions.map(q=>q.id).sort();
   }
  }
+ // For documentary portfolio delivery, bind each original funding/procurement
+ // record to its canonical registered field row before the separate report
+ // projection. This receipt contains only typed digests, not duplicate values.
+ const documentaryPurchasingSourceDigests=c.groups.some(g=>g.id==='equipment-document-references'&&g.rows.length)?Object.fromEntries(c.groups.filter(g=>g.id==='funding'||g.id==='procurement').map(g=>[g.id,g.rows.map(row=>sha256(JSON.stringify(canonicalFields(row))))])):undefined;
  const functionalDestinations=functionalDestinationCounts(c.groups);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[0],0),counts.projectionRows);
  assert.equal(Object.values(functionalDestinations).reduce((n,v)=>n+v[1],0),counts.registeredFields);
- return {counts,functionalDestinations,...(usfaOperations.length?{usfaOperations}:{}),...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
+ return {counts,functionalDestinations,...(documentaryPurchasingSourceDigests?{documentaryPurchasingSourceDigests}:{}),...(usfaOperations.length?{usfaOperations}:{}),...(Object.keys(clinicianResearch).length?{clinicianResearch}:{}),...(Object.keys(workflowResearch).length?{workflowResearch}:{}),...(medicaidObservations.length?{medicaidObservations}:{}),...(Object.keys(contactObservations).length?{contactObservations}:{}),...(Object.keys(afgObservations).length?{afgObservations}:{}),...(Object.keys(physicianSourceIds).length?{physicianSourceIds}:{}),groupRows:Object.fromEntries(c.groups.map(g=>[g.id,g.rows.length])),valueDigest:sha256(JSON.stringify(c.observations.map(o=>[o.groupId,canonicalFields(o.fields)]))),...(includeValues?{rows:c.observations.map(o=>({groupId:o.groupId,sourceRecordId:o.sourceRecordId,associationId:o.associationId,observationId:o.observationId,revisionId:o.revisionId,scope:o.scope,fields:o.fields}))}:{})};
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 import json
+import hashlib
 import gzip
 import unicodedata
 import re
@@ -15,6 +16,23 @@ def read_compressed_asset(path):
     with gzip.open(path.with_suffix(".json.gz"), "rb") as compressed:
         assert compressed.read() == raw, f"Published gzip asset differs from the original JSON: {path.name}"
     return json.loads(raw)
+def typed_registered_row_digest(row, fields):
+    # Reconstruct the canonical registry scalar paths independently from the
+    # exact original row delivered to the geographic report.
+    values=[]
+    def walk(value, field="", path=""):
+        if value is None or value=="":return
+        if isinstance(value,list):
+            for i,item in enumerate(value,1):walk(item,field+"[]",path+"["+str(i)+"]")
+        elif isinstance(value,dict):
+            for k,v in value.items():walk(v,field+"."+k if field else k,path+"."+k if path else k)
+        elif field in fields:
+            kind="boolean" if isinstance(value,bool) else "number" if isinstance(value,(int,float)) else "string"
+            values.append([field,path,kind,value])
+    walk(row)
+    def compact(x):return json.dumps(x,ensure_ascii=False,separators=(",",":"))
+    return hashlib.sha256(compact(sorted(values,key=lambda x:compact(x).encode("utf-16-be"))).encode("utf-8")).hexdigest()
+
 def verify_workflow_research(d, states, physician_original, physician_expected, clinical_projection):
     """Independently reconstruct native clinician research eligibility and
     required operating-context dimensions from already validated retained records.
@@ -909,9 +927,11 @@ def validate(d):
         assert p["serviceClassification"]==equipment_population[key]["serviceClassification"],key
         assert p.get("documentReferences")==equipment_population[key].get("documentReferences"),key
         assert p.get("purchasingEvidence")==equipment_population[key].get("purchasingEvidence"),key
+        assert p.get("documentaryPurchasingRecords")==equipment_population[key].get("documentaryPurchasingRecords"),key
         equipment_rows[key]=p["equipment"]
     equipment_counts=Counter()
     portfolio_delivery=Counter()
+    documentary_record_fields={g["id"]:set(g["fields"]) for g in read(Path("DATA_DISPLAY_MAPPING.json"))["fullStackLineage"]["groups"] if g["id"] in ("funding","procurement")}
     portfolio_states=Counter()
     portfolio_counties=set()
     asset_context_counts=Counter()
@@ -976,6 +996,34 @@ def validate(d):
                     assert doc["status"] and doc["role"] and doc["title"] and doc["sourceField"],key
                     for field in ("model","manufacturer","quantity","contractStartsOn","contractEndsOn"):
                         if field in doc:portfolio_delivery["mentionsWith:"+field]+=1
+            groups=p.get("documentaryPurchasingRecords",[])
+            claimed=set()
+            original_ordinals=set()
+            for g in groups:
+                kind=g["kind"]
+                ordinal=g["sourceIndex"]
+                assert kind in ("funding","procurement") and type(ordinal) is int and 0<=ordinal<receipt.get(kind,0),key
+                assert (kind,ordinal) not in original_ordinals,key
+                original_ordinals.add((kind,ordinal))
+                record=g["record"]
+                digests=source_receipts[route]["documentaryPurchasingSourceDigests"][kind]
+                assert len(digests)==receipt[kind],key
+                assert typed_registered_row_digest(record,documentary_record_fields[kind])==digests[ordinal],(key,kind,ordinal)
+                assert g["referenceIndexes"],key
+                for i in g["referenceIndexes"]:
+                    assert type(i) is int and 0<=i<len(documents) and i not in claimed,key
+                    claimed.add(i)
+                    doc=documents[i]
+                    if kind=="procurement":
+                        assert doc["recordId"]==record["evidenceId"] and doc["source"]==record["source"],key
+                        assert doc["originalText"]==record[doc["sourceField"].removeprefix("procurement.")],key
+                    elif doc["sourceField"]==(record.get("equipmentSource") or {}).get("field") or doc["sourceField"]=="funding.title":
+                        assert doc["source"]==record["source"],key
+                        assert doc["originalText"]==((record.get("equipmentSource") or {}).get("text") or record["title"]),key
+                portfolio_delivery["originalDocumentary:"+kind]+=1
+                if record.get("amount") is not None:portfolio_delivery["originalDocumentary:"+kind+":amount"]+=1
+                if kind=="funding" and not record.get("transactionId"):portfolio_delivery["originalDocumentary:funding:noTransactionId"]+=1
+            assert claimed==set(range(len(documents))),key
             purchasing=p.get("purchasingEvidence")
             if purchasing:
                 assert set(purchasing)<={"registryKey","registryName","funding","procurement"},key

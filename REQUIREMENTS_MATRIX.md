@@ -227,3 +227,6 @@ December 17: ATLAS-025/026/027, DISPLAY-040/041/042/044 and COVERAGE-058 remain 
 
 
 December 17 portfolio mapping: candidate delivery of original equipment mentions through the existing geographic equipment report and retained transaction context through its existing purchasing authority/lifecycle panel. Do not close parent national equipment, lifecycle, funding or procurement obligations until applicable technical release gates pass.
+
+
+December 17 documentary source record consumer: original value, source, purchasing and funding status, revision and native contract fields are bound to canonical equipment mentions by exact source ordinal. Keep national parent requirements open pending generated validation and exact-head CI.

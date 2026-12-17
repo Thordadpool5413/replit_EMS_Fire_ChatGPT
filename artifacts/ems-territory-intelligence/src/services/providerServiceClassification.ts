@@ -10,7 +10,7 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope';
   credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
@@ -62,10 +62,41 @@ function validTexasFirstResponderObservation(o:ServiceClassificationObservation)
   o.clinical===undefined&&o.communityParamedicine===undefined&&o.noMedical===undefined&&JSON.stringify(o.transport)==='["Nontransport"]';
 }
 
+// Ohio's agency directory explicitly reports the EMS Service Level, rather
+// than an individual certificate or a transport license. ORC 4766.01(A),(F)
+// defines ALS at the paramedic treatment scope and BLS at the basic EMT
+// treatment scope. Preserve the original level, and never infer transport,
+// a lower tier, active authority or equipment from this normalization.
+const OH_AGENCY_ROSTER='https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list';
+const OH_AGENCY_SOURCE='Ohio Department of Public Safety Division of EMS';
+const OH_SCOPE_DEFINITION='https://codes.ohio.gov/ohio-revised-code/section-4766.01';
+function ohioReportedClinicalScope(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ const identity=record.identity,original=identity?.serviceLevel;
+ if(record.stateCode!=='OH'||identity?.stateCode!=='OH'||identity.sourceName!=='State EMS'||identity.identifierKind!=='agency-code'||
+   record.source.name!==OH_AGENCY_SOURCE||identity.sourceAuthority!==OH_AGENCY_SOURCE||
+   record.source.url!==OH_AGENCY_ROSTER||identity.sourceUrl!==OH_AGENCY_ROSTER||
+   !/^[0-9]{2}-[A-Z0-9]+$/.test(identity.identifier)||record.registryKey!=='STATE-EMS:OH:agency-code:'+identity.identifier||
+   record.identifier!=='State agency code '+identity.identifier||
+   !validDay(record.source.date)||record.source.date<'2023-04-06'||record.source.date!==identity.sourceDate)return;
+ const clinical:Clinical[]|undefined=original==='Paramedic'?['Paramedic','ALS']:original==='EMT'?['EMT','BLS']:undefined;
+ if(!clinical||!original)return;
+ return {original,clinical,source:OH_AGENCY_SOURCE,url:OH_AGENCY_ROSTER,date:record.source.date,
+  basis:'oh-roster-clinical-scope',credentialId:identity.identifier,scopeSourceUrl:OH_SCOPE_DEFINITION};
+}
+function validOhioReportedClinicalScope(o:ServiceClassificationObservation){
+ return o.source===OH_AGENCY_SOURCE&&o.url===OH_AGENCY_ROSTER&&o.scopeSourceUrl===OH_SCOPE_DEFINITION&&
+  typeof o.credentialId==='string'&&/^[0-9]{2}-[A-Z0-9]+$/.test(o.credentialId)&&validDay(o.date)&&o.date>='2023-04-06'&&
+  ((o.original==='Paramedic'&&JSON.stringify(o.clinical)==='["Paramedic","ALS"]')||
+   (o.original==='EMT'&&JSON.stringify(o.clinical)==='["EMT","BLS"]'))&&
+  o.transport===undefined&&o.noMedical===undefined&&o.communityParamedicine===undefined&&
+  o.issued===undefined&&o.expires===undefined&&o.credentialStatus===undefined&&o.credentialScope===undefined;
+}
+
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{
  const observations:ServiceClassificationObservation[]=[];
  for(const record of records){
   const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
+  const ohioScope=ohioReportedClinicalScope(record);if(ohioScope){observations.push(ohioScope);continue;}
   const identity=record.identity,original=identity?.serviceLevel?.trim();
   if(identity?.sourceName!=='State EMS'||!original)continue;
   const table=record.stateCode==='FL'?florida:record.stateCode==='MA'?massachusetts:record.stateCode==='OH'?ohio:undefined;
@@ -101,8 +132,9 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope'].includes(o.basis)||
     (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
+    (o.basis==='oh-roster-clinical-scope'&&!validOhioReportedClinicalScope(o))||
     (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
     (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
     (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||

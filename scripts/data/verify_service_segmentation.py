@@ -160,6 +160,54 @@ def verify_texas_first_responder_registrations(population, roster, identity_ledg
             'newSourceClassificationProfiles':new_source,'associatedCounties':len(counties),
             'scope':'Nontransport scope of dated first-responder registrations only; no new identity, current operating authority or clinical level.'}
 
+def verify_ohio_clinical_scope(population, roster, identity_ledger):
+    # Independent source replay from exact accepted native agency-code memberships.
+    source_url='https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list'
+    scope_url='https://codes.ohio.gov/ohio-revised-code/section-4766.01'
+    assert roster['stateCode']=='OH' and roster['sourceUrl']==source_url
+    assert roster['sourceName']=='Ohio Department of Public Safety Division of EMS'
+    day=roster['sourceDate']
+    assert valid_day(day) and day>='2023-04-06'
+    native={r['identifier']:r for r in roster['records']}
+    assert len(native)==len(roster['records'])
+    expected=defaultdict(list)
+    accepted=set()
+    for entry in identity_ledger['records']:
+        key=entry['id'].rsplit('/',1)[-1]
+        if not key.startswith('STATE-EMS:OH:agency-code:') or entry['status']!='linked':continue
+        ident=key.split(':')[-1]
+        assert ident in native and ident not in accepted and entry['sourceState']=='OH',key
+        assert len(entry['routes'])==1 and entry['routes'][0]['state']=='OH',key
+        accepted.add(ident)
+        level=native[ident]['serviceLevel']
+        if level not in ('Paramedic','EMT'):continue
+        expected[entry['routes'][0]['route']].append({'basis':'oh-roster-clinical-scope',
+            'original':level,'clinical':[level,'ALS' if level=='Paramedic' else 'BLS'],
+            'source':roster['sourceName'],'url':source_url,'date':day,'credentialId':ident,'scopeSourceUrl':scope_url})
+    signature=lambda a:sorted(json.dumps(o,sort_keys=True,separators=(',',':')) for o in a)
+    seen=set();new=Counter();counties=set();changed_counties=set()
+    for p in population:
+        r=p['ref'];state=r['state'];route=r['source']+'/'+r['id']
+        obs=p['serviceClassification']['observations']
+        actual=[o for o in obs if o['basis']=='oh-roster-clinical-scope']
+        assert signature(actual)==signature(expected.get(route,[]) if state=='OH' else []),(state,route)
+        if not actual:continue
+        assert route not in seen;seen.add(route)
+        prior={v for o in obs if o['basis']!='oh-roster-clinical-scope' for v in o.get('clinical',[])}
+        mapped={o['clinical'][1] for o in actual}
+        fips={c['fips'] for c in p.get('associatedCounties',[])}
+        if p.get('countyFips'):fips.add(p['countyFips'])
+        counties.update(fips)
+        new.update(mapped-prior)
+        if mapped-prior:changed_counties.update(fips)
+    assert seen==set(expected)
+    return {'nativeAgencyRows':len(native),'acceptedAgencyRows':len(accepted),
+        'eligibleNativeRows':sum(r['serviceLevel'] in ('Paramedic','EMT') for r in native.values()),
+        'deliveredAgencyRows':sum(map(len,expected.values())),'profiles':len(seen),
+        'newAlsProfiles':new['ALS'],'newBlsProfiles':new['BLS'],'associatedCounties':len(counties),
+        'countiesWithNewClassification':len(changed_counties),
+        'scope':'State-reported clinical service level normalized using ORC 4766.01(A),(F), no transport or license inference.'}
+
 # Independent arithmetic oracle: no application JavaScript, no generated
 # vendor classification or production rollups used as source inputs.
 FAMILIES=('aed','monitor','cpr','ventilator')
@@ -277,6 +325,7 @@ def main():
     print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
     credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
+    ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)
@@ -318,8 +367,8 @@ def main():
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,
-              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration observations against accepted canonical routes; no current licensing or production certification.'}
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,
+              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

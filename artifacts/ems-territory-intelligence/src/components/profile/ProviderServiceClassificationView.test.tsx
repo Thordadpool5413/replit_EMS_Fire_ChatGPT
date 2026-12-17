@@ -72,3 +72,16 @@ test('Texas first-responder source, dates and scope render in both profile consu
  }
  assert.doesNotMatch(renderToStaticMarkup(<ProviderServiceClassificationView service={classifyProviderServices([])}/>),/Texas first-responder registration/);
 });
+
+test('Ohio source reported clinical scope renders original and normalized service level without transport',()=>{
+ const source='Ohio Department of Public Safety Division of EMS',url='https://ems.ohio.gov/ems-trauma-data/data-center-resources/ohio-ems-agency-list';
+ const scopeSourceUrl='https://codes.ohio.gov/ohio-revised-code/section-4766.01';
+ const service:Parameters<typeof ProviderServiceClassificationView>[0]['service']={...classifyProviderServices([]),clinical:['ALS','Paramedic'],observations:[{original:'Paramedic',clinical:['Paramedic','ALS'],source,url,date:'2026-12-01',basis:'oh-roster-clinical-scope',credentialId:'01-123',scopeSourceUrl}]};
+ for(const compact of [true,false]){
+  const html=renderToStaticMarkup(<ProviderServiceClassificationView service={service} compact={compact}/>);
+  assert.match(html,/Clinical: ALS \/ Paramedic/);
+  assert.match(html,/Transport: Unknown/);
+  assert.match(html,/01-123/);
+  assert.match(html,/https:\/\/codes\.ohio\.gov\/ohio-revised-code\/section-4766\.01/);
+ }
+});

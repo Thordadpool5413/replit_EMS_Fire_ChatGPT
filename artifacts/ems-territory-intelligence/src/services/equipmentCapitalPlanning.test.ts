@@ -144,3 +144,60 @@ test('ATLAS-017 through 020 retain exact historical source values without promot
  assert.equal(baker.equipment.status,'Proposed purchase');
  assert.equal(baker.equipment.assetContext?.quantityBasis,'requested');
 });
+
+test('Waterford and Teton source decisions preserve historical inventory, funding authority and distinct purchase stages',()=>{
+ const day='2026-12-16',get=(key:string)=>findProviderEvidenceByConfirmedKeys([key])!;
+ for(const [key,id,amount,qty,expectedState] of [
+  ['FDID:MI:06342','waterford-board-2026-03-09-item-11-4',99382.20,5,'authorization-followup'],
+  ['FDID:WY:39405','teton-bcc-2026-10-06-item-11',20366.29,1,'restricted-procurement']
+ ] as const){
+  const e=get(key);assert.ok(e,key);
+  const p=buildCapitalProjects(e.equipment??[],day).find(p=>p.projectId===id)!;
+  assert.ok(p,id);assert.equal(p.state,expectedState);assert.equal(p.activeCompetitiveNotice,false);
+  const o=p.observations[0],r=o.equipment;
+  assert.equal(r.quantity,qty);assert.equal(r.status,'Purchase approved');
+  assert.equal(r.assetContext?.quantityBasis,'authorized');assert.equal(o.project.packageAmount,amount);
+  assert.equal(o.project.availableFundingAmount,undefined);assert.equal(r.lastPurchasedOn,undefined);
+  assert.equal(r.acquiredOn,undefined);assert.equal(r.paidOn,undefined);
+  assert.equal(assetEvidenceFlags([r]).responseFleetInventory,false);
+  assert.equal(assetEvidenceFlags([r]).namedApparatus,false);
+  assert.equal(e.funding?.filter(f=>f.transactionId===id).length,1);
+  assert.equal(e.procurement?.filter(f=>f.transactionId===id).length,1);
+  assert.equal(e.funding?.find(f=>f.transactionId===id)?.amount,amount);
+  assert.equal(e.procurement?.find(f=>f.transactionId===id)?.amount,amount);
+  assert.ok(capitalObservationFields(o).some(([k,v])=>k==='Intended apparatus (not confirmed allocation)'&&v.includes('intended')||k==='Intended apparatus (not confirmed allocation)'&&v.includes('planned')));
+  const brief={payments:[],facts:[],evidence:{...e,equipment:[r]}} as unknown as PublicBrief;
+  const projection=projectPublicFields(brief);
+  assert.equal(projection.counts.mapped['equipment:assetContext.capitalProject.intendedApparatus'],1);
+  assert.equal(projection.counts.unmapped['equipment:assetContext.capitalProject.intendedApparatus'],undefined);
+  assert.ok(discoveryFacts(e).some(f=>f.topic==='Capital planning'&&f.source.url===r.source.url));
+ }
+ const waterford=get('FDID:MI:06342'),old=waterford.equipment?.find(r=>r.source.url.includes('_03092026-1603')&&r.status==='In service reported')!;
+ assert.equal(old.quantity,5);assert.equal(old.assetContext?.quantityBasis,'dated-inventory');
+ assert.equal(assetEvidenceFlags([old]).responseFleetInventory,true);
+ const wy=get('FDID:WY:39405'),existing=wy.equipment?.find(r=>r.source.url.includes('100611-Mechanical')&&r.status==='In service reported')!;
+ assert.equal(existing.quantity,undefined);assert.equal(existing.assetContext?.quantityBasis,'unresolved');
+ assert.equal(assetEvidenceFlags([existing]).responseFleetInventory,false);
+});
+
+test('Fresno budget reallocation and Redmond vendor quote are not paid funding, current inventory or active procurement',()=>{
+ const get=(key:string)=>findProviderEvidenceByConfirmedKeys([key])!;
+ const fresno=get('FDID:CA:10030'),f=fresno.funding?.find(f=>f.transactionId==='fresno-fy2026-motion-12')!;
+ assert.ok(f);assert.equal(f.amount,20000);assert.equal(f.status,'Approved');assert.equal(f.fiscalYear,2026);
+ assert.match(f.basis,/not an additional appropriation|Not an additional appropriation/);
+ assert.equal(fresno.procurement?.some(r=>r.transactionId===f.transactionId)??false,false);
+ const redmond=get('FDID:OR:00538'),id='redmond-board-2026-02-18-ems-equipment';
+ const p=buildCapitalProjects(redmond.equipment??[],'2026-12-16').find(p=>p.projectId===id)!;
+ assert.ok(p);assert.equal(p.activeCompetitiveNotice,false);
+ assert.equal(p.observations.length,2);assert.deepEqual(p.scopes.map(s=>s.category),['cpr','monitor']);
+ assert.deepEqual(p.observations.map(o=>o.equipment.quantity).sort((a,b)=>Number(a)-Number(b)),[3,9]);
+ for(const {equipment:r,project} of p.observations){
+  assert.equal(r.status,'Proposed purchase');assert.equal(r.assetContext?.quantityBasis,'requested');
+  assert.equal(r.serviceEnds,undefined);assert.equal(r.warrantyEnds,undefined);
+  assert.equal(project.packageAmount,574341);assert.equal(project.availableFundingAmount,undefined);
+  assert.equal(assetEvidenceFlags([r]).responseFleetInventory,false);
+ }
+ assert.equal(redmond.funding?.find(f=>f.transactionId===id)?.amount,400000);
+ assert.equal(redmond.funding?.find(f=>f.transactionId===id)?.status,'Requested');
+ assert.equal(redmond.procurement?.some(r=>r.transactionId===id)??false,false);
+});

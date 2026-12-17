@@ -1,8 +1,12 @@
 import copy
 import unittest
-from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope
+from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope, verify_massachusetts_ambulance_scope
 
 class MissouriServiceDeliveryTests(unittest.TestCase):
+    # Small fixture explicitly supplies no additional reviewed roster rows.
+    def verify_fixture(self, p, s, a):
+        return verify_missouri_credentials(p, s, a, {'observedOn':s['observedOn'],'records':[]}, {'observedOn':s['observedOn'],'sources':[]})
+
     def fixture(self):
         source={'observedOn':'2026-12-02','sources':[{'scope':'ground','identifierField':'service_license_number','url':'https://data.mo.gov/resource/e7p8-a69d.json','rows':[{'service_license_number':'1','service_classification':'Ground Ambulance','service_state':'MO'},{'service_license_number':'2','service_classification':'Ground Ambulance','service_state':'MO'}]}]}
         route='registry/usfa:MO:1'
@@ -13,14 +17,14 @@ class MissouriServiceDeliveryTests(unittest.TestCase):
 
     def test_conservation_and_incremental_count(self):
         p,s,a=self.fixture()
-        result=verify_missouri_credentials(p,s,a)
+        result=self.verify_fixture(p,s,a)
         self.assertEqual(result['sourceRows'],2)
         self.assertEqual(result['linkedRows'],1)
         self.assertEqual(result['heldRows'],1)
         self.assertEqual(result['newReportedTransportProfiles'],1)
         self.assertEqual(result['countiesWithCredentialProfiles'],1)
         p[0]['serviceClassification']['observations'].insert(0,{'basis':'neris-reported','transport':['Transport']})
-        self.assertEqual(verify_missouri_credentials(p,s,a)['newReportedTransportProfiles'],0)
+        self.assertEqual(self.verify_fixture(p,s,a)['newReportedTransportProfiles'],0)
 
     def test_wrong_route_lost_or_invented_values_fail(self):
         for kind in ('wrong-state','missing','wrong-clinical','held','duplicate'):
@@ -32,7 +36,51 @@ class MissouriServiceDeliveryTests(unittest.TestCase):
             if kind=='held': obs[0]['credentialId']='2'
             if kind=='duplicate': obs.append(copy.deepcopy(obs[0]))
             with self.subTest(kind=kind),self.assertRaises(AssertionError):
-                verify_missouri_credentials(p,s,a)
+                self.verify_fixture(p,s,a)
+
+    def test_reviewed_roster_crosswalk_checks_original_values(self):
+        p,s,a=self.fixture()
+        source=s['sources'][0];row=source['rows'][0]
+        row.update(service_name='Sample EMS',service_street_1='1 Main St',service_city='Sample',service_postal_code='65000',service_county='Sample')
+        npi='1609803097';route='registry/nppes:'+npi
+        p[0]['ref']['id']='nppes:'+npi
+        a['states']['MO'][0].update(status='mapped_reviewed_source_native_credential',candidates=[route])
+        role_source='https://data.mo.gov/resource/e7p8-a69d.json?role'
+        review={'observedOn':s['observedOn'],'records':[{'rosterScope':'ground','credential':'1','sourceObservedOn':s['observedOn'],'role':'Medical Director','agency':'Sample EMS','sourceLocation':{'street':'1 Main St','city':'Sample','zip':'65000','county':'Sample','state':'MO'},'sourceUrl':role_source,'person':'Fixture role','registryKey':'NPI:'+npi,'nppes':{'npi':npi,'enumerationType':'organization','status':'A'}}]}
+        direction={'observedOn':s['observedOn'],'sources':[{'scope':'ground','url':role_source,'rows':[dict(row,user_full_name='Fixture role',service_user_position='Medical Director')]}]}
+        self.assertEqual(verify_missouri_credentials(p,s,a,review,direction)['reviewedClinicalRosterCredentialProfiles'],1)
+        for fault in ('address','route','role'):
+            new_a,new_d=copy.deepcopy(a),copy.deepcopy(direction)
+            if fault=='address':new_d['sources'][0]['rows'][0]['service_street_1']='2 Main St'
+            if fault=='route':new_a['states']['MO'][0]['candidates']=['registry/usfa:MO:1']
+            if fault=='role':new_d['sources'][0]['rows'][0]['service_user_position']='Other'
+            with self.subTest(fault=fault),self.assertRaises(AssertionError):
+                verify_missouri_credentials(p,s,new_a,review,new_d)
+
+class MassachusettsAmbulanceScopeTests(unittest.TestCase):
+    def fixture(self):
+        url='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts'
+        name='Massachusetts Department of Public Health, Office of Emergency Medical Services'
+        def row(id,expiry):
+            return {'identifier':id,'stateCode':'MA','licenseStatus':'Current','serviceLevel':'BLS','issuedAt':'2025-01-01','expiresAt':expiry}
+        roster={'stateCode':'MA','sourceName':name,'sourceUrl':url,'exportUrl':'https://healthprofessionlicensing-api.mass.gov/api-public/export/data/license/196','exportFile':'Ambulance_Service_License_Data_Export_fixture.csv','scope':'Current Ambulance Service License records with a Massachusetts-reported organization address.','sourceDate':'2026-11-28','publishedTotal':2,'records':[row('AMB-0001','2027-01-01'),row('AMB-0002','2026-01-01')]}
+        route='registry/usfa:MA:1'
+        ledger={'records':[{'id':'state-ems/STATE-EMS:MA:license:'+r['identifier'],'status':'linked','sourceState':'MA','routes':[{'state':'MA','route':route}]} for r in roster['records']]}
+        obs={'basis':'ma-ambulance-license-scope','original':'BLS','clinical':['BLS'],'transport':['Transport'],'source':name,'url':url,'date':roster['sourceDate'],'credentialId':'AMB-0001','credentialStatus':'Current','issued':'2025-01-01','expires':'2027-01-01','scopeSourceUrl':'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111C/Section1'}
+        population=[{'ref':{'state':'MA','source':'registry','id':'usfa:MA:1'},'countyFips':'25001','serviceClassification':{'observations':[obs]}}]
+        return population,roster,ledger
+
+    def test_scope_conservation(self):
+        p,r,l=self.fixture();out=verify_massachusetts_ambulance_scope(p,r,l)
+        self.assertEqual([out[k] for k in ('nativeLicenseRows','eligibleNativeRows','deliveredLicenseRows','termConflictsHeld','newTransportProfiles')],[2,1,1,1,1])
+        for fault in ('wrong-scope','expired','wrong-provider','missing'):
+            p,r,l=self.fixture();obs=p[0]['serviceClassification']['observations']
+            if fault=='wrong-scope':obs[0]['transport']=['Nontransport']
+            if fault=='expired':obs[0]['credentialId']='AMB-0002'
+            if fault=='wrong-provider':p[0]['ref']['id']='usfa:MA:2'
+            if fault=='missing':obs.clear()
+            with self.subTest(fault=fault),self.assertRaises(AssertionError):
+                verify_massachusetts_ambulance_scope(p,r,l)
 
 class TexasFirstResponderDeliveryTests(unittest.TestCase):
     def fixture(self):

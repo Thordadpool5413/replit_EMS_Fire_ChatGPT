@@ -280,6 +280,83 @@ def verify_massachusetts_ambulance_scope(population, roster, identity_ledger):
             'newTransportProfiles':new_transport,'newReportedPairs':dict(new_pairs),'associatedCounties':len(counties),
             'scope':'Dated ambulance-license transport capability, not actual transport or active operating authority.'}
 
+def verify_kentucky_license_scope(population, roster, locations, identity_ledger):
+    # Independently replay exact organization and physical-address matches against
+    # retained source-native location keys; never infer from name alone.
+    source=roster['source']
+    assert source['authority']=='Kentucky Board of Emergency Medical Services'
+    assert source['workbookUrl']=='https://kbems.ky.gov/Legal/Documents/EMS_Agencies_2026-12-01.xlsx'
+    assert source['observedOn']=='2026-12-01'
+    assert source['workbookSha256']=='f94b0fa1ac49cbec00cd25ac70602ad3740fe463c5f1d3f004229bc70616b735'
+    assert roster['columns']==['name','licenseId','classification','organizationStatus','organizationType','permitLevel','primaryService','street','secondaryStreet','city','county','state','postalCode','serviceArea']
+    rows=roster['rows']; native={r[1]:r for r in rows}
+    assert len(rows)==len(native)==229 and all(len(r)==14 for r in rows)
+    abbreviations={'STREET':'ST','ROAD':'RD','AVENUE':'AVE','DRIVE':'DR','LANE':'LN','BOULEVARD':'BLVD','HIGHWAY':'HWY','COURT':'CT','PLACE':'PL','PARKWAY':'PKWY','NORTH':'N','SOUTH':'S','EAST':'E','WEST':'W'}
+    def norm(value):
+        return re.sub(r'[^A-Z0-9]+',' ',str(value or '').upper().replace('&',' AND ').replace("'",'').replace('’','')).strip()
+    def street(value):
+        return ' '.join(abbreviations.get(v,v) for v in norm(value).split())
+    def fingerprint(name,address,city,state,zip_code):
+        return norm(name),street(address),norm(city),state,str(zip_code or '')[:5]
+    by_fingerprint=defaultdict(list)
+    for l in locations:
+        address=l.get('address') or {}
+        if address.get('state')!='KY':continue
+        f=fingerprint(l['name'],address.get('street'),address.get('city'),'KY',address.get('zip'))
+        if all(f):by_fingerprint[f].append(l['key'])
+    native_routes=defaultdict(set)
+    for entry in identity_ledger['records']:
+        if entry.get('status')!='linked' or entry.get('sourceState')!='KY':continue
+        native_routes[entry['id'].rsplit('/',1)[-1]].update(r['route'] for r in entry['routes'] if r['state']=='KY')
+    matches={}; corroborated={}
+    for row in rows:
+        if row[11]!='KY' or row[8]:continue
+        f=fingerprint(row[0],row[7],row[9],row[11],row[12])
+        candidates=by_fingerprint[f]
+        if all(f) and len(candidates)==1 and re.fullmatch(r'(?:NPI:\d{10}|FDID:KY:[A-Z0-9]+)',candidates[0]):
+            matches[row[1]]=candidates[0]
+        elif all(f) and len(candidates)==2:
+            fire=[k for k in candidates if k.startswith('FDID:KY:')]
+            ems=[k for k in candidates if re.fullmatch(r'NPI:\d{10}',k)]
+            if len(fire)==len(ems)==1:
+                primary='registry/usfa:'+fire[0][5:]
+                if native_routes[fire[0]]==native_routes[ems[0]]=={primary}:
+                    matches[row[1]]=fire[0];corroborated[row[1]]=ems[0]
+    assert {r['licenseId']:r['corroboratingKey'] for r in roster['exactNativeLinks'] if r.get('corroboratingKey')}==corroborated
+    declared={r['licenseId']:r['key'] for r in roster['exactNativeLinks']}
+    assert len(declared)==len(roster['exactNativeLinks'])==len(set(declared.values()))
+    assert matches==declared,(sorted(matches.items()),sorted(declared.items()))
+    permits={'ALS/BLS 911 & Non-911 Response':['BLS','ALS'],'ALS/BLS 911 Scene Response Only':['BLS','ALS'],'BLS 911 & Non-911 Response':['BLS']}
+    service={'911 Response (Scene) with Transport Capability':['Transport'],'911 Response (Scene) without Transport Capability':['Nontransport']}
+    expected={}
+    for ident,key in matches.items():
+        r=native[ident]
+        route='registry/nppes:'+key[4:] if key.startswith('NPI:') else 'registry/usfa:'+key[5:]
+        expected[route]={'original':r[5]+' · '+r[6],'clinical':permits[r[5]],'transport':service[r[6]],
+            'source':source['authority'],'url':source['workbookUrl'],'date':source['observedOn'],'basis':'ky-native-license','credentialId':ident}
+    seen=set();counties=set();new_profiles=0;new_pairs=Counter()
+    for p in population:
+        ref=p['ref'];route=ref['source']+'/'+ref['id']
+        obs=p['serviceClassification']['observations']
+        actual=[o for o in obs if o.get('basis')=='ky-native-license']
+        wanted=[expected[route]] if ref['state']=='KY' and route in expected else []
+        assert actual==wanted,(ref,actual,wanted)
+        if not wanted:continue
+        assert route not in seen;seen.add(route)
+        original=native[actual[0]['credentialId']]
+        assert any(norm(c['name'])==norm(original[10]) for c in p.get('associatedCounties',[])) or norm(p.get('countyName'))==norm(original[10]),(ref,original[10])
+        prior=[o for o in obs if o.get('basis')!='ky-native-license']
+        new_profiles+=not any(o.get('clinical') or o.get('transport') for o in prior)
+        old_pairs={c+'/'+t for o in prior for c in o.get('clinical',[]) for t in o.get('transport',[])}
+        new_pairs.update({c+'/'+t for o in actual for c in o['clinical'] for t in o['transport']}-old_pairs)
+        counties.update(c['fips'] for c in p.get('associatedCounties',[]))
+        if p.get('countyFips'):counties.add(p['countyFips'])
+    assert seen==set(expected),(seen,set(expected))
+    return {'nativeLicenseRows':len(rows),'inStateAddressRows':sum(r[11]=='KY' for r in rows),
+        'outOfStateAddressRows':sum(r[11]!='KY' for r in rows),'exactLinkedRows':len(matches),'convergingFederalIdentityPairs':len(corroborated),
+        'unlinkedRows':len(rows)-len(matches),'newClassifiedProfiles':new_profiles,'associatedCounties':len(counties),
+        'newReportedPairs':dict(new_pairs),'scope':'Source-reported permit and primary-service classification, not present operating authority.'}
+
 # Independent arithmetic oracle: no application JavaScript, no generated
 # vendor classification or production rollups used as source inputs.
 FAMILIES=('aed','monitor','cpr','ventilator')
@@ -399,6 +476,7 @@ def main():
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
+    kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)
@@ -440,8 +518,8 @@ def main():
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,
-              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level / Massachusetts dated ambulance license scope observations against accepted canonical routes; no current licensing or production certification.'}
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,'kentuckyLicenseDelivery':kentucky_delivery,
+              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level / Massachusetts dated ambulance license scope / Kentucky native license observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

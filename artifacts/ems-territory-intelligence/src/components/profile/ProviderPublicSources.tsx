@@ -1,6 +1,6 @@
 import {FederalAwardDetailsFields} from '../FederalAwardEvidence';
 import { departmentAliases } from '../../services/departmentIdentity';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { FLORIDA_EMS_ROSTER_URL, loadFloridaRoster } from '../../services/floridaEmsRoster';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, Building2, CalendarDays, CarFront, CircleDollarSign, Mail, MapPin, Phone, Users } from 'lucide-react';
@@ -15,6 +15,7 @@ import {ProviderAssetAllocations} from './ProviderAssetLifecycle';
 import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
 import { providerContactReviewText, providerContactCorroboration } from '../../services/professionalContacts';
+import { providerStationDirectories } from '../../services/reconcileProviderEvidence';
 
 function ContactLinks({ contact }: { contact: ProviderContact }) {
   return <div className="pr-contact-links">
@@ -78,7 +79,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
     staleTime: 15 * 60_000,
     retry: false,
   });
-  const directories = evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : []);
+  const directories = providerStationDirectories(evidence);
   const comparison = legacy.data?.nerisParentCandidates ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Building2 size={22} aria-hidden="true" /> Stations &amp; apparatus</h2>

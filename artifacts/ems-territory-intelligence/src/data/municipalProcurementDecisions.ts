@@ -119,7 +119,66 @@ const approvals: MunicipalApproval[] = [
   },
 ];
 
-export const municipalProcurementDecisions: ProviderEvidence[] = approvals.map(({
+
+// Municipal records preserve dated fleet evidence, budget decisions, and procurement
+// stage independently. Shared transaction IDs prevent treating one authorization as
+// two independent monetary events. No proposed device is placed into installed stock.
+const waterfordDecision:ProviderEvidenceSource={label:'Waterford Township Board minutes, item 11.4',date:'2026-03-09',url:'https://www.waterfordmi.gov/AgendaCenter/ViewFile/Minutes/_03092026-1603#page=10'};
+const tetonDecision:ProviderEvidenceSource={label:'Teton County Board of County Commissioners minutes, item 11',date:'2026-10-06',url:'https://archive.tetonwyo.org/AgendaCenter/ViewFile/Minutes/_10062026-3136#page=1'};
+const tetonStaff:ProviderEvidenceSource={label:'Teton County Fire/EMS mechanical chest compression device staff report and quote 11267433',date:'2026-10-06',url:'https://tetoncountywy.gov/DocumentCenter/View/42346/100611-Mechanical-Chest-Compression-Device#page=1'};
+const fresnoBudget:ProviderEvidenceSource={label:'Fresno FY2025–2026 adopted budget, City Council motion 12, p. B-11',date:'FY2026',url:'https://www.fresno.gov/wp-content/uploads/2025/10/FY-2026-Adopted-Budget.pdf#page=88'};
+const redmondStaff:ProviderEvidenceSource={label:'Redmond Fire & Rescue staff recommendation submitted February 12, board packet February 18',date:'2026-02-12',url:'https://www.rdmfire-or.gov/files/f2bf951ce/RFR%2BBoard%2BPacket%2BFebruary%2B18%2C%2B2026.pdf#page=26'};
+const redmondQuote:ProviderEvidenceSource={label:'Redmond Fire & Rescue board packet, Stryker quote 11190796, version 1',date:'2026-02-05',url:'https://www.rdmfire-or.gov/files/f2bf951ce/RFR%2BBoard%2BPacket%2BFebruary%2B18%2C%2B2026.pdf#page=27'};
+const waterfordId='waterford-board-2026-03-09-item-11-4';
+const tetonId='teton-bcc-2026-10-06-item-11';
+const redmondId='redmond-board-2026-02-18-ems-equipment';
+const redmondProject:EquipmentCapitalProject={
+ projectId:redmondId,sourceRecordId:'11190796-v1',relationship:'exact-project',stage:'proposal',eventOn:'2026-02-05',scopeId:'ems-equipment-package',
+ fundingStatus:'budget-identified',packageAmount:574341,fundingBasis:'Vendor quote totals $574,341 including equipment, proposed service and data products, credits and shipping. Staff separately requested $400,000 from the capital budget; these amounts are not additive and the difference is unresolved.',
+ procurementMethod:'named-vendor',authority:'Redmond Fire & Rescue Board',limitation:'Quote expired April 30, 2026. Final approval, financing, order, delivery, service contract execution and available balance are not established.'
+};
+const documentaryLifecycleRecords:ProviderEvidence[]=[
+ {registryKey:'FDID:MI:06342',registryName:'Charter Township of Waterford',
+ equipment:[{
+  category:'cpr',model:'LUCAS',quantity:5,status:'In service reported',
+  details:'March 9 minutes describe five older LUCAS devices in service at the time of the board record; trade-in was proposed. Model version, actual retirement and current count are not verified.',
+  source:waterfordDecision,assetContext:{scope:'response-fleet',quantityBasis:'dated-inventory',events:[{kind:'in-service',date:'2026-03-09',note:'Five older devices reported in service in the board record; subsequent retirement not confirmed.'}]}
+ },{
+  category:'cpr',model:'LUCAS v3.1',manufacturer:'Stryker',quantity:5,status:'Purchase approved',approvedOn:'2026-03-09',
+  details:'Conditional release of $99,382.20 approved for five replacement systems and accessories, net of $15,000 trade-in credit and including $1,660.45 shipping. Exact device-only quoted price $20,716 each; no receipt or installation established.',
+  source:waterfordDecision,assetContext:{scope:'department-allocation',quantityBasis:'authorized',events:[{kind:'replacement-authorized',date:'2026-03-09',note:'Conditional approval for five replacement units.'}],capitalProject:{
+   projectId:waterfordId,sourceRecordId:waterfordId,relationship:'exact-project',stage:'authorization',eventOn:'2026-03-09',scopeId:'cpr-five-replacements',purpose:'replacement',reason:'Board record identifies five older in-service units for trade-in.',intendedApparatus:'Frontline ALS units (planned assignment only)',fundingStatus:'authorized',packageAmount:99382.20,fundingBasis:'FY2026 Fire Department expenditure line 97125; release subject to counsel review and acceptable vendor contract revisions.',procurementMethod:'unreported',authority:'Waterford Township Board of Trustees',limitation:'Conditional approval only; do not treat as contract execution, payment, available balance, deployment, or open solicitation.'
+  }}
+ }],funding:[{title:'Conditional release of FY2026 fire budget funds for LUCAS replacements',amount:99382.20,status:'Approved',fiscalYear:2026,transactionId:waterfordId,basis:'Conditional release from expenditure line 97125, not an actual disbursement or independent additional appropriation.',source:waterfordDecision}],
+ procurement:[{evidenceId:waterfordId+'-approval',transactionId:waterfordId,title:'Five replacement LUCAS systems and accessories',status:'Approved',eventDate:'2026-03-09',amount:99382.20,amountBasis:'Authorization',details:'Board approved release from existing fire budget subject to legal review and acceptable revisions to vendor terms.',source:waterfordDecision,retrievedOn:'2026-12-16'}]},
+ {registryKey:'FDID:WY:39405',registryName:'Jackson Hole Fire/EMS',
+ equipment:[{
+  category:'cpr',manufacturer:'Stryker',model:'LUCAS',status:'In service reported',details:'Fire/EMS staff reported LUCAS systems already used on ambulances. The reported expansion to a sixth ambulance does not establish a precise installed device count or the current status of any individual device.',
+  source:tetonStaff,assetContext:{scope:'response-fleet',quantityBasis:'unresolved',events:[{kind:'in-service',date:'2026-10-06',note:'Dated staff report describes existing ambulance equipment; no independently documented total.'}]}
+ },{
+  category:'cpr',model:'LUCAS 3 v3.1',manufacturer:'Stryker',supplier:'Stryker',quantity:1,status:'Purchase approved',approvedOn:'2026-10-06',
+  details:'Board approved one system plus battery, power supply and shipping for the sixth ambulance received June 2026. The cited supplier quote specifies the model and quantity; ambulance receipt is not device receipt.',
+  source:tetonDecision,assetContext:{scope:'department-allocation',quantityBasis:'authorized',capitalProject:{
+   projectId:tetonId,sourceRecordId:tetonId,relationship:'exact-project',stage:'authorization',eventOn:'2026-10-06',scopeId:'sixth-ambulance-cpr',purpose:'acquisition',intendedApparatus:'Sixth Fire/EMS ambulance (intended only)',fundingStatus:'authorized',packageAmount:20366.29,fundingBasis:'Opioid Settlement account; no impact on FY27 CIP as reported by staff.',procurementMethod:'sole-source',authority:'Teton County Board of County Commissioners',restrictionDisposition:'restricted',restrictionsCheckedOn:'2026-10-06',restrictionsSourceUrl:'https://tetoncountywy.gov/DocumentCenter/View/42346/100611-Mechanical-Chest-Compression-Device#page=1',restrictionsBasis:'Staff report and attached justification identify Stryker as sole supplier for this historical LUCAS purchase.',limitation:'Approval is not order, delivery, installation, expenditure, current funding balance or an active opportunity.'
+  }}
+ }],funding:[{title:'Opioid Settlement funds authorized for one mechanical chest compression system',amount:20366.29,status:'Approved',transactionId:tetonId,basis:'Board-approved purchase using the separate settlement account, not payment or a currently available balance.',source:tetonDecision}],
+ procurement:[{evidenceId:tetonId+'-approval',transactionId:tetonId,title:'Mechanical chest compression system',status:'Approved',eventDate:'2026-10-06',supplier:'Stryker',amount:20366.29,amountBasis:'Authorization',details:'County approved the staff recommendation for one system using Opioid Settlement funds; quote and sole-source basis retained in fleet evidence.',source:tetonDecision,retrievedOn:'2026-12-16'}]},
+ {registryKey:'FDID:CA:10030',registryName:'City of Fresno Fire Department',
+ funding:[{title:'FY2026 LUCAS device funding for Fire Station 2',amount:20000,status:'Approved',fiscalYear:2026,transactionId:'fresno-fy2026-motion-12',basis:'Adopted budget reports a budget-neutral $20,000 reallocation within City Council District 2 operating appropriations for a device intended for Fire Station 2. Not an additional appropriation, purchase approval, installation or verified uncommitted balance.',source:fresnoBudget}]},
+ {registryKey:'FDID:OR:00538',registryName:'Redmond Fire & Rescue',
+ equipment:[{
+  category:'monitor',status:'In service reported',details:'Fire Chief staff report describes the response defibrillators as more than ten years old when reported, beyond the stated seven-year lifecycle, with parts and service support no longer available. Exact age, count, make and retirement dates are not established from the staff report.',
+  source:redmondStaff,assetContext:{scope:'response-fleet',quantityBasis:'unresolved',events:[{kind:'in-service',date:'2026-02-12',note:'Existing response defibrillators described in dated staff report.'}]}
+ },{
+  category:'monitor',model:'LIFEPAK 35',manufacturer:'Stryker',supplier:'Stryker Sales, LLC',quantity:9,status:'Proposed purchase',details:'Vendor quote lists nine monitor/defibrillators, plus proposed trade-in credits for six LIFEPAK 15 V1 and three LIFEPAK 15 V4 High devices. Neither the trade-in proposal nor the new quote establishes installed inventory. Proposed ProCare covers nine monitors for 48 months; execution and actual service dates are unverified.',
+  source:redmondQuote,assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{...redmondProject,purpose:'replacement',reason:'Staff reported aging and unsupported response defibrillators.'},events:[{kind:'replacement-proposed',date:'2026-02-05',note:'Nine units proposed in the vendor quote; final purchase not verified.'}]}
+ },{
+  category:'cpr',model:'LUCAS 3 v3.1',manufacturer:'Stryker',supplier:'Stryker Sales, LLC',quantity:3,status:'Proposed purchase',details:'Same vendor quote lists three systems, a proposed trade-in credit for one LUCAS 2 and proposed 48-month ProCare coverage for three devices. No executed service term or actual replacement quantity established.',
+  source:redmondQuote,assetContext:{scope:'department-allocation',quantityBasis:'requested',capitalProject:{...redmondProject,purpose:'unreported'}}
+ }],funding:[{title:'EMS equipment capital-budget expenditure request',amount:400000,status:'Requested',transactionId:redmondId,basis:'Staff requested board approval to expend $400,000 from district capital funding after an unsuccessful 2024 AFG application. This is the expenditure request, not the $574,341 vendor package quote, an award or a verified available balance.',source:redmondStaff}]}
+];
+
+export const municipalProcurementDecisions: ProviderEvidence[] = approvals.map<ProviderEvidence>(({
   registryKey, registryName, transactionId, title, supplier, amount, details, source, device, reviewedProjectContext,
 }) => ({
   registryKey,
@@ -131,4 +190,4 @@ export const municipalProcurementDecisions: ProviderEvidence[] = approvals.map((
     status: 'Approved', eventDate: source.date, amountBasis: 'Authorization', details, source,
     retrievedOn: '2026-11-30',
   }],
-}));
+})).concat(documentaryLifecycleRecords);

@@ -18,7 +18,7 @@ import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,lo
 const fields=Object.keys(coverageLabels) as (keyof typeof coverageLabels)[];
 const clinicalFields=['profiles','medicare','medicaid','directorNpi','agencyOutcomes'] as const;
 function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof typeof coverageLabels)[]}){
-  return <dl className="cg-coverage__metrics">{keys.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key].toLocaleString('en-US')}</dd></div>)}</dl>;
+  return <dl className="cg-coverage__metrics">{keys.map(key=><div key={key}><dt>{coverageLabels[key]}</dt><dd>{counts[key]?.toLocaleString('en-US')??'Not loaded'}</dd></div>)}</dl>;
 }
 export function PhysicianApiQueryReceipts({queries}:{queries:readonly PhysicianApiReceipt[]}){
  return <details className="min-w-0"><summary>Retained official physician CMS query receipts</summary><p>Exact retained national NPI queries. No published rows does not mean zero activity, zero billing or a quality score. These are query receipts, not additional physician records or provider outcomes.</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Individual NPI</th><th>Dataset</th><th>Reporting period</th><th>Published rows</th><th>Source</th></tr></thead><tbody>{queries.map(q=><tr key={q.npi+'/'+q.kind}><td>{q.npi}</td><td>{q.kind}</td><td>{q.reportingPeriod}</td><td>{q.matchedRows===0?'No published rows':q.matchedRows}</td><td>{q.queryUrl.startsWith('https://data.cms.gov/')&&<a href={q.queryUrl} target="_blank" rel="noreferrer">CMS query</a>}<small className="block">Observed {q.observedOn} · Published {q.publicationDate}</small></td></tr>)}</tbody></table></div></details>;
@@ -81,7 +81,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <RetainedFederalGrantGeography state={state} county={county}/>
     <FederalGrantArchiveGeography state={state} county={county}/>
     <details><summary>Federal awards and spending research for this geography</summary><FederalSpendingDiscovery key={state+':'+(county??'')} agencies={[]} scope={{state,county}}/></details>
-    {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k].toLocaleString('en-US')}</td>)}</tr>)}</tbody></table></div></details>}
+    {!county&&state==='all'&&query.data&&<details><summary>State and DC evidence by category</summary><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>State</th>{fields.map(key=><th key={key}>{coverageLabels[key]}</th>)}</tr></thead><tbody>{Object.entries(query.data.states).sort(([a],[b])=>a.localeCompare(b)).map(([code,c])=><tr key={code}><th scope="row">{code}</th>{fields.map(k=><td key={k}>{c[k]?.toLocaleString('en-US')??'Not loaded'}</td>)}</tr>)}</tbody></table></div></details>}
     </div>
     </details>
   </section>;

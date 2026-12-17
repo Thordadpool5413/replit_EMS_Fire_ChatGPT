@@ -53,6 +53,14 @@ def main():
     census=read(Path("scripts/fixtures/census-2026-county-identities.json"))
     counties={x["GEOID"]:x["USPS"] for x in census["counties"]}
     summary=read(d/"clinical-coverage-national.json")
+    # Independently read the existing portfolio asset, not the coverage reducer.
+    portfolio=read(d/"equipment-evidence-priority.json")
+    equipment_key=lambda p:(p["ref"]["state"],p["ref"]["source"]+"/"+p["ref"]["id"])
+    documentary={equipment_key(p):set(p.get("documentReferenceFamilies",[])) for p in portfolio["population"]}
+    equipment={equipment_key(p):p["equipment"] for p in portfolio["providers"]}
+    assert len(documentary)==len(portfolio["population"])
+    assert len(equipment)==len(portfolio["providers"]) and equipment.keys()<=documentary.keys()
+    equipment_seen=set()
     api_edition=read(app/"src/data/providerReviewedPhysicianCmsApi.json")
     query_fields=("datasetId","datasetVersion","reportingYear","queryUrl","matchedRows","publicationDate","reportingPeriod")
     receipts=[{"npi":npi,"kind":kind,"observedOn":api_edition["observedOn"],**{k:q[k] for k in query_fields}} for npi,queries in sorted(api_edition["providers"].items()) for kind in ("annual","procedures") for q in [queries[kind]]]
@@ -200,6 +208,20 @@ def main():
                    "agencyClinicalProcess":any(m["kind"]=="process" for m in measures)}
             assert flags==entry["flags"],(state,route)
             categories=entry['evidenceCategories']
+            equipment_route=(state,route)
+            assert equipment_route in documentary and equipment_route not in equipment_seen,equipment_route
+            equipment_seen.add(equipment_route)
+            observations=equipment.get(equipment_route,[])
+            for family,category in (("aed","aedReference"),("monitor","monitorReference"),("cpr","cprReference"),("ventilator","ventilatorReference")):
+                assert (category in categories)==(family in documentary[equipment_route]),(equipment_route,category)
+            lifecycle={
+                "acquisitionEvidence": any(r.get("acquiredOn") or r.get("lastPurchasedOn") for r in observations),
+                "warrantyEvidence": any(r.get("warrantyEnds") for r in observations),
+                "serviceEvidence": any(r.get("serviceEnds") for r in observations),
+                "replacementEvidence": any(e["kind"] in {"replacement-proposed","replacement-authorized","replacement-reported"} for r in observations for e in r.get("assetContext",{}).get("events",[])),
+            }
+            for category,expected_flag in lifecycle.items():
+                assert (category in categories)==expected_flag,(equipment_route,category)
             assert len(categories)==len(set(categories)) and set(categories)<=set(state_totals)-{'profiles','unassigned'},(state,route)
             assert all((k in categories)==v for k,v in flags.items()),(state,route)
             for k,v in {'organizationBillingIdentity':bool(f['billingNpis']),'officialEnrollment':f.get('officialEnrollmentRows',0)>0,'officialMoCredential':f.get('officialMoCredentialRows',0)>0,'waRates':f.get('waAmbulanceRateRows',0)>0,'waContractor':f.get('waContractorRows',0)>0}.items():
@@ -256,6 +278,7 @@ def main():
             assert all(counts[k]==coverage[area][k] for k in coverage[area] if k!='unassigned'),(state,area)
         assert all(state_totals[k]==totals[state][k] for k in state_totals if k!='unassigned'),state
         national.update(totals[state])
+    assert equipment_seen==set(documentary)
     assert clinical_seen==set(clinical_profiles)
     assert county_count==3144
     assert all(national[k]==summary["national"][k] for k in summary['national'] if k!='unassigned')

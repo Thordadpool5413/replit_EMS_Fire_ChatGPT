@@ -1,7 +1,7 @@
 import { geographyReviewForArea } from '../services/reviewedProviderGeography';
 import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
 import { providerProfileHref } from '../navigation/providerProfileUrl';
-import {coverageLabels,loadDepartmentCoverage,loadDepartmentEvidenceIndex,evidenceCategories,evidenceCategorySections,type Coverage,type EvidenceCategory} from '../services/departmentCoverage';
+import {coverageLabels,loadDepartmentCoverage,loadDepartmentEvidenceIndexes,incompleteEvidenceStates,evidenceCategories,evidenceCategorySections,type Coverage,type EvidenceCategory} from '../services/departmentCoverage';
 import { matchedWorkspaceAgency, workspaceFactsFor } from '../services/matchedWorkspaceFacts';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -92,17 +92,20 @@ export function DepartmentResults({
     queryKey:['department-evidence-index',stateKey],
     enabled:Boolean(evidenceCategory),
     staleTime:300000,
-    queryFn:async()=>Object.fromEntries(await Promise.all(states.map(async state=>[state,await loadDepartmentEvidenceIndex(state)] as const))),
+    queryFn:()=>loadDepartmentEvidenceIndexes(states),
   });
+  const unavailableEvidence=useMemo(()=>evidenceCategory&&evidenceIndex.data
+    ? [...new Set([...evidenceIndex.data.failed,...incompleteEvidenceStates(query.data?.records??[],evidenceIndex.data.byState)])].sort()
+    : [],[evidenceCategory,evidenceIndex.data,query.data]);
   const matches = useMemo(
     () =>
-      filterProviders(query.data?.records ?? [], scope).filter(row=>!evidenceCategory||Boolean(evidenceIndex.data?.[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory))).sort(
+      filterProviders(query.data?.records ?? [], scope).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
         (a, b) =>
           a.name.localeCompare(b.name) ||
           a.ref.state.localeCompare(b.ref.state) ||
           a.ref.id.localeCompare(b.ref.id),
       ),
-    [query.data, scope,evidenceCategory,evidenceIndex.data],
+    [query.data, scope,evidenceCategory,evidenceIndex.data,unavailableEvidence],
   );
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
   const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context].join(
@@ -124,16 +127,17 @@ export function DepartmentResults({
           </button>
         </p>
       )}
+      {unavailableEvidence.length>0&&<p role="alert">Provider evidence unavailable or incomplete for {unavailableEvidence.join(', ')}. Results from other loaded states remain available. <button type="button" onClick={()=>void evidenceIndex.refetch()}>Retry evidence</button></p>}
       {activeDirectoryServiceFilter(scope.serviceFilter)&&query.data?.records.some(row=>!row.serviceClassification)&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
       {activeDirectoryServiceFilter(scope.serviceFilter)&&<p className="pr-muted">Filters use source-reported provider designations, not current operating authority or county-wide service coverage. Combined clinical/transport matches require the same source designation.</p>}
       <div className="dd-count" role="status" data-testid="public-provider-count">
         <Building2 size={16} />
         <strong>{matches.length.toLocaleString()}</strong>{' '}
         {matches.length === 1 ? 'department' : 'departments'}
-        {query.data?.failed.length ? ' in loaded states' : ''}
+        {query.data?.failed.length||unavailableEvidence.length ? ' in loaded states with available matching evidence' : ''}
       </div>
-      {evidenceCategory&&<p className="pr-muted">Showing profiles with retained evidence: {coverageLabels[evidenceCategory]}. Missing source evidence is not zero activity.</p>}
-      {matches.length === 0 && !query.data?.failed.length && <p>No departments match this search.</p>}
+      {evidenceCategory&&<p className="pr-muted">Showing profiles with retained evidence: {coverageLabels[evidenceCategory]}. Documentary references may describe awards, procurement, accessories or service rather than installed assets. Lifecycle observations may be historical or proposed. Missing source evidence is not zero activity.</p>}
+      {matches.length === 0 && !query.data?.failed.length && unavailableEvidence.length===0 && <p>No departments match this search.</p>}
       <ul className={'dd-cards' + (scope.countyFips ? ' county-provider-cards' : '')}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
           const key = [row.ref.state, row.ref.source, row.ref.id].join('/');

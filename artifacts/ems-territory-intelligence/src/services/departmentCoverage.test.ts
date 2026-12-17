@@ -100,3 +100,36 @@ test('county funding consumes canonical source geography without requiring a pro
  assert.throws(()=>countyFundingSummary({...shard,counties:{'12009':{'funding-pa':{...counts,records:4}}}},'FL','12009'));
  assert.throws(()=>countyFundingSummary({...shard,counties:{'12009':{'funding-pa':{...counts,geography_unresolved:1}}}},'FL','12009'));
 });
+
+test('retained equipment references and dated lifecycle facts reach independent evidence filters',()=>{
+ const source={label:'Retained official record',date:'2025-01-01',url:'https://example.gov/record'};
+ const baseline={registryKey:'FDID:FL:TEST1',registryName:'Fixture',funding:[
+  {title:'Award for 4 AEDs and 2 mechanical CPR devices',status:'Awarded' as const,basis:'Award only',source},
+  {title:'Grant for ZOLL X Series and Hamilton Ventilator',status:'Awarded' as const,basis:'Award only',source},
+ ]};
+ const documents=countDepartment(undefined,baseline,false);
+ assert.deepEqual(profileEvidenceCategories(documents).filter(k=>k.endsWith('Reference')),['aedReference','monitorReference','cprReference','ventilatorReference']);
+ assert.equal(documents.aed,0);assert.equal(documents.inventory,0);assert.equal(documents.device,0);assert.equal(documents.purchase,0);
+ const dated=countDepartment(undefined,{...baseline,equipment:[{category:'monitor',status:'Documented historically',details:'Original observation',source,
+   acquiredOn:'2024-01-02',warrantyEnds:'2025-01-02',serviceEnds:'2026-01-02',
+  }]},false);
+ assert.equal(dated.acquisitionEvidence,1);assert.equal(dated.warrantyEvidence,1);assert.equal(dated.serviceEvidence,1);assert.equal(dated.replacementEvidence,0);
+ const state=emptyCoverage(),county=emptyCoverage();
+ accumulateProviderCoverage(state,dated);accumulateProviderCoverage(county,dated);
+ assert.deepEqual(state,county);assert.equal(state.aedReference,1);
+ for(const k of profileEvidenceCategories(dated).filter(k=>k.endsWith('Reference')||k.endsWith('Evidence')))assert.equal(evidenceCategorySections[k],'equipment');
+});
+
+test('one state outage does not suppress loaded national evidence; missing route editions fail closed',async()=>{
+ const {loadDepartmentEvidenceIndexes,incompleteEvidenceStates}=await import('./departmentCoverage');
+ const loaded=await loadDepartmentEvidenceIndexes(['FL','GA','VA','FL'],async state=>{
+  if(state==='GA')throw Error('Network unavailable');
+  if(state==='VA')return {};
+  return {'registry/usfa:FL:1':['funding','aedReference']};
+ });
+ assert.deepEqual(loaded.failed,['GA']);
+ assert.deepEqual(loaded.byState.FL,{'registry/usfa:FL:1':['funding','aedReference']});
+ assert.deepEqual(incompleteEvidenceStates(['FL','GA','VA'].map(state=>({ref:{state,source:'registry',id:'usfa:'+state+':1'}})),loaded.byState),['GA','VA']);
+ const retry=await loadDepartmentEvidenceIndexes(['GA'],async()=>({'registry/usfa:GA:1':[]}));
+ assert.deepEqual(retry.failed,[]);assert.deepEqual(incompleteEvidenceStates([{ref:{state:'GA',source:'registry',id:'usfa:GA:1'}}],retry.byState),[]);
+});

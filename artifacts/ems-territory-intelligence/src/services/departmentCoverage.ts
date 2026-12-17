@@ -1,3 +1,5 @@
+import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
+import {assetEvidenceFlags} from './equipmentAssetLifecycle';
 import {summarizeUsfaGeographicOperations,validateUsfaGeographicSummary,type UsfaGeographicRow,type UsfaGeographicSummary} from './usfaGeographicOperations';
 import type {ClinicalGeographyProfile} from './clinicalGeographyEvidence';
 import type {HeldClinicalRosterRecord,ResolvedClinicalRosterRecord} from './clinicalRosterEvidence';
@@ -12,6 +14,14 @@ export const coverageLabels = {
   supplier: 'Named equipment supplier',
   inventory: 'Dated equipment count',
   purchase: 'Documented purchase date',
+  aedReference: 'AED documentary reference',
+  monitorReference: 'Monitor documentary reference',
+  cprReference: 'Mechanical CPR documentary reference',
+  ventilatorReference: 'Ventilator documentary reference',
+  acquisitionEvidence: 'Documented equipment acquisition or purchase date',
+  warrantyEvidence: 'Documented equipment warranty end',
+  serviceEvidence: 'Documented equipment service agreement end',
+  replacementEvidence: 'Documented equipment replacement event',
   funding: 'Funding record',
   quality: 'Any published clinical measures',
   medicalDirection: 'Sourced medical direction relationship',
@@ -49,6 +59,14 @@ export function emptyCoverage(): Coverage {
     supplier: 0,
     inventory: 0,
     purchase: 0,
+    aedReference: 0,
+    monitorReference: 0,
+    cprReference: 0,
+    ventilatorReference: 0,
+    acquisitionEvidence: 0,
+    warrantyEvidence: 0,
+    serviceEvidence: 0,
+    replacementEvidence: 0,
     funding: 0,
     quality: 0,
     medicalDirection: 0,
@@ -97,6 +115,17 @@ export function countDepartment(
   )
     count.inventory++;
   if (evidence?.equipment?.some((r) => r.lastPurchasedOn)) count.purchase++;
+  // Documentary mentions are evidence for research, never installed assets.
+  const references=new Set(providerEquipmentReferenceRows(evidence).map(row=>row.family));
+  if(references.has('aed')) count.aedReference++;
+  if(references.has('monitor')) count.monitorReference++;
+  if(references.has('cpr')) count.cprReference++;
+  if(references.has('ventilator')) count.ventilatorReference++;
+  const lifecycle=assetEvidenceFlags(evidence?.equipment??[]);
+  if(lifecycle.datedAcquisition) count.acquisitionEvidence++;
+  if(lifecycle.datedWarrantyEnd) count.warrantyEvidence++;
+  if(lifecycle.datedServiceEnd) count.serviceEvidence++;
+  if(lifecycle.documentedReplacementProposal||lifecycle.documentedReplacementAuthorization||lifecycle.historicalReplacement) count.replacementEvidence++;
   if (evidence?.funding?.length) count.funding++;
   if (evidence?.procurement?.length) count.procurement++;
   if (evidence?.billing?.length) count.publishedBilling++;
@@ -152,6 +181,8 @@ export async function loadNationalDepartmentCoverage():Promise<NationalDepartmen
 export type EvidenceCategory=Exclude<keyof typeof coverageLabels,'profiles'>;
 export const evidenceCategorySections:Record<EvidenceCategory,string>={
   device:'equipment',aed:'equipment',supplier:'equipment',inventory:'equipment',purchase:'equipment',
+  aedReference:'equipment',monitorReference:'equipment',cprReference:'equipment',ventilatorReference:'equipment',
+  acquisitionEvidence:'equipment',warrantyEvidence:'equipment',serviceEvidence:'equipment',replacementEvidence:'equipment',
   funding:'grants',quality:'quality',medicalDirection:'quality',directorNpi:'quality',
   physicianAnnual:'claims',physicianProcedures:'claims',physicianQuality:'quality',
   agencyOutcomes:'quality',agencyClinicalProcess:'quality',payerMix:'claims',denials:'claims',
@@ -183,9 +214,38 @@ export function parseDepartmentEvidenceIndex(raw:unknown):Record<string,Evidence
 }
 export async function loadDepartmentEvidenceIndex(state:string){
   if(!/^[A-Z]{2}$/.test(state))throw Error('Invalid state');
-  const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-linkage-'+state+'.json',{cache:'no-store'});
+  const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/clinical-linkage-'+state+'.json',{cache:'no-store',signal:AbortSignal.timeout(30000)});
   if(!response.ok)throw Error('Provider evidence index unavailable');
   return parseDepartmentEvidenceIndex(await response.json());
+}
+
+/** Load independent state shards with bounded concurrency. A failed or incomplete
+ * edition cannot turn its providers into negative evidence matches or block others. */
+export type DepartmentEvidenceIndex=Record<string,EvidenceCategory[]>;
+export async function loadDepartmentEvidenceIndexes(states:readonly string[],load:(state:string)=>Promise<DepartmentEvidenceIndex>=loadDepartmentEvidenceIndex){
+  const unique=[...new Set(states)];
+  const byState:Record<string,DepartmentEvidenceIndex>={};
+  const failed:string[]=[];
+  let next=0;
+  async function work(){
+    while(next<unique.length){
+      const state=unique[next++];
+      try{byState[state]=await load(state);}catch{failed.push(state);}
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(unique.length,4)},work));
+  return {byState,failed:failed.sort()};
+}
+export function incompleteEvidenceStates(rows:readonly {ref:{state:string;source:string;id:string}}[],byState:Record<string,DepartmentEvidenceIndex>){
+  const routes=new Map<string,Set<string>>();
+  for(const {ref} of rows){
+    const state=routes.get(ref.state)??new Set<string>();
+    state.add(ref.source+'/'+ref.id);routes.set(ref.state,state);
+  }
+  return [...routes].filter(([state,expected])=>{
+    const index=byState[state];
+    return !index||Object.keys(index).length!==expected.size||[...expected].some(route=>!Object.hasOwn(index,route));
+  }).map(([state])=>state).sort();
 }
 
 export const fundingSources={afg:'FEMA Assistance to Firefighters Grants',publicAssistance:'FEMA Public Assistance',other:'Federal contracts and Texas fire grants',stateEms:'State EMS awards'} as const;

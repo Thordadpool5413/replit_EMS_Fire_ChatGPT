@@ -13,6 +13,7 @@ import {useOpportunityClock} from '../hooks/useOpportunityDay';
 import {commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
 import {buildCapitalProjects,capitalProjectLabels,type CapitalProjectState} from '../services/equipmentCapitalPlanning';
 import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
+import {retainedMunicipalPurchasingSearchText} from '../services/retainedMunicipalPurchasing';
 import {ProviderFundingEntry,ProviderProcurementEvidence} from './profile/ProviderEquipmentFunding';
 import { replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps } from '../services/equipmentAssetLifecycle';
 import { ArrowUpRight, Search } from 'lucide-react';
@@ -142,6 +143,7 @@ export function PublicEquipmentEvidencePriority({
         ).join(' '),
         equipmentDocumentSearchText(portfolioDocumentReferences(row,category==='all'?PRIMARY_EQUIPMENT_CATEGORIES:[category])),
         documentaryPurchasingSearchText(selectDocumentaryPurchasingRecords(row,category==='all'?PRIMARY_EQUIPMENT_CATEGORIES:[category])),
+        ...(category==='all'||category==='monitor'?[retainedMunicipalPurchasingSearchText(portfolioPurchasingContext(row,row.equipment))]:[]),
       ].join(' ').toLocaleLowerCase();
       const numericTokens=new Set(searchable.match(/\d+/g)??[]);
       return terms.every(term => /^\d+$/.test(term)?numericTokens.has(term):searchable.includes(term));

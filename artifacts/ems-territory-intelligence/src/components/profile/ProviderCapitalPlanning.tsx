@@ -13,12 +13,15 @@ import {providerAuthorityLinks} from '../../services/procurementAuthorityInvento
 import {reconcilePurchasingLifecycle} from '../../services/purchasingLifecycleResolution';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
 import {ProviderSourceLink} from './ProviderSourceLink';
+import {retainedMunicipalPurchasingRows} from '../../services/retainedMunicipalPurchasing';
+import {RetainedMunicipalPurchasingEvidence} from './RetainedMunicipalPurchasingEvidence';
 
 export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],category='all',showEmpty=true}:{evidence?:ProviderEvidence;rows?:readonly ProviderEquipmentEvidence[];category?:string;showEmpty?:boolean}){
  const {day,now}=useOpportunityClock(rows.map(row=>row.assetContext?.capitalProject?.noticeDeadlineAt));
  const authorityLinks=providerAuthorityLinks(evidence).filter(l=>category==='all'||l.categories.includes(category));
  const lifecycle=reconcilePurchasingLifecycle(evidence,day).filter(p=>category==='all'||p.scopes.some(s=>s.category===category)||p.authorities.some(l=>l.categories.includes(category)));
  const localStates=evidence?[...new Set(localWatches.filter(w=>watchMatchesEvidence(w,evidence)).map(w=>w.state))]:[];
+ const originalMunicipal=retainedMunicipalPurchasingRows(evidence);
  const projects=buildCapitalProjects(rows,day,now).filter(p=>category==='all'||p.scopes.some(s=>s.category===category));
  const qualified=qualifyProviderOpportunities(rows,day,now).filter(q=>category==='all'||q.category===category);
  if(!projects.length&&!qualified.length&&!lifecycle.length&&!authorityLinks.length&&!showEmpty)return null;
@@ -42,6 +45,7 @@ export function ProviderCapitalPlanning({evidence,rows=evidence?.equipment??[],c
     <p className="pr-muted">Source record: {o.project.sourceRecordId}</p><ProviderSourceLink source={o.equipment.source}/>
    </li>)}</ol></details>
    {exactProjectTransactions(evidence,p.projectId).length>0&&<details><summary>Exact transaction-linked funding and procurement records</summary><p className="pr-muted">Amounts are individual reported stages, not additive totals or available balances. Payment is not receipt.</p><ul>{exactProjectTransactions(evidence,p.projectId).map((r,i)=><li key={i}><strong>{r.title} · {r.status}</strong><p>{r.amount===undefined?'Amount not stated':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(r.amount)} · {r.source.date}</p><ProviderSourceLink source={r.source}/></li>)}</ul></details>}
+   <RetainedMunicipalPurchasingEvidence rows={originalMunicipal.filter(row=>row.linkedProjectId===p.projectId)}/>
    <details><summary>Unresolved purchasing questions</summary><ul>{capitalProjectGaps(p).map(g=><li key={g}>{g}</li>)}</ul></details>
   </article>)}
  </section>;

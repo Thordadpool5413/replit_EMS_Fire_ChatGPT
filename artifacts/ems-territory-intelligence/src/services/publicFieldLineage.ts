@@ -1,6 +1,7 @@
 import mapping from '../../../../DATA_DISPLAY_MAPPING.json';
 import {usfaOperationsLabels,usfaOperationsSourceUrl} from './usfaProfileOperations';
 import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
+import {retainedMunicipalPurchasingRows} from './retainedMunicipalPurchasing';
 import {providerPhysicianRows,physicianKinds} from './providerPhysicianRelationships';
 import type {loadDepartmentBrief} from './departmentBrief';
 import {isMedicaidYearTuple,retainedMedicaidSource} from './retainedOrganizationBilling';
@@ -36,7 +37,7 @@ export function projectPublicFields(brief:PublicBrief){
   const ops=brief.ops;
   const usfaMetricRows=ops&&/^FDID:[A-Z]{2}:[A-Za-z0-9]{5}$/.test(ops.registryKey)&&ops.sourceUrl===usfaOperationsSourceUrl&&/^\d{4}-\d{2}-\d{2}$/.test(ops.retrievedAt)
     ?ops.metrics.filter(m=>usfaOperationsLabels.some(label=>label===m.label)&&Number.isSafeInteger(m.value)&&m.value>=0).map(m=>({...m,registryKey:ops.registryKey,source:{label:'USFA National Fire Department Registry',url:ops.sourceUrl,date:ops.retrievedAt}})):[];
-  const input={...brief,usfaMetricRows,medicaidRows,paymentIdentityRows,physicianRows,equipmentReferenceRows:providerEquipmentReferenceRows(brief.evidence),evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
+  const input={...brief,usfaMetricRows,medicaidRows,paymentIdentityRows,physicianRows,equipmentReferenceRows:providerEquipmentReferenceRows(brief.evidence),municipalPurchasingRows:retainedMunicipalPurchasingRows(brief.evidence),evidenceMetadata,briefMetadata:{evidenceRegistryKey:brief.evidenceRegistryKey,unavailable:brief.unavailable}};
   const result=projectGroups(input,publicFieldGroups.filter(g=>!g.root.startsWith('supplemental.')));
   // Scan the actual object, not just configured roots. Every unclaimed populated
   // path is withheld and counted. Derived Medicaid rows cover only valid tuples.

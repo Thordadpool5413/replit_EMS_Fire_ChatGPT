@@ -516,7 +516,8 @@
       "transformation": "Read-only public observations. Same transaction reference is never added to funding amounts. Authorization and contract ceiling are not expenditures.",
       "fieldLineageGroups": [
         "procurement",
-        "fact-procurement"
+        "fact-procurement",
+        "municipal-purchasing-source"
       ]
     },
     "equipment": {
@@ -1225,7 +1226,7 @@
         "overview"
       ],
       "workspaceTopic": "operations",
-      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point. Reconcile singular compatibility alias with plural dated editions by exact observation identity; do not count duplicate aliases or imply physical-station uniqueness. Preserve directory and station contact scope and source dates in public coverage, card, saved overview, Discovery and audit delivery.",
+      "transformation": "Distinguish reported count, individual station IDs and historical sites. County station pins route by the NERIS parent ID and parent state. The station remains in the county of its reported point. Reconcile singular compatibility alias with plural dated editions by exact observation identity; do not count duplicate aliases or imply physical-station uniqueness. Preserve directory and station contact scope and source dates in public coverage, card, saved overview, Discovery and audit delivery. Saved overview and Discovery render the original station activity period and all reported counts, including zero. Station allocations require both exact directory source and station identity.",
       "fieldDefinitions": [
         {
           "id": "reportedStationCount",
@@ -4327,6 +4328,49 @@
         "validation": "reviewedProviderGeography.test.ts; build/fieldLineageCatalog.ts; validate_national_reconciliation.py"
       },
       {
+        "id": "municipal-purchasing-source",
+        "category": "procurement",
+        "root": "municipalPurchasingRows",
+        "subject": "Original retained municipal purchasing research observation, not an additional acquisition or transaction",
+        "fields": [
+          "registryKey",
+          "registryName",
+          "city",
+          "state",
+          "countyFips",
+          "sourceNativeIdentity.source",
+          "sourceNativeIdentity.id",
+          "sourceNativeIdentity.location",
+          "sourceNativeIdentity.zip",
+          "recordType",
+          "status",
+          "eventDate",
+          "transactionId",
+          "manufacturer",
+          "model",
+          "supplier",
+          "quantity",
+          "amount",
+          "amountBasis",
+          "details",
+          "sources[].label",
+          "sources[].date",
+          "sources[].url",
+          "hold",
+          "observedOn",
+          "limitations",
+          "linkedProjectId",
+          "linkedEquipmentSourceRecordId"
+        ],
+        "storage": "research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json",
+        "transform": "Project the original record only through an existing exact native provider and exact equipment source/stage binding. Preserve source geography, original transaction ID, existing project ID, event versus source date and prior limitation. Context only, no additional procurement counts, expenditure, asset assignment or qualification.",
+        "access": "public",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; src/components/profile/ProviderCapitalPlanning.tsx; src/components/PublicEquipmentEvidencePriority.tsx; shared preparation, Discovery, TPS and coaching",
+        "service": "src/services/retainedMunicipalPurchasing.ts; src/services/publicFieldLineage.ts",
+        "route": "Canonical public Equipment/Sources and saved Purchasing/Evidence; national/state/county structured equipment portfolio",
+        "validation": "src/services/retainedMunicipalPurchasing.test.ts; src/components/profile/RetainedMunicipalPurchasingDelivery.test.tsx"
+      },
+      {
         "id": "equipment-document-references",
         "category": "equipment",
         "root": "equipmentReferenceRows",
@@ -4994,7 +5038,8 @@
         "savedSection": "purchasing",
         "groups": [
           "procurement",
-          "fact-procurement"
+          "fact-procurement",
+          "municipal-purchasing-source"
         ]
       },
       {

@@ -2,9 +2,12 @@ import React from 'react';
 import type {ProviderEvidence,ProviderStation,ProviderEvidenceSource} from '../../data/providerProfileEvidence';
 import {assetLifecycleObservations,assetScopeLabels,equipmentQuantityLabel,stationAllocationMatches,replacementEvidence,manufacturerLifecycleContext,replacementEvidenceGaps} from '../../services/equipmentAssetLifecycle';
 import {ProviderSourceLink} from './ProviderSourceLink';
+import {providerStationDirectories} from '../../services/reconcileProviderEvidence';
 
 export function ProviderAssetAllocations({evidence,station,source}:{evidence?:ProviderEvidence;station?:ProviderStation;source?:ProviderEvidenceSource}){
- const directories=evidence?.stationDirectories??(evidence?.stationDirectory?[evidence.stationDirectory]:[]);
+ // A partial station request cannot establish an asset-to-station relationship.
+ if(Boolean(station)!==Boolean(source))return null;
+ const directories=providerStationDirectories(evidence);
  const rows=assetLifecycleObservations(evidence).flatMap(o=>o.allocations.filter(a=>station&&source?stationAllocationMatches(a,station,source,directories):true).map((a,i)=>({o,a,i})));
  if(!rows.length)return null;
  return <section className="pr-panel" data-testid={station?'station-asset-allocations':'provider-asset-allocations'}>

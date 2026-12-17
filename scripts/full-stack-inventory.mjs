@@ -277,7 +277,8 @@ const reviewedSourceContracts=new Map(Object.entries({
   "research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json": {
     "purpose": "retained_research_value_reconciliation_pending",
     "scope": "Retained selected municipal purchasing observations; later lifecycle source documents remain authoritative.",
-    "remainingVerification": "Reconcile original proposal/authorization/transaction values with existing provider equipment services and tests."
+    "consumer": "artifacts/ems-territory-intelligence/src/services/retainedMunicipalPurchasing.ts",
+    "remainingVerification": "Replay every original research field on exact existing provider/project source bindings; verify canonical, geographic, functional and preparation delivery separately from lifecycle qualification and production."
   },
   "research/leadership/municipal-leadership-2026-11-25.json": {
     "purpose": "retained_research_value_reconciliation_pending",

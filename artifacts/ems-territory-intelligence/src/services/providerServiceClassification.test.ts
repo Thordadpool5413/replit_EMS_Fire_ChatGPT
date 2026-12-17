@@ -129,3 +129,22 @@ test('all retained Massachusetts ambulance licenses preserve dated transport sco
  }
  assert.equal(delivered,303);assert.equal(held,2);
 });
+
+test('Kentucky reported permits and transport scopes enter only the exact native identities',()=>{
+ const roster=JSON.parse(readFileSync(new URL('../data/kentuckyEmsLicenses.json',import.meta.url),'utf8')) as {rows:string[][];exactNativeLinks:{key:string;licenseId:string}[]};
+ assert.equal(roster.rows.length,229);assert.equal(new Set(roster.rows.map(r=>r[1])).size,229);
+ assert.equal(roster.exactNativeLinks.length,16);
+ for(const link of roster.exactNativeLinks){
+  const row=roster.rows.find(r=>r[1]===link.licenseId)!;
+  const source={name:link.key.startsWith('NPI:')?'CMS NPPES':'USFA Fire Department Registry',url:'https://example.org/source'};
+  const rec:PublicProviderProfile={name:row[0],kind:'EMS organization',state:'Kentucky',stateCode:'KY',registryKey:link.key,identifier:link.key,source};
+  const got=classifyProviderServices([rec]);
+  assert.deepEqual(got.clinical,row[5].startsWith('ALS/BLS')?['BLS','ALS']:['BLS']);
+  assert.deepEqual(got.transport,row[6].includes('without')?['Nontransport']:['Transport']);
+  assert.equal(got.observations[0].credentialId,row[1]);assert.deepEqual(validateProviderServiceClassification(got),got);
+  assert.equal(classifyProviderServices([{...rec,stateCode:'TN'}]).observations.length,0);
+  assert.equal(classifyProviderServices([{...rec,source:{...source,name:'Unrelated source'}}]).observations.length,0);
+  assert.equal(classifyProviderServices([{...rec,registryKey:'NPI:0000000000'}]).observations.length,0);
+  assert.throws(()=>validateProviderServiceClassification({...got,observations:[{...got.observations[0],transport:['Air transport']}]}));
+ }
+});

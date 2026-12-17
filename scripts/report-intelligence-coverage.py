@@ -203,11 +203,20 @@ def measure(directory,ledger_dir=None,coverage_path=None):
 def serialize(r):
     rows=r.pop('counties')
     return json.dumps(r,indent=2,ensure_ascii=False)[:-2]+',\n  "counties": {\n'+',\n'.join('    '+json.dumps(k)+': '+json.dumps(v,separators=(',',':')) for k,v in rows.items())+'\n  }\n}\n'
+def check_or_retain_candidate(payload, report_path=REPORT, candidate_dir=ROOT/'generated-artifacts/evidence-cycle/coverage-repair'):
+    """Retain an exact review candidate on mismatch; never replace the baseline or pass the gate."""
+    if report_path.is_file() and report_path.read_text()==payload:
+        return
+    candidate_dir.mkdir(parents=True,exist_ok=True)
+    (candidate_dir/'INTELLIGENCE_ELIGIBILITY_REPORT.json').write_text(payload)
+    print('Eligibility-only repair candidate SHA256:',hashlib.sha256(payload.encode()).hexdigest())
+    raise SystemExit('Intelligence eligibility report changed. Exact regenerated candidate retained for review; CI remains failed.')
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--directory',type=Path,default=DIST);p.add_argument('--ledger-dir',type=Path);p.add_argument('--check',action='store_true');args=p.parse_args()
     report=measure(args.directory,args.ledger_dir);payload=serialize(report)
     if args.check:
-        if not REPORT.exists() or REPORT.read_text()!=payload:raise SystemExit('Intelligence eligibility report changed: regenerate and review after building.')
+        check_or_retain_candidate(payload)
     else:REPORT.write_text(payload)
     print('Reconciled intelligence scopes:',report['national']['scopes'])
     print('National target is not certified; report SHA256',hashlib.sha256(payload.encode()).hexdigest())

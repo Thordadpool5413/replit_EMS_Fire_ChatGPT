@@ -14,6 +14,7 @@ import { NerisDepartmentStations } from './NerisDepartmentStations';
 import {ProviderAssetAllocations} from './ProviderAssetLifecycle';
 import { ProviderFundingEntry, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { PhysicianCmsEvidence } from './PhysicianCmsEvidence';
+import { providerContactReviewText, providerContactCorroboration } from '../../services/professionalContacts';
 
 function ContactLinks({ contact }: { contact: ProviderContact }) {
   return <div className="pr-contact-links">
@@ -28,12 +29,17 @@ export function ProviderPeople({ evidence }: { evidence?: ProviderEvidence }) {
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Users size={22} aria-hidden="true" /> Leadership &amp; contacts</h2>
     {contacts.length > 0 ? <ul className="pr-source-grid">
-      {contacts.map(contact => <li className="pr-source-tile" key={contact.role + ':' + (contact.name ?? contact.phone ?? contact.email ?? '')}>
-        <h3>{contact.name ?? contact.role}</h3>
-        {contact.name && <p className="pr-muted">{contact.role}</p>}
-        <ContactLinks contact={contact} />
-        <ProviderSourceLink source={contact.source} />
-      </li>)}
+      {contacts.map(contact => {
+        const review=providerContactReviewText(contact), corroboration=providerContactCorroboration(contact);
+        return <li className="pr-source-tile" key={contact.role + ':' + (contact.name ?? contact.phone ?? contact.email ?? '')}>
+          <h3>{contact.name ?? contact.role}</h3>
+          {contact.name && <p className="pr-muted">{contact.role}</p>}
+          <ContactLinks contact={contact} />
+          {review && <p className="pr-muted">{review}</p>}
+          <ProviderSourceLink source={contact.source} />
+          {corroboration && <ProviderSourceLink source={corroboration} />}
+        </li>;
+      })}
     </ul> : <p className="pr-muted">No named leadership contact in the department reports on file.</p>}
     {!!evidence?.medicalOversight?.length && <div>
       <h3>Medical direction</h3>

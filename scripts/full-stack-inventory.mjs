@@ -282,8 +282,8 @@ const reviewedSourceContracts=new Map(Object.entries({
   "research/leadership/municipal-leadership-2026-11-25.json": {
     "purpose": "retained_research_value_reconciliation_pending",
     "scope": "Municipal decision maker evidence review; not a verified current title census.",
-    "consumer": "scripts/data/audit_leadership_candidates.py",
-    "remainingVerification": "Verify original appointments and provider role before commercial use."
+    "consumer": "artifacts/ems-territory-intelligence/src/data/providerLeadership.ts",
+    "remainingVerification": "Replay retained contact records and explicit authority/validation limitations through the canonical People and shared source paths; verify exact deployment separately. Current roles remain for field confirmation."
   },
   "research/idaho-emsave-fy2027-source-receipt.json": {
     "purpose": "maintenance_reference_contract",

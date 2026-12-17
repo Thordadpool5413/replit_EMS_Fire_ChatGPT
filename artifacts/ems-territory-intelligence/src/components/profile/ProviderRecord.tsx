@@ -32,6 +32,7 @@ import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
+import { providerContactCorroboration } from '../../services/professionalContacts';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
 import combinedArt from '../../assets/provider-station-art.webp';
 import fireArt from '../../assets/provider-fire-art.webp';
@@ -167,6 +168,10 @@ function Sources({ profile, evidence }: { profile: PublicProviderProfile; eviden
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
   rows.push(...(evidence?.stationDirectories ?? (evidence?.stationDirectory ? [evidence.stationDirectory] : [])));
+  for (const contact of evidence?.contacts ?? []) {
+    const source=providerContactCorroboration(contact);
+    if(source) rows.push({source});
+  }
   for (const oversight of evidence?.medicalOversight ?? []) {
     rows.push({ source: oversight.source }, ...oversight.corroboration.map(source => ({ source })));
   }

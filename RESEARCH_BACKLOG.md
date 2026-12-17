@@ -208,3 +208,7 @@ December 17 portfolio continuation: no new confirmation research. Existing sourc
 
 
 December 17 no-new-research continuation: original retained grant/contract records with existing provider associations are delivered to the documentary equipment queue; 56 source-catalog funding records lack transaction IDs and remain documentary funding context, not inferred purchase relationships. Preserve remaining national held records and external evidence limitations.
+
+## December 17 municipal leadership retained field disposition
+
+Five existing native provider bindings, 28 named municipal leadership source observations and four office channels. The original retained contact fields are projected with explicit non-established authority and validation-required status; one corroborating directory remains attached to its contact. Names, roles and current contacts are for Territory Manager confirmation; do not treat leadership title as delegated purchasing authority. No new research or identity acquisition is requested. Remaining technical gates: exact-head build/field coverage and rendered consumer verification.

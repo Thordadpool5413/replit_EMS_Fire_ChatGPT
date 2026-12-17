@@ -264,3 +264,7 @@ December 17 continuation: connect original provider-bound documentary equipment 
 
 
 December 17 original documentary purchasing record continuation: from verified PR #475, connect exact retained source ordinals for original funding and procurement to the existing filtered equipment report. Include awards lacking a transaction identifier and earlier reported amounts without changing commercial qualification or installed-equipment counts.
+
+## December 17 municipal leadership source delivery
+
+Candidate retained source-only correction: 28 already-associated named municipal contacts and four office channels now flow directly from the retained directory edition; preserve source review/authority limitations and one corroborating directory through current shared consumers. See [execution checkpoint](docs/retained-integration-execution-20261217.md#december-17-retained-municipal-leadership-source-to-consumer-correction). Continue the remaining independently applicable source-specific, documentary and endpoint mapping worklists. National integration and production delivery remain separate gates.

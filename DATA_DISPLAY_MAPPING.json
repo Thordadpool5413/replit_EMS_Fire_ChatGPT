@@ -2698,6 +2698,9 @@
           "name",
           "phone",
           "email",
+          "authority",
+          "endUserValidationRequired",
+          "corroborationUrl",
           "source.label",
           "source.date",
           "source.url",
@@ -2709,7 +2712,7 @@
         "consumer": "src/components/profile/ProviderFieldLineage.tsx",
         "service": "src/services/publicFieldLineage.ts",
         "route": "Canonical public or saved provider Sources/Evidence",
-        "validation": "src/services/publicFieldLineage.test.ts; build/fieldLineageCatalog.ts"
+        "validation": "src/services/publicFieldLineage.test.ts; src/data/providerLeadership.test.ts; src/components/profile/ProviderLeadershipDelivery.test.tsx; build/fieldLineageCatalog.ts"
       },
       {
         "id": "medical-oversight",

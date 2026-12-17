@@ -1,4 +1,4 @@
-import {archivedContactRegistryUrl} from './professionalContacts';
+import {archivedContactRegistryUrl,providerContactReviewText} from './professionalContacts';
 import {qualifyProviderOpportunities,qualificationText,commercialLabels} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
 import {purchasingLifecycleFacts} from './purchasingLifecycleResolution';
@@ -297,7 +297,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       kind: 'people',
       label: person.role,
       value: person.name || person.phone || person.email || person.role,
-      note: [person.phone, person.email].filter(Boolean).join(' · '),
+      note: [person.phone, person.email, providerContactReviewText(person)].filter(Boolean).join(' · '),
       source: person.source.label + ' · ' + person.source.date,
     });
   for (const p of records) {

@@ -7,6 +7,7 @@ import {equipmentQuantityLabel} from './equipmentAssetLifecycle';
 import type { RegistryIdentity } from './registryAccountLink';
 import type { ProviderEvidence, ProviderEvidenceSource } from '../data/providerProfileEvidence';
 import { formatProviderMetric, providerCurrency } from './providerCardIntelligence';
+import { providerContactReviewText, providerContactCorroboration } from './professionalContacts';
 
 export type DiscoveryFact = { topic:string; detail:string; source:ProviderEvidenceSource; commercialBasis?:'qualification' };
 export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,now=Date.now()):DiscoveryFact[] {
@@ -22,7 +23,10 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,n
   for(const project of capitalProjectFacts(e.equipment??[],day,now))add('Capital planning',project.detail,project.source);
   for (const r of e.equipment ?? []) add('Equipment', [r.manufacturer,r.model ?? r.category,r.status,equipmentQuantityLabel(r),r.deployment,r.supplier && 'Supplier '+r.supplier,r.lastPurchasedOn && 'Purchased '+r.lastPurchasedOn,r.details].filter(Boolean).join(' · '),r.source);
   for (const r of e.funding ?? []) add('Funding',[r.title,r.status,r.amount!=null && providerCurrency.format(r.amount),r.spendBy && 'Spend by '+r.spendBy,r.basis].filter(Boolean).join(' · '),r.source);
-  for (const r of e.contacts ?? []) add('People',[r.name,r.role,r.phone,r.email].filter(Boolean).join(' · '),r.source);
+  for (const r of e.contacts ?? []) {
+    const corroboration=providerContactCorroboration(r);
+    add('People',[r.name,r.role,r.phone,r.email,providerContactReviewText(r),corroboration && 'Retained corroborating directory: '+corroboration.url].filter(Boolean).join(' · '),r.source);
+  }
   for (const [topic,metrics] of [['Quality',e.quality],['Operations',e.operations],['Billing',e.billing],['Payer mix',e.payerMix],['Denials',e.billingDenials]] as const)
     for (const r of metrics ?? []) add(topic,[r.label,formatProviderMetric(r),r.reportingPeriod,r.context].filter(Boolean).join(' · '),r.source);
   for (const r of e.accountContext ?? []) add(r.area,r.title+' · '+r.detail,r.source);

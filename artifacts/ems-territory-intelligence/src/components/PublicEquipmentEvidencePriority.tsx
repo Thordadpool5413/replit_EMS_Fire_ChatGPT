@@ -6,6 +6,8 @@ import {authorityCoverage} from '../services/procurementAuthorityInventory';
 import {providerProfileEvidence} from '../data/providerProfileEvidence';
 import {commercialProviderPlan,compareCommercialActions,commercialBandLabels,commercialMotions,type CommercialMotion} from '../services/commercialTerritoryPlanning';
 import {NationalProcurementResearch} from './NationalProcurementResearch';
+import {RecoveredEquipmentReferences} from './RecoveredEquipmentReferences';
+import {safeSourceUrl} from '../services/factReviewStore';
 import {CommercialEquipmentGapQueue} from './NationalReconciliationPanel';
 import {useOpportunityClock} from '../hooks/useOpportunityDay';
 import {commercialLabels,type CommercialOutcome} from '../services/opportunityQualification';
@@ -21,6 +23,10 @@ import {
   portfolioEquipmentCoverage,
   portfolioProviderKey,
   documentaryResearchQueue,
+  portfolioDocumentReferences,
+  portfolioPurchasingContext,
+  equipmentDocumentSearchText,
+  type PortfolioDirectoryProvider,
   PRIMARY_EQUIPMENT_CATEGORIES,
   PORTFOLIO_EQUIPMENT_PRIORITY,
   type PortfolioEquipmentPrioritySnapshot,
@@ -28,6 +34,26 @@ import {
 
 const categoryLabels = new Map(PORTFOLIO_EQUIPMENT_PRIORITY.map(item => [item.category, item.label]));
 const evidencePath = (import.meta.env?.BASE_URL ?? '/') + 'data/providers/equipment-evidence-priority.json.gz';
+
+
+export function PortfolioDocumentReferences({references}:{references:NonNullable<PortfolioDirectoryProvider['documentReferences']>}){
+ if(!references.length)return null;
+ return <details className="min-w-0 break-words" data-testid="portfolio-equipment-original-documents"><summary>Original equipment document mentions ({references.length})</summary>
+  <p className="text-xs">Source-reported references and literal quantities, not verified inventory, device age, warranty or active purchase intent.</p>
+  {references.map((r,i)=>{
+   const url=safeSourceUrl(r.source.url);
+   return <article key={i} className="border-t py-2" data-source-field={r.sourceField}>
+    <strong>{r.title}</strong><p>{r.status} · {r.role} · {r.source.date}</p>
+    {r.recordId&&<p>Source record: {r.recordId}</p>}
+    <p>{r.originalText}</p>
+    <RecoveredEquipmentReferences reference={{sourceField:r.sourceField,mentions:[r]}}/>
+    {(r.contractStartsOn||r.contractEndsOn)&&<p>Reported contract period: {r.contractStartsOn??'Start not reported'} to {r.contractEndsOn??'End not reported'} (not a device warranty or acquisition date)</p>}
+    {r.source.excerpt&&r.source.excerpt!==r.originalText&&<p>{r.source.excerpt}</p>}
+    <p className="text-xs">{r.source.label}{url&&<> · <a href={url} target="_blank" rel="noreferrer">Original source</a></>}</p>
+   </article>;
+  })}
+ </details>;
+}
 
 export function PublicEquipmentEvidencePriority({
   initialSnapshot,
@@ -98,6 +124,7 @@ export function PublicEquipmentEvidencePriority({
         row.name, row.city, ...equipmentDirectoryCounties(row).map(place=>place.name), row.ref.state, row.equipment.map(item =>
           [item.manufacturer, item.brand, item.model, item.supplier, item.details, item.source.label].join(' '),
         ).join(' '),
+        equipmentDocumentSearchText(portfolioDocumentReferences(row,category==='all'?PRIMARY_EQUIPMENT_CATEGORIES:[category])),
       ].join(' ').toLocaleLowerCase();
       return terms.every(term => searchable.includes(term));
     });
@@ -219,10 +246,12 @@ export function PublicEquipmentEvidencePriority({
       {coverage&&<section className="space-y-2 rounded border p-3 min-w-0" data-testid="documentary-equipment-research-queue" aria-label="Documentary equipment research queue">
         <h3 className="font-semibold">Equipment document research queue</h3>
         <p className="text-sm">{documentResearch.length.toLocaleString()} provider profiles · {documentResearch.reduce((n,row)=>n+row.families.length,0).toLocaleString()} reference-only product categories.</p>
-        <p className="text-xs">Uses the selected state, county, clinical, transport, product and search filters. Project, opportunity, replacement and motion filters apply only to the separate structured evidence queue below. A retained document reference is a question to verify, not installed inventory, an incumbent, or a qualified opportunity. Open the provider to read the original records; do not sum literal document quantities.</p>
-        {!documentResearch.length?<p>No reference-only product categories in this selection. This does not establish equipment absence.</p>:<ul className="divide-y">{documentResearch.slice((researchCurrentPage-1)*8,researchCurrentPage*8).map(({provider,key,labels})=><li key={key} className="py-2 break-words min-w-0">
+        <p className="text-xs">Uses the selected state, county, clinical, transport, product and search filters. Project, opportunity, replacement and motion filters apply only to the separate structured evidence queue below. A retained document reference is a question to verify, not installed inventory, an incumbent, or a qualified opportunity. Open the original document mentions or the provider for full context; do not sum literal document quantities.</p>
+        {!documentResearch.length?<p>No reference-only product categories in this selection. This does not establish equipment absence.</p>:<ul className="divide-y">{documentResearch.slice((researchCurrentPage-1)*8,researchCurrentPage*8).map(({provider,key,labels,references})=><li key={key} className="py-2 break-words min-w-0">
           <a className="pr-source-link font-semibold" href={providerProfileHref(provider.ref)+'#equipment'}>{provider.name} · {provider.ref.state}{provider.city?' · '+provider.city:''}</a>
           <p>{labels.join(' · ')} · Research only</p>
+          <PortfolioDocumentReferences references={references}/>
+          {!snapshot.providers.some(p=>p.evidenceKey===key)&&<ProviderCapitalPlanning evidence={portfolioPurchasingContext(provider,[])} rows={[]} category={category} showEmpty={false}/>}
           <p className="text-xs">Verify the recipient or end user, current owned inventory, purchase/delivery status and responsible purchasing role.</p>
         </li>)}</ul>}
         {researchPages>1&&<div className="flex flex-wrap gap-2 items-center"><button type="button" disabled={researchCurrentPage===1} onClick={()=>setResearchPage(researchCurrentPage-1)}>Previous research page</button><span>{researchCurrentPage} / {researchPages}</span><button type="button" disabled={researchCurrentPage>=researchPages} onClick={()=>setResearchPage(researchCurrentPage+1)}>Next research page</button></div>}
@@ -250,7 +279,8 @@ export function PublicEquipmentEvidencePriority({
               </a>
             </div>
             {plan&&<p className="text-sm" data-testid="commercial-territory-action"><strong>{commercialBandLabels[plan.band]}</strong> · {plan.nextAction}</p>}
-            <ProviderCapitalPlanning rows={row.equipment} category={category} showEmpty={false}/>
+            <ProviderCapitalPlanning evidence={portfolioPurchasingContext(row,row.equipment)} rows={row.equipment} category={category} showEmpty={false}/>
+            <PortfolioDocumentReferences references={portfolioDocumentReferences(row,category==='all'?PRIMARY_EQUIPMENT_CATEGORIES:[category])}/>
             {evidence.map((item, index) => {
               const dates = [
                 ['Approved', item.approvedOn],

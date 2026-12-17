@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import type { ProviderEquipmentEvidence } from '../data/providerProfileEvidence';
-import { buildPortfolioEquipmentPriority, loadPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage } from './portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority, loadPortfolioEquipmentPriority, parsePortfolioEquipmentPriority, equipmentDirectoryCounties, equipmentPriorityDecision, portfolioEquipmentCoverage, documentaryResearchQueue,portfolioPurchasingEvidence,portfolioPurchasingContext } from './portfolioEquipmentPriority';
 
 const equipment = (
   category: ProviderEquipmentEvidence['category'],
@@ -139,4 +139,40 @@ test('document references remain separate from installed and structured equipmen
  assert.equal(national.categories.aed.withEvidence,1);
  assert.equal(national.categories.cpr.withEvidence,0);
  assert.equal(national.documentReferenceCoverage.cpr.referenceOnly,1);
+});
+
+import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
+import {findProviderEvidenceByConfirmedKeys} from '../data/providerProfileEvidence';
+import {reconcilePurchasingLifecycle} from './purchasingLifecycleResolution';
+import {providerAuthorityLinks} from './procurementAuthorityInventory';
+test('retained document values are searchable at exact national, state and county scopes',()=>{
+ const e={registryKey:'FDID:FL:1',registryName:'Example',procurement:[{
+   evidenceId:'purchase-987',transactionId:'project-987',title:'LIFEPAK 35 order',status:'Awarded' as const,eventDate:'2025-03-01',amount:25000,amountBasis:'Contract ceiling' as const,details:'2 LIFEPAK 35 monitors',startsOn:'2025-03-01',endsOn:'2028-03-01',source:{label:'Official procurement',date:'2025-03-01',url:'https://example.gov/987'},retrievedOn:'2025-03-03'
+ }]};
+ const refs=providerEquipmentReferenceRows(e);
+ assert.equal(refs.length,2);
+ const a={...provider('1','FL',[]),documentReferenceFamilies:['monitor' as const],documentReferences:refs,purchasingEvidence:portfolioPurchasingEvidence(e)};
+ const b={...provider('2','FL',[]),countyFips:'12095',countyName:'Orange'};
+ const snapshot=parsePortfolioEquipmentPriority(JSON.parse(JSON.stringify(buildPortfolioEquipmentPriority([a,b]))));
+ for(const [state,county] of [['all','all'],['FL','all'],['FL','FL/12009']]){
+  const q=documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,state,county)!.providers,'monitor','LIFEPAK 35 purchase-987');
+  assert.equal(q.length,1);assert.deepEqual(q[0].references,refs);assert.equal(q[0].key,'FL/registry/usfa:FL:1');
+ }
+ assert.equal(documentaryResearchQueue(snapshot,portfolioEquipmentCoverage(snapshot,'FL','FL/12095')!.providers,'monitor','LIFEPAK 35').length,0);
+ assert.equal(documentaryResearchQueue(snapshot,snapshot.population!,'aed','LIFEPAK 35').length,0);
+ assert.equal(documentaryResearchQueue(snapshot,snapshot.population!,'monitor','LIFEPAK 3').length,0);
+ assert.equal(snapshot.equipmentRecordCount,0);
+ assert.deepEqual(reconcilePurchasingLifecycle(portfolioPurchasingContext(snapshot.population![0],[]),'2026-12-17'),reconcilePurchasingLifecycle(e,'2026-12-17'));
+ assert.throws(()=>buildPortfolioEquipmentPriority([{...a,documentReferences:[{...refs[0],matchedText:'wrong'}]}]),/Invalid equipment document source/);
+ assert.throws(()=>buildPortfolioEquipmentPriority([{...a,documentReferenceFamilies:['aed']}]),/families and original values disagree/);
+});
+test('portfolio purchasing context preserves retained Chicago purchasing authority, stages and original amounts',()=>{
+ const evidence=findProviderEvidenceByConfirmedKeys(['FDID:IL:CS931']);
+ assert.ok(evidence);
+ const projected=portfolioPurchasingContext({...provider('CS931','IL',[]),purchasingEvidence:portfolioPurchasingEvidence(evidence)},evidence.equipment??[]);
+ const original=reconcilePurchasingLifecycle(evidence,'2026-12-17');
+ assert.ok(original.some(p=>p.projectId==='chicago-243444'));
+ assert.deepEqual(reconcilePurchasingLifecycle(projected,'2026-12-17'),original);
+ assert.deepEqual(providerAuthorityLinks(projected),providerAuthorityLinks(evidence));
+ assert.ok(!('contacts' in projected!));
 });

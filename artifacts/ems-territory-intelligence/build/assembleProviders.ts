@@ -75,7 +75,7 @@ import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, provide
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import {packUsfaGeographicRow,summarizeUsfaGeographicOperations,mergeUsfaStateSummaries,type UsfaGeographicRow,type UsfaGeographicSummary} from '../src/services/usfaGeographicOperations';
 import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
-import { buildPortfolioEquipmentPriority, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority,portfolioPurchasingEvidence, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import { enrollmentSourceObservation, type MatchCandidate } from '../src/services/officialEligibilityEvidence';
@@ -1068,6 +1068,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       for(const party of parties){assert.equal(party.currentAuthorityVerified,false);assert.equal(party.currentEndUserVerified,false);counter.byRole[party.role]=(counter.byRole[party.role]??0)+1;}
     }
     {
+      const documentReferences=providerEquipmentReferenceRows(brief.evidence);
       equipmentEvidencePriorityInputs.push({
         ref: row.ref,
         name: row.name,
@@ -1076,7 +1077,9 @@ for (const state of Object.keys(manifest.byState).sort()) {
         associatedCounties:[...new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)].filter(Boolean))].sort().map(fips=>({fips,name:manifest.countyNames[fips]??'FIPS '+fips})),
         kind: row.kind,
         serviceClassification:classifyProviderServices(brief.records,brief.evidence),
-        documentReferenceFamilies:[...new Set(providerEquipmentReferenceRows(brief.evidence).map(r=>r.family))].sort(),
+        documentReferenceFamilies:[...new Set(documentReferences.map(r=>r.family))].sort(),
+        ...(documentReferences.length?{documentReferences}:{}),
+        ...(equipment.length||documentReferences.length?{purchasingEvidence:portfolioPurchasingEvidence(brief.evidence)}:{}),
         equipment,
       });
     }

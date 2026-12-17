@@ -10,7 +10,7 @@ import {buildProviderSourceContext,formatSourceContext} from '../services/provid
 import type {PublicBrief} from '../services/publicFieldLineage';
 import { buildPortfolioEquipmentPriority } from '../services/portfolioEquipmentPriority';
 import { qualifyProviderOpportunities } from '../services/opportunityQualification';
-import { PublicEquipmentEvidencePriority } from './PublicEquipmentEvidencePriority';
+import { PublicEquipmentEvidencePriority,PortfolioDocumentReferences } from './PublicEquipmentEvidencePriority';
 import { CommercialOpportunitySummary } from './profile/CommercialOpportunitySummary';
 
 const row = (category: ProviderEquipmentEvidence['category'], manufacturer: string): ProviderEquipmentEvidence => ({
@@ -173,4 +173,16 @@ test('active equipment view displays vendor counts against the full canonical de
  assert.match(html,/ZOLL: 1 reported profiles · 50\.00% of directory · 100\.00% of recognized-maker profiles/);
  assert.match(html,/Neither measures total market share or a live installed-base census/);
  assert.match(html,/In-service status reported \(all dates and asset scopes\)/);
+});
+
+import {providerEquipmentReferenceRows} from '../services/equipmentSourceRecovery';
+test('geographic report renders original procurement document values, separate from device ownership',()=>{
+ const refs=providerEquipmentReferenceRows({registryKey:'FDID:FL:1',registryName:'Test',procurement:[{evidenceId:'contract-1',transactionId:'p-1',title:'Medical procurement',details:'2 LIFEPAK 35',status:'Awarded',amount:40000,amountBasis:'Contract ceiling',eventDate:'2025-01-01',startsOn:'2025-01-02',endsOn:'2028-01-02',retrievedOn:'2025-02-03',source:{label:'City purchasing record',date:'2025-01-01',url:'https://example.gov/p-1'}}]});
+ const html=renderToStaticMarkup(<PortfolioDocumentReferences references={refs}/>);
+ for(const value of ['contract-1','2 LIFEPAK 35','Literal count in source text: 2','2025-01-02','2028-01-02','not a device warranty or acquisition date','https://example.gov/p-1'])assert.ok(html.includes(value),value);
+ const snapshot=buildPortfolioEquipmentPriority([{ref:{state:'FL',source:'registry',id:'usfa:FL:12345'},name:'Test provider',city:'Example',kind:'fire',countyFips:'12009',equipment:[],documentReferenceFamilies:['monitor'],documentReferences:refs}]);
+ const report=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ assert.match(report,/data-testid="portfolio-equipment-original-documents"/);
+ assert.match(report,/contract-1/);
+ assert.equal(snapshot.equipmentRecordCount,0);
 });

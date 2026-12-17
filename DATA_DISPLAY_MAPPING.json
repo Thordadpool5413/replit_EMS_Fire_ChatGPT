@@ -333,7 +333,7 @@
       "makerScope": "All manufacturers; priority is product-category relevance, not existing ZOLL adoption",
       "populationVerification": "Canonical route population and associated county FIPS independently compared with built directory and operations reconciliation. Four independent public evidence dimensions; no evidence does not establish absence or device quantities.",
       "serviceSegmentation": "Exact retained Florida, Massachusetts, Ohio roster, Texas first-responder registration, Missouri credential and NERIS medical capability designations, source and credential context. Ohio Paramedic and EMT agency-list service levels contribute ALS and BLS treatment-scope normalization respectively, retaining source label, agency code, date and ORC 4766.01 definition, not a transport or licensure assertion. Texas first-responder registration contributes nontransport only for an accepted source identity with coherent current-at-retrieval term; preserve registration scope citation; never infer exclusive agency scope, ALS/BLS or present authority. Combined positive clinical and transport filters require a paired source observation. Never infer current authority or equipment from classification.",
-      "retainedEquipmentReferences": "Native PA projectTitle, state EMS purpose, Texas grant purpose and federal contract description feed existing reconciliation ledger equipmentReferences and geographic source views. Provider-linked funding and procurement text renders in Equipment. These references are not installed inventory. Independent verification checks exact source text offsets and literal count context.",
+      "retainedEquipmentReferences": "Native PA projectTitle, state EMS purpose, Texas grant purpose and federal contract description feed existing reconciliation ledger equipmentReferences and geographic source views. The canonical provider equipmentReferenceRows also feed the existing equipment-evidence-priority population documentReferences, preserving original field, text, offsets, manufacturer/model, literal quantity, recipient role, source and contract period; search and display in national/state/county Reports & intelligence are independent of structured equipment. Original public registry key and transaction-bound funding/procurement supply the existing purchasing authority and lifecycle panel for the same provider. No installed inventory, asset-life dates, current opportunity or new identity is inferred. National verification compares source-group row counts, source text offsets, county membership and structured evidence population.",
       "fields": [
         "provider profile route",
         "state",
@@ -4355,9 +4355,9 @@
         "storage": "Existing canonical ProviderEvidence funding and procurement; derived original source text references",
         "transform": "Same explicit text extraction as national reconciliation. Preserve native role, text, source locator, count position and contract period; no installed inventory or additive quantities.",
         "access": "public",
-        "consumer": "src/components/profile/ProviderFieldLineage.tsx; src/components/profile/ProviderEquipmentFunding.tsx; existing TPS, Discovery, PreCall and coaching source context",
+        "consumer": "src/components/profile/ProviderFieldLineage.tsx; src/components/profile/ProviderEquipmentFunding.tsx; src/components/PublicEquipmentEvidencePriority.tsx (national/state/county original document search); existing TPS, Discovery, PreCall and coaching source context",
         "service": "src/services/publicFieldLineage.ts",
-        "route": "Canonical provider Sources, Equipment, Visit plan and Discovery",
+        "route": "Canonical provider Sources, Equipment, Visit plan and Discovery; Reports & intelligence equipment portfolio (national/state/county)",
         "validation": "src/services/equipmentSourceRecovery.test.ts; src/services/publicFieldLineage.test.ts; scripts/data/validate_national_reconciliation.py"
       }
     ],

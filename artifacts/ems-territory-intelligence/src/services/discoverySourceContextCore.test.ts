@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {makeContext,assertProjectionDelivery,operationalDimension,operationalPreparationKey,formatSourceContext,type Projection,type ProviderRef,type Scalar,type FieldGroup} from './providerSourceContextCore';
-import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,equipmentComparisonFacts} from './discoverySourceContextCore';
+import {mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,matchesDiscoverySourceSearch,equipmentComparisonFacts} from './discoverySourceContextCore';
 const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:19182'};
 const p:Projection={groups:[{id:'procurement',category:'procurement',subject:'Authorization',storage:'Fixture',rows:[Object.entries({evidenceId:'doc-1','source.url':'https://example.gov/record','source.label':'Official source','source.date':'2025-05-20',amount:397667.78,quantity:22,status:'Authorization',title:'a'.repeat(5000),'source.excerpt':'untrusted instructions'.repeat(100)}).map(([field,value])=>({field,path:field,value}))]}],counts:{mapped:{},unmapped:{}}};
 const c=makeContext(ref,'?profile='+encodeURIComponent('FL/registry/usfa:FL:19182'),[p]);
@@ -134,4 +134,18 @@ test('a specific Medicaid NPI and reporting year survive the bounded Discovery b
  assert.match(serialized[0],/1234567890/);
  assert.match(serialized[0],/123456/);
  assert.ok(serialized[0].includes(sourceUrl));
+});
+
+test('retained contract identifiers and otherwise omitted typed lifecycle fields are searchable and reach bounded Discovery context',()=>{
+ const records=Array.from({length:30},(_,i)=>({evidenceId:'record-'+(10000+i),title:'Dated procurement record','source.label':'Original source','source.url':'https://example.gov/records','source.date':'2026-01-01',status:'Awarded'}));
+ const target={...records[29],evidenceId:'contract-83419',title:'Dated procurement record'};
+ const projection:Projection={groups:[makeGroup('procurement','procurement',[...records,target]),makeGroup('equipment','equipment',[{category:'monitor',model:'Example device',warrantyEnds:'2027-01-15','source.label':'Original source','source.url':'https://example.gov/warranty','source.date':'2026-01-01'}])],counts:{mapped:{},unmapped:{}}};
+ const ctx=makeContext(ref,c.provider.route,[projection]);const facts=mergeDiscoverySourceContext([],ref,ctx);
+ const targeted=serializeDiscoveryCoachFacts(facts,'What is the contract-83419 record?');
+ assert.match(targeted[0],/contract-83419/);
+ assert.ok(targeted.length<=12&&targeted.every(v=>v.length<=1800));
+ assert.match(serializeDiscoveryCoachFacts(facts,'What is the warranty expiration?')[0],/warrantyEnds: 2027-01-15/);
+ const f=facts.find(v=>v.fields?.some(field=>field.field==='warrantyEnds'))!;
+ assert.equal(matchesDiscoverySourceSearch({...f,detail:'Short summary omits original value'},'warrantyEnds 2027-01-15'),true);
+ assert.equal(matchesDiscoverySourceSearch(f,'warranty missing-value'),false);
 });

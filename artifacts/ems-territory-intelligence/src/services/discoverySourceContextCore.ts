@@ -44,8 +44,30 @@ const operationalQuery:Record<OperationalDimension,RegExp>={
  activity:/\b(incidents?|calls?|responses?|call volume|annual volume|NFIRS|NERIS incident|reporting coverage|rescue|EMS volume)\b/i,
  stations:/\b(stations?|locations?|deployment|crew assignments?|logistics)\b/i,
 };
+/** Search the same retained typed observations that feed the existing source catalog.
+ * Do not limit matching to the short display summary, which can omit late fields.
+ */
+export function matchesDiscoverySourceSearch(f:DiscoveryContextFact,search:string){
+ const terms=search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ if(!terms.length)return true;
+ const searchable=[f.topic,f.detail,f.source.label,f.source.date,...(f.fields??f.sourceContext?.fields??[]).flatMap(v=>[v.field,v.path,String(v.value)])].join(' ').toLowerCase();
+ return terms.every(term=>searchable.includes(term));
+}
+const queryPhrase=(value:string)=>(value.toLowerCase().match(/[a-z0-9]+/g)??[]).join(' ');
+const identifierField=(field:string)=>/(?:^|\.|_)(?:id|identifier|number|key|npi|uei|fain|fdid|piid)$/i.test(field)||/(?:Id|ID|Identifier|Number|Key|Uei|UEI)$/.test(field);
+function requestedRetainedField(v:FieldValue,query:string){
+ if(/^source\.(?:url|excerpt|label|date)$/.test(v.field))return 0;
+ const terminal=v.field.split('.').at(-1)??v.field;
+ const raw=String(v.value),value=queryPhrase(raw);
+ // Exact source identifiers (contracts, projects, stations, credentials,
+ // awards, etc.) outside the original specialized FEMA/NPI cases.
+ if(identifierField(terminal)&&raw.length>=5&&raw.length<=120&&value.length>=5&&(/\d/.test(value)||value.length>=8)&&(' '+query+' ').includes(' '+value+' '))return 160;
+ const key=queryPhrase(terminal.replace(/([a-z0-9])([A-Z])/g,'$1 $2'));
+ const dimensions=['warranty','deployment','maintenance','replacement','purchase','purchasing','acquisition','delivery','expiration','deadline','eligibility','taxonomies','taxonomy','recipient','supplier','solicitation','payment','denial','quantity','manufacturer','model','certificate','credential','license','other name','budget','appropriation','milestone','reimbursement','transport','station','apparatus','staffing','protocol','cohort','denominator'];
+ return dimensions.some(word=>key.includes(word)&&(' '+query+' ').includes(' '+word+' '))?20:0;
+}
 export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],message:string):string[]{
- const query=message.toLowerCase();
+ const query=message.toLowerCase(),normalizedQuery=queryPhrase(query);
  const score=(f:DiscoveryContextFact)=>{
   const d=f.sourceContext&&operationalDimension(f.sourceContext);
   const family=f.researchFamily??(f.sourceContext?.groupId==='equipment-document-references'?f.sourceContext.fields.find(v=>v.field==='family')?.value:f.sourceContext?.groupId==='equipment'?f.sourceContext.fields.find(v=>v.field==='category')?.value:undefined);
@@ -62,13 +84,14 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const exactYear=requestedPayer&&year!==undefined&&(' '+phrase(query)+' ').includes(' '+String(year)+' ');
   const npi=f.fields?.find(v=>v.field==='npi')?.value;
   const exactNpi=requestedPayer&&typeof npi==='string'&&/^\d{10}$/.test(npi)&&(' '+phrase(query)+' ').includes(' '+npi+' ');
-  return (requestedWorkflow&&clinicalQuery?72:0)+(f.sourceContext?.groupId==='reported-service-classification'&&operationalQuery.services.test(query)?64:0)+(requestedPayer?48:0)+(exactYear?80:0)+(exactNpi?80:0)+(exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
+  const retainedMatch=(f.fields??f.sourceContext?.fields??[]).reduce((best,v)=>Math.max(best,requestedRetainedField(v,normalizedQuery)),0);
+  return retainedMatch+(requestedWorkflow&&clinicalQuery?72:0)+(f.sourceContext?.groupId==='reported-service-classification'&&operationalQuery.services.test(query)?64:0)+(requestedPayer?48:0)+(exactYear?80:0)+(exactNpi?80:0)+(exactApparatus?120:0)+(exactAward?120:0)+(f.topic==='Capital planning'&&/\b(replace\w*|capital|budget|purchas\w*|procurement|bid|solicitation|award|funding|sell|opportunit\w*)\b/i.test(query)?64:0)+(hints[f.topic]??[]).filter(w=>query.includes(w)).length*4+Number(!!f.sourceContext)+(d&&operationalQuery[d].test(query)?32:0)+(matches?40:0)+(matches&&f.sourceContext?.fields.some(v=>v.field==='assetContext.scope')?8:0);
  };
  // Retain all projected rows in the visible source catalog. Equivalent native
  // metric projections must not crowd out independent evidence in the AI budget.
  const seenOperational=new Set<string>();
  const seenWorkflow=new Set<string>();let workflowCount=0;
- return facts.map((f,i)=>({f,i})).sort((a,b)=>score(b.f)-score(a.f)||a.i-b.i).filter(({f})=>{
+ return facts.map((f,i)=>({f,i,score:score(f)})).sort((a,b)=>b.score-a.score||a.i-b.i).filter(({f})=>{
   if(f.workflowQuestion){
    const q=f.workflowQuestion;
    const key=q.id.split('/').slice(1).join('/')+'|'+q.sources[0].observationId;
@@ -95,7 +118,7 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
    for(const part of optional){if(part&&head.length+part.length+3<=1800)head+=' | '+part;}
    return head;
   }
-  if(o){const prioritized=(v:FieldValue)=>v.field==='assetContext.capitalProject.intendedApparatus'||/^(federalGrantArchive\.|federalGrantDetail\.|federalAwardDetail\.|identityReview\.)/.test(v.field)&&/(awardNumber|award_id_fain|recipient_uei|recipientUei|action_date|federal_action_obligation|modification_number|obligation|outlay|method|authority|description|limitation|status|opportunityDisposition)$/i.test(v.field);
+  if(o){const prioritized=(v:FieldValue)=>requestedRetainedField(v,normalizedQuery)>0||v.field==='assetContext.capitalProject.intendedApparatus'||/^(federalGrantArchive\.|federalGrantDetail\.|federalAwardDetail\.|identityReview\.)/.test(v.field)&&/(awardNumber|award_id_fain|recipient_uei|recipientUei|action_date|federal_action_obligation|modification_number|obligation|outlay|method|authority|description|limitation|status|opportunityDisposition)$/i.test(v.field);
    const fields=[...o.fields.filter(prioritized),...o.fields.filter(v=>!prioritized(v)&&(v.field.startsWith('assetContext.')||/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))),...o.fields.filter(v=>!prioritized(v)&&!v.field.startsWith('assetContext.')&&!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
    if(dimension){const q=' | Discovery question: '+safe(o.question,320);if(out.length+q.length+48<=1800)out+=q;}
    if(out.length+48<=1800)out+=' | See full retained values in Sources.';

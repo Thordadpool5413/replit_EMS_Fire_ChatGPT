@@ -10,7 +10,7 @@ import { linkedBillingOrganization, providerEvidenceNerisId } from '../../data/p
 import type { RegistryIdentity } from '../../services/registryAccountLink';
 import type { ProviderEvidence } from '../../data/providerProfileEvidence';
 import { discoveryFacts } from '../../services/discoveryEvidence';
-import {discoveryContextRef,mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,equipmentComparisonFacts,type DiscoveryContextFact} from '../../services/discoverySourceContext';
+import {discoveryContextRef,mergeDiscoverySourceContext,serializeDiscoveryCoachFacts,matchesDiscoverySourceSearch,equipmentComparisonFacts,type DiscoveryContextFact} from '../../services/discoverySourceContext';
 import {useProviderSourceContext} from './useProviderSourceContext';
 import {sameProvider} from '../../services/providerSourceContextCore';
 import {CommercialOpportunitySummary} from './CommercialOpportunitySummary';
@@ -62,7 +62,8 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
   const artwork=evidence?.combinedServices?stationArt:identity?.sourceName==='NERIS'||identity?.sourceName==='USFA NFDR'?fireArt:identity?.sourceName==='NPPES'?emsArt:stationArt;
   const factKey=(f:DiscoveryContextFact)=>f.sourceContext?.observationId??JSON.stringify([f.topic,f.source.url,f.source.date,f.detail]);
 
-  const [selected,setSelected]=useState('all');
+  const [selected,setSelected]=useState('all'),[evidenceSearch,setEvidenceSearch]=useState('');
+  const catalogMatches=evidenceSearch.trim()?facts.filter(f=>matchesDiscoverySourceSearch(f,evidenceSearch)):facts;
   useEffect(()=>{if(selected!=='all'&&!facts.some(f=>factKey(f)===selected))setSelected('all');},[facts,selected]);
   const [deviceKey,setDevice]=useState(''),[product,setProduct]=useState(''),[task,setTask]=useState('');
   const comparisonFacts=equipmentComparisonFacts(allFacts);
@@ -78,8 +79,10 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
     {!!sourceContext.data?.unavailable.length&&<p role="status">Some retained sources could not be loaded: {sourceContext.data.unavailable.join('; ')}.</p>}
     {sources.unavailable && <p role="status">Sources currently unavailable: {sources.unavailable}.</p>}
     {sources.partial && <p>Partial purchasing results.</p>}
-    <label className="block">Public evidence <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">{category || 'All available records'} ({facts.length})</option>{facts.map((f,i)=><option key={i} value={factKey(f)}>{f.topic} · {f.detail.slice(0,70)} · {f.source.date}</option>)}</select></label>
-    {facts.length ? <section key={selected} aria-label={selected==='all'?'Latest dated evidence':'Selected public evidence'} data-testid="discovery-visible-source-evidence" className="space-y-2 min-w-0"><h4>{selected==='all'?'Latest dated evidence':'Selected record'}</h4>{(selected==='all'?facts.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
+    <label className="block">Find retained evidence <input value={evidenceSearch} maxLength={180} placeholder="Source ID, model, contract, field or value" onChange={e=>{setEvidenceSearch(e.target.value);setSelected('all');}} /></label>
+    <label className="block">Public evidence <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">{category || 'All available records'} ({facts.length})</option>{catalogMatches.map((f,i)=><option key={i} value={factKey(f)}>{f.topic} · {f.detail.slice(0,70)} · {f.source.date}</option>)}</select></label>
+    {evidenceSearch.trim()&&<p role="status">{catalogMatches.length} matching records. Select a record to focus the assistant on its retained fields.</p>}
+    {facts.length ? <section key={selected} aria-label={selected==='all'?(evidenceSearch.trim()?'Matching source evidence':'Latest dated evidence'):'Selected public evidence'} data-testid="discovery-visible-source-evidence" className="space-y-2 min-w-0"><h4>{selected==='all'?(evidenceSearch.trim()?'Matching source evidence':'Latest dated evidence'):'Selected record'}</h4>{(selected==='all'?catalogMatches.slice(0,5):facts.filter(f=>factKey(f)===selected)).map((f,i)=>{
       const link=safeLineageLink(f.source.url),context=f.sourceContext;
       return <div key={factKey(f)+':'+i} className="space-y-1 break-words" data-discovery-source-record={context?.sourceRecordId} data-observation-id={context?.observationId} data-revision-id={context?.revisionId}>
         <p>{f.detail}</p><small>{f.source.label} · {f.source.date}{link&&<> · <a href={link} target="_blank" rel="noreferrer">Original source</a></>}</small>

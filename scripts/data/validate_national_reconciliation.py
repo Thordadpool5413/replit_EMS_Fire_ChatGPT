@@ -1257,6 +1257,10 @@ def validate(d):
                 value=" · ".join(v for v in (identifier,state) if v)
                 if value not in licenses:licenses.append(value)
         if licenses:contact["licenses"]=licenses
+        for target,field in (("reportedOtherName","Provider Other Organization Name"),("reportedOtherNameTypeCode","Provider Other Organization Name Type Code"),("registryLastUpdated","Last Update Date")):
+            if native.get(field):contact[target]=native[field]
+        taxonomy_codes=[native["Healthcare Provider Taxonomy Code_"+str(i)] for i in range(1,16) if native.get("Healthcare Provider Taxonomy Code_"+str(i))]
+        if taxonomy_codes:contact["reportedTaxonomyCodes"]=taxonomy_codes
         contact_original[key]={"sourceKey":key,"sourceKind":"nppes","sourceUrl":"https://npiregistry.cms.hhs.gov/provider-view/"+r["npi"],"contact":contact}
         a=r["primaryAddress"]
         if a["country"] in ("","US"):contact_localities[key]=("NPPES reported business practice",a["state"],a["city"],a["postalCode"])

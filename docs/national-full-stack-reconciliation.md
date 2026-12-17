@@ -172,3 +172,7 @@ Main baseline `964c3daa1dc461dcb105821f623c0b814d079f90`, artifact 17049228953: 
 ## December 16 Ohio agency clinical service scope (candidate)
 
 Baseline main 4b0271e67495f1e07dd2793ee96262d90f14bc20; artifact 17062911972. The retained 2026-05-05 Ohio agency list has 1,520 rows; 952 explicit Paramedic or EMT service levels. [Ohio Revised Code 4766.01(A),(F)](https://codes.ohio.gov/ohio-revised-code/section-4766.01) defines ALS by paramedic scope and BLS by basic EMT scope. Add normalized clinical labels only to exact source-native agency-code identities, original source and timestamp preserved. No inferred transport, operational authority, current license or equipment. Independent Python replay checks all canonical observations against the raw roster and previously accepted identity ledger, not a name match. Both profile views expose original labels and scope source. The national build and exact revision checks determine delivery; no production publication.
+
+## December 17 retained organization and Discovery continuation
+
+Resume from [the mapping-only execution checkpoint](retained-integration-execution-20261217.md). Source-to-consumer code covers existing original organizational contact fields and typed Discovery retrieval. Exact main baseline ed39f8b; local replay and focused tests pass. Preserve the 320 unobserved-path and 103,444 held-record denominators pending national build measurement. No new source acquisition or production change.

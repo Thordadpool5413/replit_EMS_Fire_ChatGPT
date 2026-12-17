@@ -222,3 +222,5 @@ December 16: ATLAS-025/026/027, DISPLAY-040/041/042/044 and COVERAGE-058 remain 
 
 
 December 16 Ohio — ATLAS-025/026/027, DISPLAY-040/041/042/044 and COVERAGE-058 remain in progress. The shared clinical service classification now preserves Ohio native Paramedic and EMT labels with corresponding ALS/BLS scope and agency-code lineage. Source replay, filters and rendered tests pass; canonical count and national integration require the generated national verifier and exact revision CI. No change to transport, licensure, or geography coverage.
+
+December 17: ATLAS-025/026/027, DISPLAY-040/041/042/044 and COVERAGE-058 remain in progress. The [retained organization and Discovery integration checkpoint](docs/retained-integration-execution-20261217.md) adds original name/type/taxonomy/update fields to existing contact scopes and improves typed-record retrieval; no unsupported identity, service classification, geographic assignment or commercial claim is promoted. Existing national denominators and unresolved relationships are not reclassified.

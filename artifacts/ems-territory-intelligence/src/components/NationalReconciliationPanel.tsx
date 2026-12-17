@@ -149,7 +149,7 @@ export function OfficialEligibilitySourceFields({observation:o}:{observation:Off
 }
 export function ArchivedContactSourceFields({observation:o}:{observation:ArchivedContactObservation}){
  const c=o.contact;
- const fields=[['Directory identity',o.sourceKey],['Reported organization',c.agency],['Source address state',c.state],['Source edition',c.date],['Public directory phone',c.phone],['Public directory fax',c.fax],['Website as reported',c.website],['Organization type',c.organization],['Emergency management designation',c.emergencyManagement],['Mailing address as reported',c.mailing],['Registry-reported license identifiers',c.licenses?.join('; ')]];
+ const fields=[['Directory identity',o.sourceKey],['Reported organization',c.agency],['Source address state',c.state],['Source edition',c.date],['Public directory phone',c.phone],['Public directory fax',c.fax],['Website as reported',c.website],['Organization type',c.organization],['Emergency management designation',c.emergencyManagement],['Mailing address as reported',c.mailing],['Registry-reported license identifiers',c.licenses?.join('; ')],...(o.sourceKind==='nppes'?[['Other organization name as reported',c.reportedOtherName],['Other-name type code',c.reportedOtherNameTypeCode],['Registered taxonomy codes',c.reportedTaxonomyCodes?.join('; ')],['Registry last-update date as reported',c.registryLastUpdated]]:[])];
  const safeUrl=o.sourceKind==='usfa'?o.sourceUrl==='https://apps.usfa.fema.gov/registry/api/download/national':/^https:\/\/npiregistry\.cms\.hhs\.gov\/provider-view\/\d{10}$/.test(o.sourceUrl);
  return <dl data-source-grain="archived-organization-contact">
   <dt>Source directory</dt><dd>{c.label}</dd>

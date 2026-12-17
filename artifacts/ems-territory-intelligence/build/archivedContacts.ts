@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { DepartmentContact } from '../src/services/departmentBrief';
 import {nativeHeadquartersSiteKey,type NativeUsfaHeadquarters} from './stationHistory';
+import { retainedNppesOrganizationFields } from '../src/services/retainedNppesOrganizationFields';
 import type { RetainedContactLocality } from '../src/services/countyPracticeLocations';
 
 const evidenceRoot = new URL('../../../scripts/data/evidence/', import.meta.url);
@@ -114,6 +115,7 @@ export async function archivedContacts(localities?: Map<string,RetainedContactLo
       date: cms.sourceDate,
       phone: row.telephone || undefined,
       licenses: licenses.size ? [...licenses] : undefined,
+      ...retainedNppesOrganizationFields(row.native),
     });
   }
   return result;

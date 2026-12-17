@@ -68,6 +68,29 @@ def verify_missouri_credentials(population, original, audit):
         assert ident in native and ident not in dispositions, ident
         dispositions[ident] = entry
     assert set(native) == set(dispositions)
+    # Replay the additional independently reviewed organization crosswalk from
+    # its actual original license and roster editions, never name-only matches.
+    review = read(Path('artifacts/ems-territory-intelligence/src/data/providerReviewedMoRosterLinks.json'))
+    direction = read(Path('research/clinical-intelligence/mo-medical-direction-2026-12-02.json'))
+    assert direction['observedOn'] == original['observedOn'] == review['observedOn']
+    reviewed_routes = set()
+    for link in review['records']:
+        ident = link['rosterScope'] + ':' + link['credential']
+        scope, row, _ = native[ident]
+        assert scope == 'ground' and row['service_classification'] == 'Ground Ambulance'
+        assert link['sourceObservedOn'] == original['observedOn'] and link['role'] == 'Medical Director'
+        assert row['service_name'] == link['agency']
+        assert {key:row[field] for key,field in [('street','service_street_1'),('city','service_city'),('zip','service_postal_code'),('county','service_county'),('state','service_state')]} == link['sourceLocation']
+        matches = [r for source in direction['sources'] if source['scope']==scope and source['url']==link['sourceUrl']
+                   for r in source['rows'] if r.get('service_license_number')==link['credential']
+                   and r['user_full_name']==link['person'] and r['service_user_position']==link['role']]
+        assert len(matches)==1 and all(matches[0].get(k)==v for k,v in row.items()), ident
+        npi = link['nppes']['npi']
+        assert link['registryKey']=='NPI:'+npi and link['nppes']['enumerationType']=='organization' and link['nppes']['status']=='A'
+        route = 'registry/nppes:'+npi
+        assert route not in reviewed_routes and dispositions[ident]['candidates']==[route], ident
+        assert dispositions[ident]['status'] in ('mapped_exact_name_street_zip','mapped_reviewed_source_native_credential'), ident
+        reviewed_routes.add(route)
     expected = defaultdict(list)
     scope_counts = Counter()
     for ident, entry in dispositions.items():
@@ -108,7 +131,7 @@ def verify_missouri_credentials(population, original, audit):
     assert delivered == sum(scope_counts.values())
     return {'sourceRows':len(native),'linkedRows':delivered,'heldRows':len(native)-delivered,
             'groundRows':scope_counts['ground'],'emraRows':scope_counts['emra'],
-            'profilesWithCredentialObservations':len(seen),'newReportedTransportProfiles':new_transport,
+            'profilesWithCredentialObservations':len(seen),'reviewedClinicalRosterCredentialProfiles':len(reviewed_routes),'newReportedTransportProfiles':new_transport,
             'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
             'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
 
@@ -207,6 +230,57 @@ def verify_ohio_clinical_scope(population, roster, identity_ledger):
         'newAlsProfiles':new['ALS'],'newBlsProfiles':new['BLS'],'associatedCounties':len(counties),
         'countiesWithNewClassification':len(changed_counties),
         'scope':'State-reported clinical service level normalized using ORC 4766.01(A),(F), no transport or license inference.'}
+
+def verify_massachusetts_ambulance_scope(population, roster, identity_ledger):
+    # Reconstruct the original license type and date scope independently of the adapter.
+    source_url='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts'
+    source_name='Massachusetts Department of Public Health, Office of Emergency Medical Services'
+    scope_url='https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111C/Section1'
+    assert roster['stateCode']=='MA' and roster['sourceName']==source_name and roster['sourceUrl']==source_url
+    assert roster['exportUrl']=='https://healthprofessionlicensing-api.mass.gov/api-public/export/data/license/196'
+    assert roster['exportFile'].startswith('Ambulance_Service_License_Data_Export_')
+    assert roster['scope']=='Current Ambulance Service License records with a Massachusetts-reported organization address.'
+    day=roster['sourceDate'];assert valid_day(day)
+    native={r['identifier']:r for r in roster['records']}
+    assert len(native)==len(roster['records'])==roster['publishedTotal']
+    levels={'BLS':['BLS'],'ALS - Paramedic':['ALS','Paramedic'],'ALS - Advanced':['ALS','ALS Advanced'],'Critical Care':['Critical care']}
+    eligible={i for i,r in native.items() if r['stateCode']=='MA' and re.fullmatch(r'AMB-[0-9]{4}',i)
+              and r['licenseStatus']=='Current' and r['serviceLevel'] in levels and valid_day(r['issuedAt'])
+              and valid_day(r['expiresAt']) and r['issuedAt']<=day<=r['expiresAt']}
+    expected=defaultdict(list);accepted=set()
+    for entry in identity_ledger['records']:
+        key=entry['id'].rsplit('/',1)[-1]
+        if not key.startswith('STATE-EMS:MA:license:') or entry['status']!='linked':continue
+        ident=key.split(':')[-1]
+        assert ident in native and ident not in accepted and entry['sourceState']=='MA',key
+        assert len(entry['routes'])==1 and entry['routes'][0]['state']=='MA',key
+        accepted.add(ident)
+        if ident not in eligible:continue
+        r=native[ident]
+        expected[entry['routes'][0]['route']].append({'basis':'ma-ambulance-license-scope',
+            'original':r['serviceLevel'],'clinical':levels[r['serviceLevel']],'transport':['Transport'],
+            'source':source_name,'url':source_url,'date':day,'credentialId':ident,
+            'credentialStatus':'Current','issued':r['issuedAt'],'expires':r['expiresAt'],'scopeSourceUrl':scope_url})
+    signature=lambda a:sorted(json.dumps(o,sort_keys=True,separators=(',',':')) for o in a)
+    seen=set();counties=set();new_transport=0;new_pairs=Counter()
+    for p in population:
+        r=p['ref'];state=r['state'];route=r['source']+'/'+r['id']
+        obs=p['serviceClassification']['observations']
+        actual=[o for o in obs if o['basis']=='ma-ambulance-license-scope']
+        assert signature(actual)==signature(expected.get(route,[]) if state=='MA' else []),(state,route)
+        if not actual:continue
+        assert route not in seen;seen.add(route)
+        prior=[o for o in obs if o['basis']!='ma-ambulance-license-scope']
+        new_transport+=not any('Transport' in o.get('transport',[]) for o in prior)
+        previous_pairs={c+'/'+t for o in prior for c in o.get('clinical',[]) for t in o.get('transport',[])}
+        new_pairs.update({c+'/'+t for o in actual for c in o['clinical'] for t in o['transport']}-previous_pairs)
+        counties.update(c['fips'] for c in p.get('associatedCounties',[]))
+        if p.get('countyFips'):counties.add(p['countyFips'])
+    assert seen==set(expected)
+    return {'nativeLicenseRows':len(native),'acceptedLicenseRows':len(accepted),'eligibleNativeRows':len(eligible),
+            'deliveredLicenseRows':sum(map(len,expected.values())),'profiles':len(seen),'termConflictsHeld':len(native)-len(eligible),
+            'newTransportProfiles':new_transport,'newReportedPairs':dict(new_pairs),'associatedCounties':len(counties),
+            'scope':'Dated ambulance-license transport capability, not actual transport or active operating authority.'}
 
 # Independent arithmetic oracle: no application JavaScript, no generated
 # vendor classification or production rollups used as source inputs.
@@ -326,6 +400,7 @@ def main():
     credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
+    massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)
@@ -367,8 +442,8 @@ def main():
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,
-              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level observations against accepted canonical routes; no current licensing or production certification.'}
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,
+              'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level / Massachusetts dated ambulance license scope observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 

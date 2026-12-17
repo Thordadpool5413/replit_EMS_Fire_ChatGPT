@@ -30,7 +30,7 @@ import { loadNerisMapState } from '../src/services/nerisStationMap';
 import {medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
 import {retainedNerisObservation,retainedNfirsObservation} from '../src/services/retainedOperationalEvidence';
 import { archivedContactObservation, factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
-import { historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint } from './stationHistory';
+import { historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint, type NativeUsfaHeadquarters } from './stationHistory';
 import {createSourceCoverageGeography} from '../../../scripts/lib/sourceCoverageGeography.mts';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
@@ -268,7 +268,8 @@ const linkedPracticeRows = new Set<string>();
 const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRef;name:string}>>();
 const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
 const archivedContactLocalities=new Map<string,RetainedContactLocality>();
-const allContacts = await archivedContacts(archivedContactLocalities);
+const usfaHeadquarters=new Map<string,NativeUsfaHeadquarters>();
+const allContacts = await archivedContacts(archivedContactLocalities,usfaHeadquarters);
 const historicalStationPoints=new Map<string,HistoricReportedPoint>();
 const siteArchive = await historicSites(historicalStationPoints);
 const stationBoundaries=JSON.parse(await readFile(new URL('../public/data/us-counties-boundaries.json',import.meta.url),'utf8')) as {features:Parameters<typeof createSourceCoverageGeography>[0]};
@@ -816,6 +817,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     new Map(rows.map((row) => [profileSourceKey(row.ref), row.name])),
     stationDispositions,
     stationOperatingNames,
+    usfaHeadquarters,
   );
   assert.equal(stationDispositions.length,(siteArchive.get(state)??[]).length);
   assert.equal(stationDispositions.filter(row=>row.status==='linked').length,Object.values(stationHistory).flat().length);

@@ -102,6 +102,27 @@ function siteKey(street: string | null, city: string | null, zip: string | null)
     zip.slice(0, 5),
   ].join('/');
 }
+export type NativeUsfaHeadquarters={name:string;state:string;street:string;city:string;zip:string};
+/** The native registry edition can corroborate a historical relationship only
+ * with a unique full headquarters street, locality and postal address. */
+export function nativeHeadquartersSiteKey(row:NativeUsfaHeadquarters){
+  if(!/^[A-Z]{2}$/.test(row.state)||!/^\d{5}(?:-\d{4})?$/.test(row.zip))return;
+  const key=siteKey(row.street,row.city,row.zip);
+  return key&&row.state+'/'+key;
+}
+function exactHeadquartersOperator(value:string){
+ return operatorName(value).replace(/\bfire co\b/g,'fire company')
+  .replace(/\bvfd\b/g,'volunteer fire department').replace(/\bfd\b/g,'fire department')
+  .replace(/\s+(?:inc|incorporated)$/,'').trim();
+}
+export function corroboratesNativeHeadquarters(row:HistoricStationSite,native:NativeUsfaHeadquarters){
+ const address=nativeHeadquartersSiteKey(native);
+ if(!address||address!==nativeHeadquartersSiteKey({name:row.NAME,state:row.STATE,street:row.ADDRESS,city:row.CITY,zip:row.ZIP}))return false;
+ const name=exactHeadquartersOperator(native.name),reported=exactHeadquartersOperator(row.NAME);
+ if(!/\b(?:fire|rescue|ems|emergency)\b/.test(name)||
+   !/[a-z]/.test(name.replace(/\b(?:fire|department|rescue|district|volunteer|station|county|ems|emergency|services|service|city|town|township|village|company|of|the)\b/g,'')))return false;
+ return reported===name||reported.startsWith(name+' ')&&/^(?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [a-z0-9]+)?$/.test(reported.slice(name.length+1));
+}
 function operatorName(s: string) {
   return words(s)
     .replace(/^(city|town|village) of /, '')
@@ -157,7 +178,7 @@ function exactOperatorFormStationLabel(historical:string,parent:string,current:s
  const stem=fireCompanyStem(name[1]);
  return !!stem&&stem===fireCompanyStem(parent)&&stationOrdinal(name[2])===stationOrdinal(current);
 }
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -165,6 +186,7 @@ export function matchHistoricStations(
   agencyNames: Map<string, string>,
   dispositions?:HistoricStationDisposition[],
   confirmedNames:ReadonlyMap<string,readonly string[]>=new Map(),
+  usfaHeadquarters:ReadonlyMap<string,NativeUsfaHeadquarters>=new Map(),
 ) {
   const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string }[]>();
   for (const parent of parents) {
@@ -222,12 +244,20 @@ export function matchHistoricStations(
       r.STATE===state&&site.parentState===state&&/^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&/^\d{5}(?:-\d{4})?$/.test(site.postal??'')&&
       candidateKeys.length===1&&candidateKeys[0]===site.key&&
       exactOperatorFormStationLabel(r.NAME,site.parent,site.name);
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':undefined;
-    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery && !operatorFormRecovery) || ((exact||additional) && site && site.key !== claimed)) {
+    // Resolve the historical source relationship, not present station ownership.
+    // The source FDID must remain a canonical key, the native USFA headquarters
+    // address was unique in the full retained USFA edition, and every retained
+    // current physical station candidate must agree with that same provider.
+    const hq=claimed?usfaHeadquarters.get(claimed):undefined;
+    const hqRecovery=!!own&&!!claimed&&!!hq&&r.STATE===state&&
+      candidateKeys.length===1&&candidateKeys[0]===claimed&&
+      (!matched?.length||matched.every(m=>m.key===claimed))&&corroboratesNativeHeadquarters(r,hq);
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':undefined;
+    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery && !operatorFormRecovery && !hqRecovery) || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
-    const key = exact||additional ? claimed! : (site??sharedNamedSite)!.key;
+    const key = exact||additional||hqRecovery ? claimed! : (site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
     const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||operatorFormRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');

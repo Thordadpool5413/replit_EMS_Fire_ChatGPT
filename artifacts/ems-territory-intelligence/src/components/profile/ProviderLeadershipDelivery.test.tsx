@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {publicDepartmentLeadership} from '../../data/providerLeadership';
-import {findProviderEvidenceByConfirmedKeys} from '../../data/providerProfileEvidence';
+import {findProviderEvidenceByConfirmedKeys,type ProviderContact} from '../../data/providerProfileEvidence';
 import {projectPublicFields,type PublicBrief} from '../../services/publicFieldLineage';
 import {makeContext,routeKey,type ProviderRef} from '../../services/providerSourceContextCore';
 import {functionalGroups} from '../../services/functionalSourceDestinations';
@@ -17,8 +17,7 @@ test('retained leadership limitations and corroboration reach real contact, func
   const evidence=findProviderEvidenceByConfirmedKeys([row.registryKey]);
   assert.ok(evidence,row.registryKey);
   for(const c of row.contacts??[]){
-   const exact=evidence.contacts?.filter(x=>x.role===c.role&&x.name===c.name&&x.source.url===c.source.url&&x.phone===c.phone);
-   assert.ok(exact,row.registryKey);
+   const exact:ProviderContact[]=evidence.contacts?.filter((x:ProviderContact)=>x.role===c.role&&x.name===c.name&&x.source.url===c.source.url&&x.phone===c.phone)??[];
    assert.equal(exact.length,1,row.registryKey);
    assert.deepEqual(exact[0],c);
   }

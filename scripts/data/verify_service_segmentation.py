@@ -50,7 +50,7 @@ def accumulate(dst, src):
             for k,v in value.items(): dst[key][k]+=v
         else: dst[key]+=value
 
-def verify_missouri_credentials(population, original, audit):
+def verify_missouri_credentials(population, original, audit, review, direction):
     """Compare original source rows and existing accepted routes with delivered observations.
     Neither the source of the route nor an unresolved candidate is promoted by this check.
     """
@@ -70,8 +70,6 @@ def verify_missouri_credentials(population, original, audit):
     assert set(native) == set(dispositions)
     # Replay the additional independently reviewed organization crosswalk from
     # its actual original license and roster editions, never name-only matches.
-    review = read(Path('artifacts/ems-territory-intelligence/src/data/providerReviewedMoRosterLinks.json'))
-    direction = read(Path('research/clinical-intelligence/mo-medical-direction-2026-12-02.json'))
     assert direction['observedOn'] == original['observedOn'] == review['observedOn']
     reviewed_routes = set()
     for link in review['records']:
@@ -397,7 +395,7 @@ def main():
     vendor_delivery=verify_vendor_population(snapshot,vendor_rollups,matrix)
     (OUT/'independent-vendor-penetration.json').write_text(json.dumps(vendor_delivery,indent=2)+'\n')
     print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
-    credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'))
+    credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'), read(Path('artifacts/ems-territory-intelligence/src/data/providerReviewedMoRosterLinks.json')), read(Path('research/clinical-intelligence/mo-medical-direction-2026-12-02.json')))
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))

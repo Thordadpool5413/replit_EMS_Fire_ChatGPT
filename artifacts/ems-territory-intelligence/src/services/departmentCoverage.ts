@@ -1,3 +1,4 @@
+import {providerStationDirectories} from './reconcileProviderEvidence';
 import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {assetEvidenceFlags} from './equipmentAssetLifecycle';
 import {summarizeUsfaGeographicOperations,validateUsfaGeographicSummary,type UsfaGeographicRow,type UsfaGeographicSummary} from './usfaGeographicOperations';
@@ -130,7 +131,7 @@ export function countDepartment(
   if (evidence?.procurement?.length) count.procurement++;
   if (evidence?.billing?.length) count.publishedBilling++;
   if (evidence?.contacts?.some(row => row.name?.trim())) count.namedContacts++;
-  if (evidence?.stationDirectory?.stations.length || evidence?.stationDirectories?.some(row => row.stations.length)) count.stationDirectory++;
+  if (providerStationDirectories(evidence).some(row=>row.stations.length)) count.stationDirectory++;
   if (evidence?.serviceAreas?.length) count.serviceArea++;
   if (evidence?.quality?.length) count.quality++;
   const clinical=clinicalCoverageFlags(evidence);

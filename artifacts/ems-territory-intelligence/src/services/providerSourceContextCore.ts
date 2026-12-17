@@ -131,6 +131,7 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(get(fields,'federalAwardDetail.id'))return 'Exact retained federal contract detail for an already associated legal contractor. Recipient address is not place of performance; no end-user purchase, current installed fleet, available funding or qualified opportunity inferred.';
  if(g.id==='equipment'&&get(fields,'assetContext.capitalProject.intendedApparatus'))return 'Dated project evidence; intended apparatus: '+get(fields,'assetContext.capitalProject.intendedApparatus')+'. This is not confirmed allocation, installation, current inventory, payment or open competition. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Verify subsequent delivery and asset records.';
  if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Dated asset observation; reported scope: '+get(fields,'assetContext.scope')+'. Quantity basis: '+get(fields,'assetContext.quantityBasis')+'. Public-access, municipal, lease, maintenance and response-fleet observations must not be combined or treated as current inventory. Documented replacement proposals and authorizations are historical events; verify subsequent procurement, delivery, closure and current need. No replacement date or current ownership inferred.';
+ if(g.id==='municipal-purchasing-source')return 'Original historical municipal research observation; '+get(fields,'limitations')+' Retained prior review: '+get(fields,'hold')+' The original transaction reference and existing project ID are distinct; do not count this contextual row as a second event, installed inventory, expenditure, or opportunity.';
  if(g.id==='equipment-document-references')return 'Exact document text reference; '+(get(fields,'role')==='contract-recipient'?'contract recipient is not necessarily the equipment end user. ':'')+'A literal quantity is not installed stock. Contract periods are not device warranty or replacement dates. Do not infer delivery, ownership, purchase intent or combine quantities across records.';
  if(g.id==='reviewed-provider-geography')return 'Research candidate pending reconciliation. Not an assigned provider county, headquarters, station, service area, or current operating status. '+get(fields,'limitations');
  if(g.id==='wa-contractor')return 'Reported contractor relationship. These are the rate-setting organization\'s rates, not the contractor\'s own rates or reimbursement.';
@@ -165,6 +166,7 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  if(get(fields,'federalAwardDetail.id'))return 'Who was the actual end user for this federal contract? Confirm the documented equipment/service, delivery location, completion, subsequent procurement and current replacement need independently.';
  if(g.id==='equipment'&&get(fields,'assetContext.capitalProject.intendedApparatus'))return 'Has the equipment intended for '+get(fields,'assetContext.capitalProject.intendedApparatus')+' actually been ordered, received and installed? Confirm the apparatus assignment and current asset record before using it as inventory or a sales opportunity.';
  if(g.id==='equipment'&&get(fields,'assetContext.scope'))return 'Which assets in this '+get(fields,'assetContext.scope')+' observation remain in service? What acquisition, warranty, service expiration, authorization, delivery, closure and exact station or apparatus records confirm current replacement need?';
+ if(g.id==='municipal-purchasing-source')return 'What happened after this original '+get(fields,'recordType')+'? Confirm subsequent authorization, order, receipt, payment and exact current asset scope independently.';
  if(g.id==='equipment-document-references'){
   const product=get(fields,'matchedText')||'the referenced equipment';
   const quantity=get(fields,'quantity');
@@ -194,9 +196,9 @@ function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return 'What current operational priority or evidence gap does this documented record help clarify?';
 }
 function sourceFor(g:FieldGroup,row:FieldValue[]){
- const url=get(row,'source.url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
- const date=get(row,'source.date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate','retrievedAt');
- const label=g.id==='usfa-operations'?'USFA National Fire Department Registry':g.id==='historical-station-identity-only'?'Original HIFLD historical station observation':g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
+ const url=get(row,'source.url','sources[].url','sourceUrl','row.sourceUrl','identity.sourceUrl','url','corroborationUrl');
+ const date=get(row,'source.date','sources[].date','publicationDate','reportingPeriod','extractDate','observedOn','eventDate','reportingYear','year','date','identity.sourceDate','row.recorded_date','recorded_date','parentSourceDate','retrievedAt');
+ const label=g.id==='usfa-operations'?'USFA National Fire Department Registry':g.id==='historical-station-identity-only'?'Original HIFLD historical station observation':g.id==='medicaid'?'HHS Medicaid provider spending':get(row,'source.label','sources[].label','source.name','dataset','identity.sourceAuthority','label')||g.storage;
  return {url:isArchivedContactGroup(g.id)?archivedContactLocator(g,row)?.url??'':publicSourceUrl(url)??'',date:date||'Source date unreported',label};
 }
 // Only explicit stable locators qualify as native. A generic title, amount or NPI alone is not a record identifier.
@@ -207,6 +209,7 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  case 'usfa-native-metrics':if(operationalSource(g,row)==='usfa-registry'&&usfaOperationsLabels.some(v=>v===id('label')))native=[id('registryKey'),id('label')];break;
  case 'usfa-operations':if(id('registryKey')&&id('sourceUrl')===usfaOperationsSourceUrl)native=[id('registryKey')];break;
  case 'operating-contacts':case 'billing-contacts':{const contact=archivedContactLocator(g,row);if(contact){namespace='archive-contacts';native=[contact.url,contact.key];}break;}
+ case 'municipal-purchasing-source':if(id('registryKey')&&id('transactionId')&&id('sources[].url'))native=[id('registryKey'),id('transactionId'),id('sources[].url')];break;
  case 'equipment-document-references':if(id('recordId')&&id('source.url')&&id('sourceField')&&id('start'))native=[id('source.url'),id('recordId'),id('sourceField'),id('start')];break;
  case 'funding':{const a=id('rowId','evidenceId','transactionId','federalAwardDetail.id');if(a)native=[id('documentId','source.url'),a];break;}
  case 'procurement':{const a=id('evidenceId');if(a)native=[id('source.url'),a];break;}
@@ -260,11 +263,13 @@ export function makeContext(ref:ProviderRef,route:string,projections:readonly Pr
  for(const o of candidates){const d=operationalDimension(o);if(d&&!byDimension.has(d))byDimension.set(d,o);}
  const cats=new Set<string>();
  const documentReference=candidates.find(o=>o.groupId==='equipment-document-references');
+ const municipalSourceReference=candidates.find(o=>o.groupId==='municipal-purchasing-source');
  const assetReference=candidates.find(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'));
  const historicalIdentity=candidates.find(o=>o.groupId==='historical-station-identity-only');
- const breadthLimit=12-byDimension.size-(documentReference?1:0)-(assetReference?1:0)-(historicalIdentity?1:0);
+ const breadthLimit=12-byDimension.size-(documentReference?1:0)-(assetReference?1:0)-(historicalIdentity?1:0)-(municipalSourceReference?1:0);
  for(const o of candidates){if(preparation.length>=breadthLimit)break;if(cats.has(o.category))continue;if(select(o))cats.add(o.category);}
  if(documentReference)select(documentReference);
+ if(municipalSourceReference)select(municipalSourceReference);
  if(assetReference)select(assetReference);
  if(historicalIdentity)select(historicalIdentity);
  for(const d of operationalDimensions){if(preparation.length>=12)break;if(preparation.some(o=>operationalDimension(o)===d))continue;const o=byDimension.get(d);if(o&&select(o))cats.add(o.category);}
@@ -282,6 +287,7 @@ export function assertProjectionDelivery(context:SourceContext,projections:reado
  const opKeys=context.preparation.flatMap(o=>{const key=operationalPreparationKey(o);return key?[key]:[];});
  if(new Set(opKeys).size!==opKeys.length)throw Error('Duplicate operational preparation evidence');
  if(context.observations.some(o=>o.groupId==='historical-station-identity-only')&&!context.preparation.some(o=>o.groupId==='historical-station-identity-only'))throw Error('Historical site identity missing from bounded preparation');
+ if(context.observations.some(o=>o.groupId==='municipal-purchasing-source')&&!context.preparation.some(o=>o.groupId==='municipal-purchasing-source'))throw Error('Original municipal purchasing context missing from bounded preparation');
  if(context.observations.some(o=>o.groupId==='equipment-document-references')&&!context.preparation.some(o=>o.groupId==='equipment-document-references'))throw Error('Equipment reference missing from bounded preparation');
  if(context.observations.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope'))&&!context.preparation.some(o=>o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.scope')))throw Error('Asset lifecycle observation missing from bounded preparation');
  const expectedDimensions=new Set(context.observations.map(operationalDimension).filter(Boolean));

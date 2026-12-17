@@ -1,4 +1,5 @@
 import {providerStationDirectories} from './reconcileProviderEvidence';
+import {retainedMunicipalPurchasingRows} from './retainedMunicipalPurchasing';
 import {commercialProviderPlan,commercialActionText} from './commercialTerritoryPlanning';
 import {qualificationText} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
@@ -19,6 +20,9 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,n
   if (!e) return facts;
   for(const l of providerAuthorityLinks(e))add('Purchasing authority',authorityLinkText(l),l.source);
   for(const fact of purchasingLifecycleFacts(e))add('Purchasing lifecycle',fact.detail,fact.source);
+  for(const row of retainedMunicipalPurchasingRows(e)){
+    for(const source of row.sources)add('Original purchasing source context',[row.recordType,row.status,row.transactionId,row.eventDate,row.manufacturer,row.model,row.supplier,String(row.quantity),providerCurrency.format(row.amount),row.amountBasis,row.details,row.hold,row.limitations,'Existing project '+row.linkedProjectId,'Historical context only; not an additional purchase or opportunity.'].join(' · '),source);
+  }
   const day=new Date(now).toISOString().slice(0,10);
   for(const action of commercialProviderPlan(e.equipment??[],day,'all',now))for(const source of action.q.sources.slice(0,1))add('Capital planning',commercialActionText(action,now)+' · '+qualificationText(action.q),source,'qualification');
   for(const project of capitalProjectFacts(e.equipment??[],day,now))add('Capital planning',project.detail,project.source);
@@ -37,7 +41,7 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,n
       add('Stations',['Directory visit contact',r.role,r.name,r.phone,r.email].filter(Boolean).join(' · '),r.source);
     }
     for(const r of directory.stations){
-      add('Stations',['Station '+r.number,r.name,r.category,r.address,r.apparatus].filter(Boolean).join(' · '),directory.source);
+      add('Stations',['Station '+r.number,r.name,r.category,r.address,r.apparatus,r.activity&&'Reported station activity '+r.activity.period+': EMS calls '+r.activity.emsCalls+'; primary calls '+r.activity.primaryCalls+'; responses with valid enroute time '+r.activity.responses].filter(Boolean).join(' · '),directory.source);
       if(r.contact){
         const c=r.contact;
         add('Stations',['Station '+r.number,r.name,'Published station contact',c.role,c.name,c.phone,c.email].filter(Boolean).join(' · '),c.source);

@@ -24,3 +24,10 @@ test('source document context is not an installed equipment or station assignmen
  assert.deepEqual(c.sourceContext[0].relatedTransactionIds,['tx-1','tx-2']);
  assert.equal(equipmentRelationshipContext(undefined).priority,null);
 });
+
+test('equipment relationship context preserves each directory edition and removes alias duplicate',()=>{
+ const first=evidence.stationDirectory!;
+ const later={...first,source:{...first.source,date:'2026',url:'https://example.test/later'}};
+ assert.deepEqual(equipmentRelationshipContext({...evidence,stationDirectories:[first,first,later]}).stations,[first,later]);
+ assert.deepEqual(equipmentRelationshipContext({...evidence,stationDirectories:[]}).stations,[first]);
+});

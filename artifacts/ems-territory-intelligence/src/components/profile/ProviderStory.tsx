@@ -5,6 +5,7 @@ import { NerisDepartmentStations } from './NerisDepartmentStations';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../../services/equipmentAssetLifecycle';
 import { providerCurrency } from '../../services/providerCardIntelligence';
 import { providerStationDirectories } from '../../services/reconcileProviderEvidence';
+import {ProviderSourceLink} from './ProviderSourceLink';
 import './ProviderStory.css';
 
 type Event = { date: string; stage: string; title: string; detail: string };
@@ -68,10 +69,11 @@ export function ProviderStory({ evidence, nerisId, stationDevices, topic }: { ev
     {view === 'Equipment' && <Timeline events={equipment} empty="No public equipment milestones on file."/>}
     {view === 'Funding' && <Timeline events={funding} empty="No public funding or purchase milestones on file."/>}
     {view === 'Stations' && <>
-      {directories.map((directory,index) => <React.Fragment key={index}><p>{directory.source.label} · {directory.source.date}</p>{directory.visitContact && <p>Published visit contact: {[directory.visitContact.role,directory.visitContact.name,directory.visitContact.phone,directory.visitContact.email].filter(Boolean).join(' · ')}</p>}<div className="provider-station-grid">{directory.stations.map(station =>
+      {directories.map((directory,index) => <React.Fragment key={index}><ProviderSourceLink source={directory.source}/>{directory.visitContact && <div><p>Published visit contact: {[directory.visitContact.role,directory.visitContact.name,directory.visitContact.phone,directory.visitContact.email].filter(Boolean).join(' · ')}</p><ProviderSourceLink source={directory.visitContact.source}/></div>}<div className="provider-station-grid">{directory.stations.map(station =>
         <article key={station.number + station.address}><strong>Station {station.number} · {station.name}</strong><p>{station.category} · {station.address}</p>
           {station.apparatus && <p><Truck size={16} aria-hidden="true"/> {station.apparatus}</p>}
-          {station.contact && <small>{[station.contact.role, station.contact.name, station.contact.phone, station.contact.email].filter(Boolean).join(' · ')}</small>}
+          {station.activity&&<dl className="pr-source-grid" aria-label={station.activity.period+' station activity'}><div><dt>Reporting period</dt><dd>{station.activity.period}</dd></div><div><dt>EMS calls</dt><dd>{station.activity.emsCalls.toLocaleString('en-US')}</dd></div><div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div><div><dt>Responses with valid enroute time</dt><dd>{station.activity.responses.toLocaleString('en-US')}</dd></div></dl>}
+          {station.contact && <><small>{[station.contact.role, station.contact.name, station.contact.phone, station.contact.email].filter(Boolean).join(' · ')}</small><ProviderSourceLink source={station.contact.source}/></>}
         </article>)}</div></React.Fragment>)}
       {nerisId && <NerisDepartmentStations id={nerisId} autoLoad/>}
       {!directories.some(directory=>directory.stations.length) && !nerisId && <p>No public station assignments on file.</p>}

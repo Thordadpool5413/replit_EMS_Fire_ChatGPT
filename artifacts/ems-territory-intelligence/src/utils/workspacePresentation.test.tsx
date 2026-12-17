@@ -115,7 +115,11 @@ test('provider evidence gaps are scoped to the audited bundle and do not imply z
 test('geographic evidence renders the canonical provider counts rather than a legacy listing total',()=>{
  const client=new QueryClient();
  const canonical={...emptyCoverage(),profiles:9,directorNpi:3,agencyOutcomes:2,medicare:5,medicaid:4,officialEnrollment:4};
- client.setQueryData(['national-department-clinical-coverage'],{schemaVersion:1,national:canonical,states:{FL:canonical}});
+ // State coverage is now independently supplied by the state shard. Keep a
+ // deliberately different national fixture to prove it cannot replace the local counts.
+ const national={...emptyCoverage(),profiles:100,medicare:80,medicaid:70};
+ client.setQueryData(['national-department-clinical-coverage'],{schemaVersion:1,national,states:{FL:national}});
+ client.setQueryData(['department-coverage','FL'],{FL:canonical});
  const html=renderToStaticMarkup(<QueryClientProvider client={client}><ClinicalGeographyCoverage state="FL"/></QueryClientProvider>);
  assert.match(html,/Provider intelligence/);
  assert.match(html,/Original Medicare ambulance billing<\/dt><dd>5<\/dd>/);
@@ -126,4 +130,17 @@ test('geographic evidence renders the canonical provider counts rather than a le
  assert.match(html,/Medical director with resolved physician NPI<\/dt><dd>3<\/dd>/);
  assert.match(html,/Provider-specific structured clinical outcomes<\/dt><dd>2<\/dd>/);
  assert.match(html,/Matched CMS ambulance enrollment<\/dt><dd>4<\/dd>/);
+ assert.doesNotMatch(html,/Original Medicare ambulance billing<\/dt><dd>80<\/dd>/);
+});
+
+test('county evidence renders its own counts even without the national clinical asset',()=>{
+ const client=new QueryClient();
+ const state={...emptyCoverage(),profiles:9,medicare:5};
+ const county={...emptyCoverage(),profiles:3,medicare:2};
+ client.setQueryData(['department-coverage','FL'],{FL:state,'12009':county});
+ const html=renderToStaticMarkup(<QueryClientProvider client={client}><ClinicalGeographyCoverage state="FL" county="12009"/></QueryClientProvider>);
+ assert.match(html,/Provider intelligence · County 12009/);
+ assert.match(html,/Original Medicare ambulance billing<\/dt><dd>2<\/dd>/);
+ assert.doesNotMatch(html,/Original Medicare ambulance billing<\/dt><dd>5<\/dd>/);
+ assert.doesNotMatch(html,/Loading source-linked coverage/);
 });

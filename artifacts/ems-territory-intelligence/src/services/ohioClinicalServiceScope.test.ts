@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadPublicProviderProfile,type PublicProviderProfile} from './publicProviderProfile';
 import {validateOhioRoster} from './stateEmsRoster';
+import {departmentProfile} from './departmentIdentity';
 import {classifyProviderServices,matchesProviderService,validateProviderServiceClassification} from './providerServiceClassification';
 
 const url=new URL('../../public/registry/state-ems/OH.json',import.meta.url);
@@ -15,7 +16,7 @@ test('the native Ohio roster traverses the public profile loader with exact clin
   assert.equal(String(input).replace(/^\//,''),'registry/state-ems/OH.json');
   return new Response(raw);
  };
- let normalized=0,eligible=0;let paramedic:PublicProviderProfile|undefined;
+ let normalized=0,eligible=0;let aliasDelivered=false;let paramedic:PublicProviderProfile|undefined;
  try {
   for(const row of roster.records){
    const profile=await loadPublicProviderProfile({state:'OH',source:'state-ems',id:row.identifier});
@@ -33,6 +34,7 @@ test('the native Ohio roster traverses the public profile loader with exact clin
     assert.ok(matchesProviderService(s,level,'all'));
     assert.ok(!matchesProviderService(s,level,'Transport'));
     assert.ok(!matchesProviderService(s,level,'Nontransport'));
+    if(row.identifier==='18-092'){assert.equal(row.name,'University Heights Fire Dept');assert.equal(level,'ALS');assert.deepEqual(departmentProfile({state:'OH',source:'state-ems',id:row.identifier}),{state:'OH',source:'registry',id:'usfa:OH:18092'});aliasDelivered=true;}
     if(row.serviceLevel==='Paramedic')paramedic??=profile;
     normalized++;
    }else{
@@ -40,7 +42,7 @@ test('the native Ohio roster traverses the public profile loader with exact clin
     assert.ok(!s.clinical.includes('ALS')&&!s.clinical.includes('BLS'));
    }
   }
-  assert.ok(eligible>1000);assert.ok(normalized>800);assert.ok(paramedic);
+  assert.ok(eligible>1000);assert.equal(normalized,946);assert.ok(paramedic);assert.ok(aliasDelivered);
   const p=paramedic!;
   for(const corrupt of [{...p,stateCode:'MI'},{...p,registryKey:'STATE-EMS:OH:agency-code:00-999'},
     {...p,source:{...p.source,url:'https://example.gov/other'}},{...p,source:{...p.source,date:'2023-01-01'}},

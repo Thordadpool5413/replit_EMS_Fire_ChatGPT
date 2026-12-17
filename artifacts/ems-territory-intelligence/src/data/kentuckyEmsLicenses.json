@@ -3753,6 +3753,36 @@
     {
       "licenseId": "1484",
       "key": "NPI:1619145844"
+    },
+    {
+      "licenseId": "1480",
+      "key": "FDID:KY:08026",
+      "corroboratingKey": "NPI:1184622086"
+    },
+    {
+      "licenseId": "1490",
+      "key": "FDID:KY:08027",
+      "corroboratingKey": "NPI:1235137134"
+    },
+    {
+      "licenseId": "1127",
+      "key": "FDID:KY:19083",
+      "corroboratingKey": "NPI:1336147248"
+    },
+    {
+      "licenseId": "1109",
+      "key": "FDID:KY:56295",
+      "corroboratingKey": "NPI:1639644834"
+    },
+    {
+      "licenseId": "1685",
+      "key": "FDID:KY:56296",
+      "corroboratingKey": "NPI:1538681036"
+    },
+    {
+      "licenseId": "1489",
+      "key": "FDID:KY:08032",
+      "corroboratingKey": "NPI:1356654222"
     }
   ]
 }

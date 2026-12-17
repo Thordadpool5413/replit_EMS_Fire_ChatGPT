@@ -70,7 +70,13 @@ def verify_missouri_credentials(population, original, audit, review, direction):
     assert set(native) == set(dispositions)
     # Replay the additional independently reviewed organization crosswalk from
     # its actual original license and roster editions, never name-only matches.
-    assert direction['observedOn'] == original['observedOn'] == review['observedOn']
+    # The native credential and medical-direction observation must be the
+    # same source edition. The reviewed NPPES crosswalk has its own (possibly
+    # later) observation date; it must not predate the evidence it verifies.
+    source_day = original['observedOn']
+    review_day = review['observedOn']
+    assert valid_day(source_day) and direction['observedOn'] == source_day, 'Missouri native source editions differ'
+    assert valid_day(review_day) and review_day >= source_day, 'Missouri crosswalk predates the native evidence or has an invalid date'
     reviewed_routes = set()
     for link in review['records']:
         ident = link['rosterScope'] + ':' + link['credential']
@@ -280,7 +286,27 @@ def verify_massachusetts_ambulance_scope(population, roster, identity_ledger):
             'newTransportProfiles':new_transport,'newReportedPairs':dict(new_pairs),'associatedCounties':len(counties),
             'scope':'Dated ambulance-license transport capability, not actual transport or active operating authority.'}
 
-def verify_kentucky_license_scope(population, roster, locations, identity_ledger):
+def kentucky_county_label(value):
+    # The Kentucky workbook omits the administrative suffix that Census uses.
+    # Normalize only formatting and the optional terminal word "County".
+    return ' '.join(str(value or '').upper().split()).removesuffix(' COUNTY')
+
+def verify_kentucky_county_membership(profile, native_county, counties_by_name):
+    label = kentucky_county_label(native_county)
+    code = counties_by_name.get(label)
+    if not label or not code:
+        return False
+    places = list(profile.get('associatedCounties', []))
+    if profile.get('countyFips'):
+        places.append({'fips':profile['countyFips'],'name':profile.get('countyName')})
+    return any(c.get('fips') == code and kentucky_county_label(c.get('name')) == label for c in places)
+
+def verify_kentucky_license_scope(population, roster, locations, identity_ledger, census):
+    county_rows = [r for r in census['counties'] if r['USPS']=='KY']
+    county_lookup = {kentucky_county_label(r['NAME']):r['GEOID'] for r in county_rows}
+    assert len(county_rows)==len(county_lookup)==len(set(county_lookup.values()))==120
+    assert all(re.fullmatch(r'21[0-9]{3}',code) for code in county_lookup.values())
+
     # Independently replay exact organization and physical-address matches against
     # retained source-native location keys; never infer from name alone.
     source=roster['source']
@@ -344,7 +370,7 @@ def verify_kentucky_license_scope(population, roster, locations, identity_ledger
         if not wanted:continue
         assert route not in seen;seen.add(route)
         original=native[actual[0]['credentialId']]
-        assert any(norm(c['name'])==norm(original[10]) for c in p.get('associatedCounties',[])) or norm(p.get('countyName'))==norm(original[10]),(ref,original[10])
+        assert verify_kentucky_county_membership(p,original[10],county_lookup),(ref,original[10])
         prior=[o for o in obs if o.get('basis')!='ky-native-license']
         new_profiles+=not any(o.get('clinical') or o.get('transport') for o in prior)
         old_pairs={c+'/'+t for o in prior for c in o.get('clinical',[]) for t in o.get('transport',[])}
@@ -476,7 +502,7 @@ def main():
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
-    kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
+    kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')), read(ROOT/'reconciliation-source-provider-identities.json'), read(Path('scripts/fixtures/census-2026-county-identities.json')))
     nation = blank()
     states = defaultdict(blank)
     counties = defaultdict(blank)

@@ -268,3 +268,5 @@ December 17 original documentary purchasing record continuation: from verified P
 ## December 17 municipal leadership source delivery
 
 Candidate retained source-only correction: 28 already-associated named municipal contacts and four office channels now flow directly from the retained directory edition; preserve source review/authority limitations and one corroborating directory through current shared consumers. See [execution checkpoint](docs/retained-integration-execution-20261217.md#december-17-retained-municipal-leadership-source-to-consumer-correction). Continue the remaining independently applicable source-specific, documentary and endpoint mapping worklists. National integration and production delivery remain separate gates.
+
+December 17 station-consumer correction: all distinct retained directory editions now feed existing provider cards, saved overview, public evidence coverage and Discovery; the source-coverage audit receives the same scope and alias deduplication. Continue independent worklists; national generated coverage and exact-head verification remain open.

@@ -182,3 +182,5 @@ December 17 equipment/lifecycle/funding/procurement portfolio continuation: orig
 
 
 December 17 original documentary purchasing delivery: verified base b80d4e6 (PR #475) national artifact 17164208255. Original funding and procurement rows bound by canonical source ordinals to equipment mentions, including awards without transaction IDs and prior report amounts; no new research, provider attribution or qualified opportunity. See docs/retained-integration-execution-20261217.md.
+
+December 17 station-consumer/audit correction: fix duplicate declaration syntax failure and source-edition delivery/alias counting across existing provider and working-account consumers. Separate source observations from unique stations and preserve contact scope. See docs/retained-integration-execution-20261217.md. Two isolated regression tests passed; full national and exact-head verification pending.

@@ -44,3 +44,11 @@ test('saved cards exclude estimates, geographic aggregates and values without ag
   assert.deepEqual(facts.equipment, []);
   assert.deepEqual(facts.operations.map(({ label, value, source }) => [label, value, source.date]), [['Stations', '0', '2025']]);
 });
+
+test('card exposes each source-specific station directory without summing distinct editions',()=>{
+  const source={label:'Station directory fixture',date:'2025',url:'https://example.test/2025'};
+  const a={source,stations:[{name:'Station fixture',number:'1',category:'Department' as const,address:'Test address'}]};
+  const b={source:{...source,date:'2026',url:'https://example.test/2026'},stations:[...a.stations,{name:'Additional fixture',number:'2',category:'Shared' as const,address:'Second address'}]};
+  const facts=buildProviderCardFacts({registryKey:'FDID:ZZ:TEST',registryName:'Fixture',stationDirectory:a,stationDirectories:[a,b]});
+  assert.deepEqual(facts.operations.filter(x=>x.label==='Locations in department directory').map(x=>[x.value,x.source.date]),[['1','2025'],['2','2026']]);
+});

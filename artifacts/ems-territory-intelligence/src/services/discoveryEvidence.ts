@@ -1,3 +1,4 @@
+import {providerStationDirectories} from './reconcileProviderEvidence';
 import {commercialProviderPlan,commercialActionText} from './commercialTerritoryPlanning';
 import {qualificationText} from './opportunityQualification';
 import {authorityLinkText,providerAuthorityLinks} from './procurementAuthorityInventory';
@@ -30,7 +31,19 @@ export function discoveryFacts(e?:ProviderEvidence, identity?:RegistryIdentity,n
   for (const [topic,metrics] of [['Quality',e.quality],['Operations',e.operations],['Billing',e.billing],['Payer mix',e.payerMix],['Denials',e.billingDenials]] as const)
     for (const r of metrics ?? []) add(topic,[r.label,formatProviderMetric(r),r.reportingPeriod,r.context].filter(Boolean).join(' · '),r.source);
   for (const r of e.accountContext ?? []) add(r.area,r.title+' · '+r.detail,r.source);
-  if(e.stationDirectory) for(const r of e.stationDirectory.stations) add('Stations',['Station '+r.number,r.name,r.address,r.apparatus].filter(Boolean).join(' · '),e.stationDirectory.source);
+  for(const directory of providerStationDirectories(e)){
+    if(directory.visitContact){
+      const r=directory.visitContact;
+      add('Stations',['Directory visit contact',r.role,r.name,r.phone,r.email].filter(Boolean).join(' · '),r.source);
+    }
+    for(const r of directory.stations){
+      add('Stations',['Station '+r.number,r.name,r.category,r.address,r.apparatus].filter(Boolean).join(' · '),directory.source);
+      if(r.contact){
+        const c=r.contact;
+        add('Stations',['Station '+r.number,r.name,'Published station contact',c.role,c.name,c.phone,c.email].filter(Boolean).join(' · '),c.source);
+      }
+    }
+  }
   const date=(f:DiscoveryFact)=>f.source.date.match(/\d{4}(?:-\d{2}){0,2}/)?.[0] ?? '';
   return facts.sort((a,b)=>date(b).localeCompare(date(a)));
 }

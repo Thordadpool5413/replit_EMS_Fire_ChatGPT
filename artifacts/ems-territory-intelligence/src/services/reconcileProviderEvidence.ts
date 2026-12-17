@@ -12,6 +12,13 @@ export function uniqueObservations<T>(rows: readonly T[]): T[] {
   return [...new Map(rows.map(row => [observationKey(row), row])).values()];
 }
 
+/** The singular stationDirectory is a compatibility alias for the first edition
+ * of the plural collection. Distinct dated observations stay separate; no
+ * physical-station uniqueness or current operation is implied. */
+export function providerStationDirectories(evidence?: ProviderEvidence): NonNullable<ProviderEvidence['stationDirectories']> {
+  return uniqueObservations([...(evidence?.stationDirectory ? [evidence.stationDirectory] : []), ...(evidence?.stationDirectories ?? [])]);
+}
+
 /**
  * Input keys must already be resolved by the caller's authoritative crosswalk.
  * Different organizations are never reconciled by name, county or recency.
@@ -28,8 +35,7 @@ export function reconcileProviderEvidence(rows: readonly ProviderEvidence[]): Pr
     const values = rows.flatMap(row => (row[field] ?? []) as unknown[]);
     if (values.length) Object.assign(result, { [field]: uniqueObservations(values) });
   }
-  const directories = uniqueObservations(rows.flatMap(row => row.stationDirectories ??
-    (row.stationDirectory ? [row.stationDirectory] : [])));
+  const directories = uniqueObservations(rows.flatMap(providerStationDirectories));
   if (directories.length) {
     result.stationDirectory = directories[0]; // Legacy readers remain compatible.
     result.stationDirectories = directories;
@@ -52,9 +58,8 @@ export function assertRetainedEvidence(retained: ProviderEvidence, actual: Provi
       if (!actualKeys.has(observationKey(item))) throw Error('Retained observation lost: '+retained.registryKey+' / '+field);
     }
   }
-  const dirs = (row: ProviderEvidence) => row.stationDirectories ?? (row.stationDirectory ? [row.stationDirectory] : []);
-  const actualDirs = new Set(dirs(actual).map(observationKey));
-  for (const dir of dirs(retained)) if (!actualDirs.has(observationKey(dir))) throw Error('Retained station directory lost: '+retained.registryKey);
+  const actualDirs = new Set(providerStationDirectories(actual).map(observationKey));
+  for (const dir of providerStationDirectories(retained)) if (!actualDirs.has(observationKey(dir))) throw Error('Retained station directory lost: '+retained.registryKey);
   if (retained.combinedServices && !actual.combinedServices) throw Error('Combined service identity lost: '+retained.registryKey);
   const actualNames = new Set(actual.reportedNames ?? [actual.registryName]);
   for(const name of retained.reportedNames ?? [retained.registryName])if(!actualNames.has(name))throw Error('Retained source name lost: '+retained.registryKey);

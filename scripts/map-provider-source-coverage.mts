@@ -1,5 +1,6 @@
 import { publicProviderEvidenceCoverage, type EvidenceCoverageCounts, type EvidenceCoverageSnapshot } from '../artifacts/ems-territory-intelligence/src/services/publicProviderEvidenceCoverage';
 import { createSourceCoverageGeography } from './lib/sourceCoverageGeography.mts';
+import { providerStationDirectories } from '../artifacts/ems-territory-intelligence/src/services/reconcileProviderEvidence';
 import { createHash } from 'node:crypto';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -63,18 +64,16 @@ function audit(ref: string, name: string, key: string | undefined, county: strin
   const evidence = findProviderEvidence(key, name);
   const equipment = evidence?.equipment ?? [];
   const aeds = equipment.filter(row => row.category === 'aed');
-  const datedOwned = equipment.filter(row => ['In service reported', 'Service agreement'].includes(row.status) && row.owner && row.quantity !== undefined);
-  const acquisitionHistory = [...new Set(equipment.flatMap(row => [row.lastPurchasedOn ? 'Purchase dated ' + row.lastPurchasedOn : '',
-    row.paidOn ? 'Paid ' + row.paidOn : '', row.acquiredOn ? 'Acquired ' + row.acquiredOn : ''].filter(Boolean)))];
-  const payerDenials = [...new Set(evidence?.billingDenials?.flatMap(row => row.denialPayer ? [row.denialPayer] : []) ?? [])];
   const { owned: datedOwned, acquisitions: acquisitionHistory, namedPayers: payerDenials } = publicProviderEvidenceCoverage(evidence);
   const inService = aeds.filter(row => row.status === 'In service reported');
   const scopedModelCount = inService.some(row => row.manufacturer && row.model && row.quantity !== undefined);
-  const direct = evidence?.stationDirectory?.stations.filter(row => row.contact?.phone || row.contact?.email) ?? [];
+  const directories = providerStationDirectories(evidence);
+  const stationObservations = directories.flatMap(directory => directory.stations);
+  const direct = stationObservations.filter(row => row.contact?.phone || row.contact?.email);
   const sources = [...new Set([
     ...equipment.map(row => row.source.url),
     ...(evidence?.funding?.map(row => row.source.url) ?? []),
-    ...(evidence?.stationDirectory ? [evidence.stationDirectory.source.url] : []),
+    ...directories.map(directory => directory.source.url),
     ...(evidence?.billing?.map(row => row.source.url) ?? []),
     ...(evidence?.payerMix?.map(row => row.source.url) ?? []),
     ...(evidence?.billingDenials?.map(row => row.source.url) ?? []),
@@ -96,7 +95,7 @@ function audit(ref: string, name: string, key: string | undefined, county: strin
     with_quality: Number(Boolean(evidence?.quality?.length)),
     with_billing: Number(Boolean(evidence?.billing?.length || evidence?.billingDenials?.length || evidence?.payerMix?.length)),
     with_contacts: Number(Boolean(evidence?.contacts?.length)),
-    with_stations: Number(Boolean(evidence?.stationDirectory?.stations.length || evidence?.stationDirectories?.some(row => row.stations.length))),
+    with_stations: Number(stationObservations.length > 0),
     with_service_areas: Number(Boolean(evidence?.serviceAreas?.length)),
     with_procurement: Number(Boolean(evidence?.procurement?.length)),
     dated_owned_equipment_as_reported: datedOwned.map(row => [row.owner, row.category, row.manufacturer, row.model,
@@ -119,8 +118,9 @@ function audit(ref: string, name: string, key: string | undefined, county: strin
     documented_aed_acquisition_dates: aeds.flatMap(row => row.acquiredOn ? [row.acquiredOn] : []).sort().join(' | '),
     direct_station_contact_count: direct.length,
     direct_station_contacts: direct.map(row => row.number + ': ' + [row.contact?.phone, row.contact?.email].filter(Boolean).join(' ')).join(' | '),
-    station_directory_count: evidence?.stationDirectory?.stations.length ?? '',
-    department_visit_contact: evidence?.stationDirectory?.visitContact?.phone ?? '',
+    // Counts source observations, not physically distinct or currently active stations.
+    station_directory_count: directories.length ? stationObservations.length : '',
+    department_visit_contact: [...new Set(directories.flatMap(directory => directory.visitContact?.phone ? [directory.visitContact.phone] : []))].join(' | '),
     provider_denials: evidence?.billingDenials?.length ? 'Public department figures with limited cohort' : 'No provider denials in audited sources',
     payer_breakdown: evidence?.payerMix?.length ? 'Published payer breakdown' : 'No payer breakdown in audited sources',
     department_transport_billing: evidence?.billing?.length ? 'Published program totals' : 'No program totals in audited sources',
@@ -259,11 +259,12 @@ if (!snapshotOnly) {
   writeCsv('neris-station-coverage.csv', stations);
 }
 const contacts = providerProfileEvidence.flatMap(evidence =>
-  (evidence.stationDirectory?.stations ?? []).flatMap(station => station.contact?.phone || station.contact?.email ? [{
+  providerStationDirectories(evidence).flatMap(directory => directory.stations.flatMap(station => station.contact?.phone || station.contact?.email ? [{
     provider: evidence.registryName, registry_key: evidence.registryKey, neris_department_id: providerEvidenceNerisId(evidence) ?? '',
     station_number: station.number, station_address: station.address, phone: station.contact.phone ?? '',
     email: station.contact.email ?? '', source_date: station.contact.source.date, source: station.contact.source.url,
-  }] : []));
+    directory_source_date: directory.source.date, directory_source: directory.source.url,
+  }] : [])));
 if (!snapshotOnly) {
   if (contacts.length) writeCsv('published-station-contacts.csv', contacts);
   writeCsv('state-coverage.csv', [...byState].map(([state, value]) => ({ state, ...regionalCounts(state), ...value })));
@@ -313,7 +314,7 @@ const attachedFactObservations = providerProfileEvidence.reduce((total, row) => 
   (row.equipment?.length ?? 0) + (row.funding?.length ?? 0) + (row.operations?.length ?? 0) +
   (row.quality?.length ?? 0) + (row.billing?.length ?? 0) + (row.billingDenials?.length ?? 0) +
   (row.payerMix?.length ?? 0) + (row.accountContext?.length ?? 0) + (row.contacts?.length ?? 0) +
-  (row.stationDirectory?.stations.length ?? 0) + (row.stationDirectories?.reduce((n, item) => n + item.stations.length, 0) ?? 0) +
+  providerStationDirectories(row).reduce((n, item) => n + item.stations.length, 0) +
   (row.serviceAreas?.length ?? 0) + (row.identitySources?.length ?? 0) + (row.procurement?.length ?? 0), 0);
 const publishedCoverage: EvidenceCoverageSnapshot = {
   schemaVersion: 2,

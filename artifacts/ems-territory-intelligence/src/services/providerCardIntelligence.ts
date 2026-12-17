@@ -1,3 +1,4 @@
+import {providerStationDirectories} from './reconcileProviderEvidence';
 import {commercialAction} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import { hasAgencyContractEvidence, hasMappedAfgAward, hasMappedFactSource } from '../data/agencyFactEvidence';
@@ -85,12 +86,11 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
     ],
   };
 
-  const stationDirectory = evidence?.stationDirectory;
-  if (stationDirectory) {
+  for (const stationDirectory of providerStationDirectories(evidence)) {
     facts.operations.push({
       label: 'Locations in department directory',
       value: stationDirectory.stations.length.toLocaleString('en-US'),
-      detail: stationDirectory.visitContact?.phone ? 'Station visits: ' + stationDirectory.visitContact.phone : undefined,
+      detail: stationDirectory.visitContact ? 'Published visit contact: ' + [stationDirectory.visitContact.role,stationDirectory.visitContact.name,stationDirectory.visitContact.phone,stationDirectory.visitContact.email].filter(Boolean).join(' · ') : undefined,
       source: stationDirectory.source,
     });
   }

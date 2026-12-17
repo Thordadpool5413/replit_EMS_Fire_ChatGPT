@@ -596,7 +596,7 @@ def validate(d):
     native_fire_rows={r["sourceRowNumber"]:r["native"] for r in fire["rows"]}
     def hq_words(v):return " ".join(re.findall(r"[a-z0-9]+",(v or "").lower()))
     def hq_address(street,city,state,postal):
-        if not re.fullmatch(r"[A-Z]{2}",state or "") or not re.fullmatch(r"\d{5}(?:-\d{4})?",postal or "") or not re.match(r"^\d",street or "") or not city:return None
+        if not re.fullmatch(r"[A-Z]{2}",state or "") or not re.fullmatch(r"\d{5}(?:-\d{4})?",postal or "") or not re.match(r"^\d",street or "") or not hq_words(city) or not re.search(r"[a-z]",street,re.I):return None
         replacements={"road":"rd","avenue":"ave","street":"st","boulevard":"blvd","drive":"dr","highway":"hwy","north":"n","south":"s","east":"e","west":"w"}
         return (state," ".join(replacements.get(w,w) for w in hq_words(street).split()),hq_words(city),postal[:5])
     def hq_native_address(r):return hq_address(r["HQ addr1"],r["HQ city"],r["HQ state"],r["HQ zip"])
@@ -784,7 +784,7 @@ def validate(d):
                 assert set(entry["candidateKeys"])=={provider}
             if entry["basis"]=="native_fdid_name_verified_usfa_hq_address":
                 assert entry["claimedKey"]==provider=="FDID:"+st+":"+original["FDID"].strip()
-                assert entry["candidateKeys"]==[provider] and not entry.get("stationId")
+                assert entry["candidateKeys"]==[provider] and not entry.get("stationId") and not (original.get("ADDRESS2") or "").strip()
                 native=hq_accepted[provider]
                 address=hq_address(original["ADDRESS"],original["CITY"],original["STATE"],original["ZIP"])
                 assert address and address==hq_native_address(native)

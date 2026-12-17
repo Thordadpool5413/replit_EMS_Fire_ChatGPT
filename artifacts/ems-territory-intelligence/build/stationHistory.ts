@@ -11,6 +11,7 @@ export type HistoricStationSite = {
   TELEPHONE: string;
   PHONELOC: string;
   ADDRESS: string;
+  ADDRESS2?: string;
   CITY: string;
   STATE: string;
   ZIP: string;
@@ -106,7 +107,7 @@ export type NativeUsfaHeadquarters={name:string;state:string;street:string;city:
 /** The native registry edition can corroborate a historical relationship only
  * with a unique full headquarters street, locality and postal address. */
 export function nativeHeadquartersSiteKey(row:NativeUsfaHeadquarters){
-  if(!/^[A-Z]{2}$/.test(row.state)||!/^\d{5}(?:-\d{4})?$/.test(row.zip))return;
+  if(!/^[A-Z]{2}$/.test(row.state)||!/^\d{5}(?:-\d{4})?$/.test(row.zip)||!words(row.city)||!/[a-z]/i.test(row.street))return;
   const key=siteKey(row.street,row.city,row.zip);
   return key&&row.state+'/'+key;
 }
@@ -116,6 +117,7 @@ function exactHeadquartersOperator(value:string){
   .replace(/\s+(?:inc|incorporated)$/,'').trim();
 }
 export function corroboratesNativeHeadquarters(row:HistoricStationSite,native:NativeUsfaHeadquarters){
+ if(row.ADDRESS2?.trim())return false;
  const address=nativeHeadquartersSiteKey(native);
  if(!address||address!==nativeHeadquartersSiteKey({name:row.NAME,state:row.STATE,street:row.ADDRESS,city:row.CITY,zip:row.ZIP}))return false;
  const name=exactHeadquartersOperator(native.name),reported=exactHeadquartersOperator(row.NAME);

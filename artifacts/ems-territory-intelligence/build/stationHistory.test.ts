@@ -166,7 +166,7 @@ test('exact native FDID, distinctive normalized operator and unique USFA HQ addr
  assert.equal(result[canonical][0].stationId,undefined);
  assert.equal(dispositions[0].claimedKey,canonical);
  assert.deepEqual(dispositions[0].candidateKeys,[canonical]);
- for(const r of [row({NAME:'ALPINE VALLEY VFD'}),row({NAME:'ALPINE VFD',ADDRESS:'12 Main St'}),row({NAME:'ALPINE VFD',FDID:'76543'}),row({NAME:'ALPINE VFD',STATE:'GA'}),row({NAME:'ALPINE VFD',ZIP:'32902'})]){
+ for(const r of [row({NAME:'ALPINE VALLEY VFD'}),row({NAME:'ALPINE VFD',ADDRESS:'12 Main St'}),row({NAME:'ALPINE VFD',ADDRESS2:'Suite 2'}),row({NAME:'ALPINE VFD',FDID:'76543'}),row({NAME:'ALPINE VFD',STATE:'GA'}),row({NAME:'ALPINE VFD',ZIP:'32902'})]){
    assert.deepEqual(matchHistoricStations('FL',[r],[],canonicalNames,[],new Map(),native),{});
  }
  const other:NerisCatalogDepartment={id:'FD99999999',name:'Other Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};

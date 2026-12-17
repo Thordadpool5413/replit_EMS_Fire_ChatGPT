@@ -503,3 +503,6 @@ Baseline `ed39f8b3776e4490d49f1c6ad99a42dc4055e3f9`. Local focused Node tests (5
 
 
 December 17 portfolio candidate (base e045171c152c6a3573c4158d5565ebc9787f1261): 41 focused local tests passed. Scope: exact document search/filter and rendered source values, original purchasing authority and lifecycle context, evidence separation, unchanged installed-asset counts. National population-wide validation and exact-head workflows pending; no production change.
+
+
+December 17 documentary funding/procurement candidate: verified main b80d4e6 (PR #475) artifact 17164208255. Local 67 focused tests pass; typecheck passes; 87 original source rows across 71 retained typed entries match independently reconstructed registered-field digests. Full national generated validation / exact-head CI pending; no production mutation.

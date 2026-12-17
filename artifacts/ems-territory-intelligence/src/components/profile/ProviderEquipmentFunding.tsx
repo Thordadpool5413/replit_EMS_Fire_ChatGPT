@@ -8,7 +8,7 @@ import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from '../..
 import {RecoveredEquipmentReferences} from '../RecoveredEquipmentReferences';
 import {providerEquipmentTextReferences} from '../../services/equipmentSourceRecovery';
 import {ProviderTransactionRelationships} from './ProviderTransactionRelationships';
-import { useRef, type ReactNode } from 'react';
+import React, { useRef, type ReactNode } from 'react';
 import { Activity, ArrowDown, ArrowUpRight, BadgeCheck, BriefcaseMedical, CalendarClock, CircleDollarSign, ClipboardList, Clock3, HeartPulse, Monitor, Package, Receipt, ShieldCheck, Wind } from 'lucide-react';
 import type { EquipmentCategory, EquipmentStatus, ProviderEquipmentEvidence, ProviderEvidence, ProviderEvidenceSource, ProviderFundingEvidence } from '../../data/providerProfileEvidence';
 import { providerCurrency } from '../../services/providerCardIntelligence';
@@ -66,7 +66,7 @@ function EquipmentEvidence({ entry }: { entry: ProviderEquipmentEvidence }) {
   </article>;
 }
 
-export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence }) {
+export function ProviderFundingEntry({ entry, showFederalLookup=true }: { entry: ProviderFundingEvidence; showFederalLookup?:boolean }) {
   const currency = entry.evidenceId
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
     : providerCurrency;
@@ -80,7 +80,7 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
     {entry.evidenceId && <p className="pr-muted">
       {entry.status === 'De-obligation'
         ? 'Reported federal-share de-obligation · not expenditure'
-        : 'Reported award · not expenditure'}
+        : entry.status==='Requested'?'Reported request · not approved funding or expenditure':entry.status==='Approved'?'Reported approved funding · not proof of payment':entry.status==='Reported expenditure'?'Reported expenditure · not an additional award or remaining balance':'Reported award · not expenditure'}
     </p>}
     <p>{entry.basis}</p>
     <EvidenceFields values={[
@@ -90,6 +90,7 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
     ]} />
     {entry.previousReports?.map((report, index) => <div key={index}>
       <p>{report.note}</p>
+      <EvidenceFields values={[['Earlier reported amount',currency.format(report.amount)],['Earlier reported local match',report.localMatch===undefined?undefined:currency.format(report.localMatch)],['Earlier reported project total',report.projectTotal===undefined?undefined:currency.format(report.projectTotal)]]}/>
       <ProviderSourceLink source={report.source} />
     </div>)}
     {entry.identityReview && <details>
@@ -100,7 +101,7 @@ export function ProviderFundingEntry({ entry }: { entry: ProviderFundingEvidence
     </details>}
     <ProviderSourceLink source={entry.source} />
     {entry.federalAwardDetail&&<RetainedFederalAwardFields record={entry.federalAwardDetail}/>} {entry.federalGrantDetail&&<FederalGrantDetailFields record={entry.federalGrantDetail}/>} {entry.federalGrantArchive&&<FederalGrantArchiveFields record={entry.federalGrantArchive}/>} 
-    {entry.evidenceType==='fema-afg'&&entry.awardCode&&<FederalAwardEvidenceLookup awardNumber={entry.awardCode} sourceRecipient={entry.recipient}/>}
+    {showFederalLookup&&entry.evidenceType==='fema-afg'&&entry.awardCode&&<FederalAwardEvidenceLookup awardNumber={entry.awardCode} sourceRecipient={entry.recipient}/>}
   </li>;
 }
 
@@ -158,12 +159,12 @@ export function ProviderEquipmentFunding({ evidence, children, equipmentContext,
   </div>;
 }
 
-export function ProviderProcurementEvidence({ evidence }: { evidence?: ProviderEvidence }) {
-  if (!evidence?.procurement?.length) return null;
+export function ProviderProcurementEvidence({ evidence, records=evidence?.procurement??[] }: { evidence?: ProviderEvidence; records?: NonNullable<ProviderEvidence['procurement']> }) {
+  if (!records.length) return null;
   return <section className="pr-panel" aria-label="Documented procurement">
     <h2><Receipt size={20} aria-hidden="true" /> Documented procurement</h2>
     <p className="pr-muted">Approval, award, payment, order and delivery are separate events. Linked payments appear in Funding &amp; purchasing and are not added to an authorization or contract ceiling. No delivery is implied.</p>
-    <ol className="pr-timeline">{evidence.procurement.map(entry => <li className="pr-timeline-event" key={entry.evidenceId}>
+    <ol className="pr-timeline">{records.map(entry => <li className="pr-timeline-event" key={entry.evidenceId}>
       <div className="pr-timeline-date">{entry.eventDate} · {entry.status}</div>
       <h3>{entry.title}</h3>
       <p className="pr-funding-amount">{providerCurrency.format(entry.amount)}</p>

@@ -205,3 +205,6 @@ December 17 mapping-only continuation: [retained integration execution](docs/ret
 
 
 December 17 portfolio continuation: no new confirmation research. Existing source-field baseline contains 102 provider-linked documentary mentions; the previously disconnected report paths are mapped in the candidate. Retained AFG narratives contain no current four-family text references. Continue from unobserved path worklist and retained operational/purchasing evidence; territory managers confirm factual values.
+
+
+December 17 no-new-research continuation: original retained grant/contract records with existing provider associations are delivered to the documentary equipment queue; 56 source-catalog funding records lack transaction IDs and remain documentary funding context, not inferred purchase relationships. Preserve remaining national held records and external evidence limitations.

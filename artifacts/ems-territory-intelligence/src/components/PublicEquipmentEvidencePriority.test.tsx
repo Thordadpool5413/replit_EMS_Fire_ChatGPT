@@ -10,7 +10,7 @@ import {buildProviderSourceContext,formatSourceContext} from '../services/provid
 import type {PublicBrief} from '../services/publicFieldLineage';
 import { buildPortfolioEquipmentPriority } from '../services/portfolioEquipmentPriority';
 import { qualifyProviderOpportunities } from '../services/opportunityQualification';
-import { PublicEquipmentEvidencePriority,PortfolioDocumentReferences } from './PublicEquipmentEvidencePriority';
+import { PublicEquipmentEvidencePriority,PortfolioDocumentReferences,PortfolioDocumentaryPurchasingRecords } from './PublicEquipmentEvidencePriority';
 import { CommercialOpportunitySummary } from './profile/CommercialOpportunitySummary';
 
 const row = (category: ProviderEquipmentEvidence['category'], manufacturer: string): ProviderEquipmentEvidence => ({
@@ -184,5 +184,19 @@ test('geographic report renders original procurement document values, separate f
  const report=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
  assert.match(report,/data-testid="portfolio-equipment-original-documents"/);
  assert.match(report,/contract-1/);
+ assert.equal(snapshot.equipmentRecordCount,0);
+});
+
+import {portfolioDocumentaryPurchasingRecords} from '../services/portfolioEquipmentPriority';
+test('document-linked grant and procurement amounts render with native status and original revision values',()=>{
+ const source={label:'Original public document',date:'2025-02-01',url:'https://example.gov/award'};
+ const evidence={registryKey:'FDID:FL:1',registryName:'Example',funding:[{title:'AED grant',evidenceId:'grant-123',status:'Awarded' as const,amount:23500,stateAward:15000,localMatch:8500,projectTotal:23500,recipient:'Example FD',basis:'Original award',source,previousReports:[{amount:22000,localMatch:7000,projectTotal:29000,note:'Earlier report',source}]}],procurement:[{evidenceId:'contract-987',transactionId:'proc-987',title:'AED procurement',details:'Two AEDs',status:'Awarded' as const,amount:48000,amountBasis:'Contract ceiling' as const,eventDate:'2025-02-01',startsOn:'2025-02-02',endsOn:'2028-02-02',retrievedOn:'2025-02-02',source}]};
+ const refs=providerEquipmentReferenceRows(evidence),records=portfolioDocumentaryPurchasingRecords(evidence);
+ const html=renderToStaticMarkup(<PortfolioDocumentaryPurchasingRecords records={records}/>);
+ for(const value of ['$23,500.00','$15,000.00','Example FD','$22,000.00','$7,000.00','$29,000.00','Contract ceiling','48,000','2028-02-02','not installed inventory','not expenditure'])assert.ok(html.includes(value),value);
+ const snapshot=buildPortfolioEquipmentPriority([{ref:{state:'FL',source:'registry',id:'usfa:FL:12345'},name:'Example',city:'Example',kind:'fire',countyFips:'12009',equipment:[],documentReferenceFamilies:['aed'],documentReferences:refs,documentaryPurchasingRecords:records}]);
+ const report=renderToStaticMarkup(<PublicEquipmentEvidencePriority initialSnapshot={snapshot}/>);
+ assert.match(report,/data-testid="portfolio-original-purchasing-records"/);
+ assert.match(report,/23,500/);
  assert.equal(snapshot.equipmentRecordCount,0);
 });

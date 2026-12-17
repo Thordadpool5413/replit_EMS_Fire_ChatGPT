@@ -75,7 +75,7 @@ import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, provide
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import {packUsfaGeographicRow,summarizeUsfaGeographicOperations,mergeUsfaStateSummaries,type UsfaGeographicRow,type UsfaGeographicSummary} from '../src/services/usfaGeographicOperations';
 import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
-import { buildPortfolioEquipmentPriority,portfolioPurchasingEvidence, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
+import { buildPortfolioEquipmentPriority,portfolioPurchasingEvidence,portfolioDocumentaryPurchasingRecords, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
 import { loadOfficialEligibilityInputs, buildOfficialEligibilityState } from './officialEligibilityInputs';
 import { enrollmentSourceObservation, type MatchCandidate } from '../src/services/officialEligibilityEvidence';
@@ -1078,7 +1078,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         kind: row.kind,
         serviceClassification:classifyProviderServices(brief.records,brief.evidence),
         documentReferenceFamilies:[...new Set(documentReferences.map(r=>r.family))].sort(),
-        ...(documentReferences.length?{documentReferences}:{}),
+        ...(documentReferences.length?{documentReferences,documentaryPurchasingRecords:portfolioDocumentaryPurchasingRecords(brief.evidence)}:{}),
         ...(equipment.length||documentReferences.length?{purchasingEvidence:portfolioPurchasingEvidence(brief.evidence)}:{}),
         equipment,
       });

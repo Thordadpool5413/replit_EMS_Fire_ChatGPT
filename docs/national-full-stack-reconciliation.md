@@ -179,3 +179,6 @@ Resume from [the mapping-only execution checkpoint](retained-integration-executi
 
 
 December 17 equipment/lifecycle/funding/procurement portfolio continuation: original provider-bound equipment document values and transaction-bound purchasing context now feed the existing national/state/county equipment report and capital planning panel in the candidate. Prior exact inventory measured 102 mentions, not 102 devices. No changes to identity or new acquisition; see docs/retained-integration-execution-20261217.md for implementation and verification.
+
+
+December 17 original documentary purchasing delivery: verified base b80d4e6 (PR #475) national artifact 17164208255. Original funding and procurement rows bound by canonical source ordinals to equipment mentions, including awards without transaction IDs and prior report amounts; no new research, provider attribution or qualified opportunity. See docs/retained-integration-execution-20261217.md.

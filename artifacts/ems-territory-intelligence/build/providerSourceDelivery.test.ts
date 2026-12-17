@@ -90,3 +90,18 @@ test('retained Medicaid observations preserve signed integers, the exact source 
  assert.match(serialized,/paidCents: 123456/);
  assert.match(serialized,/not unique transports/);
 });
+
+import {canonicalFields,sha256} from '../src/services/providerSourceContextCore';
+test('documentary purchasing receipt retains original source ordinal and registered values',()=>{
+ const source={label:'Original report',date:'2025-03-01',url:'https://example.gov/record'};
+ const evidence={registryKey:'FDID:FL:19182',registryName:'Example',
+  funding:[{title:'Unrelated PPE request',status:'Requested' as const,basis:'Original',amount:100,source},{title:'AED award',status:'Awarded' as const,basis:'Original',amount:1200.25,source}],
+ };
+ const projection=projectPublicFields({evidence,evidenceRegistryKey:evidence.registryKey,facts:[],records:[]} as PublicBrief);
+ const actual=receipt(makeContext(ref,route,[projection]),projection);
+ const funding=projection.groups.find(g=>g.id==='funding')!;
+ assert.equal(actual.documentaryPurchasingSourceDigests?.funding.length,2);
+ assert.deepEqual(actual.documentaryPurchasingSourceDigests?.funding,funding.rows.map(row=>sha256(JSON.stringify(canonicalFields(row)))));
+ assert.notEqual(actual.documentaryPurchasingSourceDigests?.funding[0],actual.documentaryPurchasingSourceDigests?.funding[1]);
+ assert.equal(receipt(makeContext(ref,route,[p]),p).documentaryPurchasingSourceDigests,undefined);
+});

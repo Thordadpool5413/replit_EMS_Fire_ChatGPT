@@ -10,7 +10,7 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope';
   credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
@@ -92,11 +92,45 @@ function validOhioReportedClinicalScope(o:ServiceClassificationObservation){
   o.issued===undefined&&o.expires===undefined&&o.credentialStatus===undefined&&o.credentialScope===undefined;
 }
 
+// The retained Massachusetts export is specifically Ambulance Service License,
+// not the separately available Emergency First Responder license export.
+// M.G.L. c.111C s.1 defines an ambulance as a response/transport vehicle;
+// a reported ambulance license establishes the license's transport capability,
+// not actual patient transport, ground/air mode or current operation. Require
+// a consistent reported term at the original dated roster snapshot.
+const MA_AMBULANCE_ROSTER='https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts';
+const MA_AMBULANCE_SOURCE='Massachusetts Department of Public Health, Office of Emergency Medical Services';
+const MA_AMBULANCE_SCOPE='https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVI/Chapter111C/Section1';
+function massachusettsAmbulanceScope(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ const identity=record.identity,original=identity?.serviceLevel;
+ if(record.stateCode!=='MA'||identity?.stateCode!=='MA'||identity.sourceName!=='State EMS'||identity.identifierKind!=='license'||
+    identity.headquartersState!=='MA'||identity.sourceAuthority!==MA_AMBULANCE_SOURCE||record.source.name!==MA_AMBULANCE_SOURCE||
+    identity.sourceUrl!==MA_AMBULANCE_ROSTER||record.source.url!==MA_AMBULANCE_ROSTER||
+    !/^AMB-\d{4}$/.test(identity.identifier)||record.registryKey!=='STATE-EMS:MA:license:'+identity.identifier||
+    record.identifier!=='State EMS license '+identity.identifier||identity.licenseStatus!=='Current'||
+    !validDay(record.source.date)||record.source.date!==identity.sourceDate||
+    !validDay(identity.licenseIssuedAt)||!validDay(identity.licenseExpiresAt)||
+    identity.licenseIssuedAt>record.source.date||identity.licenseExpiresAt<record.source.date||!original)return;
+ const meaning=massachusetts[norm(original)];if(!meaning?.clinical)return;
+ return {original,clinical:meaning.clinical,transport:['Transport'],source:MA_AMBULANCE_SOURCE,url:MA_AMBULANCE_ROSTER,date:record.source.date,
+   basis:'ma-ambulance-license-scope',credentialId:identity.identifier,credentialStatus:identity.licenseStatus,
+   issued:identity.licenseIssuedAt,expires:identity.licenseExpiresAt,scopeSourceUrl:MA_AMBULANCE_SCOPE};
+}
+function validMassachusettsAmbulanceScope(o:ServiceClassificationObservation){
+ const expected=massachusetts[norm(o.original)]?.clinical;
+ return Boolean(expected)&&o.source===MA_AMBULANCE_SOURCE&&o.url===MA_AMBULANCE_ROSTER&&o.scopeSourceUrl===MA_AMBULANCE_SCOPE&&
+   typeof o.credentialId==='string'&&/^AMB-\d{4}$/.test(o.credentialId)&&o.credentialStatus==='Current'&&
+   validDay(o.date)&&validDay(o.issued)&&validDay(o.expires)&&o.issued<=o.date&&o.date<=o.expires&&
+   JSON.stringify(o.clinical)===JSON.stringify(expected)&&JSON.stringify(o.transport)==='["Transport"]'&&
+   o.noMedical===undefined&&o.communityParamedicine===undefined&&o.credentialScope===undefined;
+}
+
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{
  const observations:ServiceClassificationObservation[]=[];
  for(const record of records){
   const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
   const ohioScope=ohioReportedClinicalScope(record);if(ohioScope){observations.push(ohioScope);continue;}
+  const maScope=massachusettsAmbulanceScope(record);if(maScope){observations.push(maScope);continue;}
   const identity=record.identity,original=identity?.serviceLevel?.trim();
   if(identity?.sourceName!=='State EMS'||!original)continue;
   const table=record.stateCode==='FL'?florida:record.stateCode==='MA'?massachusetts:record.stateCode==='OH'?ohio:undefined;
@@ -132,9 +166,10 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope'].includes(o.basis)||
     (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
     (o.basis==='oh-roster-clinical-scope'&&!validOhioReportedClinicalScope(o))||
+    (o.basis==='ma-ambulance-license-scope'&&!validMassachusettsAmbulanceScope(o))||
     (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
     (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
     (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||

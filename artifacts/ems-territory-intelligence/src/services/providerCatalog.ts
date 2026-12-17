@@ -122,6 +122,7 @@ export function filterProviders(
     zip?: string;
     query?: string;
     unassignedOnly?: boolean;
+    documentedCountyOnly?: boolean;
     serviceFilter?:DirectoryServiceFilter;
   },
 ) {
@@ -129,7 +130,7 @@ export function filterProviders(
   const city = scope.city?.trim().toLowerCase();
   const matches = rows.filter((row) => {
     if (scope.unassignedOnly && (row.county || row.otherPlaces?.length)) return false;
-    const disputed = row.countyConflict
+    const disputed = row.countyConflict && !(scope.documentedCountyOnly && scope.countyFips)
       ? [row.countyConflict.registry, row.countyConflict.streetMatch].map(county => ({ county, city: row.city }))
       : [];
     const places = [{ county: row.county, city: row.city }, ...(row.otherPlaces ?? []), ...disputed];

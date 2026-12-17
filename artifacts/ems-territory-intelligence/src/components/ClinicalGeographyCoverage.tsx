@@ -1,4 +1,7 @@
-import React from 'react';
+import {DirectoryEvidenceFilter} from './DirectoryEvidenceFilter';
+import React,{useState} from 'react';
+import {DepartmentResults} from './DepartmentDirectory';
+import {stateFips} from '../services/retainedGeographicScope';
 import {ProviderServiceGeography} from './ProviderServiceGeography';
 import {UsfaGeographicOperations} from './UsfaGeographicOperations';
 import './ClinicalGeographyCoverage.css';
@@ -13,7 +16,7 @@ import { NationalReconciliationPanel } from './NationalReconciliationPanel';
 import { useQuery } from '@tanstack/react-query';
 import type {PhysicianApiReceipt} from '../services/physicianCmsEvidence';
 import { HeartPulse } from 'lucide-react';
-import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,loadFundingReconciliation,loadOperationsReconciliation,fundingSources,type Coverage,type FundingSource } from '../services/departmentCoverage';
+import { coverageLabels,loadDepartmentCoverage,loadNationalDepartmentCoverage,loadFundingReconciliation,loadOperationsReconciliation,fundingSources,type Coverage,type EvidenceCategory,type FundingSource } from '../services/departmentCoverage';
 
 const fields=Object.keys(coverageLabels) as (keyof typeof coverageLabels)[];
 const clinicalFields=['profiles','medicare','medicaid','directorNpi','agencyOutcomes'] as const;
@@ -23,15 +26,26 @@ function Counts({counts,keys=fields}:{counts:Coverage;keys?:readonly (keyof type
 export function PhysicianApiQueryReceipts({queries}:{queries:readonly PhysicianApiReceipt[]}){
  return <details className="min-w-0"><summary>Retained official physician CMS query receipts</summary><p>Exact retained national NPI queries. No published rows does not mean zero activity, zero billing or a quality score. These are query receipts, not additional physician records or provider outcomes.</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Individual NPI</th><th>Dataset</th><th>Reporting period</th><th>Published rows</th><th>Source</th></tr></thead><tbody>{queries.map(q=><tr key={q.npi+'/'+q.kind}><td>{q.npi}</td><td>{q.kind}</td><td>{q.reportingPeriod}</td><td>{q.matchedRows===0?'No published rows':q.matchedRows}</td><td>{q.queryUrl.startsWith('https://data.cms.gov/')&&<a href={q.queryUrl} target="_blank" rel="noreferrer">CMS query</a>}<small className="block">Observed {q.observedOn} · Published {q.publicationDate}</small></td></tr>)}</tbody></table></div></details>;
 }
+/** Reuse the canonical directory evidence filter at the existing geographic destination. */
+function GeographicEvidenceProfiles({state,county,counts}:{state:string;county?:string;counts?:Coverage}){
+  const [category,setCategory]=useState<EvidenceCategory|''>('');
+  // The state & county catalog and the national aggregate use the same retained route memberships.
+  const states=state==='all'?Object.keys(stateFips):[state];
+  return <details><summary>Find individual providers by retained evidence</summary>
+    <p>Choose an intelligence category to open the matching provider records. Territory managers confirm the underlying information; the results reflect retained source evidence, not current ownership or purchasing intent.</p>
+    <DirectoryEvidenceFilter value={category} onChange={setCategory} counts={counts} selectOnly/>
+    {category&&<DepartmentResults compact agencies={[]} evidenceCategory={category} states={states} scope={{state,countyFips:county??'',city:'',zip:'',category:'all',query:''}}/>}
+  </details>;
+}
 export function ClinicalGeographyCoverage({state='all',county}:{state?:string;county?:string}){
   const query=useQuery({queryKey:['national-department-clinical-coverage'],queryFn:loadNationalDepartmentCoverage,staleTime:Infinity});
-  const countyQuery=useQuery({queryKey:['department-coverage',state],queryFn:()=>loadDepartmentCoverage(state),enabled:Boolean(county&&state!=='all'),staleTime:Infinity});
+  const localQuery=useQuery({queryKey:['department-coverage',state],queryFn:()=>loadDepartmentCoverage(state),enabled:state!=='all',staleTime:Infinity});
   const funding=useQuery({queryKey:['retained-funding-reconciliation',state,county],queryFn:()=>loadFundingReconciliation(state,county),staleTime:Infinity});
   const fundingData=funding.data;
   const operations=useQuery({queryKey:['retained-operations-reconciliation',state,county],queryFn:()=>loadOperationsReconciliation(state,county),staleTime:Infinity});
   const operationsData=operations.data;
-  const counts=county?countyQuery.data?.[county]:state==='all'?query.data?.national:query.data?.states[state];
-  const active=county?countyQuery:query;
+  const counts=state==='all'&&!county?query.data?.national:localQuery.data?.[county??state];
+  const active=state==='all'&&!county?query:localQuery;
   const reconciliation=query.data?.physicianReconciliation;
   const localPhysicians=reconciliation?Object.values(reconciliation.byNpi).filter(entry=>entry.routes.some(route=>(state==='all'||route.state===state)&&(!county||route.counties.includes(county)))).length:undefined;
   return <section className="cg-coverage" aria-label="Clinical and billing evidence by geography">
@@ -39,9 +53,11 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <ProviderServiceGeography state={state} county={county}/>
     <details className="cg-coverage__scope"><summary>How to read this coverage</summary><p>Distinct provider profiles with retained evidence. A physician may oversee multiple agencies. Physician billing and MIPS figures are not aggregated as EMS agency outcomes or claims. Missing evidence is not a zero outcome or an eligibility determination.</p></details>
     {active.isPending?<p role="status">Loading source-linked coverage…</p>:active.isError?<p role="status">Provider evidence coverage unavailable. <button type="button" onClick={()=>void active.refetch()}>Retry</button></p>:counts?<><Counts counts={counts} keys={clinicalFields}/><p className="cg-coverage__claim-note">Medicare and Medicaid figures count provider profiles already in this geography that have a retained claim on a linked billing identity. The claim is not a denial rate, and it is not used to assign a county. Identities without a verified provider route stay unassigned. Medicaid years have no source county.</p><details><summary>All mapped evidence categories</summary><Counts counts={counts}/></details></>:<p>Coverage for this jurisdiction is unavailable.</p>}
+    {(state==='all'&&!county||Object.hasOwn(stateFips,state))&&<GeographicEvidenceProfiles key={state+':'+(county??'')} state={state} county={county} counts={counts}/>}
     <details className="cg-coverage__evidence">
     <summary>Complete provider, station, funding &amp; source details</summary>
     <div className="cg-coverage__library">
+    {query.isError&&<p role="status">National clinical detail temporarily unavailable. Local source-linked coverage remains independent. <button type="button" onClick={()=>void query.refetch()}>Retry clinical detail</button></p>}
     <ClinicalEvidenceDirectory profiles={query.data?.clinicalProfiles} state={state} county={county}/>
     {!county&&state==='all'&&query.data?.physicianApiQueries&&<PhysicianApiQueryReceipts queries={query.data.physicianApiQueries}/>}
     <HeldClinicalRosterDirectory rows={query.data?.heldClinicalRoster} resolved={query.data?.resolvedClinicalRoster} state={state} county={county}/>

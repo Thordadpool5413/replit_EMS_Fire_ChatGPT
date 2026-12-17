@@ -1,6 +1,6 @@
 import copy
 import unittest
-from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope, verify_massachusetts_ambulance_scope
+from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope, verify_massachusetts_ambulance_scope, verify_kentucky_county_membership
 
 class MissouriServiceDeliveryTests(unittest.TestCase):
     # Small fixture explicitly supplies no additional reviewed roster rows.
@@ -46,16 +46,35 @@ class MissouriServiceDeliveryTests(unittest.TestCase):
         p[0]['ref']['id']='nppes:'+npi
         a['states']['MO'][0].update(status='mapped_reviewed_source_native_credential',candidates=[route])
         role_source='https://data.mo.gov/resource/e7p8-a69d.json?role'
-        review={'observedOn':s['observedOn'],'records':[{'rosterScope':'ground','credential':'1','sourceObservedOn':s['observedOn'],'role':'Medical Director','agency':'Sample EMS','sourceLocation':{'street':'1 Main St','city':'Sample','zip':'65000','county':'Sample','state':'MO'},'sourceUrl':role_source,'person':'Fixture role','registryKey':'NPI:'+npi,'nppes':{'npi':npi,'enumerationType':'organization','status':'A'}}]}
+        review={'observedOn':'2026-12-04','records':[{'rosterScope':'ground','credential':'1','sourceObservedOn':s['observedOn'],'role':'Medical Director','agency':'Sample EMS','sourceLocation':{'street':'1 Main St','city':'Sample','zip':'65000','county':'Sample','state':'MO'},'sourceUrl':role_source,'person':'Fixture role','registryKey':'NPI:'+npi,'nppes':{'npi':npi,'enumerationType':'organization','status':'A'}}]}
         direction={'observedOn':s['observedOn'],'sources':[{'scope':'ground','url':role_source,'rows':[dict(row,user_full_name='Fixture role',service_user_position='Medical Director')]}]}
         self.assertEqual(verify_missouri_credentials(p,s,a,review,direction)['reviewedClinicalRosterCredentialProfiles'],1)
-        for fault in ('address','route','role'):
-            new_a,new_d=copy.deepcopy(a),copy.deepcopy(direction)
+        for fault in ('address','route','role','native-edition','link-source-date',
+                      'review-before-source','invalid-review-date'):
+            new_a,new_d,new_review=copy.deepcopy(a),copy.deepcopy(direction),copy.deepcopy(review)
             if fault=='address':new_d['sources'][0]['rows'][0]['service_street_1']='2 Main St'
             if fault=='route':new_a['states']['MO'][0]['candidates']=['registry/usfa:MO:1']
             if fault=='role':new_d['sources'][0]['rows'][0]['service_user_position']='Other'
+            if fault=='native-edition':new_d['observedOn']='2026-12-03'
+            if fault=='link-source-date':new_review['records'][0]['sourceObservedOn']='2026-12-03'
+            if fault=='review-before-source':new_review['observedOn']='2026-12-01'
+            if fault=='invalid-review-date':new_review['observedOn']='2026-12-32'
             with self.subTest(fault=fault),self.assertRaises(AssertionError):
-                verify_missouri_credentials(p,s,new_a,review,new_d)
+                verify_missouri_credentials(p,s,new_a,new_review,new_d)
+
+class KentuckyCountyMembershipTests(unittest.TestCase):
+    def test_native_county_suffix_and_census_fips(self):
+        county_lookup={'ADAIR':'21001','ALLEN':'21003'}
+        profile={'countyName':'Adair County','countyFips':'21001','associatedCounties':[]}
+        self.assertTrue(verify_kentucky_county_membership(profile,'Adair',county_lookup))
+        self.assertTrue(verify_kentucky_county_membership(profile,' adair county ',county_lookup))
+        self.assertFalse(verify_kentucky_county_membership(profile,'Allen',county_lookup))
+        self.assertFalse(verify_kentucky_county_membership(profile,'',county_lookup))
+        self.assertFalse(verify_kentucky_county_membership(profile,'Unknown County',county_lookup))
+        self.assertFalse(verify_kentucky_county_membership({**profile,'countyFips':'21003'},'Adair',county_lookup))
+        self.assertFalse(verify_kentucky_county_membership({**profile,'countyName':'Allen County'},'Adair',county_lookup))
+        self.assertTrue(verify_kentucky_county_membership(
+            {**profile,'countyName':'Allen County','countyFips':'21003','associatedCounties':[{'name':'Adair County','fips':'21001'}]},'Adair',county_lookup))
 
 class MassachusettsAmbulanceScopeTests(unittest.TestCase):
     def fixture(self):

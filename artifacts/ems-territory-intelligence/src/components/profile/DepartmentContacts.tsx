@@ -119,6 +119,11 @@ export function DepartmentContacts({
             {c.mailing && <p>Mailing address · {c.mailing}</p>}
             {c.organization && <p>{c.organization}</p>}
             {c.emergencyManagement && <p>Primary emergency management agency · {c.emergencyManagement}</p>}
+            {c.reportedOtherName && <p>Other organization name as reported · {c.reportedOtherName}</p>}
+            {c.reportedOtherNameTypeCode && <p>Other-name type code · {c.reportedOtherNameTypeCode}</p>}
+            {!!c.reportedTaxonomyCodes?.length && <p>Registered taxonomy codes · {c.reportedTaxonomyCodes.join(', ')}</p>}
+            {c.registryLastUpdated && <p>Registry last-update date as reported · {c.registryLastUpdated}</p>}
+            {(c.reportedOtherName || c.reportedTaxonomyCodes?.length) && <p className="pr-muted">Registry classifications and names are source-reported, not proof of operating service or authority.</p>}
             {c.licenses?.map((license) => (
               <p key={license}>NPPES-reported license · {license}</p>
             ))}

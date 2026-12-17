@@ -52,6 +52,12 @@ export type DepartmentContact = {
   emergencyManagement?: string;
   mailing?: string;
   licenses?: string[];
+  /** Original organization-directory fields; an alternate name or taxonomy is
+   * not an operating identity, service level, or current license. */
+  reportedOtherName?: string;
+  reportedOtherNameTypeCode?: string;
+  reportedTaxonomyCodes?: string[];
+  registryLastUpdated?: string;
 };
 /** Public organization directory observations, independent of a provider route. */
 export type ArchivedContactObservation = {

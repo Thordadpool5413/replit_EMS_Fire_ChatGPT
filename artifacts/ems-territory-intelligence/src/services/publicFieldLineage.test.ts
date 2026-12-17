@@ -73,3 +73,19 @@ test('exact USFA registry counts retain dated native identity, zero and independ
  assert.throws(()=>makeContext({...ref,id:'usfa:FL:19999'},'?profile=FL%2Fregistry%2Fusfa%3AFL%3A19999',[projected]),/differs from canonical provider/);
  assert.equal(projectPublicFields({ops:{...ops,sourceUrl:'https://example.org'}} as unknown as PublicBrief).groups.find(g=>g.id==='usfa-native-metrics')?.rows.length??0,0);
 });
+
+test('retained organization directory fields reach operating and billing source contexts without promoting a billing relationship',()=>{
+ const contact={key:'NPI:1234567893',agency:'Example organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-26',sourceUrl:'https://npiregistry.cms.hhs.gov/provider-view/1234567893',reportedOtherName:'Example alternate',reportedOtherNameTypeCode:'6',reportedTaxonomyCodes:['3416L0300X','341600000X'],registryLastUpdated:'11/01/2025'};
+ const result=projectPublicFields({contacts:[{...contact,billingOnly:false}],billingContacts:[{...contact,billingOnly:true}]} as unknown as PublicBrief);
+ const ref={state:'FL',source:'registry' as const,id:'usfa:FL:19182'};
+ const context=makeContext(ref,'?profile=FL%2Fregistry%2Fusfa%3AFL%3A19182',[result]);
+ assertProjectionDelivery(context,[result]);
+ for(const group of ['operating-contacts','billing-contacts']){
+  const row=context.observations.find(o=>o.groupId===group)!;
+  assert.equal(row.scope,group==='billing-contacts'?'billing-organization':'provider');
+  assert.equal(row.fields.find(f=>f.field==='reportedOtherNameTypeCode')?.value,'6');
+  assert.deepEqual(row.fields.filter(f=>f.field==='reportedTaxonomyCodes[]').map(f=>f.value),contact.reportedTaxonomyCodes);
+  assert.equal(row.fields.find(f=>f.field==='registryLastUpdated')?.value,'11/01/2025');
+ }
+ assert.equal(Object.keys(result.counts.unmapped).length,0);
+});

@@ -137,8 +137,9 @@ test('held state credential preserves omitted fields, native zeros and independe
 
 import {archivedContactObservation} from '../services/departmentBrief';
 test('unlinked organization directory contact retains dated public source fields without an operating identity',()=>{
- const observation=archivedContactObservation('NPI:1234567893',{agency:'Example Ambulance Organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-26',phone:'3215551212',licenses:['000012 · FL']});
+ const observation=archivedContactObservation('NPI:1234567893',{agency:'Example Ambulance Organization',state:'FL',label:'CMS NPPES business practice record',date:'2026-11-26',phone:'3215551212',licenses:['000012 · FL'],reportedOtherName:'Example alternate',reportedOtherNameTypeCode:'6',reportedTaxonomyCodes:['341600000X'],registryLastUpdated:'11/01/2025'});
  const html=renderToStaticMarkup(<ArchivedContactSourceFields observation={observation}/>);
+ for(const value of ['Example alternate','Other-name type code','341600000X','11/01/2025'])assert.ok(html.includes(value),value);
  for(const value of ['1234567893','Example Ambulance Organization','2026-11-26','3215551212','000012 · FL','billing organization rather than an operating department','not establish current phone availability'])assert.ok(html.includes(value),value);
  assert.match(html,/Public directory fax<\/dt><dd>Not reported<\/dd>/);
  assert.throws(()=>archivedContactObservation('NPI:invalid',observation.contact),/Unexpected public organization contact source/);

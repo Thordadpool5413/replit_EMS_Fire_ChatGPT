@@ -83,7 +83,7 @@ export function WorkspaceDepartmentFacts({
         <strong>{denialMetric.ratePct}%</strong>
         <ProviderDenialDetails metric={denialMetric} inline />
       </section>}
-      {(section === 'people' || section === 'discovery') && <AgencyAuthorityEvidence agencyId={agency.id} autoLoad readOnly />}
+      {(section === 'people' || section === 'discovery') && <AgencyAuthorityEvidence agency={agency} autoLoad readOnly />}
       {(section === 'equipment' || section === 'stations') && <StationEquipmentSummary agency={agency} directory={directory} />}
       {section === 'equipment' && <ReviewedLifecycleTimeline agency={agency} directory={directory} />}
     </div>}

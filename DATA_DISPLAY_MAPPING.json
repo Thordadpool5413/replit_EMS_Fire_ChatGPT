@@ -5051,6 +5051,12 @@
       "consumer": "clinical-coverage-national.json -> src/components/ClinicalGeographyCoverage.tsx",
       "scope": "National and original source state candidate-row counts only. No physician NPI, name, license/source URL, county assignment or provider affiliation delivered. Do not count in confirmed physician or agency metrics.",
       "validation": "Exact original-state counts independently compared, aggregate schema allowlist, county exclusion and restricted field serialization tests; build read receipt required."
+    },
+    "privateWorkingAccountIdentity": {
+      "scope": "Existing private working pipeline and authority list/aggregate endpoints. Preserve viewer/editor and independent review permissions, existing account binding and signed/revisioned values.",
+      "pipeline": "GET /agencies/:agencyId/working-pipeline accepts expected native identity key, checked in account transaction before row read. Official client sends key and validates response. JSON record identity/revision and append-only prior history binding must agree.",
+      "authority": "GET /agencies/:agencyId/authority and /authority-coverage accept expected SHA-256 of existing account identity material. Exact same material on client and backend, no hash migration. Checked before read in transaction. Profile People and Discovery read-only views, saved decision roles, pre-call and intelligence coverage use bound client.",
+      "verification": "Disposable DB fixtures exercise stale/malformed/duplicate expected keys, role enforcement, history binding and read after identity changes. Client tests exercise exact same hashes and response identity. No production data read or mutated."
     }
   },
   "sourceContextDelivery": {

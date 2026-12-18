@@ -4,7 +4,8 @@ import {dealScope,readDeal,type DealInput,type DealRecord} from './workingPipeli
 import type {DeviceRead} from './leadershipReview';
 export type SharedRead=DeviceRead&{binding?:string;canWrite?:boolean};
 async function request(agencyId:string,identityKey:string,init?:RequestInit,fetcher:typeof fetch=fetch):Promise<SharedRead>{
- const response=await fetcher('/api/agencies/'+encodeURIComponent(agencyId)+'/working-pipeline',{...init,credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json'}});
+ const path='/api/agencies/'+encodeURIComponent(agencyId)+'/working-pipeline'+(init?.method==='PUT'?'':'?'+new URLSearchParams({identityKey}));
+ const response=await fetcher(path,{...init,credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json'}});
  if(!response.ok){const e=await response.json().catch(()=>({}));throw Error(typeof e.error==='string'?e.error:typeof e.error?.message==='string'?e.error.message:'Shared pipeline unavailable.');}
  const p=await response.json();
  if(!p||typeof p!=='object'||Array.isArray(p))throw Error('Invalid shared record response.');

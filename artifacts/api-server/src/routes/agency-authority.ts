@@ -8,19 +8,24 @@ const router:IRouter=Router(),path='/agencies/:agencyId/authority';
 const valid=(v:unknown):v is string=>typeof v==='string'&&!!v.trim()&&v.length<=300;
 const canonical=(v:unknown)=>JSON.stringify(Object.entries(object(v)).sort(([a],[b])=>a.localeCompare(b)));
 router.get([path,path+'-coverage'],requireAgencyWorkspace,async(req,res)=>{
- const id=req.params.agencyId;if(!valid(id)){res.status(400).json({error:'Invalid saved account.'});return;}
+ const id=req.params.agencyId,expected=req.query.identity;
+ if(!valid(id)||expected!==undefined&&(typeof expected!=='string'||!/^[a-f0-9]{64}$/.test(expected))){res.status(400).json({error:'Invalid saved account or identity.'});return;}
  try{
-  const [a]=await db.select().from(agencyRecordsTable).where(eq(agencyRecordsTable.id,id)).limit(1);
-  const identity=a&&authorityIdentity(a.payload);if(!identity){res.status(404).json({error:'Save a non-modeled account before recording authority.'});return;}
-  if(req.path.endsWith('-coverage')){
-   const rows=await db.select().from(observations).where(and(eq(observations.agencyId,id),eq(observations.identityKey,identity))).limit(101);
-   const coverage=summarizeAuthorityCoverage(rows);
-   res.json({agencyId:id,name:a.payload.name,stateCode:a.stateCode,...coverage,checkedAt:new Date().toISOString()});return;
-  }
-  const rows=await db.select().from(observations).where(eq(observations.agencyId,id)).orderBy(desc(observations.createdAt),desc(observations.submissionId)).limit(101);
   const uid=req.isAuthenticated()?req.user.id:'',editor=agencyWorkspaceRole(uid)==='editor';
-  const visible=rows.slice(0,100).filter(r=>r.identityKey===identity);
-  res.json({identity,rows:visible.map(r=>({...r,canReview:editor&&r.authorUid!==uid&&!r.decision})),withheld:Math.min(rows.length,100)-visible.length,more:rows.length>100,canWrite:editor});
+  const result=await db.transaction(async tx=>{
+   const [a]=await tx.select().from(agencyRecordsTable).where(eq(agencyRecordsTable.id,id)).for('update');
+   const identity=a&&authorityIdentity(a.payload);
+   if(!identity||a.payload.id!==id)return {status:404,body:{error:'Save a non-modeled account before recording authority.'}};
+   if(expected!==undefined&&expected!==identity)return {status:409,body:{error:'Saved account identity changed. Reload before reading authority.'}};
+   if(req.path.endsWith('-coverage')){
+    const rows=await tx.select().from(observations).where(and(eq(observations.agencyId,id),eq(observations.identityKey,identity))).limit(101);
+    return {status:200,body:{agencyId:id,identity,name:a.payload.name,stateCode:a.stateCode,...summarizeAuthorityCoverage(rows),checkedAt:new Date().toISOString()}};
+   }
+   const rows=await tx.select().from(observations).where(eq(observations.agencyId,id)).orderBy(desc(observations.createdAt),desc(observations.submissionId)).limit(101);
+   const visible=rows.slice(0,100).filter(r=>r.identityKey===identity);
+   return {status:200,body:{identity,rows:visible.map(r=>({...r,canReview:editor&&r.authorUid!==uid&&!r.decision})),withheld:Math.min(rows.length,100)-visible.length,more:rows.length>100,canWrite:editor}};
+  });
+  res.status(result.status).json(result.body);
  }catch{res.status(503).json({error:'Private authority evidence unavailable.'});}
 });
 router.post(path,requireAgencyWorkspace,async(req,res)=>{

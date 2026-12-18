@@ -49,6 +49,16 @@ try {
   await waitFor(cdp,'Boolean(document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\'))','clean agency directory',60000);
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'No synthetic providers in clean directory');
   console.log('PASS: clean browser does not seed provider cards');
+  const lineageButton = 'document.querySelector("footer button[title*=Lineage]")';
+  await waitFor(cdp,'Boolean('+lineageButton+')','lineage disclosure',30000);
+  await ev(lineageButton+'.click()');
+  const ledgerButton = '[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Federal Registry Sync Ledger"))';
+  await waitFor(cdp,'Boolean('+ledgerButton+')','registry ledger',30000);
+  await ev('('+ledgerButton+').click()');
+  await waitFor(cdp,'document.body.innerText.includes("CMS Physician/Supplier Procedure Summary (PSPS)")','registry source name',30000);
+  console.log('PASS retained lineage registry name');
+  await ev('document.querySelector("[data-testid=button-acknowledge-data-lineage]").click()');
+  await reads.finish();
   // The actual bundled government directory must still work with cloud domains blocked.
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-search] select option[value=FL]"))','public registry index',60000);
   await ev('(()=>{const s=document.querySelector("[aria-label=\\"Public provider state\\"]");const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
@@ -339,6 +349,7 @@ try {
       await ev('(()=>{const b='+definition+';if(b.getAttribute("aria-expanded")!=="true")b.click()})()');
       await waitFor(cdp,'document.querySelector(\'[role=dialog][aria-label^="PulseIQ"]\')?.textContent.includes("A transparent 0–100 priority score")','retained glossary explanation',30000);
       await ev('document.querySelector(\'button[aria-label="Close definition"]\').click()');
+      await reads.finish();
       console.log('PASS retained Discovery and PulseIQ glossary text');
     }
     for (const topic of scenario.topics) {
@@ -369,19 +380,7 @@ try {
         await ev('document.querySelector(".agency-command-profile").scrollTop='+previous);
       }
       results.push(geometry);
-      await reads.collect();
-  await cdp.send('Page.navigate',{url:base});
-  await openAgencyDirectory();
-  const lineageButton = 'document.querySelector("footer button[title*=Lineage]")';
-  await waitFor(cdp,'Boolean('+lineageButton+')','lineage disclosure',30000);
-  await ev(lineageButton+'.click()');
-  const ledgerButton = '[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Federal Registry Sync Ledger"))';
-  await waitFor(cdp,'Boolean('+ledgerButton+')','registry ledger',30000);
-  await ev('('+ledgerButton+').click()');
-  await waitFor(cdp,'document.body.innerText.includes("CMS Physician/Supplier Procedure Summary (PSPS)")','registry source name',30000);
-  console.log('PASS retained lineage registry name');
-  await reads.finish();
-  await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
+      await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
       if (width < 768) console.log('MOBILE_GEOMETRY ' + JSON.stringify(geometry));
       try {
       assert.ok(geometry.page <= geometry.viewport + 1, 'Page overflow: ' + JSON.stringify(geometry));
@@ -415,6 +414,7 @@ try {
         'saved profile ' + theme + ' theme');
     }
   }
+  await reads.finish();
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');
   console.log('PASS ' + results.length + ' read-only responsive topic checks; contacts preserve stored data');

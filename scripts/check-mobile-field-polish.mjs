@@ -100,6 +100,14 @@ try {
       .some(button => (button.getAttribute('aria-label') || button.textContent).trim() === ${JSON.stringify(destination)})`,
       'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
+    if (destination==='Fleet & response map') {
+      const stateMenu = '[...document.querySelectorAll("select")].find(s=>s.options[0]?.text==="All 50 States (National)")';
+      await waitFor(cdp,'Boolean('+stateMenu+')','fleet state selection',30000);
+      await ev('(()=>{const s='+stateMenu+';s.value="FL";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+      await waitFor(cdp,'[...document.querySelectorAll("select")].some(s=>s.options[0]?.text==="All Cities" && s.options.length>1)','populated city filter',30000);
+      await reads.collect();
+      await ev('(()=>{const s='+stateMenu+';s.value="all";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+    }
     if (required.has(destination)) await waitFor(cdp,'document.body.textContent.includes('+JSON.stringify(required.get(destination))+')',destination,30000);
     await reads.collect(); await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});

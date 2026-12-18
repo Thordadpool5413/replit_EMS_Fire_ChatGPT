@@ -186,7 +186,18 @@ export type ProviderFundingEvidence = {
   source: ProviderEvidenceSource;
 };
 
+/** Native agency-level incident observations, not current total calls or clinical outcomes. */
+export type NativeOperationalSource =
+  | { kind: 'neris-incidents'; nativeKey: string; jurisdiction: string;
+      sourceModifiedAt: string; retrievedAt: string; sourceUrl: string; shard: string;
+      sha256: string; decodedSha256: string; directorySha256: string;
+      reportRows: number; firstCallReported: boolean; lastCallReported: boolean;
+      firstCallEpochMs?: number; lastCallEpochMs?: number }
+  | { kind: 'nfirs-2024'; nativeKey: string; jurisdiction: string;
+      reportingYear: 2024; shard: string; primaryReports?: number; rescueEmsReports?: number };
+
 export type DepartmentMetric = {
+  nativeOperationalSource?: NativeOperationalSource;
   label: string;
   value: number;
   format?: 'percent' | 'currency' | 'duration';

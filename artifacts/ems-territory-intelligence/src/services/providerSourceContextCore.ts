@@ -120,6 +120,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='neris-department-native')return 'Retained, dated NERIS department record. Counts and service strings are source-reported; no current staffing, individual station activity, equipment ownership, transport authorization or clinical result inferred. Missing fields are unreported, not zero.';
  if(isArchivedContactGroup(g.id)){
   if(!archivedContactLocator(g,fields))return 'Unverified archived contact source locator or relationship scope; do not attribute the contact.';
   const basis=s==='billing-organization'?'Retained billing organization contact only; not a verified operating agency contact.':'Retained operating organization directory contact.';
@@ -206,6 +207,19 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
  let native:string[]=[],namespace=family;
  switch(family){
+
+ case 'neris-department-native':{
+  if(/^NERIS:FD\d{8}$/.test(id('nativeKey'))&&id('jurisdiction')===ref.state&&id('source.label')==='NERIS department directory · '+id('nativeKey').slice(6)&&id('sourceLayer')==='https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0')native=[id('sourceLayer'),ref.state,id('nativeKey')];
+  break;
+ }
+ case 'operations':case 'nfirs-native-metrics':case 'neris-native-metrics':{
+  const incidentFamily=operationalSource(g,row),nativeKey=id('nativeOperationalSource.nativeKey');
+  const validNeris=incidentFamily==='neris-incidents'&&id('nativeOperationalSource.kind')==='neris-incidents'&&/^NERIS:FD\d{8}$/.test(nativeKey)&&id('source.label')==='NERIS Public Incident Basics · '+nativeKey.slice(6);
+  const validNfirs=incidentFamily==='nfirs'&&id('nativeOperationalSource.kind')==='nfirs-2024'&&/^FDID:[A-Z]{2}:[A-Za-z0-9]{5}$/.test(nativeKey)&&id('source.label')==='USFA NFIRS Public Data Release Lite · '+nativeKey.replace(/^FDID:/,'FDID ')&&id('nativeOperationalSource.reportingYear')==='2024';
+  if((validNeris||validNfirs)&&id('nativeOperationalSource.jurisdiction')===ref.state){
+   namespace=incidentFamily!;native=[id('source.url'),ref.state,nativeKey,id('label')];
+  }break;
+ }
  case 'usfa-native-metrics':if(operationalSource(g,row)==='usfa-registry'&&usfaOperationsLabels.some(v=>v===id('label')))native=[id('registryKey'),id('label')];break;
  case 'usfa-operations':if(id('registryKey')&&id('sourceUrl')===usfaOperationsSourceUrl)native=[id('registryKey')];break;
  case 'operating-contacts':case 'billing-contacts':{const contact=archivedContactLocator(g,row);if(contact){namespace='archive-contacts';native=[contact.url,contact.key];}break;}

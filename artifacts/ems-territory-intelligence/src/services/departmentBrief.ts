@@ -194,13 +194,19 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
     date: '2024',
     url: 'https://www.arcgis.com/home/item.html?id=ae24acbfd250480b9ae36377218229d8',
   };
+  const incidentNative = {
+    kind: 'nfirs-2024' as const, nativeKey: key, jurisdiction: ref.state,
+    reportingYear: 2024 as const, shard: 'data/providers/nfirs-' + ref.state + '.json',
+  };
   const publicActivity: DepartmentMetric[] = activity ? [
     {
       label: 'NFIRS primary incident reports', value: activity[0], reportingPeriod: '2024', source: incidentSource,
+      nativeOperationalSource: {...incidentNative, primaryReports: activity[0]},
       context: 'Submitted primary records from the USFA public release. Participation and reporting completeness vary by department.',
     },
     {
       label: 'NFIRS rescue and EMS incident reports', value: activity[1], reportingPeriod: '2024', source: incidentSource,
+      nativeOperationalSource: {...incidentNative, rescueEmsReports: activity[1]},
       context: 'Reported incident types in the NFIRS 300 series. Counts reflect reporting participation and cover rescue and EMS incidents.',
     },
   ] : [];
@@ -416,5 +422,5 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       source: primary.source.name,
       note: primary.source.date ?? undefined,
     });
-  return { geographyCandidates: reviewedProviderGeography(ref), facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
+  return { geographyCandidates: reviewedProviderGeography(ref), facts, records, contacts, billingContacts, ops, staffing, payments, medicare, billingLink, publicActivity, nerisActivity, ...(nerisDepartmentFacts?.native ? {nerisDepartmentNative: nerisDepartmentFacts.native} : {}), evidence, evidenceRegistryKey: localEvidence?.registryKey, awards, awardCoverage:awardEdition?.counters, publicAssistanceCoverage:awardEdition?.counters.publicAssistance, stateEmsCoverage:awardEdition?.stateEms?.counters, unavailable: [...unavailable] };
 }

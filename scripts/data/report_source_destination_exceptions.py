@@ -323,6 +323,11 @@ def report(root,out,contract,registry=REGISTRY):
     summary["assetLifecycleRecovery"]=write_worklist(root,out,fields,provider_count)
     write(out/"source-destination-exception-summary.json",summary)
     print("Source destination exceptions "+json.dumps({k:v for k,v in summary.items() if k!="heldByDataset"}))
+    # Technical contract paths only: keep the actionable field inventory visible
+    # in the verification log even when the full artifact cannot be downloaded.
+    # Never log source record values, candidate names, credentials or raw rows.
+    for status in sorted(set(v["investigationStatus"] for v in investigations)):
+        print("Unobserved contract paths ["+status+"] "+json.dumps(sorted(v["key"] for v in investigations if v["investigationStatus"]==status)))
     return summary
 
 if __name__=="__main__":

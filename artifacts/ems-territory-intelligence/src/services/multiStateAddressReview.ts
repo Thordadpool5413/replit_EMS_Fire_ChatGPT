@@ -1,4 +1,6 @@
+import {compatibleReviewSnapshot} from './addressReviewSnapshot';
 import data from '../data/multiStateAddressReview.json';
+import virginia from '../data/virginiaAddressReview.json';
 import {virginiaAddressReviewCandidate,virginiaReviewSourceLink,VIRGINIA_REVIEW_DATE} from './virginiaAddressReview';
 import type {SnapshotLocation} from './nationalLocationSnapshot';
 import {addressKey,type StreetAddress} from './providerLocationContract';
@@ -9,9 +11,9 @@ const stateKey=(s:string):s is State=>Object.hasOwn(data.sources,s);
 export function multiStateAddressReviewCandidate(entry:SnapshotLocation|undefined,generatedAt:string|undefined,knownAddress:StreetAddress|undefined,accountCounty:string|undefined):ProfileAddressReview|undefined{
  if(entry?.state==='VA'){
   const v=virginiaAddressReviewCandidate(entry,generatedAt,knownAddress,accountCounty);
-  return v&&generatedAt?{sourceIdentityKey:entry.key,snapshotGeneratedAt:generatedAt,objectId:v.objectId,matchedAddress:v.matchedAddress,sourceLabel:'Virginia VGIN',sourceUrl:virginiaReviewSourceLink(v),checkedAt:VIRGINIA_REVIEW_DATE,placementAsReported:v.pointType,recordUpdatedAt:v.recordUpdatedAt,countyVerified:true,sharedSourcePoint:false,endUserValidationRequired:true}:undefined;
+  return v&&generatedAt?{sourceIdentityKey:entry.key,snapshotGeneratedAt:virginia.snapshotGeneratedAt,objectId:v.objectId,matchedAddress:v.matchedAddress,sourceLabel:'Virginia VGIN',sourceUrl:virginiaReviewSourceLink(v),checkedAt:VIRGINIA_REVIEW_DATE,placementAsReported:v.pointType,recordUpdatedAt:v.recordUpdatedAt,countyVerified:true,sharedSourcePoint:false,endUserValidationRequired:true}:undefined;
  }
- if(data.publication!=='review-only'||generatedAt!==data.snapshotGeneratedAt||!entry||!stateKey(entry.state)||!['no-match','unavailable'].includes(entry.status)||entry.match!==null||entry.countyFips||!entry.address||!knownAddress)return;
+ if(data.publication!=='review-only'||!compatibleReviewSnapshot(data.snapshotGeneratedAt,generatedAt)||!entry||!stateKey(entry.state)||!['no-match','unavailable'].includes(entry.status)||entry.match!==null||entry.countyFips||!entry.address||!knownAddress)return;
  const state=entry.state,source=data.sources[state],matches=data.candidates.filter(c=>c.state===state&&c.sourceKey===entry.key);
  if(matches.length!==1)return;
  const c=matches[0];

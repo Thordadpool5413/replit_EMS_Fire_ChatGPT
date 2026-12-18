@@ -1,3 +1,4 @@
+import {compatibleReviewSnapshot} from './addressReviewSnapshot';
 import data from '../data/virginiaAddressReview.json';
 import type {SnapshotLocation} from './nationalLocationSnapshot';
 import {addressKey,type StreetAddress} from './providerLocationContract';
@@ -5,7 +6,7 @@ export type AddressReviewCandidate=(typeof data.candidates)[number];
 export const VIRGINIA_REVIEW_SOURCE=data.sourceUrl;
 export const VIRGINIA_REVIEW_DATE=data.checkedAt;
 export function virginiaAddressReviewCandidate(entry:SnapshotLocation|undefined,generatedAt:string|undefined,knownAddress:StreetAddress|undefined,accountCounty:string|undefined):AddressReviewCandidate|undefined{
- if(data.publication!=='review-only'||generatedAt!==data.snapshotGeneratedAt||!entry||entry.state!=='VA'||entry.status!=='no-match'||entry.match!==null||entry.countyFips||!entry.address||!knownAddress)return;
+ if(data.publication!=='review-only'||!compatibleReviewSnapshot(data.snapshotGeneratedAt,generatedAt)||!entry||entry.state!=='VA'||entry.status!=='no-match'||entry.match!==null||entry.countyFips||!entry.address||!knownAddress)return;
  const candidates=data.candidates.filter(c=>c.sourceKey===entry.key);
  if(candidates.length!==1)return;
  const c=candidates[0];

@@ -1,3 +1,8 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import type {Agency} from '../types';
+import {FinancialIntelligence} from '../components/profile/FinancialIntelligence';
+import {calculateAgencyFleetTco,COMPETITOR_HARDWARE_INTEL} from '../data/clinicalAndCompetitiveIntelligence';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {replacementCapitalScenario,claimsRecoveryScenario} from './financialScenarioCalculations';
 test('capital assumptions conserve exact cents, bound units and cap trade-in once',()=>{
@@ -20,4 +25,27 @@ test('fractional capture percentages round exact half-dollar amounts correctly',
  assert.equal(claimsRecoveryScenario(100,0.5),1);
  assert.equal(claimsRecoveryScenario(1,49.99999999999999),0);
  assert.equal(claimsRecoveryScenario(100,5e-20),0);
+});
+
+test('capital display reconciles cents with the reported inventory and assumed credit',()=>{
+ const agency={installedFleet:{defibUnitsCount:4}} as Agency;
+ const noop=()=>{};
+ const markup=renderToStaticMarkup(React.createElement(FinancialIntelligence,{
+  agency,mode:'ems',tcoModel:null,benchmarkMatched:false,selectedBenchmarkId:null,onSelectBenchmark:noop,
+  includedUnits:3,onIncludedUnits:noop,unitMsrp:100.15,tradeInPerUnit:20.05,capturePct:0,
+  onUnitMsrp:noop,onTradeIn:noop,onCapturePct:noop,recoveryPool:null,
+ }));
+ for(const expected of ['$300.45','-$60.15','$240.30'])assert.ok(markup.includes(expected),expected);
+});
+test('all five-year benchmarks reconcile service, batteries and consumables independently of capital credit',()=>{
+ assert.ok(COMPETITOR_HARDWARE_INTEL.length>0);
+ for(const row of COMPETITOR_HARDWARE_INTEL)for(const units of [0,1,7,20]){
+  const model=calculateAgencyFleetTco({} as Agency,5,units,row.id);
+  const incumbent=units*(5*(row.incumbentAnnualServicePerUnit+row.incumbentConsumableAnnualPerUnit)+row.incumbentBattery5YrCostPerUnit);
+  const alternative=units*(5*(row.zollAnnualServicePerUnit+row.zollConsumableAnnualPerUnit)+row.zollBattery5YrCostPerUnit);
+  assert.equal(model.incumbentOperatingTotal,incumbent);
+  assert.equal(model.zollNetOperatingTotal,alternative);
+  assert.equal(model.fiveYearOperatingSavings,incumbent-alternative);
+  assert.equal(model.totalSavingsIncludingTradeIn,incumbent-alternative+units*row.zollTradeInCreditPerUnit);
+ }
 });

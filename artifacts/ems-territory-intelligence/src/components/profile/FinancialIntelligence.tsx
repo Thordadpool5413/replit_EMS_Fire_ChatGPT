@@ -13,7 +13,9 @@ import { safeSourceUrl } from '../../services/factReviewStore';
 import {replacementCapitalScenario,claimsRecoveryScenario} from '../../services/financialScenarioCalculations';
 
 const isNum = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
-const usd = (v: number | null | undefined) => (isNum(v) ? `$${Math.round(v).toLocaleString()}` : 'Not reported');
+const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+const fractionalCurrency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const usd = (v: number | null | undefined) => isNum(v) ? (Number.isInteger(v)?currency:fractionalCurrency).format(v) : 'Not reported';
 const pct = (v: number | null | undefined) => (isNum(v) ? `${v.toLocaleString()}%` : 'Not reported');
 
 /** Monitor benchmark models available for an explicitly selected comparison. */
@@ -109,7 +111,7 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
   const n=capital?.units??null;
   const tradeInClamped=capital?.tradeInClamped??false;
   const gross=capital?.gross??null,credit=capital?.credit??null,net=capital?.net??null;
-  const zollOperating=tcoModel?tcoModel.zollServiceTotal+tcoModel.zollBatteryTotal+tcoModel.zollConsumablesTotal:null;
+  const zollOperating=tcoModel?.zollNetOperatingTotal??null;
 
   return (
     <div className="afi" data-testid="financial-intelligence">
@@ -221,7 +223,7 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
                 <tr><td>Reported monitor units (inventory)</td><td colSpan={3}>{isNum(units) ? units.toLocaleString() : 'Not reported'}</td></tr>
                 <tr><td>Units included in this scenario</td><td colSpan={3}>{n != null ? n.toLocaleString() : 'Not reported'}</td></tr>
                 <tr><td>Gross = units x per-unit price</td><td colSpan={3}>{usd(gross)}</td></tr>
-                <tr><td>Less trade-in = included units x per-unit credit</td><td colSpan={3}>-{usd(credit)}</td></tr>
+                <tr><td>Less trade-in = included units x per-unit credit</td><td colSpan={3}>{credit===null?'Not reported':usd(-credit||0)}</td></tr>
                 <tr className="is-total"><td>Net capital</td><td colSpan={3}>{usd(net)}</td></tr>
               </tbody>
             </table></ScrollableTableRegion>

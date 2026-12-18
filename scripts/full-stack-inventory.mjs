@@ -245,6 +245,34 @@ const countyIndex=new Map(countyRows.map(c=>[c.countyFips,c]));
 const countyComparison={matched:0,unmatched:[],fields:{}};
 const legacySources=[];
 const legacyKeys=new Map();
+const registryByState=new Map();
+const legacyAgencyReview=[];
+const normalizedLabel=value=>String(value??'').trim().toLowerCase().replace(/\s+/g,' ');
+function compareLegacyAgency(row,path,sf){
+ const values=new Map();
+ for(const prop of row.properties){
+  if(ts.isPropertyAssignment(prop)&&ts.isIdentifier(prop.name)&&ts.isStringLiteral(prop.initializer))
+   values.set(prop.name.text,prop.initializer.text);
+ }
+ const state=values.get('stateCode'),name=normalizedLabel(values.get('name')),city=normalizedLabel(values.get('city'));
+ const result={path,line:line(sf,row),status:'missing_identity',matches:0,identifierMatches:0};
+ if(!state||!name||!city||!/^[A-Z]{2}$/.test(state))return result;
+ if(!registryByState.has(state)){
+  const file=front.replace(/\/src$/,'')+'/public/registry/national/'+state+'.json';
+  if(!existsSync(file))return {...result,status:'missing_registry'};
+  registryByState.set(state,JSON.parse(readFileSync(file,'utf8')));
+ }
+ const records=registryByState.get(state);
+ const matches=records.filter(r=>r[3]===state&&normalizedLabel(r[2])===name&&normalizedLabel(r[4])===city);
+ const fdid=values.get('fdid')?.trim().toUpperCase().replace(new RegExp('^'+state+'-'),'');
+ const ids=fdid?records.filter(r=>r[0]==='usfa:'+state+':'+fdid):[];
+ result.matches=matches.length;
+ result.identifierMatches=ids.length;
+ result.status=matches.length>1||ids.length>1?'ambiguous':
+  matches.length===1&&ids.includes(matches[0])?'concordant_review_only':
+  ids.length&&matches.length?'conflict':ids.length?'identifier_only':matches.length?'name_city_only':'no_exact_key';
+ return result;
+}
 for(const name of ['allCountiesDirectory','allStatesAgenciesData','nationalAgenciesData']){
  const path=front+'/data/'+name+'.ts',sf=parse(path);
  const fields=new Map(),keys=new Set();
@@ -256,6 +284,7 @@ for(const name of ['allCountiesDirectory','allStatesAgenciesData','nationalAgenc
    for(const row of decl.initializer.elements){
     if(!ts.isObjectLiteralExpression(row))continue;
     rows++;
+    if(name!=='allCountiesDirectory')legacyAgencyReview.push(compareLegacyAgency(row,path,sf));
     let key;
     for(const prop of row.properties){
      if(!ts.isPropertyAssignment(prop)||!ts.isIdentifier(prop.name))continue;
@@ -526,7 +555,7 @@ if(buildLoaderReceipt.status==='collected'){
  console.log('Catalog consumption',JSON.stringify(buildLoaderReceipt));
  console.log('Unresolved retained paths',JSON.stringify(remaining.filter(d=>d.disposition==='unresolved_consumer_or_source_disposition').map(d=>d.path)));
 }
-const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,legacySources,countyComparison,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,legacySources,legacyAgencyReview,countyComparison,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

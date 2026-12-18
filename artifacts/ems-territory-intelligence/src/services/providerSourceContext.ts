@@ -20,6 +20,11 @@ export function assertBriefBinding(ref:ProviderProfileRef,brief:PublicBrief){
  const key=profileSourceKey(ref);
  if(brief.ops&&brief.ops.registryKey!==key)throw Error('USFA operations identity differs from the canonical provider');
  const allowed=new Set([key,...departmentAliases(ref.state,key)].map(normalizedSourceKey));
+ for(const metric of [...(brief.publicActivity??[]),...(brief.nerisActivity??[]),...(brief.evidence?.operations??[])]){
+  const source=metric.nativeOperationalSource;
+  if(!source)continue;
+  if(source.jurisdiction!==ref.state||!allowed.has(normalizedSourceKey(source.nativeKey)))throw Error('Native incident source differs from canonical provider: '+source.nativeKey);
+ }
  for(const candidate of [brief.evidence?.registryKey,brief.evidenceRegistryKey,...(brief.records??[]).map(r=>r.registryKey)]){
   if(candidate&&!allowed.has(normalizedSourceKey(candidate)))throw Error('Public brief identity differs from the canonical provider: '+candidate);
  }

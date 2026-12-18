@@ -36,6 +36,23 @@ export class FieldLineageCatalog{
  add(route:string,counties:string[],brief:PublicBrief){
   assert.ok(this.state&&!Object.hasOwn(this.profiles,route));
   const projection=projectPublicFields(brief),counts=projection.counts;
+  // Every native incident observation must survive as an exact typed projection,
+  // not merely a formatted reporting period or count. Optional absent dates stay absent.
+  const nativeGroups=[['nfirs-native-metrics',brief.publicActivity],['neris-native-metrics',brief.nerisActivity],['operations',brief.evidence?.operations]] as const;
+  for(const [groupId,metrics] of nativeGroups){
+   const projected=projection.groups.find(g=>g.id===groupId)?.rows??[];
+   for(const metric of metrics??[]){
+    const native=metric.nativeOperationalSource;if(!native)continue;
+    const row=projected.find(fields=>fields.some(f=>f.field==='nativeOperationalSource.nativeKey'&&f.value===native.nativeKey)&&fields.some(f=>f.field==='label'&&f.value===metric.label)&&fields.some(f=>f.field==='value'&&f.value===metric.value));
+    assert.ok(row,'Missing native incident record '+native.nativeKey+' / '+metric.label+' / '+groupId);
+    for(const [field,value] of Object.entries(native)){
+     assert.equal(row.find(f=>f.field==='nativeOperationalSource.'+field)?.value,value,'Changed native incident value '+native.nativeKey+' / '+field);
+    }
+    if(native.kind==='neris-incidents'){
+     assert.equal(native.reportRows,metric.value);assert.equal(native.firstCallReported,native.firstCallEpochMs!==undefined);assert.equal(native.lastCallReported,native.lastCallEpochMs!==undefined);
+    }else assert.equal(native.primaryReports??native.rescueEmsReports,metric.value);
+   }
+  }
   const ref=parseProviderProfileRef(this.state+'/'+route);
   assert.ok(ref&&ref.source+'/'+ref.id===route,'Noncanonical source delivery route '+route);
   assertBriefBinding(ref,brief);this.delivery.add(ref,counties,projection,brief.unavailable,c=>{

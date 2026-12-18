@@ -414,6 +414,23 @@ try {
         'saved profile ' + theme + ' theme');
     }
   }
+  // Replace only the isolated QA directory, with an exact retained registry identity.
+  const review = JSON.parse(await readFile(new URL('../artifacts/ems-territory-intelligence/src/data/multiStateAddressReview.json',import.meta.url),'utf8')).candidates.find(c=>c.sourceKey==='FDID:MN:09105');
+  assert.ok(review?.endUserValidationRequired);
+  const {street,city,zip}=review.registryAddress;
+  const fixture = fixtures.find(a=>a.fdid==='QA123');
+  const account = {...fixture,id:'registry-FDID-MN-09105',name:review.registryName,fdid:'09105',state:'Minnesota',stateCode:'MN',county:'Carlton County',countyFips:review.registryCounty,city,zipCode:zip,address:street,
+    registryIdentity:{...fixture.registryIdentity,identifier:'09105',name:review.registryName,stateCode:'MN',city,countyName:'Carlton County',countyFips:review.registryCounty,address:street,postalCode:zip,sourceDate:review.registrySourceDate,retrievedAt:review.registrySourceDate}};
+  const isolated=JSON.stringify([[account.id,{record:account}]]);
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.origin==='+JSON.stringify(testOrigin)+')localStorage.setItem("zoll_pulseiq_custom_agencies_v8",'+JSON.stringify(isolated)+');'});
+  await cdp.send('Page.navigate',{url:base});
+  await openAgencyDirectory();
+  const reviewCard='[...document.querySelectorAll(".agency-lead-cards-grid > div")].find(e=>e.textContent.includes("Cromwell Fire"))';
+  await waitFor(cdp,'Boolean('+reviewCard+')','retained registry account',30000);
+  await ev('('+reviewCard+').click()');
+  await waitFor(cdp,'Boolean(document.querySelector(".profile-redesign .acp-header"))','review profile',30000);
+  await waitFor(cdp,'document.querySelector("[data-testid=provider-address-review-candidate]")?.textContent.includes('+JSON.stringify(review.matchedAddress)+')','retained address with review warning',30000);
+  console.log('PASS multi-state address candidate in isolated account');
   await reads.finish();
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');

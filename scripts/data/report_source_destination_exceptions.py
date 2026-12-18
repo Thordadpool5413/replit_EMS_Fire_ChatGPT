@@ -171,6 +171,8 @@ def report(root,out,contract,registry=REGISTRY):
         federal_audit['geographicDelivery']=geographic
     write(out/"federal-field-path-verification.json",federal_audit)
     investigations=[dict(v,**classify_unobserved(v,federal_audit["paths"].get(v["key"]))) for v in fields if not v["occurrences"]]
+    from retained_delivery_review import investigate_inputs, HeldDelivery
+    investigate_inputs(root, out, inventory["provenance"]["gitHead"], investigations)
     write(out/"unobserved-field-investigation.json",{
         "scope":"Every unobserved field; independent federal edition and attached value counts where supported. No inference of raw-source absence or verified rendering.",
         "counts":dict(Counter(v["projectionClassification"] for v in investigations)),
@@ -206,6 +208,7 @@ def report(root,out,contract,registry=REGISTRY):
         for county in read(root/("reconciliation-"+state+".json"))["counties"]:
             assert county not in county_state
             county_state[county]=state
+    held_delivery=HeldDelivery(root,states,county_state)
     geography=RetainedGeographyEvidence(registry,state_set,county_state)
     geography_counts=Counter()
     geography_reviewed=0
@@ -215,6 +218,7 @@ def report(root,out,contract,registry=REGISTRY):
         for dataset,meta in sorted(reconciliation["datasets"].items()):
             ledger=read(root/("reconciliation-source-"+dataset+".json"))
             assert ledger["dataset"]==dataset
+            held_delivery.verify(dataset,ledger["records"],HELD)
             assert len({r["id"] for r in ledger["records"]})==len(ledger["records"])
             for row in ledger["records"]:
                 status=row["status"]
@@ -290,6 +294,7 @@ def report(root,out,contract,registry=REGISTRY):
         "schemaVersion":1,"profiles":provider_count,"states":len(states),"counties":reconciliation["countyCount"],
         "definedPaths":len(declared),"observedPaths":sum(bool(mapped[k]) for k in declared),
         "mappedOccurrences":sum(mapped.values()),"reviewOccurrences":sum(unknown.values()),
+        "heldDeliveryChecks":dict(held_delivery.totals),
         "heldSourceRecords":held,"retainedIdentityReview":{"records":sum(identity_review_counts.values()),"groups":len(identity_groups),"byDataset":dict(identity_review_counts),"scope":"Original retained review evidence and exact grouping; not identity resolution"},"heldByDataset":{k:dict(v) for k,v in counts.items()},"heldIndependentScopes":dict(scope_totals),
         "providerLinkedGeographyReview":{"records":geography_reviewed,"byClassification":dict(geography_counts),"scope":"Retained exact-source assessment; not a county assignment or exception closure"},
         "unobservedFieldInvestigation":dict(Counter(v["investigationStatus"] for v in investigations)),

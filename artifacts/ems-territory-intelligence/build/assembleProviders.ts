@@ -1,3 +1,5 @@
+import {buildProviderCardFacts} from '../src/services/providerCardIntelligence';
+import {RetainedPathReview} from './retainedPathReview';
 import {measureCommercialCoverage} from '../src/services/commercialCoverage';
 import {segmentationByGeography} from '../src/services/providerSegmentationCoverage';
 import {portfolioVendorPenetrationByGeography} from '../src/services/portfolioVendorPenetration';
@@ -324,6 +326,9 @@ const counts = {
 const equipmentEvidencePriorityInputs: PortfolioEquipmentProviderInput[] = [];
 const counties = new Set<string>();
 const attachedEvidence = new Set<string>();
+const commercialDeliveryChecks={profiles:0,funding:0,serviceCapabilities:0};
+const retainedPathReview = buildReceiptPath ? new RetainedPathReview() : undefined;
+if(retainedPathReview)for(const evidence of providerProfileEvidence)retainedPathReview.provider(evidence);
 type PhysicianRoute = {state:string;route:string;counties:string[]};
 const physicianRoutes = new Map<string, PhysicianRoute[]>();
 const clinicalProfiles:ClinicalGeographyProfile[]=[];
@@ -1024,6 +1029,36 @@ for (const state of Object.keys(manifest.byState).sort()) {
     );
     assert.deepEqual(brief.unavailable, [], 'Incomplete brief on ' + row.ref.id);
     const retainedAwards=awards.byProvider[profileSourceKey(row.ref)]??[];
+    if(retainedPathReview){
+      const cards=buildProviderCardFacts(brief.evidence);
+      commercialDeliveryChecks.profiles++;
+      const terms=brief.evidence?.funding??[];
+      assert.equal(cards.funding.length,terms.length);
+      for(const [i,term] of terms.entries()){
+        const card=cards.funding[i];
+        assert.equal(card.label,term.title);
+        assert.deepEqual(card.source,term.source);
+        if(term.amount==null)assert.equal(card.value,term.status);
+        else {
+          assert.equal(card.status,term.status);
+          assert.equal(card.value,term.amount.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}));
+        }
+        for(const date of [term.publishedOn,term.awardedOn,term.spendBy])if(date)assert.ok(card.detail?.includes(date));
+        commercialDeliveryChecks.funding++;
+      }
+      for(const capability of brief.evidence?.serviceCapabilities??[]){
+        assert.ok(cards.operations.some(card=>card.label===capability.label&&card.value===capability.value&&card.source.url===capability.source.url&&card.source.date===capability.source.date));
+        commercialDeliveryChecks.serviceCapabilities++;
+      }
+      retainedPathReview.observe('retained-awards',retainedAwards);
+      retainedPathReview.observe('funding',retainedAwards);
+      for(const contact of brief.billingContacts){
+        const original=allContacts.get(contact.key);
+        assert.ok(original,'Billing contact missing original source row');
+        retainedPathReview.observe('billing-contacts',original);
+      }
+      retainedPathReview.observe('fact-stations',brief.facts.filter(f=>f.kind==='stations'));
+    }
     if(retainedAwards.length){
       const presented=new Set((brief.evidence?.funding??[]).map(observationKey));
       for(const award of retainedAwards)assert.ok(presented.has(observationKey(award)),'Retained award absent from canonical brief: '+profileSourceKey(row.ref)+' '+award.title);
@@ -1571,6 +1606,8 @@ assert.deepEqual(unattached.map(entry => entry.registryKey), [], 'Department evi
 console.log('Validated department directory', JSON.stringify({ ...counts, counties: counties.size, attachedEvidence: attachedEvidence.size }));
 
 if(buildReceiptPath){
+ assert.equal(commercialDeliveryChecks.profiles,counts.profiles);
+ console.log('Verified provider commercial inputs',JSON.stringify(commercialDeliveryChecks));
  const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
  assert.match(sourceCommit,/^[a-f0-9]{40,64}$/);
  await mkdir(path.dirname(buildReceiptPath),{recursive:true});
@@ -1578,5 +1615,5 @@ if(buildReceiptPath){
  const vendorRollups=portfolioVendorPenetrationByGeography(equipmentEvidencePriority,commercialCoverage.asOf,censusCountyState);
  assert.ok(vendorRollups,'Vendor penetration requires complete directory evidence');
  await writeFile(path.join(path.dirname(buildReceiptPath),'vendor-penetration-rollups.json'),JSON.stringify({sourceCommit,scope:'Dated in-service reports at canonical profile grain; directory and recognized-maker denominators are distinct. Overlapping county and manufacturer counts are not additive or market share.',...vendorRollups})+'\n');
- await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim and explicitly instrumented direct filesystem reads are separate. Module imports, browser consumers and external API behavior are not certified.',directReads:directBuildReadSnapshot(),reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
+ await writeFile(buildReceiptPath,JSON.stringify({schemaVersion:1,sourceCommit,profiles:counts.profiles,states:Object.keys(manifest.byState).length,scope:'Successful national assembly; shared fetch shim and explicitly instrumented direct filesystem reads are separate. Module imports, browser consumers and external API behavior are not certified.',retainedPathReview:retainedPathReview?.snapshot(),directReads:directBuildReadSnapshot(),reads:[...loaderReads.values()].sort((a,b)=>(a.kind+':'+a.asset).localeCompare(b.kind+':'+b.asset))},null,2)+'\n');
 }

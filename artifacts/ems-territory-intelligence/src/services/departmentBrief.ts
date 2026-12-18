@@ -320,6 +320,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         kind: 'stations',
         label: 'Reported stations',
         value: p.reportedStationCount.toLocaleString(),
+        note: 'Source-reported station count. This figure does not establish staffed locations or equipment quantities.',
         source,
       });
     if (p.identity?.licenseExpiresAt)
@@ -370,6 +371,7 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
         kind: 'stations',
         label: 'Reported stations',
         value: stations.value.toLocaleString(),
+        note: 'USFA department count. Individual historical station records are shown separately.',
         source: 'USFA · ' + ops.retrievedAt,
       });
     if (staffing.length === 3)

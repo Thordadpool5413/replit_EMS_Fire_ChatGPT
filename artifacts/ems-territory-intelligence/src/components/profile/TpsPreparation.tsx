@@ -1,0 +1,37 @@
+import React,{useState} from 'react';
+import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
+import {useOpportunityClock} from '../../hooks/useOpportunityDay';
+import {useProviderSourceContext} from './useProviderSourceContext';
+import {tpsPreparation,type TpsField} from '../../services/tpsPreparation';
+
+export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef;add:(field:TpsField,text:string)=>void;hasAction:boolean}){
+ const query=useProviderSourceContext(record);
+ const {now}=useOpportunityClock(query.data?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
+ const plans=tpsPreparation(query.data,record,now);
+ const [family,setFamily]=useState('');
+ const plan=plans.find(p=>p.family===family);
+ if(query.isPending)return <p role="status">Loading product research…</p>;
+ if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
+ if(!plans.length)return <p>No matched product preparation available.</p>;
+ return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
+  <label>Product to prepare
+   <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
+    <option value="">Choose a product</option>
+    {plans.map(p=><option key={p.family} value={p.family}>{p.label}</option>)}
+   </select>
+  </label>
+  {plan&&<div className="space-y-2" key={plan.family}>
+   <p>{plan.why}</p><p>{plan.roles}</p>
+   <button type="button" className="workspace-button" onClick={()=>add('stakeholders',plan.roles)}>Add roles to verify</button>
+   {plan.questions.map((q,i)=><details key={i} className="border-t py-2">
+    <summary>{q.role} · {q.question}</summary>
+    <p>{q.limitation}</p>
+    {q.references.map((r,j)=><p key={j} className="text-xs break-all">{r}</p>)}
+    <button type="button" className="workspace-button" onClick={()=>add('hypothesis',[plan.label,q.role,q.question,q.limitation,...q.references].join(' · '))}>Add question to working opportunity</button>
+   </details>)}
+   <p>{plan.action}</p>
+   {hasAction?<p>Keep or edit the existing action below. Clear it to use this suggestion.</p>:
+    <button type="button" className="workspace-button" onClick={()=>add('nextAction',plan.action)}>Use proposed action</button>}
+  </div>}
+ </div>;
+}

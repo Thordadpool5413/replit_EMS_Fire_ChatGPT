@@ -1,0 +1,22 @@
+import {sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {productAccountPlans} from './productAccountQualification';
+
+export type TpsField='hypothesis'|'stakeholders'|'nextAction';
+export function tpsPreparation(context:SourceContext|undefined,expected:ProviderRef,now:number){
+ if(!context||!sameProvider(context.provider.ref,expected))return [];
+ return productAccountPlans(context,now).map(plan=>{
+  const questions=[
+   ...plan.workflowQuestions.map(q=>({role:q.role,question:q.question,limitation:q.limitations,
+    references:q.sources.map(o=>o.source.label+' · '+o.source.date+' · '+o.sourceRecordId)})),
+   ...plan.evidenceGaps.map(q=>({role:q.role,question:q.question,limitation:'Evidence gap. Confirm before relying on this information.',references:q.sourceRecords})),
+  ];
+  return {family:plan.family,label:plan.label,why:plan.why,questions,
+   roles:plan.label+' · Roles to verify: '+plan.roles,
+   action:plan.label+' · Proposed '+plan.asOf+': '+plan.nextAction};
+ });
+}
+export function appendTpsItem(current:string,item:string){
+ const line=item.replace(/\s+/g,' ').trim();
+ if(!line||current.split(/\r?\n/).some(row=>row.trim()===line))return current;
+ return current+(current&&!current.endsWith('\n')?'\n':'')+line;
+}

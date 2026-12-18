@@ -193,7 +193,13 @@ export function snapshotSourceUrl(e:SnapshotLocation){
  if(proof)return 'https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?'+new URLSearchParams({where:'OBJECTID='+proof.department.objectId,outFields:'*',returnGeometry:'true',outSR:'4326',f:'pjson'});
  return e.officialAddressEvidence?.sourceUrl??(e.source==='NPPES'?'https://npiregistry.cms.hhs.gov/provider-view/'+e.key.slice(4):e.source==='USFA'?'https://apps.usfa.fema.gov/registry/search':'https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf');
 }
-export function snapshotMapRows(state:LocationState|undefined,scope:{county:string;city:string;category:string}){
+export function snapshotMapRows(state:LocationState|undefined,scope:{county:string;city:string;category:string;query?:string}){
+ const terms=(scope.query??'').toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const matches=(row:SnapshotLocation)=>{
+  if(!terms.length)return true;
+  const text=[row.name,row.key,row.source,row.state,row.countyName,row.countyFips,row.address?.street,row.address?.city,row.address?.zip].join(' ').toLowerCase();
+  return terms.every(term=>text.includes(term));
+ };
  const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+(county|parish|borough|planning region|census area|municipality)$/,'');
- return [...(state?.entries.values()??[])].filter(e=>e.status==='mapped'&&e.match&&e.address&&(!e.sourceCounty||e.sourceCounty===e.countyFips)&&(scope.category==='all'||(scope.category==='fire'?e.source==='USFA':e.source!=='USFA'))&&(scope.county==='all'||e.countyFips===scope.county||normalize(e.countyName??'')===normalize(scope.county))&&(scope.city==='all'||normalize(e.address.city)===normalize(scope.city)));
+ return [...(state?.entries.values()??[])].filter(e=>e.status==='mapped'&&e.match&&e.address&&(!e.sourceCounty||e.sourceCounty===e.countyFips)&&(scope.category==='all'||(scope.category==='fire'?e.source==='USFA':e.source!=='USFA'))&&(scope.county==='all'||e.countyFips===scope.county||normalize(e.countyName??'')===normalize(scope.county))&&(scope.city==='all'||normalize(e.address.city)===normalize(scope.city))&&matches(e));
 }

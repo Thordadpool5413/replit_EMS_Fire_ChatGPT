@@ -100,3 +100,15 @@ test('exact primary parent binding is independent of JSON object-key order',()=>
  const child={...e,primaryAddressEvidence:{method:'nppes-usfa-primary-site-correlation',donor:{entry:donor}}};
  assert.doesNotThrow(()=>validatePrimaryParentBindings([parent,child]));
 });
+
+test('primary map search combines retained identity and address terms without overriding scope or county conflicts',()=>{
+ const pin=parseSnapshotEntry(e,'FL',{'12009':'Brevard County'});
+ const state:LocationState={entries:new Map([[pin.key,pin]]),generatedAt:'2026-11-26',nppesProcessed:true};
+ const all={county:'all',city:'all',category:'all'};
+ for(const query of [' EXAMPLE  ems 32901 ','1234567893','Brevard Main','  '])
+  assert.equal(snapshotMapRows(state,{...all,query}).length,1,query);
+ assert.equal(snapshotMapRows(state,{...all,query:'unrelated'}).length,0);
+ assert.equal(snapshotMapRows(state,{...all,query:'Example',category:'fire'}).length,0);
+ assert.equal(snapshotMapRows(state,{...all,query:'Example',county:'Orange'}).length,0);
+ assert.equal(snapshotMapRows({...state,entries:new Map([[pin.key,{...pin,sourceCounty:'12095'}]])},{...all,query:'Example'}).length,0);
+});

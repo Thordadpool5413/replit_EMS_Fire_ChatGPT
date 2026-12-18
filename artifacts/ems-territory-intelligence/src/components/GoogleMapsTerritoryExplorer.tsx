@@ -297,10 +297,13 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
   const publicState=loadedLocationState(globalState);
   const agencies=useMemo(()=>originalAgencies.map(a=>locationOverlay(a,originalAgencies)),[originalAgencies,locationRevision]);
   const mappedIds=useMemo(()=>new Set(agencies.filter((a,i)=>a!==originalAgencies[i]).map(a=>a.id)),[agencies,originalAgencies]);
+  const [savedMapFilters] = useState(readGoogleMapFilterSession);
+  const [searchQuery, setSearchQuery] = useState<string>(savedMapFilters.searchQuery ?? '');
+  useEffect(()=>{setPublicPage(0);},[searchQuery]);
   const publicRows=useMemo(()=>{
    const existing=new Set(originalAgencies.flatMap(a=>mappedIds.has(a.id)&&a.registryIdentity?[registryIdentityKey(a.registryIdentity)]:[]).filter(Boolean));
-   return snapshotMapRows(publicState,{county:globalCounty,city:globalCity,category:globalCategory}).filter(e=>!existing.has(e.key));
-  },[publicState,globalCounty,globalCity,globalCategory,originalAgencies,mappedIds]);
+   return snapshotMapRows(publicState,{county:globalCounty,city:globalCity,category:globalCategory,query:searchQuery}).filter(e=>!existing.has(e.key));
+  },[publicState,globalCounty,globalCity,globalCategory,originalAgencies,mappedIds,searchQuery]);
   const publicPageSize=150-(showSecondary&&globalCategory!=='fire'&&globalState!=='all'?50:0)-(showNeris&&globalCategory!=='ems'&&globalState!=='all'?50:0);
   const publicCurrent=Math.min(publicPage,Math.max(0,Math.ceil(publicRows.length/publicPageSize)-1));
   const publicPins=useMemo(()=>showPublicRegistry?publicRows.slice(publicCurrent*publicPageSize,(publicCurrent+1)*publicPageSize):[],[showPublicRegistry,publicRows,publicCurrent,publicPageSize]);
@@ -318,7 +321,6 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
   const activeApiKey = envKey || storedKey;
   const [keyInputDraft, setKeyInputDraft] = useState<string>('');
   const [showKeyModal, setShowKeyModal] = useState<boolean>(false);
-  const [savedMapFilters] = useState(readGoogleMapFilterSession);
 
   // Territory Selection Form State for Map Building (Anti-Crash Gateway)
   const [targetState, setTargetState] = useState<string>(globalState !== 'all' ? globalState : 'IL');
@@ -356,7 +358,6 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
   }, []);
 
   // Filters & Map Display Settings
-  const [searchQuery, setSearchQuery] = useState<string>(savedMapFilters.searchQuery ?? '');
   const secondaryEnabled=showSecondary&&globalState!=='all'&&globalCategory!=='fire'&&!isNearMeActive;
   useEffect(()=>{
    if(!secondaryEnabled)return;
@@ -664,6 +665,10 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
 
   return (
     <div className="workspace-view-container gmap-workspace min-w-0 w-full space-y-4" data-testid="workspace-google-map">
+      <label className="block text-sm font-medium">Search map locations
+        <input type="search" className="mt-1 block w-full rounded border bg-transparent p-2" data-testid="territory-map-search"
+          value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder="Agency, city, ZIP or registry ID" />
+      </label>
       <section className="pi-surface p-3 min-w-0 space-y-2" aria-label="Bundled public registry locations">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showPublicRegistry} disabled={!publicState||isNearMeActive} onChange={e=>{setShowPublicRegistry(e.target.checked);setPublicPage(0);}}/> Show public registry street locations</label>
         <p className="text-xs">{globalState==='all'?'Select a state to load its public registry locations.':publicState?publicRows.length.toLocaleString()+' mapped, unlinked public source listings in this geography. Source snapshot '+publicState.generatedAt.slice(0,10)+'.':'No validated bundled location snapshot for this state yet.'} Separate teal markers, not saved accounts, equipment evidence or confirmed stations.</p>

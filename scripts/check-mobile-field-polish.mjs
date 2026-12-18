@@ -1,3 +1,4 @@
+import { observeBrowser } from './retained-browser-coverage.mjs';
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -28,6 +29,7 @@ try {
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', { urls: ['*replit.app*'] });
   const ev = expression => evaluate(cdp, expression);
+  const coverage = await observeBrowser(cdp,ev,base,output);
   for (const [width,height] of [[320,568],[390,660],[430,740],[667,375],[1366,768]]) {
     const phone=width<768;
     await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -38,6 +40,7 @@ try {
     const before=await ev('JSON.stringify({...localStorage})');
     const measure=()=>ev(`(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};return {viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,map:r(".home-map-viewport"),nav:r(".pi-mobile-nav"),actions:r(".home-map-phone-actions"),padding:parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom)}})()`);
     const initial=await measure();
+    await coverage?.collect();
     const capture = await cdp.send('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
     await writeFile(path.join(output, 'home-'+width+'x'+height+'.png'), Buffer.from(capture.result.data, 'base64'));
     console.log("MAP_GEOMETRY "+JSON.stringify({width,height,...initial}));
@@ -94,6 +97,7 @@ try {
       .some(button => (button.getAttribute('aria-label') || button.textContent).trim() === ${JSON.stringify(destination)})`,
       'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
+    await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'workspace-'+destination.replace(/[^a-z0-9]+/gi,'-')+'.png'),Buffer.from(shot.result.data,'base64'));
     const runtimeError=await ev('[...document.querySelectorAll("details")].find(e=>e.textContent.includes("Technical details"))?.textContent || ""');
@@ -109,6 +113,7 @@ try {
     await cdp.send('Page.navigate',{url:base+query});
     await waitFor(cdp,'Boolean(document.querySelector('+JSON.stringify(selector)+'))',name,60000);
     await ev('document.fonts.ready.then(()=>true)');
+    await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'geography-'+name+'.png'),Buffer.from(shot.result.data,'base64'));
     assert.ok(await ev('document.documentElement.scrollWidth<=391'),'Geography width '+name);
@@ -125,12 +130,20 @@ try {
   await ev('('+browse+').click()');
   const nationalInput='document.querySelector(\'input[aria-label="Search national registry"]\')';
   await waitFor(cdp,'Boolean('+nationalInput+')','national directory search',60000);
+  if (coverage?.waiting) {
+    const toggle = 'document.querySelector(".dd-unassigned input")';
+    await ev(toggle+'.click()');
+    await waitFor(cdp, `document.querySelector('[data-testid=public-provider-count] strong')?.textContent.trim()==='${coverage.waiting.toLocaleString("en-US")}' && !document.querySelector('[data-testid=public-provider-count]').textContent.includes("loaded states")`, 'complete nationwide county review count',120000);
+    console.log('PASS nationwide county review',coverage.waiting);
+    await ev(toggle+'.click()');
+  }
   await ev('(()=>{const el='+nationalInput+';Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"Flagler County Fire Rescue");el.dispatchEvent(new Event("input",{bubbles:true}))})()');
   const flagler='[...document.querySelectorAll("[data-testid=public-provider-result] h3")].some(h=>h.textContent.trim()==="Flagler County Fire Rescue")';
   await waitFor(cdp,flagler,'nationwide provider result without a selected state',120000);
   await ev('(()=>{const s=document.querySelector(\'select[aria-label="Registry state"]\');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
   await waitFor(cdp,'document.querySelector(\'input[aria-label="Search departments"]\')?.value==="Flagler County Fire Rescue" && '+flagler,'state filter keeps national query and matching profile',60000);
   console.log('PASS national provider search and state refinement');
+  await coverage?.finish();
   await writeFile(path.join(output,'results.json'),JSON.stringify(results,null,2));
 } finally {
   if(cdp)cdp.close();

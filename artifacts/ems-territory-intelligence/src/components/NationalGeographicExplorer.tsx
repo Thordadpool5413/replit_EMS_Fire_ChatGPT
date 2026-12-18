@@ -1,3 +1,4 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import { useQuery } from '@tanstack/react-query';
 import { loadDepartmentCoverage } from '../services/departmentCoverage';
 import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
@@ -171,15 +172,6 @@ function readDirectorySessionState(): DirectorySessionState {
     return defaultDirectorySessionState;
   }
 }
-
-const hasVerifiedModelInputs = (agency: Agency) =>
-  hasAgencyFactEvidence(agency, 'frontlineApparatusStations') &&
-  hasAgencyFactEvidence(agency, 'annualEmergencyVolume') &&
-  hasAgencyFactEvidence(agency, 'clinicalOutcomes') &&
-  hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') &&
-  hasAgencyFactEvidence(agency, 'maintenanceContracts') &&
-  hasAgencyFactEvidence(agency, 'cmsClaims') &&
-  hasAgencyFactEvidence(agency, 'federalGrant');
 
 const formatCompactDollars = (value: number) => {
   if (!Number.isFinite(value)) return 'Not reported';
@@ -763,7 +755,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       }
       if (providerSortBy === 'pulseIq') return (b.zollOpportunity.pulseIqScore || 0) - (a.zollOpportunity.pulseIqScore || 0);
       if (providerSortBy === 'fleetAge') return b.installedFleet.defibAgeYears - a.installedFleet.defibAgeYears;
-      if (providerSortBy === 'value') return b.zollOpportunity.projectedPipelineValue - a.zollOpportunity.projectedPipelineValue;
+      if (providerSortBy === 'value') return (documentedPlanningEstimate(b) ?? -1) - (documentedPlanningEstimate(a) ?? -1);
       return 0;
     });
   }, [jurisdictionBaseAgencies, agencyCategoryFilter, providerSortBy, debouncedZipQuery]);
@@ -812,7 +804,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
     const count = matchingAgencies.length;
     if (count === 0) {
       return {
-        totalPipelineValue: 0,
+        totalPipelineValue: null,
         totalMedicareBilled: 0,
         totalRecoverableRevenue: 0,
         avgUtsteinSurvival: 0,
@@ -828,7 +820,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       };
     }
 
-    let totalPipelineValue = 0;
+    let totalPipelineValue: number | null = null;
     let totalMedicareBilled = 0;
     let totalRecoverableRevenue = 0;
     let sumSurvival = 0;
@@ -843,7 +835,8 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
 
     for (let i = 0; i < count; i++) {
       const a = matchingAgencies[i];
-      totalPipelineValue += a.zollOpportunity.projectedPipelineValue;
+      const estimate = documentedPlanningEstimate(a);
+      if (estimate !== null) totalPipelineValue = (totalPipelineValue ?? 0) + estimate;
       totalMedicareBilled += a.cmsData.medicareBilledAnnual;
       if (a.cmsData.estimatedRecoverableRevenue != null && Number.isFinite(a.cmsData.estimatedRecoverableRevenue)) {
         totalRecoverableRevenue += a.cmsData.estimatedRecoverableRevenue;
@@ -2635,7 +2628,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                               Planning value · estimate
                             </span>
                             <span className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-                              {Number.isFinite(agency.zollOpportunity.projectedPipelineValue)
+                              {documentedPlanningEstimate(agency) !== null
                                 ? formatCompactDollars(agency.zollOpportunity.projectedPipelineValue)
                                 : <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{MISSING_INPUT_COPY.planningValue}</span>}
                             </span>
@@ -2713,7 +2706,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                   <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
                     {paginatedAgencies.map((agency) => {
                       const isFire = agency.agencyType.toLowerCase().includes('fire');
-                      const hasVerifiedModel = hasVerifiedModelInputs(agency);
+                      const hasVerifiedModel = documentedPlanningEstimate(agency) !== null;
                       return (
                         <tr
                           key={agency.id}

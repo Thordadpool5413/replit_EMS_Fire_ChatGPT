@@ -101,9 +101,10 @@ try {
       'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
     if (destination==='Fleet & response map') {
-      const stateMenu = '[...document.querySelectorAll("select")].find(s=>s.options[0]?.text==="All 50 States (National)")';
+      const stateMenu = 'document.querySelector(\'select[aria-label="Fleet map state"]\')';
       await waitFor(cdp,'Boolean('+stateMenu+')','fleet state selection',30000);
       await ev('(()=>{const s='+stateMenu+';s.value="FL";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+      await reads.finish();
       await waitFor(cdp,'[...document.querySelectorAll("select")].some(s=>s.options[0]?.text==="All Cities" && s.options.length>1)','populated city filter',30000);
       await reads.collect();
       await ev('(()=>{const s='+stateMenu+';s.value="all";s.dispatchEvent(new Event("change",{bubbles:true}))})()');

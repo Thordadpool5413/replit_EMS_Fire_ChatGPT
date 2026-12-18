@@ -142,6 +142,10 @@ let buildLoaderReceipt={status:'not_collected',scope:'Shared build loader receip
 if(existsSync(loaderPath)){
  const receipt=JSON.parse(readFileSync(loaderPath,'utf8'));
  if(receipt.schemaVersion!==1||receipt.sourceCommit!==provenance.gitHead||!Array.isArray(receipt.reads)||receipt.states!==51||!Number.isSafeInteger(receipt.profiles)||receipt.profiles<=0)throw Error('Build loader receipt revision or population mismatch');
+ const modulesRead=new Set(receipt.catalogModules??[]);
+ if(receipt.catalogModules!==undefined&&(!Array.isArray(receipt.catalogModules)||modulesRead.size!==receipt.catalogModules.length||
+    [...modulesRead].some(p=>typeof p!=='string'||!trackedPathSet.has(p)||!pathSet.has(p)))) throw Error('Invalid catalog module receipt');
+ if(process.argv.includes('--require-build-loader-receipt')&&!modulesRead.has('artifacts/ems-territory-intelligence/src/data/nationalAmbulanceReconciliation.json'))throw Error('National assembly import receipt missing');
  const reads=new Map();
  for(const row of receipt.reads){
   if(!['generated','retained'].includes(row.kind)||typeof row.asset!=='string'||!/^[-A-Za-z0-9_./]+$/.test(row.asset)||row.asset.split('/').includes('..')||![row.success,row.missing,row.failed].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Invalid build loader receipt');
@@ -158,6 +162,7 @@ if(existsSync(loaderPath)){
   const r=reads.get('retained:'+item.path),d=direct.get(item.path);
   item.buildLoaderReceipt=r?{status:r.success?'read_success_observed':'read_not_successful',success:r.success,missing:r.missing,failed:r.failed}:{status:'not_observed_by_shared_build_loader'};
   item.directBuildReadReceipt=d?{status:d.success?'read_success_observed':'read_not_successful',success:d.success,missing:d.missing,failed:d.failed}:{status:'not_observed_by_instrumented_direct_reader'};
+  item.catalogModuleLoaded=modulesRead.has(item.path);
   item.runtimeReadStatus=r?.success||d?.success?'build_read_observed':r||d?'build_read_attempt_without_success':'no_build_read_observed';
  }
  buildLoaderReceipt={status:'collected',sourceCommit:receipt.sourceCommit,profiles:receipt.profiles,states:receipt.states,scope:receipt.scope,trackedDatasetsRead:datasets.filter(d=>d.buildLoaderReceipt.status==='read_success_observed').length,generatedAssetsRead:receipt.reads.filter(r=>r.kind==='generated'&&r.success>0).length,retainedAssetsRead:receipt.reads.filter(r=>r.kind==='retained'&&r.success>0).length,directAssetsRead:[...direct.values()].filter(r=>r.success>0).length,trackedDirectDatasetsRead:datasets.filter(d=>d.directBuildReadReceipt.status==='read_success_observed').length,trackedDatasetsReadByEither:datasets.filter(d=>d.runtimeReadStatus==='build_read_observed').length,trackedDatasetsWithoutObservedBuildRead:datasets.filter(d=>d.runtimeReadStatus!=='build_read_observed').length};
@@ -344,8 +349,10 @@ for(const item of datasets){
   if(['browser_geographic_source_contract','review_only_browser_source_contract'].includes(contract.purpose)&&!(reach.get(contract.consumer)??[]).includes('frontend'))throw Error('Reviewed browser source lost its static frontend path: '+item.path);
  }
  let disposition;
+ if(item.catalogModuleLoaded&&contract?.purpose==='retained_unverified_legacy_no_delivery')throw Error('Legacy dataset loaded by catalog: '+item.path);
  if(item.runtimeReadStatus==='build_read_observed')disposition='build_read_observed';
  else if(item.runtimeReadStatus==='build_read_attempt_without_success')disposition='read_failure_requires_investigation';
+ else if(item.catalogModuleLoaded)disposition='catalog_module_loaded';
  else if(imports.length)disposition='exact_reachable_import_not_runtime_verified';
  else if(index)disposition=index.purpose;
  else if(/\.test\.[^.]+$/.test(item.path))disposition='test_source_not_production_dataset';
@@ -357,6 +364,16 @@ for(const item of datasets){
  if(index)item.indexedSourceContract=index;
 }
 const datasetDispositions=Object.fromEntries([...new Set(datasets.map(d=>d.disposition))].sort().map(k=>[k,datasets.filter(d=>d.disposition===k).length]));
+if(buildLoaderReceipt.status==='collected'){
+ const remaining=datasets.filter(d=>d.runtimeReadStatus!=='build_read_observed'&&!d.catalogModuleLoaded);
+ buildLoaderReceipt.catalogModulesLoaded=datasets.filter(d=>d.catalogModuleLoaded).length;
+ buildLoaderReceipt.additionalCatalogModules=buildLoaderReceipt.trackedDatasetsWithoutObservedBuildRead-remaining.length;
+ buildLoaderReceipt.withoutObservedReadOrModuleLoad=remaining.length;
+ buildLoaderReceipt.remainingByDisposition=Object.fromEntries([...new Set(remaining.map(d=>d.disposition))].sort().map(k=>[k,remaining.filter(d=>d.disposition===k).length]));
+ buildLoaderReceipt.moduleScope='Successful Node catalog module loads recorded separately. No inference of field use, browser delivery or provider attribution.';
+ console.log('Catalog consumption',JSON.stringify(buildLoaderReceipt));
+ console.log('Unresolved retained paths',JSON.stringify(remaining.filter(d=>d.disposition==='unresolved_consumer_or_source_disposition').map(d=>d.path)));
+}
 const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');

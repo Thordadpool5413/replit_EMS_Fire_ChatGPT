@@ -82,7 +82,9 @@ export function providerCatalog(root: string): Plugin {
           // reconciliation retains the exact per-state evidence and publishes
           // national ledgers after the last state, exceeding the default 2 GiB
           // V8 heap. This is an allowance, not preallocated memory.
-          ['--max-old-space-size=4096', '--import', require.resolve('tsx'), path.join(root, 'build/assembleProviders.ts'), output],
+          ['--max-old-space-size=4096', '--import', require.resolve('tsx'),
+            ...(process.env.ATLAS_BUILD_LOADER_RECEIPT ? ['--import', path.join(root, 'build/observeCatalogModules.mjs')] : []),
+            path.join(root, 'build/assembleProviders.ts'), output],
           { cwd: root },
         );
         console.info(result.stdout.trim());

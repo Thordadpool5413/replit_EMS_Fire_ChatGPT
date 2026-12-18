@@ -96,6 +96,19 @@ test('loader enforces native same-state department membership and supports retri
     const result = await loadNerisDepartmentFacts('FL', ['NERIS:' + id, 'NERIS:' + id]);
     assert.equal(result.metrics.length, 4);
     assert.equal(result.capabilities.length, 2);
+    assert.equal(result.native?.length, 1);
+    const native = result.native![0];
+    assert.equal(native.nativeKey, 'NERIS:' + id);
+    assert.equal(native.jurisdiction, 'FL');
+    assert.deepEqual(native.counts, row.counts);
+    assert.deepEqual(native.capabilities, row.capabilities);
+    assert.equal(native.counts.civilians_career_pt, 0);
+    assert.equal(Object.hasOwn(native.counts, 'firefighters_career_pt'), false);
+    assert.equal(native.exportDate, row.exportDate);
+    assert.equal(native.exportDateReported, true);
+    assert.equal(native.sourceModifiedAt, retrieved);
+    assert.equal(native.sha256, hash(packed));
+    assert.equal(native.directorySha256, chunk.sha256);
     assert.deepEqual(await loadNerisDepartmentFacts('FL', ['NERIS:FD99000001']), { metrics: [], capabilities: [] });
     assert.deepEqual(await loadNerisDepartmentFacts('AK', ['NERIS:' + id]), { metrics: [], capabilities: [] });
   } finally { globalThis.fetch = original; }

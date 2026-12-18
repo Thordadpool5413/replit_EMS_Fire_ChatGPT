@@ -53,6 +53,18 @@ export class FieldLineageCatalog{
     }else assert.equal(native.primaryReports??native.rescueEmsReports,metric.value);
    }
   }
+  const nativeDepartmentRows=projection.groups.find(g=>g.id==='neris-department-native')?.rows??[];
+  assert.equal(nativeDepartmentRows.length,brief.nerisDepartmentNative?.length??0,'Missing or repeated NERIS department record');
+  for(const native of brief.nerisDepartmentNative??[]){
+   const row=nativeDepartmentRows.find(fields=>fields.some(f=>f.field==='nativeKey'&&f.value===native.nativeKey));
+   assert.ok(row,'Missing native NERIS department '+native.nativeKey);
+   for(const [field,value] of Object.entries(native)){
+    if(typeof value==='object'){
+     for(const [key,scalar] of Object.entries(value))assert.equal(row.find(f=>f.field===field+'.'+key)?.value,scalar);
+    }else assert.equal(row.find(f=>f.field===field)?.value,value);
+   }
+   assert.equal(native.exportDateReported,native.exportDate!==undefined);
+  }
   const ref=parseProviderProfileRef(this.state+'/'+route);
   assert.ok(ref&&ref.source+'/'+ref.id===route,'Noncanonical source delivery route '+route);
   assertBriefBinding(ref,brief);this.delivery.add(ref,counties,projection,brief.unavailable,c=>{

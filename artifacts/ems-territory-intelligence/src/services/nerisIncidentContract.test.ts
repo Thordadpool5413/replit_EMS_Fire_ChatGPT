@@ -59,7 +59,7 @@ test('loader uses same-state native IDs and verified shards, recovers after fail
   const descriptor = directory.chunks.find((c: { state: string }) => c.state === 'FL');
   const departments = JSON.parse(await readFile(new URL('neris-stations/' + descriptor.file, root), 'utf8'));
   const ids = departments.slice(0, 2).map((d: { id: string }) => d.id) as string[];
-  const json = JSON.stringify({ [ids[0]]: [1081, first, last], [ids[1]]: [83, first, last], FD99000001: [9999, first, last] });
+  const json = JSON.stringify({ [ids[0]]: [1081, first, last], [ids[1]]: [83, null, 0], FD99000001: [9999, first, last] });
   const packed = gzipSync(json);
   const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
   const file = 'FL-' + sha(packed).slice(0, 12) + '.json.gz';
@@ -91,6 +91,21 @@ test('loader uses same-state native IDs and verified shards, recovers after fail
     assert.equal(metrics.length, 2);
     assert.deepEqual(metrics.map((m) => m.value), [1081, 83]);
     assert.match(metrics[0].context!, new RegExp(ids[0]));
+    assert.deepEqual(metrics[0].nativeOperationalSource, {
+      kind: 'neris-incidents', nativeKey: 'NERIS:' + ids[0], jurisdiction: 'FL',
+      reportRows: 1081, firstCallReported: true, lastCallReported: true,
+      firstCallEpochMs: first, lastCallEpochMs: last,
+      sourceModifiedAt: manifest.sourceModifiedAt, retrievedAt: manifest.retrievedAt,
+      sourceUrl: NERIS_INCIDENT_LAYER, shard: file, sha256: sha(packed),
+      decodedSha256: sha(json), directorySha256: descriptor.sha256,
+    });
+    assert.equal(metrics[1].nativeOperationalSource?.nativeKey, 'NERIS:' + ids[1]);
+    const partial=metrics[1].nativeOperationalSource;
+    assert.ok(partial?.kind==='neris-incidents');
+    assert.equal(partial.firstCallReported, false);
+    assert.equal(partial.firstCallEpochMs, undefined);
+    assert.equal(partial.lastCallReported, true);
+    assert.equal(partial.lastCallEpochMs, 0);
     assert.deepEqual(await loadNerisIncidentMetrics('FL', ['NERIS:FD99000001']), []);
     assert.deepEqual(await loadNerisIncidentMetrics('AK', ['NERIS:' + ids[0]]), []);
     await assert.rejects(loadNerisIncidentMetrics('../FL', []), /state/);

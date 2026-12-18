@@ -73,9 +73,21 @@ export async function loadNerisIncidentMetrics(state: string, confirmedKeys: str
   const rows = await states.get(cacheKey)!;
   // Multiple department identities must not be summed into a fabricated combined total.
   return ids.filter((id) => known.has(id) && Object.hasOwn(rows, id)).flatMap((id) =>
-    incidentMetrics(rows[id], manifest.retrievedAt).map((metric) => ({
-      ...metric, context: id + ' · ' + metric.context,
-      source: { ...metric.source, label: metric.source.label + ' · ' + id },
-    })),
+    incidentMetrics(rows[id], manifest.retrievedAt).map((metric): DepartmentMetric => {
+      const [reportRows, first, last] = rows[id];
+      return {
+        ...metric, context: id + ' · ' + metric.context,
+        source: { ...metric.source, label: metric.source.label + ' · ' + id },
+        nativeOperationalSource: {
+          kind: 'neris-incidents', nativeKey: 'NERIS:' + id, jurisdiction: state,
+          reportRows, firstCallReported: first !== null, lastCallReported: last !== null,
+          ...(first === null ? {} : {firstCallEpochMs: first}),
+          ...(last === null ? {} : {lastCallEpochMs: last}),
+          sourceModifiedAt: manifest.sourceModifiedAt, retrievedAt: manifest.retrievedAt,
+          sourceUrl: manifest.sourceUrl, shard: shard.file, sha256: shard.sha256,
+          decodedSha256: shard.decodedSha256, directorySha256: shard.directorySha256,
+        },
+      };
+    }),
   );
 }

@@ -206,6 +206,15 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  const id=(...paths:string[])=>get(row,...paths), family=g.id==='retained-awards'?'funding':g.id;
  let native:string[]=[],namespace=family;
  switch(family){
+
+ case 'operations':case 'nfirs-native-metrics':case 'neris-native-metrics':{
+  const incidentFamily=operationalSource(g,row),nativeKey=id('nativeOperationalSource.nativeKey');
+  const validNeris=incidentFamily==='neris-incidents'&&id('nativeOperationalSource.kind')==='neris-incidents'&&/^NERIS:FD\d{8}$/.test(nativeKey)&&id('source.label')==='NERIS Public Incident Basics · '+nativeKey.slice(6);
+  const validNfirs=incidentFamily==='nfirs'&&id('nativeOperationalSource.kind')==='nfirs-2024'&&/^FDID:[A-Z]{2}:[A-Za-z0-9]{5}$/.test(nativeKey)&&id('source.label')==='USFA NFIRS Public Data Release Lite · '+nativeKey.replace(/^FDID:/,'FDID ')&&id('nativeOperationalSource.reportingYear')==='2024';
+  if((validNeris||validNfirs)&&id('nativeOperationalSource.jurisdiction')===ref.state){
+   namespace=incidentFamily!;native=[id('source.url'),ref.state,nativeKey,id('label')];
+  }break;
+ }
  case 'usfa-native-metrics':if(operationalSource(g,row)==='usfa-registry'&&usfaOperationsLabels.some(v=>v===id('label')))native=[id('registryKey'),id('label')];break;
  case 'usfa-operations':if(id('registryKey')&&id('sourceUrl')===usfaOperationsSourceUrl)native=[id('registryKey')];break;
  case 'operating-contacts':case 'billing-contacts':{const contact=archivedContactLocator(g,row);if(contact){namespace='archive-contacts';native=[contact.url,contact.key];}break;}

@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,9 +13,9 @@ class DeliveryReviewTests(unittest.TestCase):
             (root / "FL.json").write_text(json.dumps([{"ref":{"state":"FL","source":"registry","id":"1"},"county":"12001"}]))
             row = {"id":"example","status":"ambiguous","sourceState":"FL","sourceScopeStates":["FL"],
                    "verifiedRouteCounties":[],"counties":[],"candidates":[{"state":"FL","route":"registry/1"}]}
-            file = root / "reconciliation-scope-FL-stations.json"
+            file = root / "reconciliation-scope-FL-stations.json.gz"
             def check(rows):
-                file.write_text(json.dumps({"state":"FL","dataset":"stations","records":rows}))
+                file.write_bytes(gzip.compress(json.dumps({"state":"FL","dataset":"stations","records":rows}).encode()))
                 review = HeldDelivery(root, ["FL"], {"12001":"FL"})
                 review.verify("stations", [row], {"ambiguous"})
                 return review.totals

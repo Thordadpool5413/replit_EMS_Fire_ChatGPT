@@ -25,8 +25,8 @@ function RegistryDirectory({stateCode='',countyFips='',providerScope='all',city=
   const[state,setState]=useState(stateCode);const[query,setQuery]=useState('');const[source,setSource]=useState<'all'|'USFA'|'NPPES'>(countyScoped?(providerScope==='fire'?'USFA':'NPPES'):providerScope==='ems'?'NPPES':providerScope==='fire'?'USFA':'all');const[countyTab,setCountyTab]=useState<'ems'|'fire'|'stations'>(providerScope==='fire'?'fire':'ems');const[unassigned,setUnassigned]=useState(false);const[locationFilter,setLocationFilter]=useState<'all'|'mapped'|'needs-location'>('all');const[records,setRecords]=useState<SourceDirectoryRecord[]>([]);const[busy,setBusy]=useState(false);const[error,setError]=useState('');const[page,setPage]=useState(1);const[attempt,setAttempt]=useState(0);
  useEffect(()=>{setState(stateCode);setUnassigned(false);setPage(1);},[stateCode,countyFips,city]);
   useEffect(()=>{const preferredTab=providerScope==='fire'?'fire':'ems';setCountyTab(preferredTab);setSource(countyScoped?(preferredTab==='fire'?'USFA':'NPPES'):providerScope==='ems'?'NPPES':providerScope==='fire'?'USFA':'all');setPage(1);},[providerScope,countyScoped]);
- useEffect(()=>{let active=true;setRecords([]);setError('');setPage(1);if(!state){setBusy(false);return;}setBusy(true);loadSourceDirectoryState(state).then(data=>{if(active)setRecords(directoryProviders(data));}).catch(e=>{if(active)setError(e instanceof Error?e.message:String(e));}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[state,attempt]);
- useEffect(()=>{let active=true;setLocationState(undefined);if(state)void loadNationalLocationState(state).then(value=>{if(active)setLocationState(value);});return()=>{active=false;};},[state]);
+ useEffect(()=>{let active=true;setRecords([]);setError('');setPage(1);if(!stateCode||!state){setBusy(false);return;}setBusy(true);loadSourceDirectoryState(state).then(data=>{if(active)setRecords(directoryProviders(data));}).catch(e=>{if(active)setError(e instanceof Error?e.message:String(e));}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[stateCode,state,attempt]);
+ useEffect(()=>{let active=true;setLocationState(undefined);if(stateCode&&state)void loadNationalLocationState(state).then(value=>{if(active)setLocationState(value);});return()=>{active=false;};},[stateCode,state]);
  const enriched=useMemo(()=>records.map(r=>enrichRegistryRow(r,locationState)),[records,locationState]);
  const locationViews = useMemo(() => new Map(records.map(row => {
    const location = listingLocation(row, locationState);
@@ -47,10 +47,12 @@ function RegistryDirectory({stateCode='',countyFips='',providerScope='all',city=
  const roster=coverage?rosterConnection(coverage):undefined;
  const counts=manifest?.byState[state];const countyNames=useMemo(()=>new Map(Object.entries(manifest?.countyNames??{})),[manifest]);
  const change=()=>setPage(1);
- if(!stateCode && state) return <div>
-   <label className="dd-state">Browse state<select aria-label="Registry state" value={state} onChange={e=>setState(e.target.value)}><option value="">Choose a state</option>{Object.keys(manifest?.byState ?? {}).sort().map(code=><option key={code} value={code}>{manifest?.stateNames[code] ?? code}</option>)}</select></label>
+ if(!stateCode) return <div role="region" aria-label="National source directory">
+   {manifestError&&<p role="alert">{manifestError} <button type="button" className="workspace-button" onClick={()=>retry()}>Retry</button></p>}
+   {!manifest&&!manifestError&&<p role="status">Loading national registry index…</p>}
+   <label className="dd-state">Browse state<select aria-label="Registry state" value={state} onChange={e=>setState(e.target.value)}><option value="">All states and DC</option>{Object.keys(manifest?.byState ?? {}).sort().map(code=><option key={code} value={code}>{manifest?.stateNames[code] ?? code}</option>)}</select></label>
    {roster&&<p className="text-sm" data-testid="status-roster-connection"><strong>{roster.label}.</strong> {roster.detail}</p>}
-   <AreaDepartmentDirectory key={state+'/'+providerScope} state={state} county="" category={providerScope} agencies={savedAgencies} onOpen={onOpenSavedAgency} onCreate={onCreateAgency} onDecide={onDecideSourceRecord}/>
+   <AreaDepartmentDirectory key={providerScope} state={state} county="" category={providerScope} agencies={savedAgencies} onOpen={onOpenSavedAgency} onCreate={onCreateAgency} onDecide={onDecideSourceRecord}/>
  </div>;
    return <section id={stateCode ? undefined : "territory-public-source-directory"} className="pi-surface p-4 space-y-3 scroll-mt-20" aria-label={countyScoped?'County provider source directory':'National source directory'}>
    <header><h2 className="text-xl font-bold text-foreground">{countyScoped ? (countyNames.get(countyFips) || countyFips) + ' EMS & Fire' : 'EMS & fire directory'}</h2></header>

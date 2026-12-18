@@ -1,4 +1,5 @@
 """Independent comparison of retained adapter inputs, county membership and state shards."""
+import gzip
 import json
 from collections import Counter, defaultdict
 
@@ -100,7 +101,8 @@ class HeldDelivery:
             for state in states:
                 expected[state][row["id"]] = row
         for state in self.states:
-            shard = read(self.root / ("reconciliation-scope-" + state + "-" + dataset + ".json"))
+            with gzip.open(self.root / ("reconciliation-scope-" + state + "-" + dataset + ".json.gz"), "rt", encoding="utf-8") as stream:
+                shard = json.load(stream)
             assert (shard["dataset"], shard["state"]) == (dataset, state)
             for row in shard["records"]:
                 if row["status"] in held:

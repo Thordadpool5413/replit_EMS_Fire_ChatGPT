@@ -3,7 +3,9 @@ import { ProviderDenialDetails } from '../ProviderDenialDetails';
 import { getAgencyMedicareDenialMetricForDisplay } from '../../services/agencyMedicareDenialService';
 import { AgencyAuthorityEvidence } from './AgencyAuthorityEvidence';
 import { ProviderSourceWorkspace } from './ProviderSourceWorkspace';
-import { privateProviderSourceKindsForSection } from '../../services/privateProviderSourceDisplay';
+import { publicProfileSnapshotKinds } from '../../services/privateProviderSourceDisplay';
+import { registryIdentityKey, type RegistryIdentity } from '../../services/registryAccountLink';
+import { resolveProfileSourceAccount, reconcileProfileWorkspaceMatch } from '../../services/profileSourceAccount';
 import { ReviewedLifecycleTimeline } from './ReviewedLifecycleTimeline';
 import { StationEquipmentSummary } from './StationEquipmentSummary';
 import { useAuth } from '@workspace/replit-auth-web';
@@ -17,9 +19,11 @@ import type { ProviderProfileRef } from '../../navigation/providerProfileUrl';
 export function WorkspaceDepartmentFacts({
   record,
   section,
+  identity,
 }: {
   record: ProviderProfileRef;
   section: string;
+  identity?: RegistryIdentity;
 }) {
   const { user } = useAuth();
   const state = record.state;
@@ -30,16 +34,19 @@ export function WorkspaceDepartmentFacts({
     gcTime: 0,
     retry: false,
   });
-  const facts = workspaceFactsFor(record, query.data ?? []);
+  const directory = query.data ?? [];
+  const canonical = matchedWorkspaceAgency(record,directory);
+  const exact = identity ? reconcileProfileWorkspaceMatch(resolveProfileSourceAccount(identity,directory),canonical) : undefined;
+  const linked = identity ? (exact?.status==='linked'?exact.agency:undefined) : canonical;
+  const facts = linked ? workspaceFactsFor(record,directory) : [];
   const selected =
     section === 'overview' || section === 'sources'
       ? facts
       : facts.filter(
           (f) => factSection[f.kind] === section || (section === 'grants' && f.kind === 'funding'),
         );
-  const directory = query.data ?? [];
-  const agency = user ? matchedWorkspaceAgency(record, directory) : undefined;
-  const privateKinds = privateProviderSourceKindsForSection(section, 'public-linked');
+  const agency = user ? linked : undefined;
+  const privateKinds = publicProfileSnapshotKinds(section);
   const hasWorkspaceTab = privateKinds.length > 0 || ['people', 'discovery', 'stations'].includes(section);
   const access = useQuery({
     queryKey: ['provider-workspace-access', user?.id],
@@ -69,7 +76,8 @@ export function WorkspaceDepartmentFacts({
       </dl>
     </section>}
     {user && agency && hasWorkspaceTab && canReadWorkspace && <div className="space-y-3" key={user.id + ':' + agency.id}>
-      {privateKinds.map(kind=><ProviderSourceWorkspace key={kind} agencyId={agency.id} kind={kind} readOnly />)}
+      {/* The exact identity profile owns its snapshots; keep canonical-only fallback read-only. */}
+      {!identity && privateKinds.map(kind=><ProviderSourceWorkspace key={kind} agencyId={agency.id} kind={kind} expectedRegistryKey={registryIdentityKey(agency.registryIdentity)} readOnly />)}
       {denialMetric && <section className="pr-panel">
         <h2>Documented Medicare denial rate</h2>
         <strong>{denialMetric.ratePct}%</strong>

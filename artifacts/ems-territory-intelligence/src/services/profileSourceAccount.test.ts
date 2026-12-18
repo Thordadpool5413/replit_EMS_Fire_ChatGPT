@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSourceNativeAgency } from './sourceNativeAgency';
-import { resolveProfileSourceAccount } from './profileSourceAccount';
+import { resolveProfileSourceAccount, reconcileProfileWorkspaceMatch } from './profileSourceAccount';
 import type { RegistryIdentity } from './registryAccountLink';
 import type { Agency } from '../types';
 
@@ -47,4 +47,14 @@ test('different states or namespaces never expose a saved private profile', () =
   const unrelated = { ...account, registryIdentity: { ...identity, sourceName: 'NERIS' as const, identifier: '61091' } };
   assert.equal(resolveProfileSourceAccount(identity, [unrelated]).status, 'review');
   assert.equal(resolveProfileSourceAccount(identity, []).status, 'missing');
+});
+
+test('unrelated canonical namespace claims and divergent workspace selectors fail closed',()=>{
+ const crossNamespace={...account,publicRegistryLinks:{version:1,stateCode:'FL',keys:['FDID:FL:61091','NPI:1234567893'],blocked:false}} as Agency;
+ assert.equal(resolveProfileSourceAccount(identity,[crossNamespace]).status,'review');
+ assert.equal(resolveProfileSourceAccount(identity,[{...account,dataProvenanceTier:'generated_prospect'}]).status,'review');
+ const match=resolveProfileSourceAccount(identity,[account]);
+ assert.equal(reconcileProfileWorkspaceMatch(match,account).status,'linked');
+ assert.equal(reconcileProfileWorkspaceMatch(match,undefined).status,'review');
+ assert.equal(reconcileProfileWorkspaceMatch(match,{...account,id:'other'}).status,'review');
 });

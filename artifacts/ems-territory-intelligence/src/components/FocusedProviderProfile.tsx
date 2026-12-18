@@ -1733,7 +1733,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
 
           {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
-          {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} />)}
+          {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
             <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} equipmentContext={<ProviderStory evidence={publicEvidence} topic="Equipment" />} /></div> : null}
           {activeSection === 'equipment' && <><RegionalAedSources state={agency.stateCode} county={publicIdentity?.countyFips ?? geographicLinks.find(link => link.relationship === 'located-at' && link.level === 'county' && link.matchBasis === 'source-id')?.sourceGeographyId} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : undefined} profile /><StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />
@@ -1890,7 +1890,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           </ProfileDetail>)}
 
                 {showSection('clinical') && <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>}
-                 {showSection('clinical') && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="clinical" />}
                 {showSection('clinical') && publicEvidence?.quality?.length ? (
                   <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
                     <ProviderMetrics metrics={publicEvidence.quality} /></section>
@@ -3612,6 +3611,5 @@ function ProviderBillingImport({ agency }: { agency: Agency }) {
       <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
       <MedicareDenialImportPanel agencies={[agency]} />
     </details>
-    <ProviderSourceWorkspace agencyId={agency.id} kind="billing" />
   </>;
 }

@@ -28,11 +28,23 @@ export function resolveProfileSourceAccount(
     const hasIdentity = claims.keys.some(
       claim => (departmentKey(agency.stateCode, claim) ?? claim) === canonical,
     );
-    return hasIdentity && (claims.invalid.length > 0 || claims.conflicts.length > 0);
+    // Independently valid claims can still identify different operating providers.
+    const conflictingCanonicalClaim = claims.keys.some(
+      claim => (departmentKey(agency.stateCode, claim) ?? claim) !== canonical,
+    );
+    return hasIdentity && (agency.dataProvenanceTier === 'generated_prospect' ||
+      claims.invalid.length > 0 || claims.conflicts.length > 0 || conflictingCanonicalClaim ||
+      Boolean(agency.registryIdentity && agency.registryIdentity.stateCode !== agency.stateCode));
   });
   if (exact.length > 1) return { status: 'ambiguous', agencies: exact };
   if (ambiguous.length) return { status: 'review', agencies: ambiguous };
   if (exact.length === 1) return { status: 'linked', agency: exact[0] };
   const candidates = findRegistryAccountCandidates(identity, agencies);
   return candidates.length ? { status: 'review', agencies: candidates } : { status: 'missing', agencies: [] };
+}
+
+/** Both exact-source and canonical workspace selectors must agree. */
+export function reconcileProfileWorkspaceMatch(match: ProfileSourceAccountMatch, canonicalAgency: Agency | undefined): ProfileSourceAccountMatch {
+  if (match.status !== 'linked' || canonicalAgency?.id === match.agency.id) return match;
+  return { status: 'review', agencies: canonicalAgency ? [match.agency, canonicalAgency] : [match.agency] };
 }

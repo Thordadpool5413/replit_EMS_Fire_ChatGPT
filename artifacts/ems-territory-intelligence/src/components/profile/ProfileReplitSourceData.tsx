@@ -3,21 +3,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@workspace/replit-auth-web';
 import { ArrowUpRight, Database } from 'lucide-react';
 import { batchSyncAgenciesToReplit, fetchPublicAgenciesFromReplit } from '../../utils/replitAgencyApi';
-import { canCreateRegistryAccount, type RegistryIdentity } from '../../services/registryAccountLink';
-import { resolveProfileSourceAccount } from '../../services/profileSourceAccount';
+import { canCreateRegistryAccount, registryIdentityKey, type RegistryIdentity } from '../../services/registryAccountLink';
+import { resolveProfileSourceAccount, reconcileProfileWorkspaceMatch } from '../../services/profileSourceAccount';
+import { matchedWorkspaceAgency } from '../../services/matchedWorkspaceFacts';
+import { publicProfileSnapshotKinds } from '../../services/privateProviderSourceDisplay';
+import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import { createSourceNativeAgency } from '../../services/sourceNativeAgency';
 import { ProviderSourceWorkspace } from './ProviderSourceWorkspace';
 
-const sourceKindsBySection = {
-  equipment: ['inventory', 'purchases'],
-  grants: ['funding'],
-  quality: ['clinical'],
-  operations: ['operations'],
-  claims: ['billing'],
-  sources: ['inventory', 'purchases', 'clinical', 'operations', 'funding', 'billing'],
-} as const;
-
-type Section = keyof typeof sourceKindsBySection | 'overview';
 type WorkspaceRole = 'viewer' | 'editor' | 'denied';
 
 async function loadWorkspaceRole(): Promise<WorkspaceRole> {
@@ -29,7 +22,7 @@ async function loadWorkspaceRole(): Promise<WorkspaceRole> {
   return body.role;
 }
 
-export function ProfileReplitSourceData({ identity, section }: { identity?: RegistryIdentity; section: string }) {
+export function ProfileReplitSourceData({ identity, section, record }: { identity?: RegistryIdentity; section: string; record?:ProviderProfileRef }) {
   const { user, login } = useAuth();
   const queryClient = useQueryClient();
   const [createConfirmed, setCreateConfirmed] = useState(false);
@@ -50,7 +43,8 @@ export function ProfileReplitSourceData({ identity, section }: { identity?: Regi
     staleTime: 30_000,
     retry: false,
   });
-  if (!identity || (section !== 'overview' && section !== 'sources' && !(section in sourceKindsBySection))) return null;
+  const kinds=publicProfileSnapshotKinds(section);
+  if (!identity || (section !== 'overview' && !kinds.length)) return null;
   if (agencies.isPending) {
     return section === 'overview' || section === 'sources'
       ? <section className="pr-panel" aria-label="Replit provider data"><p role="status">Checking linked Replit provider records…</p></section>
@@ -65,7 +59,9 @@ export function ProfileReplitSourceData({ identity, section }: { identity?: Regi
         </section>
       : null;
   }
-  const match = resolveProfileSourceAccount(identity, agencies.data ?? []);
+  const directory=agencies.data??[];
+  const exact=resolveProfileSourceAccount(identity,directory);
+  const match=record?reconcileProfileWorkspaceMatch(exact,matchedWorkspaceAgency(record,directory)):exact;
   if (match.status !== 'linked') {
     if (section !== 'overview' && section !== 'sources') return null;
     const directoryUrl = new URL(window.location.href);
@@ -125,7 +121,6 @@ export function ProfileReplitSourceData({ identity, section }: { identity?: Regi
     </section>;
   }
 
-  const kinds = sourceKindsBySection[section as keyof typeof sourceKindsBySection];
   return <section className="pr-panel pr-workspace-sources" aria-label="Private Replit source records">
     <h2 className="pr-icon-heading"><Database size={19} aria-hidden="true" /> Replit source records</h2>
     {!user ? <>
@@ -134,6 +129,6 @@ export function ProfileReplitSourceData({ identity, section }: { identity?: Regi
     </> : access.isPending ? <p role="status">Checking saved-record access…</p> :
       access.data === 'denied' ? <p>Private source records are available only to authorized workspace members.</p> :
       access.isError ? <p>Workspace access could not be checked. Retry after signing in again.</p> :
-      kinds.map(kind => <ProviderSourceWorkspace key={kind} agencyId={match.agency.id} kind={kind} />)}
+      kinds.map(kind => <ProviderSourceWorkspace key={kind} agencyId={match.agency.id} kind={kind} expectedRegistryKey={registryIdentityKey(match.agency.registryIdentity)} readOnly={access.data!=='editor'} />)}
   </section>;
 }

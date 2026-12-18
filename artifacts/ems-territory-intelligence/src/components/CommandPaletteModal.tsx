@@ -1,3 +1,4 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import { agencySearchScore } from '../utils/agencySearch';
 /**
  * @license
@@ -26,15 +27,6 @@ import { useClickOutside } from '../hooks/useClickOutside';
 import { formatCurrency } from '../utils/formatters';
 import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
 import { PulseIqEstimateLabel } from './PulseIqEstimateLabel';
-
-const hasVerifiedModelInputs = (agency: Agency) =>
-  hasAgencyFactEvidence(agency, 'frontlineApparatusStations') &&
-  hasAgencyFactEvidence(agency, 'annualEmergencyVolume') &&
-  hasAgencyFactEvidence(agency, 'clinicalOutcomes') &&
-  hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') &&
-  hasAgencyFactEvidence(agency, 'maintenanceContracts') &&
-  hasAgencyFactEvidence(agency, 'cmsClaims') &&
-  hasAgencyFactEvidence(agency, 'federalGrant');
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -239,7 +231,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       </span>
                       <span className="text-slate-300 dark:text-slate-600">·</span>
                       <span className="tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">
-                          {hasVerifiedModelInputs(agency) ? `${formatCurrency(agency.zollOpportunity.projectedPipelineValue)} model pipeline` : 'Model inputs incomplete'}
+                          {documentedPlanningEstimate(agency) !== null ? `${formatCurrency(agency.zollOpportunity.projectedPipelineValue)} model pipeline` : 'Model inputs incomplete'}
                       </span>
                       {agency.npiNumber && hasAgencyFactEvidence(agency, 'departmentRegistry') && (
                         <>

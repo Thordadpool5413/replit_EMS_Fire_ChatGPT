@@ -1,3 +1,4 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './profile/ProviderFieldLineage';
 import {ProviderOverviewPreparation} from './profile/ProviderOverviewPreparation';
@@ -3320,7 +3321,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 {agency.name}
               </div>
               <div className="text-[11px] text-[#53657B] dark:text-slate-400 truncate">
-                {agency.city}, {agency.stateCode} · <span className="tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{formatCurrency(agency.zollOpportunity.projectedPipelineValue)} pipeline</span>
+                {agency.city}, {agency.stateCode} · <span className="tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{documentedPlanningEstimate(agency) !== null ? `${formatCurrency(agency.zollOpportunity.projectedPipelineValue)} planning estimate` : 'Planning estimate unavailable'}</span>
               </div>
             </div>
 

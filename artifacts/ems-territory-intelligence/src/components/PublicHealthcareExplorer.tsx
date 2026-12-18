@@ -1,3 +1,4 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import {WorkspaceIcon} from './design/WorkspaceIcon';
 /**
  * @license
@@ -61,6 +62,9 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
     () => activeAccount ? getAgencyMedicareDenialMetricForDisplay(activeAccount) : null,
     [activeAccount, denialImportRevision],
   );
+  const opportunityValue = activeAccount
+    ? activeAccount.zollOpportunity.estimatedDealValue ?? documentedPlanningEstimate(activeAccount)
+    : null;
   const hasDecisionGradeInputs = activeAccount &&
     hasAgencyFactEvidence(activeAccount, 'frontlineApparatusStations') &&
     hasAgencyFactEvidence(activeAccount, 'annualEmergencyVolume') &&
@@ -145,8 +149,8 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
             <div className="bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/80 px-3 py-1.5 rounded-lg">
                 <span className="text-emerald-700 dark:text-emerald-300 block text-[11px] font-medium"><DataLabel kind="score">Opportunity model</DataLabel></span>
                 <span className="text-emerald-800 dark:text-emerald-400 font-semibold tabular-nums text-sm">
-                  {hasDecisionGradeInputs
-                    ? `$${(activeAccount.zollOpportunity.estimatedDealValue ?? activeAccount.zollOpportunity.projectedPipelineValue).toLocaleString()}`
+                  {hasDecisionGradeInputs && opportunityValue != null && Number.isFinite(opportunityValue) && opportunityValue >= 0
+                    ? `${opportunityValue.toLocaleString()}`
                     : 'Not calculated'}
                 </span>
             </div>

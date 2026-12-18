@@ -322,6 +322,35 @@ try {
   await waitFor(cdp,'document.querySelector("[data-testid=provider-address-review-candidate]")?.textContent.includes('+JSON.stringify(review.matchedAddress)+')','retained address with review warning',30000);
   console.log('PASS multi-state address candidate in isolated account');
   await reads.collect();
+  // Dedicated exact-identity account. Only the device draft may change.
+  async function openTps(){
+    await ev('(()=>{const s=document.querySelector(".acp-nav-select");s.value="deal_story";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+    await waitFor(cdp,'document.querySelector("[data-testid=tps-working-plan] select")?.options.length===5','four TPS product choices on the matched account',60000);
+  }
+  await openTps();
+  const savedAccountBefore=await ev('localStorage.getItem('+JSON.stringify(seedKey)+')');
+  for(const family of ['aed','cpr','ventilator','monitor']){
+    await ev('(()=>{const s=document.querySelector("[data-testid=tps-working-plan] select");s.value='+JSON.stringify(family)+';s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+    await waitFor(cdp,'document.querySelector("[data-testid=tps-working-plan] select")?.value==='+JSON.stringify(family)+' && !!document.querySelector("[data-testid=tps-working-plan] button")','TPS family '+family,10000);
+  }
+  const pressTps=async label=>ev('Array.from(document.querySelectorAll("[data-testid=tps-working-plan] button")).find(b=>b.textContent==='+JSON.stringify(label)+').click()');
+  await pressTps('Add roles to verify');
+  await pressTps('Add roles to verify');
+  await pressTps('Use proposed action');
+  const fields='Array.from(document.querySelectorAll(".deal-plan-grid textarea,.deal-commitment input")).map(el=>el.value)';
+  await waitFor(cdp,'('+fields+')[4]?.includes("Proposed")','proposed action in local draft',10000);
+  const draftValues=await ev(fields);
+  assert.equal(draftValues[2].split('Roles to verify').length,2);
+  assert.equal(draftValues[3],'','Customer answers stay blank');
+  assert.equal(await ev('localStorage.getItem('+JSON.stringify(seedKey)+')'),savedAccountBefore,'Planning does not save a task');
+  await cdp.send('Page.navigate',{url:new URL('?reviewCase=MN',base).href});
+  await openAgencyDirectory();
+  await waitFor(cdp,'Boolean(document.querySelector(".agency-lead-cards-grid > div"))','reopened Minnesota account',60000);
+  await ev('document.querySelector(".agency-lead-cards-grid > div").click()');
+  await waitFor(cdp,'Boolean(document.querySelector(".profile-redesign .acp-header"))','reopened profile',30000);
+  await openTps();
+  assert.deepEqual(await ev(fields),draftValues,'TPS draft persists after navigating back to account');
+  console.log('PASS four-family TPS preparation, duplicate guard and local draft recovery');
   const cases = [
     ...[1366, 1024, 390, 320].map(width => ({ width, agency: '', topics })),
     { width: 1366, agency: 'QA Fire Department', topics },

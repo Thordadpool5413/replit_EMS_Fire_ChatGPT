@@ -82,3 +82,16 @@ for(const row of reviewed){
 assert.equal(reviewed.filter(r=>r.sourceDispositionContract.purpose==='retained_unverified_legacy_no_delivery').length,3);
 assert.equal(reviewed.filter(r=>['browser_geographic_source_contract','review_only_browser_source_contract'].includes(r.sourceDispositionContract.purpose)).length,5);
 console.log('Tracked dataset inventory verified',JSON.stringify(report.datasetInventory.fileCountsByKind));
+
+assert.equal(report.legacySources.length,3);
+for(const source of report.legacySources){
+ assert.ok(source.rows>0,source.path);
+ assert.equal(source.rows,source.distinctKeys+source.missingKeys+source.duplicateKeys);
+}
+for(const table of report.tables)assert.ok(Array.isArray(table.backendReferences));
+for(const endpoint of report.endpoints){
+ assert.ok(Array.isArray(endpoint.frontendReferences));
+ assert.ok(endpoint.routeModuleTables.every(name=>report.tables.some(t=>t.table===name)));
+}
+assert.ok(report.endpoints.find(e=>e.route==='/fema/afg-grants').frontendReferences.some(r=>r.kind==='hook_call'));
+assert.ok(report.endpoints.find(e=>e.route==='/evidence/workspaces/:workspaceId/role').frontendReferences.some(r=>r.path.endsWith('/sharedEvidenceReplit.ts')));

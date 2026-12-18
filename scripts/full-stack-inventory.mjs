@@ -137,6 +137,79 @@ for(const endpoint of endpoints){
   });
  }
 }
+// Match whole URL shapes. A route reference alone cannot establish HTTP verb or execution.
+const frontendRoutes=new Map();
+const clientCalls=new Map(Object.entries({
+ '/fema/afg-grants':'useGetAfgGrants','/ems-registry/matches':'useGetEmsRegistryMatches',
+ '/fire-registry/matches':'useGetFireRegistryMatches','/geography/nri-county-context':'useGetNriCountyContext',
+ '/providers/verify-live':'useVerifyProviderLive','/gemini/chat':'useSendTerritoryResearchMessage',
+ '/gemini/maps-grounding':'useSearchGroundedPlaces',
+}));
+for(const path of sources){
+ const sf=parse(path);
+ walk(sf,n=>{
+  const add=(key,kind)=>{
+   if(!frontendRoutes.has(key))frontendRoutes.set(key,[]);
+   frontendRoutes.get(key).push({path,line:line(sf,n),kind,staticEntryPaths:reach.get(path)??[]});
+  };
+  if(ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&n.expression.text.startsWith('use'))
+   add(n.expression.text,'hook_call');
+  if(!ts.isStringLiteral(n)&&!ts.isNoSubstitutionTemplateLiteral(n)&&!ts.isTemplateExpression(n))return;
+  let value=ts.isTemplateExpression(n)?n.head.text+n.templateSpans.map(span=>':param'+span.literal.text).join(''):n.text;
+  if(path.endsWith('/sharedEvidenceReplit.ts')&&value.startsWith('/workspaces/'))value='/api/evidence'+value;
+  if(value.startsWith('/api/'))add(routeKey(value),'url_shape');
+ });
+}
+const tableSymbols=new Map(tables.map(t=>[t.symbol,t]));
+for(const table of tables)table.backendReferences=[];
+for(const path of tracked.filter(p=>p.startsWith('artifacts/api-server/src/')&&p.endsWith('.ts')&&!p.includes('.test.'))){
+  const sf=parse(path);
+  walk(sf,n=>{
+   const table=ts.isIdentifier(n)&&tableSymbols.get(n.text);
+   if(table&&!ts.isImportSpecifier(n.parent))
+    table.backendReferences.push({path,line:line(sf,n),staticEntryPaths:reach.get(path)??[]});
+  });
+}
+for(const endpoint of endpoints){
+ endpoint.frontendReferences=[...(frontendRoutes.get(routeKey('/api'+endpoint.route))??[]),
+  ...(frontendRoutes.get(clientCalls.get(endpoint.route))??[])];
+ endpoint.routeModuleTables=tables.filter(t=>t.backendReferences.some(r=>r.path===endpoint.path)).map(t=>t.table);
+ endpoint.review=endpoint.frontendReferences.some(r=>r.staticEntryPaths.length)
+  ?'reachable_reference_check_method_and_runtime':'inspect_indirect_or_server_only';
+}
+// Inventory legacy literals without executing modules or copying private record values.
+const legacySources=[];
+const legacyKeys=new Map();
+for(const name of ['allCountiesDirectory','allStatesAgenciesData','nationalAgenciesData']){
+ const path=front+'/data/'+name+'.ts',sf=parse(path);
+ const fields=new Map(),keys=new Set();
+ let rows=0,duplicateKeys=0,sharedWithEarlierSource=0,missingKeys=0;
+ for(const statement of sf.statements){
+  if(!ts.isVariableStatement(statement))continue;
+  for(const decl of statement.declarationList.declarations){
+   if(!decl.initializer||!ts.isArrayLiteralExpression(decl.initializer))continue;
+   for(const row of decl.initializer.elements){
+    if(!ts.isObjectLiteralExpression(row))continue;
+    rows++;
+    let key;
+    for(const prop of row.properties){
+     if(!ts.isPropertyAssignment(prop)||!ts.isIdentifier(prop.name))continue;
+     const field=prop.name.text;
+     fields.set(field,(fields.get(field)??0)+1);
+     if(field===(name==='allCountiesDirectory'?'countyFips':'id')&&ts.isStringLiteral(prop.initializer))
+      key=field+'-'+prop.initializer.text;
+    }
+    if(!key){missingKeys++;continue;}
+    if(keys.has(key))duplicateKeys++;
+    else if(legacyKeys.has(key))sharedWithEarlierSource++;
+    keys.add(key);
+   }
+  }
+ }
+ for(const key of keys)legacyKeys.set(key,path);
+ legacySources.push({path,rows,distinctKeys:keys.size,missingKeys,duplicateKeys,sharedWithEarlierSource,
+  fieldOccurrences:Object.fromEntries(fields),scope:'Literal field presence only. No canonical identity or ownership inferred.'});
+}
 const loaderPath='generated-artifacts/provider-intelligence/build-loader-reads.json';
 let buildLoaderReceipt={status:'not_collected',scope:'Shared build loader receipts only; no browser or external runtime claim.'};
 if(existsSync(loaderPath)){
@@ -374,7 +447,7 @@ if(buildLoaderReceipt.status==='collected'){
  console.log('Catalog consumption',JSON.stringify(buildLoaderReceipt));
  console.log('Unresolved retained paths',JSON.stringify(remaining.filter(d=>d.disposition==='unresolved_consumer_or_source_disposition').map(d=>d.path)));
 }
-const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,legacySources,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

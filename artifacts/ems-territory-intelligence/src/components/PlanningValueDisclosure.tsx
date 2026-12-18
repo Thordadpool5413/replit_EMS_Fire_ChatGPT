@@ -35,7 +35,7 @@ export const PlanningValueDisclosure: React.FC<PlanningValueDisclosureProps> = (
       <div className="space-y-1 pb-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
         {explanation.status === 'method_missing' ? (
           <p>
-            The calculation method, inputs, source period, and time horizon were not stored with this record.
+            The stored estimate or its model inputs are missing or invalid.
             Calculation inputs and method are not available for this value.
           </p>
         ) : (

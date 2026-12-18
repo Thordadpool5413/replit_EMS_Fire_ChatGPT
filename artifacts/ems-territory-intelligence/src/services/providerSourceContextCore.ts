@@ -120,6 +120,7 @@ export function operationalPreparationKey(o:SourceObservation):string|undefined{
  return operationalDimension(o)?'operational:'+JSON.stringify(canonicalFields(o.fields)):undefined;
 }
 function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='neris-department-native')return 'Retained, dated NERIS department record. Counts and service strings are source-reported; no current staffing, individual station activity, equipment ownership, transport authorization or clinical result inferred. Missing fields are unreported, not zero.';
  if(isArchivedContactGroup(g.id)){
   if(!archivedContactLocator(g,fields))return 'Unverified archived contact source locator or relationship scope; do not attribute the contact.';
   const basis=s==='billing-organization'?'Retained billing organization contact only; not a verified operating agency contact.':'Retained operating organization directory contact.';
@@ -207,6 +208,10 @@ function locator(g:FieldGroup,row:FieldValue[],ref:ProviderRef){
  let native:string[]=[],namespace=family;
  switch(family){
 
+ case 'neris-department-native':{
+  if(/^NERIS:FD\d{8}$/.test(id('nativeKey'))&&id('jurisdiction')===ref.state&&id('source.label')==='NERIS department directory · '+id('nativeKey').slice(6)&&id('sourceLayer')==='https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0')native=[id('sourceLayer'),ref.state,id('nativeKey')];
+  break;
+ }
  case 'operations':case 'nfirs-native-metrics':case 'neris-native-metrics':{
   const incidentFamily=operationalSource(g,row),nativeKey=id('nativeOperationalSource.nativeKey');
   const validNeris=incidentFamily==='neris-incidents'&&id('nativeOperationalSource.kind')==='neris-incidents'&&/^NERIS:FD\d{8}$/.test(nativeKey)&&id('source.label')==='NERIS Public Incident Basics · '+nativeKey.slice(6);

@@ -4,6 +4,8 @@ from hashlib import sha256
 from pathlib import Path
 import gzip
 import json
+from datetime import datetime, timezone
+from urllib.parse import urlencode
 
 def read(p):
     return json.loads(p.read_bytes())
@@ -16,6 +18,62 @@ def same_bytes(src, dst):
     assert digest(raw) == digest(dst.read_bytes()), ("Published source bytes differ", str(src))
     return raw
 
+def utc_date(epoch_ms):
+    return datetime.fromtimestamp(epoch_ms / 1000, timezone.utc).date().isoformat()
+
+def native_projection(obs):
+    """Independently reconstruct exactly the public scalar receipt from retained native values."""
+    kind,state,native_id,row=obs["kind"],obs["state"],obs["nativeId"],obs["row"]
+    if kind=="nfirs-incidents":
+        base={"nativeOperationalSource.kind":"nfirs-2024","nativeOperationalSource.nativeKey":"FDID:"+state+":"+native_id,
+              "nativeOperationalSource.jurisdiction":state,"nativeOperationalSource.reportingYear":2024,
+              "nativeOperationalSource.shard":obs["shard"],"reportingPeriod":"2024",
+              "source.label":"USFA NFIRS Public Data Release Lite · FDID "+state+":"+native_id,
+              "source.date":"2024","source.url":obs["referenceUrl"]}
+        return "nfirs-native-metrics", [
+            {**base,"label":"NFIRS primary incident reports","value":row[0],"nativeOperationalSource.primaryReports":row[0]},
+            {**base,"label":"NFIRS rescue and EMS incident reports","value":row[1],"nativeOperationalSource.rescueEmsReports":row[1]},
+        ]
+    p=obs["provenance"]
+    if kind=="neris-incidents":
+        count,first,last=row
+        base={"nativeOperationalSource.kind":"neris-incidents","nativeOperationalSource.nativeKey":"NERIS:"+native_id,
+              "nativeOperationalSource.jurisdiction":state,"nativeOperationalSource.shard":p["shard"].split("/")[-1],
+              "nativeOperationalSource.reportRows":count,"nativeOperationalSource.firstCallReported":first is not None,
+              "nativeOperationalSource.lastCallReported":last is not None,
+              **{"nativeOperationalSource."+k:p[k] for k in ("sourceUrl","sourceModifiedAt","retrievedAt","sha256","decodedSha256","directorySha256")},
+              "label":"NERIS public incident report rows","value":count,
+              "reportingPeriod":utc_date(first)+" – "+utc_date(last) if first is not None and last is not None else "Public release retrieved "+p["retrievedAt"][:10],
+              "source.label":"NERIS Public Incident Basics · "+native_id,"source.date":p["retrievedAt"][:10],"source.url":p["referenceUrl"]}
+        if first is not None: base["nativeOperationalSource.firstCallEpochMs"]=first
+        if last is not None: base["nativeOperationalSource.lastCallEpochMs"]=last
+        return "neris-native-metrics",[base]
+    assert kind=="neris-departments"
+    exported=row["exportDate"]
+    source_fields=["neris_id","state","station_count","unit_count","ems_only_career_ft","ems_only_career_pt","ems_only_volunteer",
+        "firefighters_career_ft","firefighters_career_pt","firefighters_volunteer","civilians_career_ft","civilians_career_pt","civilians_volunteer",
+        "ems_services","fire_services","website","export_date"]
+    base={"nativeKey":"NERIS:"+native_id,"jurisdiction":state,
+        "exportDateReported":exported is not None,
+        "sourceLayer":p["sourceUrl"],"referenceUrl":p["referenceUrl"],"shard":p["shard"].split("/")[-1],
+        **{k:p[k] for k in ("sourceModifiedAt","retrievedAt","sha256","decodedSha256","directorySha256")},
+        "source.label":"NERIS department directory · "+native_id,
+        "source.date":utc_date(exported) if exported is not None else p["retrievedAt"][:10],
+        "source.url":p["sourceUrl"]+"/query?"+urlencode({"where":"neris_id = '"+native_id+"'","outFields":",".join(source_fields),"returnGeometry":"false","f":"json"})}
+    if exported is not None:base["exportDate"]=exported
+    for group in ("counts","capabilities"):
+        for field,value in row[group].items():
+            if value is not None and value!="":base[group+"."+field]=value
+    if row.get("website"):base["website"]=row["website"]
+    return "neris-department-native",[base]
+
+def compare_native_projection(expected,actual):
+    # JSON's scalar types keep booleans, numbers, zero and strings distinct.
+    key=lambda v:json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+    assert set(expected)==set(actual),"Missing or unexpected native provider group"
+    for group in expected:
+        assert Counter(map(key,expected[group]))==Counter(map(key,actual[group])),("Native operational source value mismatch",group)
+
 def validate_operational_delivery(d, states, county_state):
     app = Path("artifacts/ems-territory-intelligence")
     original_root = app / "public/registry"
@@ -26,6 +84,7 @@ def validate_operational_delivery(d, states, county_state):
             for key in entry["sourceKeys"]:
                 routes[(state, key)].add((state, route))
     counts = Counter()
+    expected_provider = defaultdict(lambda:defaultdict(list))
 
     def check_row(row, expected, identity):
         assert row["operationalObservation"] == expected, (expected["kind"], row["id"])
@@ -36,6 +95,8 @@ def validate_operational_delivery(d, states, county_state):
         candidates = {(t["state"], t["route"]) for t in row.get("candidates", [])}
         if row["status"] == "linked":
             assert len(actual) == 1 and actual == native_routes and not candidates
+            group,values=native_projection(expected)
+            expected_provider[next(iter(actual))][group].extend(values)
         else:
             assert not actual and candidates == native_routes
             assert row["status"] == ("ambiguous" if len(native_routes) > 1 else "review_required" if native_routes else "identity_unresolved")
@@ -90,6 +151,23 @@ def validate_operational_delivery(d, states, county_state):
             counts["nfirs-incidents"] += 1
     assert not records
 
+    # Independently reconcile the actual emitted provider receipts against
+    # every linked native record. Held identities must not appear in receipts.
+    provider_projection_counts=Counter()
+    for state in states:
+        receipt=read(d/("source-delivery-public-"+state+".json"))
+        for route,entry in receipt["providers"].items():
+            expected=expected_provider.pop((state,route),{})
+            actual=entry.get("operationalNative",{})
+            compare_native_projection(expected,actual)
+            for group,rows in actual.items():
+                assert len(rows)==entry["groupRows"][group]
+                provider_projection_counts[group]+=len(rows)
+    assert not expected_provider,"Linked native record lacks a canonical provider receipt"
+    assert provider_projection_counts["nfirs-native-metrics"]==counts["nfirs-incidents:linked"]*2
+    assert provider_projection_counts["neris-native-metrics"]==counts["neris-incidents:linked"]
+    assert provider_projection_counts["neris-department-native"]==counts["neris-departments:linked"]
+
     # Separate station-native evidence from parent department measurements.
     native_stations = {}
     parents = set()
@@ -137,4 +215,4 @@ def validate_operational_delivery(d, states, county_state):
     assert dict(station_scope_counts) == map_index["countyOutcomes"]
     # Point-in-polygon regeneration is a separate geometry verification; this check proves
     # original station field conservation, published parity and same-state county scope.
-    return {**dict(counts), "stationCountyBasisCounts": dict(station_scope_counts)}
+    return {**dict(counts), "stationCountyBasisCounts": dict(station_scope_counts), "nativeProviderProjectionCounts":dict(provider_projection_counts)}

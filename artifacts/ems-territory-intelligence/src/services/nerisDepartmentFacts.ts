@@ -27,6 +27,25 @@ function manifest() {
     return data;
   }).catch((error) => { manifestPromise = undefined; throw error; });
 }
+function departmentFactsSource(id: string, row: DepartmentFactsRow, retrievedAt: string) {
+  const sourceDate = row.exportDate === null ? retrievedAt.slice(0, 10) : new Date(row.exportDate).toISOString().slice(0, 10);
+  const source = {
+    label: 'NERIS department directory · ' + id, date: sourceDate,
+    url: NERIS_DEPARTMENT_LAYER + '/query?' + new URLSearchParams({
+      where: "neris_id = '" + id + "'", outFields: departmentFactsFields.join(','), returnGeometry: 'false', f: 'json',
+    }),
+  };
+  return {sourceDate, source};
+}
+export type NerisNativeDepartmentObservation = {
+  nativeKey: string; jurisdiction: string; counts: DepartmentFactsRow['counts'];
+  capabilities: DepartmentFactsRow['capabilities']; website?: string;
+  exportDateReported: boolean; exportDate?: number; sourceModifiedAt: string;
+  retrievedAt: string; sourceLayer: string; referenceUrl: string;
+  shard: string; sha256: string; decodedSha256: string; directorySha256: string;
+  source: ReturnType<typeof departmentFactsSource>['source'];
+};
+type LoadedDepartmentFacts = ReturnType<typeof departmentFactsForDisplay> & {native?: NerisNativeDepartmentObservation[]};
 export function departmentFactsForDisplay(id: string, row: DepartmentFactsRow, retrievedAt: string) {
   if (!/^FD\d{8}$/.test(id) || !date(retrievedAt)) throw Error('Invalid department facts display identity');
   // Revalidate persisted facts with the same source contract used by acquisition.
@@ -38,13 +57,7 @@ export function departmentFactsForDisplay(id: string, row: DepartmentFactsRow, r
     neris_id: id, state: 'ZZ', ...row.counts, ...row.capabilities, website: row.website, export_date: row.exportDate,
   }, 'ZZ').row;
   if (row.website && checked.website !== row.website) throw Error('Invalid persisted department website');
-  const sourceDate = row.exportDate === null ? retrievedAt.slice(0, 10) : new Date(row.exportDate).toISOString().slice(0, 10);
-  const source = {
-    label: 'NERIS department directory · ' + id, date: sourceDate,
-    url: NERIS_DEPARTMENT_LAYER + '/query?' + new URLSearchParams({
-      where: "neris_id = '" + id + "'", outFields: departmentFactsFields.join(','), returnGeometry: 'false', f: 'json',
-    }),
-  };
+  const {sourceDate, source} = departmentFactsSource(id, row, retrievedAt);
   const metrics: DepartmentMetric[] = Object.entries(checked.counts).map(([field, value]) => ({
     label: departmentCountFields[field as DepartmentCountField], value,
     reportingPeriod: (row.exportDate === null ? 'Snapshot retrieved ' : 'Source exported ') + sourceDate,
@@ -63,7 +76,7 @@ export function departmentFactsForDisplay(id: string, row: DepartmentFactsRow, r
   return { metrics, capabilities };
 }
 
-export async function loadNerisDepartmentFacts(state: string, confirmedKeys: string[]) {
+export async function loadNerisDepartmentFacts(state: string, confirmedKeys: string[]): Promise<LoadedDepartmentFacts> {
   if (!/^[A-Z]{2}$/.test(state)) throw Error('Invalid department facts state');
   const ids = [...new Set(confirmedKeys.filter((key) => /^NERIS:FD\d{8}$/.test(key)).map((key) => key.slice(6)))];
   if (!ids.length) return { metrics: [], capabilities: [] };
@@ -89,10 +102,23 @@ export async function loadNerisDepartmentFacts(state: string, confirmedKeys: str
     return rows;
   }).catch((error) => { shards.delete(key); throw error; }));
   const rows = await shards.get(key)!;
-  const facts = ids.filter((id) => known.has(id) && Object.hasOwn(rows, id))
-    .map((id) => departmentFactsForDisplay(id, rows[id], index.retrievedAt));
+  const linked = ids.filter((id) => known.has(id) && Object.hasOwn(rows, id));
+  const facts = linked.map((id) => departmentFactsForDisplay(id, rows[id], index.retrievedAt));
+  const native: NerisNativeDepartmentObservation[] = linked.map(id => {
+    const row = rows[id], {source} = departmentFactsSource(id, row, index.retrievedAt);
+    return {
+      nativeKey: 'NERIS:' + id, jurisdiction: state, counts: {...row.counts},
+      capabilities: {...row.capabilities}, ...(row.website ? {website: row.website} : {}),
+      exportDateReported: row.exportDate !== null, ...(row.exportDate === null ? {} : {exportDate: row.exportDate}),
+      sourceModifiedAt: index.sourceModifiedAt, retrievedAt: index.retrievedAt,
+      sourceLayer: index.sourceUrl, referenceUrl: index.referenceUrl,
+      shard: descriptor.file, sha256: descriptor.sha256, decodedSha256: descriptor.decodedSha256,
+      directorySha256: descriptor.directorySha256, source,
+    };
+  });
   return {
     metrics: facts.flatMap((fact) => fact.metrics),
     capabilities: facts.flatMap((fact) => fact.capabilities),
+    ...(native.length ? {native} : {}),
   };
 }

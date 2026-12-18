@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadOrganizationBillingSource,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from './retainedOrganizationBilling';
+import {medicaidDiscoveryFacts,loadOrganizationBillingSource,medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference,type RetainedMedicareEvidence} from './retainedOrganizationBilling';
 import {medicareSnapshotDataset} from './cmsAmbulanceEvidence';
 
 const npi='1234567893';
@@ -43,4 +43,14 @@ test('each retry invokes only the requested payer, preserving exact signed cents
  await assert.rejects(loadOrganizationBillingSource({...ref,npi:'0000000000'},'medicare',noCalls),/Invalid retained billing identity/);
  await assert.rejects(loadOrganizationBillingSource({...ref,medicaid:{...ref.medicaid!,shard:'data/medicaid/99.json'}},'medicaid',noCalls),/Invalid retained Medicaid reference/);
  await assert.rejects(loadOrganizationBillingSource({...ref,medicare:undefined},'medicare',noCalls),/Invalid retained Medicare reference/);
+});
+
+test('Discovery receives original signed cents and zero claim lines, not provider revenue',()=>{
+ const facts=medicaidDiscoveryFacts(npi,medicaid);
+ assert.equal(facts.length,2);
+ const f=facts.find(row=>row.source.date==='2023')!;
+ const values=Object.fromEntries(f.fields.map(v=>[v.field,v.value]));
+ assert.deepEqual(values,{npi,year:'2023',claimLines:0,paidCents:-125});
+ assert.match(f.detail,/not operating-provider revenue or unique transports/);
+ assert.deepEqual(medicaidDiscoveryFacts('0000000000',medicaid),[]);
 });

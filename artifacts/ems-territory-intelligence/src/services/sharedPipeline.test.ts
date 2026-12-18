@@ -18,7 +18,7 @@ test('shared client fails closed for malformed, foreign, or unacknowledged serve
 });
 test('read uses private no-store transport and explicit write requires confirmation',async()=>{
  const fetcher:typeof fetch=async(url,init)=>{
-  assert.equal(url,'/api/agencies/fixture/working-pipeline');assert.equal(init?.credentials,'include');assert.equal(init?.cache,'no-store');
+  assert.equal(url,'/api/agencies/fixture/working-pipeline?identityKey=FDID%3AFL%3A12345');assert.equal(init?.credentials,'include');assert.equal(init?.cache,'no-store');
   assert.equal(init?.method,undefined);return new Response(JSON.stringify({identityKey,binding,canWrite:false,record:null}));
  };
  const result=await readSharedDeal(agencyId,identityKey,fetcher);assert.equal(result.status,'read');assert.equal(result.record,undefined);

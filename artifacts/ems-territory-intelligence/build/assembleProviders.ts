@@ -14,6 +14,7 @@ import { loadAllMonthlySecondaryRows, practiceSourceObservation } from '../src/s
 import { joinMonthlyGeocodes, loadAllMonthlyGeocodeRows } from '../src/services/nppesMonthlyGeocode';
 import { addressText } from '../src/services/providerLocationContract';
 import {clinicalGeographyProfile,type ClinicalGeographyProfile} from '../src/services/clinicalGeographyEvidence';
+import {buildPhysicianCandidateCoverage} from './physicianCandidateCoverage';
 import {buildHeldClinicalRoster} from './clinicalRosterEvidence';
 import { addOfficialSourceCoverage, accumulateProviderCoverage, profileEvidenceCategories, countDepartment, emptyCoverage, type Coverage, type EvidenceCategory } from '../src/services/departmentCoverage';
 import {providerEquipmentReferenceRows,federalContractEquipmentNarratives,federalConflictEquipmentNarratives} from '../src/services/equipmentSourceRecovery';
@@ -1356,7 +1357,8 @@ assert.equal(new Set(clinicalProfiles.map(p=>p.ref.state+'/'+p.ref.source+'/'+p.
 assert.equal(clinicalProfiles.filter(p=>p.roles.length).length,nationalClinicalCoverage.medicalDirection);
 assert.equal(clinicalProfiles.filter(p=>p.quality.some(q=>q.clinicalObservation?.kind==='outcome'&&q.clinicalObservation.scope==='provider')).length,nationalClinicalCoverage.agencyOutcomes);
 const rosterDelivery=await buildHeldClinicalRoster(fundingCountyLookup,clinicalProfiles);
-await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles,physicianApiQueries:retainedPhysicianApiReceipts(),heldClinicalRoster:rosterDelivery.held,resolvedClinicalRoster:rosterDelivery.resolved}));
+const physicianCandidateCoverage=buildPhysicianCandidateCoverage(JSON.parse(await readFile(new URL('../../../research/clinical-intelligence/physician-npi-candidates-2026-12-02.json',import.meta.url),'utf8')));
+await publishSnapshot('clinical-coverage-national.json',JSON.stringify({schemaVersion:1,national:nationalClinicalCoverage,states:stateClinicalCoverage,physicianReconciliation,organizationReconciliation,clinicalProfiles,physicianCandidateCoverage,physicianApiQueries:retainedPhysicianApiReceipts(),heldClinicalRoster:rosterDelivery.held,resolvedClinicalRoster:rosterDelivery.resolved}));
 for(const source of secondaryRows){
   if(linkedPracticeRows.has(source.sourceKey))continue;
   const candidates=billingPracticeCandidates.get(source.parentNpi);

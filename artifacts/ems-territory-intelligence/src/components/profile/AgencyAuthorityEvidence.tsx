@@ -1,3 +1,5 @@
+import {authorityIdentityMaterial,loadAuthorityWorkspace} from '../../services/authorityWorkspace';
+import type {Agency} from '../../types';
 import React,{useEffect,useRef,useState} from 'react';
 import {useAuth} from '@workspace/replit-auth-web';
 const roles={leadership:'Leadership',clinical:'Clinical / medical direction',operations:'Operations / fleet',biomedical:'Biomedical / technical evaluation',procurement:'Procurement process',budget:'Budget responsibility','final-approval':'Documented final approval',other:'Other / unclassified'} as const;
@@ -6,17 +8,17 @@ type Row={submissionId:string;observation:Observation;decision:'accepted'|'rejec
 type Data={identity:string;rows:Row[];withheld:number;more:boolean;canWrite:boolean};
 const blank=():Observation=>({name:'',title:'',organization:'',role:'other',scope:'',observedOn:'',basis:'official-document',sourceUrl:'',description:''});
 const control='block w-full min-w-0 rounded border p-2 text-base bg-transparent';
-export function AgencyAuthorityEvidence({agencyId,autoLoad=false,readOnly=false}:{agencyId:string;autoLoad?:boolean;readOnly?:boolean}){
- const {user}=useAuth();return user?<PrivateAuthority key={user.id+':'+agencyId} agencyId={agencyId} autoLoad={autoLoad} readOnly={readOnly}/>:null;
+export function AgencyAuthorityEvidence({agency,autoLoad=false,readOnly=false}:{agency:Agency;autoLoad?:boolean;readOnly?:boolean}){
+ const {user}=useAuth(),material=authorityIdentityMaterial(agency);return user&&material?<PrivateAuthority key={user.id+':'+material} agency={agency} autoLoad={autoLoad} readOnly={readOnly}/>:null;
 }
-function PrivateAuthority({agencyId,autoLoad,readOnly}:{agencyId:string;autoLoad:boolean;readOnly:boolean}){
+function PrivateAuthority({agency,autoLoad,readOnly}:{agency:Agency;autoLoad:boolean;readOnly:boolean}){
+ const agencyId=agency.id;
  const [open,setOpen]=useState(false),[data,setData]=useState<Data>(),[draft,setDraft]=useState(blank),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[filter,setFilter]=useState('all'),[reviewId,setReviewId]=useState(''),[rationale,setRationale]=useState(''),[attest,setAttest]=useState(false);
  useEffect(()=>{
   if(!autoLoad)return;
   const controller=new AbortController();
   setBusy(true);
-  fetch('/api/agencies/'+encodeURIComponent(agencyId)+'/authority',{credentials:'include',cache:'no-store',signal:controller.signal})
-   .then(async response=>{if(!response.ok)throw Error('Authority records unavailable.');return response.json() as Promise<Data>;})
+  loadAuthorityWorkspace(agency,false,controller.signal)
    .then(result=>{if(!controller.signal.aborted)setData(result);})
    .catch(()=>{if(!controller.signal.aborted)setNotice('Authority records unavailable. Open the evidence panel to retry.');})
    .finally(()=>{if(!controller.signal.aborted)setBusy(false);});
@@ -25,7 +27,7 @@ function PrivateAuthority({agencyId,autoLoad,readOnly}:{agencyId:string;autoLoad
  const pending=useRef<{identity:string;submissionId:string;observation:Observation}|undefined>(undefined);
  const url='/api/agencies/'+encodeURIComponent(agencyId)+'/authority';
  async function call(path:string,body?:unknown){const r=await fetch(path,{credentials:'include',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(typeof e.error==='string'?e.error:'Private workspace access or validation failed.');}return r.json();}
- async function load(){setBusy(true);setNotice('');try{setData(await call(url) as Data);return true;}catch(e){setData(undefined);setNotice(e instanceof Error?e.message:'Evidence unavailable.');return false;}finally{setBusy(false);}}
+ async function load(){setBusy(true);setNotice('');try{setData(await loadAuthorityWorkspace(agency) as Data);return true;}catch(e){setData(undefined);setNotice(e instanceof Error?e.message:'Evidence unavailable.');return false;}finally{setBusy(false);}}
  function change<K extends keyof Observation>(k:K,v:Observation[K]){setDraft(p=>({...p,[k]:v}));}
  async function save(){if(!data?.canWrite||busy)return;setBusy(true);setNotice('');
   if(!pending.current||pending.current.identity!==data.identity||JSON.stringify(pending.current.observation)!==JSON.stringify(draft))pending.current={identity:data.identity,submissionId:crypto.randomUUID(),observation:{...draft}};

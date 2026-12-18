@@ -75,3 +75,30 @@ export function profileNerisId(a:Agency,directory:Agency[]):string|null{
  if(accounts.filter(d=>d.id===a.id).length!==1||registryClaimIndex(accounts).counts.get(keys[0])!==1)return null;
  return keys[0].slice(6);
 }
+
+/** Discovery receives the same review-only parent/child source values as the
+ * station directory, without converting reported points into assignments. */
+export function nerisStationDiscoveryFacts(department:NerisCatalogDepartment|null,expectedId:string,expectedState?:string){
+ if(!department||department.id!==expectedId||expectedState&&department.state!==expectedState)return [];
+ return department.stations.filter(row=>row.parentId===department.id).map(row=>{
+  const fields:{field:string;path:string;value:string|number|boolean}[]=[];
+  const add=(field:string,path:string,value:string|number|boolean|null)=>{if(value!==null&&value!=='')fields.push({field,path,value});};
+  add('departmentName','Department source name',department.name);
+  add('parentId','Native parent ID',row.parentId);
+  add('stationId','Native station ID',row.id);
+  add('objectId','Original GIS object ID',row.oid);
+  add('stationName','Station source name',row.name);
+  add('address','Source-reported address',nerisAddressText(row.address));
+  add('state','Station source state',row.address[3]);
+  add('crossState','Cross-state station address',row.address[3]!==department.state);
+  add('parentNameConflict','Parent name discrepancy',row.parentNameConflict);
+  add('sharedPoint','Shared source point',row.sharedPoint);
+  add('physicalStreetFormat','Physical street format',row.physicalStreetFormat);
+  add('latitude','Source latitude',row.coordinates?.[0]??null);
+  add('longitude','Source longitude',row.coordinates?.[1]??null);
+  add('exportDate','Native export date (UTC)',row.exportDate===null?null:new Date(row.exportDate).toISOString());
+  const limitation='Review-only source record; end-user validation required. Reported points and addresses are not confirmed operating locations or station assignments.';
+  return {topic:'Stations',detail:[limitation,...fields.map(field=>field.path+': '+field.value)].join(' · '),
+    source:{label:'NERIS station snapshot',date:nerisCatalogDate.slice(0,10),url:nerisObjectUrl(1,row.oid)},fields};
+ });
+}

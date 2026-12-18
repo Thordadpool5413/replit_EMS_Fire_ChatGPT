@@ -45,3 +45,17 @@ test('Discovery receives every original CMS numeric field and source scope, incl
  assert.match(fact.detail,/Average Medicare allowed 0 USD/);assert.match(fact.detail,/Average Medicare payment 23.75 USD/);
  assert.match(fact.detail,/Billing organization only/);assert.equal(fact.source.url,edition().queryUrl);
 });
+
+test('Discovery preserves typed Medicare values, native edition and billing limitations',()=>{
+ const e=edition();
+ const [fact]=cmsDiscoveryFacts(e);
+ const data=Object.fromEntries(fact.fields.map(f=>[f.field,f.value]));
+ assert.equal(data.npi,npi);
+ assert.equal(data.datasetVersion,e.datasetVersion);
+ assert.equal(data.services,0);
+ assert.equal(data.averageAllowedAmount,0);
+ assert.equal(data.operatingRelationshipEstablished,false);
+ assert.equal(data.denialRateAvailable,false);
+ assert.ok(!Object.hasOwn(data,'beneficiaryDayServices'));
+ assert.deepEqual(cmsDiscoveryFacts({...e,rows:[{...e.rows[0],npi:'1234567893'}]}),[]);
+});

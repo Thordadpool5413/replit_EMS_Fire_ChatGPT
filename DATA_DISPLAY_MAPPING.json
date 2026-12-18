@@ -3551,7 +3551,14 @@
         "category": "operations",
         "root": "usfaMetricRows",
         "subject": "Dated USFA registry department-level station and personnel observations",
-        "fields": ["registryKey", "label", "value", "source.label", "source.date", "source.url"],
+        "fields": [
+          "registryKey",
+          "label",
+          "value",
+          "source.label",
+          "source.date",
+          "source.url"
+        ],
         "storage": "public/registry/usfa-operations; loadUsfaProfileOperations",
         "transform": "One reported nonnegative integer per exact state-qualified FDID and metric; preserve zero and source retrieval edition. Duplicate aggregate projection is not additive.",
         "access": "public",
@@ -5029,6 +5036,27 @@
         "shared source context for TPS, preparation and coaching"
       ],
       "validation": "Exact original integer tuple validation, year ordering, zero and signed values; annual changes only for consecutive positive denominators. No implied operating ownership or revenue."
+    },
+    "discoveryDynamicProviderConsumers": {
+      "scope": "Existing source adapters and retained NERIS station catalog. No expanded source acquisition, ownership assertions or private evidence publication.",
+      "identity": "src/services/discoverySourceContext.ts#discoveryInputBinding: explicit route and native identity must agree; curated evidence must match canonical key, reviewed alias or existing exact key-and-name rule.",
+      "purchasing": "src/services/providerProcurement.ts#providerPurchaseSourceFields: native ID, number, role, state, revision, amount including zero, amount basis, term, deadline and description. ProviderPurchasing and useDiscoverySources share the field mapping. Conflicting native records withheld and reported.",
+      "station": "src/services/nerisStationCatalog.ts#nerisStationDiscoveryFacts: exact parent ID/state, source values and review-only qualifiers; no operating assignment inferred.",
+      "coaching": "src/services/discoverySourceContextCore.ts#serializeDiscoveryCoachFacts: prioritized whole native fields within bounded preparation; catalog retains full detail; documentary facts never equipment inventory or qualified opportunities.",
+      "verification": "Fixture tests for mismatched provider, conflicting purchase rows, native values and NERIS station scope; repository CI pending exact candidate.",
+      "billing": "Original retained/live-existing Medicare row and Medicaid year values: native NPI, dataset, reporting year, service code/place, typed published values including zero, signed Medicaid cents; no provider revenue or operating relationship. Exact NPI and year preparation ranking; no new source acquisition."
+    },
+    "physicianCandidateScope": {
+      "source": "research/clinical-intelligence/physician-npi-candidates-2026-12-02.json",
+      "consumer": "clinical-coverage-national.json -> src/components/ClinicalGeographyCoverage.tsx",
+      "scope": "National and original source state candidate-row counts only. No physician NPI, name, license/source URL, county assignment or provider affiliation delivered. Do not count in confirmed physician or agency metrics.",
+      "validation": "Exact original-state counts independently compared, aggregate schema allowlist, county exclusion and restricted field serialization tests; build read receipt required."
+    },
+    "privateWorkingAccountIdentity": {
+      "scope": "Existing private working pipeline and authority list/aggregate endpoints. Preserve viewer/editor and independent review permissions, existing account binding and signed/revisioned values.",
+      "pipeline": "GET /agencies/:agencyId/working-pipeline accepts expected native identity key, checked in account transaction before row read. Official client sends key and validates response. JSON record identity/revision and append-only prior history binding must agree.",
+      "authority": "GET /agencies/:agencyId/authority and /authority-coverage accept expected SHA-256 of existing account identity material. Exact same material on client and backend, no hash migration. Checked before read in transaction. Profile People and Discovery read-only views, saved decision roles, pre-call and intelligence coverage use bound client.",
+      "verification": "Disposable DB fixtures exercise stale/malformed/duplicate expected keys, role enforcement, history binding and read after identity changes. Client tests exercise exact same hashes and response identity. No production data read or mutated."
     }
   },
   "sourceContextDelivery": {

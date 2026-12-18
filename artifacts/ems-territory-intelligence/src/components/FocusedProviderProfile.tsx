@@ -1782,7 +1782,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
           {/* TOPIC 4: DECISION MAKERS & AUTHORIZED COMMAND ROSTER */}
           {showSection('leadership') && (publicEvidence?.contacts?.length || publicEvidence?.medicalOversight?.length) ? <ProviderPeople evidence={publicEvidence} /> : null}
-          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agencyId={rawAgency.id} autoLoad/></>}
+          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agency={rawAgency} autoLoad/></>}
 
           {showSection('battlecard') && (<ProfileDetail testId="detail-battlecard" icon={Scale} tone="navy" kind="reference" title="Head-to-head comparison" summary={`Recorded incumbent ${agency.installedFleet.defibBrand} vs. benchmark alternative · manufacturer claims, not agency outcomes`}>
           {/* 2. Competitive Battlecard & Head-to-Head Spec Matrix Section */}

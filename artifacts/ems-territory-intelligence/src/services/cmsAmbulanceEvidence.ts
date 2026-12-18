@@ -119,12 +119,35 @@ export function publishedCmsTransportUnits(rows:readonly CmsServiceRow[]):number
 export function cmsDiscoveryFacts(edition:CmsServiceEvidence){
  const text=(v:string|number|null)=>v===null?'Not reported':String(v);
  const money=(v:number|null)=>v===null?'Not reported':String(v)+' USD';
- return edition.rows.map(r=>({topic:'Medicare',detail:[
+ return edition.rows.filter(r=>r.npi===edition.npi).map(r=>({topic:'Medicare',detail:[
   r.organizationName,'Billing NPI '+r.npi,'Reporting year '+edition.reportingYear,r.hcpcs,text(r.description),'Place of service '+r.placeOfService,
   'Provider type '+text(r.providerType),'Reported geography '+text(r.city)+', '+text(r.state),
   'Published service units '+text(r.services),'Beneficiaries (this row) '+text(r.beneficiaries),'Beneficiary-day services '+text(r.beneficiaryDayServices),
   'Average submitted charge '+money(r.averageSubmittedCharge),'Average Medicare allowed '+money(r.averageAllowedAmount),'Average Medicare payment '+money(r.averageMedicarePayment),
-  'Native row '+r.rowKey,'Retrieved '+edition.retrievedAt,
+  'Native row '+r.rowKey,'Dataset '+edition.datasetVersion,'Retrieved '+edition.retrievedAt,
   'Billing organization only. Service units can include mileage; beneficiaries may overlap. Not operating-provider revenue, unique transports, total claims or denial rates.'
- ].join(' · '),source:{label:'CMS provider and service',date:String(edition.reportingYear),url:edition.queryUrl}}));
+ ].join(' · '),source:{label:'CMS provider and service',date:String(edition.reportingYear),url:edition.queryUrl},
+ fields:[
+  {field:'npi',path:'Billing NPI',value:r.npi},
+  {field:'rowKey',path:'Native row key',value:r.rowKey},
+  {field:'reportingYear',path:'Reporting year',value:edition.reportingYear},
+  {field:'datasetVersion',path:'Dataset version',value:edition.datasetVersion},
+  {field:'retrievedAt',path:'Retrieved at',value:edition.retrievedAt},
+  {field:'organizationName',path:'Billing organization',value:r.organizationName},
+  {field:'hcpcs',path:'HCPCS code',value:r.hcpcs},
+  {field:'placeOfService',path:'Place of service',value:r.placeOfService},
+  ...([
+    ['city','Source-reported city',r.city],['state','Source-reported state',r.state],
+    ['providerType','Provider type',r.providerType],['description','HCPCS description',r.description],
+    ['services','Published service units',r.services],['beneficiaries','Row beneficiaries',r.beneficiaries],
+    ['beneficiaryDayServices','Beneficiary-day services',r.beneficiaryDayServices],
+    ['averageSubmittedCharge','Average submitted charge (USD)',r.averageSubmittedCharge],
+    ['averageAllowedAmount','Average allowed amount (USD)',r.averageAllowedAmount],
+    ['averageMedicarePayment','Average Medicare payment (USD)',r.averageMedicarePayment]
+  ] as [string,string,string|number|null][]).flatMap(([field,path,value])=>value===null?[]:[{field,path,value}]),
+  {field:'operatingRelationshipEstablished',path:'Operating relationship established',value:edition.operatingRelationshipEstablished},
+  {field:'endUserValidationRequired',path:'End-user validation required',value:edition.endUserValidationRequired},
+  {field:'denialRateAvailable',path:'Denial rate available',value:edition.denialRateAvailable},
+  {field:'totalClaimCountAvailable',path:'Total claim count available',value:edition.totalClaimCountAvailable},
+ ]}));
 }

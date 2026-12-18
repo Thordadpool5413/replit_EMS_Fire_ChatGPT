@@ -19,13 +19,19 @@ test('shared pipeline validates scope, permissions, optimistic revisions and dur
   for(const uid of ['pipeline-editor','pipeline-editor2','pipeline-viewer','pipeline-outsider'])await db.insert(sessionsTable).values({sid:'ci-'+uid,sess:{user:{id:uid},access_token:'local-test-only'},expire:new Date(Date.now()+60000)});
   const id='ci-working-pipeline',identityKey='FDID:FL:98371',agency={id,name:'CI fixture',stateCode:'FL',registryIdentity:{sourceName:'USFA NFDR',identifier:'98371',stateCode:'FL',name:'CI fixture',sourceUrl:'https://apps.usfa.fema.gov/registry/search'},zollOpportunity:{salesStage:'Target Lead'}};
   await db.insert(agencyRecordsTable).values({id,stateCode:'FL',payload:agency,revision:1});
-  async function request(uid?:string,body?:unknown,headers?:Record<string,string>){
-   const r=await fetch(base+'/agencies/'+id+'/working-pipeline',{method:body===undefined?'GET':'PUT',headers:{'Content-Type':'application/json',...(uid?{Authorization:'Bearer ci-'+uid}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  async function request(uid?:string,body?:unknown,headers?:Record<string,string>,query=''){
+   const r=await fetch(base+'/agencies/'+id+'/working-pipeline'+query,{method:body===undefined?'GET':'PUT',headers:{'Content-Type':'application/json',...(uid?{Authorization:'Bearer ci-'+uid}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
    assert.match(r.headers.get('cache-control')??'',/no-store/);return {status:r.status,body:await r.json()};
   }
   assert.equal((await request()).status,401);assert.equal((await request('pipeline-outsider')).status,403);
   const empty=await request('pipeline-editor');assert.equal(empty.status,200);assert.equal(empty.body.record,null);assert.equal(empty.body.identityKey,identityKey);assert.equal(empty.body.canWrite,true);
   assert.equal((await request('pipeline-viewer')).body.canWrite,false);
+  const keyQuery='?identityKey='+encodeURIComponent(identityKey);
+  assert.equal((await request('pipeline-viewer',undefined,undefined,keyQuery)).status,200);
+  assert.equal((await request('pipeline-viewer',undefined,undefined,'?identityKey=FDID%3AFL%3AOTHER')).status,409);
+  assert.equal((await request('pipeline-viewer',undefined,undefined,'?identityKey=bad')).status,400);
+  assert.equal((await request('pipeline-viewer',undefined,undefined,keyQuery+'&identityKey=FDID%3AFL%3AOTHER')).status,400);
+  assert.equal((await request('pipeline-outsider',undefined,undefined,keyQuery)).status,403);
   const input={stage:'qualified',need:'CI need',authority:'Purchasing role',milestone:'',reference:'CI document',nextAction:'Verify scope',dueDate:'2027-01-01'};
   const write={identityKey,binding:empty.body.binding,expectedRevision:0,confirmed:true,input};
   assert.equal((await request('pipeline-viewer',write)).status,403);assert.equal((await request('pipeline-editor',{...write,confirmed:false})).status,400);
@@ -44,11 +50,16 @@ test('shared pipeline validates scope, permissions, optimistic revisions and dur
   assert.equal((await request('pipeline-editor',{...write,expectedRevision:2,input:{...input,commercialValue:{...commercialValue,amount:'-1'}}})).status,400);
   assert.equal((await request('pipeline-editor',write)).status,409);
   const audit=await db.select().from(workingPipelineHistoryTable).where(eq(workingPipelineHistoryTable.agencyId,id));assert.equal(audit.length,2);assert.ok(audit.some(r=>r.revision===2&&r.actorUid==='pipeline-editor2'));
+  // Disposable database fixture: inconsistent provenance on a prior revision may not become a new history entry.
+  await db.update(workingPipelineHistoryTable).set({binding:'b'.repeat(64)}).where(eq(workingPipelineHistoryTable.agencyId,id));
+  assert.equal((await request('pipeline-editor',{...write,expectedRevision:2,input:{...input,commercialValue}})).status,503);
+  await db.update(workingPipelineHistoryTable).set({binding:empty.body.binding}).where(eq(workingPipelineHistoryTable.agencyId,id));
   const [saved]=await db.select().from(agencyRecordsTable).where(eq(agencyRecordsTable.id,id));assert.equal(saved.revision,1);assert.deepEqual(saved.payload.zollOpportunity,agency.zollOpportunity);
   await db.insert(agencyRecordsTable).values({id:id+'-duplicate',stateCode:'FL',payload:{...agency,id:id+'-duplicate'},revision:1});
   assert.equal((await request('pipeline-viewer')).status,409);
   await db.delete(agencyRecordsTable).where(eq(agencyRecordsTable.id,id+'-duplicate'));
   await db.update(agencyRecordsTable).set({payload:{...agency,name:'Changed name'}}).where(eq(agencyRecordsTable.id,id));
+  assert.equal((await request('pipeline-viewer',undefined,undefined,keyQuery)).status,409);
   assert.equal((await request('pipeline-viewer')).status,409);
   assert.equal((await request('pipeline-editor',{...write,expectedRevision:2})).status,409);
  }finally{await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));await pool.end();}

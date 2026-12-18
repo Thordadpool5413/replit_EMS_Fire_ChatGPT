@@ -149,3 +149,10 @@ test('retained contract identifiers and otherwise omitted typed lifecycle fields
  assert.equal(matchesDiscoverySourceSearch({...f,detail:'Short summary omits original value'},'warrantyEnds 2027-01-15'),true);
  assert.equal(matchesDiscoverySourceSearch(f,'warranty missing-value'),false);
 });
+
+test('dynamic payer preparation prioritizes independently requested NPI and reporting year',()=>{
+ const facts=Array.from({length:20},(_,i)=>({topic:'Medicaid',detail:'Retained billing history',source:{label:'Source',date:'2024',url:'https://example.gov'},fields:[{field:'npi',path:'Billing NPI',value:'123456789'+String(i%10)},{field:'year',path:'Reporting year',value:i===19?'2023':'2024'},{field:'paidCents',path:'Published paid amount (integer cents)',value:i===19?-125:0}]}));
+ const result=serializeDiscoveryCoachFacts(facts,'Medicaid reporting year 2023 for NPI 1234567899');
+ assert.match(result[0],/Reporting year: 2023/);
+ assert.match(result[0],/Published paid amount \(integer cents\): -125/);
+});

@@ -1046,6 +1046,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
         for(const date of [term.publishedOn,term.awardedOn,term.spendBy])if(date)assert.ok(card.detail?.includes(date));
         commercialDeliveryChecks.funding++;
       }
+      retainedPathReview.checkCapabilities(brief.nerisDepartmentNative ?? [],brief.evidence?.serviceCapabilities ?? []);
       for(const capability of brief.evidence?.serviceCapabilities??[]){
         assert.ok(cards.operations.some(card=>card.label===capability.label&&card.value===capability.value&&card.source.url===capability.source.url&&card.source.date===capability.source.date));
         commercialDeliveryChecks.serviceCapabilities++;

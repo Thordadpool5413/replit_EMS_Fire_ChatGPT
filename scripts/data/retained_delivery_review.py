@@ -35,6 +35,18 @@ def investigate_inputs(root, out, revision, investigations):
         if item["investigationStatus"] != "source_specific_review_required":
             continue
         group = item["group"]
+        if group == "service-capabilities" and item["field"] == "source.excerpt":
+            native = sources.get("neris-native-sources", {})
+            delivered = sources.get("neris-delivered-capabilities", {})
+            if (native.get("rows") and delivered.get("rows") and not sources.get(group, {}).get("rows")
+                    and not native["fields"].get("excerpt") and not delivered["fields"].get("source.excerpt")
+                    and all(native["fields"].get(k) == native["rows"] for k in ("label", "url", "date"))):
+                item.update(investigationStatus="structured_neris_source_without_excerpt",
+                            checkedInput={"rows":native["rows"], "populatedLeaves":0,
+                                          "capabilityRows":delivered["rows"],
+                                          "scope":"Provider-matched structured NERIS directory sources and delivered capabilities"},
+                            action="Keep the optional excerpt empty. Preserve the directory label, date and URL.")
+                continue
         source = sources.get(group)
         if not source or not source["rows"]:
             continue

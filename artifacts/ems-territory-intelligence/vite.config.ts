@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'path';
 import { execFileSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
@@ -63,6 +63,7 @@ export default defineConfig({
           }
         }
         const directory = path.dirname(process.env.ATLAS_BUILD_LOADER_RECEIPT!);
+        mkdirSync(directory,{recursive:true});
         writeFileSync(path.join(directory, 'browser-modules.json'), JSON.stringify({sourceCommit, modules}));
       },
     },

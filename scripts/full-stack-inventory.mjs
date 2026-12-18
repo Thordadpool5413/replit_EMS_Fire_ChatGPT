@@ -271,9 +271,9 @@ const reviewedSourceContracts=new Map(Object.entries({
   },
   "research/clinical-intelligence/physician-npi-candidates-2026-12-02.json": {
     "purpose": "retained_research_value_reconciliation_pending",
-    "scope": "Physician NPI identity research; state-only unconfirmed candidate-row counts delivered without professional identity or provider affiliation.",
+    "scope": "Physician NPI identity research; explicitly authorized professional names and NPIs as unconfirmed original-state candidates; no license, source URL, county or provider affiliation.",
     "consumer": "artifacts/ems-territory-intelligence/build/assembleProviders.ts",
-    "remainingVerification": "Verify exact aggregate build and geography consumer; retain restricted identities and do not promote unconfirmed medical oversight relationships."
+    "remainingVerification": "Verify exact allowlisted rows and geography consumer; preserve unconfirmed status and prohibit medical oversight relationship promotion."
   },
   "research/financial-intelligence/municipal-monitor-purchasing-observations-2026-12-02.json": {
     "purpose": "retained_research_value_reconciliation_pending",

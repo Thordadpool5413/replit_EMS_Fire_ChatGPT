@@ -44,6 +44,14 @@ class FederalFieldInvestigation(unittest.TestCase):
                          "conditional_source_failure_diagnostic")
         self.assertEqual(classify_unobserved({"group": "equipment", "field": "warrantyEnds"}, None)["investigationStatus"],
                          "source_specific_review_required")
+        for group in ("neris-native-metrics", "nfirs-native-metrics"):
+            for field in ("clinicalObservation.numerator", "denialPayer", "comparison", "format", "source.excerpt"):
+                self.assertEqual(classify_unobserved({"group":group,"field":field},None)["investigationStatus"],
+                                 "not_applicable_to_native_incident_contract")
+            self.assertEqual(classify_unobserved({"group":group,"field":"nativeOperationalSource.firstCallEpochMs"},None)["investigationStatus"],
+                             "source_specific_review_required")
+        self.assertEqual(classify_unobserved({"group":"operations","field":"clinicalObservation.numerator"},None)["investigationStatus"],
+                         "source_specific_review_required")
 
 
 if __name__ == "__main__":

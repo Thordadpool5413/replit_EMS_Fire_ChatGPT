@@ -6,7 +6,7 @@ import {ProviderServiceGeography} from './ProviderServiceGeography';
 import {UsfaGeographicOperations} from './UsfaGeographicOperations';
 import './ClinicalGeographyCoverage.css';
 import {ClinicalEvidenceDirectory} from './ClinicalEvidenceDirectory';
-import {physicianCandidateCount} from '../services/physicianCandidateCoverage';
+import {physicianCandidateCount,physicianCandidateRows} from '../services/physicianCandidateCoverage';
 import {HeldClinicalRosterDirectory} from './HeldClinicalRosterDirectory';
 import { HistoricalStationSourceRecords } from './HistoricalStationSourceRecords';
 import {FederalGrantArchiveGeography} from './RetainedFederalGrantArchive';
@@ -50,6 +50,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
   const reconciliation=query.data?.physicianReconciliation;
   const candidates=query.data?.physicianCandidateCoverage;
   const candidateCount=candidates?physicianCandidateCount(candidates,state,county):undefined;
+  const candidateRows=candidates?physicianCandidateRows(candidates,state,county):undefined;
   const localPhysicians=reconciliation?Object.values(reconciliation.byNpi).filter(entry=>entry.routes.some(route=>(state==='all'||route.state===state)&&(!county||route.counties.includes(county)))).length:undefined;
   return <section className="cg-coverage" aria-label="Clinical and billing evidence by geography">
     <h3 className="cg-coverage__title"><HeartPulse size={18} aria-hidden="true"/> Provider intelligence · {county?'County '+county:state==='all'?'United States':state}</h3>
@@ -64,7 +65,7 @@ export function ClinicalGeographyCoverage({state='all',county}:{state?:string;co
     <ClinicalEvidenceDirectory profiles={query.data?.clinicalProfiles} state={state} county={county}/>
     {!county&&state==='all'&&query.data?.physicianApiQueries&&<PhysicianApiQueryReceipts queries={query.data.physicianApiQueries}/>}
     <HeldClinicalRosterDirectory rows={query.data?.heldClinicalRoster} resolved={query.data?.resolvedClinicalRoster} state={state} county={county}/>
-    {candidates&&<details><summary>Retained physician identity candidate coverage</summary><p>Source observation {candidates.observedOn}. These are unconfirmed research rows, not distinct verified clinicians, medical directors or provider relationships.</p>{candidateCount===undefined?<p>Source geography is state-level only; no county or provider assignment is established.</p>:<dl className="cg-coverage__metrics"><div><dt>Candidate rows in this geography</dt><dd>{candidateCount.toLocaleString('en-US')}</dd></div></dl>}<p>Professional names, NPIs and license identifiers are not included in this public projection.</p></details>}
+    {candidates&&<details><summary>Retained physician identity candidate coverage</summary><p>Source observation {candidates.observedOn}. These are unconfirmed research rows, not distinct verified clinicians, medical directors or provider relationships.</p>{candidateCount===undefined?<p>Source geography is state-level only; no county or provider assignment is established.</p>:<dl className="cg-coverage__metrics"><div><dt>Candidate rows in this geography</dt><dd>{candidateCount.toLocaleString('en-US')}</dd></div></dl>}{candidateRows?.length?<ul>{candidateRows.map((row,index)=><li key={row.state+'/'+row.npi+'/'+index}><strong>{row.registryName}</strong> · NPI {row.npi} · {row.state} · Unconfirmed identity candidate</li>)}</ul>:candidateCount!==undefined&&candidateRows===undefined?<p>Professional identity details unavailable in this cached edition.</p>:null}<p>No license identifier, individual source URL, county, confirmed medical-director role, provider affiliation or contact details are included. Not eligible for confirmed clinical, provider or sales calculations.</p></details>}
     {reconciliation&&<details><summary>Retained physician CMS reconciliation</summary><dl className="cg-coverage__metrics">
       <div><dt>Distinct physicians linked in this geography</dt><dd>{localPhysicians?.toLocaleString('en-US')}</dd></div>
       {!county&&state==='all'&&<><div><dt>Retained physician identities nationally</dt><dd>{reconciliation.retainedNpis.toLocaleString('en-US')}</dd></div><div><dt>Retained identities without a verified provider route</dt><dd>{reconciliation.unlinkedNpis.toLocaleString('en-US')}</dd></div></>}

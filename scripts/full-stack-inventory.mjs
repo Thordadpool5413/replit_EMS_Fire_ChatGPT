@@ -147,15 +147,37 @@ const clientCalls=new Map(Object.entries({
 }));
 for(const path of sources){
  const sf=parse(path);
+ const bindings=new Map();
+ function shape(n){
+  if(ts.isStringLiteral(n)||ts.isNoSubstitutionTemplateLiteral(n))return n.text;
+  if(ts.isTemplateExpression(n))return n.head.text+n.templateSpans.map(span=>':param'+span.literal.text).join('');
+  if(ts.isIdentifier(n))return bindings.get(n.text)??':param';
+  if(ts.isBinaryExpression(n)&&n.operatorToken.kind===ts.SyntaxKind.PlusToken){
+   const left=shape(n.left);
+   if(ts.isParenthesizedExpression(n.right)&&ts.isConditionalExpression(n.right.expression)){
+    const {whenTrue,whenFalse}=n.right.expression;
+    if([whenTrue,whenFalse].every(v=>shape(v)===''||shape(v).startsWith('?')))return left;
+   }
+   return left+shape(n.right);
+  }
+  return ':param';
+ }
  walk(sf,n=>{
+  if(ts.isVariableDeclaration(n)&&ts.isIdentifier(n.name)&&n.initializer&&n.name.text==='url'){
+   const value=shape(n.initializer);
+   if(value.startsWith('/api/'))bindings.set(n.name.text,value);
+  }
   const add=(key,kind)=>{
    if(!frontendRoutes.has(key))frontendRoutes.set(key,[]);
    frontendRoutes.get(key).push({path,line:line(sf,n),kind,staticEntryPaths:reach.get(path)??[]});
   };
   if(ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&n.expression.text.startsWith('use'))
    add(n.expression.text,'hook_call');
-  if(!ts.isStringLiteral(n)&&!ts.isNoSubstitutionTemplateLiteral(n)&&!ts.isTemplateExpression(n))return;
-  let value=ts.isTemplateExpression(n)?n.head.text+n.templateSpans.map(span=>':param'+span.literal.text).join(''):n.text;
+  const plus=node=>node&&ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.PlusToken;
+  if(plus(n.parent)||(!plus(n)&&!ts.isStringLiteral(n)&&!ts.isNoSubstitutionTemplateLiteral(n)&&!ts.isTemplateExpression(n)))return;
+  let value=shape(n);
+  if(path.endsWith('/replitAgencyApi.ts')&&value.startsWith('/agencies'))value='/api'+value;
+  if(path.endsWith('/sharedEvidenceReplit.ts')&&value===''&&ts.isCallExpression(n.parent)&&n.parent.arguments[2]===n&&n.parent.expression.getText(sf)==='request')value='/api/evidence';
   if(path.endsWith('/sharedEvidenceReplit.ts')&&value.startsWith('/workspaces/'))value='/api/evidence'+value;
   if(value.startsWith('/api/'))add(routeKey(value),'url_shape');
  });
@@ -164,8 +186,18 @@ const tableSymbols=new Map(tables.map(t=>[t.symbol,t]));
 for(const table of tables)table.backendReferences=[];
 for(const path of tracked.filter(p=>p.startsWith('artifacts/api-server/src/')&&p.endsWith('.ts')&&!p.includes('.test.'))){
   const sf=parse(path);
+  const aliases=new Map();
+  for(const statement of sf.statements){
+   if(!ts.isImportDeclaration(statement)||statement.moduleSpecifier.text!=='@workspace/db')continue;
+   const imports=statement.importClause?.namedBindings;
+   if(!imports||!ts.isNamedImports(imports))continue;
+   for(const spec of imports.elements){
+    const table=tableSymbols.get((spec.propertyName??spec.name).text);
+    if(table)aliases.set(spec.name.text,table);
+   }
+  }
   walk(sf,n=>{
-   const table=ts.isIdentifier(n)&&tableSymbols.get(n.text);
+   const table=ts.isIdentifier(n)&&aliases.get(n.text);
    if(table&&!ts.isImportSpecifier(n.parent))
     table.backendReferences.push({path,line:line(sf,n),staticEntryPaths:reach.get(path)??[]});
   });

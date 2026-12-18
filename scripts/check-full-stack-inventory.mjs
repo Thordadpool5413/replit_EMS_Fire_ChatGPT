@@ -95,3 +95,8 @@ for(const endpoint of report.endpoints){
 }
 assert.ok(report.endpoints.find(e=>e.route==='/fema/afg-grants').frontendReferences.some(r=>r.kind==='hook_call'));
 assert.ok(report.endpoints.find(e=>e.route==='/evidence/workspaces/:workspaceId/role').frontendReferences.some(r=>r.path.endsWith('/sharedEvidenceReplit.ts')));
+
+for(const name of ['working_pipeline','working_pipeline_history','facility_equipment_observations','agency_authority_observations','provider_source_snapshots'])
+ assert.ok(report.tables.find(t=>t.table===name)?.backendReferences.length,name);
+for(const route of ['/agencies/:agencyId/authority/:submissionId/review','/agencies/:agencyId/coordinate-decisions','/agencies/:agencyId/working-pipeline'])
+ assert.ok(report.endpoints.find(e=>e.route===route)?.frontendReferences.length,route);

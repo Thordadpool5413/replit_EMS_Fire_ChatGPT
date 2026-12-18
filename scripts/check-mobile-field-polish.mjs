@@ -91,6 +91,8 @@ try {
   const destinations = ['Agencies','Field Work','Reports'];
   await ev('document.querySelector(".pi-mobile-more").open=true');
   const extra = await ev('[...document.querySelectorAll(".pi-mobile-more__link")].map(e=>e.textContent.trim())');
+  const required = new Map([['Data health & sync','NPI Check Digit'],['Federal sources','Nationwide Federal Registry']]);
+  for (const label of required.keys()) assert.ok(extra.includes(label),label);
   for (const destination of [...destinations,...extra]) {
     await ev('document.querySelector(".pi-mobile-more").open=true');
     await ev('(()=>{const b=[...document.querySelectorAll(".pi-mobile-nav button")].find(b=>(b.getAttribute("aria-label")||b.textContent).trim()==='+JSON.stringify(destination)+');if(!b)throw Error("Missing destination");b.click()})()');
@@ -98,6 +100,7 @@ try {
       .some(button => (button.getAttribute('aria-label') || button.textContent).trim() === ${JSON.stringify(destination)})`,
       'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
+    if (required.has(destination)) await waitFor(cdp,'document.body.textContent.includes('+JSON.stringify(required.get(destination))+')',destination,30000);
     await reads.collect(); await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'workspace-'+destination.replace(/[^a-z0-9]+/gi,'-')+'.png'),Buffer.from(shot.result.data,'base64'));
@@ -107,18 +110,6 @@ try {
     assert.ok(pageWidth<=391,'Workspace overflow '+destination);
   }
 
-  const settings = '[...document.querySelectorAll(".pi-mobile-nav button")].find(b=>/settings|help|sources/i.test(b.textContent+" "+b.getAttribute("aria-label")))';
-  if (await ev('Boolean('+settings+')')) {
-    for (const [title,expected] of [['Data status & sync','NPI Check Digit'],['Source directory','Nationwide Federal Registry']]) {
-      await ev('document.querySelector(".pi-mobile-more").open=true');
-      await ev('('+settings+').click()');
-      const button = '[...document.querySelectorAll(".workspace-destination")].find(b=>b.textContent.includes('+JSON.stringify(title)+'))';
-      await waitFor(cdp,'Boolean('+button+')',title,30000);
-      await ev('('+button+').click()');
-      await waitFor(cdp,'document.body.textContent.includes('+JSON.stringify(expected)+')',expected,30000);
-      await reads.collect(); await coverage?.collect();
-    }
-  }
   for (const [query,selector,name] of [
     ['?state=FL','.county-inspector-panel','state'],
     ['?state=FL&county=Alachua%20County','.county-city-directory-panel','county']

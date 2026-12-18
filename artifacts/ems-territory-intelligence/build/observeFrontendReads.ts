@@ -12,7 +12,7 @@ export function observeFrontendReads(): Plugin {
     apply: 'build',
     transform(code, id) {
       if (!id.includes('/src/') || id.includes('/node_modules/') ||
-          !/\.[jt]sx?$/.test(id) || !/from\s*["'][^"']*(?:data\/|CountyData|CountiesDatabase|GeographicData)/.test(code)) return;
+          !/\.[jt]sx?$/.test(id) || !/from\s*["'][^"']*(?:data\/|CountyData|CountiesDatabase|GeographicData|\.json\.gz)/.test(code)) return;
       const file = ts.createSourceFile('consumer.js',code,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
       const options = {allowJs:true,noLib:true,noResolve:true};
       const host = ts.createCompilerHost(options);

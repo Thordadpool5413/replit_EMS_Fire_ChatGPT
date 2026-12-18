@@ -333,10 +333,12 @@ try {
       await ev('(()=>{const selector=document.querySelector(".acp-nav-select");if(selector.getBoundingClientRect().height>0){selector.value=' + JSON.stringify(topic) + ';selector.dispatchEvent(new Event("change",{bubbles:true}));return}const tab=document.querySelector("[data-section=' + topic + ']");if(tab){tab.click();return}const more=document.querySelector("[aria-label=\\"Additional account detail\\"]");more.value=' + JSON.stringify(topic) + ';more.dispatchEvent(new Event("change",{bubbles:true}))})()');
         if (topic==='discovery_coach') await waitFor(cdp,'document.querySelector(".discovery-question")?.innerText.includes("What would make this conversation worthwhile for you today?")','retained Discovery question',30000);
       }
-      await waitFor(cdp,'Boolean(document.querySelector("[data-testid=profile-bottom-details] summary"))','planning details',30000);
-      await ev('document.querySelector("[data-testid=profile-bottom-details] summary").click()');
-      await ev('document.querySelector("[data-testid=profile-bottom-details] button[title*=PulseIQ]").click()');
-      await waitFor(cdp,'document.body.innerText.includes("A transparent 0–100 priority score")','retained glossary explanation',30000);
+      const definition = 'document.querySelector(\'[data-testid=profile-bottom-details] button[title^="What is PulseIQ"]\')';
+      await waitFor(cdp,'Boolean('+definition+')','PulseIQ glossary control',30000);
+      await ev('(()=>{const b='+definition+';const details=b.closest("details");if(!details.open)details.querySelector("summary").click();b.scrollIntoView({block:"center"});})()');
+      await ev('(()=>{const b='+definition+';if(b.getAttribute("aria-expanded")!=="true")b.click()})()');
+      await waitFor(cdp,'document.querySelector(\'[role=dialog][aria-label^="PulseIQ"]\')?.textContent.includes("A transparent 0–100 priority score")','retained glossary explanation',30000);
+      await ev('document.querySelector(\'button[aria-label="Close definition"]\').click()');
       console.log('PASS retained Discovery and PulseIQ glossary text');
     }
     for (const topic of scenario.topics) {

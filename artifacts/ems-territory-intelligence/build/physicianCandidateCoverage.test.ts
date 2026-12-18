@@ -1,17 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildPhysicianCandidateCoverage} from './physicianCandidateCoverage';
-import {physicianCandidateCount,validatePhysicianCandidateCoverage} from '../src/services/physicianCandidateCoverage';
-test('candidate count projection preserves source geography without person identity or affiliation',()=>{
- const observedOn='2026-12-02',row={state:'WI',observedOn,identityStatus:'candidate_pending_independent_license_and_affiliation_corroboration',registryName:'Fixture private name',npi:'0000000000',registryLicense:'private license',sourceUrl:'https://example.invalid/private-id'};
+import {physicianCandidateCount,physicianCandidateRows,validatePhysicianCandidateCoverage} from '../src/services/physicianCandidateCoverage';
+test('authorized candidate projection preserves professional names and NPIs only at source-state scope',()=>{
+ const observedOn='2026-12-02',row={state:'WI',observedOn,identityStatus:'candidate_pending_independent_license_and_affiliation_corroboration',registryName:'Fixture Candidate',npi:'0000000000',registryLicense:'fixture license',sourceUrl:'https://example.invalid/private-id',providerKey:'not authorized',county:'55001'};
  const result=buildPhysicianCandidateCoverage({observedOn,rows:[row,{...row,state:'MN'},row]});
+ assert.equal(result.schemaVersion,2);
  assert.equal(result.candidateRows,3);
  assert.equal(physicianCandidateCount(result,'WI'),2);
  assert.equal(physicianCandidateCount(result,'FL'),0);
  assert.equal(physicianCandidateCount(result,'WI','55001'),undefined);
+ assert.equal(physicianCandidateRows(result,'WI','55001'),undefined);
+ assert.equal(physicianCandidateRows(result,'WI')?.length,2);
+ assert.equal(physicianCandidateRows(result,'all')?.length,3);
+ assert.deepEqual(physicianCandidateRows(result,'MN')?.[0],{state:'MN',registryName:row.registryName,npi:row.npi,identityStatus:row.identityStatus});
  const serialized=JSON.stringify(result);
- for(const forbidden of ['Fixture private name','0000000000','private license','private-id','registryName','npi','sourceUrl'])assert.ok(!serialized.includes(forbidden));
+ for(const forbidden of ['fixture license','private-id','registryLicense','sourceUrl','providerKey','55001'])assert.ok(!serialized.includes(forbidden));
  assert.throws(()=>validatePhysicianCandidateCoverage({...result,states:{WI:99}}));
  assert.throws(()=>validatePhysicianCandidateCoverage({...result,rawRows:[row]}));
+ assert.throws(()=>validatePhysicianCandidateCoverage({...result,rows:[row,row,row]}));
  assert.throws(()=>buildPhysicianCandidateCoverage({observedOn,rows:[{...row,identityStatus:'verified'}]}));
+ const legacy=validatePhysicianCandidateCoverage({schemaVersion:1,scope:'state-only-unconfirmed-candidate-rows',observedOn,candidateRows:1,states:{WI:1}});
+ assert.equal(physicianCandidateRows(legacy,'WI'),undefined);
+ assert.equal(physicianCandidateCount(legacy,'WI'),1);
 });

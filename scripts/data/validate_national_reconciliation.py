@@ -1058,17 +1058,20 @@ def validate(d):
     equipment_population_verification={"portfolioOriginalDelivery":{**dict(portfolio_delivery),"statesWithMentions":dict(portfolio_states),"directoryCountiesWithMentions":len(portfolio_counties)},"assetLifecycle":dict(asset_context_counts),"providers":len(equipment_population),"evaluations":len(equipment_population)*4,"equipmentCounts":dict(equipment_counts),"reportedServiceCounts":dict(class_counts)}
     print("National canonical equipment population and service segmentation: "+json.dumps(equipment_population_verification))
     expected["provider-geography"]=len(profiles)
-    # Original retained candidate rows contribute state-level counts only.
-    # Exact dictionary equality also prohibits publishing any raw identity fields.
+    # Explicitly authorized public candidate identity allowlist; state-only scope.
+    # Exact equality prohibits extra identity, license, source and affiliation fields.
     clinical_coverage=read(d/"clinical-coverage-national.json")
     candidate_source=read(Path("research/clinical-intelligence/physician-npi-candidates-2026-12-02.json"))
-    candidate_states=Counter()
+    candidate_states=Counter();candidate_rows=[]
     for candidate in candidate_source["rows"]:
         assert candidate["identityStatus"]=="candidate_pending_independent_license_and_affiliation_corroboration"
         assert candidate["observedOn"]==candidate_source["observedOn"] and candidate["state"] in clinical_coverage["states"]
         candidate_states[candidate["state"]]+=1
-    physician_candidate_scope_receipt={"schemaVersion":1,"scope":"state-only-unconfirmed-candidate-rows","observedOn":candidate_source["observedOn"],"candidateRows":len(candidate_source["rows"]),"states":dict(candidate_states)}
-    assert clinical_coverage["physicianCandidateCoverage"]==physician_candidate_scope_receipt, "Candidate count or restricted-field publication mismatch"
+        assert type(candidate["registryName"]) is str and candidate["registryName"].strip()
+        assert type(candidate["npi"]) is str and len(candidate["npi"])==10 and candidate["npi"].isascii() and candidate["npi"].isdigit()
+        candidate_rows.append({k:candidate[k] for k in ("state","registryName","npi","identityStatus")})
+    physician_candidate_scope_receipt={"schemaVersion":2,"scope":"state-only-unconfirmed-candidate-rows","observedOn":candidate_source["observedOn"],"candidateRows":len(candidate_source["rows"]),"states":dict(candidate_states),"rows":candidate_rows}
+    assert clinical_coverage["physicianCandidateCoverage"]==physician_candidate_scope_receipt, "Authorized candidate value, count, or restricted-field publication mismatch"
     physician_ledger=clinical_coverage["physicianReconciliation"]["byNpi"]
     expected["physician-cms"]=len(physician_ledger)
     raw_dir=Path("artifacts/ems-territory-intelligence/src/data")

@@ -5049,8 +5049,8 @@
     "physicianCandidateScope": {
       "source": "research/clinical-intelligence/physician-npi-candidates-2026-12-02.json",
       "consumer": "clinical-coverage-national.json -> src/components/ClinicalGeographyCoverage.tsx",
-      "scope": "National and original source state candidate-row counts only. No physician NPI, name, license/source URL, county assignment or provider affiliation delivered. Do not count in confirmed physician or agency metrics.",
-      "validation": "Exact original-state counts independently compared, aggregate schema allowlist, county exclusion and restricted field serialization tests; build read receipt required."
+      "scope": "Explicitly authorized national and original source state research candidates: retain professional name, NPI and unresolved identity status only. No license/source URL, contact details, county assignment or provider affiliation. Exclude from confirmed physician, medical direction, agency and commercial calculations.",
+      "validation": "Exact original-state counts and authorized source name/NPI/status rows independently compared; explicit schema allowlist, legacy aggregate compatibility, county exclusion and restricted field serialization tests; build read receipt required."
     },
     "privateWorkingAccountIdentity": {
       "scope": "Existing private working pipeline and authority list/aggregate endpoints. Preserve viewer/editor and independent review permissions, existing account binding and signed/revisioned values.",

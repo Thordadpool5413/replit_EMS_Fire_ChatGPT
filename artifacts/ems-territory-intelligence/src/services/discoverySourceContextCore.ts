@@ -122,7 +122,13 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
    const fields=[...o.fields.filter(prioritized),...o.fields.filter(v=>!prioritized(v)&&(v.field.startsWith('assetContext.')||/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))),...o.fields.filter(v=>!prioritized(v)&&!v.field.startsWith('assetContext.')&&!/^(amount|quantity|family|matchedText|sourceField|role|contractStartsOn|contractEndsOn|title|status|model|manufacturer|eventDate|amountBasis|transactionId|npi|reportingYear|reportingPeriod|label|value|unit|rate_type|claimLines|paidCents)$/i.test(v.field))];for(const v of fields){if(/^source\./.test(v.field))continue;const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+55<=1800)out+=part;}
    if(dimension){const q=' | Discovery question: '+safe(o.question,320);if(out.length+q.length+48<=1800)out+=q;}
    if(out.length+48<=1800)out+=' | See full retained values in Sources.';
-  }else out+=' | '+safe(f.detail,Math.max(0,1800-out.length-3));
+  }else {
+   // Dynamic records keep their native IDs, zero values and other requested
+   // fields whole rather than relying on an arbitrarily truncated description.
+   const fields=[...(f.fields??[])].sort((a,b)=>requestedRetainedField(b,normalizedQuery)-requestedRetainedField(a,normalizedQuery));
+   for(const v of fields){const part=' | '+safe(v.path,120)+': '+String(v.value).replace(/[\u0000-\u001f\u007f]/g,' ');if(out.length+part.length+180<=1800)out+=part;}
+   const detail=safe(f.detail,Math.max(0,1800-out.length-3));if(detail)out+=' | '+detail;
+  }
   return out.slice(0,1800);
  });
 }

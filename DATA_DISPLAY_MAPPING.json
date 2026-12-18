@@ -3551,7 +3551,14 @@
         "category": "operations",
         "root": "usfaMetricRows",
         "subject": "Dated USFA registry department-level station and personnel observations",
-        "fields": ["registryKey", "label", "value", "source.label", "source.date", "source.url"],
+        "fields": [
+          "registryKey",
+          "label",
+          "value",
+          "source.label",
+          "source.date",
+          "source.url"
+        ],
         "storage": "public/registry/usfa-operations; loadUsfaProfileOperations",
         "transform": "One reported nonnegative integer per exact state-qualified FDID and metric; preserve zero and source retrieval edition. Duplicate aggregate projection is not additive.",
         "access": "public",
@@ -5029,6 +5036,14 @@
         "shared source context for TPS, preparation and coaching"
       ],
       "validation": "Exact original integer tuple validation, year ordering, zero and signed values; annual changes only for consecutive positive denominators. No implied operating ownership or revenue."
+    },
+    "discoveryDynamicProviderConsumers": {
+      "scope": "Existing source adapters and retained NERIS station catalog. No expanded source acquisition, ownership assertions or private evidence publication.",
+      "identity": "src/services/discoverySourceContext.ts#discoveryInputBinding: explicit route and native identity must agree; curated evidence must match canonical key, reviewed alias or existing exact key-and-name rule.",
+      "purchasing": "src/services/providerProcurement.ts#providerPurchaseSourceFields: native ID, number, role, state, revision, amount including zero, amount basis, term, deadline and description. ProviderPurchasing and useDiscoverySources share the field mapping. Conflicting native records withheld and reported.",
+      "station": "src/services/nerisStationCatalog.ts#nerisStationDiscoveryFacts: exact parent ID/state, source values and review-only qualifiers; no operating assignment inferred.",
+      "coaching": "src/services/discoverySourceContextCore.ts#serializeDiscoveryCoachFacts: prioritized whole native fields within bounded preparation; catalog retains full detail; documentary facts never equipment inventory or qualified opportunities.",
+      "verification": "Fixture tests for mismatched provider, conflicting purchase rows, native values and NERIS station scope; repository CI pending exact candidate."
     }
   },
   "sourceContextDelivery": {

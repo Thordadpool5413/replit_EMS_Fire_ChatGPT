@@ -40,3 +40,23 @@ class DeliveryReviewTests(unittest.TestCase):
             self.assertEqual(items[1]["investigationStatus"],"unpopulated_in_checked_adapter_inputs")
             with self.assertRaises(AssertionError):
                 investigate_inputs(root,root,"stale",items)
+
+    def test_directory_source_requires_matched_delivery_and_complete_metadata(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "reconciliation-source-historical-stations.json").write_text('{"records":[]}')
+            fields = {"label":1, "date":1, "url":1}
+            sources = {"neris-native-sources":{"rows":1,"fields":fields},
+                       "neris-delivered-capabilities":{"rows":2,"fields":{}}}
+            def status():
+                (root / "build-loader-reads.json").write_text(json.dumps(
+                    {"sourceCommit":"s","retainedPathReview":sources}))
+                item = {"group":"service-capabilities","field":"source.excerpt",
+                        "investigationStatus":"source_specific_review_required"}
+                investigate_inputs(root,root,"s",[item])
+                return item["investigationStatus"]
+            self.assertEqual(status(),"structured_neris_source_without_excerpt")
+            fields["excerpt"] = 1
+            self.assertEqual(status(),"source_specific_review_required")
+            del fields["excerpt"], fields["url"]
+            self.assertEqual(status(),"source_specific_review_required")

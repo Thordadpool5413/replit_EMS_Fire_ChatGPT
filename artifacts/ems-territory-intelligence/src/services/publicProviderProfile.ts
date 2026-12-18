@@ -5,7 +5,7 @@ import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { getEmsJurisdictionSourceCoverage } from '../data/stateEmsSourceCoverage';
 import { addressText, addressMatchLabel } from './providerLocationContract';
 import { floridaRegistryIdentity, loadFloridaRoster } from './floridaEmsRoster';
-import { enrichRegistryRow, listingLocation, LISTING_LOCATION_LABELS, loadNationalLocationState, primaryAssociationLabel, providerProfileCountyFips } from './nationalLocationSnapshot';
+import { retainedZipReview, enrichRegistryRow, listingLocation, LISTING_LOCATION_LABELS, loadNationalLocationState, primaryAssociationLabel, providerProfileCountyFips } from './nationalLocationSnapshot';
 import { loadSourceDirectoryManifest, loadSourceDirectoryState } from './nationalSourceDirectory';
 import { loadNerisStateCatalog, nerisAddressText, nerisObjectUrl } from './nerisStationCatalog';
 import { registryIdentityLabel, registryIdentityKey, snapshotRegistryIdentity, type RegistryIdentity } from './registryAccountLink';
@@ -209,7 +209,7 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
       : undefined,
     locationLabel: location.match && location.status === 'mapped'
       ? addressMatchLabel(location.match)
-      : deactivation ? 'NPI deactivation reported ' + deactivation : LISTING_LOCATION_LABELS[location.status],
+      : deactivation ? 'NPI deactivation reported ' + deactivation : [LISTING_LOCATION_LABELS[location.status],retainedZipReview(row,locations,location)].filter(Boolean).join(' · '),
     coordinates: acceptedSite && location.match ? { latitude: location.match.latitude, longitude: location.match.longitude } : undefined,
     directionsUrl: acceptedSite ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addressText(acceptedSite)) : undefined,
     source: { name: source === 'USFA' ? 'USFA Fire Department Registry' : 'CMS NPPES', url: identity?.sourceUrl ?? (source === 'USFA' ? 'https://apps.usfa.fema.gov/registry/search' : sourceUrl), date: sourceDate },

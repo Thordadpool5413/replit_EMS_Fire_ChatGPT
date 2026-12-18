@@ -56,18 +56,18 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
   action:'Verify '+p.label+' workflow with '+q.role+'. Review the dated source and confirm current scope and relevance.',
   measure:'Record a verified workflow requirement or an explicit evidence gap, responsible role and agreed review date. Reference '+q.sources[0].observationId+'.'
  })));
- const sites=context.observations.filter(o=>o.groupId==='historical-station-identity-only'&&o.scope==='station'&&o.kind==='observation'&&o.identityBasis==='native').slice(0,5).map(o=>({
+ const sites=context.observations.filter(o=>o.groupId==='historical-station-identity-only'&&o.scope==='station'&&o.kind==='observation'&&o.identityBasis==='native').map(o=>({
   id:'historical-site/'+o.observationId,label:'Historical site · '+String(o.fields.find(f=>f.field==='name')?.value??'Verify site'),question:o.question,limitations:o.limitation,sources:[o],
   action:'Verify historical site and current operating responsibility with operations leadership; request a current station and asset record.',
   measure:'Confirm site, apparatus and equipment assignment, responsible role and review date, or record an explicit gap. Reference '+o.observationId+'.'
  }));
- const candidates=(context.researchCandidates??[]).slice(0,8).map(candidate=>{
+ const candidates=(context.researchCandidates??[]).map(candidate=>{
   const o=candidateResearchObservation(expected,candidate);
   return {id:'research-candidate/'+o.observationId,label:'Research candidate · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],
    action:'Ask the customer whether the reported source record relates to this account; establish its current scope.',
    measure:'Record the customer confirmation, correction or unresolved relationship and the next action. Reference '+o.sourceRecordId+'.'};
  });
- const service=reportedServiceResearchObservations(context).slice(0,5).map(o=>({id:'reported-service/'+o.observationId,label:'Reported service · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],action:'Discuss the reported service designation with the responsible clinical or operations leader; clarify current scope.',measure:'Record current service designation, applicable locations and follow-up. Reference '+o.sourceRecordId+'.'}));
+ const service=reportedServiceResearchObservations(context).map(o=>({id:'reported-service/'+o.observationId,label:'Reported service · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],action:'Discuss the reported service designation with the responsible clinical or operations leader; clarify current scope.',measure:'Record current service designation, applicable locations and follow-up. Reference '+o.sourceRecordId+'.'}));
  return [...product,...service,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};

@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 // Static inventory only. No database connection, credentials, source values or private payloads.
 import ts from 'typescript';
 import {traceModuleDependencies,resolveStaticRouteArgument} from './full-stack-dependency-trace.mjs';
@@ -210,6 +211,38 @@ for(const endpoint of endpoints){
   ?'reachable_reference_check_method_and_runtime':'inspect_indirect_or_server_only';
 }
 // Inventory legacy literals without executing modules or copying private record values.
+// Route purpose is separate from observation of a live request.
+const routePurposes=new Map([
+ ['/auth/user',['session','lib/replit-auth-web/src/use-auth.ts']],
+ ['/login',['login_redirect','lib/replit-auth-web/src/use-auth.ts']],
+ ['/logout',['logout_redirect','lib/replit-auth-web/src/use-auth.ts']],
+ ['/callback',['auth_callback',null]],
+ ['/branding/opening-splash-v1.mp4',['video',front+'/components/OpeningSplash.tsx']],
+ ['/branding/opening-splash-mobile-v1.mp4',['video',front+'/components/OpeningSplash.tsx']],
+ ['/agencies/:agencyId/authority-coverage',['conditional_coverage',front+'/services/authorityWorkspace.ts']],
+ ['/agencies/:agencyId/facilities/:parentId/equipment-lifecycle',['filtered_endpoint_alternative',front+'/components/profile/ReviewedLifecycleTimeline.tsx']],
+ ['/',['service_root',null]],['/readyz',['readiness',null]],['/readyz/workspace',['workspace_readiness',null]],
+]);
+for(const endpoint of endpoints){
+ const purpose=routePurposes.get(endpoint.route);
+ endpoint.classification=purpose?{purpose:purpose[0],relatedModule:purpose[1]??endpoint.path,
+  evidence:purpose[0]==='filtered_endpoint_alternative'?'Timeline reads equipment-conversion including acquisition, service and warranty fields. No direct lifecycle request inferred.':'Static review only.'}
+  :{purpose:endpoint.frontendReferences.some(r=>r.staticEntryPaths.length)?'frontend_reference':'needs_review',relatedModule:null};
+}
+for(const table of tables){
+ table.classification=table.backendReferences.length?'api_module_reference':'needs_review';
+ if(!table.backendReferences.length&&table.table==='workspace_preferences')table.classification='schema_only_no_observed_consumer';
+ if(!table.backendReferences.length&&table.table==='imported_legacy_records'){
+  const importer='scripts/src/import-replit-records.ts';
+  if(readFileSync(importer,'utf8').includes('insert into imported_legacy_records')){
+   table.classification='restricted_import_write_no_observed_api_read';
+   table.importer=importer;
+  }
+ }
+}
+const countyRows=JSON.parse(gunzipSync(readFileSync(front+'/data/all-counties-database.json.gz')).toString('utf8'));
+const countyIndex=new Map(countyRows.map(c=>[c.countyFips,c]));
+const countyComparison={matched:0,unmatched:[],fields:{}};
 const legacySources=[];
 const legacyKeys=new Map();
 for(const name of ['allCountiesDirectory','allStatesAgenciesData','nationalAgenciesData']){
@@ -232,6 +265,20 @@ for(const name of ['allCountiesDirectory','allStatesAgenciesData','nationalAgenc
       key=field+'-'+prop.initializer.text;
     }
     if(!key){missingKeys++;continue;}
+    if(name==='allCountiesDirectory'){
+     const fips=key.slice('countyFips-'.length),current=countyIndex.get(fips);
+     if(!current)countyComparison.unmatched.push(fips);
+     else{
+      countyComparison.matched++;
+      for(const prop of row.properties){
+       if(!ts.isPropertyAssignment(prop)||!ts.isIdentifier(prop.name)||!ts.isNumericLiteral(prop.initializer))continue;
+       const field=prop.name.text;
+       const counts=countyComparison.fields[field]??={equal:0,different:0,absent:0};
+       const value=current[field];
+       counts[value==null?'absent':value===Number(prop.initializer.text)?'equal':'different']++;
+      }
+     }
+    }
     if(keys.has(key))duplicateKeys++;
     else if(legacyKeys.has(key))sharedWithEarlierSource++;
     keys.add(key);
@@ -479,7 +526,7 @@ if(buildLoaderReceipt.status==='collected'){
  console.log('Catalog consumption',JSON.stringify(buildLoaderReceipt));
  console.log('Unresolved retained paths',JSON.stringify(remaining.filter(d=>d.disposition==='unresolved_consumer_or_source_disposition').map(d=>d.path)));
 }
-const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,legacySources,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
+const report={schemaVersion:1,buildLoaderReceipt,datasetDispositions,scope:'Static declarations and candidate references only. No production row, access or runtime verification.',provenance,legacySources,countyComparison,tables,endpoints,dynamic,schemaFields,modules,datasets,datasetInventory,dependencyTrace,pythonModules:code.filter(p=>p.endsWith('.py')).map(path=>({path,status:'python_dependencies_and_behavior_review'}))};
 mkdirSync('generated-artifacts/provider-intelligence',{recursive:true});
 writeFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json',JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({tables:tables.length,columns:tables.reduce((n,t)=>n+t.fields.length,0),endpoints:endpoints.length,dynamicRoutes:dynamic.length,schemaEntries:schemaFields.length,modules:modules.length,datasets:datasets.length,trackedModules:dependencyTrace.nodes.length,moduleEdges:dependencyTrace.edges.length,moduleReviewSites:dependencyTrace.reviewSites.length}));

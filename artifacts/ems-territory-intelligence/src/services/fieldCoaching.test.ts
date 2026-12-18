@@ -59,3 +59,16 @@ test('workflow coaching options require the same provider and produce bounded ex
  const confirmed=makeCoachingTask(run().rows[0],next,true,'confirmed',today,now,now);
  assert.equal(confirmed.taskOnly,true);assert.match(confirmed.nextAction,/verified workflow requirement or an explicit evidence gap/);
 });
+
+test('coaching includes historical sites beyond the first five without crossing provider boundaries',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const fields=[{field:'label',path:'label',value:'Synthetic site'}];
+ const projection:Projection={groups:[{id:'quality',category:'quality',subject:'Fixture',storage:'Fixture',rows:[fields]}],counts:{mapped:{},unmapped:{}}};
+ const c=makeContext(ref,'?profile=FL/registry/usfa:FL:12345',[projection]);
+ const observations=Array.from({length:7},(_,i)=>({...c.observations[0],groupId:'historical-station-identity-only',scope:'station' as const,kind:'observation' as const,identityBasis:'native' as const,observationId:'obs:'+i}));
+ const context={...c,observations,productAccountEvidence:collectProductAccountEvidence([])};
+ const sites=coachingWorkflowOptions(ref,context,now).filter(o=>o.id.startsWith('historical-site/'));
+ assert.equal(sites.length,7);
+ assert.equal(sites[6].sources[0].observationId,'obs:6');
+ assert.deepEqual(coachingWorkflowOptions({...ref,id:'another'},context,now),[]);
+});

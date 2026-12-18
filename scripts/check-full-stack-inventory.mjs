@@ -100,3 +100,11 @@ for(const name of ['working_pipeline','working_pipeline_history','facility_equip
  assert.ok(report.tables.find(t=>t.table===name)?.backendReferences.length,name);
 for(const route of ['/agencies/:agencyId/authority/:submissionId/review','/agencies/:agencyId/coordinate-decisions','/agencies/:agencyId/working-pipeline'])
  assert.ok(report.endpoints.find(e=>e.route===route)?.frontendReferences.length,route);
+
+for(const endpoint of report.endpoints){
+ assert.notEqual(endpoint.classification.purpose,'needs_review',endpoint.route);
+ if(endpoint.classification.relatedModule)assert.ok(readFileSync(endpoint.classification.relatedModule,'utf8').length);
+}
+for(const table of report.tables)assert.notEqual(table.classification,'needs_review',table.table);
+assert.ok(report.countyComparison.matched>0);
+assert.equal(report.countyComparison.matched+report.countyComparison.unmatched.length,report.legacySources[0].rows);

@@ -203,3 +203,32 @@ export function snapshotMapRows(state:LocationState|undefined,scope:{county:stri
  const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+(county|parish|borough|planning region|census area|municipality)$/,'');
  return [...(state?.entries.values()??[])].filter(e=>e.status==='mapped'&&e.match&&e.address&&(!e.sourceCounty||e.sourceCounty===e.countyFips)&&(scope.category==='all'||(scope.category==='fire'?e.source==='USFA':e.source!=='USFA'))&&(scope.county==='all'||e.countyFips===scope.county||normalize(e.countyName??'')===normalize(scope.county))&&(scope.city==='all'||normalize(e.address.city)===normalize(scope.city))&&matches(e));
 }
+
+// Keep address comparisons outside coordinate selection and county assignment.
+const streetIndexes=new WeakMap<LocationState,Map<string,SnapshotLocation|null>>();
+const streetKey=(a:StreetAddress)=>JSON.stringify([a.state,a.city,a.street].map(v=>v.trim().toUpperCase()));
+export function retainedZipReview(row:SourceDirectoryRecord,state:LocationState|undefined,location:ListingLocation){
+ const a=location.address;
+ if(!state||!a||location.status!=='no-match'||row[9]||!row[6]||!a.zip||!isPhysicalStreet(a.street))return '';
+ const identity=snapshotRegistryIdentity(row);
+ const key=identity&&registryIdentityKey(identity);
+ const original=key?state.entries.get(key):undefined;
+ if(!original||original.status!=='no-match'||original.sourceCounty!==row[6]||original.state!==row[3]||
+    !original.address||streetKey(original.address)!==streetKey(a)||original.address.zip!==a.zip)return '';
+ let index=streetIndexes.get(state);
+ if(!index){
+  index=new Map();
+  for(const other of state.entries.values()){
+   if(other.status!=='mapped'||!other.address||!other.match)continue;
+   const id=streetKey(other.address);
+   index.set(id,index.has(id)?null:other);
+  }
+  streetIndexes.set(state,index);
+ }
+ const other=index.get(streetKey(a));
+ if(!other?.address?.zip||other.state!==row[3]||other.countyFips!==row[6]||
+    other.sourceCounty&&other.sourceCounty!==row[6])return '';
+ const zip=other.address.zip.slice(0,5);
+ if(!/^\d{5}$/.test(zip)||!/^\d{5}/.test(a.zip)||zip===a.zip.slice(0,5))return '';
+ return 'ZIP review only. This listing reports '+a.zip+'. A separate '+other.source+' record ('+other.key+') reports '+zip+' for the same street and city. Confirm the ZIP before routing. No shared provider identity or map pin is inferred.';
+}

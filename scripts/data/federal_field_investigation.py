@@ -95,6 +95,19 @@ def classify_unobserved(field, trace):
             status = "not_populated_in_checked_federal_editions"
             action = "Review original source edition and reporting scope; do not infer absence elsewhere."
         return {"investigationStatus": status, "federalTrace": trace, "action": action}
+    # NFIRS and NERIS incident contracts provide exact native department counts,
+    # reporting period and provenance only. Generic DepartmentMetric optional
+    # fields remain registered but are not values their retained schemas supply.
+    # This classification applies only to unobserved paths of those two native
+    # groups; generic operations and financial/clinical paths still require review.
+    native_incident_optional = {
+        "clinicalObservation.cohort", "clinicalObservation.denominator", "clinicalObservation.kind",
+        "clinicalObservation.measureId", "clinicalObservation.numerator", "clinicalObservation.reporter",
+        "clinicalObservation.scope", "comparison", "denialPayer", "format", "reportedComparison", "source.excerpt"
+    }
+    if field["group"] in ("neris-native-metrics", "nfirs-native-metrics") and field["field"] in native_incident_optional:
+        return {"investigationStatus":"not_applicable_to_native_incident_contract",
+                "action":"Native report-row count contract supplies no clinical measure, denial payer, apparatus comparison, alternate numeric format or source excerpt. Preserve registered optional path and do not infer a value."}
     if field["group"] == "brief-status" and field["field"] == "unavailable[]":
         return {"investigationStatus": "conditional_source_failure_diagnostic",
                 "action": "Exercise unavailable source fixtures; do not manufacture failures in successful builds."}

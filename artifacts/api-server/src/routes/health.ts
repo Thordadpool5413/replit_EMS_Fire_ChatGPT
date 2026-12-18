@@ -1,6 +1,8 @@
 import { Router, type IRouter, type RequestHandler } from "express";
 import { db } from "@workspace/db";
-import { sql } from "drizzle-orm";
+import * as workspace from "@workspace/db";
+import { PgTable } from "drizzle-orm/pg-core";
+import { is, sql } from "drizzle-orm";
 import { makeReadinessHandler } from "../lib/releaseReadiness";
 import { HealthCheckResponse } from "@workspace/api-zod";
 
@@ -29,5 +31,16 @@ router.get("/readyz", makeReadinessHandler(()=>db.execute(sql`
   cross join facility_notes n cross join facility_equipment_observations e cross join agency_authority_observations d
   limit 0
 `)));
+
+// Explicit release probe. Retain the lightweight readiness contract for existing clients.
+// Compile each full projection independently so PostgreSQL checks column and read
+// permissions without reading records or planning a cross product of all tables.
+const projections = Object.values(workspace)
+  .filter((value): value is Extract<typeof value, PgTable> => is(value, PgTable))
+  .map(table => sql`select 1 from (${db.select().from(table).limit(0).getSQL()}) as checked`);
+router.get('/readyz/workspace', makeReadinessHandler(async () => {
+  if (!projections.length) throw new Error('Missing workspace schema');
+  return db.execute(sql.join(projections, sql` union all `));
+}));
 
 export default router;

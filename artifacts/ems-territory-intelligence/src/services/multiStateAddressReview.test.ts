@@ -19,3 +19,34 @@ test('all acquired source records bind to their exact snapshot, not a verified p
   assert.equal(entry.match,null);assert.equal('latitude' in v!,false);
  }
 });
+
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import virginia from '../data/virginiaAddressReview.json';
+
+test('current location shards preserve only exact unresolved review candidates',()=>{
+ const read=(name:string)=>readFileSync(new URL('../../public/registry/locations/'+name,import.meta.url));
+ const manifest=read('index.json');
+ assert.equal(createHash('sha256').update(manifest).digest('hex'),'e1f59b47e7d6931714b2defcfd02acefc4013d3dd793ed2081a27df6a3bd0a48');
+ const index=JSON.parse(manifest.toString());
+ let eligible=0, mapped=0;
+ for(const state of ['MN','MI','WI','VA']){
+  const raw=read(state+'.json');
+  assert.equal(createHash('sha256').update(raw).digest('hex'),index.chunks.find((c:{state:string})=>c.state===state).sha256);
+  const rows:SnapshotLocation[]=JSON.parse(raw.toString());
+  const source=state==='VA'?virginia:data;
+  for(const c of state==='VA'?virginia.candidates:data.candidates.filter(row=>row.state===state)){
+   const matches=rows.filter(row=>row.key===c.sourceKey);
+   assert.equal(matches.length,1);
+   const entry=matches[0];
+   const result=multiStateAddressReviewCandidate(entry,index.generatedAt,c.registryAddress,c.registryCounty);
+   if(entry.status==='mapped'){assert.equal(result,undefined);mapped++;continue;}
+   assert.equal(result?.objectId,c.objectId);
+   assert.equal(result?.snapshotGeneratedAt,source.snapshotGeneratedAt);
+   assert.equal(result?.endUserValidationRequired,true);
+   assert.equal(multiStateAddressReviewCandidate({...entry,name:'different'},index.generatedAt,c.registryAddress,c.registryCounty),undefined);
+   eligible++;
+  }
+ }
+ assert.deepEqual({eligible,mapped},{eligible:65,mapped:7});
+});

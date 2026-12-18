@@ -336,12 +336,12 @@ export default function ProviderRecord({ reference }: { reference: string }) {
       </section>}
       {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
       {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
-      <ProfileReplitSourceData identity={profile?.identity} section={section} />
+      <ProfileReplitSourceData identity={profile?.identity} section={section} record={ref??undefined} />
       {section === 'equipment' ? <div className="pr-detail-wrap">
         <ProviderEquipmentFunding evidence={evidence} equipmentContext={<>
           <ProviderStory evidence={evidence} topic="Equipment" />
           <ProviderPurchasing registryKey={evidence?.registryKey ?? profile.registryKey} />
-          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} identity={profile.identity} />}
         </>}>
           {ref && <DepartmentAwardLedger record={ref} />}
           <RegionalAedSources state={profile.stateCode} county={profile.countyFips} nerisId={stationId} profile />
@@ -374,7 +374,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} record={ref} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
-          {ref && <WorkspaceDepartmentFacts record={ref} section={section} />}
+          {ref && <WorkspaceDepartmentFacts record={ref} section={section} identity={profile.identity} />}
           {ref&&<FunctionalFieldEvidence key={reference+':'+section} record={ref} mode="public" section={section}/>}
         </div>
         <div className="pr-section-rail">

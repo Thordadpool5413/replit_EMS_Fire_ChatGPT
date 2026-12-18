@@ -84,13 +84,19 @@ test('private provider evidence survives reloads and revisions with access and i
     assert.equal((await request('billing', editor, { ...body, denialDefinition: 'not provided' })).status, 400);
     assert.equal((await request('billing', editor, body)).status, 201);
     assert.equal((await request('billing', editor, body)).status, 200);
-    const saved = await request('billing', viewer);
+    const exactQuery='?registryKey='+encodeURIComponent(registry);
+    assert.equal((await request('billing'+exactQuery)).status,401);
+    assert.equal((await request('billing'+exactQuery,outsider)).status,403);
+    assert.equal((await request('billing?registryKey=FDID%3AFL%3A61191',viewer)).status,409);
+    assert.equal((await request('billing?registryKey=bad%20key',viewer)).status,400);
+    assert.equal((await request('billing'+exactQuery+'&registryKey=FDID%3AFL%3A61091',viewer)).status,400);
+    const saved = await request('billing'+exactQuery, viewer);
     assert.equal(saved.body.snapshot.rows[0].final, 0);
     assert.equal(saved.body.snapshot.rows[0].payerName, 'BlueCross');
     assert.equal(saved.body.canWrite, false);
     assert.equal((await request('billing', editor, { ...body, source: 'Stale edit' })).status, 409);
     assert.equal((await request('billing', editor, { ...body, expectedRevision: 1, source: 'New revision' })).status, 201);
-    assert.equal((await request('billing?revision=1', viewer)).body.snapshot.source, 'Agency fixture');
+    assert.equal((await request('billing'+exactQuery+'&revision=1', viewer)).body.snapshot.source, 'Agency fixture');
     for (const [kind, sheet] of [['inventory', inventory], ['purchases', purchases]] as const) {
       assert.equal((await request(kind, editor, { ...body, csv: sheet })).status, 201);
       assert.equal((await request(kind, viewer)).body.snapshot.rows.length, 1);
@@ -119,6 +125,12 @@ test('private provider evidence survives reloads and revisions with access and i
     assert.equal(detailedClinical.body.snapshot.rows[0].sourceRecordId, 'NEMSIS report row 4');
     await db.update(agencyRecordsTable).set({ payload: { ...agency, registryIdentity: { ...agency.registryIdentity, identifier: '61191' } } }).where(eq(agencyRecordsTable.id, key));
     assert.equal((await request('billing', viewer)).body.snapshot, null);
+    for(const kind of Object.keys(providerSourceHeadings)){
+      const blocked=await request(kind+exactQuery,viewer);
+      assert.equal(blocked.status,409);assert.equal(blocked.body.snapshot,undefined);
+      const historical=await request(kind+exactQuery+'&revision=1',viewer);
+      assert.equal(historical.status,409);assert.equal(historical.body.snapshot,undefined);
+    }
     assert.equal((await request('clinical', viewer)).body.snapshot, null);
     assert.equal((await request('billing?revision=1', viewer)).status, 404);
     assert.equal((await request('billing', editor, body)).status, 409);

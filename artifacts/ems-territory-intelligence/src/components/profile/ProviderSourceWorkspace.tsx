@@ -1,4 +1,4 @@
-import {privateProviderSourceColumns} from '../../services/privateProviderSourceDisplay';
+import {privateProviderSourceColumns,providerSnapshotReadPath,assertProviderSnapshotRead} from '../../services/privateProviderSourceDisplay';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@workspace/replit-auth-web';
 import { Activity, ClipboardList, CircleDollarSign, HeartPulse, PackageCheck, Receipt } from 'lucide-react';
@@ -37,12 +37,14 @@ async function request<T>(path: string, body?: object): Promise<T> {
 }
 
 export function ProviderSourceWorkspace({
-  agencyId, kind, readOnly = false,
-}: { agencyId: string; kind: ProviderSourceKind; readOnly?: boolean }) {
+  agencyId, kind, expectedRegistryKey, readOnly = false,
+}: { agencyId: string; kind: ProviderSourceKind; expectedRegistryKey?:string; readOnly?: boolean }) {
   const { user } = useAuth();
-  return user ? <PrivateSourceWorkspace key={[user.id, agencyId, kind].join(':')} agencyId={agencyId} kind={kind} readOnly={readOnly} /> : null;
+  if(!user)return null;
+  if(!expectedRegistryKey)return <section className="pr-panel"><h2>{headings[kind].title}</h2><p>Save an account with a native active registry identifier to load source records.</p></section>;
+  return <PrivateSourceWorkspace key={[user.id,agencyId,kind,expectedRegistryKey].join(':')} agencyId={agencyId} kind={kind} expectedRegistryKey={expectedRegistryKey} readOnly={readOnly} />;
 }
-function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string; kind: ProviderSourceKind; readOnly: boolean }) {
+function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly }: { agencyId: string; kind: ProviderSourceKind; expectedRegistryKey:string; readOnly: boolean }) {
   const path = '/api/agencies/' + encodeURIComponent(agencyId) + '/source-snapshots/' + kind;
   const [workspace, setWorkspace] = useState<Workspace>();
   const [history, setHistory] = useState<Report>();
@@ -62,10 +64,14 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     setDraft(undefined);
     setWorkspace(undefined);
     setHistory(undefined);
-    try { setWorkspace(await request<Workspace>(path)); }
+    try {
+      const current=await request<Workspace>(providerSnapshotReadPath(agencyId,kind,expectedRegistryKey));
+      assertProviderSnapshotRead(current,expectedRegistryKey);
+      setWorkspace(current);
+    }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Provider source records could not be loaded.'); }
     finally { setBusy(false); }
-  }, [path]);
+  }, [agencyId,kind,expectedRegistryKey]);
   useEffect(() => { void load(); }, [load]);
   async function readHistory(revision: number) {
     if (!workspace || revision < 1) return;
@@ -73,7 +79,8 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     setMessage('');
     setHistory(undefined);
     try {
-      const previous = await request<Workspace>(path + '?revision=' + revision);
+      const previous = await request<Workspace>(providerSnapshotReadPath(agencyId,kind,expectedRegistryKey,revision));
+      assertProviderSnapshotRead(previous,expectedRegistryKey,revision);
       if (previous.binding !== workspace.binding || !previous.snapshot) throw Error('The account or source revision changed.');
       setHistory(previous.snapshot);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not load the prior revision.'); }
@@ -92,7 +99,7 @@ function PrivateSourceWorkspace({ agencyId, kind, readOnly }: { agencyId: string
     finally { setBusy(false); }
   }
   async function save() {
-    if (!workspace?.canWrite || !draft || !attested) return;
+    if (readOnly || !workspace?.canWrite || !draft || !attested) return;
     setBusy(true);
     setMessage('');
     try {

@@ -1847,6 +1847,9 @@
       ],
       "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
       "derivedFields": [],
+      "savedSection": "equipment",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "purchases": {
@@ -1881,6 +1884,9 @@
       ],
       "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
       "derivedFields": [],
+      "savedSection": "purchasing",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "clinical": {
@@ -1920,6 +1926,9 @@
       "derivedFields": [
         "rate = numerator / denominator when positive; display only"
       ],
+      "savedSection": "operations",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "billing": {
@@ -1957,6 +1966,9 @@
       "derivedFields": [
         "initial / adjudicated and final / adjudicated when positive; display only"
       ],
+      "savedSection": "medicare",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "operations": {
@@ -1999,6 +2011,9 @@
       ],
       "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
       "derivedFields": [],
+      "savedSection": "operations",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     },
     "funding": {
@@ -2042,6 +2057,9 @@
       ],
       "scope": "Current authorized workspace account and exact registry identity binding; historical revisions separate",
       "derivedFields": [],
+      "savedSection": "purchasing",
+      "publicLinkedSourceOwner": "Exact identity profile with canonical selector agreement; canonical-only read-only fallback; once per section; Sources shows each kind once.",
+      "readRequest": "Expected native registryKey query and optional exact historical revision are validated before row retrieval. Legacy no-key API remains compatible; existing authorized application callers send the selected key.",
       "verification": "Existing role-gated endpoint and private table; runtime production rows not inspected"
     }
   },

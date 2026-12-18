@@ -100,6 +100,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
           {station.apparatus && <p className="pr-icon-heading"><CarFront size={15} aria-hidden="true" />{station.apparatus}</p>}
           <ProviderAssetAllocations evidence={evidence} station={station} source={directory.source}/>
           {station.activity && <dl className="pr-source-grid" aria-label={station.activity.period + ' station activity'}>
+            <div><dt>Reporting period</dt><dd>{station.activity.period}</dd></div>
             <div><dt>EMS calls</dt><dd>{station.activity.emsCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Responses with valid enroute time</dt><dd>{station.activity.responses.toLocaleString('en-US')}</dd></div>

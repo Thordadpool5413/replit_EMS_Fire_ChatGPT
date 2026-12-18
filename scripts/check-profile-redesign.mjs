@@ -1,3 +1,4 @@
+import { trackReads } from './retained-browser-coverage.mjs';
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -35,7 +36,9 @@ try {
   assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname),'Synthetic QA fixtures require loopback preview');
   // A clean, offline preview must not fabricate provider cards before QA injects fixtures.
   const ev = expression => evaluate(cdp, expression);
+  const reads = trackReads(ev,output);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+  await reads.collect();
   await cdp.send('Page.navigate',{url:base});
   const agenciesButton = 'Array.from(document.querySelectorAll("button")).find(button => (button.getAttribute("aria-label") || button.innerText).trim() === "Agencies" && button.getBoundingClientRect().height > 0)';
   const openAgencyDirectory = async () => {
@@ -46,6 +49,16 @@ try {
   await waitFor(cdp,'Boolean(document.querySelector(\'input[placeholder="Search agency, city, ZIP, NPI, or Chief..."]\'))','clean agency directory',60000);
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'No synthetic providers in clean directory');
   console.log('PASS: clean browser does not seed provider cards');
+  const lineageButton = 'document.querySelector("footer button[title*=Lineage]")';
+  await waitFor(cdp,'Boolean('+lineageButton+')','lineage disclosure',30000);
+  await ev(lineageButton+'.click()');
+  const ledgerButton = '[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Federal Registry Sync Ledger"))';
+  await waitFor(cdp,'Boolean('+ledgerButton+')','registry ledger',30000);
+  await ev('('+ledgerButton+').click()');
+  await waitFor(cdp,'document.body.innerText.includes("CMS Physician/Supplier Procedure Summary (PSPS)")','registry source name',30000);
+  console.log('PASS retained lineage registry name');
+  await ev('document.querySelector("[data-testid=button-acknowledge-data-lineage]").click()');
+  await reads.finish();
   // The actual bundled government directory must still work with cloud domains blocked.
   await waitFor(cdp,'Boolean(document.querySelector("[data-testid=public-provider-search] select option[value=FL]"))','public registry index',60000);
   await ev('(()=>{const s=document.querySelector("[aria-label=\\"Public provider state\\"]");const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
@@ -63,6 +76,7 @@ try {
   assert.equal(await ev('document.querySelectorAll(".agency-lead-cards-grid > div").length'),0,'Browsing source listings never creates saved accounts');
   console.log('PASS: public provider directory and source profile work with legacy cloud requests blocked');
   // Exercise the same county cards, pins, and canonical profile that reps open.
+  await reads.collect();
   await cdp.send('Page.navigate',{url:new URL('?state=FL&county=Brevard%20County',base).href});
   await waitFor(cdp,'Boolean(document.querySelector(".dd-cards .db-lead strong"))','county department facts',60000);
   assert.ok(await ev('document.querySelector(".cm-field").getBoundingClientRect().top < document.querySelector(".dd-cards").getBoundingClientRect().top'),'County geography appears before the cards');
@@ -71,6 +85,7 @@ try {
   await ev('Array.from(document.querySelectorAll(".cm-layers button")).find(b=>b.textContent.startsWith("Stations")).click()');
   await waitFor(cdp,'document.querySelector(".cm-inspect select")?.options.length > 1','reported station pins',60000);
   const cocoa = new URL('?profile=FL/state-ems/518',base);
+  await reads.collect();
   await cdp.send('Page.navigate',{url:cocoa.href});
   await waitFor(cdp,'document.querySelector(".db-overview")?.textContent.includes("5,920")','City of Cocoa operational record',60000);
   assert.equal(await ev('document.querySelector(".pr-hero h1").textContent'),'Cocoa Fire Department');
@@ -87,6 +102,7 @@ try {
   assert.equal(await ev('document.querySelectorAll(".db-topic-panel details").length'), 0, 'Department facts are visible without expanding topics');
 
   const brevard = new URL('?profile=FL/registry/usfa:FL:19182#stations', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: brevard.href });
   const stations = 'document.querySelector(".pr-detail [data-testid=neris-station-catalog]")';
   await waitFor(cdp, stations + '?.querySelectorAll(".pr-source-grid > li").length > 8', 'all retained Brevard NERIS station rows', 60000);
@@ -114,6 +130,7 @@ try {
   await waitFor(cdp, 'document.querySelector(".db-overview .db-lead")?.innerText.includes("Stryker LIFEPAK 15")', 'recorded equipment leads older proposals', 60000);
 
   const plainfield = new URL('?profile=MI/registry/usfa:MI:04117#equipment', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: plainfield.href });
   await waitFor(cdp, 'document.querySelector(".pr-equipment-column .pr-equipment-evidence")?.innerText.length > 30', 'Plainfield in-profile equipment facts', 60000);
   await waitFor(cdp, 'document.querySelector(".pr-equipment-column .provider-events li")?.innerText.length > 15', 'visible equipment timeline', 60000);
@@ -134,6 +151,7 @@ try {
   const clinicalUrl=new URL(base);
   clinicalUrl.searchParams.set('profile',clinicalCase.state+'/'+clinicalCase.route);
   clinicalUrl.hash='quality';
+  await reads.collect();
   await cdp.send('Page.navigate',{url:clinicalUrl.href});
   const relationship='document.querySelector(\'[aria-label="Medical director clinical and billing evidence"]\')';
   await waitFor(cdp,relationship+'?.innerText.includes("Annual physician utilization")','actual provider physician annual evidence on Quality',60000);
@@ -156,21 +174,25 @@ try {
   console.log('PASS: exact retained medical director and physician CMS evidence visible on Quality and Claims');
 
   const ouray = new URL('?profile=CO/registry/nppes:1457336489#equipment', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: ouray.href });
   await waitFor(cdp, 'document.querySelector(".pr-hero h1")?.innerText === "Ouray County Emergency Medical Services"', 'reviewed municipal operating name', 60000);
   await waitFor(cdp, 'document.querySelector(".pr-equipment-column")?.innerText.includes("LIFEPAK 35")', 'Ouray equipment from county records', 60000);
 
   const jackson = new URL('?profile=MN/registry/nppes:1750133013#grants', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: jackson.href });
   await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$98,887.01")', 'Jackson award on shared EMS profile', 60000);
   assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/nppes:1811915648');
 
   const falls = new URL('?profile=MN/registry/nppes:1386704674#grants', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: falls.href });
   await waitFor(cdp, 'document.querySelector(".pr-detail")?.innerText.includes("$235,512.6")', 'International Falls award on combined department profile', 60000);
   assert.equal(await ev('new URL(location.href).searchParams.get("profile")'), 'MN/registry/usfa:MN:36302');
   console.log('PASS: reviewed municipal data is visible on canonical EMS and combined profiles');
   const cayuga = new URL('?profile=TX/neris/FD48001286#stations', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: cayuga.href });
   await waitFor(cdp, 'new URL(location.href).searchParams.get("profile") === "TX/registry/usfa:TX:AA302"', 'Bethel Cayuga has one profile across source IDs', 60000);
 
@@ -216,6 +238,7 @@ try {
       const url = new URL(base);
       url.searchParams.set('profile', identity);
       url.hash = section;
+      await reads.collect();
       await cdp.send('Page.navigate', { url: url.href });
       await waitFor(cdp, JSON.stringify(terms) + '.every(term => document.body?.innerText.includes(term))',
         identity + ' ' + section + ' at ' + width, 60000);
@@ -235,6 +258,7 @@ try {
     const url = new URL(base);
     url.searchParams.set('profile', input);
     url.hash = section;
+    await reads.collect();
     await cdp.send('Page.navigate', { url: url.href });
     await waitFor(cdp, `new URL(location.href).searchParams.get('profile') === ${JSON.stringify(canonical)}
       && ${JSON.stringify(terms)}.every(term => document.body?.innerText.includes(term))`,
@@ -243,6 +267,7 @@ try {
   console.log('PASS: four reviewed district routes render canonical agency, location and contact records');
 
   const billingProfile = new URL('?profile=CA/registry/usfa:CA:17055#claims', base);
+  await reads.collect();
   await cdp.send('Page.navigate', { url: billingProfile.href });
   await waitFor(cdp, `document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('NPI 1730249640')
     && document.querySelector('[data-testid="cms-federal-ambulance-evidence"]')?.textContent.includes('published ambulance HCPCS / place-of-service rows')`,
@@ -252,6 +277,7 @@ try {
 
   const stationArea = new URL(base);
   stationArea.search = new URLSearchParams({ state: 'CT', county: 'Western Connecticut Planning Region' });
+  await reads.collect();
   await cdp.send('Page.navigate', { url: stationArea.href });
   const stationToggle = `Array.from(document.querySelectorAll('.cm-layers button')).find(button => button.textContent.startsWith('Stations'))`;
   await waitFor(cdp, 'Boolean(' + stationToggle + ')', 'Connecticut county station layer', 60000);
@@ -267,6 +293,7 @@ try {
     'county pin describes the parent registration state', 60000);
   const stationLink = await ev(`document.querySelector('.cm-detail a').href`);
   assert.equal(new URL(stationLink).searchParams.get('profile'), 'NY/neris/FD36047462');
+  await reads.collect();
   await cdp.send('Page.navigate', { url: stationLink });
   await waitFor(cdp, `document.querySelector('.pr-hero h1')?.textContent.includes('Metro-North Railroad Fire Brigade')`,
     'station opens the owning department profile', 60000);
@@ -284,6 +311,7 @@ try {
   for (const scenario of cases) {
     const { width } = scenario;
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: width < 768 ? 844 : 768, deviceScaleFactor: 1, mobile: false });
+    await reads.collect();
     await cdp.send('Page.navigate', { url: base });
     await openAgencyDirectory();
     await waitFor(cdp, 'Boolean(document.querySelector(".agency-lead-cards-grid > div"))', 'agency directory', 60000);
@@ -310,6 +338,20 @@ try {
     await cdp.send('Emulation.setEmulatedMedia', { media: 'print' });
     assert.equal(await ev('document.querySelector(".agency-identity-strip").getBoundingClientRect().height>0'), true, 'Closed screen contacts remain present in print');
     await cdp.send('Emulation.setEmulatedMedia', { media: 'screen' });
+    if (width===1366 && !scenario.agency) {
+      for (const topic of ['discovery_coach','medicare']) {
+      await ev('(()=>{const selector=document.querySelector(".acp-nav-select");if(selector.getBoundingClientRect().height>0){selector.value=' + JSON.stringify(topic) + ';selector.dispatchEvent(new Event("change",{bubbles:true}));return}const tab=document.querySelector("[data-section=' + topic + ']");if(tab){tab.click();return}const more=document.querySelector("[aria-label=\\"Additional account detail\\"]");more.value=' + JSON.stringify(topic) + ';more.dispatchEvent(new Event("change",{bubbles:true}))})()');
+        if (topic==='discovery_coach') await waitFor(cdp,'document.querySelector(".discovery-question")?.innerText.includes("What would make this conversation worthwhile for you today?")','retained Discovery question',30000);
+      }
+      const definition = 'document.querySelector(\'[data-testid=profile-bottom-details] button[title^="What is PulseIQ"]\')';
+      await waitFor(cdp,'Boolean('+definition+')','PulseIQ glossary control',30000);
+      await ev('(()=>{const b='+definition+';const details=b.closest("details");if(!details.open)details.querySelector("summary").click();b.scrollIntoView({block:"center"});})()');
+      await ev('(()=>{const b='+definition+';if(b.getAttribute("aria-expanded")!=="true")b.click()})()');
+      await waitFor(cdp,'document.querySelector(\'[role=dialog][aria-label^="PulseIQ"]\')?.textContent.includes("A transparent 0–100 priority score")','retained glossary explanation',30000);
+      await ev('document.querySelector(\'button[aria-label="Close definition"]\').click()');
+      await reads.finish();
+      console.log('PASS retained Discovery and PulseIQ glossary text');
+    }
     for (const topic of scenario.topics) {
       await ev('(()=>{const selector=document.querySelector(".acp-nav-select");if(selector.getBoundingClientRect().height>0){selector.value=' + JSON.stringify(topic) + ';selector.dispatchEvent(new Event("change",{bubbles:true}));return}const tab=document.querySelector("[data-section=' + topic + ']");if(tab){tab.click();return}const more=document.querySelector("[aria-label=\\"Additional account detail\\"]");more.value=' + JSON.stringify(topic) + ';more.dispatchEvent(new Event("change",{bubbles:true}))})()');
       await waitFor(cdp, 'document.querySelector(".agency-command-profile").getAttribute("data-profile-topic")===' + JSON.stringify(topic), 'topic ' + topic, 10000);
@@ -372,6 +414,7 @@ try {
         'saved profile ' + theme + ' theme');
     }
   }
+  await reads.finish();
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');
   console.log('PASS ' + results.length + ' read-only responsive topic checks; contacts preserve stored data');

@@ -52,3 +52,22 @@ export async function observeBrowser(cdp, ev, base, output) {
   }
   return {collect,finish,waiting:matrix.providersWithoutCounty};
 }
+
+export function trackReads(ev, output) {
+  const seen = new Set();
+  async function collect() {
+    if (!process.env.GITHUB_ACTIONS) return;
+    for (const entry of await ev('Array.from(globalThis.__atlasReads ?? [])')) seen.add(entry);
+  }
+  async function finish() {
+    if (!process.env.GITHUB_ACTIONS) return;
+    await collect();
+    const targets = (await json('full-stack-inventory')).datasets.filter(
+      row=>row.disposition==='exact_reachable_import_not_runtime_verified');
+    const reads = [...seen].map(entry=>JSON.parse(entry));
+    const rows = targets.map(({path})=>({path,reads:reads.filter(([file])=>file===path).map(([,consumer,binding])=>({consumer,binding}))}));
+    await writeFile(output+'/import-reads.json',JSON.stringify(rows,null,2));
+    console.log('Evaluated imports',JSON.stringify(rows.filter(r=>r.reads.length).map(r=>r.path.split('/').pop())));
+  }
+  return {collect,finish};
+}

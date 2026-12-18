@@ -67,6 +67,8 @@ export default defineConfig({
         writeFileSync(path.join(directory, 'browser-modules.json'), JSON.stringify({sourceCommit, modules}));
       },
     },
+    process.env.ATLAS_BUILD_LOADER_RECEIPT && process.env.GITHUB_ACTIONS === 'true' &&
+      (await import('./build/observeFrontendReads')).observeFrontendReads(),
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),

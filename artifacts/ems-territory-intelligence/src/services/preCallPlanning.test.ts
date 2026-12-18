@@ -133,3 +133,19 @@ test('product-specific commercial parties add end-user verification without chan
  assert.equal(applyOperationalCallContext(plan(a,'installed-aed'),context,ref).context,plan(a,'installed-aed').context);
  assert.equal(applyOperationalCallContext(base,context,{...ref,id:'wrong'}),base);
 });
+
+test('pre-call research keeps held station prompts separate and rejects unrelated candidate routes',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const base=plan(a,'installed-monitor');
+ const c=makeContext(ref,'?profile=FL/registry/usfa:FL:12345',[]);
+ const row={id:'example',status:'identity_conflict' as const,reason:'Conflicting FDID',sourceState:'FL',candidates:[{state:'FL',route:'registry/'+ref.id}]};
+ const candidate={dataset:'historical-stations',section:'stations',label:'Station archive',row};
+ const enriched=applyOperationalCallContext(base,{...c,researchCandidates:[candidate,candidate]},ref);
+ assert.match(enriched.preparation,/Verify 1 candidate record: Is this historical station/);
+ assert.match(enriched.context,/Unconfirmed research only/);
+ assert.equal(enriched.priority,base.priority);
+ assert.deepEqual(enriched.points.questions,base.points.questions);
+ assert.match(formatPreCallPlan(enriched),/Is this historical station/);
+ const unrelated={...candidate,row:{...row,candidates:[{state:'FL',route:'registry/other'}]}};
+ assert.doesNotMatch(applyOperationalCallContext(base,{...c,researchCandidates:[unrelated]},ref).preparation,/candidate record/);
+});

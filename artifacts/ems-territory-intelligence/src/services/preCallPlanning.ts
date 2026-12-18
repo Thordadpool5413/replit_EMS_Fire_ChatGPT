@@ -1,3 +1,4 @@
+import {isResearchCandidate,researchCandidateSummary} from './providerResearchCandidates';
 import type {Agency} from '../types';
 import {commercialPartyText} from './commercialPartyEvidence';
 import {collectProductAccountEvidence,productAccountPlans,workflowQuestionText} from './productAccountQualification';
@@ -237,6 +238,20 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   const parties=(context.commercialParties??[]).filter(r=>r.category===family&&(r.role==='historically-reported-end-user'||(r.relationship==='exact-project'&&['named-intended-beneficiary','named-supplier','reported-owner','reported-allocation-destination'].includes(r.role))));
   const party=parties.find(r=>r.role==='historically-reported-end-user')??parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
   if(party){notes.push('Documented purchasing party: '+commercialPartyText(party)+' Source: '+party.source.label+' · '+party.source.date+'.');questions[2]='Who actually received or operates the equipment for this documented project, what milestone remains, and which authorized role can verify the current purchasing process?';checks.push('Confirm end-user identity, completion and authority separately; a named supplier or intended beneficiary is not proof of delivery.');}
+ }
+ // Keep unresolved research separate from qualified questions and pipeline priority.
+ const route=expected.source+'/'+expected.id;
+ const prompts=new Map<string,Set<string>>();
+ for(const candidate of context.researchCandidates??[]){
+  if(!isResearchCandidate(candidate.row)||!candidate.row.candidates?.some(c=>c.state===expected.state&&c.route===route))continue;
+  const {question}=researchCandidateSummary(candidate);
+  const records=prompts.get(question)??new Set<string>();
+  records.add(candidate.dataset+'/'+candidate.row.id);
+  prompts.set(question,records);
+ }
+ if(prompts.size){
+  notes.push('Unconfirmed research only. These records do not establish ownership, service, funding or purchasing authority.');
+  for(const [question,records] of prompts)checks.push('Verify '+records.size+' candidate record'+(records.size===1?'':'s')+': '+question);
  }
  const service=reportedServiceResearchObservations(context);
  if(service.length){

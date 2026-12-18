@@ -108,3 +108,6 @@ for(const endpoint of report.endpoints){
 for(const table of report.tables)assert.notEqual(table.classification,'needs_review',table.table);
 assert.ok(report.countyComparison.matched>0);
 assert.equal(report.countyComparison.matched+report.countyComparison.unmatched.length,report.legacySources[0].rows);
+
+assert.equal(report.legacyAgencyReview.length,report.legacySources.slice(1).reduce((n,s)=>n+s.rows,0));
+assert.ok(report.legacyAgencyReview.every(row=>row.line>0&&row.status!=='missing_registry'));

@@ -300,7 +300,9 @@ export function AreaDepartmentDirectory({
     { id: 'fire', label: 'Fire', Icon: Flame },
     { id: 'stations', label: 'Stations', Icon: Warehouse },
   ] as const;
-  const area = manifest?.countyNames[county] || manifest?.stateNames[state] || state;
+  const national = !state && !county;
+  const area = national ? 'United States' : manifest?.countyNames[county] || manifest?.stateNames[state] || state;
+  const ready = !national || unassignedOnly || query.trim().length >= 2 || Boolean(evidenceCategory) || activeDirectoryServiceFilter(serviceFilter);
   return (
     <section
       className="department-directory"
@@ -310,7 +312,7 @@ export function AreaDepartmentDirectory({
       <header className="dd-head">
         <div>
           <p>
-            {area} · {state}
+            {area}{!national && ' · ' + state}
           </p>
           <h2>Department directory</h2>
         </div>
@@ -320,13 +322,13 @@ export function AreaDepartmentDirectory({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, city or ID"
-            aria-label="Search departments"
+            placeholder={national ? 'Name, city, ZIP or identifier' : 'Search name, city or ID'}
+            aria-label={national ? 'Search national registry' : 'Search departments'}
           />
         </label>
       </header>
-      <CoverageDetails state={state} county={county}/>
-      {!city&&<AreaGeographyReview state={state} county={county}/>}
+      {!national&&<CoverageDetails state={state} county={county}/>}
+      {!national&&!city&&<AreaGeographyReview state={state} county={county}/>}
       {selected!=='stations'&&<DirectoryEvidenceFilter value={evidenceCategory} onChange={setEvidenceCategory}/>}
       {selected!=='stations'&&<DirectoryServiceFilters value={serviceFilter} onChange={setServiceFilter}/>}
       {!county && <label className="dd-unassigned">
@@ -357,11 +359,13 @@ export function AreaDepartmentDirectory({
           onOpenSavedAgency={actions.onOpen}
           onDecideSourceRecord={actions.onDecide}
         />
-      ) : (
+      ) : !ready ? (
+        <p>Enter at least two characters, choose a filter or select a state to browse providers.</p>
+      ) : national && !manifest ? null : (
         <DepartmentResults
-          states={[state]}
+          states={national ? Object.keys(manifest?.byState ?? {}).sort() : [state]}
           evidenceCategory={evidenceCategory}
-          scope={{ state, countyFips: county, city, zip: '', category: selected, query, unassignedOnly,serviceFilter }}
+          scope={{ state:state||'all', countyFips: county, city, zip: '', category: selected, query, unassignedOnly,serviceFilter }}
           {...actions}
         />
       )}

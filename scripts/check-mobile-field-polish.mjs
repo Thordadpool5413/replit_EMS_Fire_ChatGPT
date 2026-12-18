@@ -116,6 +116,21 @@ try {
     assert.ok(await ev('Math.round(document.querySelector(".equipment-filter-select").getBoundingClientRect().height)>=44'),'Expanded equipment filter target');
     await ev('document.querySelector(".equipment-filter-disclosure").open=false');
   }
+  // Enter through the public directory, without a saved account or selected state.
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  await cdp.send('Page.navigate',{url:base});
+  const browse = '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Browse agency directory")';
+  await waitFor(cdp,'Boolean('+browse+') && !document.querySelector(".opening-splash")','national browse control',60000);
+  await ev('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="National view").click()');
+  await ev('('+browse+').click()');
+  const nationalInput='document.querySelector(\'input[aria-label="Search national registry"]\')';
+  await waitFor(cdp,'Boolean('+nationalInput+')','national directory search',60000);
+  await ev('(()=>{const el='+nationalInput+';Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"Flagler County Fire Rescue");el.dispatchEvent(new Event("input",{bubbles:true}))})()');
+  const flagler='[...document.querySelectorAll("[data-testid=public-provider-result] h3")].some(h=>h.textContent.trim()==="Flagler County Fire Rescue")';
+  await waitFor(cdp,flagler,'nationwide provider result without a selected state',120000);
+  await ev('(()=>{const s=document.querySelector(\'select[aria-label="Registry state"]\');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+  await waitFor(cdp,'document.querySelector(\'input[aria-label="Search departments"]\')?.value==="Flagler County Fire Rescue" && '+flagler,'state filter keeps national query and matching profile',60000);
+  console.log('PASS national provider search and state refinement');
   await writeFile(path.join(output,'results.json'),JSON.stringify(results,null,2));
 } finally {
   if(cdp)cdp.close();

@@ -1,3 +1,4 @@
+import {validatePhysicianCandidateCoverage,type PhysicianCandidateCoverage} from './physicianCandidateCoverage';
 import {providerStationDirectories} from './reconcileProviderEvidence';
 import {providerEquipmentReferenceRows} from './equipmentSourceRecovery';
 import {assetEvidenceFlags} from './equipmentAssetLifecycle';
@@ -166,11 +167,12 @@ export type PhysicianReconciliation = {
   retainedNpis:number;linkedNpis:number;unlinkedNpis:number;
   byNpi:Record<string,{status:'linked'|'retained_without_verified_provider_route';rows:{annual:number;procedures:number;measures:number;scores:number};routes:{state:string;route:string;counties:string[]}[]}>;
 };
-export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>;physicianReconciliation?:PhysicianReconciliation;clinicalProfiles?:ClinicalGeographyProfile[];physicianApiQueries?:PhysicianApiReceipt[];heldClinicalRoster?:HeldClinicalRosterRecord[];resolvedClinicalRoster?:ResolvedClinicalRosterRecord[];organizationReconciliation?:{retainedNpis:number;linkedNpis:number;unlinkedNpis:number}};
+export type NationalDepartmentCoverage = {schemaVersion:1;national:Coverage;states:Record<string,Coverage>;physicianReconciliation?:PhysicianReconciliation;physicianCandidateCoverage?:PhysicianCandidateCoverage;clinicalProfiles?:ClinicalGeographyProfile[];physicianApiQueries?:PhysicianApiReceipt[];heldClinicalRoster?:HeldClinicalRosterRecord[];resolvedClinicalRoster?:ResolvedClinicalRosterRecord[];organizationReconciliation?:{retainedNpis:number;linkedNpis:number;unlinkedNpis:number}};
 export async function loadNationalDepartmentCoverage():Promise<NationalDepartmentCoverage> {
   const response=await fetch(import.meta.env.BASE_URL+'data/providers/clinical-coverage-national.json');
   if(!response.ok)throw Error('National evidence coverage unavailable');
   const data=await response.json() as NationalDepartmentCoverage;
+  if(data.physicianCandidateCoverage!==undefined)validatePhysicianCandidateCoverage(data.physicianCandidateCoverage);
   if(data.schemaVersion!==1||!data.national||!data.states||Object.keys(data.states).length!==51)throw Error('Incomplete national evidence coverage');
   for(const count of [data.national,...Object.values(data.states)]) {
     if(Object.keys(coverageLabels).some(k=>!Number.isSafeInteger(count[k as keyof Coverage])||count[k as keyof Coverage]<0||count[k as keyof Coverage]>count.profiles))throw Error('Invalid national evidence count');

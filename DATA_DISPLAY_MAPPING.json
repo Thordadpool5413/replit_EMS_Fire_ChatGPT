@@ -5043,7 +5043,14 @@
       "purchasing": "src/services/providerProcurement.ts#providerPurchaseSourceFields: native ID, number, role, state, revision, amount including zero, amount basis, term, deadline and description. ProviderPurchasing and useDiscoverySources share the field mapping. Conflicting native records withheld and reported.",
       "station": "src/services/nerisStationCatalog.ts#nerisStationDiscoveryFacts: exact parent ID/state, source values and review-only qualifiers; no operating assignment inferred.",
       "coaching": "src/services/discoverySourceContextCore.ts#serializeDiscoveryCoachFacts: prioritized whole native fields within bounded preparation; catalog retains full detail; documentary facts never equipment inventory or qualified opportunities.",
-      "verification": "Fixture tests for mismatched provider, conflicting purchase rows, native values and NERIS station scope; repository CI pending exact candidate."
+      "verification": "Fixture tests for mismatched provider, conflicting purchase rows, native values and NERIS station scope; repository CI pending exact candidate.",
+      "billing": "Original retained/live-existing Medicare row and Medicaid year values: native NPI, dataset, reporting year, service code/place, typed published values including zero, signed Medicaid cents; no provider revenue or operating relationship. Exact NPI and year preparation ranking; no new source acquisition."
+    },
+    "physicianCandidateScope": {
+      "source": "research/clinical-intelligence/physician-npi-candidates-2026-12-02.json",
+      "consumer": "clinical-coverage-national.json -> src/components/ClinicalGeographyCoverage.tsx",
+      "scope": "National and original source state candidate-row counts only. No physician NPI, name, license/source URL, county assignment or provider affiliation delivered. Do not count in confirmed physician or agency metrics.",
+      "validation": "Exact original-state counts independently compared, aggregate schema allowlist, county exclusion and restricted field serialization tests; build read receipt required."
     }
   },
   "sourceContextDelivery": {

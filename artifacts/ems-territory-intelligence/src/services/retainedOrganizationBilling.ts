@@ -25,9 +25,16 @@ export function retainedMedicaidRows(years:MedicaidYears){
  });
 }
 export function medicaidDiscoveryFacts(npi:string,years:MedicaidYears){
+ if(!validateNpiCheckDigit(npi).isValid)return [];
  return retainedMedicaidRows(years).map(({year,claimLines,paidCents})=>({
   topic:'Medicaid',detail:'Billing NPI '+npi+' · '+claimLines.toLocaleString('en-US')+' published transport and mileage claim lines · '+(paidCents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})+' paid. Small cells suppressed; not operating-provider revenue or unique transports.',
-  source:{date:year,label:'HHS Medicaid provider spending',url:retainedMedicaidSource}
+  source:{date:year,label:'HHS Medicaid provider spending',url:retainedMedicaidSource},
+  fields:[
+   {field:'npi',path:'Billing NPI',value:npi},
+   {field:'year',path:'Reporting year',value:year},
+   {field:'claimLines',path:'Published transport and mileage claim lines',value:claimLines},
+   {field:'paidCents',path:'Published paid amount (integer cents)',value:paidCents}
+  ]
  }));
 }
 export type OrganizationBillingReference={

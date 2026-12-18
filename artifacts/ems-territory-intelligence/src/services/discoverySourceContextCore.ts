@@ -78,7 +78,7 @@ export function serializeDiscoveryCoachFacts(facts:DiscoveryContextFact[],messag
   const intended=f.sourceContext?.fields.find(v=>v.field==='assetContext.capitalProject.intendedApparatus')?.value;
   const phrase=(v:string)=>(v.toLowerCase().match(/[a-z0-9]+/g)??[]).join(' ');
   const exactApparatus=typeof intended==='string'&&!!phrase(intended)&&(' '+phrase(query)+' ').includes(' '+phrase(intended)+' ');
-  const billingGroup=f.sourceContext?.groupId;
+  const billingGroup=f.sourceContext?.groupId??(f.topic==='Medicare'?'medicare':f.topic==='Medicaid'?'medicaid':undefined);
   const requestedPayer=billingGroup==='medicaid'?/\bmedicaid\b/i.test(query):billingGroup==='medicare'?/\bmedicare\b/i.test(query):false;
   const year=f.fields?.find(v=>v.field==='year'||v.field==='reportingYear')?.value;
   const exactYear=requestedPayer&&year!==undefined&&(' '+phrase(query)+' ').includes(' '+String(year)+' ');

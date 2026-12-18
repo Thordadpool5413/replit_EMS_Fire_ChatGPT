@@ -52,3 +52,21 @@ test('card exposes each source-specific station directory without summing distin
   const facts=buildProviderCardFacts({registryKey:'FDID:ZZ:TEST',registryName:'Fixture',stationDirectory:a,stationDirectories:[a,b]});
   assert.deepEqual(facts.operations.filter(x=>x.label==='Locations in department directory').map(x=>[x.value,x.source.date]),[['1','2025'],['2','2026']]);
 });
+
+test('reported service capability and funding terms retain their own scope and precision', () => {
+  const source = {label:'Department', date:'2025-04-05', url:'https://example.org/report'};
+  const funding = {title:'Program', status:'De-obligation' as const, amount:-10.25, basis:'Change only',
+    publishedOn:'2025-01-02', awardedOn:'2024-06-01', projectTotal:0, localMatch:0, source};
+  const evidence = {registryKey:'test', registryName:'Test', funding:[funding],
+    serviceCapabilities:[{label:'Reported EMS capability',value:'BLS',source}]};
+  const facts = buildProviderCardFacts(evidence);
+  assert.deepEqual(facts.operations, evidence.serviceCapabilities);
+  assert.equal(facts.funding[0].value,'-$10.25');
+  assert.match(facts.funding[0].detail!,/Published 2025-01-02.*Awarded 2024-06-01.*Local match \$0.*Project total \$0/);
+  assert.equal(facts.equipment.length,0);
+  assert.ok(providerCallQuestions(evidence).some(q=>q.includes('nontransport')));
+  for(const row of [funding,{...funding,status:'Awarded' as const,supersededBy:['later']}]){
+    assert.ok(!providerCallQuestions({...evidence,funding:[row]}).some(q=>q.includes('Has the purchase')));
+  }
+  assert.ok(providerCallQuestions({...evidence,funding:[{...funding,status:'Requested'}]}).some(q=>q.includes('Has the purchase')));
+});

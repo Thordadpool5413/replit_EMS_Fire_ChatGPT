@@ -16,7 +16,7 @@ import {
   type ProviderEquipmentEvidence,
   type ProviderFundingEvidence,
 } from '../data/providerProfileEvidence';
-import { formatProviderMetric, providerEquipmentLabels } from './providerCardIntelligence';
+import { formatProviderMetric, providerEquipmentLabels, fundingTerms, providerCurrency } from './providerCardIntelligence';
 import { loadUsfaProfileOperations } from './usfaProfileOperations';
 import { loadNerisIncidentMetrics } from './nerisIncidentSummaries';
 import { loadNerisDepartmentFacts } from './nerisDepartmentFacts';
@@ -137,7 +137,7 @@ const levels: Record<string, string> = {
 };
 export const billingYears = loadRetainedMedicaidYears;
 const money = (value: number) =>
-  value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  providerCurrency.format(value);
 export async function loadDepartmentBrief(input: ProviderProfileRef) {
   const ref = departmentProfile(input),
     key = profileSourceKey(ref);
@@ -274,8 +274,8 @@ export async function loadDepartmentBrief(input: ProviderProfileRef) {
       kind: 'funding',
       label: fund.title,
       value: fund.amount != null ? money(fund.amount) : fund.status,
-      note: [fund.status, fund.spendBy && 'Spend by ' + fund.spendBy].filter(Boolean).join(' · '),
-      source: fund.source.label + ' · ' + fund.source.date,
+      note: [fund.status, fundingTerms(fund)].filter(Boolean).join(' · '),
+      source: fund.source.label + ' · ' + fund.source.date + ' · ' + fund.source.url,
     });
   for (const m of evidence?.quality ?? []) metric('quality', m);
   for (const event of evidence?.procurement ?? []) facts.push({

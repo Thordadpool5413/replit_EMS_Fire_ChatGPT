@@ -35,6 +35,13 @@ assert.ok(byPath.get('scripts/fixtures/census-2026-county-identities.json')?.con
 if(report.buildLoaderReceipt.status==='collected'&&report.buildLoaderReceipt.trackedDatasetsReadByEither!==undefined){
  const observed=report.datasets.filter(d=>d.runtimeReadStatus==='build_read_observed');
  assert.equal(observed.length,report.buildLoaderReceipt.trackedDatasetsReadByEither);
+ if(report.buildLoaderReceipt.catalogModulesLoaded){
+  const additional=report.datasets.filter(d=>d.catalogModuleLoaded&&d.runtimeReadStatus!=='build_read_observed');
+  assert.equal(additional.length,report.buildLoaderReceipt.additionalCatalogModules);
+  assert.equal(observed.length+additional.length+report.buildLoaderReceipt.withoutObservedReadOrModuleLoad,report.datasets.length);
+  assert.equal(Object.values(report.buildLoaderReceipt.remainingByDisposition).reduce((a,b)=>a+b,0),report.buildLoaderReceipt.withoutObservedReadOrModuleLoad);
+  assert.ok(byPath.get(app+'/src/data/nationalAmbulanceReconciliation.json')?.catalogModuleLoaded);
+ }
  assert.equal(observed.length+report.buildLoaderReceipt.trackedDatasetsWithoutObservedBuildRead,report.datasets.length);
  for(const p of [app+'/build/data/department-awards.json.gz',app+'/build/data/nfirs-2024.json.gz','scripts/fixtures/census-2026-county-identities.json','research/clinical-intelligence/pecos-q4-2026/manifest.json','research/clinical-intelligence/mo-medical-direction-2026-12-02.json','research/clinical-intelligence/ohiohealth-medical-direction-2026-12-02.json']){
   assert.equal(byPath.get(p)?.directBuildReadReceipt?.status,'read_success_observed','Expected exact direct read: '+p);

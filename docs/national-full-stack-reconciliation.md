@@ -210,3 +210,9 @@ The authorized working-pipeline reader supplies the native registry identity exp
 ## December 17 authorized unconfirmed professional candidate display
 
 The prior restricted aggregate disposition is superseded by the user's explicit authorization to display the retained professional names and NPIs as unconfirmed research candidates. The public national and original-state clinical coverage includes only registry name, NPI, source state and unresolved identity status from the retained edition; no license, individual source URL, contact details, county assignment or provider affiliation. The six rows do not enter confirmed clinical, medical direction, provider or sales calculations. The independent national validator compares exact allowlisted original values; legacy aggregate-only cached editions remain readable. Production publication remains a separate release step.
+
+## Retained catalog reads and commercial terms
+
+Baseline c31dc7cb passed all four main checks. National assembly observed 509 direct or shared reads among 897 tracked datasets. The catalog worker now records successful module loads separately during instrumented builds. The inventory retains both read channels and distinguishes additional imported modules from the remaining documentary, browser, and unresolved paths. Module loading does not establish a rendered field. No synthetic dataset imports are made for measurement.
+
+Provider cards retain source-reported capabilities, and funding terms share one formatter with the brief. Currency retains cents. A de-obligation or superseded grant alone no longer prompts follow-up as an active purchase. County and relationship exceptions remain subject to exact retained evidence. No schema change, source acquisition or deployment.

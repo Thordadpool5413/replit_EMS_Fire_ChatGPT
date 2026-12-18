@@ -3,7 +3,7 @@ import {commercialAction} from './commercialTerritoryPlanning';
 import {qualifyProviderOpportunities} from './opportunityQualification';
 import { hasAgencyContractEvidence, hasMappedAfgAward, hasMappedFactSource } from '../data/agencyFactEvidence';
 import {equipmentQuantityLabel,assetScopeLabels,equipmentAssetScope} from './equipmentAssetLifecycle';
-import type { DepartmentMetric, EquipmentCategory, ProviderEvidence } from '../data/providerProfileEvidence';
+import type { DepartmentMetric, EquipmentCategory, ProviderEvidence, ProviderFundingEvidence } from '../data/providerProfileEvidence';
 import type { Agency, AgencyFactEvidenceKey } from '../types';
 import { safeSourceUrl } from './factReviewStore';
 
@@ -45,6 +45,18 @@ function details(parts: [string, string | undefined][]) {
   return parts.filter(([, value]) => value).map(([label, value]) => label + ' ' + value).join(' · ');
 }
 
+export function fundingTerms(entry: ProviderFundingEvidence) {
+  const amount = (value?: number | null) => value == null ? undefined : providerCurrency.format(value);
+  return details([
+    ['Fiscal year', entry.fiscalYear?.toString()], ['Published', entry.publishedOn ?? undefined],
+    ['Awarded', entry.awardedOn ?? undefined], ['Spend by', entry.spendBy],
+    ['Purchasing vehicle', entry.purchasingVehicle], ['Local match', amount(entry.localMatch)],
+    ['Project total', amount(entry.projectTotal)], ['Amount basis', entry.amountBasis],
+    ['Supersedes', entry.supersedes], ['Superseded by', entry.supersededBy?.join(', ')],
+    ['Recipient', entry.recipient], ['Reported county', entry.reportedCounty],
+  ]);
+}
+
 export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Agency, archived: DepartmentMetric[] = []): CardFacts {
   const facts: CardFacts = {
     equipment: (evidence?.equipment ?? []).map(entry => {
@@ -67,14 +79,14 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
       label: entry.title,
       value: entry.amount === undefined ? entry.status : providerCurrency.format(entry.amount),
       status: entry.amount === undefined ? undefined : entry.status,
-      detail: [entry.basis, details([
-        ['Fiscal year', entry.fiscalYear?.toString()], ['Spend by', entry.spendBy], ['Purchasing vehicle', entry.purchasingVehicle],
-        ['Local match', entry.localMatch === undefined ? undefined : providerCurrency.format(entry.localMatch)],
-      ])].filter(Boolean).join(' '),
+      detail: [entry.basis, fundingTerms(entry)].filter(Boolean).join(' · '),
       source: entry.source,
     })),
     quality: (evidence?.quality ?? []).map(metricFact),
-    operations: (evidence?.operations ?? []).map(metricFact),
+    operations: [
+      ...(evidence?.operations ?? []).map(metricFact),
+      ...(evidence?.serviceCapabilities ?? []).map(({label, value, source}) => ({label, value, source})),
+    ],
     workflow: [
       ...(evidence?.contacts ?? []).map(entry => ({
         label: entry.role, value: entry.name ?? entry.phone ?? entry.email ?? entry.role,
@@ -158,7 +170,8 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
 export function providerCallQuestions(evidence?: ProviderEvidence, savedContract = false) {
   const equipment = evidence?.equipment ?? [];
   const context = evidence?.accountContext ?? [];
-  const purchase = evidence?.funding?.some(entry => entry.status !== 'Reported expenditure') ||
+  const purchase = evidence?.funding?.some(entry => !entry.supersededBy?.length &&
+    (entry.status === 'Requested' || entry.status === 'Approved' || entry.status === 'Awarded')) ||
     equipment.some(entry => entry.status === 'Proposed purchase' || entry.status === 'Purchase approved');
   const reportedFleet = equipment.some(entry => entry.status === 'In service reported' || entry.status === 'Documented historically');
   const questions: string[] = [];
@@ -170,6 +183,9 @@ export function providerCallQuestions(evidence?: ProviderEvidence, savedContract
   }
   if (evidence?.quality?.some(metric => /cardiac arrest|ROSC/i.test(metric.label))) {
     questions.push('How does the EMS quality team review CPR events today, and what information is hard to capture?');
+  }
+  if (evidence?.serviceCapabilities?.some(entry => /\b(?:EMS|ALS|BLS|transport)\b/i.test(entry.label))) {
+    questions.push('Which units provide ALS, BLS or nontransport response, and which carry AEDs or monitors?');
   }
   const capital=qualifyProviderOpportunities(equipment).filter(q=>q.projectId);
   if(capital.length)for(const p of capital){const plan=commercialAction(p);questions.push(p.projectId+': '+plan.nextAction,...plan.stakeholderQuestions);}

@@ -57,7 +57,8 @@ export function availableTerritoryScore(agency: Agency, weights?: PredictiveWeig
     ? calculateScore(agency, weights) : null;
 }
 export function reportedContractDays(agency: Agency, today = new Date().toISOString().slice(0,10)): number | null {
-  if (!hasAgencyContractEvidence(agency)) return null;
+  if (!hasAgencyContractEvidence(agency) || !/^\d{4}-\d{2}-\d{2}$/.test(today) ||
+      !Number.isFinite(Date.parse(today)) || new Date(today).toISOString().slice(0,10)!==today) return null;
   const days = (Date.parse(agency.competitorContract.contractEndDate)-Date.parse(today))/86400000;
   return Number.isFinite(days) ? days : null;
 }

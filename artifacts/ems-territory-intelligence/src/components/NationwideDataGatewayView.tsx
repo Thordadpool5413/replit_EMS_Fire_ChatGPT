@@ -24,7 +24,7 @@ import {
 import { ScrollableTableRegion } from './ScrollableTableRegion';
 import { Agency } from '../types';
 import {
-  computeNationwideStateAggregations,
+  computeNationwideStateAggregations, gatewayAmount,
   deriveProcurementOpportunitiesFromAgencies,
   deriveFleetTelemetryFromAgencies,
   executeSafeHarborAnonymization
@@ -109,6 +109,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
   const [fleetSearch, setFleetSearch] = useState('');
 
   const stateAggregations = useMemo(() => computeNationwideStateAggregations(agencies), [agencies]);
+  const accountCount = stateAggregations.reduce((count,row)=>count+row.totalAgencies,0);
   const procurementOpportunities = useMemo(() => deriveProcurementOpportunitiesFromAgencies(agencies), [agencies]);
   const fleetTelemetry = useMemo(() => deriveFleetTelemetryFromAgencies(agencies), [agencies]);
 
@@ -201,7 +202,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{agencies.length.toLocaleString()} loaded workspace agencies</span>
+              <span>{accountCount.toLocaleString()} loaded workspace agencies</span>
             </div>
           </div>
         </div>
@@ -272,7 +273,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
               <span>4. Fleet Lifecycle &amp; TCO Ledger</span>
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Derived from {agencies.length.toLocaleString()} source-listed agencies
+              Derived from {accountCount.toLocaleString()} source-listed agencies
             </div>
           </button>
         </div>
@@ -290,7 +291,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </span>
               </div>
               <div className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-                {agencies.length.toLocaleString()}
+                {accountCount.toLocaleString()}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalCloudSynced.toLocaleString()} synced in Replit storage
@@ -320,7 +321,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </span>
               </div>
               <div className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-                {totalBilledRecords ? `$${(totalBilledSpend / 1_000_000).toFixed(2)}M` : 'Not reported'}
+                {gatewayAmount(totalBilledSpend,totalBilledRecords)}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalBilledRecords.toLocaleString()} agency records have billed-volume values
@@ -329,13 +330,13 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
 
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500 font-medium">Recoverable CO-16 Denials</span>
+                <span className="text-xs text-slate-500 font-medium">Estimated recoverable revenue</span>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                   Forecast Model
                 </span>
               </div>
               <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
-                {totalRecoverableRecords ? `+$${(totalRecoverableSpend / 1_000_000).toFixed(2)}M/yr` : 'Not reported'}
+                {gatewayAmount(totalRecoverableSpend,totalRecoverableRecords)}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalRecoverableRecords.toLocaleString()} agency records have recovery-estimate values
@@ -355,7 +356,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-xs flex-wrap">
-                {['All', 'South', 'West', 'Northeast', 'Midwest'].map(r => (
+                {['All', 'South', 'West', 'Northeast', 'Midwest', 'Unassigned'].map(r => (
                   <button
                     key={r}
                     onClick={() => setSelectedRegion(r)}
@@ -382,7 +383,8 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                     <th className="py-2.5 px-4 text-right"><DataLabel kind="claims">Medicare Claims</DataLabel></th>
                     <th className="py-2.5 px-4 text-right">Billed Volume</th>
                     <th className="py-2.5 px-4 text-right"><DataLabel kind="claims">Claim records</DataLabel></th>
-                    <th className="py-2.5 px-4 text-right">Recoverable Rev</th>
+                    <th className="py-2.5 px-4 text-right">Recovery estimate</th>
+                    <th className="py-2.5 px-4 text-right">AFG amounts by account</th>
                     <th className="py-2.5 px-4">Data Provenance</th>
                   </tr>
                 </thead>
@@ -400,15 +402,19 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                         <span className="block text-[10px] text-slate-400">{s.medicareClaimsDataCount} records</span>
                       </td>
                       <td data-testid={`text-billed-coverage-${s.stateCode}`} className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
-                        {s.billedVolumeDataCount ? `$${(s.totalBilledVolumeDollars / 1_000_000).toFixed(2)}M` : 'Not reported'}
+                        {gatewayAmount(s.totalBilledVolumeDollars,s.billedVolumeDataCount)}
                         <span className="block text-[10px] font-normal text-slate-400">{s.billedVolumeDataCount} records</span>
                       </td>
                       <td data-testid={`text-denial-coverage-${s.stateCode}`} className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
                         {s.denialRateDataCount ? `${s.denialRateDataCount} matched-count records` : 'No matched-count records'}
                       </td>
                       <td data-testid={`text-recovery-coverage-${s.stateCode}`} className="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">
-                        {s.recoverableRevenueDataCount ? `+$${(s.totalRecoverableDollars / 1000).toFixed(0)}K` : 'Not reported'}
+                        {gatewayAmount(s.totalRecoverableDollars,s.recoverableRevenueDataCount)}
                         <span className="block text-[10px] font-normal text-slate-400">{s.recoverableRevenueDataCount} records</span>
+                      </td>
+                      <td className="py-3 px-4 text-right" data-testid={`text-afg-coverage-${s.stateCode}`}>
+                        {gatewayAmount(s.totalAfgDollars,s.afgAwardAmountDataCount)}
+                        <span className="block text-[10px] text-slate-500">{s.afgAwardAmountDataCount} amounts · {s.afgGrantRecipients} recipient accounts</span>
                       </td>
                       <td className="py-3 px-4 font-sans">
                         <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#1E3A8A] dark:text-blue-300 border border-blue-200 dark:border-blue-800">

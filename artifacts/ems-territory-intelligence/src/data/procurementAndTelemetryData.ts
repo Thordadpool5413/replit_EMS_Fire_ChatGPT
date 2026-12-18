@@ -11,7 +11,7 @@ import { getAgencyMedicareDenialMetric } from '../services/agencyMedicareDenialS
 export interface NationwideIngestState {
   stateCode: string;
   stateName: string;
-  region: 'Northeast' | 'Midwest' | 'South' | 'West';
+  region: 'Northeast' | 'Midwest' | 'South' | 'West' | 'Unassigned';
   totalAgencies: number;
   cloudSyncedAgencies: number;
   totalMedicareClaims: number;
@@ -79,7 +79,12 @@ const STATE_REGION_MAP: Record<string, 'Northeast' | 'Midwest' | 'South' | 'West
 };
 
 const hasReportedValue = (value: number | null | undefined): value is number =>
-  value != null && Number.isFinite(value);
+  nonnegativeNumber(value) !== null;
+
+const gatewayDollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+export function gatewayAmount(total:number,records:number):string{
+  return records>0&&hasReportedValue(total)?gatewayDollars.format(total):'Not reported';
+}
 
 /**
  * Computes real-time state-level aggregations directly from the active, sanitized Agency dataset
@@ -90,8 +95,8 @@ export function computeNationwideStateAggregations(
   options: { completeStateCoverageCodes?: ReadonlySet<string> } = {},
 ): NationwideIngestState[] {
   const byState = new Map<string, Agency[]>();
-  for (const agency of agencies) {
-    const code = (agency.stateCode || 'US').toUpperCase();
+  for (const agency of selectedTerritoryAccounts(agencies)) {
+    const code = agency.stateCode?.trim().toUpperCase() || 'US';
     const list = byState.get(code) || [];
     list.push(agency);
     byState.set(code, list);
@@ -100,18 +105,18 @@ export function computeNationwideStateAggregations(
   const results: NationwideIngestState[] = [];
   for (const [stateCode, list] of byState.entries()) {
     const stateName = list[0]?.state || stateCode;
-    const region = STATE_REGION_MAP[stateCode] || 'South';
+    const region = STATE_REGION_MAP[stateCode] ?? 'Unassigned';
     const totalAgencies = list.length;
     const cloudSyncedAgencies = list.filter(a => a.isCloudPersisted || a.dataProvenanceTier === 'replit_backend_synced').length;
-    const medicareClaimsRecords = list.filter(a => hasReportedValue(a.cmsData?.medicareClaimsVolume));
+    const medicareClaimsRecords = list.filter(a => hasReportedValue(a.cmsData?.medicareClaimsVolume) && Number.isSafeInteger(a.cmsData.medicareClaimsVolume));
     const billedVolumeRecords = list.filter(a => hasReportedValue(a.cmsData?.medicareBilledAnnual));
     const denialMetrics = list
       .map(agency => getAgencyMedicareDenialMetric(agency))
       .filter((metric): metric is NonNullable<typeof metric> => metric !== null);
-    const denialRateRecords = list.filter(agency => getAgencyMedicareDenialMetric(agency) !== null);
+    const distinctNpis = new Set(denialMetrics.map(metric=>metric.npi));
     const denialCohorts = new Set(
       denialMetrics.map(metric =>
-        `${metric.claimScope.toLowerCase()}|${metric.reportingPeriod.toLowerCase()}`
+        JSON.stringify([metric.claimScope,metric.reportingPeriod,metric.denialDefinition].map(v=>v.toLowerCase()))
       )
     );
     const recoverableRevenueRecords = list.filter(a => hasReportedValue(a.cmsData?.estimatedRecoverableRevenue));
@@ -130,8 +135,9 @@ export function computeNationwideStateAggregations(
     // all counts share the same scope/period, and a trusted source confirms complete state coverage.
     const canAggregateDenials =
       options.completeStateCoverageCodes?.has(stateCode) === true &&
-      denialRateRecords.length === list.length &&
-      denialRateRecords.length > 0 &&
+      denialMetrics.length === list.length &&
+      denialMetrics.length > 0 &&
+      distinctNpis.size === denialMetrics.length &&
       denialCohorts.size === 1;
     const totalDeniedClaims = canAggregateDenials
       ? denialMetrics.reduce((sum, metric) => sum + metric.deniedClaimCount, 0)
@@ -139,7 +145,7 @@ export function computeNationwideStateAggregations(
     const totalAdjudicatedDenialClaims = canAggregateDenials
       ? denialMetrics.reduce((sum, metric) => sum + metric.adjudicatedClaimCount, 0)
       : 0;
-    const weightedClaimDenialRatePct = totalAdjudicatedDenialClaims > 0
+    const weightedClaimDenialRatePct = Number.isSafeInteger(totalAdjudicatedDenialClaims) && totalAdjudicatedDenialClaims > 0
       ? +((totalDeniedClaims / totalAdjudicatedDenialClaims) * 100).toFixed(1)
       : null;
     const totalRecoverableDollars = recoverableRevenueRecords.reduce(
@@ -160,7 +166,7 @@ export function computeNationwideStateAggregations(
       totalBilledVolumeDollars,
       billedVolumeDataCount: billedVolumeRecords.length,
       weightedClaimDenialRatePct,
-      denialRateDataCount: denialRateRecords.length,
+      denialRateDataCount: denialMetrics.length,
       totalRecoverableDollars,
       recoverableRevenueDataCount: recoverableRevenueRecords.length,
       afgGrantRecipients,
@@ -168,8 +174,8 @@ export function computeNationwideStateAggregations(
       afgAwardAmountDataCount: afgAwardAmountRecords.length,
       provenanceLabel:
         cloudSyncedAgencies > 0
-          ? `Replit backend (${cloudSyncedAgencies}/${totalAgencies}) + Federal Baseline`
-          : 'Verified USFA / CMS NPPES Baseline'
+          ? `Workspace accounts · ${cloudSyncedAgencies}/${totalAgencies} synced`
+          : 'Workspace accounts · no sync recorded'
     });
   }
 

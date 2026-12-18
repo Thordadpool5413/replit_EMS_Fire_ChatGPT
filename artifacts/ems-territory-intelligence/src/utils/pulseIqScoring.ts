@@ -248,13 +248,11 @@ export function calculateScore(
 ): number {
   if (!agency) return 0;
 
-  const contributions = calculatePulseIqContributions(agency, weights);
-  const raw = (
-    contributions.fleetObsolescencePts +
-    contributions.clinicalAcuityPts +
-    contributions.budgetGrantReadinessPts +
-    contributions.softwareWhitespacePts
-  );
+  // Sum before dividing to preserve half-point ties for integer calibration weights.
+  const factors = evaluatePulseIqFactors(agency, weights);
+  const totalWeight = factors.reduce((sum,f)=>sum+f.weight,0);
+  if (!totalWeight) return 0;
+  const raw = factors.reduce((sum,f)=>sum+f.baseScore*f.weight,0) / totalWeight;
 
   return Math.min(99, Math.max(0, Math.round(raw)));
 }

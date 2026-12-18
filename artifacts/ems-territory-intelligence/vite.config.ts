@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import path from 'path';
 import { execFileSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
@@ -45,6 +46,26 @@ export default defineConfig({
     __APP_SOURCE_COMMIT__: JSON.stringify(sourceCommit),
   },
   plugins: [
+    process.env.ATLAS_BUILD_LOADER_RECEIPT && {
+      name: 'atlas-private-browser-inventory',
+      apply: 'build',
+      generateBundle(_, bundle) {
+        const root = path.resolve(import.meta.dirname, '../..');
+        const modules = [];
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== 'chunk') continue;
+          for (const [id, info] of Object.entries(chunk.modules)) {
+            const file = path.relative(root, id.split('?')[0]).split(path.sep).join('/');
+            if (file.startsWith('artifacts/ems-territory-intelligence/src/data/') ||
+                file.startsWith('scripts/data/evidence/')) {
+              modules.push({file, chunk: chunk.fileName, rendered: info.renderedLength});
+            }
+          }
+        }
+        const directory = path.dirname(process.env.ATLAS_BUILD_LOADER_RECEIPT!);
+        writeFileSync(path.join(directory, 'browser-modules.json'), JSON.stringify({sourceCommit, modules}));
+      },
+    },
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),

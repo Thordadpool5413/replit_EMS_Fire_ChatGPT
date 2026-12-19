@@ -84,6 +84,37 @@ try {
   await waitFor(cdp,'Boolean(document.querySelector(".cm-field .county-single-map-svg path[d]") || document.querySelector(".cm-field .gm-style"))','county boundary map render',60000);
   await ev('Array.from(document.querySelectorAll(".cm-layers button")).find(b=>b.textContent.startsWith("Stations")).click()');
   await waitFor(cdp,'document.querySelector(".cm-inspect select")?.options.length > 1','reported station pins',60000);
+  // Reconstruct the county cohort without calling the production filter or using its rollup.
+  {
+    const assets=path.resolve('artifacts/ems-territory-intelligence/dist/public/data/providers');
+    const loadEdition=async name=>JSON.parse(await readFile(path.join(assets,name+'.json'),'utf8'));
+    const rows=await loadEdition('FL');
+    const services=(await loadEdition('service-classification-FL')).byRoute;
+    const expected=rows.filter(r=>r.county==='12009'||r.otherPlaces?.some(p=>p.county==='12009'))
+      .map(r=>r.ref.source+'/'+r.ref.id)
+      .filter(key=>services[key].observations.some(o=>o.clinical?.includes('ALS')&&o.transport?.includes('Transport')))
+      .map(key=>'FL/'+key).sort();
+    assert.ok(expected.length,'Brevard needs retained ALS transport observations');
+    const root='.territory-explorer-screen [data-testid=geographic-service-segmentation]';
+    const target=root+' details button[aria-label^="ALS transport ·"]';
+    const result=root+' [aria-label="ALS transport directory"]';
+    const get=selector=>'document.querySelector('+JSON.stringify(selector)+')';
+    await waitFor(cdp,'Boolean('+get(target)+')','county service segmentation',60000);
+    await ev(get(root+' details summary')+'.click()');
+    assert.equal(await ev(get(target)+'.textContent.trim()'),expected.length.toLocaleString('en-US'));
+    await ev(get(target)+'.click()');
+    await waitFor(cdp,'Boolean('+get(result+' li[data-service-route]')+')','county ALS transport results',60000);
+    for(let i=20;i<expected.length;i+=20)await ev(get(result+' button:last-child')+'.click()');
+    const delivered=await ev('Array.from('+get(result)+'.querySelectorAll("li"),el=>({key:el.dataset.serviceRoute,href:el.querySelector("a").href,text:el.innerText}))');
+    assert.deepEqual(delivered.map(r=>r.key).sort(),expected);
+    for(const r of delivered){
+      assert.ok(r.text.includes('ALS · Transport'),r.key+' missing linked designation');
+      assert.ok(new URL(r.href).searchParams.get('profile')?.startsWith('FL/'));
+    }
+    await ev(get(result+' button')+'.click()');
+    await waitFor(cdp,'!'+get(result),'close county service results');
+    await ev(get(root+' details summary')+'.click()');
+  }
   const cocoa = new URL('?profile=FL/state-ems/518',base);
   await reads.collect();
   await cdp.send('Page.navigate',{url:cocoa.href});

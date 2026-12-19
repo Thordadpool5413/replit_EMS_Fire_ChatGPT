@@ -435,6 +435,24 @@ def build_in(observed_on: str):
     }
 
 
+
+def eligible_links(state, data):
+    """A name/city pair must be unique on both sides, across all directory kinds."""
+    from collections import Counter
+    directory = {}
+    for provider in load_providers(state):
+        pair = (norm(provider.get('name')), norm(provider.get('city')))
+        directory.setdefault(pair, []).append(ref_to_registry_key(provider['ref']))
+    city = data['columns'].index('city')
+    pairs = {row[0]: (norm(row[1]), norm(row[city])) for row in data['rows']}
+    assert len(pairs) == len(data['rows']), state
+    multiplicity = Counter(pairs.values())
+    for link in data['exactNativeLinks']:
+        pair = pairs[link['licenseId']]
+        if all(pair) and multiplicity[pair] == 1 and directory.get(pair) == [link['key']]:
+            yield link
+
+
 def main():
     observed_on = datetime.date.today().isoformat()
     payload = {
@@ -451,6 +469,9 @@ def main():
             "IN": build_in(observed_on),
         },
     }
+    for state, data in payload['states'].items():
+        if data.get('exactNativeLinks'):
+            data['exactNativeLinks'] = list(eligible_links(state, data))
     OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n")
     for st, data in payload["states"].items():
         links = len(data.get("exactNativeLinks", data["rows"]))

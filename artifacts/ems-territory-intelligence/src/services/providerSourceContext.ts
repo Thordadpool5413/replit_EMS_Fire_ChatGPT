@@ -11,7 +11,9 @@ import {loadClassifiedProviderCatalog,exactDirectoryProvider} from './providerCa
 import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from './supplementalPublicEvidence';
 import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './publicFieldLineage';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
-import {makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
+import {providerRateSchedule} from './retainedRosterReview';
+import {isCmsTransportService} from './cmsAmbulanceEvidence';
+import {billingQuestion,makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
 import {loadProviderResearchCandidates} from './providerResearchCandidates';
 export * from './providerSourceContextCore';
@@ -39,7 +41,16 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  assertProjectionDelivery(c,projections);
  // Supplemental delivery remains independent of the brief. An unavailable brief
  // cannot suppress the four research assessments or available supplemental facts.
- return attachCommercialContext(c,brief?.evidence);
+ const billingReview=(brief?.medicare??[]).flatMap(edition=>{
+  if(!edition)return [];
+  const rows=edition.rows.filter(r=>r.npi===edition.npi&&isCmsTransportService(r.hcpcs)&&typeof r.services==='number'&&Number.isFinite(r.services)&&r.services>0);
+  return rows.length?[billingQuestion(ref,{label:'Original Medicare Part B',date:String(edition.reportingYear),url:edition.sourceUrl},
+   edition.npi,'Historical transport billing',rows.map(r=>r.hcpcs+' ('+r.placeOfService+') · '+r.services+' service units').join(', '))]:[];
+ });
+ const rate=providerRateSchedule(ref);
+ if(rate)billingReview.push(billingQuestion(ref,{label:rate.source.authority,date:rate.source.observedOn,url:rate.source.directoryUrl},
+  rate.npi,'Ground ambulance rate schedule',rate.name+' · Effective '+rate.effective+' · '+rate.codes.join(', ')));
+ return attachCommercialContext({...c,billingReview},brief?.evidence);
 }
 /** The same qualification inputs are evaluated in the population build and runtime. */
 export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidence|undefined):SourceContext{

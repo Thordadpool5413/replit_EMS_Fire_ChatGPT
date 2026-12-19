@@ -224,3 +224,7 @@ December 17 PR #478 (dadd5f41d49bceab53377df7ef041688b8db0f32) passed all four e
 ## December 19 · Service coverage after navigation correction
 
 On the 45,581-profile comparison edition, 28,746 profiles lack a recognized service observation and 269 lack documented county membership. Reconcile retained evidence and exact identities independently. Keep unknowns, conflicting reports and secondary county associations visible. The 2,239 Fire matches recovered by EMS ALS transport search were already classified and do not change the unknown count.
+
+## Retained roster and account review · 2026-12-19
+
+Retain the two ambiguous Montana and three Connecticut name and city links for field review. Preserve all native rows including listings without a provider. Prior documentary replay covers unchanged source bytes only. Continue unresolved identity, county, site, equipment and procurement review without converting candidates to facts.

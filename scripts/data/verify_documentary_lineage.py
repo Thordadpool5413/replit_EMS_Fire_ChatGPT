@@ -194,6 +194,24 @@ def verify_tiger():
                       'scope':'Retained archive/digest and candidate-to-pin conservation plus current raw location snapshot comparison. Not full geometry replay, canonical provider linkage or browser verification.'}
 
 
+def reconcile_replay(rows, proof):
+    # This is historical evidence about retained bytes only. Never upgrade a
+    # changed edition or count it as a live build, browser read or provider link.
+    if proof['verifierSha256'] != sha(ROOT/'scripts/data/verify_remaining_documentary_lineage.py'):
+        return 0
+    matches = 0
+    for row in rows:
+        receipt = proof['files'].get(row['path'])
+        if not receipt or row['disposition'] != 'retained_bytes_observed_lineage_still_unresolved':
+            continue
+        group, size, digest, verification = receipt
+        if group in proof['reports'] and (row['bytes'], row['sha256']) == (size, digest):
+            row.update(disposition='prior_replay_matching_retained_bytes', replayGroup=group,
+                       verification=verification, functionalDeliveryCertified=False)
+            matches += 1
+    return matches
+
+
 def main():
     inventory = read(OUT/'full-stack-inventory.json')
     head = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
@@ -209,9 +227,13 @@ def main():
         rows.append({'path':d['path'],'bytes':p.stat().st_size,'sha256':sha(p),
                      'disposition':exact or 'retained_bytes_observed_lineage_still_unresolved',
                      'functionalDeliveryCertified':False})
+    proof = read(ROOT/'scripts/fixtures/documentary-replay-baseline.json')
+    replayed = reconcile_replay(rows, proof)
     result = {'sourceCommit':head,'documentaryFiles':len(rows),
               'explicitTIGERLineageChecks':sum(row['path'] in verified for row in rows),
-              'remainingOtherLineage':sum(row['path'] not in verified for row in rows),
+              'priorReplayMatchingBytes':replayed,
+              'priorReplay':{k:v for k,v in proof.items() if k!='files'},
+              'remainingOtherLineage':sum(row['path'] not in verified for row in rows)-replayed,
               'tiger':tiger,'files':rows}
     (OUT/'documentary-lineage-verification.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='files'},indent=2))

@@ -1,0 +1,687 @@
+{
+  "files": {
+    "scripts/data/evidence/neris-department-mailing/2026-11-26/manifest.json": [
+      "registry",
+      1511,
+      "04f525286caa702e169ecd0bdab5fd0b09900f7db4300214152b0be73d7c7443",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/neris-department-mailing/2026-11-26/original.zip": [
+      "registry",
+      2790491,
+      "ad90efba09e051afc7551bf3fb91dd284db75b97c427668653df515e096a240b",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/neris-national-stations/2026-11-26/original.zip": [
+      "registry",
+      5825161,
+      "33cd802653cd7f76c6c43bd063ee22fa927b841a504eea1293dcb681c8b2874b",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/nppes-secondary-geocode/2026-11-26/original.zip": [
+      "registry",
+      91676,
+      "40271fafdd6b0b452d5ed8573baafc17aa39a939555de362b4c0d0454fd9ea3a",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/nppes-secondary/2026-11-26/original.zip": [
+      "registry",
+      93055,
+      "5c9bfebd46b9252e973e53773e9e32889796774dd61cc1a7df93e212d1f11e94",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/ny-westchester/2026-11-26/original.zip": [
+      "registry",
+      9617,
+      "217cb18fdb03a3ce8e0b2c4baaaa8e49c08bb04ffb6916cb41c32ab6ca5d4d13",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/overture-phone-opportunity/2026-11-26/manifest.json": [
+      "overture",
+      2209,
+      "d9bd84bf23019d70b627a64c966fc32af6c8bdce6364fe76e535769e31ab4fd5",
+      "historical_diagnostic"
+    ],
+    "scripts/data/evidence/overture-phone-opportunity/2026-11-26/original.zip": [
+      "overture",
+      152460,
+      "0b0609c9c3a7da66615f3be99fb5a17c3aced0fc22f5e24b79f694698d5cca50",
+      "historical_diagnostic"
+    ],
+    "scripts/data/evidence/overture-phone-opportunity/2026-11-26/summary.json": [
+      "overture",
+      1093,
+      "526c0f1486317cdb6bd7a970dd35d59bbabc123b6addada3e7fb30aa4b35fbe8",
+      "historical_diagnostic"
+    ],
+    "scripts/data/evidence/primary-federal-city-fallback/2026-11-26/candidates.json": [
+      "federal",
+      341628,
+      "046b0a27f53ed198546f42dc53d017f9eabf492b24fb02dd9d4f8a20c7d45c6f",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-federal-city-fallback/2026-11-26/manifest.json": [
+      "federal",
+      1468,
+      "0c8c19d2b460aca16348f88fb7ca1c3fef8a07877f2dd12429a2a9cf553f8f47",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-federal-city-fallback/2026-11-26/original.zip": [
+      "federal",
+      246666,
+      "bf70dcaf85df2fbca865331da28120f72ba60282ecb8ee4bb33ff58721d82985",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-federal-city-fallback/2026-11-26/summary.json": [
+      "federal",
+      16572,
+      "b92bb98d25740eebd5741008c5557b45fa3aa9fb755f723b274a4dd0c8ced754",
+      "historical_summary"
+    ],
+    "scripts/data/evidence/primary-hifld-fire/2026-11-26/candidates.json": [
+      "federal",
+      3016657,
+      "48121bbc8281d881c4ac599c359fa34293229d8343aba343a49ff5314f5192ab",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-hifld/2026-11-26/candidates.json": [
+      "federal",
+      2648621,
+      "8814efea980da606fb51bdf737eac44277cc852fc7441f806b3ba429b1cff780",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-hifld/2026-11-26/manifest.json": [
+      "federal",
+      1285,
+      "443770cd84f3179ef41730480929270a8b2dfbfa497d02342aa2ce91b513131f",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-hifld/2026-11-26/original.zip": [
+      "federal",
+      8885352,
+      "08e9265c8d919bba70741af51ccb92397eb1a3153e7f6d1c7dd890ae80d2b6c8",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-location-baseline/2026-11-26.zip": [
+      "historical",
+      2688489,
+      "1c3ab5b38ce42cb7940c03f316b98eb5485d10493b2290f81f6a5bfb93554a57",
+      "immutable_historical_baseline"
+    ],
+    "scripts/data/evidence/primary-nad-extended-targets/2026-11-26/report.json": [
+      "federal",
+      600,
+      "1ddcf5d24a6755804020a0fb65edde5cca396f21397b62f1956e4e2609851ee3",
+      "diagnostic_target_replay"
+    ],
+    "scripts/data/evidence/primary-nad-extended-targets/2026-11-26/targets.json": [
+      "federal",
+      3070224,
+      "8ed343df190128f241a62064b2cecb5b88452cd4c69cceb86ac7aa5bf35415f0",
+      "diagnostic_target_replay"
+    ],
+    "scripts/data/evidence/primary-nad-extended/2026-11-26/candidates.json": [
+      "federal",
+      2512903,
+      "7b7f6c9da047d44f5b140f819a30eb0ab709679ff20f5e893f2ae24b2fd11860",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nad-extended/2026-11-26/manifest.json": [
+      "federal",
+      387,
+      "be612776640df38ae86e5992a836d14aba7a83ecac8301d801c97c2f0b62c03e",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nad-extended/2026-11-26/original.zip": [
+      "federal",
+      5143336,
+      "0607ff675ed2a6df5a53ee5c9c6dff2f6f17d684e25faea7de6fa6ae5431d8bf",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nad-rebuilt/2026-11-26/candidates.json": [
+      "federal",
+      2512903,
+      "7b7f6c9da047d44f5b140f819a30eb0ab709679ff20f5e893f2ae24b2fd11860",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nad-rebuilt/2026-11-26/manifest.json": [
+      "federal",
+      387,
+      "02372759d31a89576640701b38b1d949b930b3835f2c51445bd7fc404dd680d4",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nad-rebuilt/2026-11-26/original.zip": [
+      "federal",
+      4896167,
+      "0faba9aeca762d5847a97a3bd2c7abd13efa7c0e2add9f36b96b226b68e54994",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-geocoded-sites/2026-11-26/diagnostic-summary.json": [
+      "neris",
+      42206,
+      "ac82c2201f2f686226c19fd9166d3efda448c93c5c3721e9544b5a25e2622b77",
+      "diagnostic_summary_replay"
+    ],
+    "scripts/data/evidence/primary-neris-geocoded-sites/2026-11-26/manifest.json": [
+      "neris",
+      2570,
+      "abe97c231733b6173bccc5b03eb7c4767f73b20fe26864ae09378174b1027a62",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-geocoded-sites/2026-11-26/original.zip": [
+      "neris",
+      5564532,
+      "daf525a82d4c22bea9787388a53e4a7bee9542ed8c923790127ce9e376b41698",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-grid-points/2026-11-26/manifest.json": [
+      "neris",
+      809,
+      "637e2428845a5f934a88d318a1a4351b8a271c1493bde4da24d95ae13f7e0a58",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-grid-points/2026-11-26/original.zip": [
+      "neris",
+      4386574,
+      "3a3a5ba491acec2cda97cae878517c37a770b372abaa449e88427b36c1dda4e1",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-grid-points/2026-11-26/report.json": [
+      "neris",
+      108807,
+      "ca0e6d12065e6c23634a5049dee28d514f437225cc5be4c9befa773572342a78",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-geocoded-sites/2026-11-26/diagnostic-summary.json": [
+      "neris",
+      47519,
+      "9b0d92a74d1769daaa9ec0eebe5878a3892b95c65aa589f4ffac59f9bfbc906f",
+      "diagnostic_summary_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-geocoded-sites/2026-11-26/manifest.json": [
+      "neris",
+      3512,
+      "c08861ed4bb8ace1a4dfed63a17055c4e7d55affc98e4fb9d95c7a0ab2169152",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-geocoded-sites/2026-11-26/original.zip": [
+      "neris",
+      5890066,
+      "89aed3e435b0a29348dd8a22fbc399b40005edc5c6c6dd4e5e4b679970c2463b",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-geocoded-sites/2026-11-26/report.json": [
+      "neris",
+      2869007,
+      "bcae6e793a9eee565fbacbee188f7a9a9621876c90b7cc1408e2afd5f9b2efc8",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-range-sites/2026-11-26/manifest.json": [
+      "neris",
+      1351,
+      "e85ae3502bdac23f9d472b4c6fc9f61b49ff1eee2ce7ac55ab687c45c852cb27",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-range-sites/2026-11-26/original.zip": [
+      "neris",
+      4986067,
+      "7b3d6d6405964bc7eeb35dbbdf08c6aeac9473eff7c724bdfc7f1e4366190e13",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-range-sites/2026-11-26/report.json": [
+      "neris",
+      3551068,
+      "d9322bff35e102216d35bce5d5962fa3435ab4a8ed228057f1d7d6514d55f235",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-sites/2026-11-26/manifest.json": [
+      "neris",
+      1765,
+      "da39436be8728fdb2b715cd14ac73ea58bc838c56836aac66b9af32c2c6a94f5",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-sites/2026-11-26/original.zip": [
+      "neris",
+      4738107,
+      "cc14df366314b6dc28a45bb662c14cf2eee2ed99ed4ea1aacf2e977cd33ff350",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-sites/2026-11-26/report.json": [
+      "neris",
+      1704577,
+      "7a4535d59f0f20272ef3551adcea53de6c59750dd4e1c7ec5a922e38a8d94f59",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-mailing-sites/2026-11-26/targets.json": [
+      "neris",
+      2621090,
+      "bf48de5304c9c6e5c7ee498527e2852db219f73d9f8b543dace6e2c6dd12bf4a",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-original-site-targets/2026-11-26/report.json": [
+      "neris",
+      1005,
+      "85b5d48f293312a69e0e8a0e1e5de4548a81bfd1366e4fe92f4bb80deda18174",
+      "diagnostic_target_replay"
+    ],
+    "scripts/data/evidence/primary-neris-original-site-targets/2026-11-26/targets.json": [
+      "neris",
+      2373198,
+      "cb4c896b00f7ca2a1710a57a142f94e67b0e4463871e217ae9b1a8eeafe7744a",
+      "diagnostic_target_replay"
+    ],
+    "scripts/data/evidence/primary-neris-range-sites/2026-11-26/manifest.json": [
+      "neris",
+      1340,
+      "526fdc7355fbcedca40b2d3d7ebb4a78807c0be667b2e71bf4e8a25b7d222e62",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-range-sites/2026-11-26/original.zip": [
+      "neris",
+      4923319,
+      "00695c9dc5dd100abd267404734e92bd850f6139e95db3eb404de871c0ac4c98",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-range-sites/2026-11-26/report.json": [
+      "neris",
+      2817086,
+      "78d08306048b303d65b4c977a9ebc54cc614ad6840fba2373700ba9ff66d9231",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-rebuilt/2026-11-26/manifest.json": [
+      "neris",
+      974,
+      "e82dcb00bac32919dedc88ccd8a377bfe5ab0094efc69b1e4c73f008c1a6104a",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-rebuilt/2026-11-26/original.zip": [
+      "neris",
+      5702559,
+      "d302384e7c46e44b8812bdce89abe243b51479450d682b26ce56e7d18f47a4b2",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-release-negative-adapters/2026-11-26/audit.json": [
+      "neris",
+      3947,
+      "0a8601c2861c1e0c26cf32effcd801052af64ab2115dda2a9ab708bc1148bc6e",
+      "historical_negative_adapter_binding"
+    ],
+    "scripts/data/evidence/primary-neris-release-negative-adapters/2026-11-26/core-geocoded.json": [
+      "neris",
+      2265421,
+      "a0adf08665f8cb6d8c3b6bf42e64088694281a885788af38cb8a1d62a8583426",
+      "historical_negative_adapter_binding"
+    ],
+    "scripts/data/evidence/primary-neris-release-negative-adapters/2026-11-26/grid.json": [
+      "neris",
+      113560,
+      "47a51d895474c56940bae133f6463fde19f8291fe1f99071f9d71019591aa91d",
+      "historical_negative_adapter_binding"
+    ],
+    "scripts/data/evidence/primary-neris-release-negative-adapters/2026-11-26/mailing.json": [
+      "neris",
+      2623775,
+      "e24bd57006c4221dc9667ebc346e4cd9e70efd5f25bb7a5f2fb68ef38bf6e83d",
+      "historical_negative_adapter_binding"
+    ],
+    "scripts/data/evidence/primary-neris-release-negative-adapters/2026-11-26/website.json": [
+      "neris",
+      910676,
+      "3d797601edf67d2a8f62bbbe2babf91c7e6eaba9de0ccdde39753d5df407dbbd",
+      "historical_negative_adapter_binding"
+    ],
+    "scripts/data/evidence/primary-neris-website-sites/2026-11-26/manifest.json": [
+      "neris",
+      1610,
+      "d76976d3bd9c0c6cc641d905682b668a205c48153d6c49ebc5627e53a19d157f",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-website-sites/2026-11-26/original.zip": [
+      "neris",
+      4523731,
+      "3474a73cbb814421f821755e6d94f0ce50cc080097853f6dbe6267971ce684fe",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-website-sites/2026-11-26/report.json": [
+      "neris",
+      776685,
+      "0c76d8c86cc2d8cdf362aa52fb0a727621ead96ec06006048d299a0cb5273f3d",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-neris-website-sites/2026-11-26/targets.json": [
+      "neris",
+      667492,
+      "a0323a5fb9a4eefc40a8c413face5dc02a1a5871c8d3d1a42bdbded5558f9c1d",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-components-extended/2026-11-26/candidates.json": [
+      "nppes",
+      834313,
+      "64d30b26078a4926b3bdf7581b708d0bb5e9f4b25d28f78c586fb82f1b114534",
+      "historical_candidate_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-components-extended/2026-11-26/manifest.json": [
+      "nppes",
+      2880,
+      "09e9c93415b46600cb4a411a71db8ea21f0af465651d9b4adce7b98fa2f9d014",
+      "historical_candidate_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-components-extended/2026-11-26/original.zip": [
+      "nppes",
+      1838368,
+      "53358e1677da2a54c490802536aff25d96e7c7a33e8c32e5c86f48b1f87c7d67",
+      "historical_candidate_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-components-extended/2026-11-26/summary.json": [
+      "nppes",
+      39306,
+      "775ae287a7c817dacd830d28bab6990d8e137e3092dc9bff1f817b68f081053d",
+      "historical_candidate_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-components/2026-11-26/candidates.json": [
+      "nppes",
+      423417,
+      "f7b572bd9cf157a8d895b635c29ffb07c1c7cbd071f7665fcbc1ce0acc60bee1",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-components/2026-11-26/manifest.json": [
+      "nppes",
+      1831,
+      "2c853b19f5c369c1bd22b42dd888627b6d1d2a5d86575a58f3334752c5055d23",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-components/2026-11-26/original.zip": [
+      "nppes",
+      172655,
+      "397a69a453d31b3882ef18a77f2ff491bdabd2a12e84a8577218e296ceb93db0",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-components/2026-11-26/summary.json": [
+      "nppes",
+      13360,
+      "0006c77e02bf661307710726e161732fe8e42a17e47b5ca1d070f84cc12fa21f",
+      "historical_summary"
+    ],
+    "scripts/data/evidence/primary-nppes-hifld-phone-diagnostic/2026-11-26/manifest.json": [
+      "nppes",
+      1003,
+      "2ae48d47bcfd4552d1bd34b00725b23b83f82094bd20a8cfbe0106b2e284b6e5",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-hifld-phone-diagnostic/2026-11-26/original.zip": [
+      "nppes",
+      318948,
+      "18810f8d0a4abb224d1351b6baf9a2a01ef571e7d11c1bacd4fc84af9928b65c",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-hifld-phone-diagnostic/2026-11-26/summary.json": [
+      "nppes",
+      48032,
+      "e93204d7cc25e2f6fc30994dd0feb4b76b0778603effaa89405215d6c61b8030",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-native/2026-11-26/native-component-targets.json": [
+      "nppes",
+      417468,
+      "cac14a8230f8922fadd733308ab3aa7a161ba141e2593c70f3b7861018971305",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-other-names/2026-11-26/manifest.json": [
+      "nppes",
+      1102,
+      "a11ca7162bc6cd627cea95d921267ef35dfdc8e2d9efb14c018133b24d9770f8",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-other-names/2026-11-26/original.zip": [
+      "nppes",
+      740778,
+      "73135f965640df13e88d1752ceaef1b591a8178a34e4afed466e680c3836c364",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-other-names/2026-11-26/source-0000.zip": [
+      "nppes",
+      13621517,
+      "edee86d8526c159c3d1e04cd1d6607de1ac59d306b0278357338de79484a8082",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-other-names/2026-11-26/summary.json": [
+      "nppes",
+      1128,
+      "c7ddacbd0c9ba02f48ae0033dafcfebe96c23d7287244659c2b4f08efd465b17",
+      "native_source_binding"
+    ],
+    "scripts/data/evidence/primary-nppes-phone-dba-identity/2026-11-26/summary.json": [
+      "nppes",
+      30913,
+      "1deb1a29a716f93ef051de0f5b915c5714c043ffcd339a43777038709dab470a",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-phone-identity/2026-11-26/manifest.json": [
+      "nppes",
+      1102,
+      "5302b1b3afdef6a775c0805a7f99914baec584f6df14ae5faea12b2e4c8d8438",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-phone-identity/2026-11-26/original.zip": [
+      "nppes",
+      359696,
+      "4bd7278a360169d67741dccc816b1dcc58979a1906bf463bc82e0758ae71b050",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-nppes-phone-identity/2026-11-26/summary.json": [
+      "nppes",
+      31549,
+      "c9e2eb46b3c5c4bdfc39f3b0a8676643a84616d40d7458f4af079b5dcf8f3669",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-overture-addresses/2026-11-26/manifest.json": [
+      "overture",
+      6005,
+      "e79f2819b4964944dc95c83b0c7bb1fa520e92ec9a76619bd50df8c492081269",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-overture-addresses/2026-11-26/original.zip": [
+      "overture",
+      1461989,
+      "e94d946304bc66ffa5e0772078bf0ba7114c82ee74755a6cfaab555b24576df4",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-overture-native-variants/2026-11-26/manifest.json": [
+      "overture",
+      2136,
+      "df70ff6082db1131e17ef22494f172303010fe5334a51f117031374170fbb635",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-overture-native-variants/2026-11-26/original.zip": [
+      "overture",
+      5321743,
+      "5e01f6755021136124020ae28f1b072e7b1bbf0b56a4251a78d04e9928795000",
+      "native_diagnostic_replay"
+    ],
+    "scripts/data/evidence/primary-overture-places/2026-11-26/manifest.json": [
+      "overture",
+      3266,
+      "596ed8a28d32f68ab370e2f5ae18733f929e93fed17aabd3eda495be66110104",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-overture-places/2026-11-26/original.zip": [
+      "overture",
+      5926589,
+      "1a596673fdac93cb5ec588e12333916c9a361236d05b3130a2d73cfd083f5e8c",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-recovery-baseline/2026-11-26.zip": [
+      "historical",
+      2781539,
+      "3e6fd9a7a6946c9ddbc062669089237f37e636771ec63ae8a2cd64bea04379b1",
+      "immutable_historical_baseline"
+    ],
+    "scripts/data/evidence/primary-review-core/2026-11-26/backend-report.json": [
+      "historical",
+      1880232,
+      "f5dac05a0666b3815b9daceedbb7667808884ac95de4918ed99d5f22a04e9a13",
+      "historical_candidate_release"
+    ],
+    "scripts/data/evidence/primary-review-core/2026-11-26/candidate-frontend-report.json": [
+      "historical",
+      692,
+      "21eee49f3b9454897308d9d5e759a4b346eb2462022b563627ccc5d6fdd89361",
+      "historical_candidate_release"
+    ],
+    "scripts/data/evidence/primary-review-core/2026-11-26/candidate.zip": [
+      "historical",
+      4124661,
+      "22561c05ea6f10f16a1bbc7ceb90fe40939af7e2331c8f9658b4371b607f53f1",
+      "historical_candidate_release"
+    ],
+    "scripts/data/evidence/primary-review-core/2026-11-26/manifest.json": [
+      "historical",
+      244,
+      "8fc0b05bfcbe8030e71e3bbf32d35a3041232a0803b5e4ac39ec40226616709f",
+      "historical_candidate_release"
+    ],
+    "scripts/data/evidence/primary-usgs-all/2026-11-26/candidates.json": [
+      "federal",
+      4130152,
+      "eabc298b5dcf7fc260b3d1b6f895ef48deb86b9c6b8d94dc500c87d7816330ab",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-usgs-all/2026-11-26/manifest.json": [
+      "federal",
+      1248,
+      "56ae2efd88f68fe2e2df512dc57c5d3ddf6fe6623e96bbb7e6e7a1e20a710ea5",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/primary-usgs-all/2026-11-26/original.zip": [
+      "federal",
+      65336820,
+      "1771d0137a52da52f6730b8bbc0652da85ed27843d38d1a2b4ae7aea459ec214",
+      "native_candidate_replay"
+    ],
+    "scripts/data/evidence/recovery-checkpoints/2026-11-25/nj-addresspoints/manifest.json": [
+      "historical",
+      550,
+      "29c8cea9ac72aaca5dde30f7768f3892a6b045683e7fe25343b6f9ac1c245601",
+      "native_review_replay"
+    ],
+    "scripts/data/evidence/recovery-checkpoints/2026-11-25/nj-addresspoints/original.zip": [
+      "historical",
+      12577,
+      "f468cf2a8271c9cf181a7af7fe69257c9bde85e28be95f56551b021797cd163b",
+      "native_review_replay"
+    ],
+    "scripts/data/evidence/recovery-checkpoints/2026-11-25/nj-addresspoints/recovery-checkpoint.json": [
+      "historical",
+      48891,
+      "4917c9cf1b5ee759efbe1b3e8a330b3a44cde185aaf00bcd35e6f702a2609199",
+      "native_review_replay"
+    ],
+    "scripts/data/evidence/review-coordinate-provenance-2026-11-25.json": [
+      "historical",
+      59834,
+      "3a18f78b017681f387ff17cbdc51ecc4b8b14c386973056fa1de49adc7080a89",
+      "historical_exact_mirror"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/MI.zip": [
+      "historical",
+      1028,
+      "7aef727262e1c60eb381f4a6b32280a44eb9d63ce06dfbb3bd4728db64e0e2e4",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/MN.zip": [
+      "historical",
+      5459,
+      "529269b0a69c670d4084a23029a0fcdd961868ab5e3289930ea026e1f649e7a8",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/VA.zip": [
+      "historical",
+      1209,
+      "2833e523dc415fd7a74d019b1b22b800ed3160f68a5711fd62323d65f823485f",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/WI.zip": [
+      "historical",
+      9220,
+      "daeb68c05fb864848c2d2ac0195a103217061eeb19ab881cb40ba786f79e41ed",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/manifest.json": [
+      "historical",
+      1384,
+      "797374e31c7b8a17d1e68d2d4638f6f16e3d33b19df3df7b315b78643ddd6973",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/provenance.zip": [
+      "historical",
+      5750,
+      "2b7ee049c1e09fc5b3dd90438e4ae52ea6751f6b654285ac508031758dd40090",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/review-coordinates/2026-11-25/review-coordinate-provenance.json": [
+      "historical",
+      59834,
+      "3a18f78b017681f387ff17cbdc51ecc4b8b14c386973056fa1de49adc7080a89",
+      "exact_review_archive"
+    ],
+    "scripts/data/evidence/texas-rosters/2026-11-26/first-responder.zip": [
+      "registry",
+      36786,
+      "bdcd37846c05f2be7e9aa0958af01accee2c531898af077126a6384c036e68f2",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/texas-rosters/2026-11-26/provider.zip": [
+      "registry",
+      44392,
+      "ddbbd81edd8ac27e32b97636eb17c20d2d1226d3d678bd17757b1085d7d21e3a",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/texas-station-locations/2026-11-26/original.zip": [
+      "registry",
+      108839,
+      "731e0df30443604a1434ee4f22a071ad892878f0133f7d85191092be7f0c0a2b",
+      "exact_derived_catalog"
+    ],
+    "scripts/data/evidence/usfa-native-national/2026-11-26/summary.json": [
+      "registry",
+      2026,
+      "5d613ff8e0d3050d785610646035751681c2b99decd1b87e3c916e8b4dd0f4b0",
+      "native_summary_replay"
+    ],
+    "scripts/data/evidence/usfa-stations/2026-11-26/original.zip": [
+      "registry",
+      824422,
+      "a57656fcee56732c802fa09a350a96f022fde7b073872f8435aec54c9e6b1242",
+      "exact_derived_catalog"
+    ]
+  },
+  "reports": {
+    "federal": {
+      "artifactId": 17326090604,
+      "sha256": "5ee46c6233539601e0f438870c3f81853da71c9707501be9bb70cbdad5817847"
+    },
+    "historical": {
+      "artifactId": 17324924327,
+      "sha256": "20f18385cffab1491e4b9666f5eb97836bb6d8c344939aeee336aafaea71abae"
+    },
+    "neris": {
+      "artifactId": 17325394984,
+      "sha256": "8f3443b9e143619f6005dceef313eeb7193cc0b86c1ee72abf549ef89cd8121e"
+    },
+    "nppes": {
+      "artifactId": 17325449989,
+      "sha256": "0fa7616414e5192e7c45d7771f4ca3d82e2635bf3f56737e06c7024be4c86f34"
+    },
+    "overture": {
+      "artifactId": 17326006437,
+      "sha256": "a8939327767f585f3465a5a12740d658827186b6be7aa147ca91b8edb3f22004"
+    },
+    "registry": {
+      "artifactId": 17326120385,
+      "sha256": "e762506348f2a4fe1a7d114e04f756ec37327a57b492f4cd8a56c0da03346203"
+    }
+  },
+  "sourceCommit": "dc3d2ec2638b43aa2dcc802c2b8de515259a346c",
+  "verifierSha256": "3ca9b1832259bf3dd18b508c85d03922b9536c2dae7399089f6c8b334a5f33ec",
+  "workflowRun": 50527999944
+}

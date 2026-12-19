@@ -2146,10 +2146,6 @@
           "key": "FDID:MT:02011"
         },
         {
-          "licenseId": "336",
-          "key": "NPI:1245821867"
-        },
-        {
           "licenseId": "343",
           "key": "FDID:MT:15001"
         },
@@ -2256,10 +2252,6 @@
         {
           "licenseId": "717",
           "key": "NPI:1558300228"
-        },
-        {
-          "licenseId": "722",
-          "key": "NPI:1245298942"
         }
       ]
     },
@@ -11301,20 +11293,8 @@
           "key": "FDID:CT:06252"
         },
         {
-          "licenseId": "L059P1",
-          "key": "NPI:1790844785"
-        },
-        {
           "licenseId": "L064P2",
           "key": "NPI:1194842781"
-        },
-        {
-          "licenseId": "L077P2",
-          "key": "NPI:1063529741"
-        },
-        {
-          "licenseId": "L151P2",
-          "key": "NPI:1790335834"
         }
       ]
     },

@@ -244,3 +244,7 @@ December 17 PR #478 (dadd5f41d49bceab53377df7ef041688b8db0f32) passed all four e
 ## December 19 · Organizational identity and capability
 
 Keep organization kind independent from clinical and transport selection. The EMS tab includes Fire organizations with positive reported capability evidence. Exact organization filters remain available. Clinical and transport pairs require a single observation. County counts exclude disputed-only candidates and the map reports primary points separately. Filter stations by exact parent without assigning capabilities to individual stations. See ServiceNavigation.tsx, providerCatalog.ts, providerSegmentationCoverage.ts, useStationParentKinds.ts and scripts/check-profile-redesign.mjs. Live validation remains open.
+
+## Retained roster and account review · 2026-12-19
+
+Partial delivery. ProviderServiceGeography shows state listings and exact source counties independently of service counts. MT, ME, CT, ND, VT and IN link unique identities. WA and OR schedules and historical Medicare transport units supply account questions only. TPS can copy purchasing evidence into the working hypothesis. The roster and billing tests and verify_service_segmentation.py guard these boundaries. National and production certification remain open.

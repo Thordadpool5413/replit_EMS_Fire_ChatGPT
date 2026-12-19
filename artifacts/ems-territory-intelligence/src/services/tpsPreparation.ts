@@ -32,8 +32,8 @@ export function appendTpsItem(current:string,item:string){
 }
 
 export function tpsServicePreparation(context:SourceContext|undefined,expected:ProviderRef){
- if(!context||!sameProvider(context.provider.ref,expected)||!context.serviceClassification)return undefined;
- return reportedServiceResearchObservations(context).map(o=>{
+ if(!context||!sameProvider(context.provider.ref,expected)||(!context.serviceClassification&&!context.billingReview?.length))return undefined;
+ return [...reportedServiceResearchObservations(context),...(context.billingReview??[])].map(o=>{
   const reference=[o.source.label,o.source.date,o.source.url].join(' · ');
   return {id:o.observationId,detail:o.detail,reference,question:o.question,limitation:o.limitation,
    draft:[o.question,o.detail,o.limitation,reference].join(' · ')};

@@ -487,6 +487,35 @@ def verify_vendor_population(snapshot,actual,matrix):
             'categoryScopeCalculations':len(FAMILIES)*(1+len(expected['states'])+len(county_state)),
             'national':actual['national'],'scope':'Independent arithmetic of retained dated in-service observations and canonical geography. Neither denominator establishes live installed base or total market share. County/provider and vendor associations can overlap.'}
 
+def verify_native_routes():
+    roster = read(Path('artifacts/ems-territory-intelligence/src/data/stateNativeEmsRosters.json'))
+    def pair(name, city):
+        return tuple(re.sub('[^a-z0-9]+',' ',(v or '').lower()).strip() for v in (name,city))
+    counts = {}
+    for state, data in roster['states'].items():
+        delivered = read(ROOT/('service-classification-'+state+'.json'))['byRoute']
+        assert not any(o['basis'].endswith('gaso-schedule') for entry in delivered.values() for o in entry['observations'])
+        if not data.get('exactNativeLinks'):
+            continue
+        registry = defaultdict(list)
+        for row in read(ROOT/(state+'.json')):
+            registry[pair(row['name'], row.get('city'))].append(row['ref']['source']+'/'+row['ref']['id'])
+        native = {r[0]:pair(r[1],r[data['columns'].index('city')]) for r in data['rows']}
+        assert len(native)==len(data['rows'])
+        occurrences = Counter(native.values())
+        expected = []
+        for link in data['exactNativeLinks']:
+            source = native[link['licenseId']]
+            route = 'registry/'+link['key'].replace('NPI:', 'nppes:').replace('FDID:', 'usfa:')
+            assert all(source) and occurrences[source]==1 and registry[source]==[route], (state,link)
+            expected.append((route,link['licenseId']))
+        actual = [(route,o['credentialId']) for route,entry in delivered.items() for o in entry['observations']
+                  if o['basis'].startswith(state.lower()+'-') and o['source']==data['source']['authority']]
+        assert sorted(actual)==sorted(expected), (state,set(expected)-set(actual),set(actual)-set(expected))
+        counts[state] = len(actual)
+    return counts
+
+
 def main():
     snapshot = read(ROOT/'equipment-evidence-priority.json')
     expected = read(OUT/'service-segmentation-rollups.json')
@@ -556,7 +585,7 @@ def main():
     for gap,metric in [('no_designation','noSourceClassification'),('clinical_unreported','clinicalUnreported'),('transport_unreported','transportUnreported'),('conflicting','conflictingMedicalScope')]:
         assert sum(gap in r['gaps'] for r in review)==nation[metric],gap
     (OUT/'service-review.json').write_text(json.dumps(dict(sourceCommit=expected['sourceCommit'],rows=review)))
-    result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
+    result = {'nativeRosterLinks':verify_native_routes(),'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
               'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,'kentuckyLicenseDelivery':kentucky_delivery,
               'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level / Massachusetts dated ambulance license scope / Kentucky native license observations against accepted canonical routes; no current licensing or production certification.'}

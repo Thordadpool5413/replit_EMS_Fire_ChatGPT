@@ -253,6 +253,10 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   notes.push('Unconfirmed research only. These records do not establish ownership, service, funding or purchasing authority.');
   for(const [question,records] of prompts)checks.push('Verify '+records.size+' candidate record'+(records.size===1?'':'s')+': '+question);
  }
+ for(const o of context.billingReview??[]){
+  notes.push([o.detail,o.source.label,o.source.date,o.source.url,o.limitation].join(' · '));
+  if(!checks.includes(o.question))checks.push(o.question);
+ }
  const service=reportedServiceResearchObservations(context);
  if(service.length){
   notes.push('Reported service designations: '+service.map(o=>o.subject+' ('+o.source.label+' · '+o.source.date+')').join('; ')+'. Confirm current clinical and transport scope; do not combine unrelated designations.');

@@ -1,3 +1,4 @@
+import {commercialActionText} from './commercialTerritoryPlanning';
 import {reportedServiceResearchObservations,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {productAccountPlans} from './productAccountQualification';
 
@@ -10,7 +11,16 @@ export function tpsPreparation(context:SourceContext|undefined,expected:Provider
     references:q.sources.map(o=>o.source.label+' · '+o.source.date+' · '+o.sourceRecordId)})),
    ...plan.evidenceGaps.map(q=>({role:q.role,question:q.question,limitation:'Evidence gap. Confirm before relying on this information.',references:q.sourceRecords})),
   ];
-  return {family:plan.family,label:plan.label,why:plan.why,questions,
+  const projects=plan.projects.map(({action,gaps})=>({
+   detail:commercialActionText(action,now),
+   limitations:[...action.q.limitations,...gaps],
+   references:action.q.sources.map(s=>[s.label,s.date,s.url].join(' · ')),
+  }));
+  const records=[...plan.evidence.equipment,...plan.evidence.documents].map(o=>({
+   id:o.observationId,detail:o.detail,limitation:o.limitation,
+   reference:[o.source.label,o.source.date,o.source.url].join(' · ')
+  }));
+  return {projects,records,family:plan.family,label:plan.label,why:plan.why,questions,
    roles:plan.label+' · Roles to verify: '+plan.roles,
    action:plan.label+' · Proposed '+plan.asOf+': '+plan.nextAction};
  });

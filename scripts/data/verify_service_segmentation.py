@@ -519,6 +519,7 @@ def main():
     # Software regression: published directory and geographic views use the same classifications.
     population_by_route={(p['ref']['state'],p['ref']['source'],p['ref']['id']):p for p in snapshot['population']}
     catalog_routes=set()
+    review=[]
     for state, summary in states.items():
         directory=read(ROOT/(state+'.json'))
         classifications=read(ROOT/('service-classification-'+state+'.json'))
@@ -527,6 +528,16 @@ def main():
         for row in directory:
             ref=row['ref']; key=(ref['state'],ref['source'],ref['id'])
             assert key not in catalog_routes and key in population_by_route, key
+            service=classifications['byRoute'][ref['source']+'/'+ref['id']]
+            gaps=[]
+            if not service['observations']: gaps.append('no_designation')
+            if not service['clinical']: gaps.append('clinical_unreported')
+            if not service['transport']: gaps.append('transport_unreported')
+            if service['conflictingMedicalScope']: gaps.append('conflicting')
+            if gaps:
+                review.append(dict(route='/'.join(key),kind=row['kind'],gaps=gaps,
+                    counties=sorted(set([row.get('county')]+[r['county'] for r in row.get('otherPlaces',[])])-{'',None}),
+                    noMedicalReported=service['noMedicalReported']))
             assert classifications['byRoute'][ref['source']+'/'+ref['id']]==population_by_route[key]['serviceClassification'], key
             catalog_routes.add(key)
         edition=read(ROOT/('service-segmentation-'+state+'.json'))
@@ -542,6 +553,9 @@ def main():
     for key, counts in matrix['countyResults'].items():
         state = counts['state']
         assert counties.get(state+'/'+key,blank())['providers'] == counts['profiles'], key
+    for gap,metric in [('no_designation','noSourceClassification'),('clinical_unreported','clinicalUnreported'),('transport_unreported','transportUnreported'),('conflicting','conflictingMedicalScope')]:
+        assert sum(gap in r['gaps'] for r in review)==nation[metric],gap
+    (OUT/'service-review.json').write_text(json.dumps(dict(sourceCommit=expected['sourceCommit'],rows=review)))
     result = {'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
               'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,'kentuckyLicenseDelivery':kentucky_delivery,

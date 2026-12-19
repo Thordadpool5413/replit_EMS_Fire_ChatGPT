@@ -150,6 +150,15 @@ export class SourceDeliveryCatalog{
    const card=tps.find(t=>t.family===plan.family);
    const label=key+' '+plan.family;
    assert.ok(card&&card.roles.includes(plan.roles)&&card.action.includes(plan.nextAction),label);
+   assert.deepEqual(card.records.map(r=>r.id),[...plan.evidence.equipment,...plan.evidence.documents].map(o=>o.observationId),label+' equipment');
+   assert.equal(card.projects.length,plan.projects.length,label+' purchasing assessments');
+   for(const [i,{action}] of plan.projects.entries()){
+    const {funding,remaining,sources}=action.q;
+    const {detail,references}=card.projects[i];
+    assert.deepEqual(references,sources.map(s=>[s.label,s.date,s.url].join(' · ')),label+' project sources');
+    assert.ok(detail.includes(funding?'available funds '+funding.value+' USD as of '+funding.asOf:'Available funding unknown'),label+' funding');
+    assert.ok(detail.includes(remaining?'remaining quantity '+remaining.value+' as of '+remaining.asOf:'Remaining quantity unknown'),label+' quantity');
+   }
    assert.equal(card.questions.length,plan.workflowQuestions.length+plan.evidenceGaps.length,label);
    for(const q of plan.workflowQuestions){
     assert.ok(card.questions.some(t=>t.question===q.question&&t.role===q.role&&q.sources.every(s=>t.references.some(r=>r.endsWith(' · '+s.sourceRecordId)))),label+' TPS');

@@ -23,6 +23,7 @@ import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
 import type { PublicSearchScope } from '../services/publicProviderSearch';
 import type { Agency, AgencySourceRecordAssociation } from '../types';
+import {DirectoryDesignation} from './ProviderServiceGeography';
 import { ServiceBrief } from './profile/ServiceBrief';
 import { RegistryAccountReview } from './RegistryAccountReview';
 import { CountyNerisStationDirectory } from './CountyNerisStationDirectory';
@@ -146,6 +147,7 @@ export function DepartmentResults({
           if(compact)return <li key={key} className="pr-source-tile" data-testid="public-provider-result">
             <a href={providerProfileHref(row.ref)+(evidenceCategory?'#'+evidenceCategorySections[evidenceCategory]:'')}>{row.name}</a>
             <p>{scope.countyFips?row.ref.state+' · County association '+scope.countyFips:[row.city,row.ref.state].filter(Boolean).join(', ')} · {row.kind}</p>
+            <DirectoryDesignation row={row}/>
           </li>;
           const local =
             scope.countyFips &&

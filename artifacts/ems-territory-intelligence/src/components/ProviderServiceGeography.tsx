@@ -1,14 +1,72 @@
+import {providerProfileHref} from '../navigation/providerProfileUrl';
+import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
+import {loadClassifiedProviderCatalog,type DirectoryProvider} from '../services/providerCatalog';
+import {serviceMetrics} from '../services/providerSegmentationCoverage';
+type Metric=ReturnType<typeof serviceMetrics>['main'][number];
+
+export function DirectoryDesignation({row}:{row:DirectoryProvider}){
+ const s=row.serviceClassification;
+ if(!s)return <p>Service classification unavailable</p>;
+ return <p className="text-sm break-words">Clinical: {s.clinical.join(', ')||'Not reported'} · Transport: {s.transport.join(', ')||'Not reported'}
+ {s.conflictingMedicalScope?' · Conflicting medical scope':s.noMedicalReported?' · No medical services reported':''}
+ {s.communityParamedicine?' · Community paramedicine':''}</p>;
+}
+
+function StateChoice({metric}:{metric:Metric}){
+ const {manifest,error,retry}=useNationalSourceDirectory();
+ const [code,setCode]=React.useState('');
+ if(error)return <button type="button" onClick={retry}>Reload state list</button>;
+ if(!manifest)return <p role="status">Loading states…</p>;
+ return <><label>Browse {metric.label} by state
+ <select className="block max-w-full min-h-11" value={code} onChange={e=>setCode(e.target.value)}>
+ <option value="">Select a state</option>
+ {Object.keys(manifest.byState).sort().map(k=><option key={k} value={k}>{manifest.stateNames[k]||k}</option>)}
+ </select></label>{code&&<Matches key={code} state={code} metric={metric} national/>}</>;
+}
+
+function Matches({state,county,metric,national=false}:{state:string;county?:string;metric:Metric;national?:boolean}){
+ const [limit,setLimit]=React.useState(20);
+ const q=useQuery({queryKey:['service-drill',state],queryFn:async()=>{
+  const rows=await loadClassifiedProviderCatalog(state,true);
+  if(rows.some(r=>!r.serviceClassification))throw Error('Incomplete classification edition');
+  return rows;
+ },staleTime:Infinity,retry:1});
+ const rows=React.useMemo(()=>(q.data??[]).filter(r=>!county||r.county===county||r.otherPlaces?.some(place=>place.county===county)).filter(metric.matches).sort((a,b)=>a.name.localeCompare(b.name)),[q.data,county,metric]);
+ if(q.isPending)return <p role="status">Loading providers…</p>;
+ if(q.isError)return <button type="button" onClick={()=>void q.refetch()}>Directory unavailable. Retry</button>;
+ return <><p role="status">{state} {county} · {metric.label} · {rows.length.toLocaleString('en-US')} matches</p>
+ {!national&&rows.length!==metric.count&&<p role="alert">The directory and summary counts differ. Reload to check the current edition.</p>}
+ <ul className="space-y-2">{rows.slice(0,limit).map(row=><li className="break-words" key={row.ref.source+'/'+row.ref.id}>
+ <a href={providerProfileHref(row.ref)}>{row.name}</a> · {row.city} · {row.kind}
+ <DirectoryDesignation row={row}/></li>)}</ul>
+ {rows.length>limit&&<button className="workspace-button min-h-11" type="button" onClick={()=>setLimit(n=>n+20)}>Show more providers</button>}</>;
+}
+
 import React from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadServiceSegmentation,serviceSegmentationForArea} from '../services/providerSegmentationCoverage';
 export function ProviderServiceGeography({state,county}:{state:string;county?:string}){
+ const [selected,choose]=React.useState('');
+ const scope=state+'/'+(county??'')+'/';
  const q=useQuery({queryKey:['geographic-service-segmentation',state],queryFn:()=>loadServiceSegmentation(state),staleTime:Infinity});
  const counts=q.data&&serviceSegmentationForArea(q.data,state,county);
  if(q.isPending)return <p role="status">Loading reported service classifications…</p>;
  if(q.isError)return <p role="status">Reported service classifications unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>;
  if(!counts)return <p>No directory provider associations in this published geographic service summary. This is not proof of no service.</p>;
- const metrics:[string,number][]=[['Directory profiles',counts.providers],['Fire organization',counts.organization.fire],['EMS organization',counts.organization.ems],['Combined fire/EMS organization',counts.organization.combined],['ALS reported',counts.clinical.ALS],['BLS reported',counts.clinical.BLS],['Transport reported',counts.transport.Transport],['Nontransport reported',counts.transport.Nontransport],['Clinical level not reported',counts.clinicalUnreported],['Transport not reported',counts.transportUnreported]];
- const details:[string,number][]=[['ALS transport',counts.pairs['ALS/Transport']],['ALS nontransport',counts.pairs['ALS/Nontransport']],['BLS transport',counts.pairs['BLS/Transport']],['BLS nontransport',counts.pairs['BLS/Nontransport']],['Air transport',counts.transport['Air transport']],['No medical services reported',counts.noMedicalReported],['Conflicting medical scope',counts.conflictingMedicalScope],['No recognized service designation',counts.noSourceClassification],['Community paramedicine',counts.communityParamedicine]];
- const dl=(rows:[string,number][])=> <dl className="cg-coverage__metrics">{rows.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value.toLocaleString('en-US')}</dd></div>)}</dl>;
- return <section aria-label="Reported provider service classifications" data-testid="geographic-service-segmentation"><h4>Organization, ALS, BLS and transport classifications</h4>{dl(metrics)}<details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}</details><p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
+ const {main,details}=serviceMetrics(counts);
+ const dl=(rows:Metric[])=> <dl className="cg-coverage__metrics">{rows.map(m=><div key={m.label}>
+ <dt>{m.label}</dt><dd><button type="button" className="min-h-11 underline disabled:no-underline" disabled={!m.count}
+ aria-label={m.label+' · '+m.count+' providers'} aria-pressed={selected===scope+m.label}
+ onClick={()=>choose(selected===scope+m.label?'':scope+m.label)}>{m.count.toLocaleString('en-US')}</button></dd></div>)}</dl>;
+ function results(list:Metric[]){
+  const m=list.find(item=>scope+item.label===selected);
+  if(!m)return null;
+  return <section key={selected} aria-label={m.label+' directory'} className="p-2 min-w-0">
+  <button type="button" className="workspace-button min-h-11" onClick={()=>choose('')}>Close provider list</button>
+  {state==='all'?<StateChoice metric={m}/>:<Matches metric={m} state={state} county={county}/>}</section>;
+ }
+ return <section aria-label="Reported provider service classifications" data-testid="geographic-service-segmentation"><h4>Organization, ALS, BLS and transport classifications</h4>
+ <p>Select a count to browse providers. Clinical and transport lists can overlap. Pairings require the same source designation.</p>
+ {dl(main)}{results(main)}<details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}{results(details)}</details>
+ <p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
 }

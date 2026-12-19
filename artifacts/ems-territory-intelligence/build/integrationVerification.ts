@@ -1,3 +1,4 @@
+import {attachCommercialContext} from '../src/services/providerSourceContext';
 import assert from 'node:assert/strict';
 import {SourceDeliveryCatalog} from './providerSourceDelivery';
 import {loadSupplementalPublicEvidence} from '../src/services/supplementalPublicEvidence';
@@ -26,7 +27,7 @@ export async function verifySupplementalIntegration(entries:Entry[],write:(name:
    assert.ok(!routes.has(state+'/'+route));routes.add(state+'/'+route);
    const evidence=await loadSupplementalPublicEvidence(ref);
    const projected=projectSupplementalFields(evidence);
-   delivery.add(ref,places,projected);
+   delivery.add(ref,places,projected,[],c=>delivery.verifyCommercial(attachCommercialContext(c,undefined)));
    const rowCounts:Record<string,number>={};
    for(const [id,key,field] of groups){
     const records=evidence[key],display=projected.groups.find(g=>g.id===id)?.rows??[];

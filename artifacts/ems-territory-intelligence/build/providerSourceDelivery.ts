@@ -1,3 +1,9 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {mergeDiscoverySourceContext} from '../src/services/discoverySourceContextCore';
+import {coachingWorkflowOptions} from '../src/services/fieldCoaching';
+import {tpsPreparation} from '../src/services/tpsPreparation';
+import {accountProductFamilies,productAccountPlans} from '../src/services/productAccountQualification';
 import assert from 'node:assert/strict';
 import {collectProductAccountEvidence,productWorkflowQuestions} from '../src/services/productAccountQualification';
 import {makeContext,assertProjectionDelivery,sourceContextSummary,canonicalFields,sha256,type SourceContext,type Projection,type ProviderRef,routeKey} from '../src/services/providerSourceContextCore';
@@ -115,6 +121,45 @@ export function receipt(c:SourceContext,p:Projection,includeValues=false){
 }
 export type DeliveryReceipt=ReturnType<typeof receipt>;
 export class SourceDeliveryCatalog{
+ private readonly auditDir=process.env.ATLAS_COMMERCIAL_AUDIT;
+ private readonly checked=new Set<string>();
+ private readonly totals={profiles:0,plans:0,workflowQuestions:0,discoveryFields:0};
+ private readonly fields=new Map<string,number>();
+ private readonly now=Date.now();
+ verifyCommercial(context:SourceContext){
+  if(!this.auditDir)return;
+  const ref=context.provider.ref,key=routeKey(ref);
+  assert.ok(!this.checked.has(key),key);
+  const plans=productAccountPlans(context,this.now);
+  const discovery=mergeDiscoverySourceContext([],ref,context,this.now);
+  const coaching=coachingWorkflowOptions(ref,context,this.now);
+  const tps=tpsPreparation(context,ref,this.now);
+  assert.deepEqual(plans.map(p=>p.family).sort(),[...accountProductFamilies].sort(),key);
+  assert.equal(tps.length,plans.length,key);
+  const delivered=new Map(discovery.map(f=>[f.sourceContext?.observationId,f.fields]));
+  for(const o of context.observations){
+   if(o.kind!=='observation'||o.scope==='source-edition'||o.scope==='unresolved')continue;
+   assert.deepEqual(delivered.get(o.observationId),o.fields,key+' Discovery '+o.groupId);
+   for(const f of o.fields){
+    const name=o.groupId+'.'+f.field;
+    this.fields.set(name,(this.fields.get(name)??0)+1);
+    this.totals.discoveryFields++;
+   }
+  }
+  for(const plan of plans){
+   const card=tps.find(t=>t.family===plan.family);
+   const label=key+' '+plan.family;
+   assert.ok(card&&card.roles.includes(plan.roles)&&card.action.includes(plan.nextAction),label);
+   assert.equal(card.questions.length,plan.workflowQuestions.length+plan.evidenceGaps.length,label);
+   for(const q of plan.workflowQuestions){
+    assert.ok(card.questions.some(t=>t.question===q.question&&t.role===q.role&&q.sources.every(s=>t.references.some(r=>r.endsWith(' · '+s.sourceRecordId)))),label+' TPS');
+    assert.ok(coaching.some(c=>c.id===q.id&&c.question===q.question&&c.sources.length===q.sources.length&&c.sources.every((s,i)=>s.observationId===q.sources[i]?.observationId)),label+' coaching');
+    if(plan.hasResearch)assert.ok(discovery.some(f=>f.researchFamily===plan.family&&f.workflowQuestion?.id===q.id&&f.workflowQuestion?.question===q.question),label+' Discovery');
+    this.totals.workflowQuestions++;
+   }
+  }
+  this.checked.add(key);this.totals.profiles++;this.totals.plans+=plans.length;
+ }
  private functionalNational:FunctionalDestinationCounts={};private functionalStates:Record<string,FunctionalDestinationCounts>={};private functionalCounties:Record<string,FunctionalDestinationCounts>={};
  private national=zero();private states:Record<string,Counts>={};private state='';private providers:Record<string,DeliveryReceipt>={};private counties:Record<string,Counts>={};private seenRecords=new Set<string>();private seenRevisions=new Set<string>();
  constructor(private readonly family:'public'|'supplemental'){}
@@ -130,5 +175,14 @@ export class SourceDeliveryCatalog{
   return r;
  }
  async finish(write:(name:string,payload:string)=>Promise<void>){assert.equal(Object.keys(this.providers).length,this.states[this.state].profiles);await write('source-delivery-'+this.family+'-'+this.state+'.json',JSON.stringify({schemaVersion:1,state:this.state,scope:this.family,summary:this.states[this.state],counties:this.counties,functionalDestinations:{summary:this.functionalStates[this.state],counties:this.functionalCounties},providers:this.providers}));this.providers={};this.counties={};}
- async publish(write:(name:string,payload:string)=>Promise<void>){assert.equal(Object.values(this.states).reduce((n,s)=>n+s.profiles,0),this.national.profiles);await write('source-delivery-'+this.family+'-national.json',JSON.stringify({schemaVersion:1,scope:this.family,national:this.national,states:this.states,functionalDestinations:{national:this.functionalNational,states:this.functionalStates},uniqueSourceRecordsWithinFamily:this.seenRecords.size,uniqueSourceRevisionsWithinFamily:this.seenRevisions.size,limitations:'Build receipt only. Provider/county associations are nonadditive across overlapping geographies; source-native values and actual rendered presentation require independent checks.'}));}
+ async publish(write:(name:string,payload:string)=>Promise<void>){assert.equal(Object.values(this.states).reduce((n,s)=>n+s.profiles,0),this.national.profiles);if(this.auditDir){
+   assert.equal(this.checked.size,this.national.profiles);
+   mkdirSync(this.auditDir,{recursive:true});
+   writeFileSync(join(this.auditDir,'commercial-'+this.family+'.json'),JSON.stringify({
+    scope:'Separate projection, consumer functions only',asOf:this.now,...this.totals,
+    discoveryByField:Object.fromEntries(this.fields),routes:[...this.checked].sort()
+   }));
+   console.log('Commercial verification',this.family,JSON.stringify(this.totals));
+  }
+  await write('source-delivery-'+this.family+'-national.json',JSON.stringify({schemaVersion:1,scope:this.family,national:this.national,states:this.states,functionalDestinations:{national:this.functionalNational,states:this.functionalStates},uniqueSourceRecordsWithinFamily:this.seenRecords.size,uniqueSourceRevisionsWithinFamily:this.seenRevisions.size,limitations:'Build receipt only. Provider/county associations are nonadditive across overlapping geographies; source-native values and actual rendered presentation require independent checks.'}));}
 }

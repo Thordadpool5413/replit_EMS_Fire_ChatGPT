@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       PORT: '5173'
       BASE_PATH: '/'
@@ -74,9 +74,17 @@ jobs:
       - run: node scripts/check-style-ownership.mjs
       - run: pnpm --dir artifacts/ems-territory-intelligence run build
         env:
+          ATLAS_COMMERCIAL_AUDIT: ${{ github.workspace }}/generated-artifacts/provider-intelligence
           ATLAS_BUILD_LOADER_RECEIPT: ${{ github.workspace }}/generated-artifacts/provider-intelligence/build-loader-reads.json
       - name: Reconcile the bounded procurement cycle against built public coverage
         run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('generated-artifacts/provider-intelligence')
+          public, supplemental = [json.loads((root / f'commercial-{family}.json').read_text()) for family in ('public','supplemental')]
+          assert public['routes'] == supplemental['routes']
+          assert len(set(public['routes'])) == public['profiles'] == supplemental['profiles'] == 45581
+          PY
           python3 scripts/report-project-coverage.py --check
           python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
           python3 scripts/report-provider-gap-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger --output generated-artifacts/provider-intelligence/gaps

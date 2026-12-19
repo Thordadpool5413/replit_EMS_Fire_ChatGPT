@@ -1,4 +1,5 @@
-import { useStationParentKinds, stationProfileKey } from '../hooks/useStationParentKinds';
+import {DEFAULT_DIRECTORY_SERVICE_FILTER,type DirectoryServiceFilter} from '../services/providerCatalog';
+import { useStationMatches } from '../hooks/useStationParentKinds';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Agency } from '../types';
 import { filterNerisCountyStations, linkedNerisAccount, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
@@ -17,6 +18,7 @@ export function CountyNerisStationDirectory({
   city = '',
   externalQuery,
   scope='all',
+  serviceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER,
   agencies = [],
   onOpenSavedAgency,
   onDecideSourceRecord,
@@ -26,6 +28,7 @@ export function CountyNerisStationDirectory({
   countyName: string;
   city?: string;
   externalQuery?: string;
+  serviceFilter?: DirectoryServiceFilter;
   scope?: 'all'|'fire'|'ems';
   agencies?: Agency[];
   onOpenSavedAgency?: (agency: Agency) => void;
@@ -62,17 +65,11 @@ export function CountyNerisStationDirectory({
 
   useEffect(() => {
     setPage(1);
-  }, [countyFips, city, query,scope]);
+  }, [countyFips, city, query,scope,serviceFilter]);
 
   const countyStations = useMemo(() =>
     data ? filterNerisCountyStations(data, countyFips, city, query) : [], [data, countyFips, city, query]);
-  const stationKinds = useStationParentKinds(countyStations, scope !== 'all');
-  const stations = useMemo(() => countyStations.filter(station => {
-    if (scope === 'all') return true;
-    const kind = stationKinds[stationProfileKey(stationParentProfile(station))];
-    if (scope === 'fire') return kind !== 'ems';
-    return !station.parentNameConflict && (kind === 'ems' || kind === 'combined');
-  }), [countyStations, scope, stationKinds]);
+  const {stations,enabled,pending,incomplete}=useStationMatches(countyStations,scope,serviceFilter);
   const parentCount = useMemo(() => new Set(stations.map((station) => station.parentId)).size, [stations]);
   const parents = useMemo(() => {
     const grouped = new Map<string, { parentId: string; names: Set<string>; states: Set<string>; stationCount: number; conflict: boolean }>();
@@ -107,6 +104,8 @@ export function CountyNerisStationDirectory({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 id="county-stations-heading" className="font-semibold text-slate-950 dark:text-white">Individual station records</h4>
+          {enabled&&<p role="status">Filtered by parent department. Station capabilities remain unconfirmed.
+            {pending?' Loading parent records…':incomplete?' Some parent classifications could not be loaded.':''}</p>}
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             NERIS station source records with a point assigned to {countyName}. A station point does not establish department service area or current operation.
           </p>

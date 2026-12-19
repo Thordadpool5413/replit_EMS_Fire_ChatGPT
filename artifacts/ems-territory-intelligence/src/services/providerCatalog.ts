@@ -24,16 +24,25 @@ export type DirectoryProvider = {
   otherPlaces?: { county: string; city: string; basis: string }[];
 };
 
-export type DirectoryServiceFilter={clinical:string;transport:string;context:'all'|'combined'|'fire-medical'|'unreported'|'no-medical'|'conflicting'};
+export type DirectoryServiceFilter={clinical:string;transport:string;context:'all'|'combined'|'fire-only'|'ems-only'|'community'|'fire-medical'|'unreported'|'no-medical'|'conflicting'};
 export const DEFAULT_DIRECTORY_SERVICE_FILTER:DirectoryServiceFilter={clinical:'all',transport:'all',context:'all'};
 export function activeDirectoryServiceFilter(f:DirectoryServiceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER){
  return f.clinical!=='all'||f.transport!=='all'||f.context!=='all';
 }
+export function matchesOrganization(row: DirectoryProvider, category: 'all'|'fire'|'ems') {
+ const service=row.serviceClassification;
+ return category==='all'||row.kind===category||row.kind==='combined'||
+   (category==='ems' && !!service && Boolean(service.clinical.length || service.transport.length || service.communityParamedicine));
+}
+
 export function matchesDirectoryServiceFilter(row:DirectoryProvider,f:DirectoryServiceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER){
  if(!activeDirectoryServiceFilter(f))return true;
+ if(f.context==='fire-only'&&row.kind!=='fire')return false;
+ if(f.context==='ems-only'&&row.kind!=='ems')return false;
  if(f.context==='combined'&&row.kind!=='combined')return false;
  const s=row.serviceClassification;
- if(!s)return f.context==='combined'&&f.clinical==='all'&&f.transport==='all';
+ if(!s)return ['combined','fire-only','ems-only'].includes(f.context)&&f.clinical==='all'&&f.transport==='all';
+ if(f.context==='community'&&!s.communityParamedicine)return false;
  if(f.context==='unreported'&&s.observations.length)return false;
  if(f.context==='no-medical'&&!s.noMedicalReported)return false;
  if(f.context==='conflicting'&&!s.conflictingMedicalScope)return false;
@@ -143,7 +152,7 @@ export function filterProviders(
     )
       return false;
     if (scope.zip && !row.zip.startsWith(scope.zip)) return false;
-    if (scope.category !== 'all' && row.kind !== 'combined' && row.kind !== scope.category) return false;
+    if (!matchesOrganization(row,scope.category)) return false;
     if(!matchesDirectoryServiceFilter(row,scope.serviceFilter))return false;
     const searchable = [
       row.name,

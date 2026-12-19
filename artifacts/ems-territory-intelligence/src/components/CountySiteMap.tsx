@@ -25,10 +25,12 @@ import {
 import { providerProfileHref, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 import type { CountyBoundaryNode } from '../services/countyBoundaryHierarchyService';
 import { countyViewport, mapWidth, mapHeight, worldPoint, type XY } from '../services/countyMapProjection';
-import { loadProviderCatalog } from '../services/providerCatalog';
+import {serviceContextLabels} from './DirectoryServiceFilters';
+import {useServiceNavigation} from './ServiceNavigation';
+import {activeDirectoryServiceFilter, filterProviders, loadClassifiedProviderCatalog} from '../services/providerCatalog';
 import { filterNerisCountyStations, loadNerisMapState, stationParentProfile } from '../services/nerisStationMap';
 import { nerisAddressText } from '../services/nerisStationCatalog';
-import { useStationParentKinds, stationProfileKey } from '../hooks/useStationParentKinds';
+import { useStationMatches } from '../hooks/useStationParentKinds';
 import './CountySiteMap.css';
 
 type Layer = 'Departments' | 'Stations' | 'Places';
@@ -121,10 +123,11 @@ export function CountySiteMap({
   selectedCity: string;
 }) {
   const state = county.stateCode;
+  const {category,filter}=useServiceNavigation(scope);
   const departments = useQuery({
-    queryKey: ['county-map-catalog', state],
-    queryFn: () => loadProviderCatalog(state),
-    staleTime: Infinity,
+    queryKey: ['classified-map-catalog', state],
+    queryFn: () => loadClassifiedProviderCatalog(state),
+    staleTime: 300000,
   });
   const stations = useQuery({
     queryKey: ['county-map-stations', state],
@@ -151,16 +154,18 @@ export function CountySiteMap({
   );
   const countyStations = useMemo(() => stations.data ? filterNerisCountyStations(stations.data, county.countyFips) : [],
     [stations.data, county.countyFips]);
-  const stationKinds = useStationParentKinds(countyStations, scope !== 'all');
+  const parents=useStationMatches(countyStations,category,filter);
+  const matches=useMemo(()=>filterProviders(departments.data??[],{
+    category,serviceFilter:filter,countyFips:county.countyFips,documentedCountyOnly:true,
+  }),[category,filter,county.countyFips,departments.data]);
   const pins = useMemo(() => {
     const layers: Record<Layer, Pin[]> = { Departments: [], Stations: [], Places: [] };
-    const catalog = departments.data ?? [];
+    const catalog = matches;
 
     for (const row of catalog)
       if (
         row.point &&
-        row.county === county.countyFips &&
-        (scope === 'all' || row.kind === scope || row.kind === 'combined')
+        row.county === county.countyFips
       ) {
         layers.Departments.push({
           id: refKey(row.ref),
@@ -173,12 +178,10 @@ export function CountySiteMap({
           ref: row.ref,
         });
       }
-    for (const station of countyStations) {
+    for (const station of parents.stations) {
       if (!station.coordinates) continue;
       const ref = stationParentProfile(station);
-      const kind = stationKinds[stationProfileKey(ref)];
-      if (scope === 'fire' && kind === 'ems') continue;
-      if (scope === 'ems' && (station.parentNameConflict || (kind !== 'ems' && kind !== 'combined'))) continue;
+
       layers.Stations.push({
         id: station.id,
         label: (station.name || station.id) + ' · ' + station.parentName,
@@ -203,7 +206,7 @@ export function CountySiteMap({
       note: p.isCountySeat ? 'County seat' : 'Place center',
     }));
     return layers;
-  }, [county, scope, departments.data, state, countyStations, stationKinds]);
+  }, [county, matches, state, parents.stations]);
   const points = pins[layer],
     active = points.find(
       (p) => p.id === selected || (layer === 'Places' && !selected && p.id === selectedCity),
@@ -254,6 +257,13 @@ export function CountySiteMap({
           </small>
         </div>
       </div>
+      {layer!=='Places'&&<div className="cm-service-scope" role="status" data-testid="county-map-coverage">
+        {layer==='Departments' && departments.data && <span>{pins.Departments.length} of {matches.length} department matches have a primary point here.
+          {matches.length>pins.Departments.length?' Other matches have a secondary association or no point.':''}</span>}
+        {layer==='Stations'&&parents.enabled&&<span>{parents.pending?'Loading parent departments…':'Filtered by parent department. Station capabilities remain unconfirmed.'}</span>}
+        {parents.enabled&&<span>{[category==='all'?'All organizations':category==='ems'?'EMS including Fire providers':'Fire and combined',filter.clinical==='unknown'?'Level not reported':filter.clinical,filter.transport==='unknown'?'Transport not reported':filter.transport,filter.context==='all'?'all':serviceContextLabels[filter.context]].filter(v=>v!=='all').join(' · ')}</span>}
+        {(parents.incomplete||((activeDirectoryServiceFilter(filter)||category==='ems')&&departments.data?.some(r=>!r.serviceClassification)))&&<span>Some classifications are unavailable. Results may be incomplete.</span>}
+      </div>}
       <div className="cm-layers" role="group" aria-label="County map layers">
         {(Object.keys(layerIcons) as Layer[]).map((name) => {
           const Icon = layerIcons[name];

@@ -207,14 +207,43 @@ export function snapshotMapRows(state:LocationState|undefined,scope:{county:stri
 // Keep address comparisons outside coordinate selection and county assignment.
 const streetIndexes=new WeakMap<LocationState,Map<string,SnapshotLocation|null>>();
 const streetKey=(a:StreetAddress)=>JSON.stringify([a.state,a.city,a.street].map(v=>v.trim().toUpperCase()));
+// Weaker equivalence is only for review text. Never use it for coordinates.
+const reviewIndexes=new WeakMap<LocationState,Map<string,SnapshotLocation[]>>();
+function reviewKey(a:StreetAddress){
+ const aliases:Record<string,string>={STREET:'ST',ROAD:'RD',AVENUE:'AVE',DRIVE:'DR',BOULEVARD:'BLVD',WEST:'W',EAST:'E',NORTH:'N',SOUTH:'S'};
+ const street=a.street.toUpperCase().replace(/[.,]/g,'').trim().split(/\s+/).map(v=>Object.prototype.hasOwnProperty.call(aliases,v)?aliases[v]:v).join(' ');
+ return JSON.stringify([a.state,a.city.trim().toUpperCase(),street,a.zip]);
+}
+function alternateStreetReview(a:StreetAddress,state:LocationState,original:SnapshotLocation){
+ let index=reviewIndexes.get(state);
+ if(!index){
+  index=new Map();
+  for(const entry of state.entries.values()){
+   if(entry.status!=='mapped'||!entry.address||!entry.match)continue;
+   const key=reviewKey(entry.address);
+   const list=index.get(key)??[];
+   list.push(entry);index.set(key,list);
+  }
+  reviewIndexes.set(state,index);
+ }
+ const matches=index.get(reviewKey(a));
+ if(!matches?.length)return '';
+ const first=matches[0];
+ if(matches.some(m=>m.state!==original.state||!m.countyFips||m.countyFips!==first.countyFips||
+    (m.sourceCounty&&m.sourceCounty!==m.countyFips)||(original.sourceCounty&&original.sourceCounty!==m.countyFips)||
+    m.match?.latitude!==first.match?.latitude||m.match?.longitude!==first.match?.longitude))return '';
+ return 'Address review only. Compare '+a.street+' with '+first.address!.street+' in '+matches.map(m=>m.key).join(', ')+'. The city and ZIP agree. Confirm the operating site before routing. No provider link or coordinates transferred.';
+}
 export function retainedZipReview(row:SourceDirectoryRecord,state:LocationState|undefined,location:ListingLocation){
  const a=location.address;
- if(!state||!a||location.status!=='no-match'||row[9]||!row[6]||!a.zip||!isPhysicalStreet(a.street))return '';
+ if(!state||!a||location.status!=='no-match'||row[9]||!a.zip||!isPhysicalStreet(a.street))return '';
  const identity=snapshotRegistryIdentity(row);
  const key=identity&&registryIdentityKey(identity);
  const original=key?state.entries.get(key):undefined;
  if(!original||original.status!=='no-match'||original.sourceCounty!==row[6]||original.state!==row[3]||
     !original.address||streetKey(original.address)!==streetKey(a)||original.address.zip!==a.zip)return '';
+ const comparison=alternateStreetReview(a,state,original);
+ if(comparison||!row[6])return comparison;
  let index=streetIndexes.get(state);
  if(!index){
   index=new Map();

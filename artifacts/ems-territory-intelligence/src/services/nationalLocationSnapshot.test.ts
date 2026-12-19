@@ -125,3 +125,14 @@ test('ZIP discrepancies require one mapped street in the same county and never s
  assert.equal(lookup([other,{...other,key:'another'}]),'');
  assert.equal(original.match,null);
 });
+
+test('street variants produce review text only and incompatible coordinates suppress the comparison',()=>{
+ const mapped=parseSnapshotEntry(e,'FL',{'12009':'Brevard County'});
+ const original={...mapped,status:'no-match' as const,match:null};
+ const other={...mapped,key:'NPI:1234567802',address:{...e.address,street:'123 MAIN ST.'}};
+ const lookup=(entries:typeof other[])=>retainedZipReview(row,{generatedAt:'2026-11-26',nppesProcessed:true,entries:new Map([original,...entries].map(r=>[r.key,r] as const))},{address:e.address,status:'no-match',match:null});
+ assert.match(lookup([other]),/Address review only/);
+ assert.equal(lookup([{...other,address:{...other.address,street:'123 MAIN ST STE A'}}]),'');
+ assert.equal(lookup([other,{...other,key:'second',countyFips:'12001'}]),'');
+ assert.equal(original.match,null);
+});

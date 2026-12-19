@@ -88,3 +88,66 @@ export function trackReads(ev, output) {
   }
   return {collect,finish};
 }
+
+// Join only completed suites from the same build. Keep the original file-level
+// disposition so a browser read cannot promote a review-only or historical row.
+export async function reconcileSuites(output) {
+  const inventory = await json('full-stack-inventory');
+  const receipt = inventory.buildLoaderReceipt;
+  assert.equal(receipt.status, 'collected');
+  assert.ok(receipt.sourceCommit);
+  const documentary = await json('documentary-lineage-verification');
+  assert.equal(documentary.sourceCommit, receipt.sourceCommit);
+  const paths = new Set(inventory.datasets.map(row => row.path));
+  assert.equal(paths.size, inventory.datasets.length);
+  const suites = {};
+  for (const name of ['mobile-field-polish', 'profile-redesign']) {
+    const report = JSON.parse(await readFile('generated-artifacts/'+name+'/dataset-reconciliation.json','utf8'));
+    assert.equal(report.sourceCommit, receipt.sourceCommit, name);
+    const rows = new Map(report.dispositions.map(row => [row.path,row]));
+    assert.equal(rows.size, report.dispositions.length, name);
+    assert.deepEqual(new Set(rows.keys()), paths, name);
+    suites[name] = rows;
+  }
+  const counts = {}, stages = {}, missing = [];
+  const files = inventory.datasets.filter(row => row.runtimeReadStatus !== 'build_read_observed').map(row => {
+    const readings = {};
+    const browser = row.disposition === 'exact_reachable_import_not_runtime_verified';
+    let stage;
+    for (const [name,rows] of Object.entries(suites)) {
+      const entry = rows.get(row.path);
+      assert.equal(entry.buildDisposition, row.disposition, row.path);
+      if (browser) {
+        assert.ok(Array.isArray(entry.reads), row.path);
+        if (entry.reads.length) readings[name] = entry.reads;
+      } else {
+        assert.ok(entry.stage, row.path);
+        stage ??= entry.stage;
+        assert.equal(entry.stage, stage, row.path);
+      }
+    }
+    if (browser) {
+      stage = Object.keys(readings).length ? 'browser_binding_read' : 'browser_binding_unobserved';
+      if (!Object.keys(readings).length) missing.push(row.path);
+    }
+    const group = row.catalogModuleLoaded ? 'catalog_module_loaded' :
+      browser ? stage : row.disposition !== 'retained_documentary_lineage_requires_review' ? 'other_disposition' :
+      stage === 'retained_bytes_observed_lineage_still_unresolved' || stage === row.disposition ?
+      'documentary_unresolved' : 'documentary_checked';
+    counts[group] = (counts[group] ?? 0) + 1;
+    stages[stage] = (stages[stage] ?? 0) + 1;
+    return {path:row.path, buildDisposition:row.disposition, group, stage, readings:browser ? readings : undefined};
+  });
+  assert.equal(counts.documentary_unresolved ?? 0, documentary.remainingOtherLineage);
+  assert.equal(counts.documentary_checked ?? 0, documentary.explicitTIGERLineageChecks);
+  assert.equal(counts.catalog_module_loaded ?? 0, receipt.additionalCatalogModules);
+  assert.equal(files.length, receipt.trackedDatasetsWithoutObservedBuildRead);
+  assert.equal(files.length + receipt.trackedDatasetsReadByEither, paths.size);
+  const report = {sourceCommit:receipt.sourceCommit, total:paths.size, buildReads:receipt.trackedDatasetsReadByEither,
+    withoutBuildRead:files.length, counts, stages, missing, files,
+    scope:'Local preview and documentary evidence only. Reads do not certify display, ownership or live delivery.'};
+  await writeFile(output+'/combined-dataset-reconciliation.json',JSON.stringify(report,null,2));
+  console.log('Retained files without observed build reads',files.length,counts);
+  assert.deepEqual(missing, [], 'Retained frontend imports without a runtime read');
+  return report;
+}

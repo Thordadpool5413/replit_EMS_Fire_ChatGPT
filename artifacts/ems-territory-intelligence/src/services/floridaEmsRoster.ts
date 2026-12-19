@@ -1,3 +1,4 @@
+import {addressText} from './providerLocationContract';
 import type {SnapshotLocation} from './nationalLocationSnapshot';
 import { hasProviderServiceName } from './providerServiceName';
 import type {RegistryIdentity} from './registryAccountLink';
@@ -71,5 +72,6 @@ export function floridaPinDelivery(row:FloridaEmsLicense,county:string|undefined
     !a.zip||a.zip.slice(0,5)!==row.postalCode.slice(0,5))return;
  if(entry.countyFips!==county||(entry.sourceCounty&&entry.sourceCounty!==county))
   return {kind:'review' as const,county:entry.countyName||entry.countyFips};
- return {kind:'mapped' as const,address:a,match:entry.match};
+ return {kind:'mapped' as const,address:a,match:entry.match,
+  directionsUrl:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addressText(a))};
 }

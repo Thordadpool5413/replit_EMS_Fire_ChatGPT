@@ -2,11 +2,12 @@ import React,{useState} from 'react';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {useOpportunityClock} from '../../hooks/useOpportunityDay';
 import {useProviderSourceContext} from './useProviderSourceContext';
-import {tpsPreparation,type TpsField} from '../../services/tpsPreparation';
+import {tpsPreparation,tpsServicePreparation,type TpsField} from '../../services/tpsPreparation';
 
 export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef;add:(field:TpsField,text:string)=>void;hasAction:boolean}){
  const query=useProviderSourceContext(record);
  const {now}=useOpportunityClock(query.data?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
+ const services=tpsServicePreparation(query.data,record);
  const plans=tpsPreparation(query.data,record,now);
  const [family,setFamily]=useState('');
  const plan=plans.find(p=>p.family===family);
@@ -14,6 +15,16 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
  if(!plans.length)return <p>No matched product preparation available.</p>;
  return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
+  <details className="border-b py-2" data-testid="tps-service-review">
+   <summary>Verify service scope {services?'('+services.length+')':''}</summary>
+   {!services?<p>Service classification unavailable for this account.</p>:!services.length?
+    <p>No recognized designation reported. Confirm clinical levels and transport responsibilities with operations.</p>:
+    services.map(o=><div className="space-y-2 py-2" key={o.id}>
+     <p>{o.detail}</p><p>{o.limitation}</p><p className="text-xs break-all">{o.reference}</p>
+     <p>{o.question}</p>
+     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',o.draft)}>Add service question to working opportunity</button>
+    </div>)}
+  </details>
   <label>Product to prepare
    <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
     <option value="">Choose a product</option>

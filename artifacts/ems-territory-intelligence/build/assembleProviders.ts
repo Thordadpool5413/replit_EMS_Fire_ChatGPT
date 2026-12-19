@@ -77,6 +77,10 @@ import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import {packUsfaGeographicRow,summarizeUsfaGeographicOperations,mergeUsfaStateSummaries,type UsfaGeographicRow,type UsfaGeographicSummary} from '../src/services/usfaGeographicOperations';
+import {makeContext as serviceContext,routeKey as serviceKey} from '../src/services/providerSourceContextCore';
+import {tpsServicePreparation} from '../src/services/tpsPreparation';
+import {coachingWorkflowOptions as serviceCoaching} from '../src/services/fieldCoaching';
+import {mergeDiscoverySourceContext as serviceDiscovery} from '../src/services/discoverySourceContextCore';
 import { classifyProviderServices, mergeReportedCredentialServices } from '../src/services/providerServiceClassification';
 import { buildPortfolioEquipmentPriority,portfolioPurchasingEvidence,portfolioDocumentaryPurchasingRecords, type PortfolioEquipmentProviderInput } from '../src/services/portfolioEquipmentPriority';
 import { providerIntelligenceScopeFacts } from './intelligenceScopeFacts';
@@ -1219,7 +1223,22 @@ for (const state of Object.keys(manifest.byState).sort()) {
   const classifications=new Map(equipmentEvidencePriorityInputs.slice(stateEquipmentStart).map(p=>[p.ref.source+'/'+p.ref.id,p.serviceClassification]));
   assert.equal(classifications.size,rows.length,'Service classification directory population '+state);
   for(const row of rows){
-    assert.ok(classifications.get(row.ref.source+'/'+row.ref.id),'Missing canonical service classification '+state+'/'+row.ref.id);
+    const ref=row.ref,classification=classifications.get(ref.source+'/'+ref.id);
+    assert.ok(classification,'Missing canonical service classification '+state+'/'+ref.id);
+    if(process.env.ATLAS_COMMERCIAL_AUDIT){
+      const route=serviceKey(ref);
+      const context={...serviceContext(ref,'?profile='+encodeURIComponent(route),[]),serviceClassification:classification};
+      const prep=tpsServicePreparation(context,ref);
+      assert.ok(prep&&prep.length===classification.observations.length,route+' TPS service count');
+      const discovery=serviceDiscovery([],ref,context);
+      const coaching=serviceCoaching(ref,context);
+      for(const [i,item] of prep.entries()){
+        const raw=classification.observations[i];
+        assert.ok(item.draft.includes(raw.original)&&item.draft.includes(raw.source)&&item.draft.includes(item.limitation),route+' service provenance');
+        assert.ok(discovery.some(f=>f.sourceContext?.observationId===item.id&&f.detail.includes(item.question)),route+' Discovery service');
+        assert.ok(coaching.some(c=>c.id==='reported-service/'+item.id&&c.question===item.question),route+' coaching service');
+      }
+    }
   }
   // Additive state asset preserves the original directory byte contract and its
   // existing consumers. Both assets use the same canonical provider routes.

@@ -1,4 +1,4 @@
-import {sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
+import {reportedServiceResearchObservations,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {productAccountPlans} from './productAccountQualification';
 
 export type TpsField='hypothesis'|'stakeholders'|'nextAction';
@@ -19,4 +19,13 @@ export function appendTpsItem(current:string,item:string){
  const line=item.replace(/\s+/g,' ').trim();
  if(!line||current.split(/\r?\n/).some(row=>row.trim()===line))return current;
  return current+(current&&!current.endsWith('\n')?'\n':'')+line;
+}
+
+export function tpsServicePreparation(context:SourceContext|undefined,expected:ProviderRef){
+ if(!context||!sameProvider(context.provider.ref,expected)||!context.serviceClassification)return undefined;
+ return reportedServiceResearchObservations(context).map(o=>{
+  const reference=[o.source.label,o.source.date,o.source.url].join(' · ');
+  return {id:o.observationId,detail:o.detail,reference,question:o.question,limitation:o.limitation,
+   draft:[o.question,o.detail,o.limitation,reference].join(' · ')};
+ });
 }

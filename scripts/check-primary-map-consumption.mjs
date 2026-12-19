@@ -79,7 +79,7 @@ diagnosticStage='parent-binding';
 validatePrimaryParentBindings(rawEntries);
 assert.equal(seen.size,46791);assert.deepEqual(new Set(originals.keys()),seen);
 diagnosticStage='listing-consumption';
-const stateEms={checked:0,mapped:0,review:0};
+const stateEms={checked:0,mapped:0,review:0,directions:0};
 if(states.has('FL')){
  const roster=validateFloridaRoster(read(path.join(publicRoot,'state-ems','FL.json')));
  const names=new Map(Object.entries(counties));
@@ -98,9 +98,14 @@ if(states.has('FL')){
   if(result.kind==='mapped'){
    assert.equal(entry.countyFips,identity.countyFips);
    assert.deepEqual(result.match,entry.match);
+   const url=new URL(result.directionsUrl);
+   assert.equal(url.origin,'https://www.google.com');
+   assert.equal(url.searchParams.get('destination'),entry.address.street+', '+entry.address.city+', '+entry.address.state+' '+entry.address.zip);
+   stateEms.directions++;
   }else{
    assert.notEqual(entry.countyFips,identity.countyFips);
    assert.ok(!('match' in result));
+   assert.ok(!('directionsUrl' in result));
   }
  }
  assert.equal(stateEms.checked,sources['State EMS']??0);

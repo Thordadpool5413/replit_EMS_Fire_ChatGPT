@@ -147,11 +147,17 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     profile.registryFields = fields([['License name as reported', row.name]]);
     const entry = locations?.entries.get('STATE-EMS:FL:license:' + row.identifier);
     const delivery=floridaPinDelivery(row,profile.countyFips,entry);
+    if(entry?.status==='mapped'&&!delivery){
+      profile.withholdGeography=true;
+      profile.locationLabel='License and mapped address could not be reconciled. Verify the site before routing.';
+    }
     if(delivery?.kind==='mapped'){
+      profile.directionsUrl=delivery.directionsUrl;
       profile.coordinates={latitude:delivery.match.latitude,longitude:delivery.match.longitude};
       profile.locationLabel=addressMatchLabel(delivery.match);
       profile.mappedAddress=addressText(delivery.address);
     }else if(delivery?.kind==='review'){
+      profile.withholdGeography=true;
       profile.locationLabel='County review required. License roster reports '+row.county+'. Street match reports '+delivery.county+'. Confirm before routing.';
       profile.registryFields=fields([['License name as reported',row.name],['License county',row.county],['Street match county',delivery.county],['Location review',profile.locationLabel]]);
     }

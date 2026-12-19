@@ -7,9 +7,13 @@ type Metric=ReturnType<typeof serviceMetrics>['main'][number];
 export function DirectoryDesignation({row}:{row:DirectoryProvider}){
  const s=row.serviceClassification;
  if(!s)return <p>Service classification unavailable</p>;
+ const pairs=[...new Set(s.observations.flatMap(o=>(o.clinical??[]).flatMap(level=>
+  (o.transport??[]).map(mode=>level+' · '+mode))))];
  return <p className="text-sm break-words">Clinical: {s.clinical.join(', ')||'Not reported'} · Transport: {s.transport.join(', ')||'Not reported'}
  {s.conflictingMedicalScope?' · Conflicting medical scope':s.noMedicalReported?' · No medical services reported':''}
- {s.communityParamedicine?' · Community paramedicine':''}</p>;
+ {s.communityParamedicine?' · Community paramedicine':''}
+ {pairs.length>0?<span className="block font-medium" data-testid="reported-service-pairs">Reported together: {pairs.join(' / ')}</span>:
+ s.clinical.length>0&&s.transport.length>0?<span className="block">No linked clinical and transport designation reported</span>:null}</p>;
 }
 
 function StateChoice({metric}:{metric:Metric}){
@@ -36,7 +40,7 @@ function Matches({state,county,metric,national=false}:{state:string;county?:stri
  if(q.isError)return <button type="button" onClick={()=>void q.refetch()}>Directory unavailable. Retry</button>;
  return <><p role="status">{state} {county} · {metric.label} · {rows.length.toLocaleString('en-US')} matches</p>
  {!national&&rows.length!==metric.count&&<p role="alert">The directory and summary counts differ. Reload to check the current edition.</p>}
- <ul className="space-y-2">{rows.slice(0,limit).map(row=><li className="break-words" key={row.ref.source+'/'+row.ref.id}>
+ <ul className="space-y-2">{rows.slice(0,limit).map(row=><li className="break-words" data-service-route={[row.ref.state,row.ref.source,row.ref.id].join('/')} key={row.ref.source+'/'+row.ref.id}>
  <a href={providerProfileHref(row.ref)}>{row.name}</a> · {row.city} · {row.kind}
  <DirectoryDesignation row={row}/></li>)}</ul>
  {rows.length>limit&&<button className="workspace-button min-h-11" type="button" onClick={()=>setLimit(n=>n+20)}>Show more providers</button>}</>;

@@ -11,13 +11,16 @@ export function measureProviderSegmentation(providers:readonly PortfolioDirector
  const clinical=Object.fromEntries(CLINICAL_SERVICE_LEVELS.map(level=>[level,count(p=>matchesProviderService(p.serviceClassification,level,'all'))]));
  const transport=Object.fromEntries(TRANSPORT_SERVICE_LEVELS.map(level=>[level,count(p=>matchesProviderService(p.serviceClassification,'all',level))]));
  const pairs=Object.fromEntries(CLINICAL_SERVICE_LEVELS.flatMap(c=>TRANSPORT_SERVICE_LEVELS.map(t=>[c+'/'+t,count(p=>matchesProviderService(p.serviceClassification,c,t))])));
- return {providers:providers.length,organization,clinical,transport,pairs,
+ const summary={providers:providers.length,organization,clinical,transport,pairs,
   clinicalUnreported:count(p=>!p.serviceClassification?.clinical.length),
   transportUnreported:count(p=>!p.serviceClassification?.transport.length),
   noMedicalReported:count(p=>!!p.serviceClassification?.noMedicalReported),
   conflictingMedicalScope:count(p=>!!p.serviceClassification?.conflictingMedicalScope),
   communityParamedicine:count(p=>!!p.serviceClassification?.communityParamedicine),
   noSourceClassification:count(p=>!p.serviceClassification?.observations.length)};
+ const {main,details}=serviceMetrics(summary);
+ if(providers.every(p=>p.serviceClassification))for(const m of [...main,...details])if(count(m.matches)!==m.count)throw Error("Directory drill-down mismatch: "+m.label);
+ return summary;
 }
 export function segmentationByGeography(providers:readonly PortfolioDirectoryProvider[]){
  const states=new Map<string,PortfolioDirectoryProvider[]>(),counties=new Map<string,PortfolioDirectoryProvider[]>();
@@ -79,4 +82,27 @@ export async function loadServiceSegmentation(state:string){
  const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/service-segmentation-'+(state==='all'?'national':state)+'.json',{signal:AbortSignal.timeout(20000),cache:'no-store'});
  if(!response.ok)throw Error('Reported service segmentation unavailable');
  return validateServiceSegmentationEdition(await response.json(),state);
+}
+
+type SegmentMember=Pick<PortfolioDirectoryProvider,'kind'|'serviceClassification'>;
+export function serviceMetrics(c:ServiceSegmentationSummary){
+ function metric(label:string,count:number,matches:(row:SegmentMember)=>boolean){return {label,count,matches};}
+ const designation=(label:string,count:number,level:string,mode:string)=>
+  metric(label,count,p=>matchesProviderService(p.serviceClassification,level,mode));
+ const main=[
+  metric('Directory profiles',c.providers,()=>true),
+  ...DIRECTORY_ORGANIZATION_KINDS.map(k=>metric(({fire:'Fire organization',ems:'EMS organization',combined:'Combined fire/EMS organization'})[k],c.organization[k],p=>p.kind===k)),
+  ...CLINICAL_SERVICE_LEVELS.map(l=>designation(l+' reported',c.clinical[l],l,'all')),
+  ...TRANSPORT_SERVICE_LEVELS.map(t=>designation(t+' reported',c.transport[t],'all',t)),
+  designation('Clinical level not reported',c.clinicalUnreported,'unknown','all'),
+  designation('Transport not reported',c.transportUnreported,'all','unknown')
+ ];
+ const details=[
+  ...CLINICAL_SERVICE_LEVELS.flatMap(l=>TRANSPORT_SERVICE_LEVELS.map(t=>designation(l+' '+t.toLowerCase(),c.pairs[l+'/'+t],l,t))),
+  metric('No medical services reported',c.noMedicalReported,p=>!!p.serviceClassification?.noMedicalReported),
+  metric('Conflicting medical scope',c.conflictingMedicalScope,p=>!!p.serviceClassification?.conflictingMedicalScope),
+  metric('No recognized service designation',c.noSourceClassification,p=>p.serviceClassification?.observations.length===0),
+  metric('Community paramedicine',c.communityParamedicine,p=>!!p.serviceClassification?.communityParamedicine)
+ ];
+ return {main,details};
 }

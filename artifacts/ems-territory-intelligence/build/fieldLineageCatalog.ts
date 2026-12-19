@@ -69,6 +69,7 @@ export class FieldLineageCatalog{
   assert.ok(ref&&ref.source+'/'+ref.id===route,'Noncanonical source delivery route '+route);
   assertBriefBinding(ref,brief);this.delivery.add(ref,counties,projection,brief.unavailable,c=>{
    const context=attachCommercialContext(c,brief.evidence);
+   this.delivery.verifyCommercial(context);
    const plans=productAccountPlans(context);
    assert.equal(plans.flatMap(p=>p.projects).length,(context.commercialQualification??[]).filter(q=>accountProductFamilies.some(f=>f===q.category)).length,'Product account qualification conservation');
    accumulateProducts(this.productNational,plans);accumulateProducts(this.productStates[this.state],plans);

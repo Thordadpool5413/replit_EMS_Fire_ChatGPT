@@ -67,6 +67,23 @@ export function trackReads(ev, output) {
     const reads = [...seen].map(entry=>JSON.parse(entry));
     const rows = targets.map(({path})=>({path,reads:reads.filter(([file])=>file===path).map(([,consumer,binding])=>({consumer,binding}))}));
     await writeFile(output+'/import-reads.json',JSON.stringify(rows,null,2));
+    const inventory=await json('full-stack-inventory');
+    const documentary=await json('documentary-lineage-verification');
+    const sourceCommit=inventory.buildLoaderReceipt.sourceCommit;
+    assert.equal(documentary.sourceCommit,sourceCommit);
+    const lineage=new Map(documentary.files.map(f=>[f.path,f.disposition]));
+    const imports=new Map(rows.map(r=>[r.path,r.reads]));
+    const dispositions=inventory.datasets.map(r=>{
+      const evidence=imports.get(r.path);
+      const stage=lineage.get(r.path)??(evidence?(evidence.length?'browser_binding_read':'browser_binding_unobserved'):r.disposition);
+      return {path:r.path,buildDisposition:r.disposition,stage,reads:evidence};
+    });
+    assert.equal(new Set(dispositions.map(r=>r.path)).size,inventory.datasets.length);
+    assert.equal(dispositions.filter(r=>lineage.has(r.path)).length,documentary.files.length);
+    const counts={};
+    for(const {stage} of dispositions)counts[stage]=(counts[stage]??0)+1;
+    await writeFile(output+'/dataset-reconciliation.json',JSON.stringify({sourceCommit,
+      scope:'Observed reads, lineage checks and retained dispositions. A read alone does not establish rendered delivery.',counts,dispositions},null,2));
     console.log('Evaluated imports',JSON.stringify(rows.filter(r=>r.reads.length).map(r=>r.path.split('/').pop())));
   }
   return {collect,finish};

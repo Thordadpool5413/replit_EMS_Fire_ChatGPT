@@ -68,7 +68,9 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
    measure:'Record the customer confirmation, correction or unresolved relationship and the next action. Reference '+o.sourceRecordId+'.'};
  });
  const service=reportedServiceResearchObservations(context).map(o=>({id:'reported-service/'+o.observationId,label:'Reported service · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],action:'Discuss the reported service designation with the responsible clinical or operations leader; clarify current scope.',measure:'Record current service designation, applicable locations and follow-up. Reference '+o.sourceRecordId+'.'}));
- return [...product,...service,...sites,...candidates];
+ const billing=(context.billingReview??[]).map(o=>({id:'billing/'+o.observationId,label:o.subject,question:o.question,limitations:o.limitation,sources:[o],
+  action:'Identify the billing party, actual operator and purchasing authority separately.',measure:'Record the operator and sites confirmed or still unresolved. Reference '+o.sourceRecordId+'.'}));
+ return [...product,...service,...billing,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

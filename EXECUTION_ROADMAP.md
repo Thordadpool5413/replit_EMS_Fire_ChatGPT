@@ -280,3 +280,15 @@ December 17 PR #478 (dadd5f41d49bceab53377df7ef041688b8db0f32) passed all four e
 ## December 19 · Service navigation
 
 The EMS directory includes Fire organizations with reported medical capabilities. The service summary, department directory, county map and parent-filtered station view share service criteria within the explorer. Continue evidence recovery separately from this navigation change. Production delivery remains open.
+
+## Retained roster and account review · 2026-12-19
+
+Use the preserved Replit roster snapshots in state and county review. Keep identity, service designations, rate schedules and billing evidence separate. Continue the national relationship, location and consumer worklists independently. Publication requires a separate release decision.
+
+## Roster navigation and identity recovery · 2026-12-19
+
+Keep roster review independent of classification availability. Compare the retained snapshot and delivered directory with verify_service_segmentation.py after each build. Link only unique department credentials.
+
+## Department field review · 2026-12-19
+
+Use Department field review for state and county follow-up. Prioritize evidence gaps separately from credential matching and commercial selection.

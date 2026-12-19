@@ -41,6 +41,7 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
      <h5>Purchasing assessment {i+1}</h5><p>{p.detail}</p>
      {p.limitations.map((v,j)=><p key={j}>{v}</p>)}
      {p.references.map((v,j)=><p className="text-xs" key={j}>{v}</p>)}
+     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',[plan.label,'Who approves this replacement, what funding remains and when is the purchase decision due?',p.detail,...p.limitations,...p.references].join(' · '))}>Add purchasing question</button>
     </article>)}
     {plan.records.map(r=><article key={r.id} className="space-y-2 border-t py-2">
      <p>{r.detail}</p><p>{r.limitation}</p><p className="text-xs">{r.reference}</p>

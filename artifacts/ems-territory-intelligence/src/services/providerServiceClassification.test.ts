@@ -148,3 +148,63 @@ test('Kentucky reported permits and transport scopes enter only the exact native
   assert.throws(()=>validateProviderServiceClassification({...got,observations:[{...got.observations[0],transport:['Air transport']}]}));
  }
 });
+
+test('Montana licenses classify exact links and WA/OR prices cannot establish capability',()=>{
+ const native=JSON.parse(readFileSync(new URL('../data/stateNativeEmsRosters.json',import.meta.url),'utf8')) as {
+  states:{
+   MT:{rows:string[][];exactNativeLinks:{key:string;licenseId:string}[]};
+   WA:{rows:[string,string,string[],string|null][]};
+   OR:{rows:[string,string,string,string[],string|null][]};
+  };
+ };
+ // MT
+ assert.ok(native.states.MT.exactNativeLinks.length>0);
+ const mtLink=native.states.MT.exactNativeLinks[0];
+ const mtRec:PublicProviderProfile={name:'MT Fixture',kind:'EMS organization',state:'Montana',stateCode:'MT',registryKey:mtLink.key,identifier:mtLink.key,source:{name:'USFA Fire Department Registry',url:'https://example.org/mt'}};
+ const mtGot=classifyProviderServices([mtRec]);
+ assert.equal(mtGot.observations[0].basis,'mt-dphhs-license');
+ assert.ok(mtGot.clinical.length>0&&mtGot.transport.length>0);
+ assert.deepEqual(validateProviderServiceClassification(mtGot),mtGot);
+ assert.equal(classifyProviderServices([{...mtRec,stateCode:'ID'}]).observations.length,0);
+ assert.throws(()=>validateProviderServiceClassification({...mtGot,observations:[{...mtGot.observations[0],original:'Tampered'}]}));
+
+ // WA
+ const waRow=native.states.WA.rows[0];
+ const waRec:PublicProviderProfile={name:waRow[1],kind:'EMS organization',state:'Washington',stateCode:'WA',registryKey:'NPI:'+waRow[0],identifier:'NPI '+waRow[0],source:{name:'CMS NPPES',url:'https://example.org/wa'}};
+ const waGot=classifyProviderServices([waRec]);
+ assert.deepEqual(waGot.observations,[]);
+ assert.equal(classifyProviderServices([{...waRec,stateCode:'OR'}]).observations.length,0);
+
+ // OR
+ const orRow=native.states.OR.rows[0];
+ const orRec:PublicProviderProfile={name:orRow[2],kind:'EMS organization',state:'Oregon',stateCode:'OR',registryKey:'NPI:'+orRow[0],identifier:'NPI '+orRow[0],source:{name:'CMS NPPES',url:'https://example.org/or'}};
+ const orGot=classifyProviderServices([orRec]);
+ assert.deepEqual(orGot.observations,[]);
+ assert.equal(classifyProviderServices([{...orRec,source:{name:'Other',url:'https://example.org/or'}}]).observations.length,0);
+});
+
+test('Maine, Connecticut, North Dakota, Vermont, and Indiana native rosters classify exact identities and validate fail-closed',()=>{
+ const native=JSON.parse(readFileSync(new URL('../data/stateNativeEmsRosters.json',import.meta.url),'utf8')) as {
+  states:Record<'ME'|'CT'|'ND'|'VT'|'IN',{exactNativeLinks:{key:string;licenseId:string}[]}>;
+ };
+ const cases:[('ME'|'CT'|'ND'|'VT'|'IN'),string,string][]=[
+  ['ME','Maine','me-ems-license'],
+  ['CT','Connecticut','ct-dph-psa'],
+  ['ND','North Dakota','nd-hhs-license'],
+  ['VT','Vermont','vt-doh-license'],
+  ['IN','Indiana','in-dhs-provider'],
+ ];
+ for(const [code,stateName,basis] of cases){
+  const link=native.states[code].exactNativeLinks[0];
+  assert.ok(link,`${code} should have exact native links`);
+  const rec:PublicProviderProfile={name:`${code} Fixture`,kind:'EMS organization',state:stateName,stateCode:code,registryKey:link.key,identifier:link.key,source:{name:'USFA Fire Department Registry',url:'https://example.org/'+code.toLowerCase()}};
+  const got=classifyProviderServices([rec]);
+  assert.equal(got.observations.length,1);
+  assert.equal(got.observations[0].basis,basis);
+  assert.deepEqual(validateProviderServiceClassification(got),got);
+  assert.equal(classifyProviderServices([{...rec,stateCode:'XX'}]).observations.length,0);
+  assert.throws(()=>validateProviderServiceClassification({...got,observations:[{...got.observations[0],original:'Tampered'}]}));
+  if(code==='VT'||code==='IN')assert.deepEqual(got.clinical,[]);
+  if(code==='CT')assert.deepEqual(got.transport,[]);
+ }
+});

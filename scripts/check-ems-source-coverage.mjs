@@ -73,4 +73,6 @@ for (const entry of EMS_JURISDICTION_SOURCE_COVERAGE) {
   assert.equal(/\bunlicensed\b/i.test(label.label + " " + label.detail), false, entry.code);
   assert.match(label.detail, /not a county/);
 }
-console.log("EMS source coverage checks passed: 56 jurisdictions, Florida/Massachusetts/Ohio rosters connected, Texas partial, Pennsylvania/Virginia manual lookup, everyone else not connected.");
+for (const code of ["KY","MT","ME","CT","ND","VT","IN"]) assert.equal(connection(code).label,"Retained roster");
+for (const code of ["WA","OR"]) assert.equal(connection(code).label,"Rates only");
+console.log("EMS source coverage checks passed for 56 jurisdictions including retained rosters and separate rate schedules.");

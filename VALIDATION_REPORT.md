@@ -522,3 +522,21 @@ December 17 PR #478 (dadd5f41d49bceab53377df7ef041688b8db0f32) passed all four e
 ## December 19 · Geographic service navigation
 
 Against the retained 45,581-profile catalog, replayed each of 45 summary criteria across 3,196 geographic scopes using serviceMetrics and matchesDirectoryServiceFilter. All 143,820 counts and member comparisons agreed. EMS and All returned the same 3,296 linked ALS transport profiles, including 2,239 categorized as Fire. Brevard returned seven, with four primary points in the county. A local Chromium preview tested the summary, EMS, parent station view and map at 320, 390, 768 and 1366 pixels. Added the route and map checks to scripts/check-profile-redesign.mjs. The local node scripts/test-ems-unit.mjs run passed 1,200 tests. Source evidence, provider counts and database contents are unchanged. These results do not certify a deployed release.
+
+## Retained roster and account review · 2026-12-19
+
+Local comparison against the retained directory found 289 roster links and 111 exact rate references. Five nonunique or inconsistent links were withheld. The EMS suite passed 1,206 tests and the Python data suite passed 381. API compilation, TypeScript, source coverage, style ownership and the standalone roster browser checks at 390 and 1366 pixels passed. A static scan linked 49 of 60 endpoint definitions to possible consumers, 13 of 15 tables to named imports and 44 of 97 columns to explicit property access. Remaining fields may use whole-row reads or indirect access. The historical replay comparison matched 109 documentary paths by size and digest alongside 98 TIGER checks at baseline dc3d2ec. Changed inputs stay unresolved. This does not certify live delivery, current authority, database behavior or commercial completeness.
+
+The local production build completed in 14m 17s. The directory coverage check reproduced the committed report. Independent reconstruction matched 45,581 providers, 46,675 county memberships, 51 jurisdictions and all 3,144 county summaries. New links by state were MT 46, ME 75, CT 32, ND 46, VT 31 and IN 59. Of 289 changed profiles, 170 previously lacked a designation, 97 gained a first clinical level and 144 gained a first transport designation. These groups overlap. Palermo Volunteer Fire Department in Maine now shows both the state license and the conflicting NERIS statement. The local review retains 136 conflicts, 28,576 profiles without a designation and 269 without a supported county.
+
+All 103,444 baseline held dataset and record IDs matched unchanged statuses in the generated national reconciliation records. Of those, 102,592 also matched state scope files. The other 852 billing records lack supported geography. Provider association remains open. Comparing the local population with the dc3d2ec vendor rollups passed 12,784 product and geography calculations. This check covers recorded observations only.
+
+The loopback production preview passed the mobile field suite, 64 public topic views, 60 responsive checks, four-family TPS preparation and draft recovery, cross-state station navigation and the Brevard ALS transport cohort. Roster panels also passed 18 isolated mobile and desktop checks. The preview build started before the separate state-office label change, which passed source coverage and type checks. The CI-only database tests and release checks remain pending. Live readiness probes returned HTTP 200 while the revision endpoint reported 3acbb0f9701afa42754245097fbc403caf9db104.
+
+## Roster navigation and identity recovery · 2026-12-19
+
+Cross-checking against the prior directory found 115 more unique retained roster matches, including 44 standalone NERIS identities. A comparison of the classifier with the prior edition identified 45 previously unclassified profiles. Five local roster tests passed. Full-build and live verification remain separate.
+
+## Department field review · 2026-12-19
+
+Local tests passed for 1,210 cases in the EMS suite. Chromium component tests at 390 and 1366 pixels covered CT, Brevard County and national to Florida navigation. CT credential 0024SR opened the Chaplin NERIS route. Simulated billing failure preserved equipment filtering. The 51 prior state directory files contained 5,339 departments with positive Medicare transport billing evidence. This figure measures billing evidence, not service status.

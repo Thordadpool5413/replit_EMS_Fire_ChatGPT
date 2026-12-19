@@ -5100,7 +5100,7 @@
     },
     "functionalOperationsAndFunding": {
       "scope": "Existing public and saved Operations service classification; authorized exact account operational and funding snapshots in their functional sections.",
-      "serviceClassification": "src/components/profile/ProviderServiceClassificationView.tsx; existing classifyProviderServices contract; same source designations and independent clinical/transport dimensions",
+      "serviceClassification": "src/components/profile/ProviderServiceClassificationView.tsx; existing classifyProviderServices contract; same source designations and independent clinical/transport dimensions. MT, ME, ND, CT, VT and IN use unique roster links. ProviderServiceGeography exposes searchable state rows and exact named counties independently. rosterDepartments resolves the source, credential and state to one delivered profile, including standalone NERIS routes. DepartmentFieldReview joins eligibility-facts and evidence-presence to the same state and complete provider route set, with separate county and evidence filters. WA and OR rates and positive Medicare transport units enter billingReview in providerSourceContext for Discovery, TPS, pre-call and coaching only",
       "privateSectionRouting": "src/services/privateProviderSourceDisplay.ts; WorkspaceDepartmentFacts authorized viewer/editor read-only; saved Operations and Purchasing use existing API authorization and identity-bound revisions",
       "verification": "ProviderServiceClassificationView.test.tsx and privateProviderSourceDisplay.test.ts; live private records and commercial calculations not certified by this mapping"
     },

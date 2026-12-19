@@ -132,6 +132,7 @@ export async function reconcileSuites(output) {
     }
     const group = row.catalogModuleLoaded ? 'catalog_module_loaded' :
       browser ? stage : row.disposition !== 'retained_documentary_lineage_requires_review' ? 'other_disposition' :
+      stage === 'prior_replay_matching_retained_bytes' ? 'documentary_prior_replay' :
       stage === 'retained_bytes_observed_lineage_still_unresolved' || stage === row.disposition ?
       'documentary_unresolved' : 'documentary_checked';
     counts[group] = (counts[group] ?? 0) + 1;
@@ -139,6 +140,7 @@ export async function reconcileSuites(output) {
     return {path:row.path, buildDisposition:row.disposition, group, stage, readings:browser ? readings : undefined};
   });
   assert.equal(counts.documentary_unresolved ?? 0, documentary.remainingOtherLineage);
+  assert.equal(counts.documentary_prior_replay ?? 0, documentary.priorReplayMatchingBytes ?? 0);
   assert.equal(counts.documentary_checked ?? 0, documentary.explicitTIGERLineageChecks);
   assert.equal(counts.catalog_module_loaded ?? 0, receipt.additionalCatalogModules);
   assert.equal(files.length, receipt.trackedDatasetsWithoutObservedBuildRead);

@@ -103,6 +103,13 @@ const TERRITORY_JURISDICTIONS: Array<[string, string]> = [
   ["VI", "U.S. Virgin Islands"],
 ];
 
+const retainedRosterStates = new Set(["KY","MT","ME","CT","ND","VT","IN"]);
+function retainedScope(code:string) {
+  if (retainedRosterStates.has(code)) return "View dated agency records in the state service section. Only matched records contribute to provider designations. A listing is not a county service boundary.";
+  if (code==="WA"||code==="OR") return "The state service section lists ambulance rate schedules. A billing code is not a county assignment or an operating designation.";
+  return undefined;
+}
+
 function directoryRoute(
   code: string,
   name: string,
@@ -121,7 +128,7 @@ function directoryRoute(
     periodAndFreshness:
       "Directory page has no per-jurisdiction source date in this app; check the linked office.",
     appConnection:
-      "Manual reference link only; no state license feed or provider records are connected.",
+      retainedScope(code) ?? "Manual reference link only; no state license feed or provider records are connected.",
     limitations:
       "An office listing is not an agency roster, license status, active-service-area record, or apparatus inventory.",
   };
@@ -240,6 +247,11 @@ export interface RosterConnection {
 
 /** What this app has connected. A missing roster is not a license determination and not a county. */
 export function rosterConnection(entry: EmsJurisdictionSourceCoverage): RosterConnection {
+  const detail=retainedScope(entry.code);
+  if(detail)return {
+    kind:"partial", label:retainedRosterStates.has(entry.code)?"Retained roster":"Rates only",
+    detail,sourceLinkLabel:"Open state office directory",directoryLinkLabel:"State EMS program",
+  };
   if (entry.coverageStatus === "official-agency-roster") {
     if (entry.code === "OH") return {
       kind: "connected",

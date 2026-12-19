@@ -48,6 +48,72 @@ for(const [i,row] of spec.split('\n').entries()){
  if(section==='components'&&/^    [A-Za-z0-9_]+:$/.test(row))current=row.trim().slice(0,-1);
  if(section==='components'&&/^        [A-Za-z0-9_]+:$/.test(row))schemaFields.push({kind:'schema_field_candidate',schema:current,field:row.trim().slice(0,-1),line:i+1,status:'review_nested_schema'});
 }
+// A generated client hides its URL behind a named operation. Match imports
+// and call sites independently of literal URL candidates, retaining locations.
+const generatedMethods=new Map();
+for(const op of schemaFields.filter(f=>f.kind==='operation')){
+ const endpoint=endpoints.find(e=>e.route===op.route.replace(/\{([^}]+)\}/g,':$1')&&e.method===op.method.toUpperCase());
+ if(!endpoint)continue;
+ endpoint.operationId=op.id;
+ endpoint.generatedClientCalls=[];
+ for(const symbol of [op.id,'use'+op.id[0].toUpperCase()+op.id.slice(1)])generatedMethods.set(symbol,endpoint);
+}
+for(const [path,text] of sourceText){
+ if(!text.includes('@workspace/api-client-react'))continue;
+ const sf=parse(path),bindings=new Map();
+ for(const node of sf.statements){
+  if(!ts.isImportDeclaration(node)||node.moduleSpecifier.text!=='@workspace/api-client-react'||node.importClause?.isTypeOnly)continue;
+  const names=node.importClause?.namedBindings;
+  if(!names||!ts.isNamedImports(names))continue;
+  for(const item of names.elements){
+   const symbol=(item.propertyName??item.name).text;
+   if(!item.isTypeOnly&&generatedMethods.has(symbol))bindings.set(item.name.text,symbol);
+  }
+ }
+ walk(sf,node=>{
+  if(!ts.isCallExpression(node)||!ts.isIdentifier(node.expression))return;
+  const symbol=bindings.get(node.expression.text);
+  if(!symbol)return;
+  const endpoint=generatedMethods.get(symbol);
+  endpoint.generatedClientCalls.push({path,line:line(sf,node),symbol,status:'static_call_only'});
+  if(!endpoint.candidateConsumers.includes(path))endpoint.candidateConsumers.push(path);
+ });
+}
+// Record named table imports and explicit column references. A router can
+// serve several handlers, so a module import cannot certify each endpoint.
+for(const table of tables){
+ table.moduleReferences=[];
+ for(const field of table.fields)field.references=[];
+}
+for(const path of files('artifacts/api-server/src').filter(p=>p.endsWith('.ts')&&!p.includes('.test.'))){
+ const sf=parse(path),bindings=new Map();
+ for(const node of sf.statements){
+  if(!ts.isImportDeclaration(node)||node.moduleSpecifier.text!=='@workspace/db'||node.importClause?.isTypeOnly)continue;
+  const names=node.importClause?.namedBindings;
+  if(!names||!ts.isNamedImports(names))continue;
+  for(const entry of names.elements){
+   const table=tables.find(t=>t.symbol===(entry.propertyName??entry.name).text);
+   if(!table||entry.isTypeOnly)continue;
+   const local=entry.name.text;
+   bindings.set(local,table);
+   table.moduleReferences.push({path,local,line:line(sf,entry),status:'named_import_only'});
+  }
+ }
+ walk(sf,node=>{
+  if(!ts.isPropertyAccessExpression(node)||!ts.isIdentifier(node.expression))return;
+  const table=bindings.get(node.expression.text);
+  const field=table?.fields.find(f=>f.name===node.name.text);
+  if(field)field.references.push({path,line:line(sf,node),status:'static_column_reference'});
+ });
+}
+for(const endpoint of endpoints){
+ endpoint.routerTableImports=tables.filter(t=>t.moduleReferences.some(m=>m.path===endpoint.path)).map(t=>t.table);
+ if(!endpoint.route.startsWith('/branding/'))continue;
+ const asset=endpoint.route.slice('/branding/'.length);
+ for(const [path,text] of sourceText){
+  if(text.includes('api/branding/')&&text.includes(asset)&&!endpoint.candidateConsumers.includes(path))endpoint.candidateConsumers.push(path);
+ }
+}
 const modules=sources.filter(p=>/\/(services|utils|components|navigation|hooks)\//.test(p)).map(p=>{
  const sf=parse(p);const exports=[];walk(sf,n=>{if((ts.isFunctionDeclaration(n)||ts.isVariableStatement(n)||ts.isClassDeclaration(n))&&n.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword)){const names=ts.isVariableStatement(n)?n.declarationList.declarations.map(d=>d.name.getText(sf)):[n.name?.getText(sf)];for(const name of names.filter(Boolean))exports.push({name,line:line(sf,n)});}});
  return {path:p,exports,status:'inventoried_not_behavior_verified'};

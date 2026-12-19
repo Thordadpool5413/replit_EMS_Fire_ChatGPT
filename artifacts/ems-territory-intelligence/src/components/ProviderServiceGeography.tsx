@@ -29,13 +29,15 @@ function StateChoice({metric}:{metric:Metric}){
  </select></label>{code&&<Matches key={code} state={code} metric={metric} national/>}</>;
 }
 
-function Matches({state,county,metric,national=false}:{state:string;county?:string;metric:Metric;national?:boolean}){
- const [limit,setLimit]=React.useState(20);
- const q=useQuery({queryKey:['service-drill',state],queryFn:async()=>{
+async function classifiedDirectory(state:string){
   const rows=await loadClassifiedProviderCatalog(state,true);
   if(rows.some(r=>!r.serviceClassification))throw Error('Incomplete classification edition');
   return rows;
- },staleTime:Infinity,retry:1});
+}
+
+function Matches({state,county,metric,national=false}:{state:string;county?:string;metric:Metric;national?:boolean}){
+ const [limit,setLimit]=React.useState(20);
+ const q=useQuery({queryKey:['service-drill',state],queryFn:()=>classifiedDirectory(state),staleTime:Infinity,retry:1});
  const rows=React.useMemo(()=>(q.data??[]).filter(r=>!county||r.county===county||r.otherPlaces?.some(place=>place.county===county)).filter(metric.matches).sort((a,b)=>a.name.localeCompare(b.name)),[q.data,county,metric]);
  if(q.isPending)return <p role="status">Loading providers…</p>;
  if(q.isError)return <button type="button" onClick={()=>void q.refetch()}>Directory unavailable. Retry</button>;
@@ -50,7 +52,7 @@ function Matches({state,county,metric,national=false}:{state:string;county?:stri
 import React from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadServiceSegmentation,serviceSegmentationForArea} from '../services/providerSegmentationCoverage';
-export function ProviderServiceGeography({state,county}:{state:string;county?:string}){
+function ClassificationSummary({state,county}:{state:string;county?:string}){
  const {metric:selected,selectMetric:choose}=useServiceNavigation();
  const scope=state+'/'+(county??'')+'/';
  const q=useQuery({queryKey:['geographic-service-segmentation',state],queryFn:()=>loadServiceSegmentation(state),staleTime:Infinity});
@@ -74,4 +76,44 @@ export function ProviderServiceGeography({state,county}:{state:string;county?:st
  <p>Select a count to browse providers. Clinical and transport lists can overlap. Pairings require the same source designation.</p>
  {dl(main)}{results(main)}<details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}{results(details)}</details>
  <p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
+}
+
+import {rosterReview,rosterDepartments} from '../services/retainedRosterReview';
+
+function LocalRoster({state,county}:{state:string;county?:string}){
+ const {manifest}=useNationalSourceDirectory();
+ const [limit,setLimit]=React.useState(15);
+ const review=React.useMemo(()=>rosterReview(state,county,manifest?.countyNames),[state,county,manifest]);
+ const [opened,setOpened]=React.useState(false);
+ const [search,setSearch]=React.useState('');
+ const links=useQuery({queryKey:['service-drill',state],enabled:opened&&!!review&&!review.isSchedule,
+  queryFn:()=>classifiedDirectory(state),staleTime:Infinity,retry:1});
+ const departments=React.useMemo(()=>rosterDepartments(state,links.data??[]),[state,links.data]);
+ if(!review?.rows.length)return null;
+ const {rows,source,columns,isSchedule}=review;
+ const term=search.trim().toLowerCase();
+ const filtered=term?rows.filter(r=>r.some(value=>String(value??'').toLowerCase().includes(term))):rows;
+ return <details onToggle={event=>setOpened(event.currentTarget.open)} className="min-w-0 border-t py-2 [overflow-wrap:anywhere]" data-testid="local-roster">
+  <summary className="min-h-11 cursor-pointer">{isSchedule?'Ground ambulance rate schedule':'Source roster'} · {rows.length} {county?'county':'state'} records</summary>
+  <p><a href={source.directoryUrl}>{source.authority}</a> · Observed {source.observedOn}</p>
+  <p>{isSchedule?'Scheduled codes can include future rates. They do not establish operating capability.':'Records include unmatched agencies. County refers to the source address or listing. Confirm operating locations and current service with the agency.'} Counts are separate from unique directory providers.</p>
+  <label className="block">Search this source
+   <input type="search" className="block w-full min-h-11 px-2 border rounded" value={search} onChange={e=>{setSearch(e.target.value);setLimit(15)}} placeholder={isSchedule?'Name, billing NPI or code':'Agency, city or license ID'}/>
+  </label>
+  <p role="status">{filtered.length} of {rows.length} source records</p>
+  {!isSchedule&&links.isError&&<button type="button" className="workspace-button min-h-11" onClick={()=>void links.refetch()}>Retry department links</button>}
+  <ul>{filtered.slice(0,limit).map((row,i)=>{
+   const provider=departments.get(String(row[columns.indexOf('licenseId')]));
+   return <li key={i} className="border-t py-2">
+   <strong>{String(row[columns.indexOf('name')])}</strong>
+   <p>{columns.flatMap((col,j)=>col==='name'||row[j]==null||row[j]===''?[]:[col.replace(/[A-Z]/g,c=>' '+c.toLowerCase())+' · '+(Array.isArray(row[j])?row[j].join(', '):String(row[j]))]).join(' | ')}</p>
+   {!isSchedule&&(provider?<><a className="inline-flex items-center min-h-11 underline" href={providerProfileHref(provider.ref)}>Open {provider.name} · {provider.kind.toUpperCase()}</a>
+    <DirectoryDesignation row={provider}/></>:links.isSuccess?<p>{provider===null?'Multiple department matches':'Department link unresolved'}</p>:null)}
+  </li>})}</ul>
+  {limit<filtered.length&&<button type="button" className="workspace-button min-h-11" onClick={()=>setLimit(n=>n+15)}>Show more source records</button>}
+ </details>;
+}
+
+export function ProviderServiceGeography(props:{state:string;county?:string}){
+ return <><ClassificationSummary {...props}/><LocalRoster key={props.state+'/'+props.county} {...props}/></>;
 }

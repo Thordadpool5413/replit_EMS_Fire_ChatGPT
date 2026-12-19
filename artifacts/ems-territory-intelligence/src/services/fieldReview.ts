@@ -1,0 +1,75 @@
+import type {DirectoryProvider} from './providerCatalog';
+import {countyInState,stateFips} from './retainedGeographicScope';
+
+export type ReviewSignals={
+ billingNpis:string[];medicareTransportNpis:string[];namedLeadership:boolean;
+ sourcedCurrentDeviceRows:number;datedInventoryObservationRows:number;
+};
+type Signals={eligibility:ReviewSignals;presence:string[]};
+type Dataset=keyof Signals;
+const files={eligibility:'eligibility-facts',presence:'evidence-presence'};
+const strings=(x:unknown):x is string[]=>Array.isArray(x)&&x.every(v=>typeof v==='string');
+function validEligibility(value:unknown){
+ const row=value as ReviewSignals;
+ return row&&strings(row.billingNpis)&&strings(row.medicareTransportNpis)&&
+  row.medicareTransportNpis.every(npi=>/^\d{10}$/.test(npi)&&row.billingNpis.includes(npi))&&
+  typeof row.namedLeadership==='boolean'&&[row.sourcedCurrentDeviceRows,row.datedInventoryObservationRows].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+  row.datedInventoryObservationRows<=row.sourcedCurrentDeviceRows;
+}
+export const reviewKey=(p:DirectoryProvider)=>p.ref.source+'/'+p.ref.id;
+export function checkedReviewRows<K extends Dataset>(state:string,providers:DirectoryProvider[],kind:K,raw:unknown){
+ const index=raw as Record<string,Signals[K]>;
+ if(!Object.hasOwn(stateFips,state)||!index||typeof index!=='object'||Array.isArray(index)||
+  Object.keys(index).length!==providers.length||new Set(providers.map(reviewKey)).size!==providers.length)throw Error('Directory size or identity mismatch');
+ for(const provider of providers){
+  const key=reviewKey(provider),row=index[key];
+  if(provider.ref.state!==state||!Object.hasOwn(index,key)||
+    !(kind==='presence'?strings(row)&&row.includes('brief.identity'):validEligibility(row)))throw Error('Provider evidence does not match the state directory');
+ }
+ return index;
+}
+export async function loadReviewRows<K extends Dataset>(state:string,providers:DirectoryProvider[],kind:K){
+ if(!Object.hasOwn(stateFips,state))throw Error('Invalid jurisdiction');
+ const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/'+files[kind]+'-'+state+'.json',{cache:'no-store',signal:AbortSignal.timeout(30000)});
+ if(!response.ok)throw Error('Missing evidence snapshot');
+ return checkedReviewRows(state,providers,kind,await response.json());
+}
+export const checks={
+ billing:'Medicare transport billing, transport designation missing',
+ conflict:'Conflicting medical scope',
+ clinical:'Clinical level missing',
+ transport:'Transport designation missing',
+ unassigned:'County unresolved',
+ location:'Address without a map point',
+ stations:'Station information',
+ equipment:'Equipment evidence',
+ lifecycle:'Equipment without a lifecycle date',
+ purchasing:'Procurement records',
+ funding:'Funding records',
+ leaders:'Named leadership contacts',
+ all:'All departments',
+};
+export type Check=keyof typeof checks;
+export function fieldReviewRows(state:string,county:string|undefined,providers:DirectoryProvider[],
+ eligibility?:Record<string,ReviewSignals>,presence?:Record<string,string[]>){
+ if(!Object.hasOwn(stateFips,state)||(county!==undefined&&!countyInState(county,state)))return [];
+ return providers.flatMap(provider=>{
+  const p=provider;
+  if(p.ref.state!==state)return [];
+  const counties=[p.county,...(p.otherPlaces??[]).map(place=>place.county)].filter(v=>countyInState(v,state));
+  if(county&&!counties.includes(county))return [];
+  const key=reviewKey(p),facts=eligibility?.[key],categories=presence?.[key],s=p.serviceClassification;
+  const transport=s?s.transport.length===0:undefined;
+  const equipment=categories?.includes('brief.equipment');
+  const flags:Record<Check,boolean|undefined>={
+   billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
+   conflict:s?.conflictingMedicalScope,clinical:s?s.clinical.length===0:undefined,transport,
+   unassigned:!counties.length,location:!!p.address?.trim()&&!p.point,
+   stations:categories?.includes('brief.stations'),equipment,
+   lifecycle:categories?!!equipment&&!categories.includes('lifecycleDate'):undefined,
+   purchasing:categories?.includes('brief.procurement'),funding:categories?.includes('brief.funding'),
+   leaders:facts?.namedLeadership,all:true,
+  };
+  return [{provider,key,flags,facts,categories}];
+ }).sort((a,b)=>a.provider.name.localeCompare(b.provider.name));
+}

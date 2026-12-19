@@ -248,3 +248,7 @@ Keep organization kind independent from clinical and transport selection. The EM
 ## Retained roster and account review · 2026-12-19
 
 Partial delivery. ProviderServiceGeography shows state listings and exact source counties independently of service counts. MT, ME, CT, ND, VT and IN link unique identities. WA and OR schedules and historical Medicare transport units supply account questions only. TPS can copy purchasing evidence into the working hypothesis. The roster and billing tests and verify_service_segmentation.py guard these boundaries. National and production certification remain open.
+
+## Roster navigation and identity recovery · 2026-12-19
+
+State and county source lists now support search by retained fields and navigate via unique classified agency credentials. MT, ME, ND, VT, CT and IN support standalone NERIS keys and normalized full-name matches in one city. Rate schedules cannot generate service links. Tests cover ambiguous matches and state, source and county mismatches.

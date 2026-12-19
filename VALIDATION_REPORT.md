@@ -532,3 +532,7 @@ The local production build completed in 14m 17s. The directory coverage check re
 All 103,444 baseline held dataset and record IDs matched unchanged statuses in the generated national reconciliation records. Of those, 102,592 also matched state scope files. The other 852 billing records lack supported geography. Provider association remains open. Comparing the local population with the dc3d2ec vendor rollups passed 12,784 product and geography calculations. This check covers recorded observations only.
 
 The loopback production preview passed the mobile field suite, 64 public topic views, 60 responsive checks, four-family TPS preparation and draft recovery, cross-state station navigation and the Brevard ALS transport cohort. Roster panels also passed 18 isolated mobile and desktop checks. The preview build started before the separate state-office label change, which passed source coverage and type checks. The CI-only database tests and release checks remain pending. Live readiness probes returned HTTP 200 while the revision endpoint reported 3acbb0f9701afa42754245097fbc403caf9db104.
+
+## Roster navigation and identity recovery · 2026-12-19
+
+Cross-checking against the prior directory found 115 more unique retained roster matches, including 44 standalone NERIS identities. A comparison of the classifier with the prior edition identified 45 previously unclassified profiles. Five local roster tests passed. Full-build and live verification remain separate.

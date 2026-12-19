@@ -472,6 +472,8 @@ def main():
     for state, data in payload['states'].items():
         if data.get('exactNativeLinks'):
             data['exactNativeLinks'] = list(eligible_links(state, data))
+    from link_retained_ems_rosters import extend
+    extend(payload)
     OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n")
     for st, data in payload["states"].items():
         links = len(data.get("exactNativeLinks", data["rows"]))

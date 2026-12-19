@@ -33,3 +33,24 @@ export function providerRateSchedule(ref:{state:string;source:string;id:string})
  if(!Array.isArray(codes)||!codes.length||!codes.every(c=>typeof c==='string'))return;
  return {source,npi,codes:codes as string[],name:String(row[columns.indexOf('name')]),effective:String(row[columns.indexOf('effectiveDate')]||'Not supplied')};
 }
+
+import type {DirectoryProvider} from './providerCatalog';
+
+/** Invert actual delivered observations. A repeated credential on two routes
+ * stays visible at source scope without picking a department. */
+export function rosterDepartments(state:string,providers:readonly DirectoryProvider[]){
+ const dataset=Object.hasOwn(datasets,state)?datasets[state]:undefined;
+ const matches=new Map<string,DirectoryProvider|null>();
+ if(!dataset||state==='WA'||state==='OR')return matches;
+ const {authority,directoryUrl}=dataset.source;
+ for(const provider of providers){
+  if(provider.ref.state!==state)continue;
+  for(const o of provider.serviceClassification?.observations??[]){
+   if(!o.credentialId||o.source!==authority||o.url!==directoryUrl||!o.basis.startsWith(state.toLowerCase()+'-'))continue;
+   const existing=matches.get(o.credentialId);
+   if(existing===undefined)matches.set(o.credentialId,provider);
+   else if(existing&&(existing.ref.id!==provider.ref.id||existing.ref.source!==provider.ref.source))matches.set(o.credentialId,null);
+  }
+ }
+ return matches;
+}

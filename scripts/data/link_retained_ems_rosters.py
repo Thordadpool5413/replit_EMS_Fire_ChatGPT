@@ -1,0 +1,73 @@
+from collections import Counter, defaultdict
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2] / 'artifacts/ems-territory-intelligence'
+DATA = ROOT / 'src/data/stateNativeEmsRosters.json'
+DIRECTORY = ROOT / 'dist/public/data/providers'
+WORDS = dict(dept='department', vol='volunteer', vfd='volunteer fire department',
+             fd='fire department', twp='township', twshp='township', amb='ambulance',
+             svc='service', dist='district', incorporated='inc', corp='corporation',
+             assoc='association', prot='protection')
+
+
+def clean(name):
+    return re.sub('[^a-z0-9]+', ' ', (name or '').lower()).strip()
+
+
+def pair(name, city):
+    words = re.sub(r'\be m s\b', 'ems', clean(name)).split()
+    return ' '.join(WORDS.get(w, w) for w in words), clean(city)
+
+
+def additional(state, data, providers, counties):
+    """Retained directory only. No word deletion, fuzzy scoring or city inference."""
+    index = defaultdict(list)
+    for provider in providers:
+        index[pair(provider['name'], provider.get('city'))].append(provider)
+    columns = data['columns']
+    pairs = {r[0]: pair(r[1], r[columns.index('city')]) for r in data['rows']}
+    assert len(pairs) == len(data['rows'])
+    occurrences = Counter(pairs.values())
+    used = {item['key'] for item in data['exactNativeLinks']}
+    known = {item['licenseId'] for item in data['exactNativeLinks']}
+    for row in data['rows']:
+        identity = pairs[row[0]]
+        if row[0] in known or not all(identity) or occurrences[identity] != 1 or len(index[identity]) != 1:
+            continue
+        provider = index[identity][0]
+        ref = provider['ref']
+        if ref['state'] != state or provider.get('countyConflict'):
+            continue
+        if 'county' in columns:
+            county = counties.get(provider.get('county'), '')
+            if not county or clean(county.removesuffix(' County')) != clean(row[columns.index('county')]):
+                continue
+        if ref['source'] == 'neris' and re.fullmatch(r'FD[0-9]+', ref['id']):
+            key = 'NERIS:' + ref['id']
+        elif ref['source'] == 'registry' and re.fullmatch(r'nppes:[0-9]{10}|usfa:'+state+r':[A-Z0-9]+',ref['id']):
+            key = ref['id'].replace('usfa:', 'FDID:').replace('nppes:', 'NPI:')
+        else:
+            continue
+        if key not in used:
+            used.add(key)
+            yield dict(licenseId=row[0], key=key, matchBasis='unique-expanded-name-city')
+
+
+def extend(payload):
+    counties = json.loads((ROOT/'public/registry/national/index.json').read_bytes())['countyNames']
+    for state, data in payload['states'].items():
+        if not data.get('exactNativeLinks'):
+            continue
+        data['exactNativeLinks'] = [r for r in data['exactNativeLinks'] if not r.get('matchBasis')]
+        providers = json.loads((DIRECTORY/(state+'.json')).read_bytes())
+        extra = list(additional(state, data, providers, counties))
+        data['exactNativeLinks'].extend(extra)
+        print(state, len(extra))
+
+
+if __name__ == '__main__':
+    snapshot = json.loads(DATA.read_bytes())
+    extend(snapshot)
+    DATA.write_text(json.dumps(snapshot, indent=2)+'\n')

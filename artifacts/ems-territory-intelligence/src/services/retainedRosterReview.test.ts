@@ -57,3 +57,22 @@ test('only positive transport units for the same billing NPI enter commercial re
  assert.match(c.billingReview![0].detail,/A0429 .*12 service units/);
  assert.equal(c.serviceClassification,undefined);
 });
+
+import {rosterDepartments} from './retainedRosterReview';
+import type {DirectoryProvider} from './providerCatalog';
+test('roster navigation uses delivered state credentials, preserves conflicts and excludes rates',()=>{
+ const state='CT',id='FD09150174';
+ const serviceClassification=classifyProviderServices([{name:'Chaplin Volunteer Fire Department',stateCode:state,state:'Connecticut',
+  identifier:id,registryKey:'NERIS:'+id,kind:'Fire department',source:{name:'NERIS',url:'https://example.org'}}]);
+ const agency:DirectoryProvider={ref:{state,id,source:'neris'},city:'Chaplin',name:'Chaplin Volunteer Fire Department',county:'09150',kind:'fire',zip:'',serviceClassification};
+ const license='0024SR';
+ const directory=rosterDepartments(state,[agency,agency]);
+ assert.equal(directory.get(license),agency);
+ assert.deepEqual(serviceClassification.transport,[]);
+ assert.deepEqual(serviceClassification.clinical,[]);
+ assert.equal(rosterDepartments('ME',[agency]).size,0);
+ assert.equal(rosterDepartments('WA',[agency]).size,0);
+ assert.equal(rosterDepartments(state,[agency,{...agency,ref:{...agency.ref,id:'FD09150175'}},agency]).get(license),null);
+ const wrong={...serviceClassification,observations:serviceClassification.observations.map(o=>({...o,url:'https://example.org'}))};
+ assert.equal(rosterDepartments(state,[{...agency,serviceClassification:wrong}]).size,0);
+});

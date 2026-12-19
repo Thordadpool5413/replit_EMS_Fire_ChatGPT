@@ -228,3 +228,7 @@ On the 45,581-profile comparison edition, 28,746 profiles lack a recognized serv
 ## Retained roster and account review · 2026-12-19
 
 Retain the two ambiguous Montana and three Connecticut name and city links for field review. Preserve all native rows including listings without a provider. Prior documentary replay covers unchanged source bytes only. Continue unresolved identity, county, site, equipment and procurement review without converting candidates to facts.
+
+## Roster navigation and identity recovery · 2026-12-19
+
+Preserve unmatched records for territory review. Expand only the controlled abbreviations in link_retained_ems_rosters.py. Reject duplicate identities, missing cities, disputed geography and mismatches in any supplied county column. Rate schedules remain billing research.

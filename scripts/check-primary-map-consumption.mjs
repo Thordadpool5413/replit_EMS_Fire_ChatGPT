@@ -1,4 +1,5 @@
 /** Verify the actual frontend parsers, directory binding, and map filters. */
+import {validateFloridaRoster,floridaRegistryIdentity,floridaPinDelivery,floridaPinRef} from '../artifacts/ems-territory-intelligence/src/services/floridaEmsRoster.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -78,7 +79,33 @@ diagnosticStage='parent-binding';
 validatePrimaryParentBindings(rawEntries);
 assert.equal(seen.size,46791);assert.deepEqual(new Set(originals.keys()),seen);
 diagnosticStage='listing-consumption';
-const parity={directoryRows:0,mappedCountyChecks:0,streetReviews:0,zipReviews:0};
+const stateEms={checked:0,mapped:0,review:0};
+if(states.has('FL')){
+ const roster=validateFloridaRoster(read(path.join(publicRoot,'state-ems','FL.json')));
+ const names=new Map(Object.entries(counties));
+ for(const entry of snapshotMapRows(states.get('FL'),{county:'all',city:'all',category:'ems'})){
+  if(entry.source!=='State EMS')continue;
+  const ref=floridaPinRef(entry);
+  assert.ok(ref);
+  const rows=roster.records.filter(r=>r.identifier===ref.id);
+  assert.equal(rows.length,1);
+  const identity=floridaRegistryIdentity(roster,rows[0],names);
+  assert.ok(identity);
+  const result=floridaPinDelivery(rows[0],identity.countyFips,entry);
+  assert.ok(result,'State EMS pin lacks a roster address binding');
+  stateEms.checked++;
+  stateEms[result.kind]++;
+  if(result.kind==='mapped'){
+   assert.equal(entry.countyFips,identity.countyFips);
+   assert.deepEqual(result.match,entry.match);
+  }else{
+   assert.notEqual(entry.countyFips,identity.countyFips);
+   assert.ok(!('match' in result));
+  }
+ }
+ assert.equal(stateEms.checked,sources['State EMS']??0);
+}
+const parity={stateEms,directoryRows:0,mappedCountyChecks:0,streetReviews:0,zipReviews:0};
 for(const chunk of nationalIndex.chunks){
  if(!states.has(chunk.state))continue;
  const bytes=fs.readFileSync(path.join(publicRoot,'national',chunk.file));assert.equal(hash(bytes),chunk.sha256);

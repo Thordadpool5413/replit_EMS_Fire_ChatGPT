@@ -4,7 +4,7 @@ import { loadNpiDetails, loadHeadquartersCounties } from './providerRegistryDeta
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { getEmsJurisdictionSourceCoverage } from '../data/stateEmsSourceCoverage';
 import { addressText, addressMatchLabel } from './providerLocationContract';
-import { floridaRegistryIdentity, loadFloridaRoster } from './floridaEmsRoster';
+import { floridaPinDelivery, floridaRegistryIdentity, loadFloridaRoster } from './floridaEmsRoster';
 import { retainedZipReview, enrichRegistryRow, listingLocation, LISTING_LOCATION_LABELS, loadNationalLocationState, primaryAssociationLabel, providerProfileCountyFips } from './nationalLocationSnapshot';
 import { loadSourceDirectoryManifest, loadSourceDirectoryState } from './nationalSourceDirectory';
 import { loadNerisStateCatalog, nerisAddressText, nerisObjectUrl } from './nerisStationCatalog';
@@ -146,10 +146,14 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
     const profile = fromIdentity(identity);
     profile.registryFields = fields([['License name as reported', row.name]]);
     const entry = locations?.entries.get('STATE-EMS:FL:license:' + row.identifier);
-    if (entry?.status === 'mapped' && entry.match && profile.countyFips && entry.countyFips === profile.countyFips && entry.address?.street.trim().toLowerCase() === row.address.trim().toLowerCase()) {
-      profile.coordinates = {latitude:entry.match.latitude,longitude:entry.match.longitude};
-      profile.locationLabel = addressMatchLabel(entry.match);
-      profile.mappedAddress = addressText(entry.address);
+    const delivery=floridaPinDelivery(row,profile.countyFips,entry);
+    if(delivery?.kind==='mapped'){
+      profile.coordinates={latitude:delivery.match.latitude,longitude:delivery.match.longitude};
+      profile.locationLabel=addressMatchLabel(delivery.match);
+      profile.mappedAddress=addressText(delivery.address);
+    }else if(delivery?.kind==='review'){
+      profile.locationLabel='County review required. License roster reports '+row.county+'. Street match reports '+delivery.county+'. Confirm before routing.';
+      profile.registryFields=fields([['License name as reported',row.name],['License county',row.county],['Street match county',delivery.county],['Location review',profile.locationLabel]]);
     }
     return profile;
   }

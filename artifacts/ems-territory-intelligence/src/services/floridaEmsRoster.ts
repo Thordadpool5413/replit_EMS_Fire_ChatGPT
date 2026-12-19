@@ -1,3 +1,4 @@
+import type {SnapshotLocation} from './nationalLocationSnapshot';
 import { hasProviderServiceName } from './providerServiceName';
 import type {RegistryIdentity} from './registryAccountLink';
 
@@ -55,4 +56,20 @@ export function floridaRegistryIdentity(roster:FloridaEmsRoster,row:FloridaEmsLi
  // Out-of-state Florida licensees are browse-only until licensing jurisdiction and location are separate.
  if(row.headquartersState!=='FL')return undefined;
  return {sourceName:'State EMS',sourceAuthority:roster.sourceName,identifierKind:'license',identifier:row.identifier,stateCode:'FL',name:floridaServiceName(row) ?? row.name,city:row.city,headquartersState:row.headquartersState,postalCode:row.postalCode,address:row.address,...floridaCounty(row,countyNames),sourceUrl:roster.sourceUrl,sourceDate:roster.sourceDate,retrievedAt:roster.retrievedAt,serviceLevel:row.serviceLevel,licenseIssuedAt:row.issuedAt,licenseExpiresAt:row.expiresAt};
+}
+
+export function floridaPinRef(entry:SnapshotLocation){
+ const id=/^STATE-EMS:FL:license:(\d{1,12})$/.exec(entry.key)?.[1];
+ if(!id||entry.source!=='State EMS'||entry.state!=='FL'||entry.status!=='mapped'||!entry.match)return;
+ return {state:'FL',source:'state-ems' as const,id};
+}
+export function floridaPinDelivery(row:FloridaEmsLicense,county:string|undefined,entry:SnapshotLocation|undefined){
+ if(!entry?.address||!entry.match||floridaPinRef(entry)?.id!==row.identifier||row.headquartersState!=='FL'||!county)return;
+ const norm=(s:string)=>s.trim().toUpperCase();
+ const a=entry.address;
+ if(a.state!=='FL'||norm(a.street)!==norm(row.address)||norm(a.city)!==norm(row.city)||
+    !a.zip||a.zip.slice(0,5)!==row.postalCode.slice(0,5))return;
+ if(entry.countyFips!==county||(entry.sourceCounty&&entry.sourceCounty!==county))
+  return {kind:'review' as const,county:entry.countyName||entry.countyFips};
+ return {kind:'mapped' as const,address:a,match:entry.match};
 }

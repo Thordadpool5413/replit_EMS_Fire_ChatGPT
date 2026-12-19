@@ -192,3 +192,13 @@
   .cg-coverage details button { color: LinkText; }
   .cg-coverage :is(summary, a, button):focus-visible { outline: 2px solid Highlight; }
 }
+
+.cg-field-review { min-width: 0; overflow-wrap: anywhere; }
+.cg-field-review__filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.75rem; }
+.cg-field-review label { display:grid; min-width:0; gap:.25rem; font-weight:600; }
+.cg-field-review :is(input,select) { min-width:0; width:100%; border:1px solid currentColor; padding:.5rem; border-radius:.5rem; font-weight:400; color:inherit; background:transparent; }
+.cg-field-review :is(button,input,select,summary) { min-height:44px; }
+.cg-field-review ul { margin:0; padding:0; list-style:none; }
+.cg-field-review li { padding:.75rem 0; border-top:1px solid color-mix(in srgb,currentColor 22%,transparent); }
+.cg-field-review li a { display:inline-block; padding:.65rem 0; text-decoration:underline; font-weight:700; }
+.cg-field-review li p:empty { display:none; }

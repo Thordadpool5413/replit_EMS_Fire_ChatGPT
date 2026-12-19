@@ -252,3 +252,7 @@ Partial delivery. ProviderServiceGeography shows state listings and exact source
 ## Roster navigation and identity recovery · 2026-12-19
 
 State and county source lists now support search by retained fields and navigate via unique classified agency credentials. MT, ME, ND, VT, CT and IN support standalone NERIS keys and normalized full-name matches in one city. Rate schedules cannot generate service links. Tests cover ambiguous matches and state, source and county mismatches.
+
+## Department field review · 2026-12-19
+
+DepartmentFieldReview consumes the classified directory, eligibility facts and evidence-presence files on demand. Billing review requires a retained positive transport code and no transport designation. Stations, equipment, lifecycle gaps, procurement, funding and named leadership remain independent.

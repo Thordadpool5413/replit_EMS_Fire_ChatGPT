@@ -288,3 +288,7 @@ Use the preserved Replit roster snapshots in state and county review. Keep ident
 ## Roster navigation and identity recovery · 2026-12-19
 
 Keep roster review independent of classification availability. Compare the retained snapshot and delivered directory with verify_service_segmentation.py after each build. Link only unique department credentials.
+
+## Department field review · 2026-12-19
+
+Use Department field review for state and county follow-up. Prioritize evidence gaps separately from credential matching and commercial selection.

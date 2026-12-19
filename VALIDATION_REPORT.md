@@ -536,3 +536,7 @@ The loopback production preview passed the mobile field suite, 64 public topic v
 ## Roster navigation and identity recovery · 2026-12-19
 
 Cross-checking against the prior directory found 115 more unique retained roster matches, including 44 standalone NERIS identities. A comparison of the classifier with the prior edition identified 45 previously unclassified profiles. Five local roster tests passed. Full-build and live verification remain separate.
+
+## Department field review · 2026-12-19
+
+Local tests passed for 1,210 cases in the EMS suite. Chromium component tests at 390 and 1366 pixels covered CT, Brevard County and national to Florida navigation. CT credential 0024SR opened the Chaplin NERIS route. Simulated billing failure preserved equipment filtering. The 51 prior state directory files contained 5,339 departments with positive Medicare transport billing evidence. This figure measures billing evidence, not service status.

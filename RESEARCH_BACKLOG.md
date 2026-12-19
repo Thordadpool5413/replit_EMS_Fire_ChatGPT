@@ -232,3 +232,7 @@ Retain the two ambiguous Montana and three Connecticut name and city links for f
 ## Roster navigation and identity recovery · 2026-12-19
 
 Preserve unmatched records for territory review. Expand only the controlled abbreviations in link_retained_ems_rosters.py. Reject duplicate identities, missing cities, disputed geography and mismatches in any supplied county column. Rate schedules remain billing research.
+
+## Department field review · 2026-12-19
+
+Continue field review where carrier billing is present but the operator remains unclear. Preserve dated equipment limitations, purchase authority gaps and uncertain geography. Do not assign funds, equipment ownership or clinical capabilities from billing.

@@ -1,3 +1,4 @@
+import type {DirectoryServiceFilter} from './providerCatalog';
 import {CLINICAL_SERVICE_LEVELS,TRANSPORT_SERVICE_LEVELS,matchesProviderService} from './providerServiceClassification';
 import {equipmentDirectoryCounties,portfolioProviderKey,type PortfolioDirectoryProvider} from './portfolioEquipmentPriority';
 export const DIRECTORY_ORGANIZATION_KINDS=['fire','ems','combined'] as const;
@@ -86,12 +87,15 @@ export async function loadServiceSegmentation(state:string){
 
 type SegmentMember=Pick<PortfolioDirectoryProvider,'kind'|'serviceClassification'>;
 export function serviceMetrics(c:ServiceSegmentationSummary){
- function metric(label:string,count:number,matches:(row:SegmentMember)=>boolean){return {label,count,matches};}
+ function metric(label:string,count:number,matches:(row:SegmentMember)=>boolean,
+   context:DirectoryServiceFilter['context']='all',clinical='all',transport='all'){
+   return {label,count,matches,filter:{clinical,transport,context}};
+ }
  const designation=(label:string,count:number,level:string,mode:string)=>
-  metric(label,count,p=>matchesProviderService(p.serviceClassification,level,mode));
+  metric(label,count,p=>matchesProviderService(p.serviceClassification,level,mode),'all',level,mode);
  const main=[
   metric('Directory profiles',c.providers,()=>true),
-  ...DIRECTORY_ORGANIZATION_KINDS.map(k=>metric(({fire:'Fire organization',ems:'EMS organization',combined:'Combined fire/EMS organization'})[k],c.organization[k],p=>p.kind===k)),
+  ...DIRECTORY_ORGANIZATION_KINDS.map(k=>metric(({fire:'Fire organization',ems:'EMS organization',combined:'Combined fire/EMS organization'})[k],c.organization[k],p=>p.kind===k,k==='combined'?k:k==='ems'?'ems-only':'fire-only')),
   ...CLINICAL_SERVICE_LEVELS.map(l=>designation(l+' reported',c.clinical[l],l,'all')),
   ...TRANSPORT_SERVICE_LEVELS.map(t=>designation(t+' reported',c.transport[t],'all',t)),
   designation('Clinical level not reported',c.clinicalUnreported,'unknown','all'),
@@ -99,10 +103,10 @@ export function serviceMetrics(c:ServiceSegmentationSummary){
  ];
  const details=[
   ...CLINICAL_SERVICE_LEVELS.flatMap(l=>TRANSPORT_SERVICE_LEVELS.map(t=>designation(l+' '+t.toLowerCase(),c.pairs[l+'/'+t],l,t))),
-  metric('No medical services reported',c.noMedicalReported,p=>!!p.serviceClassification?.noMedicalReported),
-  metric('Conflicting medical scope',c.conflictingMedicalScope,p=>!!p.serviceClassification?.conflictingMedicalScope),
-  metric('No recognized service designation',c.noSourceClassification,p=>p.serviceClassification?.observations.length===0),
-  metric('Community paramedicine',c.communityParamedicine,p=>!!p.serviceClassification?.communityParamedicine)
+  metric('No medical services reported',c.noMedicalReported,p=>!!p.serviceClassification?.noMedicalReported,'no-medical'),
+  metric('Conflicting medical scope',c.conflictingMedicalScope,p=>!!p.serviceClassification?.conflictingMedicalScope,'conflicting'),
+  metric('No recognized service designation',c.noSourceClassification,p=>p.serviceClassification?.observations.length===0,'unreported'),
+  metric('Community paramedicine',c.communityParamedicine,p=>!!p.serviceClassification?.communityParamedicine,'community')
  ];
  return {main,details};
 }

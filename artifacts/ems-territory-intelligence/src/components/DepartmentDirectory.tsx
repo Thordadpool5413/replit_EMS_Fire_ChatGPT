@@ -1,3 +1,4 @@
+import {useServiceNavigation} from './ServiceNavigation';
 import {DirectoryEvidenceFilter} from './DirectoryEvidenceFilter';
 import { geographyReviewForArea } from '../services/reviewedProviderGeography';
 import { loadCountyPracticeLocations } from '../services/countyPracticeLocations';
@@ -17,7 +18,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
-import { activeDirectoryServiceFilter, DEFAULT_DIRECTORY_SERVICE_FILTER, filterProviders, loadClassifiedProviderCatalog, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
+import { activeDirectoryServiceFilter, filterProviders, loadClassifiedProviderCatalog, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
 import {DirectoryServiceFilters} from './DirectoryServiceFilters';
 import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
@@ -100,7 +101,7 @@ export function DepartmentResults({
   const unavailableEvidence=useMemo(()=>evidenceCategory&&evidenceIndex.data
     ? [...new Set([...evidenceIndex.data.failed,...incompleteEvidenceStates(query.data?.records??[],evidenceIndex.data.byState)])].sort()
     : [],[evidenceCategory,evidenceIndex.data,query.data]);
-  const matches = useMemo(
+  const candidates = useMemo(
     () =>
       filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory)}).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
         (a, b) =>
@@ -110,6 +111,9 @@ export function DepartmentResults({
       ),
     [query.data, scope,evidenceCategory,evidenceIndex.data,unavailableEvidence],
   );
+  const disputed = scope.countyFips ? candidates.filter(row =>
+    row.county !== scope.countyFips && !row.otherPlaces?.some(p => p.county === scope.countyFips)) : [];
+  const matches = disputed.length ? candidates.filter(row => !disputed.includes(row)) : candidates;
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
   const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context].join(
     '|',
@@ -131,15 +135,22 @@ export function DepartmentResults({
         </p>
       )}
       {unavailableEvidence.length>0&&<p role="alert">Provider evidence unavailable or incomplete for {unavailableEvidence.join(', ')}. Results from other loaded states remain available. <button type="button" onClick={()=>void evidenceIndex.refetch()}>Retry evidence</button></p>}
-      {activeDirectoryServiceFilter(scope.serviceFilter)&&query.data?.records.some(row=>!row.serviceClassification)&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
+      {(scope.category==='ems'||activeDirectoryServiceFilter(scope.serviceFilter))&&query.data?.records.some(row=>!row.serviceClassification)&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
       {activeDirectoryServiceFilter(scope.serviceFilter)&&<p className="pr-muted">Filters use source-reported provider designations, not current operating authority or county-wide service coverage. Combined clinical/transport matches require the same source designation.</p>}
+      {scope.category==='ems'&&<p className="pr-muted">EMS includes EMS organizations, combined departments and Fire departments with reported medical capabilities. Choose EMS organization only to narrow the list.</p>}
+      {disputed.length>0&&<details className="p-2" data-testid="disputed-county-matches">
+        <summary>Review {disputed.length} disputed county matches outside the count</summary>
+        <ul>{disputed.map(row=><li key={providerProfileHref(row.ref)}>
+          <a className="pr-source-link" href={providerProfileHref(row.ref)}>{row.name}</a> · County association disputed
+        </li>)}</ul>
+      </details>}
       <div className="dd-count" role="status" data-testid="public-provider-count">
         <Building2 size={16} />
         <strong>{matches.length.toLocaleString()}</strong>{' '}
         {matches.length === 1 ? 'department' : 'departments'}
         {query.data?.failed.length||unavailableEvidence.length ? ' in loaded states with available matching evidence' : ''}
       </div>
-      {evidenceCategory&&<p className="pr-muted">Showing profiles with retained evidence: {coverageLabels[evidenceCategory]}. Documentary references may describe awards, procurement, accessories or service rather than installed assets. Lifecycle observations may be historical or proposed. Missing source evidence is not zero activity. {scope.countyFips&&"County evidence matches use the existing documented county associations; disputed candidates remain visible in the unfiltered directory."}</p>}
+      {evidenceCategory&&<p className="pr-muted">Showing profiles with retained evidence: {coverageLabels[evidenceCategory]}. Documentary references may describe awards, procurement, accessories or service rather than installed assets. Lifecycle observations may be historical or proposed. Missing source evidence is not zero activity. {scope.countyFips&&"County evidence matches use the existing documented county associations; disputed candidates are listed separately when the evidence filter is cleared."}</p>}
       {matches.length === 0 && !query.data?.failed.length && unavailableEvidence.length===0 && <p>No departments match this search.</p>}
       <ul className={compact?'space-y-2':('dd-cards' + (scope.countyFips ? ' county-provider-cards' : ''))}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
@@ -294,8 +305,17 @@ export function AreaDepartmentDirectory({
   const [query, setQuery] = useState('');
   const [unassignedOnly, setUnassignedOnly] = useState(false);
   const [evidenceCategory,setEvidenceCategory]=useState<EvidenceCategory|''>('');
-  const [serviceFilter,setServiceFilter]=useState(DEFAULT_DIRECTORY_SERVICE_FILTER);
-  const [selected, setSelected] = useState<PublicSearchScope['category'] | 'stations'>(category);
+  const navigation=useServiceNavigation(category);
+  const {filter:serviceFilter,setFilter:setServiceFilter}=navigation;
+  const [stationsOpen,openStations]=useState(false);
+  const selected=stationsOpen?'stations':navigation.category;
+  React.useEffect(()=>{
+    if (!navigation.revision) return;
+    openStations(false);
+    setQuery('');
+    setUnassignedOnly(false);
+    setEvidenceCategory('');
+  },[navigation.revision]);
   const tabs = [
     { id: 'all', label: 'All departments', Icon: Layers3 },
     { id: 'ems', label: 'EMS', Icon: Ambulance },
@@ -332,22 +352,22 @@ export function AreaDepartmentDirectory({
       {!national&&<CoverageDetails state={state} county={county}/>}
       {!national&&!city&&<AreaGeographyReview state={state} county={county}/>}
       {selected!=='stations'&&<DirectoryEvidenceFilter value={evidenceCategory} onChange={setEvidenceCategory}/>}
-      {selected!=='stations'&&<DirectoryServiceFilters value={serviceFilter} onChange={setServiceFilter}/>}
+      <DirectoryServiceFilters value={serviceFilter} onChange={setServiceFilter}/>
       {!county && <label className="dd-unassigned">
         <input type="checkbox" checked={unassignedOnly} onChange={(e) => setUnassignedOnly(e.target.checked)} />
         Show only departments awaiting a county
       </label>}
       <div className="dd-tabs" role="group" aria-label="Directory views">
         {tabs
-          .filter((t) => (t.id === 'stations' ? !!county : category === 'all' || t.id === category))
+          .filter(t => t.id !== 'stations' || !!county)
           .map(({ id, label, Icon }) => (
-            <button key={id} type="button" aria-pressed={selected === id} onClick={() => setSelected(id)}>
+            <button key={id} type="button" aria-pressed={selected === id} onClick={() => { openStations(id==='stations'); if(id!=='stations') navigation.setCategory(id); }}>
               <Icon size={16} />
               {label}
             </button>
           ))}
       </div>
-      {county && (selected === 'all' || selected === 'ems') &&
+      {county && !activeDirectoryServiceFilter(serviceFilter) && (selected === 'all' || selected === 'ems') &&
         <CountyPracticeAddresses state={state} county={county} city={city} search={query} />}
       {selected === 'stations' ? (
         <CountyNerisStationDirectory
@@ -356,7 +376,8 @@ export function AreaDepartmentDirectory({
           countyName={area}
           city={city}
           externalQuery={query}
-          scope={category}
+          scope={navigation.category}
+          serviceFilter={serviceFilter}
           agencies={actions.agencies}
           onOpenSavedAgency={actions.onOpen}
           onDecideSourceRecord={actions.onDecide}

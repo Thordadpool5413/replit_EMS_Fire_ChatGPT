@@ -246,3 +246,27 @@ test('separate classification edition binds only the full exact directory popula
  assert.throws(()=>attachDirectoryServiceEdition([row,row],'FL',edition),/Unexpected/);
  assert.throws(()=>attachDirectoryServiceEdition([row],'FL',{...edition,byRoute:{'registry/usfa:FL:1':{...s,clinical:['ALS']}}}),/summary/);
 });
+
+test('EMS service search includes reported Fire capabilities without relabeling organizations', () => {
+  const base: DirectoryProvider = {
+    ref: {state:'FL',source:'registry',id:'usfa:FL:test'}, name:'County Fire',
+    city:'Example', zip:'12345', county:'12009', kind:'fire',
+  };
+  const empty = {clinical:[],transport:[],communityParamedicine:false,noMedicalReported:false,conflictingMedicalScope:false,observations:[]};
+  const fire: DirectoryProvider = {...base, serviceClassification:{
+    ...empty,clinical:['ALS','BLS'],transport:['Transport','Nontransport'],
+    observations:[
+      {basis:'neris-reported',source:'Report',url:'https://example.org',date:null,original:'ALS TRANSPORT',clinical:['ALS'],transport:['Transport']},
+      {basis:'neris-reported',source:'Report',url:'https://example.org',date:null,original:'BLS NO TRANSPORT',clinical:['BLS'],transport:['Nontransport']},
+    ],
+  }};
+  const scope = {category:'ems' as const, countyFips:'12009'};
+  const rows = [fire, base, {...base,serviceClassification:empty},
+    {...base,serviceClassification:{...empty,noMedicalReported:true}}];
+  assert.deepEqual(filterProviders(rows,scope),[fire]);
+  const serviceFilter = {clinical:'ALS',transport:'Transport',context:'all' as const};
+  assert.deepEqual(filterProviders(rows,{...scope,serviceFilter}),[fire]);
+  assert.deepEqual(filterProviders(rows,{...scope,serviceFilter:{...serviceFilter,clinical:'BLS'}}),[]);
+  assert.deepEqual(filterProviders(rows,{...scope,serviceFilter:{...serviceFilter,context:'ems-only'}}),[]);
+  assert.equal(fire.kind,'fire');
+});

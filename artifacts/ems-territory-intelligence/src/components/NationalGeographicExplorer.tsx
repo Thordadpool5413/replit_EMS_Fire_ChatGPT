@@ -1,6 +1,7 @@
 import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import { useQuery } from '@tanstack/react-query';
 import { loadDepartmentCoverage } from '../services/departmentCoverage';
+import { ServiceNavigation } from './ServiceNavigation';
 import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
 import { matchesAgencyScope } from '../utils/providerRecordTrust';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
@@ -1137,6 +1138,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
   );
 
   return (
+    <ServiceNavigation category={agencyCategoryFilter}>
     <div className="workspace-section-grid territory-explorer-screen">
       <ClinicalGeographyCoverage state={selectedStateCode} county={selectedCountyName!=='all'?activeCountyRecord?.countyFips:undefined}/>
       {/* Contextual Drill-Down Breadcrumb Bar (Only shown when drilled into a State, County, or City) */}
@@ -2842,5 +2844,6 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
       )}
 
     </div>
+    </ServiceNavigation>
   );
 };

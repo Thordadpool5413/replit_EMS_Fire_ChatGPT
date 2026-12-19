@@ -257,3 +257,10 @@ gmp-advanced-marker:focus-visible .cm-pin { outline: 3px dashed var(--pi-focus-r
   border-radius: 50%;
   color: #fff;
 }
+.cm-service-scope {
+  display: grid;
+  gap: .2rem;
+  padding: 0 .9rem .5rem;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}

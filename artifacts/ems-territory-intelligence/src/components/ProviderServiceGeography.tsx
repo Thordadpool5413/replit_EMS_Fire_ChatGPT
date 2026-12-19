@@ -1,3 +1,4 @@
+import {useServiceNavigation} from './ServiceNavigation';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
 import {loadClassifiedProviderCatalog,type DirectoryProvider} from '../services/providerCatalog';
@@ -50,7 +51,7 @@ import React from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadServiceSegmentation,serviceSegmentationForArea} from '../services/providerSegmentationCoverage';
 export function ProviderServiceGeography({state,county}:{state:string;county?:string}){
- const [selected,choose]=React.useState('');
+ const {metric:selected,selectMetric:choose}=useServiceNavigation();
  const scope=state+'/'+(county??'')+'/';
  const q=useQuery({queryKey:['geographic-service-segmentation',state],queryFn:()=>loadServiceSegmentation(state),staleTime:Infinity});
  const counts=q.data&&serviceSegmentationForArea(q.data,state,county);
@@ -60,13 +61,13 @@ export function ProviderServiceGeography({state,county}:{state:string;county?:st
  const {main,details}=serviceMetrics(counts);
  const dl=(rows:Metric[])=> <dl className="cg-coverage__metrics">{rows.map(m=><div key={m.label}>
  <dt>{m.label}</dt><dd><button type="button" className="min-h-11 underline disabled:no-underline" disabled={!m.count}
- aria-label={m.label+' · '+m.count+' providers'} aria-pressed={selected===scope+m.label}
- onClick={()=>choose(selected===scope+m.label?'':scope+m.label)}>{m.count.toLocaleString('en-US')}</button></dd></div>)}</dl>;
+ aria-label={m.label+' · '+m.count+' providers'} aria-pressed={selected===m.label}
+ onClick={()=>selected===m.label?choose(''):choose(m.label,m.filter)}>{m.count.toLocaleString('en-US')}</button></dd></div>)}</dl>;
  function results(list:Metric[]){
-  const m=list.find(item=>scope+item.label===selected);
+  const m=list.find(item=>item.label===selected);
   if(!m)return null;
-  return <section key={selected} aria-label={m.label+' directory'} className="p-2 min-w-0">
-  <button type="button" className="workspace-button min-h-11" onClick={()=>choose('')}>Close provider list</button>
+  return <section key={scope+selected} aria-label={m.label+' directory'} className="p-2 min-w-0">
+  <button type="button" className="workspace-button min-h-11" onClick={()=>choose('')}>Close list and clear selection</button>
   {state==='all'?<StateChoice metric={m}/>:<Matches metric={m} state={state} county={county}/>}</section>;
  }
  return <section aria-label="Reported provider service classifications" data-testid="geographic-service-segmentation"><h4>Organization, ALS, BLS and transport classifications</h4>

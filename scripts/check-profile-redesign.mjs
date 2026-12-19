@@ -111,6 +111,35 @@ try {
       assert.ok(r.text.includes('ALS · Transport'),r.key+' missing linked designation');
       assert.ok(new URL(r.href).searchParams.get('profile')?.startsWith('FL/'));
     }
+    const directory='.territory-explorer-screen ';
+    const clinical=get(directory+'select[aria-label="Directory clinical service"]');
+    const mode=get(directory+'select[aria-label="Directory transport capability"]');
+    const count=get(directory+'[data-testid=public-provider-count] strong');
+    const pins=get(directory+'.cm-layers button:first-child b');
+    const expectedPins=rows.filter(r=>r.point && r.county==='12009' &&
+      expected.includes('FL/'+r.ref.source+'/'+r.ref.id)).length;
+    await waitFor(cdp,clinical+'?.value==="ALS" && '+mode+'?.value==="Transport" && '+
+      count+'?.textContent==="'+expected.length+'" && '+pins+'?.textContent==="'+expectedPins+'"',
+      'county selection reaches service filters, department count and primary map pins',30000);
+    const tab=label=>'Array.from(document.querySelectorAll("'+directory+'.dd-tabs button")).find(b=>b.textContent.trim()==='+JSON.stringify(label)+')';
+    await ev(tab('EMS')+'.click()');
+    await waitFor(cdp,tab('EMS')+'.getAttribute("aria-pressed")==="true" && '+count+'?.textContent==="'+expected.length+'"',
+      'EMS includes every Fire provider reporting ALS transport',15000);
+    const routes=[];
+    const cardLinks='Array.from(document.querySelectorAll(".territory-explorer-screen .dd-cards .db-identity"),a=>new URL(a.href).searchParams.get("profile"))';
+    while(routes.length<expected.length){
+      await waitFor(cdp,cardLinks+'.some(key=>!'+JSON.stringify(routes)+'.includes(key))','matched department profile links',30000);
+      const page=await ev(cardLinks);
+      routes.push(...page);
+      if(routes.length<expected.length)await ev(get(directory+'.dd-pages button:last-child')+'.click()');
+    }
+    assert.deepEqual(routes.sort(),expected,'EMS tab must link to the exact source-matched departments');
+    await ev(tab('Stations')+'.click()');
+    await waitFor(cdp,'document.querySelector(".department-directory [aria-labelledby=county-stations-heading]")?.textContent.includes("Filtered by parent department") && '+clinical+'?.value==="ALS" && '+mode+'?.value==="Transport"',
+      'stations preserve parent service selection',15000);
+    await ev(tab('All departments')+'.click()');
+    await ev(get(target)+'.click()');
+    await waitFor(cdp,'Boolean('+get(result+' button')+')','reopen geographic results');
     await ev(get(result+' button')+'.click()');
     await waitFor(cdp,'!'+get(result),'close county service results');
     await ev(get(root+' details summary')+'.click()');

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {parseSnapshotEntry,listingLocation,snapshotMapRows,enrichRegistryRow,validatePrimaryParentBindings} from '../artifacts/ems-territory-intelligence/src/services/nationalLocationSnapshot.ts';
+import {parseSnapshotEntry,listingLocation,providerProfileCountyFips,retainedZipReview,snapshotMapRows,enrichRegistryRow,validatePrimaryParentBindings} from '../artifacts/ems-territory-intelligence/src/services/nationalLocationSnapshot.ts';
 import {registryIdentityKey,snapshotRegistryIdentity} from '../artifacts/ems-territory-intelligence/src/services/registryAccountLink.ts';
 
 // The candidate runner keeps raw assertion output private. On failure, expose
@@ -78,6 +78,7 @@ diagnosticStage='parent-binding';
 validatePrimaryParentBindings(rawEntries);
 assert.equal(seen.size,46791);assert.deepEqual(new Set(originals.keys()),seen);
 diagnosticStage='listing-consumption';
+const parity={directoryRows:0,mappedCountyChecks:0,streetReviews:0,zipReviews:0};
 for(const chunk of nationalIndex.chunks){
  if(!states.has(chunk.state))continue;
  const bytes=fs.readFileSync(path.join(publicRoot,'national',chunk.file));assert.equal(hash(bytes),chunk.sha256);
@@ -87,7 +88,16 @@ for(const chunk of nationalIndex.chunks){
   if(!entry)continue;
   const usable=entry.status==='mapped'&&entry.match&&(!entry.sourceCounty||entry.sourceCounty===entry.countyFips);
   const location=listingLocation(raw,state);
+  parity.directoryRows++;
+  const review=retainedZipReview(raw,state,location);
+  if(review){
+   assert.equal(location.status,'no-match');assert.equal(location.match,null);
+   if(review.startsWith('ZIP'))parity.zipReviews++;else parity.streetReviews++;
+  }
   if(usable){
+   assert.equal(providerProfileCountyFips(raw,state,location),entry.countyFips);
+   assert.deepEqual(location.match,entry.match);
+   parity.mappedCountyChecks++;
    nationalListingsChecked++;
    if(location.status!=='mapped'||!location.match)failures.push({key:entry.key,kind:'raw-listing',status:location.status});
    const enriched=listingLocation(enrichRegistryRow(raw,state),state);
@@ -99,7 +109,7 @@ diagnosticStage='listing-disagreement';
 assert.deepEqual(failures,[],'Some usable points do not survive the actual listing guards');
 diagnosticStage='aggregate-metrics';
 assert.equal(index.primaryCoverageTarget.usableMapped,usableMapped,'Backend and actual frontend coverage disagree');
-const report={totalPrimarySourceRecords:seen.size,rawMapped,usableMapped,usableCoveragePct:Number((100*usableMapped/seen.size).toFixed(4)),requiredMapped:44452,remainingToTarget:Math.max(0,44452-usableMapped),targetMet:usableMapped>=44452,nationalListingsChecked,inferredSites,nativeAddressComponents,bySource:sources,byMethod:methods,frontendContract:'passed'};
+const report={parity,totalPrimarySourceRecords:seen.size,rawMapped,usableMapped,usableCoveragePct:Number((100*usableMapped/seen.size).toFixed(4)),requiredMapped:44452,remainingToTarget:Math.max(0,44452-usableMapped),targetMet:usableMapped>=44452,nationalListingsChecked,inferredSites,nativeAddressComponents,bySource:sources,byMethod:methods,frontendContract:'passed'};
 diagnosticStage='report-write';
 fs.writeFileSync(path.join(path.dirname(directory),path.basename(directory)+'-frontend-report.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));

@@ -874,6 +874,32 @@ try {
     assert.equal(tps.detailLink,expected.detailLink,'TPS must link to the same canonical provider');
     assert(!tps.overflow,'TPS source context overflow');
     results.push({kind:'saved-tps-source-context',profile:item.profile,width,observations:tps.items.length,parityVerified:true,passed:true});
+    if(item.id==='19182'){
+      const select='[data-testid="tps-working-plan"] select';
+      const panel='[data-testid="tps-equipment-research"]';
+      await wait(`document.querySelector('${select}')?.options.length===5`,'Brevard product choices');
+      for(const [family,model,date,other] of [
+        ['monitor','LIFEPAK 15','2022-04-18','FY2018–19'],
+        ['cpr','LUCAS','FY2018–19','2022-04-18'],
+      ]){
+        await ev(`(()=>{const s=document.querySelector('${select}');s.value='${family}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+        await wait(`document.querySelector('${panel}')?.textContent.includes('${model}')`,family+' equipment record');
+        await ev(`document.querySelector('${panel}').open=true`);
+        const evidence=await ev(`(()=>{const p=document.querySelector('${panel}');return {
+          visible:p.clientWidth>0 && p.scrollWidth<=p.clientWidth+2,
+          records:[...p.querySelectorAll('article')].filter(a=>a.querySelector('button')).map(a=>a.innerText)
+        }})()`);
+        assert.ok(evidence.visible, family+' evidence must fit at '+width);
+        const record=evidence.records.find(text=>text.includes(model)&&text.includes(date));
+        assert.ok(record, family+' must retain equipment and source date together');
+        assert.ok(!evidence.records.some(text=>text.includes(other)), 'Previous product evidence leaked');
+        if(family==='cpr'){
+          assert.match(record,/Proposed purchase/);
+          assert.match(record,/\b53\b/);
+        } else assert.match(record,/Documented historically/);
+        results.push({kind:'saved-tps-product-evidence',profile:item.profile,width,family,model,date,passed:true});
+      }
+    }
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Discovery'))).click()`);
     await verifyDiscovery(item,width,'saved-discovery-source-context');
   }

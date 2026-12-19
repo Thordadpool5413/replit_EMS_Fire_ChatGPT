@@ -1,3 +1,4 @@
+import {tpsPreparation} from './tpsPreparation';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeContext,formatSourceContext,type Projection,type Scalar,type ProviderRef} from './providerSourceContextCore';
@@ -179,4 +180,24 @@ test('dated USFA station and staffing facts support commercial research only wit
   assert.ok(questions.some(q=>q.id===e.family+'/operations/staffing'&&q.sources.some(s=>s.groupId==='usfa-native-metrics')));
   assert.ok(questions.every(q=>q.limitations.includes('no product demand')));
  }
+});
+
+test('TPS retains dated amounts and zero remaining units only for the matching product',()=>{
+ const asOf='2026-12-08';
+ const qualification=q({
+  funding:{value:12500.75,asOf,basis:'Authorized balance',source,current:false},
+  remaining:{value:0,asOf,basis:'Order snapshot',source,current:false}
+ });
+ const plans=tpsPreparation({...context(),commercialQualification:[qualification]},ref,now);
+ const monitor=plans.find(p=>p.family==='monitor')!;
+ assert.equal(monitor.projects.length,1);
+ const [project]=monitor.projects;
+ assert.match(project.detail,/available funds 12500\.75 USD as of 2026-12-08 \(historical\) · Authorized balance/);
+ assert.match(project.detail,/remaining quantity 0 as of 2026-12-08 \(historical\) · Order snapshot/);
+ assert.deepEqual(project.references,[[source.label,source.date,source.url].join(' · ')]);
+ assert.ok(plans.filter(p=>p!==monitor).every(p=>!p.projects.length));
+ const unknown=tpsPreparation({...context(),commercialQualification:[q()]},ref,now)
+  .find(p=>p.family==='monitor')!.projects[0].detail;
+ assert.match(unknown,/Available funding unknown/);
+ assert.match(unknown,/Remaining quantity unknown/);
 });

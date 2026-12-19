@@ -1,4 +1,4 @@
-import { trackReads } from './retained-browser-coverage.mjs';
+import { trackReads, reconcileSuites } from './retained-browser-coverage.mjs';
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -495,12 +495,7 @@ try {
   }
   await reads.finish();
   if (process.env.GITHUB_ACTIONS) {
-    const [mobile,profiles]=await Promise.all(['mobile-field-polish','profile-redesign'].map(async dir=>
-      JSON.parse(await readFile('generated-artifacts/'+dir+'/import-reads.json','utf8'))));
-    const observed=new Set([...mobile,...profiles].filter(row=>row.reads.length).map(row=>row.path));
-    const missing=profiles.filter(row=>!observed.has(row.path)).map(row=>row.path);
-    assert.deepEqual(missing,[],'Retained frontend imports without a runtime read');
-    console.log('PASS evaluated retained dataset imports',observed.size);
+    await reconcileSuites(output);
   }
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2));
   assert.deepEqual(failures, [], 'All responsive profile cases must pass');

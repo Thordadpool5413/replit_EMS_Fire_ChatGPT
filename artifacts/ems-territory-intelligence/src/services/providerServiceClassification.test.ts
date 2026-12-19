@@ -148,3 +148,43 @@ test('Kentucky reported permits and transport scopes enter only the exact native
   assert.throws(()=>validateProviderServiceClassification({...got,observations:[{...got.observations[0],transport:['Air transport']}]}));
  }
 });
+
+test('Montana DPHHS, Washington GASO, and Oregon GASO native rosters classify exact identities and validate fail-closed',()=>{
+ const native=JSON.parse(readFileSync(new URL('../data/stateNativeEmsRosters.json',import.meta.url),'utf8')) as {
+  states:{
+   MT:{rows:string[][];exactNativeLinks:{key:string;licenseId:string}[]};
+   WA:{rows:[string,string,string[],string|null][]};
+   OR:{rows:[string,string,string,string[],string|null][]};
+  };
+ };
+ // MT
+ assert.ok(native.states.MT.exactNativeLinks.length>0);
+ const mtLink=native.states.MT.exactNativeLinks[0];
+ const mtRec:PublicProviderProfile={name:'MT Fixture',kind:'EMS organization',state:'Montana',stateCode:'MT',registryKey:mtLink.key,identifier:mtLink.key,source:{name:'USFA Fire Department Registry',url:'https://example.org/mt'}};
+ const mtGot=classifyProviderServices([mtRec]);
+ assert.equal(mtGot.observations[0].basis,'mt-dphhs-license');
+ assert.ok(mtGot.clinical.length>0&&mtGot.transport.length>0);
+ assert.deepEqual(validateProviderServiceClassification(mtGot),mtGot);
+ assert.equal(classifyProviderServices([{...mtRec,stateCode:'ID'}]).observations.length,0);
+ assert.throws(()=>validateProviderServiceClassification({...mtGot,observations:[{...mtGot.observations[0],original:'Tampered'}]}));
+
+ // WA
+ const waRow=native.states.WA.rows[0];
+ const waRec:PublicProviderProfile={name:waRow[1],kind:'EMS organization',state:'Washington',stateCode:'WA',registryKey:'NPI:'+waRow[0],identifier:'NPI '+waRow[0],source:{name:'CMS NPPES',url:'https://example.org/wa'}};
+ const waGot=classifyProviderServices([waRec]);
+ assert.equal(waGot.observations[0].basis,'wa-gaso-schedule');
+ assert.deepEqual(waGot.transport,['Transport']);
+ assert.ok(waGot.clinical.length>0);
+ assert.deepEqual(validateProviderServiceClassification(waGot),waGot);
+ assert.equal(classifyProviderServices([{...waRec,stateCode:'OR'}]).observations.length,0);
+
+ // OR
+ const orRow=native.states.OR.rows[0];
+ const orRec:PublicProviderProfile={name:orRow[2],kind:'EMS organization',state:'Oregon',stateCode:'OR',registryKey:'NPI:'+orRow[0],identifier:'NPI '+orRow[0],source:{name:'CMS NPPES',url:'https://example.org/or'}};
+ const orGot=classifyProviderServices([orRec]);
+ assert.equal(orGot.observations[0].basis,'or-gaso-schedule');
+ assert.deepEqual(orGot.transport,['Transport']);
+ assert.ok(orGot.clinical.length>0);
+ assert.deepEqual(validateProviderServiceClassification(orGot),orGot);
+ assert.equal(classifyProviderServices([{...orRec,source:{name:'Other',url:'https://example.org/or'}}]).observations.length,0);
+});

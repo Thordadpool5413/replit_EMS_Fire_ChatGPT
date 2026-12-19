@@ -2,6 +2,7 @@ import type { ProviderEvidence } from '../data/providerProfileEvidence';
 import type { PublicProviderProfile } from './publicProviderProfile';
 import type {CredentialRow} from './officialEligibilityEvidence';
 import kentuckyRoster from '../data/kentuckyEmsLicenses.json';
+import stateNativeRosters from '../data/stateNativeEmsRosters.json';
 
 /** Separate source-reported clinical and transport dimensions. Never infer
  * operating authority, inventory, or an absence from missing information. */
@@ -11,7 +12,7 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope'|'ky-native-license';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope'|'ky-native-license'|'mt-dphhs-license'|'wa-gaso-schedule'|'or-gaso-schedule';
   credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
@@ -160,10 +161,97 @@ function validKentuckyLicenseObservation(o:ServiceClassificationObservation){
   Object.entries(expected!).every(([k,v])=>JSON.stringify(o[k as keyof ServiceClassificationObservation])===JSON.stringify(v));
 }
 
+// Montana DPHHS active EMS agency licenses (exact unique name+city crosswalks).
+const MT_LINKS=new Map(stateNativeRosters.states.MT.exactNativeLinks.map(l=>[l.key,l.licenseId]));
+const MT_ROWS=new Map(stateNativeRosters.states.MT.rows.map(r=>[String(r[0]),r]));
+const MT_LEVELS:Record<string,Clinical[]>={
+ 'Basic w/ALS Authorization':['BLS','ALS'],
+ 'Advanced Life Support':['ALS'],
+ 'Basic Life Support':['BLS'],
+};
+const MT_CLASSES:Record<string,Transport[]>={
+ 'Ground Ambulance Service':['Transport'],
+ 'Non-Transporting Unit':['Nontransport'],
+ 'Air Medical Service - Fixed Wing':['Transport','Air transport'],
+ 'Air Medical Service - Rotor Wing':['Transport','Air transport'],
+};
+function montanaDphhsObservation(id:string):ServiceClassificationObservation|undefined{
+ const r=MT_ROWS.get(id);
+ if(!r)return;
+ const classification=String(r[2]),level=String(r[3]);
+ if(!MT_LEVELS[level]||!MT_CLASSES[classification])return;
+ return {
+  original:level+' · '+classification,
+  clinical:MT_LEVELS[level],
+  transport:MT_CLASSES[classification],
+  source:stateNativeRosters.states.MT.source.authority,
+  url:stateNativeRosters.states.MT.source.directoryUrl,
+  date:stateNativeRosters.states.MT.source.observedOn,
+  basis:'mt-dphhs-license',
+  credentialId:id,
+ };
+}
+function montanaReportedLicense(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ if(record.stateCode!=='MT'||!record.registryKey)return;
+ const id=MT_LINKS.get(record.registryKey);
+ return id?montanaDphhsObservation(id):undefined;
+}
+function validMontanaDphhsObservation(o:ServiceClassificationObservation){
+ const expected=o.credentialId&&stateNativeRosters.states.MT.exactNativeLinks.some(l=>l.licenseId===o.credentialId)
+  ?montanaDphhsObservation(o.credentialId):undefined;
+ return Boolean(expected)&&Object.keys(o).length===Object.keys(expected!).length&&
+  Object.entries(expected!).every(([k,v])=>JSON.stringify(o[k as keyof ServiceClassificationObservation])===JSON.stringify(v));
+}
+
+// Washington & Oregon official Ground Ambulance Service Organization (GASO) rate
+// schedules indexed by exact 10-digit NPI. Published HCPCS service codes establish
+// reported ground ambulance service tiers only, never current inventory or authority.
+type GasoRow={npi:string;credentialId:string;codes:readonly string[]};
+const WA_GASO=new Map<string,GasoRow>(stateNativeRosters.states.WA.rows.map(r=>[String(r[0]),{npi:String(r[0]),credentialId:String(r[0]),codes:r[2] as string[]}]));
+const OR_GASO=new Map<string,GasoRow>(stateNativeRosters.states.OR.rows.map(r=>[String(r[0]),{npi:String(r[0]),credentialId:String(r[1])||String(r[0]),codes:r[3] as string[]}]));
+function gasoClinicalLevels(codes:readonly string[]):Clinical[]{
+ const out:Clinical[]=[];
+ if(codes.some(c=>c==='A0428'||c==='A0429'))out.push('BLS');
+ if(codes.some(c=>c==='A0426'||c==='A0427'||c==='A0433'))out.push('ALS');
+ if(codes.includes('A0434'))out.push('Critical care');
+ return out;
+}
+function gasoScheduleObservation(state:'WA'|'OR',npi:string):ServiceClassificationObservation|undefined{
+ const row=(state==='WA'?WA_GASO:OR_GASO).get(npi);
+ if(!row||!row.codes.length)return;
+ const clinical=gasoClinicalLevels(row.codes);
+ if(!clinical.length)return;
+ const src=stateNativeRosters.states[state].source;
+ return {
+  original:'Ground Ambulance ('+row.codes.join(', ')+')',
+  clinical,
+  transport:['Transport'],
+  source:src.authority,
+  url:src.directoryUrl,
+  date:src.observedOn,
+  basis:state==='WA'?'wa-gaso-schedule':'or-gaso-schedule',
+  credentialId:row.credentialId,
+ };
+}
+function gasoReportedSchedule(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ if((record.stateCode!=='WA'&&record.stateCode!=='OR')||!record.registryKey?.startsWith('NPI:')||record.source.name!=='CMS NPPES')return;
+ return gasoScheduleObservation(record.stateCode,record.registryKey.slice(4));
+}
+function validGasoScheduleObservation(o:ServiceClassificationObservation){
+ const state=o.basis==='wa-gaso-schedule'?'WA':'OR';
+ const map=state==='WA'?WA_GASO:OR_GASO;
+ const match=[...map.values()].find(r=>r.credentialId===o.credentialId);
+ const expected=match?gasoScheduleObservation(state,match.npi):undefined;
+ return Boolean(expected)&&Object.keys(o).length===Object.keys(expected!).length&&
+  Object.entries(expected!).every(([k,v])=>JSON.stringify(o[k as keyof ServiceClassificationObservation])===JSON.stringify(v));
+}
+
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{
  const observations:ServiceClassificationObservation[]=[];
  for(const record of records){
   const ky=kentuckyReportedLicense(record);if(ky)observations.push(ky);
+  const mt=montanaReportedLicense(record);if(mt)observations.push(mt);
+  const gaso=gasoReportedSchedule(record);if(gaso)observations.push(gaso);
   const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
   const ohioScope=ohioReportedClinicalScope(record);if(ohioScope){observations.push(ohioScope);continue;}
   const maScope=massachusettsAmbulanceScope(record);if(maScope){observations.push(maScope);continue;}
@@ -202,11 +290,13 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope','ky-native-license'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope','ky-native-license','mt-dphhs-license','wa-gaso-schedule','or-gaso-schedule'].includes(o.basis)||
     (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
     (o.basis==='oh-roster-clinical-scope'&&!validOhioReportedClinicalScope(o))||
     (o.basis==='ma-ambulance-license-scope'&&!validMassachusettsAmbulanceScope(o))||
     (o.basis==='ky-native-license'&&!validKentuckyLicenseObservation(o))||
+    (o.basis==='mt-dphhs-license'&&!validMontanaDphhsObservation(o))||
+    ((o.basis==='wa-gaso-schedule'||o.basis==='or-gaso-schedule')&&!validGasoScheduleObservation(o))||
     (o.clinical!==undefined&&(!Array.isArray(o.clinical)||o.clinical.some(v=>!CLINICAL_SERVICE_LEVELS.includes(v))))||
     (o.transport!==undefined&&(!Array.isArray(o.transport)||o.transport.some(v=>!TRANSPORT_SERVICE_LEVELS.includes(v))))||
     (o.communityParamedicine!==undefined&&typeof o.communityParamedicine!=='boolean')||

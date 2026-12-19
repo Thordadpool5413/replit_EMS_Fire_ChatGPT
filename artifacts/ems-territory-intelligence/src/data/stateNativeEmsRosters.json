@@ -1,0 +1,5356 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-19",
+  "states": {
+    "MT": {
+      "source": {
+        "authority": "Montana Department of Public Health and Human Services (EMS & Trauma Systems)",
+        "directoryUrl": "https://dphhs.mt.gov/publichealth/EMSTS/ems/index",
+        "datasetUrl": "https://services3.arcgis.com/juqcZ3KnfEqg8N1S/arcgis/rest/services/EMS_Agencies_Read_Only_View/FeatureServer/0/query?where=1%3D1&outFields=*&resultRecordCount=2000&f=json",
+        "sha256": "0b0642196af48478f8e36c28a69b82c15027fab44502c15b1dfa2f4e5fd36ce4",
+        "observedOn": "2026-12-19"
+      },
+      "columns": [
+        "licenseId",
+        "name",
+        "classification",
+        "licenseLevel",
+        "city",
+        "county"
+      ],
+      "rows": [
+        [
+          "101",
+          "AMSTERDAM VOLUNTEER FIRE COMPANY",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Amsterdam",
+          "Gallatin"
+        ],
+        [
+          "102",
+          "ANACONDA-DEERLODGE COUNTYQRU/GEORGETOWN LAKE FD",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Anaconda",
+          "Deer Lodge"
+        ],
+        [
+          "103",
+          "ASHLAND QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Ashland",
+          "Rosebud"
+        ],
+        [
+          "104",
+          "AVON VOLUNTEER FIRE DEPARTMENT & QRU",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Avon",
+          "Powell"
+        ],
+        [
+          "105",
+          "BADROCK VOLUNTEER FIRE & QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Columbia Falls",
+          "Flathead"
+        ],
+        [
+          "106",
+          "DEL BONITA FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Del Bonita",
+          "Glacier"
+        ],
+        [
+          "107",
+          "BAXENDALE QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "109",
+          "WEST KOOTENAI VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Rexford",
+          "Lincoln"
+        ],
+        [
+          "110",
+          "BILLINGS LOGAN INT'L AIRPORT RESCUE FIRE FIGHTING",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "BILLINGS",
+          "YELLOWSTONE"
+        ],
+        [
+          "111",
+          "BIRDSEYE QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "112",
+          "BLUE CREEK VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "BILLINGS",
+          "YELLOWSTONE"
+        ],
+        [
+          "114",
+          "BRIDGER BOWL SKI PATROL",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "BOZEMAN",
+          "GALLATIN"
+        ],
+        [
+          "115",
+          "BRIDGER CANYON VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "116",
+          "BROADVIEW QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Broadview",
+          "Yellowstone"
+        ],
+        [
+          "117",
+          "BUTTE/SILVERBOW FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "BUTTE",
+          "SILVER BOW"
+        ],
+        [
+          "118",
+          "CANYON CREEK RURAL FIRE DISTRICT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Canyon Creek",
+          "Lewis and Clark"
+        ],
+        [
+          "120",
+          "CASCADE COUNTY QRT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "121",
+          "CHARLO EMS",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "CHARLO",
+          "LAKE"
+        ],
+        [
+          "123",
+          "GALLATIN COUNTY SHERIFF SEARCH AND RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "124",
+          "CLARKSTON FIRE SERVICE AREA",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Three Forks",
+          "Gallatin"
+        ],
+        [
+          "125",
+          "CLINTON RURAL FIRE DISTRICT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "CLINTON",
+          "MISSOULA"
+        ],
+        [
+          "126",
+          "COLUMBIA FALLS FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "COLUMBIA FALLS",
+          "FLATHEAD"
+        ],
+        [
+          "129",
+          "CORVALLIS QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Corvallis",
+          "Ravalli"
+        ],
+        [
+          "130",
+          "CRESTON RURAL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "KALISPELL",
+          "FLATHEAD"
+        ],
+        [
+          "132",
+          "Stillwater County Emergency Services",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Columbus",
+          "Stillwater"
+        ],
+        [
+          "133",
+          "DIXON RURAL FIRE & QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Dixon",
+          "Sanders"
+        ],
+        [
+          "134",
+          "SUPERIOR FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Superior",
+          "Mineral"
+        ],
+        [
+          "135",
+          "EAST HELENA VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "East Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "136",
+          "EAST VALLEY RURAL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "East Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "137",
+          "EASTGATE VOLUNTEER FIRE DEPARTMENT /EASTGATE FIRE RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "East Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "138",
+          "ELLISTON EMS",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Elliston",
+          "Powell"
+        ],
+        [
+          "139",
+          "BEYONDMDX 139",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "142",
+          "FLORENCE VOLUNTEER FIRE & QRU",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Florence",
+          "Ravalli"
+        ],
+        [
+          "143",
+          "FORT ELLIS FIRE SERVICE AREA",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "BOZEMAN",
+          "GALLATIN"
+        ],
+        [
+          "144",
+          "MAGRIS TALC",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Three Forks",
+          "Gallatin"
+        ],
+        [
+          "145",
+          "GALLATIN GATEWAY RURAL FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Gallatin Gateway",
+          "Gallatin"
+        ],
+        [
+          "146",
+          "GALLATIN RIVER RANCH FIRE RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "MANHATTAN",
+          "GALLATIN"
+        ],
+        [
+          "150",
+          "GREENOUGH-POTOMAC VOLUNTEER FIRE",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Potomac",
+          "Missoula"
+        ],
+        [
+          "152",
+          "HAWK CREEK QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "MUSSELSHELL",
+          "MUSSELSHELL"
+        ],
+        [
+          "153",
+          "HELENA FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "HELENA",
+          "LEWIS AND CLARK"
+        ],
+        [
+          "154",
+          "STAR MEADOWS RURAL FIRE DISTRICT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Whitefish",
+          "Flathead"
+        ],
+        [
+          "156",
+          "LEWISTOWN FIRE RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "LEWISTOWN",
+          "FERGUS"
+        ],
+        [
+          "158",
+          "BULL LAKE RURAL FIRE DISTRICT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Troy",
+          "Lincoln"
+        ],
+        [
+          "161",
+          "MANHATTAN VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Manhattan",
+          "Gallatin"
+        ],
+        [
+          "163",
+          "MELSTONE QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Melstone",
+          "Musselshell"
+        ],
+        [
+          "167",
+          "MISSOULA COUNTY AIRPORT AUTHORITY",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "169",
+          "Montana ANG/Airport Fire Department",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "173",
+          "RAVALLI COUNTY SEARCH & RESCUE",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Hamilton",
+          "Ravalli"
+        ],
+        [
+          "174",
+          "RAYNESFORD / GEYSER QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Raynesford",
+          "Judith Basin"
+        ],
+        [
+          "176",
+          "SHEPHERD VOLUNTEER FIRE DEPARTMENT QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Shepherd",
+          "Yellowstone"
+        ],
+        [
+          "181",
+          "ST REGIS QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Saint Regis",
+          "Mineral"
+        ],
+        [
+          "182",
+          "STEVENSVILLE CITY & RURAL FIRE DEPT.",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Stevensville",
+          "Ravalli"
+        ],
+        [
+          "183",
+          "SULA QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Sula",
+          "Ravalli"
+        ],
+        [
+          "185",
+          "THREE MILE FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Stevensville",
+          "Ravalli"
+        ],
+        [
+          "186",
+          "TRI-LAKES VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "East Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "188",
+          "VICTOR VOLUNTEER RURAL FIRE DEPARTMENT QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Victor",
+          "Ravalli"
+        ],
+        [
+          "190",
+          "WEST END QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "De Borgia",
+          "Mineral"
+        ],
+        [
+          "191",
+          "WEST FORK QUICK RESPONSE UNIT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Darby",
+          "Ravalli"
+        ],
+        [
+          "192",
+          "WEST VALLEY FIRE RESCUE- HELENA",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "194",
+          "WILLOW CREEK RURAL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Willow Creek",
+          "Gallatin"
+        ],
+        [
+          "195",
+          "WOLF CREEK VOLUNTEER FIRE COMPANY & QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "WOLF CREEK",
+          "LEWIS AND CLARK"
+        ],
+        [
+          "197",
+          "CHINOOK VOLUNTEER FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Chinook",
+          "Blaine"
+        ],
+        [
+          "199",
+          "YORK FIRE RESCUE EMS",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "HELENA",
+          "LEWIS AND CLARK"
+        ],
+        [
+          "202",
+          "BLANKENSHIP RURAL FIRE DISTRICT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Columbia Falls",
+          "Flathead"
+        ],
+        [
+          "203",
+          "BIG SKY SKI PATROL",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "BIG SKY",
+          "GALLATIN"
+        ],
+        [
+          "204",
+          "BILLINGS FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "BILLINGS",
+          "YELLOWSTONE"
+        ],
+        [
+          "206",
+          "BIG HORN FIRE ACADEMY INC.",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "BOZEMAN",
+          "GALLATIN"
+        ],
+        [
+          "209",
+          "MISSOULA COUNTY SEARCH & RESCUE",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "210",
+          "MARYSVILLE VOLUNTEER FIRE RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Marysville",
+          "Lewis and Clark"
+        ],
+        [
+          "212",
+          "HELMVILLE VOLUNTEER FIRE AND QUICK RESPONSE UNIT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Helmville",
+          "Powell"
+        ],
+        [
+          "213",
+          "Glacier Airport QRU",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "216",
+          "PAINTED ROCK FIRE & RESCUE CO.",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Darby",
+          "Ravalli"
+        ],
+        [
+          "218",
+          "SOUTH KALISPELL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "220",
+          "Ferndale Volunteer Fire Department",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Bigfork",
+          "Flathead"
+        ],
+        [
+          "222",
+          "YELLOWSTONE MOUNTAIN CLUB SKI PATROL",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Big Sky",
+          "Gallatin"
+        ],
+        [
+          "225",
+          "BLACKTAIL MOUNTAIN QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Lakeside",
+          "Flathead"
+        ],
+        [
+          "227",
+          "GORE  HILL FIRE RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "229",
+          "CORAM WEST GLACIER FIRE/EMS",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "West Glacier",
+          "Flathead"
+        ],
+        [
+          "231",
+          "WHITEWATER RESCUE INSTITUTE",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "234",
+          "WILSALL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Wilsall",
+          "Park"
+        ],
+        [
+          "235",
+          "COOKE CITY SILVERGATE EMERGENCY SERVICES",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Cooke City",
+          "Park"
+        ],
+        [
+          "309",
+          "GREAT FALLS FIRE RESCUE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "GREAT FALLS",
+          "CASCADE"
+        ],
+        [
+          "312",
+          "MISSOULA RURAL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "316",
+          "WILDERNESS MEDICS, INC.",
+          "Non-Transporting Unit",
+          "Advanced Life Support",
+          "HAMILTON",
+          "RAVALLI"
+        ],
+        [
+          "325",
+          "Montana City Volunteer Fire Department",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Montana City",
+          "Jefferson"
+        ],
+        [
+          "331",
+          "LINCOLN VOLUNTEER FIRE & RESCUE",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Lincoln",
+          "Lewis and Clark"
+        ],
+        [
+          "333",
+          "BLACK EAGLE FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic Life Support",
+          "Black Eagle",
+          "Cascade"
+        ],
+        [
+          "334",
+          "CHIEF CLIFF FIRE SERVICE QRU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "DAYTON",
+          "LAKE"
+        ],
+        [
+          "335",
+          "EAST MISSOULA RURAL FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "336",
+          "HYALITE RURAL FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "337",
+          "PULSE dba Jefferson Valley EMS & Rescue, NTU",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Whitehall",
+          "Jefferson"
+        ],
+        [
+          "341",
+          "Madison County Sheriff's Office Search & Rescue",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Virginia City",
+          "Madison"
+        ],
+        [
+          "342",
+          "BEST PRACTICE MEDICINE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "343",
+          "POLSON FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Polson",
+          "Lake"
+        ],
+        [
+          "379",
+          "MONTANA HIGHWAY PATROL EXECUTIVE PROTECTION DETAIL",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Boulder",
+          "Jefferson"
+        ],
+        [
+          "401",
+          "HELP FLIGHT ST VINCENT HEALTHCARE - GROUND",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "402",
+          "ANACONDA FIRE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Anaconda",
+          "Deer Lodge"
+        ],
+        [
+          "403",
+          "CENTRAL VALLEY FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Belgrade",
+          "Gallatin"
+        ],
+        [
+          "404",
+          "ARLEE AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Arlee",
+          "Lake"
+        ],
+        [
+          "405",
+          "AUGUSTA VOLUNTEER AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Augusta",
+          "Lewis and Clark"
+        ],
+        [
+          "406",
+          "ASM Medical Transport",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Belgrade",
+          "Gallatin"
+        ],
+        [
+          "407",
+          "BEAVERHEAD EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Dillon",
+          "Beaverhead"
+        ],
+        [
+          "408",
+          "BELT VOLUNTEER AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Belt",
+          "Cascade"
+        ],
+        [
+          "409",
+          "BIG SANDY VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Big Sandy",
+          "Chouteau"
+        ],
+        [
+          "410",
+          "MISSOULA CITY FIRE DEPARTMENT",
+          "Non-Transporting Unit",
+          "Advanced Life Support",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "411",
+          "BLACKFEET TRIBAL EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Browning",
+          "Glacier"
+        ],
+        [
+          "412",
+          "BLAINE COUNTY AMBULANCE I",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Chinook",
+          "Blaine"
+        ],
+        [
+          "413",
+          "BLAINE COUNTY AMBULANCE II",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Hogeland",
+          "Blaine"
+        ],
+        [
+          "414",
+          "BLAINE COUNTY AMBULANCE III",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "HARLEM",
+          "BLAINE"
+        ],
+        [
+          "415",
+          "BOULDER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "BOULDER",
+          "JEFFERSON"
+        ],
+        [
+          "417",
+          "CENTRAL MONTANA MEDICAL CENTER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Lewistown",
+          "Fergus"
+        ],
+        [
+          "418",
+          "LIBBY VOLUNTEER AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "LIBBY",
+          "LINCOLN"
+        ],
+        [
+          "419",
+          "CITY OF HAVRE AMBULANCE/FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "HAVRE",
+          "HILL"
+        ],
+        [
+          "420",
+          "COLSTRIP AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Colstrip",
+          "Rosebud"
+        ],
+        [
+          "421",
+          "COLUMBUS RURAL FIRE DISTRICT 3",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Columbus",
+          "Stillwater"
+        ],
+        [
+          "422",
+          "COMMUNITY AMBULANCE SERVICE OF WESTERN SANDERS COUNTY",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Noxon",
+          "Sanders"
+        ],
+        [
+          "423",
+          "CONDON/SWAN VALLEY QRU",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Condon",
+          "Missoula"
+        ],
+        [
+          "424",
+          "DAHL MEMORIAL HEALTHCARE AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "EKALAKA",
+          "CARTER"
+        ],
+        [
+          "425",
+          "DANIELS COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Scobey",
+          "Daniels"
+        ],
+        [
+          "426",
+          "DENTON AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Denton",
+          "Fergus"
+        ],
+        [
+          "427",
+          "DRUMMOND VOLUNTEER AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Drummond",
+          "Granite"
+        ],
+        [
+          "430",
+          "Interstate Medical Transport LLC",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Deer Lodge",
+          "Powell"
+        ],
+        [
+          "431",
+          "EUREKA VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Eureka",
+          "Lincoln"
+        ],
+        [
+          "432",
+          "FALLON COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Baker",
+          "Fallon"
+        ],
+        [
+          "433",
+          "FORT BELKNAP EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Harlem",
+          "Blaine"
+        ],
+        [
+          "434",
+          "FRENCHTOWN RURAL FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Frenchtown",
+          "Missoula"
+        ],
+        [
+          "435",
+          "ABSAROKEE RURAL FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Absarokee",
+          "Stillwater"
+        ],
+        [
+          "436",
+          "GARFIELD AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Jordan",
+          "Garfield"
+        ],
+        [
+          "437",
+          "GERALDINE COMMUNITY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Geraldine",
+          "Chouteau"
+        ],
+        [
+          "438",
+          "GLENDIVE AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Glendive",
+          "Dawson"
+        ],
+        [
+          "439",
+          "GOLDEN VALLEY QUICK RESPONSE AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Ryegate",
+          "Golden Valley"
+        ],
+        [
+          "440",
+          "GRASS RANGE AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Grass Range",
+          "Fergus"
+        ],
+        [
+          "441",
+          "GRASSHOPPER VALLEY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Polaris",
+          "Beaverhead"
+        ],
+        [
+          "442",
+          "HILL COUNTY AMBULANCE SERVICE OF RUDYARD",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "RUDYARD",
+          "HILL"
+        ],
+        [
+          "443",
+          "POWELL EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Deer Lodge",
+          "Powell"
+        ],
+        [
+          "444",
+          "HOT SPRINGS COMMUNITY AMBULANCE SERVICE INC.",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Hot Springs",
+          "Sanders"
+        ],
+        [
+          "445",
+          "HOT SPRINGS FIRE DEPARTMENT AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "HOT SPRINGS",
+          "SANDERS"
+        ],
+        [
+          "446",
+          "41st State LLC",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "447",
+          "JOLIET EMS INC.",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Joliet",
+          "Carbon"
+        ],
+        [
+          "448",
+          "JUDITH BASIN COUNTY EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "STANFORD",
+          "JUDITH BASIN"
+        ],
+        [
+          "449",
+          "LAKESIDE QRU, INC",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Lakeside",
+          "Flathead"
+        ],
+        [
+          "450",
+          "LAUREL VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "LAUREL",
+          "YELLOWSTONE"
+        ],
+        [
+          "451",
+          "FISHER RIVER VALLEY FIRE/RESCUE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "LIBBY",
+          "LINCOLN"
+        ],
+        [
+          "452",
+          "LIBERTY COUNTY AMBULANCE and QRU",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Chester",
+          "Liberty"
+        ],
+        [
+          "453",
+          "LIMA RURAL FIRE DEPARTMENT AND AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "LIMA",
+          "BEAVERHEAD"
+        ],
+        [
+          "454",
+          "LINCOLN VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Lincoln",
+          "Lewis and Clark"
+        ],
+        [
+          "455",
+          "MEAGHER COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "White Sulphur Springs",
+          "Meagher"
+        ],
+        [
+          "456",
+          "MEMORIAL AMBULANCE OF FORT BENTON",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Fort Benton",
+          "Chouteau"
+        ],
+        [
+          "457",
+          "MILES CITY FIRE RESCUE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Miles City",
+          "Custer"
+        ],
+        [
+          "459",
+          "EVERGREEN FIRE RESCUE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "KALISPELL",
+          "FLATHEAD"
+        ],
+        [
+          "460",
+          "MUSSELSHELL COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Roundup",
+          "Musselshell"
+        ],
+        [
+          "461",
+          "NORTH VALLEY EMS INC.",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Opheim",
+          "Valley"
+        ],
+        [
+          "462",
+          "NORTHEAST MONTANA HEALTH SERVICES",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Wolf Point",
+          "Roosevelt"
+        ],
+        [
+          "463",
+          "NORTHERN CHEYENNE AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Lame Deer",
+          "Rosebud"
+        ],
+        [
+          "465",
+          "PARADISE VALLEY FIRE SERVICE AREA",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Emigrant",
+          "Park"
+        ],
+        [
+          "466",
+          "PARK CITY VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Park City",
+          "Stillwater"
+        ],
+        [
+          "467",
+          "BILLINGS CLINIC BROADWATER",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Townsend",
+          "Broadwater"
+        ],
+        [
+          "468",
+          "PETROLEUM COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Winnett",
+          "Petroleum"
+        ],
+        [
+          "469",
+          "GRANITE COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Philipsburg",
+          "Granite"
+        ],
+        [
+          "470",
+          "PHILLIPS COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Malta",
+          "Phillips"
+        ],
+        [
+          "471",
+          "PLAINS COMMUNITY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Plains",
+          "Sanders"
+        ],
+        [
+          "474",
+          "PRAIRIE COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Terry",
+          "Prairie"
+        ],
+        [
+          "475",
+          "REDWATER VALLEY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Circle",
+          "McCone"
+        ],
+        [
+          "476",
+          "RICHEY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Richey",
+          "Dawson"
+        ],
+        [
+          "477",
+          "RICHLAND COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Sidney",
+          "Richland"
+        ],
+        [
+          "478",
+          "ROCKY BOY HEALTH BOARD AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Box Elder",
+          "Hill"
+        ],
+        [
+          "479",
+          "Roosevelt Medical Center EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Culbertson",
+          "Roosevelt"
+        ],
+        [
+          "480",
+          "ROSEBUD COUNTY",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Forsyth",
+          "Rosebud"
+        ],
+        [
+          "481",
+          "ROY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Roy",
+          "Fergus"
+        ],
+        [
+          "483",
+          "SEELEY LAKE QRU/RURAL FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Seeley Lake",
+          "Missoula"
+        ],
+        [
+          "484",
+          "SHERIDAN MEMORIAL HOSPITAL EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Plentywood",
+          "Sheridan"
+        ],
+        [
+          "485",
+          "STAT AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Glasgow",
+          "Valley"
+        ],
+        [
+          "486",
+          "SUPERIOR AREA AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Superior",
+          "Mineral"
+        ],
+        [
+          "487",
+          "SWEET GRASS COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Big Timber",
+          "Sweet Grass"
+        ],
+        [
+          "488",
+          "TETON COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Choteau",
+          "Teton"
+        ],
+        [
+          "489",
+          "THOMPSON FALLS AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Thompson Falls",
+          "Sanders"
+        ],
+        [
+          "490",
+          "THREE FORKS AREA AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Three Forks",
+          "Gallatin"
+        ],
+        [
+          "491",
+          "MADISON VALLEY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Ennis",
+          "Madison"
+        ],
+        [
+          "492",
+          "TOOLE COUNTY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Shelby",
+          "Toole"
+        ],
+        [
+          "494",
+          "TREASURE COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Hysham",
+          "Treasure"
+        ],
+        [
+          "495",
+          "TROY VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Troy",
+          "Lincoln"
+        ],
+        [
+          "496",
+          "WHEATLAND COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Harlowton",
+          "Wheatland"
+        ],
+        [
+          "498",
+          "WIBAUX COUNTY AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Wibaux",
+          "Wibaux"
+        ],
+        [
+          "499",
+          "WINIFRED COMMUNITY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Winifred",
+          "Fergus"
+        ],
+        [
+          "500",
+          "WISDOM VOLUNTEER AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Wisdom",
+          "Beaverhead"
+        ],
+        [
+          "502",
+          "WORDEN FIRE DEPARTMENT & AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Worden",
+          "Yellowstone"
+        ],
+        [
+          "504",
+          "POWDER RIVER COUNTY EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Broadus",
+          "Powder River"
+        ],
+        [
+          "505",
+          "MARION FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Marion",
+          "Flathead"
+        ],
+        [
+          "506",
+          "GATEWAY HOSE COMPANY",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "GARDINER",
+          "PARK"
+        ],
+        [
+          "507",
+          "CITY OF WHITEFISH FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Whitefish",
+          "Flathead"
+        ],
+        [
+          "508",
+          "VITALOGY EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "509",
+          "HEBGEN BASIN FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "West Yellowstone",
+          "Gallatin"
+        ],
+        [
+          "511",
+          "WEST VALLEY VOLUNTEER FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "512",
+          "BIGFORK FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Bigfork",
+          "Flathead"
+        ],
+        [
+          "513",
+          "LOGAN HEALTH EMS CONRAD",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Conrad",
+          "Pondera"
+        ],
+        [
+          "518",
+          "PULSE dba JEFFERSON VALLEY EMS AND RESCUE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Whitehall",
+          "Jefferson"
+        ],
+        [
+          "519",
+          "Big Sky Medical Transport LLC",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "520",
+          "LOGAN HEALTH EMS KALISPELL",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "521",
+          "SMITH VALLEY FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "522",
+          "MISSION VALLEY EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Saint Ignatius",
+          "Lake"
+        ],
+        [
+          "525",
+          "LOGAN HEALTH EMS CUT BANK",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Cut Bank",
+          "Glacier"
+        ],
+        [
+          "527",
+          "RUBY VALLEY EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Sheridan",
+          "Madison"
+        ],
+        [
+          "529",
+          "One Sky Health MedFlight - Ground",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "530",
+          "YELLOWSTONE MOUNTAIN CLUB RURAL FIRE DISTRICT",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Big Sky",
+          "Gallatin"
+        ],
+        [
+          "531",
+          "Montana Regional Medics LLC",
+          "Ground Ambulance Service",
+          "Basic Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "533",
+          "LOON LAKE EMS, LLC.",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "535",
+          "MEDEVAC Emergency Medical Services, LLC",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Whitehall",
+          "Jefferson"
+        ],
+        [
+          "536",
+          "One Sky Health Shelby EMS",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Shelby",
+          "Toole"
+        ],
+        [
+          "537",
+          "Crazy Mountain Ranch",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Clyde Park",
+          "Park"
+        ],
+        [
+          "620",
+          "AMERICA FIRST RESPONSE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "628",
+          "SAMARITAN MEDICAL SERVICES",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Clyde Park",
+          "Park"
+        ],
+        [
+          "669",
+          "EMERGENCY TRAINING CENTER",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Jefferson City",
+          "Jefferson"
+        ],
+        [
+          "674",
+          "AERIE BACKCOUNTRY MEDICINE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "691",
+          "MONTANA MEDICAL TRANSPORT AMBULANCE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "700",
+          "A-1 AMBULANCE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Butte",
+          "Silver Bow"
+        ],
+        [
+          "701",
+          "American Medical Response (Billings)",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "702",
+          "American Medical Response (Bozeman)",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "703",
+          "Big Horn County Ambulance",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Hardin",
+          "Big Horn"
+        ],
+        [
+          "704",
+          "BIG MOUNTAIN FIRE & RESCUE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Whitefish",
+          "Flathead"
+        ],
+        [
+          "705",
+          "BIG SKY FIRE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Big Sky",
+          "Gallatin"
+        ],
+        [
+          "707",
+          "CLARKS FORK VALLEY AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Bridger",
+          "Carbon"
+        ],
+        [
+          "709",
+          "GREAT FALLS EMERGENCY SERVICES",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "710",
+          "KALISPELL FIRE/AMBULANCE DEPARTMENT",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "711",
+          "LIVINGSTON FIRE RESCUE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "LIVINGSTON",
+          "PARK"
+        ],
+        [
+          "712",
+          "MERCY FLIGHT- BENEFIS HEALTHCARE- GROUND",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "713",
+          "LOCKWOOD RURAL FIRE DISTRICT AMBULANCE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "BILLINGS",
+          "YELLOWSTONE"
+        ],
+        [
+          "714",
+          "MISSOULA EMERGENCY SERVICES INC.",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "715",
+          "Tri-County Ambulance Service Inc.",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Missoula",
+          "Missoula"
+        ],
+        [
+          "716",
+          "BITTERROOT HEALTH AMBULANCE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Hamilton",
+          "Ravalli"
+        ],
+        [
+          "717",
+          "POLSON AMBULANCE INC.",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Polson",
+          "Lake"
+        ],
+        [
+          "718",
+          "Knight Fire Rescue Consulting",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Three Forks",
+          "Gallatin"
+        ],
+        [
+          "719",
+          "RONAN AMBULANCE SERVICE",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Ronan",
+          "Lake"
+        ],
+        [
+          "720",
+          "St. Peter's Hospital Ambulance",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Helena",
+          "Lewis and Clark"
+        ],
+        [
+          "721",
+          "CITY OF BOZEMAN FIRE DEPT",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "722",
+          "THREE RIVERS EMS",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Columbia Falls",
+          "Flathead"
+        ],
+        [
+          "724",
+          "Bozeman Health Interfacility Transport",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Bozeman",
+          "Gallatin"
+        ],
+        [
+          "725",
+          "RED LODGE FIRE/RESCUE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Red Lodge",
+          "Carbon"
+        ],
+        [
+          "750",
+          "WILDERNESS MEDICS TRANSPORT",
+          "Ground Ambulance Service",
+          "Advanced Life Support",
+          "Hamilton",
+          "Ravalli"
+        ],
+        [
+          "775",
+          "STILLWATER MINING COMPANY - EAST BOULDER/NYE",
+          "Ground Ambulance Service",
+          "Basic w/ALS Authorization",
+          "Nye",
+          "Stillwater"
+        ],
+        [
+          "800",
+          "One Sky Health MedFlight - Fixed",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "801",
+          "HELP FLIGHT ST VINCENT HEALTHCARE - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Billings",
+          "Montana"
+        ],
+        [
+          "803",
+          "MERCY FLIGHT - BENEFIS HEALTHCARE - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Great Falls",
+          "Cascade"
+        ],
+        [
+          "804",
+          "ALERT II - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "805",
+          "MONTANA MEDICAL TRANSPORT - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "HELENA",
+          "LEWIS AND CLARK"
+        ],
+        [
+          "806",
+          "STAT AIR AMBULANCE SERVICE - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Glasgow",
+          "Valley"
+        ],
+        [
+          "810",
+          "SIDNEY HEALTH CENTER CARE FLIGHT",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Sidney",
+          "Richland"
+        ],
+        [
+          "812",
+          "LIFE FLIGHT NETWORK - FIXED",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "Butte",
+          "Silver Bow"
+        ],
+        [
+          "814",
+          "Rocky Mountain Holdings LLC dba. Air Idaho Rescue - Fixed",
+          "Air Medical Service - Fixed Wing",
+          "Advanced Life Support",
+          "West Yellowstone",
+          "Gallatin"
+        ],
+        [
+          "900",
+          "One Sky Health MedFlight - Rotor",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "Belgrade",
+          "Gallatin"
+        ],
+        [
+          "901",
+          "HELP FLIGHT ST VINCENT HEALTHCARE - ROTOR",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "Billings",
+          "Montana"
+        ],
+        [
+          "902",
+          "First Flight of Wyoming, LLC",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "Billings",
+          "Yellowstone"
+        ],
+        [
+          "903",
+          "MERCY FLIGHT BENEFIS HEALTHCARE - ROTOR",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "GREAT FALLS",
+          "CASCADE"
+        ],
+        [
+          "904",
+          "ALERT I - ROTOR",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "Kalispell",
+          "Flathead"
+        ],
+        [
+          "909",
+          "LIFE FLIGHT NETWORK - ROTOR (Butte)",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "Butte",
+          "Silver Bow"
+        ],
+        [
+          "914",
+          "Rocky Mountain Holdings LLC dba. Air Idaho Rescue - Rotor",
+          "Air Medical Service - Rotor Wing",
+          "Advanced Life Support",
+          "West Yellowstone",
+          "Gallatin"
+        ],
+        [
+          "918",
+          "TWO BEAR RESCUE",
+          "Non-Transporting Unit",
+          "Basic w/ALS Authorization",
+          "Kalispell",
+          "Flathead"
+        ]
+      ],
+      "exactNativeLinks": [
+        {
+          "licenseId": "109",
+          "key": "FDID:MT:56015"
+        },
+        {
+          "licenseId": "112",
+          "key": "FDID:MT:03035"
+        },
+        {
+          "licenseId": "118",
+          "key": "FDID:MT:05036"
+        },
+        {
+          "licenseId": "125",
+          "key": "FDID:MT:04031"
+        },
+        {
+          "licenseId": "126",
+          "key": "FDID:MT:07003"
+        },
+        {
+          "licenseId": "135",
+          "key": "FDID:MT:05002"
+        },
+        {
+          "licenseId": "143",
+          "key": "FDID:MT:06051"
+        },
+        {
+          "licenseId": "145",
+          "key": "FDID:MT:06031"
+        },
+        {
+          "licenseId": "153",
+          "key": "FDID:MT:05001"
+        },
+        {
+          "licenseId": "161",
+          "key": "FDID:MT:06003"
+        },
+        {
+          "licenseId": "186",
+          "key": "FDID:MT:05013"
+        },
+        {
+          "licenseId": "194",
+          "key": "FDID:MT:06006"
+        },
+        {
+          "licenseId": "197",
+          "key": "FDID:MT:24001"
+        },
+        {
+          "licenseId": "202",
+          "key": "FDID:MT:07037"
+        },
+        {
+          "licenseId": "204",
+          "key": "FDID:MT:03001"
+        },
+        {
+          "licenseId": "220",
+          "key": "FDID:MT:07036"
+        },
+        {
+          "licenseId": "309",
+          "key": "FDID:MT:02001"
+        },
+        {
+          "licenseId": "325",
+          "key": "FDID:MT:51034"
+        },
+        {
+          "licenseId": "333",
+          "key": "FDID:MT:02011"
+        },
+        {
+          "licenseId": "336",
+          "key": "NPI:1245821867"
+        },
+        {
+          "licenseId": "343",
+          "key": "FDID:MT:15001"
+        },
+        {
+          "licenseId": "403",
+          "key": "FDID:MT:06012"
+        },
+        {
+          "licenseId": "405",
+          "key": "NPI:1780752295"
+        },
+        {
+          "licenseId": "421",
+          "key": "FDID:MT:32012"
+        },
+        {
+          "licenseId": "433",
+          "key": "NPI:1073571790"
+        },
+        {
+          "licenseId": "435",
+          "key": "NPI:1780247411"
+        },
+        {
+          "licenseId": "444",
+          "key": "NPI:1831107242"
+        },
+        {
+          "licenseId": "449",
+          "key": "NPI:1205875978"
+        },
+        {
+          "licenseId": "451",
+          "key": "FDID:MT:56013"
+        },
+        {
+          "licenseId": "455",
+          "key": "NPI:1982663704"
+        },
+        {
+          "licenseId": "457",
+          "key": "FDID:MT:14001"
+        },
+        {
+          "licenseId": "460",
+          "key": "NPI:1417981028"
+        },
+        {
+          "licenseId": "465",
+          "key": "FDID:MT:49016"
+        },
+        {
+          "licenseId": "475",
+          "key": "NPI:1073706321"
+        },
+        {
+          "licenseId": "489",
+          "key": "NPI:1588726780"
+        },
+        {
+          "licenseId": "492",
+          "key": "NPI:1659368512"
+        },
+        {
+          "licenseId": "505",
+          "key": "FDID:MT:07035"
+        },
+        {
+          "licenseId": "506",
+          "key": "FDID:MT:49013"
+        },
+        {
+          "licenseId": "509",
+          "key": "FDID:MT:06005"
+        },
+        {
+          "licenseId": "512",
+          "key": "NPI:1134433626"
+        },
+        {
+          "licenseId": "521",
+          "key": "FDID:MT:07013"
+        },
+        {
+          "licenseId": "535",
+          "key": "NPI:1821974486"
+        },
+        {
+          "licenseId": "703",
+          "key": "NPI:1780629139"
+        },
+        {
+          "licenseId": "705",
+          "key": "FDID:MT:06039"
+        },
+        {
+          "licenseId": "711",
+          "key": "FDID:MT:49001"
+        },
+        {
+          "licenseId": "714",
+          "key": "NPI:1467491134"
+        },
+        {
+          "licenseId": "717",
+          "key": "NPI:1558300228"
+        },
+        {
+          "licenseId": "722",
+          "key": "NPI:1245298942"
+        }
+      ]
+    },
+    "WA": {
+      "source": {
+        "authority": "Washington Office of the Insurance Commissioner (Ground Ambulance Locally Set Rates)",
+        "directoryUrl": "https://data.wa.gov/Health/WA-Ground-Ambulance-Locally-Set-Rates/r9b2-b8ff",
+        "datasetUrl": "https://data.wa.gov/resource/r9b2-b8ff.json?$limit=5000",
+        "sha256": "dcf3f7de5ac3562fa6cc441440c502753054c8081655cd2747e788769bf138f1",
+        "observedOn": "2026-12-19"
+      },
+      "columns": [
+        "npi",
+        "name",
+        "reportedCodes",
+        "effectiveDate"
+      ],
+      "rows": [
+        [
+          "0000000000",
+          "South King Fire",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1003016866",
+          "Whitman County Public Hospital District No 2",
+          [
+            "A0426",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2022-12-07"
+        ],
+        [
+          "1013756204",
+          "South Beach Regional Fire Authority",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1023080397",
+          "KITSAP COUNTY FIRE DISTRICT 18",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1023214293",
+          "Tekoa Community Ambulance",
+          [
+            "A0428"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1023556289",
+          "Snohomish County Fire Protection District No 21",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1033101191",
+          "The City of Montesano Ambulance Services",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1033462320",
+          "Franklin County Public Hospital District #1",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-10-01"
+        ],
+        [
+          "1043298102",
+          "Columbia County Fire District #3",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0434"
+          ],
+          "2019-08-28"
+        ],
+        [
+          "1043340045",
+          "City of Pasco",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1043442759",
+          "City of Clarkston",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1053220699",
+          "Camas-Washougal Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1053399089",
+          "City of Port Angeles",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1053800417",
+          "Kalispel Indian Community of the Kalispel Indian Reservation",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1053980227",
+          "Pierce County Fire Protection District 13",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1063485837",
+          "Pierce County Fire District No 3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1063682342",
+          "Waterville Ambulance",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1073740585",
+          "Whatcom County Fire Protection District No. 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1083297154",
+          "Puget Sound Regional Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1083688287",
+          "Jefferson County Fire Protection District 1 (aka East Jefferson Fire Rescue)",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1083760219",
+          "Lewis County Fire District 10",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2025-03-25"
+        ],
+        [
+          "1093113300",
+          "City of Sedro-Woolley",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1104033240",
+          "BENTON COUNTY FIRE DIST NO 2",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2023-02-13"
+        ],
+        [
+          "1104862184",
+          "Clallam County Fire Protection District No. 4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1104970268",
+          "Stevens County Sheriffs Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1114990090",
+          "Whatcom County Fire Protection District No. 7",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1124574413",
+          "Thurston County Fire Protection District 12",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-10-01"
+        ],
+        [
+          "1134238983",
+          "Town of Creston",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429"
+          ],
+          "2017-03-23"
+        ],
+        [
+          "1134343254",
+          "Snohomish County Fire District #17",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2024-03-01"
+        ],
+        [
+          "1134861909",
+          "GRANT COUNTY FIRE PROTECTION DISTRICT 6",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2020-11-12"
+        ],
+        [
+          "1144297938",
+          "City of Aberdeen Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1154071157",
+          "Mountain View Fire and Rescue",
+          [
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1154308534",
+          "Mason County Fire Protection District5",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1154468627",
+          "Lewis County Fire District #4",
+          [
+            "A0429"
+          ],
+          "2000-01-01"
+        ],
+        [
+          "1174572739",
+          "Advanced Life Systems",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2020-04-01"
+        ],
+        [
+          "1174676316",
+          "Aero Skagit Emergency Services",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1174954119",
+          "North Mason Regional Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1184409989",
+          "King County Fire Prot Dist 27",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1184714438",
+          "Deer Park Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1184715476",
+          "City of Bothell",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1184774770",
+          "Kittitas County Fire Protection District 2",
+          [
+            "A0426",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1194028571",
+          "Shoreline Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1194183178",
+          "College Place Fire Department",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1194815589",
+          "Cowlitz County Fire District 6",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1205301074",
+          "West Mason Fire",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2023-01-01"
+        ],
+        [
+          "1205469970",
+          "Thurston County Fire Protection District 6",
+          [
+            "A0429"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1215259239",
+          "City of Mount Vernon",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1215476379",
+          "Pend Oreille Fire District #3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1215901129",
+          "Richland Fire and Emergency Services",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1215906656",
+          "Grant County Fire District 8",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1225002868",
+          "Thurston County Fire District 9",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2018-05-10"
+        ],
+        [
+          "1225129810",
+          "Snohomish Regional Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1225279847",
+          "South Pierce Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1225631674",
+          "Douglas County Fire District #5/Mansfield Ambulance",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1245501048",
+          "Quinault Nation EMS",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1255403051",
+          "Tonasket EMS District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-01-01"
+        ],
+        [
+          "1255633475",
+          "King County Fire District 10",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1255657003",
+          "Benton County Fire Protection District 6",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2015-05-11"
+        ],
+        [
+          "1265523864",
+          "Snohomish County Fire District 22",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2022-05-02"
+        ],
+        [
+          "1275662231",
+          "Lincoln County Fire Dist 6",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1285685578",
+          "City of Vancouver",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1285932178",
+          "Mason County Fire Protection District 6",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1306292560",
+          "Cowlitz County-Lewis County Fire District 20",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1306838859",
+          "City of Lewiston Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1306992045",
+          "City of Raymond Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2017-01-01"
+        ],
+        [
+          "1316179476",
+          "Lewis County FD 8",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1316911563",
+          "East Grays Habor Fire Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1326025677",
+          "Walla Walla County Fire Protection District #5",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-10-14"
+        ],
+        [
+          "1326291071",
+          "Marysville Fire District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1336432079",
+          "Enumclaw Fire Department",
+          [
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1336575000",
+          "Jefferson County Fire District #2",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1336757616",
+          "Lewis County Fire Protection District #11",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1346021615",
+          "Chehalis Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1346339959",
+          "Snohomish County Fire Protection District 5",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1346430220",
+          "Grays Harbor Fire Protection District #8",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1356340624",
+          "City of Sunnyside Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1356446405",
+          "Medix Ambulance Service Inc",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1356476477",
+          "Ferry County Emergency Medical Services District 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1356724017",
+          "Lewis County Fire District No. 2",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1356797872",
+          "Whitman County fire District #7",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2023-03-01"
+        ],
+        [
+          "1366415994",
+          "Pierce County Fire Protection District 16",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1366687717",
+          "Fire District #1 Benton County",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1386004034",
+          "SE Thurston Fire Authority",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1386126464",
+          "Whitman County Fire District 12",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-10-09"
+        ],
+        [
+          "1386610798",
+          "Wahkiakum County Fire District 3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-05-01"
+        ],
+        [
+          "1386699858",
+          "Douglas County Hospital District 2",
+          [
+            "A0429"
+          ],
+          "2024-01-01"
+        ],
+        [
+          "1396454740",
+          "King County Fire District 45",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1407196405",
+          "Franklin County Fire District 3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-10-14"
+        ],
+        [
+          "1417288929",
+          "LEWIS COUNTY FIRE DISTRICT 5",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1417921644",
+          "Cowlitz 2 Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1427265560",
+          "Lincoln County Fire Protection District #1",
+          [
+            "A0426",
+            "A0428",
+            "A0433"
+          ],
+          "2025-04-01"
+        ],
+        [
+          "1427305085",
+          "Longview Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1427328467",
+          "City of Bellevue Fire Department",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2021-01-01"
+        ],
+        [
+          "1437121563",
+          "Jefferson 5",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1437230646",
+          "Douglas/Okanogan County Fire District 15",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1447476478",
+          "Chelan County Public Hospital District #2 doing business as Lake Chelan Health EMS",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1457328973",
+          "Pierce County Fire District 14",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1467732495",
+          "King County Fire District 20",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1477548253",
+          "City of Kennewick",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1477645414",
+          "City of Tacoma Fire Department",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1487645479",
+          "Wilbur Ambulance",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1487946588",
+          "Benton County Fire Protection District #4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1497042758",
+          "SNOHOMISH COUNTY FIRE DISTRICT NO 24",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2019-11-18"
+        ],
+        [
+          "1497750434",
+          "City of Moses Lake Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1508853193",
+          "Lewis County Fire District 14",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1528120656",
+          "Valley Regional Fire Authority",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1528153657",
+          "South Kitsap Fire and Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1538133061",
+          "Graham Fire & Rescue",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2022-07-01"
+        ],
+        [
+          "1538999388",
+          "City of Seattle",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1548247927",
+          "Mason County Fire Protection Dist 4",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-11-01"
+        ],
+        [
+          "1548716087",
+          "Whatcom County Fire District 17",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1548790421",
+          "LINCOLN COUNTY FIRE PROTECTION DISTRICT NO 8",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1558123885",
+          "City of Olympia",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-10-01"
+        ],
+        [
+          "1558836940",
+          "City of Burlington Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1568434348",
+          "Cowlitz County Fire District #5",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2023-07-01"
+        ],
+        [
+          "1578547022",
+          "Whatcom Medic One",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1578701975",
+          "Whatcom County Fire Protection District 19 Glacier Fire and Rescue",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1578748729",
+          "North County Regional Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1578782991",
+          "City of Ocean Shores",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-06-25"
+        ],
+        [
+          "1578813929",
+          "Kitsap County Fire Protection Dist 2",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1588960561",
+          "West Thurston Regional Fire Authority",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1598731614",
+          "KING COUNTY FIRE PROTECTION DISTRICT 50/Skykomish Fire Department",
+          [
+            "A0429"
+          ],
+          "2023-12-01"
+        ],
+        [
+          "1598737611",
+          "Mossyrock Emergency Services",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1609501931",
+          "Ilwaco Fire Department",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2023-06-01"
+        ],
+        [
+          "1629486642",
+          "Snohomish County Fire Protection District 15",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1639156912",
+          "Mason County Fire Protection District 18",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-10-01"
+        ],
+        [
+          "1639550643",
+          "Skagit County Fire District 13",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1649349788",
+          "City of Hoquiam Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1649398405",
+          "San Juan County Fire District #4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1669042974",
+          "Grays Harbor Fire District 1",
+          [
+            "A0426",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1669359485",
+          "Shoreline Fire Department Regional Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1669891362",
+          "Grays Harbor County Fire Protection District 7",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-10-15"
+        ],
+        [
+          "1679956064",
+          "LEWIS COUNTY FIRE DISTRICT 15",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1689721250",
+          "City of Pullman Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1689721821",
+          "Lewis County Fire District #18",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429"
+          ],
+          "2025-10-14"
+        ],
+        [
+          "1689858722",
+          "Clallam County Fire District 5",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-11-01"
+        ],
+        [
+          "1699749432",
+          "Pacific County Fire District #1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1699838235",
+          "North Whatcom Fire & Rescue Services",
+          [
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1699886408",
+          "Mukilteo Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-06-03"
+        ],
+        [
+          "1700977204",
+          "Kittitas County Hospital Dist 2",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1710075254",
+          "GRANT COUNTY FIRE DISTRICT 10",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429"
+          ],
+          "2024-09-01"
+        ],
+        [
+          "1710927231",
+          "WhidbeyHealth",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-01-01"
+        ],
+        [
+          "1720004112",
+          "City of Walla Walla Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1720085269",
+          "Pend Oreille County Fire district 2",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1720600406",
+          "Whatcom County Fire District 16",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1720698483",
+          "Asotin County Fire District #1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1730208265",
+          "North Kitsap Fire and Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1740142892",
+          "Spokane County Fire District 9",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1740256015",
+          "Pierce County Fire District 5",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1740709393",
+          "South County Fire and Rescue",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1750349460",
+          "San Juan Island Emergency Medical Service",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1750354528",
+          "Central Pierce Fire & Rescue",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1750354536",
+          "City of Bremerton",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1750577193",
+          "City of DuPont",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2024-05-14"
+        ],
+        [
+          "1750614509",
+          "Snoqualmie Pass Fire and Rescue",
+          [
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1750905246",
+          "Renton Regional Fire Authority",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1760517981",
+          "JEFFERSON COUNTY FIRE PROTECTION DISTRICT #4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1770543928",
+          "Spokane County Fire District 2",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1770561706",
+          "CITY OF EVERETT FIRE DEPARTMENT",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1770618490",
+          "Spokane City Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-06-01"
+        ],
+        [
+          "1780425751",
+          "City of Redmond",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1801071931",
+          "Vashon Island Fire & Rescue",
+          [
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1801180849",
+          "Neah Bay Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1801196472",
+          "Kirkland Fire",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1801896873",
+          "Grand Coulee Ambulance Service",
+          [
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1801941315",
+          "Camas Washougal Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1811108822",
+          "Othello Ambulance Service",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2024-01-01"
+        ],
+        [
+          "1811320021",
+          "City of Anacortes Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1841473691",
+          "Pierce County Fire District 23",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1841878717",
+          "Clark-Cowlitz Fire Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1861416471",
+          "ISLAND COUNTY FPD 1",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1861490633",
+          "Skamania County Hospital District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1861939977",
+          "Bald Hills Fire Protection District 17",
+          [
+            "A0429"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1871569137",
+          "East Pierce Fire and Rescue",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1871569871",
+          "Clallam 2 Fire-Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1881684132",
+          "LifeLine Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1881697654",
+          "North Country Emergency Medical Services",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-05-23"
+        ],
+        [
+          "1881801454",
+          "Clallam County Fire District 3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1881858108",
+          "Whatcom County Fire Protection District No. 14",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1891857322",
+          "Lewis County FPD 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1902087893",
+          "Lewis County Fire District 6",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-06-01"
+        ],
+        [
+          "1902304108",
+          "Spokane County Fire District No-4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1912357344",
+          "Walla Walla County Fire District 4",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1912383332",
+          "San Juan County Fire Protection District No. 2",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2015-08-01"
+        ],
+        [
+          "1922199520",
+          "Snohomish County Fire District 19",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1932281417",
+          "Snohomish County Fire Protection District 26",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1932487873",
+          "City of Buckley Fire Department",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1942288972",
+          "Central Kitsap Fire & Rescue 1",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1952374712",
+          "Snohomish County Fire District #4",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1952374829",
+          "Grays Harbor Fire Protection District No 2",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-06-01"
+        ],
+        [
+          "1952811820",
+          "Pend Oreille County Fire District 4",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-01-01"
+        ],
+        [
+          "1962161380",
+          "Stevens County Fire District 7",
+          [
+            "A0428",
+            "A0429",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1962406389",
+          "Cascade Medical Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1962476317",
+          "Lynden Fire Department",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1972073963",
+          "Riverside Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1972278802",
+          "Cowlitz County Fire District 3",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429"
+          ],
+          "2024-08-28"
+        ],
+        [
+          "1972368504",
+          "Ruston Fire Department",
+          [
+            "A0428",
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1972741189",
+          "South Whatcom Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1972843860",
+          "City of Snoqualmie",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1992729461",
+          "Adams County Public Hospital District #2",
+          [
+            "A0429"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1992989800",
+          "Garfield County Fire District 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0434"
+          ],
+          "2019-01-01"
+        ]
+      ]
+    },
+    "OR": {
+      "source": {
+        "authority": "Oregon Division of Financial Regulation (Ground Ambulance Service Organization Rates)",
+        "directoryUrl": "https://data.oregon.gov/Health-Human-Services/Oregon-Balance-Billing-Protection-Ground-Ambulance/yjwx-8gnx",
+        "datasetUrl": "https://data.oregon.gov/resource/yjwx-8gnx.json?$limit=10000",
+        "sha256": "5577af012c822421cc64f89e152293c05ce4db17d112e34a8973665dbd2825fe",
+        "observedOn": "2026-12-19"
+      },
+      "columns": [
+        "npi",
+        "licenseId",
+        "name",
+        "reportedCodes",
+        "effectiveDate"
+      ],
+      "rows": [
+        [
+          "1023182417",
+          "201",
+          "City of Corvallis Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-05-22"
+        ],
+        [
+          "1033112594",
+          "2411",
+          "Salem Fire Department (OR)",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1033293170",
+          "1831",
+          "ROCKY POINT FIRE & EMS",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-08-01"
+        ],
+        [
+          "1073603528",
+          "1830",
+          "Crescent Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2020-07-01"
+        ],
+        [
+          "1073672747",
+          "1006",
+          "North Douglas County Fire",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1083061121",
+          "3003",
+          "UMATILLA COUNTY FIRE DISTRICT 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1093516825",
+          "3108",
+          "Union Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-07-01"
+        ],
+        [
+          "1104304682",
+          "3639",
+          "Mid Valley Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-12-19"
+        ],
+        [
+          "1134161391",
+          "1548",
+          "Mercy Flights, Inc.",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1154351138",
+          "1814",
+          "Keno Rural Fire Protection District",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2019-08-15"
+        ],
+        [
+          "1154535946",
+          "907",
+          "Sunriver Service District Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1184377699",
+          "2503",
+          "Boardman Fire Rescue District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1235121773",
+          "904",
+          "Black Butte Ranch RFPD",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2024-07-01"
+        ],
+        [
+          "1235132689",
+          "2701",
+          "City of Dallas Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1245231760",
+          "903",
+          "Sisters-Camp Sherman Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2023-09-19"
+        ],
+        [
+          "1245325059",
+          "1819",
+          "Klamath County Fire District #1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-07-01"
+        ],
+        [
+          "1285636464",
+          "2410",
+          "Marion County Fire District No. 1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1336114127",
+          "506",
+          "Columbia River Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-07-01"
+        ],
+        [
+          "1336784495",
+          "2003",
+          "Western Lane Fire and EMS Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2019-01-01"
+        ],
+        [
+          "1336890128",
+          "2704",
+          "SW Polk Fire District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-07-01"
+        ],
+        [
+          "1356368302",
+          "318",
+          "Canby Fire District No. 62",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-07-15"
+        ],
+        [
+          "1366496853",
+          "2204",
+          "Lebanon FIre District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-08-01"
+        ],
+        [
+          "1376620799",
+          "2703",
+          "POLK COUNTY FIRE DISTRICT NO.1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1386682342",
+          "507",
+          "Mist-Birkenfeld RFPD",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2023-02-21"
+        ],
+        [
+          "1386691236",
+          "502",
+          "Scappoose Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2020-07-01"
+        ],
+        [
+          "1407878374",
+          "1550",
+          "Rogue River Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1437179033",
+          "2807",
+          "Sherman County Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2024-07-01"
+        ],
+        [
+          "1457374878",
+          "917",
+          "La Pine Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-02-25"
+        ],
+        [
+          "1518062264",
+          "2201",
+          "CITY OF ALBANY, ALBANY FIRE DEPARTMENT",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1518930643",
+          "905",
+          "Redmond Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1528116175",
+          "501",
+          "Clatskanie Rural Fire Protection District",
+          [
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1528195054",
+          "1008",
+          "Lower Umpqua Hospital DIsctrict",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-07-01"
+        ],
+        [
+          "1538120688",
+          "29041",
+          "Crook County Fire and Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1538582861",
+          "3410",
+          "Hillsboro Fire and Rescue",
+          [
+            "A0427",
+            "A0429"
+          ],
+          "2025-07-31"
+        ],
+        [
+          "1558442798",
+          "1401",
+          "Cascade Locks Fire and EMS",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2023-06-26"
+        ],
+        [
+          "1578562112",
+          "2002",
+          "South Lane County Fire and Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2012-06-14"
+        ],
+        [
+          "1588105670",
+          "2919",
+          "ADVENTURE MEDICS LLC",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-07"
+        ],
+        [
+          "1588616445",
+          "100145",
+          "St Paul Rural Fire Protection District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          null
+        ],
+        [
+          "1588667851",
+          "2441",
+          "Jefferson Rural Fire Protection District",
+          [
+            "A0429"
+          ],
+          "2025-04-01"
+        ],
+        [
+          "1598469793",
+          "116",
+          "Pioneer Ambulance Service",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2018-04-01"
+        ],
+        [
+          "1619925997",
+          "2008",
+          "Springfield Fire and Life Safety",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1649059148",
+          "3665",
+          "McMinnville Fire District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2023-08-17"
+        ],
+        [
+          "1649273004",
+          "2413",
+          "Keizer Rural Fire Protection District AKA: Keizer Fire District",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1649970187",
+          "1614",
+          "Jefferson County Fire & EMS",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-10-01"
+        ],
+        [
+          "1669459822",
+          "2007",
+          "City of Eugene",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1699562058",
+          "2013",
+          "Lane Fire Authority",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-10-15"
+        ],
+        [
+          "1700975638",
+          "2404",
+          "Woodburn Ambulance Service",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-01-01"
+        ],
+        [
+          "1720511710",
+          "3004",
+          "East Umatilla County Ambulance Area Health District",
+          [
+            "A0426",
+            "A0427",
+            "A0429",
+            "A0433"
+          ],
+          "2019-01-01"
+        ],
+        [
+          "1750652673",
+          "3402",
+          "Tualatin Valley Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1760416358",
+          "901",
+          "City of Bend/Bend Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2018-07-01"
+        ],
+        [
+          "1780759720",
+          "304",
+          "Molalla Rural Fire Protection District #73",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2025-08-20"
+        ],
+        [
+          "1801897939",
+          "9903",
+          "Cal-Ore Life Flight, LLC",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-01-01"
+        ],
+        [
+          "1841791464",
+          "3638",
+          "Umpqua Valley Ambulance",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2027-07-01"
+        ],
+        [
+          "1861587578",
+          "1613",
+          "Crooked River Ranch Rural Fire Protection District",
+          [
+            "A0427",
+            "A0429"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1871027805",
+          "2118",
+          "North Lincoln Fire & Rescue District #1",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2020-01-01"
+        ],
+        [
+          "1912925892",
+          "3305",
+          "Mid-Columbia Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1922006576",
+          "2202",
+          "Lyons Rural Fire District (DBA Lyons Ambulance Service)",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2025-08-01"
+        ],
+        [
+          "1942071006",
+          "1062",
+          "Central Douglas Fire & Rescue Authority",
+          [
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-07-01"
+        ],
+        [
+          "1962566752",
+          "2403",
+          "Santiam Memorial Hospital",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1972609923",
+          "3433",
+          "American Medical Response NW-Multnomah County",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433",
+            "A0434"
+          ],
+          "2026-01-01"
+        ],
+        [
+          "1982607016",
+          "93-6002232",
+          "City of Pendleton Fire Department",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-03-03"
+        ],
+        [
+          "1992891063",
+          "1501",
+          "Ashland Fire & Rescue",
+          [
+            "A0426",
+            "A0427",
+            "A0428",
+            "A0429",
+            "A0433"
+          ],
+          "2026-01-01"
+        ]
+      ]
+    }
+  }
+}

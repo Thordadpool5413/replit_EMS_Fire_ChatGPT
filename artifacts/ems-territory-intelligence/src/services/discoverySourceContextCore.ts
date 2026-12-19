@@ -30,7 +30,7 @@ export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:Provide
   const o=candidateResearchObservation(bound!.provider.ref,candidate);
   return {topic:topics[o.category]??'Registry',detail:o.detail+' · Question: '+o.question,source:o.source,sourceContext:o,fields:o.fields};
  });
- const serviceFacts:DiscoveryContextFact[]= [...reportedServiceResearchObservations(bound),...(bound?.billingReview??[])].map(o=>({topic:'Operations',detail:o.detail+' · '+o.limitation+' · Question: '+o.question,source:o.source,sourceContext:o,fields:o.fields}));
+ const serviceFacts:DiscoveryContextFact[]= [...reportedServiceResearchObservations(bound),...(bound?.billingReview??[])].map(o=>({topic:o.category==='billing'?'Billing':'Operations',detail:o.detail+' · '+o.limitation+' · Question: '+o.question,source:o.source,sourceContext:o,fields:o.fields}));
  const fallback=bound?.commercialQualification!==undefined?existing.filter(f=>f.commercialBasis!=='qualification'):existing;
  // Do not discard independently loaded dynamic records solely on URL equality.
  const seen=new Set<string>();return [...qualifications,...productResearch,...workflowResearch,...parties,...serviceFacts,...retained,...candidateFacts,...fallback].filter(f=>{const k='sourceContext' in f&&f.sourceContext?(f.sourceContext as SourceObservation).observationId:JSON.stringify([f.topic,f.detail,f.source.label,f.source.date,f.source.url]);if(seen.has(k))return false;seen.add(k);return true;});

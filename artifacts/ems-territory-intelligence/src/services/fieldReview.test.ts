@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
+import {matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
 import type {DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 
@@ -44,4 +44,18 @@ test('retained evidence must cover the exact state directory and billing identit
  assert.throws(()=>checkedReviewRows('GA',[p],'presence',presence));
  assert.throws(()=>checkedReviewRows('FL',[p,p],'presence',presence));
  assert.throws(()=>checkedReviewRows('FL',[p],'presence',{[key]:['brief.equipment']}));
+});
+test('department type and clinical/transport filters preserve the reported pairing',()=>{
+ const source={source:'Roster',url:'https://example.org',date:null,basis:'state-roster' as const};
+ const row:DirectoryProvider={...p,serviceClassification:{...classifyProviderServices([]),
+  clinical:['ALS','BLS'],transport:['Transport','Nontransport'],observations:[
+   {...source,original:'ALS nontransport',clinical:['ALS'],transport:['Nontransport']},
+   {...source,original:'BLS transport',clinical:['BLS'],transport:['Transport']},
+  ]}};
+ assert.ok(matchesReviewScope(row,'fire','BLS','Transport'));
+ assert.ok(matchesReviewScope(row,'all','ALS','Nontransport'));
+ assert.ok(!matchesReviewScope(row,'all','ALS','Transport'));
+ assert.ok(!matchesReviewScope(row,'ems','BLS','Transport'));
+ assert.ok(matchesReviewScope(p,'fire','unknown','unknown'));
+ assert.ok(!matchesReviewScope({...p,serviceClassification:undefined},'fire','unknown','unknown'));
 });

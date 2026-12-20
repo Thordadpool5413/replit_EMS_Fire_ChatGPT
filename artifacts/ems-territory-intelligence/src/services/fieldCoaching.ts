@@ -1,3 +1,4 @@
+import {accountEvidenceReview} from './accountEvidenceReview';
 import type {Agency,FieldNote} from '../types';
 import {savedDepartmentRef,matchedWorkspaceAgency} from './matchedWorkspaceFacts';
 import {sharedAgencyKey} from './sharedEvidence';
@@ -70,7 +71,12 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
  const service=reportedServiceResearchObservations(context).map(o=>({id:'reported-service/'+o.observationId,label:'Reported service · '+o.subject,question:o.question,limitations:o.limitation,sources:[o],action:'Discuss the reported service designation with the responsible clinical or operations leader; clarify current scope.',measure:'Record current service designation, applicable locations and follow-up. Reference '+o.sourceRecordId+'.'}));
  const billing=(context.billingReview??[]).map(o=>({id:'billing/'+o.observationId,label:o.subject,question:o.question,limitations:o.limitation,sources:[o],
   action:'Identify the billing party, actual operator and purchasing authority separately.',measure:'Record the operator and sites confirmed or still unresolved. Reference '+o.sourceRecordId+'.'}));
- return [...product,...service,...billing,...sites,...candidates];
+ const events=accountEvidenceReview(context,expected).map(({observation:o,label,action})=>({
+  id:'account-event/'+o.observationId,label:label+' · '+o.source.date+' · '+o.detail.slice(0,110),
+  question:o.question,limitations:o.limitation,sources:[o],action,
+  measure:'Record the confirmed status, responsible party and next review date. Reference '+o.sourceRecordId+'.'
+ }));
+ return [...product,...service,...billing,...events,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

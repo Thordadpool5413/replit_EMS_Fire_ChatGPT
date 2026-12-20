@@ -16,3 +16,10 @@ class RetainedRosterLinks(unittest.TestCase):
         for field in [dict(countyConflict=True), dict(county='18003'), dict(city='Other'), dict(name='Example Fire Department')]:
             self.assertFalse(matches([row],[dict(agency,**field)]))
         self.assertFalse(matches([row[:3]+['Other']],[agency]))
+
+    def test_expansion_preserves_legal_name_and_city(self):
+        data=dict(columns=['licenseId','name','city'], rows=[['01','Example EMS Inc','Test']],exactNativeLinks=[])
+        org=dict(name='Example Emergency Medical Services Inc',city='Test',ref=dict(state='MT',source='registry',id='nppes:1154478618'))
+        self.assertEqual(len(list(additional('MT',data,[org],{}))),1)
+        self.assertFalse(list(additional('MT',data,[dict(org,name='Example Emergency Medical Services')],{})))
+        self.assertFalse(list(additional('MT',data,[dict(org,city='Elsewhere')],{})))

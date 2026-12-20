@@ -1,3 +1,5 @@
+import {AddressRecovery} from './AddressRecovery';
+import {reviewedProviderGeography} from '../services/reviewedProviderGeography';
 import React,{useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadClassifiedProviderCatalog} from '../services/providerCatalog';
@@ -40,6 +42,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {incomplete&&<button type="button" onClick={()=>void directory.refetch()}>Retry service classifications</button>}
   {facts.isError&&<button type="button" onClick={()=>void facts.refetch()}>Retry billing and leadership data</button>}
   {categories.isError&&<button type="button" onClick={()=>void categories.refetch()}>Retry equipment and funding data</button>}
+  <AddressRecovery state={state} county={county} providers={directory.data}/>
   <div className="cg-field-review__filters">
    <label>Department type<select value={kind} onChange={e=>{setKind(e.target.value);setLimit(12)}}>
     <option value="all">All types</option><option value="fire">Fire</option><option value="ems">EMS</option><option value="combined">Combined Fire and EMS</option>
@@ -65,6 +68,11 @@ function ReviewList({state,county}:{state:string;county?:string}){
    <a href={providerProfileHref(p.ref)}>{p.name}</a>
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
+   {flags.designation&&<p>Confirm the service level and transport role at each operating site. Department type alone cannot establish either.</p>}
+   {flags.unassigned&&<div><strong>County unresolved</strong>
+    {p.countyConflict&&<p>Registry {p.countyConflict.registry} · Street match {p.countyConflict.streetMatch}. Confirm which address is operational.</p>}
+    {reviewedProviderGeography(p.ref).map(g=><p key={g.sourceId}>{g.candidateCountyFips.length?'Candidate counties '+g.candidateCountyFips.join(', '):'No confirmed county'} · {g.corroboratedAddress||g.researchAddress||g.scope} · {g.limitations}</p>)}
+   </div>}
    {!!facts?.medicareTransportNpis.length&&<p>2024 Medicare transport billing · NPI {facts.medicareTransportNpis.join(', ')}</p>}
    {flags.billing&&<strong>Who operates the transporting units and where are they based?</strong>}
    <p>{[flags.stations&&'Station information',flags.leaders&&'Named contact',flags.funding&&'Funding',flags.purchasing&&'Procurement',flags.equipment&&'Equipment',categories?.includes('lifecycleDate')&&'Lifecycle date'].filter(Boolean).join(' · ')}</p>

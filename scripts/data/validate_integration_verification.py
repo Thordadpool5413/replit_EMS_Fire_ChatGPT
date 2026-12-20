@@ -186,6 +186,7 @@ def validate(root,receipt_check=None):
         covered=same_profile if group=="wa-contractor" else historical_identity_only if group=="historical-station-details" else 0
         assert total["rows"][group]+covered==reconciliation[dataset]["linked"]+reconciliation[dataset]["geography_unresolved"],group
     assert sum(mapped_paths.values())==total['mapped']
+    assert national["mappedPaths"]==dict(mapped_paths), "Supplemental field counts differ from independent reconstruction"
     return dict(total,mappedPaths=dict(mapped_paths),sameProfileContractorRolesDeliveredInOwnerRows=same_profile,historicalIdentityOnlyRowsDeliveredInSourceLedger=historical_identity_only,historicalIdentityOnlyRowsDeliveredInSharedContext=historical_identity_only)
 
 if __name__=="__main__":

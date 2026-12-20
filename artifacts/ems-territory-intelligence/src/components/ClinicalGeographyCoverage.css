@@ -202,3 +202,6 @@
 .cg-field-review li { padding:.75rem 0; border-top:1px solid color-mix(in srgb,currentColor 22%,transparent); }
 .cg-field-review li a { display:inline-block; padding:.65rem 0; text-decoration:underline; font-weight:700; }
 .cg-field-review li p:empty { display:none; }
+.cg-field-review [data-testid="address-recovery"] label:has(input[type="checkbox"]) { display:flex; align-items:center; gap:.65rem; min-height:44px; }
+.cg-field-review [data-testid="address-recovery"] input[type="checkbox"] { width:1.2rem; height:1.2rem; min-height:0; flex:none; }
+.cg-field-review [data-testid="address-recovery"] { overflow-wrap:anywhere; }

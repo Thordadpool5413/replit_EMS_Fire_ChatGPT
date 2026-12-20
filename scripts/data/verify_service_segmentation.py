@@ -497,7 +497,9 @@ def verify_native_routes():
         replacements = [('dept','department'),('vol','volunteer'),('vfd','volunteer fire department'),
                         ('fd','fire department'),('twp','township'),('twshp','township'),('amb','ambulance'),
                         ('svc','service'),('dist','district'),('incorporated','inc'),('corp','corporation'),
-                        ('assoc','association'),('prot','protection'),('e m s','ems')]
+                        ('assoc','association'),('prot','protection'),('e m s','ems'),
+                        ('ems','emergency medical services'),('svcs','services'),
+                        ('vfc','volunteer fire company'),('emt','emergency medical technician')]
         for abbreviation, full in replacements:
             name = re.sub(r'\b'+abbreviation+r'\b', full, name)
         return name,city

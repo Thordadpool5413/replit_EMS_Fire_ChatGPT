@@ -133,7 +133,7 @@ test('all retained Massachusetts ambulance licenses preserve dated transport sco
 test('Kentucky reported permits and transport scopes enter only the exact native identities',()=>{
  const roster=JSON.parse(readFileSync(new URL('../data/kentuckyEmsLicenses.json',import.meta.url),'utf8')) as {rows:string[][];exactNativeLinks:{key:string;licenseId:string}[]};
  assert.equal(roster.rows.length,229);assert.equal(new Set(roster.rows.map(r=>r[1])).size,229);
- assert.equal(roster.exactNativeLinks.length,22);
+ assert.equal(roster.exactNativeLinks.length,24);
  for(const link of roster.exactNativeLinks){
   const row=roster.rows.find(r=>r[1]===link.licenseId)!;
   const source={name:link.key.startsWith('NPI:')?'CMS NPPES':'USFA Fire Department Registry',url:'https://example.org/source'};

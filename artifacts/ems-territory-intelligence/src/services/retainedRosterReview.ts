@@ -17,7 +17,8 @@ export function rosterReview(state:string,county?:string,names?:Record<string,st
  if(county&&(column<0||!county.startsWith(countyPrefix[state])||!names?.[county]))return;
  const name=county&&names?countyKey(names[county]):'';
  if(county&&(!name||Object.entries(names!).filter(([id,label])=>id.startsWith(countyPrefix[state])&&countyKey(label)===name).length!==1))return;
- const rows=data.rows.filter(r=>!county||countyKey(String(r[column]))===name);
+ const stateColumn=data.columns.indexOf('state');
+ const rows=data.rows.filter(r=>!county||((stateColumn<0||r[stateColumn]===state)&&countyKey(String(r[column]))===name));
  return {source:data.source,columns:data.columns,rows,isSchedule:state==='OR'||state==='WA'};
 }
 
@@ -70,4 +71,15 @@ export function scheduleAccounts(state:string,providers:readonly DirectoryProvid
   accounts.set(schedule.npi,accounts.has(schedule.npi)?null:provider);
  }
  return accounts;
+}
+
+// CT and ND have no county column. Only an unambiguous linked directory
+// profile can place a row in a county. Never infer service area from a city.
+export function byProfileCounty(state:string){
+ return isRateState(state)||state==='CT'||state==='ND';
+}
+export function rosterCountyMatch(state:string,county:string,provider:DirectoryProvider|null|undefined){
+ const prefix:Record<string,string>={CT:'09',ND:'38',WA:'53',OR:'41'};
+ return byProfileCounty(state)&&/^\d{5}$/.test(county)&&county.startsWith(prefix[state])&&
+  !!provider&&!provider.countyConflict&&provider.ref.state===state&&provider.county===county;
 }

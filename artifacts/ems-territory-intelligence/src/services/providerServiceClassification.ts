@@ -141,15 +141,27 @@ const KY_PERMITS:Record<string,Clinical[]>={
  'ALS/BLS 911 & Non-911 Response':['BLS','ALS'],
  'ALS/BLS 911 Scene Response Only':['BLS','ALS'],
  'BLS 911 & Non-911 Response':['BLS'],
+ 'ALS/BLS Air Ambulance':['BLS','ALS'],
+ 'ALS, BLS':['BLS','ALS'],
+ 'BLS Only':['BLS'],
+ 'ALS/BLS Non-911 Response Only':['BLS','ALS'],
+ 'ALS/BLS MIH-CP':['BLS','ALS'],
+ 'ALS Non-911 Response Only':['ALS'],
+ 'BLS Non-911 Response Only':['BLS'],
+ 'BLS 911 Scene Response Only':['BLS'],
 };
 const KY_PRIMARY:Record<string,Transport[]>={
  '911 Response (Scene) with Transport Capability':['Transport'],
  '911 Response (Scene) without Transport Capability':['Nontransport'],
+ 'Medical Transport (Convalescent, Interfacility Transfer Hospital and Nursing Home)':['Transport'],
+ 'Air Medical':['Transport','Air transport'],
+ 'Critical Care (Ground)':[], 'Rescue':[], 'Community Paramedicine':[],
 };
 function kentuckyLicenseObservation(id:string):ServiceClassificationObservation|undefined{
  const r=KY_ROWS.get(id);
- if(!r||r[11]!=='KY'||!/^\d+$/.test(id)||!KY_PERMITS[r[5]]||!KY_PRIMARY[r[6]])return;
+ if(!r||r[11]!=='KY'||!/^\d+$/.test(id)||!Object.hasOwn(KY_PERMITS,r[5])||!Object.hasOwn(KY_PRIMARY,r[6])||(r[6]==='Air Medical'&&r[5]!=='ALS/BLS Air Ambulance'))return;
  return {original:r[5]+' · '+r[6],clinical:KY_PERMITS[r[5]],transport:KY_PRIMARY[r[6]],
+  ...(r[6]==='Community Paramedicine'?{communityParamedicine:true}:{}),
   source:kentuckyRoster.source.authority,url:kentuckyRoster.source.workbookUrl,date:kentuckyRoster.source.observedOn,
   basis:'ky-native-license',credentialId:id};
 }
@@ -403,6 +415,20 @@ function validIndianaProviderObservation(o:ServiceClassificationObservation){
   ?indianaProviderObservation(o.credentialId):undefined;
  return Boolean(expected)&&Object.keys(o).length===Object.keys(expected!).length&&
   Object.entries(expected!).every(([k,v])=>JSON.stringify(o[k as keyof ServiceClassificationObservation])===JSON.stringify(v));
+}
+
+/** Source rows can be searched without assigning an unlinked license to a provider. */
+export function rosterServiceObservation(state:string,id:string){
+ switch(state){
+  case 'KY':return kentuckyLicenseObservation(id);
+  case 'MT':return montanaDphhsObservation(id);
+  case 'ME':return maineEmsObservation(id);
+  case 'CT':return connecticutPsaObservation(id);
+  case 'ND':return northDakotaLicenseObservation(id);
+  case 'VT':return vermontLicenseObservation(id);
+  case 'IN':return indianaProviderObservation(id);
+  default:return undefined;
+ }
 }
 
 export function classifyProviderServices(records:readonly PublicProviderProfile[],evidence?:ProviderEvidence):ProviderServiceClassification{

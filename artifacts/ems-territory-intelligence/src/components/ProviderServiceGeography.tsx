@@ -13,6 +13,7 @@ export function DirectoryDesignation({row}:{row:DirectoryProvider}){
  return <p className="text-sm break-words">Clinical: {s.clinical.join(', ')||'Not reported'} · Transport: {s.transport.join(', ')||'Not reported'}
  {s.conflictingMedicalScope?' · Conflicting medical scope':s.noMedicalReported?' · No medical services reported':''}
  {s.communityParamedicine?' · Community paramedicine':''}
+ {s.observations.some(o=>o.basis==='tx-provider-license')&&<span className="block">Texas EMS provider license on file. Confirm clinical level and transport separately.</span>}
  {pairs.length>0?<span className="block font-medium" data-testid="reported-service-pairs">Reported together: {pairs.join(' / ')}</span>:
  s.clinical.length>0&&s.transport.length>0?<span className="block">No linked clinical and transport designation reported</span>:null}</p>;
 }

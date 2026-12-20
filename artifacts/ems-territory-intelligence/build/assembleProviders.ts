@@ -250,7 +250,8 @@ const texasCountyByName = new Map([...censusCountyState].flatMap(([fips, state])
     ? [[countyNameKey(manifest.countyNames[fips]), fips] as const]
     : [],
 ));
-const texasMailingCounties = new Map((await loadTexasReviewRoster()).records.flatMap((row) => {
+const texasRows=(await loadTexasReviewRoster()).records;
+const texasMailingCounties = new Map(texasRows.flatMap((row) => {
   const fips = row.state.trim().toUpperCase() === 'TX' &&
     texasCountyByName.get(countyNameKey(row.mailingCounty?.trim() ?? ''));
   return fips ? [[row.sourceKey, fips] as const] : [];
@@ -496,6 +497,29 @@ for (const state of Object.keys(manifest.byState).sort()) {
       assert.equal(target?.profile.name, link.registryName, 'Federal registry identity needs review: ' + link.canonicalKey);
     }
   }
+  // County navigation only. No identity merge, operating coverage or map pin.
+  const addressContext=new Map<string,Set<string>>();
+  const addressKey=(name:string,street:string,city:string,zip:string)=>
+    [name,street,city,zip].map(v=>v.toUpperCase().replace(/[.,]/g,'').replace(/\s+/g,' ').trim()).join('|');
+  const recordCounty=(k:string,fips:string)=>{
+    if(censusCountyState.get(fips)!=='TX'||!manifest.countyNames[fips])return;
+    const values=addressContext.get(k)??new Set<string>();values.add(fips);addressContext.set(k,values);
+  };
+  const texasAddresses=new Map<string,string>();
+  if(state==='TX'){
+    for(const row of texasRows){
+      if(row.state!=='TX'||!row.city||!row.addressAsReported||row.mailingAddress2||!row.zip)continue;
+      const k=addressKey(row.name,row.addressAsReported,row.city,row.zip);
+      texasAddresses.set(row.sourceKey,k);
+      const county=texasMailingCounties.get(row.sourceKey);
+      if(county)recordCounty(k,county);
+    }
+    for(const loc of locations.entries.values()){
+      if(loc.source!=='NPPES'||loc.status!=='mapped'||!loc.match||loc.match.method!=='census-address-range'||!loc.countyFips||
+        (loc.sourceCounty&&loc.sourceCounty!==loc.countyFips)||loc.address.state!=='TX')continue;
+      recordCounty(addressKey(loc.name,loc.address.street,loc.address.city,loc.address.zip),loc.countyFips);
+    }
+  }
   const ohioCorroboration = new Map<string, Set<string>>();
   if (state === 'OH') {
     for (const members of byAccount.values()) {
@@ -710,7 +734,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const confirmedRoster = ohioMatches?.size === 1 ? [...ohioMatches][0] : undefined;
     const regionalCounty = canUseFallback && ref.source === 'regional-ems' && state === 'NY'
       ? westchesterMailingCounties.get(ref.id) : undefined;
-    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || censusAddressCounty || confirmedRoster || regionalCounty || '';
+    const addressIdentity=state==='TX'&&canUseFallback?(ref.source==='regional-ems'?texasAddresses.get(ref.id):
+      ref.source==='registry'&&ref.id.startsWith('nppes:')&&p.city&&zip&&p.address?.toUpperCase().endsWith(', '+p.city.toUpperCase()+', TX '+zip)
+        ?addressKey(p.name,p.address.slice(0,-(p.city.length+7+zip.length)),p.city,zip):undefined):undefined;
+    const matches=addressIdentity?addressContext.get(addressIdentity):undefined;
+    const addressCounty=matches?.size===1?[...matches][0]:undefined;
+    const county = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || censusAddressCounty || confirmedRoster || regionalCounty || addressCounty || '';
     const native = ref.source === 'registry' ? registryById.get(ref.id) : undefined;
     const location = native?.[1] === 'USFA' ? locations.entries.get(key) : undefined;
     const registeredFips = native?.[6];
@@ -728,7 +757,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
           : federalLocality ? 'USGS and Census locality match'
             : censusAddressCounty ? 'Census street address match'
             : confirmedRoster ? 'Ohio roster corroborated by federal directory'
-              : regionalCounty ? 'Westchester regional EMS directory' : undefined);
+              : regionalCounty ? 'Westchester regional EMS directory' : addressCounty ? 'Texas matching legal name and mailing address' : undefined);
     if (countyBasis === 'Texas DSHS mailing county') counts.countyFromMailingRoster++;
     if (countyBasis === 'Census 2024 Ohio roster locality') counts.countyFromLocality++;
     if (countyBasis === 'Census 2020 ZIP area') counts.countyFromZcta++;

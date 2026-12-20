@@ -19,7 +19,7 @@ test('actual public provider loader preserves Texas credential scope and origina
   return new Response(readFileSync(new URL(path,root),'utf8'));
  };
  try{
-  let sourceRecords=0,classified=0;
+  let sourceRecords=0,classified=0,licenses=0;
   let example:PublicProviderProfile|undefined;
   for(const r of roster.records){
    if(r.rosterKind==='first-responder')sourceRecords++;
@@ -27,6 +27,14 @@ test('actual public provider loader preserves Texas credential scope and origina
    assert.equal(!!profile,!!texasServiceName(r),r.sourceKey);
    if(!profile)continue;
    const service=validateProviderServiceClassification(classifyProviderServices([profile]));
+   if(r.rosterKind==='provider'&&r.licenseType==='Emergency Medical Service Provider'&&r.licenseRankAsReported==='EMS Provider'&&
+    r.status==='Current'&&!r.secondaryStatus&&!r.licenseDateConflict&&r.issuedOn&&r.expiresOn&&r.issuedOn<=roster.retrievedAt&&roster.retrievedAt<=r.expiresOn){
+    const [o]=service.observations;
+    assert.equal(o.basis,'tx-provider-license');assert.equal(o.credentialId,r.identifier);
+    assert.deepEqual(service.transport,[]);assert.deepEqual(service.clinical,[]);
+    assert.throws(()=>validateProviderServiceClassification({...service,observations:[{...o,clinical:['ALS']}]}));
+    licenses++;continue;
+   }
    if(!eligible(r)){assert.deepEqual(service.observations,[],r.sourceKey);continue;}
    const o=service.observations[0];assert.equal(service.observations.length,1);
    assert.deepEqual(service.transport,['Nontransport']);assert.deepEqual(service.clinical,[]);
@@ -38,7 +46,7 @@ test('actual public provider loader preserves Texas credential scope and origina
    assert.equal(profile.coordinates,undefined);assert.equal(profile.countyFips,undefined);
    example??=profile;classified++;
   }
-  assert.equal(sourceRecords,643);assert.ok(classified>400);assert.equal(served.size,2);
+  assert.ok(licenses>500);assert.equal(sourceRecords,643);assert.ok(classified>400);assert.equal(served.size,2);
   assert.ok(example);const valid=classifyProviderServices([example]);
   const original=valid.observations[0];
   for(const corrupt of [

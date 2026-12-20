@@ -65,3 +65,17 @@ test('department type and clinical/transport filters preserve the reported pairi
  assert.ok(matchesReviewScope(p,'fire','unknown','unknown'));
  assert.ok(!matchesReviewScope({...p,serviceClassification:undefined},'fire','unknown','unknown'));
 });
+
+test('historical billing filters are scoped by NPI and never grant operational designations',()=>{
+ const row={npi:record.billingNpis[0],year:2024,place:'O',units:4,code:'A0427'};
+ const checked=(transportBilling:unknown[])=>checkedReviewRows('FL',[p],'eligibility',{[key]:{...record,transportBilling}});
+ for(const invalid of [{...row,npi:'1234567890'},{...row,units:0},{...row,code:'A0425'},{...row,year:2022},{...row,place:'X'}]){
+  assert.throws(()=>checked([invalid]));
+ }
+ assert.throws(()=>checked([row,row]));
+ const result=fieldReviewRows('FL','12009',[p],checked([row,{...row,code:'A0429'}]))[0];
+ assert.ok(result.flags.billedALS&&result.flags.billedBLS&&result.flags.transport);
+ assert.deepEqual(result.provider.serviceClassification?.transport,[]);
+ const other=fieldReviewRows('FL','12009',[p],checked([{...row,code:'A0434'}]))[0];
+ assert.equal(other.flags.billedALS,false);assert.equal(other.flags.billedBLS,false);
+});

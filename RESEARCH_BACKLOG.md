@@ -240,3 +240,7 @@ Continue field review where carrier billing is present but the operator remains 
 ## December 19, 2026 • Remaining retained evidence
 
 The post-#520 build leaves 12,990 additional usable source points to reach 95%, 269 directory profiles without an assigned county, 28,508 without service reports and 103,353 held relationships. Reconcile against retained operator identifiers and addresses. Withhold conflicting points, current ownership and unsupported clinical or financial assertions. Territory managers confirm current site, scope, recipient and role.
+
+## Provider evidence integration · 2026-12-20
+
+Unreported clinical and transport services require provider-specific evidence. Keep Medicare units with the billing NPI. Territory managers confirm operator, clinical tier, station and transport role. Keep conflicting counties and unmatched awards separate.

@@ -112,6 +112,21 @@ export async function loadPreferredCmsServiceEvidence(npi:string,signal?:AbortSi
  if(retained)return retained;
  return loaders.live(npi,signal,year);
 }
+export function billedTier(code:string){
+ if(['A0426','A0427','A0433'].includes(code))return 'ALS';
+ if(['A0428','A0429'].includes(code))return 'BLS';
+ return undefined;
+}
+export function transportBillingRows(edition:CmsServiceEvidence){
+ return edition.rows.flatMap(r=>r.npi===edition.npi&&isCmsTransportService(r.hcpcs)&&
+  typeof r.services==='number'&&Number.isFinite(r.services)&&r.services>0?
+  [{npi:r.npi,year:edition.reportingYear,code:r.hcpcs,place:r.placeOfService,units:r.services}]:[]);
+}
+export type BillingRow=ReturnType<typeof transportBillingRows>[number];
+export function billingRowText(row:BillingRow){
+ const tier=billedTier(row.code);
+ return row.code+' ('+row.place+') · '+row.units+' service units'+(tier?' · '+tier+' billing':'');
+}
 export function publishedCmsTransportUnits(rows:readonly CmsServiceRow[]):number|undefined{
  const reported=rows.filter(row=>isCmsTransportService(row.hcpcs)&&row.services!==null);
  return reported.length?reported.reduce((sum,row)=>sum+row.services!,0):undefined;

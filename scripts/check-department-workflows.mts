@@ -20,7 +20,7 @@ globalThis.fetch=async input=>{
  assert.ok(match,'Only built Medicare shards are allowed');
  return Response.json(read(match[1]));
 };
-const totals={states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0};
+const totals={states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -36,6 +36,28 @@ for(const state of Object.keys(stateFips)){
   const units=billing.filter(o=>o.subject==='Historical transport billing');
   assert.deepEqual(units.map(o=>o.fields.find(f=>f.field==='npi')?.value).sort(),[...facts!.medicareTransportNpis].sort(),route);
   assert.equal(flags.billing,!!units.length&&!s!.transport.length,route);
+  const expectedRows=medicare.flatMap(m=>!m?[]:m.rows.flatMap(r=>
+   r.npi===m.npi&&r.services!==null&&Number.isFinite(r.services)&&r.services>0&&
+   ['A0426','A0427','A0428','A0429','A0430','A0431','A0432','A0433','A0434'].includes(r.hcpcs)?
+    [{npi:m.npi,year:m.reportingYear,code:r.hcpcs,place:r.placeOfService,units:r.services}]:[]));
+  assert.deepEqual(facts!.transportBilling,expectedRows,route);
+  for(const [tier,codes] of [['ALS',['A0426','A0427','A0433']],['BLS',['A0428','A0429']]] as const){
+   const expected=expectedRows.some(r=>codes.some(c=>c===r.code));
+   const flag=tier==='ALS'?'billedALS':'billedBLS';
+   assert.equal(flags[flag],expected,route);
+   assert.equal(units.some(o=>o.detail.includes('· '+tier+' billing')),expected,route);
+   totals[flag]+=Number(expected);
+  }
+  totals.missingClinicalWithTier+=Number(flags.clinical&&(flags.billedALS||flags.billedBLS));
+  for(const o of reports.filter(o=>o.basis==='tx-provider-license')){
+   assert.equal(state,'TX');assert.equal(o.transport,undefined);assert.equal(o.clinical,undefined);
+   totals.txLicenses++;
+  }
+  if(p.countyBasis==='Texas matching legal name and mailing address'){
+   const expected=new Map([['TX-DSHS:license:1001153','48049'],['nppes:1972528701','48381']]);
+   assert.equal(state,'TX');assert.equal(p.county,expected.get(ref.id),route);assert.ok(!p.point);
+   totals.addressCounties++;
+  }
   const pair=reports.some(o=>o.clinical?.includes('ALS')&&o.transport?.includes('Transport'));
   assert.equal(matchesReviewScope(p,p.kind,'ALS','Transport'),pair,route);
   const plans=tpsPreparation(c,ref,now);

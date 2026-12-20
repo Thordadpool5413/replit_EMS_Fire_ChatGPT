@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2] / 'artifacts/ems-territory-intelligen
 DATA = ROOT / 'src/data/stateNativeEmsRosters.json'
 DIRECTORY = ROOT / 'dist/public/data/providers'
 WORDS = dict(dept='department', vol='volunteer', vfd='volunteer fire department',
-             fd='fire department', twp='township', twshp='township', amb='ambulance',
+             fpd='fire protection district', twnshp='township', fd='fire department', twp='township', twshp='township', amb='ambulance',
              svc='service', dist='district', incorporated='inc', corp='corporation',
              assoc='association', prot='protection', ems='emergency medical services',
              svcs='services', vfc='volunteer fire company', emt='emergency medical technician')
@@ -18,7 +18,8 @@ def clean(name):
 
 
 def pair(name, city):
-    words = re.sub(r'\be m s\b', 'ems', clean(name)).split()
+    normalized = re.sub(r'\b(fire|rescue) and (rescue|ems|emergency|ambulance|fire)\b', r'\1 \2', clean((name or '').replace('&', ' and ')))
+    words = re.sub(r'\b(e m s|v f d|v f c|f p d|f d)\b', lambda m: m[0].replace(' ', ''), normalized).split()
     name = ' '.join(WORDS.get(w, w) for w in words)
     locality = re.sub(r' (town|city) of$', '', clean(city))
     name = re.sub(r'\b(fire|engine|hose) co\b', r'\1 company', name)

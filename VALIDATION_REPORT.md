@@ -552,3 +552,9 @@ Local validation included TypeScript, the provider build, the current client reb
 Across 8,575 profiles carrying equipment, funding or purchasing flags, the local commercial check traced 35,725 account evidence events to Discovery and coaching and checked source identifiers in the draft data used by TPS. All profiles returned evidence. Nineteen procurement flags reflected project summaries without a separate procurement observation. All 19 had a product project in TPS and were excluded from direct transaction counts.
 
 GitHub verification for this increment, synchronization of the existing Replit workspace and production workflow certification remain open. The live coverage URL returned the application HTML on revision fc01024c5d00fe2ff3a1b5c9dac886b8b3333919.
+
+## Retained NPPES profile timestamp
+
+Two independent loads of the same Oregon profile produced different public field digests because the registry conversion used the current clock for a monthly release label. Passing the retained NPPES staging timestamp, consistent with national registry import, produced byte-identical public projections on repeat loads. The national assembler checks both the release label and staging timestamp for each NPPES profile. This changes provenance only. An NPI remains a billing identity.
+
+On the preceding #521 tree, the build checked 45,581 public and supplemental commercial routes, 17,829 funding records and 42,633 service capabilities. Independent arithmetic reconciled 13,752,443 field occurrences across 51 jurisdictions and 3,144 counties. A live browser check followed Oregon to Umatilla County, a linked billing profile and Discovery. The live schedule did not supply clinical level or transport authority.

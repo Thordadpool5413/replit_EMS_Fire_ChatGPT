@@ -174,7 +174,8 @@ export async function loadPublicProviderProfile(ref: ProviderProfileRef): Promis
   const municipal = billing && reviewedMunicipalAmbulance(stateCode, billing.npi, name);
   const operatingName = municipal?.serviceName ?? (billing?.alternateName && hasProviderServiceName(billing.alternateName) ? billing.alternateName : name);
   const sourceDate = source === 'USFA' ? manifest.sources.USFA.retrievedAt : manifest.sources.NPPES.reportingPeriod;
-  const identity = snapshotRegistryIdentity(row, sourceDate);
+  // NPPES reporting periods are labels. Use the same snapshot time as the registry import.
+  const identity = snapshotRegistryIdentity(row, sourceDate, source === 'NPPES' ? manifest.sources.NPPES.stagedAt : undefined);
   const location = listingLocation(row, locations);
   const enriched = enrichRegistryRow(row, locations);
   const acceptedSite = location.status === 'mapped' ? location.address : null;

@@ -256,3 +256,7 @@ Keep 2,986 unlinked NFIRS rows withheld. Territory managers can review 8,224 dep
 ## Department award review · 2026-12-20
 
 Territory managers should confirm current funding balances, installed equipment and decision authority with the operator. Retained project descriptions include buildings and other non-device projects. Historical grants and contract recipient records remain scoped to the original recipient.
+
+## Roster operating names · 2026-12-20
+
+Continue holding collisions, former names, cross-county disagreements, service areas and unmatched identities separately. Have territory managers confirm operator, current authority and site scope. No additional provider records were acquired.

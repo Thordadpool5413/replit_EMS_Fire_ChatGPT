@@ -578,3 +578,7 @@ TypeScript, 1,225 application tests and 386 Python tests passed locally. The nat
 ## Department award review · 2026-12-20
 
 Local application tests (1,226) and TypeScript passed. A separate client build against retained provider snapshots matched 17,770 transactions to 8,507 profiles. It preserved 48 negative amounts, 42 zero amounts and 2,254 project descriptions. Chromium verified Florida filters at 1,366 px, including negative adjustments, and a Brevard County search at 390 px. Three of 23 county profiles had awards. The expanded record showed the source amount to the cent. The national CI replay now compares all state award rows with the matching profile key. Live publication remains separate.
+
+## Roster operating names · 2026-12-20
+
+The retained comparison against 295bd80 identified 22 unique operating names and six more Connecticut name matches. The preliminary comparison projects 27 additional profiles with designations, 21 with clinical levels and 21 with transport scope. These groups overlap. National verification independently reconstructs each type 3 match from the pinned report and checks the published alias and designation. The department workflow replay checks the same identity in TPS, Discovery and coaching.

@@ -276,3 +276,7 @@ Department field review shows positive 2024 NFIRS rescue and EMS activity with a
 ## Department award review · 2026-12-20
 
 Resolve state award rows using the same primary profile key as the department brief. Display each source transaction separately, including zero amounts and de-obligations. Never infer available funds, installations or replacement dates from award text.
+
+## Roster operating names · 2026-12-20
+
+Match only explicit NPPES type 3 names on the same state NPI, require a unique roster name and city, retain supplied county agreement and exclude competing identities. Preserve legal suffixes and unit numbers. Service designations come from the state roster.

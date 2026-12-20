@@ -208,3 +208,16 @@ test('Maine, Connecticut, North Dakota, Vermont, and Indiana native rosters clas
   if(code==='CT')assert.deepEqual(got.transport,[]);
  }
 });
+
+test('a retained operating name is specific to the NPI, reporting state and credential',async()=>{
+ const {operatingName,rosterIdentity}=await import('./rosterOperatingNames');
+ const {rosterServiceObservation}=await import('./providerServiceClassification');
+ const ref={state:'ND',source:'registry',id:'nppes:1710047162'};
+ const item=rosterServiceObservation('ND','150')!;
+ assert.equal(operatingName(ref),'Jamestown Area Ambulance');
+ assert.match(rosterIdentity(ref,item)!,/Jamestown Area Ambulance/);
+ assert.equal(rosterIdentity({...ref,state:'MT'},item),undefined);
+ assert.equal(rosterIdentity(ref,{...item,credentialId:'142'}),undefined);
+ assert.deepEqual(item.clinical,['ALS']);
+ assert.deepEqual(item.transport,['Transport']);
+});

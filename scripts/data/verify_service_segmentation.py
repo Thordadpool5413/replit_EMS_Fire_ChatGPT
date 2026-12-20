@@ -523,6 +523,15 @@ def verify_vendor_population(snapshot,actual,matrix):
             'national':actual['national'],'scope':'Independent arithmetic of retained dated in-service observations and canonical geography. Neither denominator establishes live installed base or total market share. County/provider and vendor associations can overlap.'}
 
 def verify_native_routes():
+    import zipfile, hashlib
+    with zipfile.ZipFile('scripts/data/evidence/primary-nppes-other-names/2026-11-26/original.zip') as bundle:
+        raw = bundle.read('report.json')
+    assert hashlib.sha256(raw).hexdigest() == '93a4efffc6a859b480394e0b8530857a97e605e01e3f83da7b7db7ad1e04e518'
+    dbas = defaultdict(list)
+    for entry in json.loads(raw)['selectedNativeRows']:
+        n = entry['native']
+        if n['Provider Other Organization Name Type Code']=='3':
+            dbas['registry/nppes:'+n['NPI']].append((entry['sourceRowNumber'],n['Provider Other Organization Name']))
     roster = read(Path('artifacts/ems-territory-intelligence/src/data/stateNativeEmsRosters.json'))
     def pair(name, city):
         return tuple(re.sub('[^a-z0-9]+',' ',(v or '').lower()).strip() for v in (name,city))
@@ -534,7 +543,7 @@ def verify_native_routes():
                         ('fpd','fire protection district'),('twnshp','township'),('dept','department'),('vol','volunteer'),('vfd','volunteer fire department'),
                         ('fd','fire department'),('twp','township'),('twshp','township'),('amb','ambulance'),
                         ('svc','service'),('dist','district'),('incorporated','inc'),('corp','corporation'),
-                        ('assoc','association'),('prot','protection'),('e m s','ems'),
+                        ('assn','association'),('assoc','association'),('prot','protection'),('e m s','ems'),
                         ('ems','emergency medical services'),('svcs','services'),
                         ('vfc','volunteer fire company'),('emt','emergency medical technician')]
         for abbreviation, full in replacements:
@@ -543,6 +552,8 @@ def verify_native_routes():
         name = re.sub(r'\b(fire|engine|hose) co\b', r'\1 company', name)
         name = re.sub(r'\b(ambulance|rescue|medical) services\b', r'\1 service', name)
         name = re.sub(r'^(?:town|city|village) of (?='+re.escape(city)+r' fire )','',name)
+        if name.endswith(' inc the'):
+            name='the '+name.removesuffix(' the')
         return name,city
     counts = {}
     for state, data in roster['states'].items():
@@ -563,6 +574,10 @@ def verify_native_routes():
         expanded_registry = defaultdict(list)
         for route, provider in directory.items():
             expanded_registry[expanded(pair(provider['name'].replace('&',' and '),provider.get('city')))].append(route)
+        dba_index = defaultdict(set)
+        for route, provider in directory.items():
+            for number,name in dbas.get(route,[]):
+                dba_index[expanded(pair(name.replace('&',' and '),provider.get('city')))].add(route)
         native_rows = {r[0]:r for r in data['rows']}
         expected = []
         for link in data['exactNativeLinks']:
@@ -571,9 +586,17 @@ def verify_native_routes():
             route = 'neris/'+key[6:] if key.startswith('NERIS:') else 'registry/'+key.replace('NPI:', 'nppes:').replace('FDID:', 'usfa:')
             assert all(source) and route in directory, (state,link)
             if 'matchBasis' in link:
-                assert link['matchBasis']=='unique-expanded-name-city'
                 identity = identities[link['licenseId']]
-                assert normalized[identity]==1 and expanded_registry[identity]==[route], (state,link)
+                assert normalized[identity]==1
+                if link['matchBasis']=='unique-nppes-dba-city':
+                    assert not expanded_registry[identity] and dba_index[identity]=={route}, (state,link)
+                    assert (link['otherNameRow'],link['operatingName']) in dbas[route]
+                    assert expanded(pair(link['operatingName'].replace('&',' and '),directory[route]['city']))==identity
+                    assert link['operatingName'] in directory[route]['aliases']
+                    assert directory[route].get('county') and sum(l['key']==key for l in data['exactNativeLinks'])==1
+                else:
+                    assert link['matchBasis']=='unique-expanded-name-city'
+                    assert expanded_registry[identity]==[route], (state,link)
                 assert not directory[route].get('countyConflict')
                 if 'county' in data['columns']:
                     reported = native_rows[link['licenseId']][data['columns'].index('county')]

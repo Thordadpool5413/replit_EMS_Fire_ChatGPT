@@ -9,6 +9,7 @@ import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligen
 import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
 import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
+import {operatingName} from '../artifacts/ems-territory-intelligence/src/services/rosterOperatingNames';
 import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
 import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
 import {attachDirectoryServiceEdition} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
@@ -32,7 +33,7 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  assert.ok(!incidents.has(state+'/'+route));
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
-const totals={awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const totals={operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -97,6 +98,12 @@ for(const state of Object.keys(stateFips)){
   const plans=tpsPreparation(c,ref,now);
   assert.equal(new Set(plans.map(x=>x.family)).size,4,route);
   const tps=tpsServicePreparation(c,ref)??[];
+  const dba=operatingName(ref);
+  if(dba){
+   assert.ok(p.aliases?.includes(dba),route);
+   assert.ok(tps.some(o=>o.detail.includes(dba)&&o.detail.includes(ref.id.slice(6))&&o.detail.includes('NPPES type 3')),route);
+   totals.operatingNames++;
+  }
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
   assert.equal(tps.length,reports.length+billing.length,route);

@@ -312,3 +312,7 @@ State selection and county field review now expose historical rescue and EMS act
 ## Department award review · 2026-12-20
 
 The department review in national, state and county navigation now supports award and project search, signed transactions, source links and separate inventory evidence. Continue using department profiles for purchasing qualification.
+
+## Roster operating names · 2026-12-20
+
+Recover roster credentials through unique operating names and locality. Preserve the canonical profile and its geography. Use the operating name in search, profile service evidence and commercial preparation.

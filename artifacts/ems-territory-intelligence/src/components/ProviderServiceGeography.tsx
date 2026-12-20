@@ -1,3 +1,4 @@
+import {rosterIdentity} from '../services/rosterOperatingNames';
 import {useServiceNavigation} from './ServiceNavigation';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
@@ -14,6 +15,7 @@ export function DirectoryDesignation({row}:{row:DirectoryProvider}){
  {s.conflictingMedicalScope?' · Conflicting medical scope':s.noMedicalReported?' · No medical services reported':''}
  {s.communityParamedicine?' · Community paramedicine':''}
  {s.observations.some(o=>o.basis==='tx-provider-license')&&<span className="block">Texas EMS provider license on file. Confirm clinical level and transport separately.</span>}
+ {s.observations.map(o=>rosterIdentity(row.ref,o)).filter(Boolean).map(label=><span className="block" key={label}>{label}</span>)}
  {pairs.length>0?<span className="block font-medium" data-testid="reported-service-pairs">Reported together: {pairs.join(' / ')}</span>:
  s.clinical.length>0&&s.transport.length>0?<span className="block">No linked clinical and transport designation reported</span>:null}</p>;
 }

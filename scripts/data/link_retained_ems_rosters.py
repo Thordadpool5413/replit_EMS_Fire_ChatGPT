@@ -1,5 +1,7 @@
 from collections import Counter, defaultdict
 import json
+import hashlib
+import zipfile
 import re
 from pathlib import Path
 
@@ -9,7 +11,7 @@ DIRECTORY = ROOT / 'dist/public/data/providers'
 WORDS = dict(dept='department', vol='volunteer', vfd='volunteer fire department',
              fpd='fire protection district', twnshp='township', fd='fire department', twp='township', twshp='township', amb='ambulance',
              svc='service', dist='district', incorporated='inc', corp='corporation',
-             assoc='association', prot='protection', ems='emergency medical services',
+             assn='association', assoc='association', prot='protection', ems='emergency medical services',
              svcs='services', vfc='volunteer fire company', emt='emergency medical technician')
 
 
@@ -24,6 +26,8 @@ def pair(name, city):
     locality = re.sub(r' (town|city) of$', '', clean(city))
     name = re.sub(r'\b(fire|engine|hose) co\b', r'\1 company', name)
     name = re.sub(r'\b(ambulance|medical|rescue) services\b', r'\1 service', name)
+    if name.endswith(' inc the'):
+        name = 'the ' + name[:-4]
     # Only a municipal prefix repeating the exact locality can be elided.
     for prefix in ('city of ', 'town of ', 'village of '):
         if name.startswith(prefix + locality + ' fire '):
@@ -65,7 +69,58 @@ def additional(state, data, providers, counties):
             yield dict(licenseId=row[0], key=key, matchBasis='unique-expanded-name-city')
 
 
+def retained_dbas():
+    archive = Path(__file__).parent/'evidence/primary-nppes-other-names/2026-11-26/original.zip'
+    with zipfile.ZipFile(archive) as bundle:
+        raw = bundle.read('report.json')
+    if hashlib.sha256(raw).hexdigest() != '93a4efffc6a859b480394e0b8530857a97e605e01e3f83da7b7db7ad1e04e518':
+        raise ValueError('Unexpected NPPES other-name edition')
+    aliases = defaultdict(list)
+    for record in json.loads(raw)['selectedNativeRows']:
+        item = record['native']
+        if item['Provider Other Organization Name Type Code']=='3':
+            aliases['NPI:'+item['NPI']].append((item['Provider Other Organization Name'],record['sourceRowNumber']))
+    return aliases
+
+
+def operating_names(state,data,providers,counties,aliases):
+    # Require a unique provider across both primary and explicit DBA names.
+    # Repeat filings for a single NPI do not create additional departments.
+    index = defaultdict(dict)
+    primary = set()
+    for provider in providers:
+        city = provider.get('city')
+        primary.add(pair(provider['name'],city))
+        ref = provider['ref']
+        if ref['source']!='registry' or ref['state']!=state or not re.fullmatch(r'nppes:[12][0-9]{9}',ref['id']):
+            continue
+        key = 'NPI:'+ref['id'][6:]
+        for name,number in aliases.get(key,[]):
+            index[pair(name,city)].setdefault(key,(provider,name,number))
+    columns = data['columns']
+    identities = {r[0]:pair(r[1],r[columns.index('city')]) for r in data['rows']}
+    counts = Counter(identities.values())
+    used = {entry['key'] for entry in data['exactNativeLinks']}
+    known = {entry['licenseId'] for entry in data['exactNativeLinks']}
+    candidates = []
+    for row in data['rows']:
+        identity = identities[row[0]]
+        if row[0] in known or not all(identity) or identity in primary or counts[identity]!=1 or len(index[identity])!=1:
+            continue
+        key,(provider,name,number) = next(iter(index[identity].items()))
+        if key in used or provider.get('countyConflict') or not provider.get('county'):
+            continue
+        if 'county' in columns:
+            county = counties.get(provider['county'],'').removesuffix(' County')
+            if not county or clean(county)!=clean(row[columns.index('county')]):
+                continue
+        candidates.append(dict(licenseId=row[0],key=key,matchBasis='unique-nppes-dba-city',operatingName=name,otherNameRow=number))
+    frequency = Counter(c['key'] for c in candidates)
+    yield from (c for c in candidates if frequency[c['key']]==1)
+
+
 def extend(payload):
+    aliases = retained_dbas()
     counties = json.loads((ROOT/'public/registry/national/index.json').read_bytes())['countyNames']
     for state, data in payload['states'].items():
         if not data.get('exactNativeLinks'):
@@ -74,7 +129,9 @@ def extend(payload):
         providers = json.loads((DIRECTORY/(state+'.json')).read_bytes())
         extra = list(additional(state, data, providers, counties))
         data['exactNativeLinks'].extend(extra)
-        print(state, len(extra))
+        linked = list(operating_names(state,data,providers,counties,aliases))
+        data['exactNativeLinks'].extend(linked)
+        print(state,len(extra),len(linked))
 
 
 if __name__ == '__main__':

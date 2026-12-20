@@ -300,3 +300,7 @@ The local increment after #520 adds 27 roster observations, 91 historical grant 
 ## Provider evidence integration · 2026-12-20
 
 Connect dated Texas provider licenses, native EMS roster variants, matched Texas address counties and county-gated grant names. Check billed tiers independently in state and county review, Discovery, TPS and coaching. Publication and production persistence remain separate checks.
+
+## County roster integration · 2026-12-20
+
+Review the distinct service levels and transport types reported on each roster row before attaching a credential to a provider. Recheck geographic filters when the retained rosters change.

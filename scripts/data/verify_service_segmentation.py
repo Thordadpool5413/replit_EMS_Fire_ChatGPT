@@ -356,7 +356,9 @@ def verify_kentucky_license_scope(population, roster, locations, identity_ledger
     def street(value):
         return ' '.join(abbreviations.get(v,v) for v in norm(value).split())
     def fingerprint(name,address,city,state,zip_code):
-        return norm(name),street(address),norm(city),state,str(zip_code or '')[:5]
+        name=re.sub(r'\b1ST\b','FIRST',norm(name))
+        name=re.sub(r'\bEMS\b','EMERGENCY MEDICAL SERVICES',name)
+        return name,street(address),norm(city),state,str(zip_code or '')[:5]
     by_fingerprint=defaultdict(list)
     for l in locations:
         address=l.get('address') or {}

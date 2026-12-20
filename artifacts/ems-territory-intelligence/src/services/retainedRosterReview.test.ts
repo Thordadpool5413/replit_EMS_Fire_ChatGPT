@@ -89,3 +89,34 @@ test('schedule navigation requires a unique same-state billing profile and never
  assert.equal(scheduleAccounts('OR',[{...p,ref:{...p.ref,id:'nppes:0000000000'}}]).size,0);
  assert.equal(scheduleAccounts('OR',[{...p,ref:{...p.ref,source:'neris'}}]).size,0);
 });
+
+import {rosterServiceObservation} from './providerServiceClassification';
+import {rosterCountyMatch} from './retainedRosterReview';
+import type {DirectoryProvider} from './providerCatalog';
+
+test('Kentucky county listings exclude out-of-state addresses even with identical county names',()=>{
+ const names={'21109':'Jackson County','21041':'Carroll County','21121':'Knox County'};
+ for(const fips of Object.keys(names)){
+  const rows=rosterReview('KY',fips,names)!.rows;
+  assert.ok(rows.every(r=>r[11]==='KY'));
+ }
+ const roster=rosterReview('KY')!;
+ const local=roster.rows.filter(r=>r[11]==='KY');
+ assert.equal(local.length,213);
+ for(const r of local){
+  const o=rosterServiceObservation('KY',String(r[1]))!;
+  assert.equal(o.original,r[5]+' · '+r[6]);
+  for(const tier of ['ALS','BLS'] as const)assert.equal(o.clinical?.includes(tier),String(r[5]).includes(tier));
+  if(r[6]==='Rescue'||r[6]==='Community Paramedicine'||r[6]==='Critical Care (Ground)')assert.deepEqual(o.transport,[]);
+ }
+ assert.equal(rosterServiceObservation('WA','1428'),undefined);
+});
+
+test('profile county placement requires a unique in-state conflict-free record',()=>{
+ const p={county:'09110',ref:{state:'CT',source:'registry',id:'usfa:CT:03123'}} as DirectoryProvider;
+ assert.ok(rosterCountyMatch('CT','09110',p));
+ assert.ok(!rosterCountyMatch('ND','09110',p));
+ assert.ok(!rosterCountyMatch('CT','09120',p));
+ assert.ok(!rosterCountyMatch('CT','09110',null));
+ assert.ok(!rosterCountyMatch('CT','09110',{...p,countyConflict:{registry:'09110',streetMatch:'09120'}}));
+});

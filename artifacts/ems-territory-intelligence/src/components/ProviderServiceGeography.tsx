@@ -79,13 +79,16 @@ function ClassificationSummary({state,county}:{state:string;county?:string}){
  <p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
 }
 
-import {rosterReview,rosterDepartments,isRateState,scheduleAccounts} from '../services/retainedRosterReview';
+import {rosterServiceObservation} from '../services/providerServiceClassification';
+import {byProfileCounty,rosterCountyMatch,rosterReview,rosterDepartments,isRateState,scheduleAccounts} from '../services/retainedRosterReview';
 
 function LocalRoster({state,county}:{state:string;county?:string}){
  const {manifest}=useNationalSourceDirectory();
  const [limit,setLimit]=React.useState(15);
  const rates=isRateState(state);
- const review=React.useMemo(()=>rosterReview(state,rates?undefined:county,manifest?.countyNames),[state,county,manifest,rates]);
+ const [level,setLevel]=React.useState(''),[mode,setMode]=React.useState('');
+ const scoped=!!county&&byProfileCounty(state);
+ const review=React.useMemo(()=>rosterReview(state,scoped?undefined:county,manifest?.countyNames),[state,county,manifest,scoped]);
  const [opened,setOpened]=React.useState(false);
  const [search,setSearch]=React.useState('');
  const links=useQuery({queryKey:['service-drill',state],enabled:opened&&!!review,
@@ -94,25 +97,44 @@ function LocalRoster({state,county}:{state:string;county?:string}){
  if(!review?.rows.length)return null;
  const {source,columns,isSchedule}=review;
  const keyIndex=columns.indexOf(isSchedule?'npi':'licenseId');
- const scoped=!!county&&isSchedule;
- const rows=scoped?review.rows.filter(row=>{const account=departments.get(String(row[keyIndex]));return account&&!account.countyConflict&&account.county===county}):review.rows;
+
+ const rows=scoped?review.rows.filter(row=>{const account=departments.get(String(row[keyIndex]));return rosterCountyMatch(state,county!,account)}):review.rows;
  const term=search.trim().toLowerCase();
- const filtered=term?rows.filter(r=>r.some(value=>String(value??'').toLowerCase().includes(term))):rows;
+ const records=rows.map(row=>({row,designation:rosterServiceObservation(state,String(row[keyIndex]))}));
+ const levels=[...new Set(records.flatMap(r=>r.designation?.clinical??[]))];
+ const modes=[...new Set(records.flatMap(r=>r.designation?.transport??[]))];
+ const filtered=records.filter(({row,designation})=>
+  (!term||row.some(value=>String(value??'').toLowerCase().includes(term)))&&
+  (!level||designation?.clinical?.some(v=>v===level))&&(!mode||designation?.transport?.some(v=>v===mode)));
+
  return <details onToggle={event=>setOpened(event.currentTarget.open)} className="min-w-0 border-t py-2 [overflow-wrap:anywhere]" data-testid="local-roster">
-  <summary className="min-h-11 cursor-pointer">{scoped?'Ground ambulance schedules by billing profile county':isSchedule?'Ground ambulance rate schedule':'Source roster'}{(!scoped||links.isSuccess)&&<> · {rows.length} {county?'county':'state'} records</>}</summary>
+  <summary className="min-h-11 cursor-pointer">{scoped?(isSchedule?'Ground ambulance schedules by billing profile county':'Agency roster by department profile county'):isSchedule?'Ground ambulance rate schedule':'Source roster'}{(!scoped||links.isSuccess)&&<> · {rows.length} {county?'county':'state'} records</>}</summary>
   <p><a href={source.directoryUrl}>{source.authority}</a> · Observed {source.observedOn}</p>
-  <p>{isSchedule?'Scheduled codes can include future rates. They do not establish operating capability.':'Records include unmatched agencies. County refers to the source address or listing. Confirm operating locations and current service with the agency.'} Counts are separate from unique directory providers.</p>
-  {scoped&&<p>Grouped by the billing profile’s primary county. Rates may apply elsewhere. Unlinked rows remain in the state schedule.</p>}
+  {(!scoped||isSchedule)&&<p>{isSchedule?'Scheduled codes can include future rates. They do not establish operating capability.':'Records include unmatched agencies. County refers to the source address or listing. Confirm operating locations and current service with the agency.'} Counts are separate from unique directory providers.</p>}
+  {scoped&&!isSchedule&&<p>Grouped by the linked department’s primary county. The source omits county. Unmatched and disputed records remain in the state roster.</p>}
+  {scoped&&isSchedule&&<p>Grouped by the billing profile’s primary county. Rates may apply elsewhere. Unlinked rows remain in the state schedule.</p>}
   {links.isFetching&&<p role="status">Checking profile links…</p>}
   <label className="block">Search this source
    <input type="search" className="block w-full min-h-11 px-2 border rounded" value={search} onChange={e=>{setSearch(e.target.value);setLimit(15)}} placeholder={isSchedule?'Name, billing NPI or code':'Agency, city or license ID'}/>
   </label>
+  {(levels.length>0||modes.length>0)&&<fieldset className="grid gap-2 py-2 sm:grid-cols-2">
+   <legend>Reported on the same roster record</legend>
+   {levels.length>0&&<label className="min-w-0">Clinical level
+    <select className="block min-h-11 w-full rounded border px-2" value={level} onChange={e=>{setLevel(e.target.value);setLimit(15)}}>
+     <option value="">All levels</option>{levels.map(v=><option key={v}>{v}</option>)}
+    </select></label>}
+   {modes.length>0&&<label className="min-w-0">Transport
+    <select className="block min-h-11 w-full rounded border px-2" value={mode} onChange={e=>{setMode(e.target.value);setLimit(15)}}>
+     <option value="">All transport statuses</option>{modes.map(v=><option key={v}>{v}</option>)}
+    </select></label>}
+  </fieldset>}
   {(!scoped||links.isSuccess)&&<p role="status">{filtered.length} of {rows.length} source records</p>}
   {links.isError&&<button type="button" className="workspace-button min-h-11" onClick={()=>void links.refetch()}>Retry department links</button>}
-  <ul>{filtered.slice(0,limit).map((row,i)=>{
+  <ul>{filtered.slice(0,limit).map(({row,designation})=>{
    const provider=departments.get(String(row[keyIndex]));
-   return <li key={i} className="border-t py-2">
+   return <li key={String(row[keyIndex])} className="border-t py-2">
    <strong>{String(row[columns.indexOf('name')])}</strong>
+   {designation&&<p className="font-medium">Roster record · {[...(designation.clinical??[]),...(designation.transport??[]),...(designation.communityParamedicine?['Community paramedicine']:[])].join(' · ')||designation.original}</p>}
    <p>{columns.flatMap((col,j)=>col==='name'||row[j]==null||row[j]===''?[]:[col.replace(/[A-Z]/g,c=>' '+c.toLowerCase())+' · '+(Array.isArray(row[j])?row[j].join(', '):String(row[j]))]).join(' | ')}</p>
    {(provider?<><a className="inline-flex items-center min-h-11 underline" href={providerProfileHref(provider.ref)}>Open {isSchedule?'billing profile · ':''}{provider.name} · {provider.kind.toUpperCase()}</a>
     {!isSchedule&&<DirectoryDesignation row={provider}/>}</>:links.isSuccess?<p>{isSchedule?'No unique billing profile link':provider===null?'Multiple department matches':'Department link unresolved'}</p>:null)}

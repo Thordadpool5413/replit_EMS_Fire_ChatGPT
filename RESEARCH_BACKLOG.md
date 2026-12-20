@@ -244,3 +244,7 @@ The post-#520 build leaves 12,990 additional usable source points to reach 95%, 
 ## Provider evidence integration · 2026-12-20
 
 Unreported clinical and transport services require provider-specific evidence. Keep Medicare units with the billing NPI. Territory managers confirm operator, clinical tier, station and transport role. Keep conflicting counties and unmatched awards separate.
+
+## County roster integration · 2026-12-20
+
+Keep unresolved Connecticut and North Dakota roster rows at state scope. County filters require a single linked department with an undisputed primary county. Retain Kentucky licenses listing out-of-state addresses in the statewide roster only.

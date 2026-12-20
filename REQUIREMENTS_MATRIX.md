@@ -264,3 +264,7 @@ Geographic placement, service reports, commercial delivery and release verificat
 ## Provider evidence integration · 2026-12-20
 
 Partial delivery for service and commercial scope. See DATA_DISPLAY_MAPPING.json sharedServiceClassificationGeography, scripts/check-department-workflows.mts and scripts/data/verify_service_segmentation.py. A provider license alone supplies neither clinical tier nor transport designation.
+
+## County roster integration · 2026-12-20
+
+Partial operational and geographic recovery. ProviderServiceGeography now filters individual roster credentials separately from directory providers. See retainedRosterReview.test.ts and the Kentucky address replay in verify_service_segmentation.py.

@@ -54,7 +54,7 @@ for(const state of Object.keys(stateFips)){
    totals.txLicenses++;
   }
   if(p.countyBasis==='Texas matching legal name and mailing address'){
-   const expected=new Map([['TX-DSHS:license:1001153','48049'],['nppes:1972528701','48381']]);
+   const expected=new Map([['TX-DSHS:license:1001153','48049'],['nppes:1972528701','48381'],['TX-DSHS:license:1001137','48439']]);
    assert.equal(state,'TX');assert.equal(p.county,expected.get(ref.id),route);assert.ok(!p.point);
    totals.addressCounties++;
   }
@@ -80,6 +80,7 @@ for(const state of Object.keys(stateFips)){
 }
 const national=read('service-segmentation-national').summary;
 assert.equal(totals.states,51);
+assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
 assert.equal(totals.profiles,national.providers);
 assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
 console.log(JSON.stringify(totals));

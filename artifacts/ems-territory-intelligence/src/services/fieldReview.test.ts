@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
+import {checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
 import type {DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 
@@ -78,4 +78,21 @@ test('historical billing filters are scoped by NPI and never grant operational d
  assert.deepEqual(result.provider.serviceClassification?.transport,[]);
  const other=fieldReviewRows('FL','12009',[p],checked([{...row,code:'A0434'}]))[0];
  assert.equal(other.flags.billedALS,false);assert.equal(other.flags.billedBLS,false);
+});
+
+test('historical rescue reports are a subset and never confer a designation',()=>{
+ const department={...p,ref:{...p.ref,id:'usfa:FL:00015'}};
+ const k=reviewKey(department),coverage={[k]:['brief.identity','nfirs']};
+ const parse=(pair:unknown)=>checkedActivityRows('FL',[department],coverage,{'00015':pair});
+ for(const bad of [[0,0],[1,2],[4,-1],[5,2.5],['2',1],[3],null])assert.throws(()=>parse(bad));
+ assert.throws(()=>checkedActivityRows('FL',[department,department],coverage,{}));
+ assert.throws(()=>checkedActivityRows('FL',[department],coverage,{'15':[3,2]}));
+ assert.deepEqual(checkedActivityRows('FL',[department],{[k]:['brief.identity']},{'00015':[3,2]}),{});
+ const rows=(county:string,pair:number[])=>fieldReviewRows('FL',county,[department],undefined,coverage,parse(pair));
+ const row=rows('12095',[3,2])[0];
+ assert.ok(row.flags.rescueWithoutDesignation&&row.flags.rescue&&row.flags.clinical&&row.flags.transport);
+ assert.equal(rows('12001',[3,2]).length,0);
+ assert.equal(rows('12009',[3,0])[0].activity?.rescueEms,0);
+ assert.equal(rows('12009',[3,0])[0].flags.rescue,false);
+ assert.equal(fieldReviewRows('FL',undefined,[department])[0].flags.rescue,undefined);
 });

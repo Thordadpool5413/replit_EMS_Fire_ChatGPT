@@ -248,3 +248,7 @@ Unreported clinical and transport services require provider-specific evidence. K
 ## County roster integration · 2026-12-20
 
 Keep unresolved Connecticut and North Dakota roster rows at state scope. County filters require a single linked department with an undisputed primary county. Retain Kentucky licenses listing out-of-state addresses in the statewide roster only.
+
+## Department incident review · 2026-12-20
+
+Keep 2,986 unlinked NFIRS rows withheld. Territory managers can review 8,224 departments with positive rescue and EMS reports and no service designation. Confirm current operating sites, clinical level and transport responsibility separately.

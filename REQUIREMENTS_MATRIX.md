@@ -268,3 +268,7 @@ Partial delivery for service and commercial scope. See DATA_DISPLAY_MAPPING.json
 ## County roster integration · 2026-12-20
 
 Partial operational and geographic recovery. ProviderServiceGeography now filters individual roster credentials separately from directory providers. See retainedRosterReview.test.ts and the Kentucky address replay in verify_service_segmentation.py.
+
+## Department incident review · 2026-12-20
+
+Department field review shows positive 2024 NFIRS rescue and EMS activity with an independent missing designation filter. A reported zero remains visible. Missing links stay blank. Activity must never become a service designation or county incident total.

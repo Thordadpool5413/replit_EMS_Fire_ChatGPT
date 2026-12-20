@@ -4993,6 +4993,7 @@
       "limits": "Separate unresolved research projection; no change to verified route, geography, provider observation counts or commercial calculations; end user confirms or corrects original relationship."
     },
     "sharedServiceClassificationGeography": {
+      "incidentActivity": "DepartmentFieldReview uses exact state and registry FDID plus nfirs evidence presence to show 2024 NFIRS rescue and EMS reports within primary reports. National state selection and county views support positive activity and missing designation filters. Counts remain department-wide and independent of clinical and transport status.",
       "sourceRoster": "ProviderServiceGeography filters individual source rows by reported clinical level and transport on that same credential. Kentucky requires an in-state address for county listing. Connecticut and North Dakota use only uniquely linked, undisputed directory counties, separate from service areas.",
       "source": "Canonical classifyProviderServices including dated Texas EMS provider licenses, native roster links and linked Missouri credentials",
       "billingReview": "eligibility-facts-{state}.json transportBilling keyed by canonical route, billing NPI, reporting year, HCPCS and place of service. Positive historical units only. DepartmentFieldReview at state and county level, provider billing questions in Discovery, TPS and coaching. Excluded from operational filters.",

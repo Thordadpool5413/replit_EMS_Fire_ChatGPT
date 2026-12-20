@@ -570,3 +570,7 @@ Billing matches include 3,868 profiles with historical ALS codes and 4,657 with 
 Local Vite build, 1,224 application tests, 386 Python tests, national service segmentation, coverage checks and department workflows passed. All 45,581 profiles produced four product plans each. Exact addresses and expanded organization names matched Kentucky licenses 1428 and 1118. Both added ALS, BLS and transport evidence. The national replay leaves 27,899 missing service designations, 32,424 missing clinical levels and 32,919 missing transport designations.
 
 Local Chromium opened Shelby County EMS from statewide and county searches. At 1,366 px, the Capitol Planning Region showed 19 linked rows across pagination. At 390 px, Cass County showed five. The filters remained within the available width. These are directory groupings only. Production publication was not tested for this patch.
+
+## Department incident review · 2026-12-20
+
+TypeScript, 1,225 application tests and 386 Python tests passed locally. The national department replay compared 45,581 profiles with reconciliation records across 51 jurisdictions. All 18,711 matched incident pairs agreed, including 839 reported zeros. Of 17,872 positive rescue and EMS rows, 8,224 lacked a service designation. The replay excluded 2,986 held incident identities and exercised 182,324 product plans. This does not certify production or establish current capabilities.

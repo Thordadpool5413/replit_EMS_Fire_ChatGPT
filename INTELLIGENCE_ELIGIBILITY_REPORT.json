@@ -3,7 +3,7 @@
   "snapshotDate": "2026-12-02",
   "population": "Canonical public directory profiles; not independently verified active legal providers",
   "policySha256": "ebb3ed57e9a3735b6ba5f0c23f7b9b99903aa2381dc8ded8aea4276370ea8d58",
-  "coverageSha256": "a8688ad6b7d07a5d625834280c50a96eab069fb7ae25e32615de7c5ab6e6b2a7",
+  "coverageSha256": "f44b7c1888fee947b2b711c5ded48fd1465d777047803906fafeca8b99a6640e",
   "targetPercent": 95,
   "certification": {
     "status": "not_certified",
@@ -380,13 +380,13 @@
         "unknown": 0,
         "conflict": 0,
         "sourceReportedOutside": 0,
-        "presentDocumented": 45315,
+        "presentDocumented": 45319,
         "presentProvisional": 0,
         "presentUnknown": 0,
         "presentConflict": 0,
         "presentOutside": 0,
         "potential": 45581,
-        "presentPotential": 45315,
+        "presentPotential": 45319,
         "target95Presence": 43302,
         "gapTo95Presence": 0
       },
@@ -716,15 +716,15 @@
         "unknown": 0,
         "conflict": 0,
         "sourceReportedOutside": 0,
-        "presentDocumented": 8611,
+        "presentDocumented": 8612,
         "presentProvisional": 0,
         "presentUnknown": 0,
         "presentConflict": 0,
         "presentOutside": 0,
         "potential": 45581,
-        "presentPotential": 8611,
+        "presentPotential": 8612,
         "target95Presence": 43302,
-        "gapTo95Presence": 34691
+        "gapTo95Presence": 34690
       },
       "nfirs": {
         "documented": 45581,
@@ -4284,13 +4284,13 @@
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1360,
+          "presentDocumented": 1361,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
           "potential": 1364,
-          "presentPotential": 1360,
+          "presentPotential": 1361,
           "target95Presence": 1296,
           "gapTo95Presence": 0
         },
@@ -23772,13 +23772,13 @@
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 679,
+          "presentDocumented": 680,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
           "potential": 681,
-          "presentPotential": 679,
+          "presentPotential": 680,
           "target95Presence": 647,
           "gapTo95Presence": 0
         },
@@ -28446,13 +28446,13 @@
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 2395,
+          "presentDocumented": 2396,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
           "potential": 2453,
-          "presentPotential": 2395,
+          "presentPotential": 2396,
           "target95Presence": 2331,
           "gapTo95Presence": 0
         },
@@ -33122,13 +33122,13 @@
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 447,
+          "presentDocumented": 448,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
           "potential": 448,
-          "presentPotential": 447,
+          "presentPotential": 448,
           "target95Presence": 426,
           "gapTo95Presence": 0
         },
@@ -37358,15 +37358,15 @@
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 45,
+          "presentDocumented": 46,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
           "potential": 309,
-          "presentPotential": 45,
+          "presentPotential": 46,
           "target95Presence": 294,
-          "gapTo95Presence": 249
+          "gapTo95Presence": 248
         },
         "nfirs": {
           "documented": 309,
@@ -43948,14 +43948,14 @@
       }
     },
     "CA": {
-      "profiles": 4,
+      "profiles": 3,
       "directoryKinds": {
         "combined": 1,
-        "ems": 3
+        "ems": 2
       },
       "scopes": {
         "directory": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -43963,13 +43963,13 @@
         },
         "medical": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "billing": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -43977,7 +43977,7 @@
         },
         "transport": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
@@ -43987,28 +43987,28 @@
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 4
+          "sourceReportedOutside": 3
         }
       },
       "metrics": {
         "brief.identity": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 4,
+          "presentDocumented": 3,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
-          "presentPotential": 4,
-          "target95Presence": 4,
+          "potential": 3,
+          "presentPotential": 3,
+          "target95Presence": 3,
           "gapTo95Presence": 0
         },
         "directoryCounty": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44018,13 +44018,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "profileMapPoint": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44034,29 +44034,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.people": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 4,
+          "presentDocumented": 3,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
-          "presentPotential": 4,
-          "target95Presence": 4,
+          "potential": 3,
+          "presentPotential": 3,
+          "target95Presence": 3,
           "gapTo95Presence": 0
         },
         "namedLeadership": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44066,13 +44066,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.operations": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44082,13 +44082,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.staff": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44098,29 +44098,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.service": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 4,
+          "presentDocumented": 3,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
-          "presentPotential": 4,
-          "target95Presence": 4,
+          "potential": 3,
+          "presentPotential": 3,
+          "target95Presence": 3,
           "gapTo95Presence": 0
         },
         "brief.stations": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44130,13 +44130,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.equipment": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44146,13 +44146,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "manufacturer": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44162,13 +44162,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "model": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44178,13 +44178,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "aed": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44194,13 +44194,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "supplier": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44210,13 +44210,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "reportedInServiceQuantity": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44226,13 +44226,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "sourcedCurrentDevice": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44242,13 +44242,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "datedInventoryObservation": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44258,13 +44258,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "historicalEquipment": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44274,13 +44274,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "datedPurchase": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44290,13 +44290,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "paidEquipment": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44306,13 +44306,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "lifecycleDate": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44322,13 +44322,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.procurement": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44338,13 +44338,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.funding": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44354,13 +44354,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "nfirs": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44370,13 +44370,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "neris": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44386,13 +44386,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "nerisDepartmentFacts": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44402,14 +44402,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "medicalOversight": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44418,14 +44418,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "resolvedOversightPhysician": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44434,14 +44434,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.quality": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44450,14 +44450,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "providerClinicalObservation": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44466,14 +44466,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "clinicalCohortDenominator": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44482,14 +44482,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.license": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44498,14 +44498,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "sourceCredential": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44514,14 +44514,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "currentCredentialTerm": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44530,13 +44530,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "brief.claims": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44546,29 +44546,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "billingIdentity": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 4,
+          "presentDocumented": 3,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
-          "presentPotential": 4,
-          "target95Presence": 4,
+          "potential": 3,
+          "presentPotential": 3,
+          "target95Presence": 3,
           "gapTo95Presence": 0
         },
         "medicare": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44578,13 +44578,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "medicaid": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44594,13 +44594,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "payerMix": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44610,13 +44610,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "payerDenialFigure": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44626,14 +44626,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "positiveTransport": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44642,17 +44642,17 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "resolvedNamedDirector": {
           "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 4,
+          "sourceReportedOutside": 3,
           "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
@@ -44664,7 +44664,7 @@
           "gapTo95Presence": 0
         },
         "officialMedicareEnrollment": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44674,14 +44674,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "officialMoCredential": {
           "documented": 0,
-          "provisional": 4,
+          "provisional": 3,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -44690,13 +44690,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         },
         "waLocallySetAmbulanceRates": {
-          "documented": 4,
+          "documented": 3,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -44706,10 +44706,10 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 4,
+          "potential": 3,
           "presentPotential": 0,
-          "target95Presence": 4,
-          "gapTo95Presence": 4
+          "target95Presence": 3,
+          "gapTo95Presence": 3
         }
       },
       "medicalRoleObservations": {
@@ -44717,8 +44717,8 @@
         "resolved": 0
       },
       "scopeReasons": {
-        "ambulanceTaxonomy": 4,
-        "billingLookup": 4
+        "ambulanceTaxonomy": 3,
+        "billingLookup": 3
       }
     },
     "CO": {
@@ -63274,14 +63274,13 @@
       }
     },
     "NE": {
-      "profiles": 2,
+      "profiles": 1,
       "directoryKinds": {
-        "combined": 1,
-        "ems": 1
+        "combined": 1
       },
       "scopes": {
         "directory": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63289,13 +63288,13 @@
         },
         "medical": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "billing": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63303,7 +63302,7 @@
         },
         "transport": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
@@ -63313,28 +63312,28 @@
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 2
+          "sourceReportedOutside": 1
         }
       },
       "metrics": {
         "brief.identity": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 2,
+          "presentDocumented": 1,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
-          "presentPotential": 2,
-          "target95Presence": 2,
+          "potential": 1,
+          "presentPotential": 1,
+          "target95Presence": 1,
           "gapTo95Presence": 0
         },
         "directoryCounty": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63344,13 +63343,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "profileMapPoint": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63360,29 +63359,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.people": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 2,
+          "presentDocumented": 1,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
-          "presentPotential": 2,
-          "target95Presence": 2,
+          "potential": 1,
+          "presentPotential": 1,
+          "target95Presence": 1,
           "gapTo95Presence": 0
         },
         "namedLeadership": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63392,13 +63391,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.operations": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63408,13 +63407,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.staff": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63424,29 +63423,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.service": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 2,
+          "presentDocumented": 1,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
-          "presentPotential": 2,
-          "target95Presence": 2,
+          "potential": 1,
+          "presentPotential": 1,
+          "target95Presence": 1,
           "gapTo95Presence": 0
         },
         "brief.stations": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63456,13 +63455,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.equipment": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63472,13 +63471,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "manufacturer": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63488,13 +63487,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "model": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63504,13 +63503,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "aed": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63520,13 +63519,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "supplier": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63536,13 +63535,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "reportedInServiceQuantity": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63552,13 +63551,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "sourcedCurrentDevice": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63568,13 +63567,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "datedInventoryObservation": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63584,13 +63583,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "historicalEquipment": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63600,13 +63599,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "datedPurchase": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63616,13 +63615,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "paidEquipment": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63632,13 +63631,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "lifecycleDate": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63648,13 +63647,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.procurement": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63664,13 +63663,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.funding": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63680,13 +63679,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "nfirs": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63696,13 +63695,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "neris": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63712,13 +63711,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "nerisDepartmentFacts": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63728,14 +63727,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "medicalOversight": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63744,14 +63743,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "resolvedOversightPhysician": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63760,14 +63759,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.quality": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63776,14 +63775,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "providerClinicalObservation": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63792,14 +63791,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "clinicalCohortDenominator": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63808,14 +63807,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.license": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63824,14 +63823,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "sourceCredential": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63840,14 +63839,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "currentCredentialTerm": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63856,13 +63855,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "brief.claims": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63872,29 +63871,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "billingIdentity": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 2,
+          "presentDocumented": 1,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
-          "presentPotential": 2,
-          "target95Presence": 2,
+          "potential": 1,
+          "presentPotential": 1,
+          "target95Presence": 1,
           "gapTo95Presence": 0
         },
         "medicare": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63904,13 +63903,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "medicaid": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63920,13 +63919,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "payerMix": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63936,13 +63935,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "payerDenialFigure": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -63952,14 +63951,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "positiveTransport": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -63968,17 +63967,17 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "resolvedNamedDirector": {
           "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 2,
+          "sourceReportedOutside": 1,
           "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
@@ -63990,7 +63989,7 @@
           "gapTo95Presence": 0
         },
         "officialMedicareEnrollment": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -64000,14 +63999,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "officialMoCredential": {
           "documented": 0,
-          "provisional": 2,
+          "provisional": 1,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -64016,13 +64015,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         },
         "waLocallySetAmbulanceRates": {
-          "documented": 2,
+          "documented": 1,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -64032,10 +64031,10 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 2,
+          "potential": 1,
           "presentPotential": 0,
-          "target95Presence": 2,
-          "gapTo95Presence": 2
+          "target95Presence": 1,
+          "gapTo95Presence": 1
         }
       },
       "medicalRoleObservations": {
@@ -64043,8 +64042,8 @@
         "resolved": 0
       },
       "scopeReasons": {
-        "ambulanceTaxonomy": 2,
-        "billingLookup": 2
+        "ambulanceTaxonomy": 1,
+        "billingLookup": 1
       }
     },
     "NH": {
@@ -67915,15 +67914,15 @@
       }
     },
     "OH": {
-      "profiles": 58,
+      "profiles": 57,
       "directoryKinds": {
         "combined": 12,
-        "ems": 45,
+        "ems": 44,
         "fire": 1
       },
       "scopes": {
         "directory": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -67931,13 +67930,13 @@
         },
         "medical": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "billing": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -67945,7 +67944,7 @@
         },
         "transport": {
           "documented": 9,
-          "provisional": 48,
+          "provisional": 47,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0
@@ -67955,28 +67954,28 @@
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 56
+          "sourceReportedOutside": 55
         }
       },
       "metrics": {
         "brief.identity": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 58,
+          "presentDocumented": 57,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
-          "presentPotential": 58,
-          "target95Presence": 56,
+          "potential": 57,
+          "presentPotential": 57,
+          "target95Presence": 55,
           "gapTo95Presence": 0
         },
         "directoryCounty": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -67986,13 +67985,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "profileMapPoint": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68002,29 +68001,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.people": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 14,
+          "presentDocumented": 13,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
-          "presentPotential": 14,
-          "target95Presence": 56,
+          "potential": 57,
+          "presentPotential": 13,
+          "target95Presence": 55,
           "gapTo95Presence": 42
         },
         "namedLeadership": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68034,13 +68033,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.operations": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68050,13 +68049,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.staff": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68066,29 +68065,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.service": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 49,
+          "presentDocumented": 48,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
-          "presentPotential": 49,
-          "target95Presence": 56,
+          "potential": 57,
+          "presentPotential": 48,
+          "target95Presence": 55,
           "gapTo95Presence": 7
         },
         "brief.stations": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68098,13 +68097,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.equipment": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68114,13 +68113,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "manufacturer": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68130,13 +68129,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "model": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68146,13 +68145,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "aed": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68162,13 +68161,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "supplier": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68178,13 +68177,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "reportedInServiceQuantity": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68194,13 +68193,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "sourcedCurrentDevice": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68210,13 +68209,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "datedInventoryObservation": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68226,13 +68225,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "historicalEquipment": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68242,13 +68241,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "datedPurchase": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68258,13 +68257,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "paidEquipment": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68274,13 +68273,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "lifecycleDate": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68290,13 +68289,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.procurement": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68306,13 +68305,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.funding": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68322,13 +68321,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "nfirs": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68338,13 +68337,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "neris": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68354,13 +68353,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "nerisDepartmentFacts": {
-          "documented": 58,
+          "documented": 57,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -68370,14 +68369,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "medicalOversight": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68386,14 +68385,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 2,
-          "target95Presence": 56,
-          "gapTo95Presence": 54
+          "target95Presence": 55,
+          "gapTo95Presence": 53
         },
         "resolvedOversightPhysician": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68402,14 +68401,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.quality": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68418,14 +68417,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "providerClinicalObservation": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68434,14 +68433,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "clinicalCohortDenominator": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68450,14 +68449,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.license": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68466,14 +68465,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "sourceCredential": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68482,14 +68481,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "currentCredentialTerm": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68498,13 +68497,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "brief.claims": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68514,29 +68513,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 9,
-          "target95Presence": 56,
-          "gapTo95Presence": 47
+          "target95Presence": 55,
+          "gapTo95Presence": 46
         },
         "billingIdentity": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 12,
+          "presentDocumented": 11,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
-          "presentPotential": 12,
-          "target95Presence": 56,
+          "potential": 57,
+          "presentPotential": 11,
+          "target95Presence": 55,
           "gapTo95Presence": 44
         },
         "medicare": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68546,13 +68545,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 9,
-          "target95Presence": 56,
-          "gapTo95Presence": 47
+          "target95Presence": 55,
+          "gapTo95Presence": 46
         },
         "medicaid": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68562,13 +68561,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 6,
-          "target95Presence": 56,
-          "gapTo95Presence": 50
+          "target95Presence": 55,
+          "gapTo95Presence": 49
         },
         "payerMix": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68578,13 +68577,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "payerDenialFigure": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68594,14 +68593,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "positiveTransport": {
           "documented": 9,
-          "provisional": 48,
+          "provisional": 47,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68610,17 +68609,17 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 9,
-          "target95Presence": 56,
-          "gapTo95Presence": 47
+          "target95Presence": 55,
+          "gapTo95Presence": 46
         },
         "resolvedNamedDirector": {
           "documented": 2,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 56,
+          "sourceReportedOutside": 55,
           "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
@@ -68632,7 +68631,7 @@
           "gapTo95Presence": 2
         },
         "officialMedicareEnrollment": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68642,14 +68641,14 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 9,
-          "target95Presence": 56,
-          "gapTo95Presence": 47
+          "target95Presence": 55,
+          "gapTo95Presence": 46
         },
         "officialMoCredential": {
           "documented": 47,
-          "provisional": 10,
+          "provisional": 9,
           "unknown": 1,
           "conflict": 0,
           "sourceReportedOutside": 0,
@@ -68658,13 +68657,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         },
         "waLocallySetAmbulanceRates": {
-          "documented": 12,
+          "documented": 11,
           "provisional": 45,
           "unknown": 1,
           "conflict": 0,
@@ -68674,10 +68673,10 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 58,
+          "potential": 57,
           "presentPotential": 0,
-          "target95Presence": 56,
-          "gapTo95Presence": 56
+          "target95Presence": 55,
+          "gapTo95Presence": 55
         }
       },
       "medicalRoleObservations": {
@@ -68685,8 +68684,8 @@
         "resolved": 0
       },
       "scopeReasons": {
-        "ambulanceTaxonomy": 12,
-        "billingLookup": 12,
+        "ambulanceTaxonomy": 11,
+        "billingLookup": 11,
         "officialMedicareEnrollment": 9,
         "publishedTransport": 9,
         "sourceMedicalOversight": 2,
@@ -72557,34 +72556,32 @@
       }
     },
     "SD": {
-      "profiles": 1,
-      "directoryKinds": {
-        "combined": 1
-      },
+      "profiles": 0,
+      "directoryKinds": {},
       "scopes": {
         "directory": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "medical": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "billing": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0
         },
         "transport": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72595,28 +72592,28 @@
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 1
+          "sourceReportedOutside": 0
         }
       },
       "metrics": {
         "brief.identity": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "directoryCounty": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72626,13 +72623,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "profileMapPoint": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72642,29 +72639,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.people": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "namedLeadership": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72674,13 +72671,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.operations": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72690,13 +72687,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.staff": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72706,29 +72703,29 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.service": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "brief.stations": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72738,13 +72735,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.equipment": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72754,13 +72751,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "manufacturer": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72770,13 +72767,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "model": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72786,13 +72783,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "aed": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72802,13 +72799,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "supplier": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72818,13 +72815,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "reportedInServiceQuantity": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72834,13 +72831,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "sourcedCurrentDevice": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72850,13 +72847,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "datedInventoryObservation": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72866,13 +72863,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "historicalEquipment": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72882,13 +72879,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "datedPurchase": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72898,13 +72895,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "paidEquipment": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72914,13 +72911,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "lifecycleDate": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72930,13 +72927,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.procurement": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72946,13 +72943,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.funding": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72962,13 +72959,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "nfirs": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72978,13 +72975,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "neris": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -72994,13 +72991,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "nerisDepartmentFacts": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73010,13 +73007,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "medicalOversight": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73026,13 +73023,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "resolvedOversightPhysician": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73042,13 +73039,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.quality": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73058,13 +73055,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "providerClinicalObservation": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73074,13 +73071,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "clinicalCohortDenominator": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73090,13 +73087,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.license": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73106,13 +73103,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "sourceCredential": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73122,13 +73119,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "currentCredentialTerm": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73138,61 +73135,61 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "brief.claims": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "billingIdentity": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "medicare": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "medicaid": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73202,13 +73199,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "payerMix": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73218,13 +73215,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "payerDenialFigure": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73234,25 +73231,25 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "positiveTransport": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "resolvedNamedDirector": {
@@ -73260,7 +73257,7 @@
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
-          "sourceReportedOutside": 1,
+          "sourceReportedOutside": 0,
           "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
@@ -73272,23 +73269,23 @@
           "gapTo95Presence": 0
         },
         "officialMedicareEnrollment": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
           "sourceReportedOutside": 0,
-          "presentDocumented": 1,
+          "presentDocumented": 0,
           "presentProvisional": 0,
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
-          "presentPotential": 1,
-          "target95Presence": 1,
+          "potential": 0,
+          "presentPotential": 0,
+          "target95Presence": 0,
           "gapTo95Presence": 0
         },
         "officialMoCredential": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73298,13 +73295,13 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         },
         "waLocallySetAmbulanceRates": {
-          "documented": 1,
+          "documented": 0,
           "provisional": 0,
           "unknown": 0,
           "conflict": 0,
@@ -73314,22 +73311,17 @@
           "presentUnknown": 0,
           "presentConflict": 0,
           "presentOutside": 0,
-          "potential": 1,
+          "potential": 0,
           "presentPotential": 0,
-          "target95Presence": 1,
-          "gapTo95Presence": 1
+          "target95Presence": 0,
+          "gapTo95Presence": 0
         }
       },
       "medicalRoleObservations": {
         "reported": 0,
         "resolved": 0
       },
-      "scopeReasons": {
-        "ambulanceTaxonomy": 1,
-        "billingLookup": 1,
-        "officialMedicareEnrollment": 1,
-        "publishedTransport": 1
-      }
+      "scopeReasons": {}
     },
     "TN": {
       "profiles": 6,
@@ -80984,7 +80976,7 @@
       "eligibility-facts-AZ.json": "29e879b5a03176d46c0ee2322f7fd01fe95a4260e36e6303fdd075d9c3109ab9"
     },
     "CA": {
-      "CA.json": "27c3f5f1d69f8e79376c743aa5324285bc8daba43ae26d79e5fd33dcc04f4434",
+      "CA.json": "905986d77800f117270ab460eac8aa896a85c08f4e9caf635b02e0a19aa14efe",
       "evidence-presence-CA.json": "40067b15bad641ec282f08870de7e3069f3eedcfc73657bf729ba0affd55bd90",
       "eligibility-facts-CA.json": "ee55bb8862909e109f01aeda88b4bf5a7369e9f2168a6f6cb59ca9bdd960a713"
     },
@@ -80994,7 +80986,7 @@
       "eligibility-facts-CO.json": "85c0e5039c7481c51eb14f85a2dacb33f5cb2298b1cbb9bc380c647c84406151"
     },
     "CT": {
-      "CT.json": "5b7d9d0219e3fd37935ebbd1ae4d6eddd8b76e39fbb7ad69c91ddf900d90c127",
+      "CT.json": "9195c04523227a152c1070c1e372ec4f64a9130ce3c10de579d10dc4c0dc49a4",
       "evidence-presence-CT.json": "c2bca64accfd27e35dcf0994be9752301d305b809aeb92700b66266be48bd9e9",
       "eligibility-facts-CT.json": "b2da6e55579a01d746ef4a34cd9fcb9624ddf550df69028b0b8440e35f60bc88"
     },
@@ -81039,7 +81031,7 @@
       "eligibility-facts-IL.json": "bcb058475b2a773fc6919c5a3a3506c13d4adc92e9ace91d2f918a5779f62221"
     },
     "IN": {
-      "IN.json": "b62fc242891a0870d60df78a2f20eebde509161d7b4f74879dd1b0732401ad6e",
+      "IN.json": "cef27c6d31755fe32602d2d6ebb70cdf4be32f994c2ee6590b367ddf3a1f4a12",
       "evidence-presence-IN.json": "f599fbac9f91eea5dc23b8b6a1bd9909ac0c6eb74eae266208f01c8cee571a02",
       "eligibility-facts-IN.json": "05b6122822a071839881cb4e57b0f49978f8bea3d7e4061e3e02c0a1c189b18e"
     },
@@ -81069,7 +81061,7 @@
       "eligibility-facts-MD.json": "e393e1dbeda4738d89f091aefb27f91832004c0b370c9dc9144f85c7de5932b7"
     },
     "ME": {
-      "ME.json": "d43da16ac79633ee6d6dc0eb4603ea1fe80aa85b09f9be64cda716c87ec6f905",
+      "ME.json": "f176c5ee68e4b2e684aad2315656926362a33cd60b5ff2c830f30dffc2f99132",
       "evidence-presence-ME.json": "a84c8cf3610b374120c136463a463de18e8cd7f39ddd0e33ca7316f69dd147a8",
       "eligibility-facts-ME.json": "82c0aebf1a3021596d012384f6a1f44cbbf29894e43a1b4bec3a152ec9043d8b"
     },
@@ -81094,7 +81086,7 @@
       "eligibility-facts-MS.json": "4ad245615b93f6d814602aabc0efb7be8f535fd5c54931a441153b24a7d55488"
     },
     "MT": {
-      "MT.json": "fe1b134ae707386bf2fe8333fd730c01c6bfe3ea7cf46783bd69b5bac915c7dd",
+      "MT.json": "154e7c608b267c55137ffbd6317a7feb7a00677c7de10a7407180bebf762f41b",
       "evidence-presence-MT.json": "5a95022fefee992e8ad866a73adcc6a191a0d7963d4f0f7c9299c7bda914b3c4",
       "eligibility-facts-MT.json": "47b5826ea4d41a03453d26f01de6e004c8cec562535fc30c340b272023e1b5e5"
     },
@@ -81104,12 +81096,12 @@
       "eligibility-facts-NC.json": "9475c77ecc2d6ba779855ef64694b632d0aa7697f4914ef2205d4a54acd4b952"
     },
     "ND": {
-      "ND.json": "ae6f04d24b9206820efe3fa34ca3ed640c215c7ed7c80f8dc1d279fa8181fb75",
+      "ND.json": "5c506300d469f22047d4166abd7f92f509d841f9c46526ac249c876365fdd24b",
       "evidence-presence-ND.json": "f54d63dd89bfd97fde32ab0bf5da0acbfc8e67f3bdda423d8c44de93d18d3515",
       "eligibility-facts-ND.json": "d0a3416be14c671a831fe509210f38036479c33e7670aa9066b925498f983849"
     },
     "NE": {
-      "NE.json": "a717dc9cbab53d43ccf4ecbd93b63086ff80968eaf33f618a685f73eebe455e1",
+      "NE.json": "b3bb5b52c976a509fd0840552089bd8234b8bf6427096d018d695d52df023aeb",
       "evidence-presence-NE.json": "78da637efe3d4e066b579945f04a4beae6ba274ed8b7ca5f42fd7ced26262447",
       "eligibility-facts-NE.json": "10f02c2afbcd90c7ee00b987cd51d5606451df366b52cff650cbcd9c47b9e96a"
     },
@@ -81139,7 +81131,7 @@
       "eligibility-facts-NY.json": "2a172e08096212f6ba6a0f6218b6ba327ca423cc8a046d819a80caf881da7af3"
     },
     "OH": {
-      "OH.json": "e9d3237b50265ea68e0dc5d41ecb9988bcc920e53672d4e2cb92eb641891e07e",
+      "OH.json": "f5b06384b353cc43605c35bfdde7adbc709f4d057678c23217b3ee3f2d0f5359",
       "evidence-presence-OH.json": "e9bd1da152b1c1aa956db7bb951b063a8fb70ec9ddd535244fa88c071e12a82d",
       "eligibility-facts-OH.json": "4cefb55d440d1582f3e1064f5fb305b9a5951aa0dac0c3f6f4938e049c793c66"
     },
@@ -81169,7 +81161,7 @@
       "eligibility-facts-SC.json": "44de4d254dfeef6d7e404627c84fa6731753c6ac63adcd2bfd3f2dc24fe28868"
     },
     "SD": {
-      "SD.json": "e9b737461e7596fd275567d1830144c09eadd7bd0407dc11584e54f4c9b2720e",
+      "SD.json": "3c85fccafcefb12feac77ad3ed5284960165e8e07d2096e10dbc07e458a3ebf7",
       "evidence-presence-SD.json": "86329f8fe48516a40ba55d5a4c99f141bfdb294ddcc5aa2d696777e7e3121f75",
       "eligibility-facts-SD.json": "7bdab4caec44b20599bf80c8593daf399ff83abf94ba0f9c7d20d3cd82b27f80"
     },
@@ -81194,8 +81186,8 @@
       "eligibility-facts-VA.json": "2cf7269c8d94414db5b3b479e2adca018272695b6867c91c47c6ff5e849af988"
     },
     "VT": {
-      "VT.json": "5f01ef05ee674883b0d75ac254694c1bbec3f4d58b06934615f14aaa3cf8ded6",
-      "evidence-presence-VT.json": "014e1ec9f930f766aa13664efe0679b7cd3c17680797bc28ec599375155d18a2",
+      "VT.json": "3de8394c2ac03a125a9ed682339a5b74ed386dcec320f46dd1c9e893255b545b",
+      "evidence-presence-VT.json": "b2abab1db474a73ae35d60a8a09a5e5a0451afb97068ffda5cef55fe4f8f4916",
       "eligibility-facts-VT.json": "871e9c23aa677eac22ecb20795ee22ac0cfa1dea863d6ee63e3986ad7e5ecafb"
     },
     "WA": {
@@ -81428,7 +81420,7 @@
     "06023": [42,42,0,0,0,0,7,1,34,0,0,3,5,34,0,0,2,6,34,0,0,0,0,0,0,42,42,0,0,0,0,42,0,0,0,0,42,42,40,0,42,0,0,0,0,42,0,0,0,0,42,42,40,0,42,0,0,0,0,33,0,0,0,0,42,33,40,7,42,0,0,0,0,34,0,0,0,0,42,34,40,6,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,16,0,0,0,0,42,16,40,24,42,0,0,0,0,31,0,0,0,0,42,31,40,9,42,0,0,0,0,12,0,0,0,0,42,12,40,28,42,0,0,0,0,33,0,0,0,0,42,33,40,7,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,0,0,0,0,0,42,0,40,40,42,0,0,0,0,8,0,0,0,0,42,8,40,32,42,0,0,0,0,8,0,0,0,0,42,8,40,32,42,0,0,0,0,9,0,0,0,0,42,9,40,31,42,0,0,0,0,15,0,0,0,0,42,15,40,25,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,7,1,34,0,0,0,0,0,0,0,42,0,40,40,3,5,34,0,0,2,0,0,0,0,42,2,40,38,3,5,34,0,0,3,0,0,0,0,42,3,40,37,3,5,34,0,0,2,0,0,0,0,42,2,40,38,3,5,34,0,0,2,0,0,0,0,42,2,40,38,3,5,34,0,0,0,0,0,0,0,42,0,40,40,3,5,34,0,0,0,0,0,0,0,42,0,40,40,2,6,34,0,0,2,0,0,0,0,42,2,40,38,0,0,0,0,42,0,0,0,0,0,0,0,0,0,3,5,34,0,0,2,0,0,0,0,42,2,40,38,7,1,34,0,0,0,0,0,0,0,42,0,40,40,3,5,34,0,0,0,0,0,0,0,42,0,40,40],
     "06025": [14,14,0,0,0,0,2,2,10,0,0,3,1,10,0,0,2,2,10,0,0,0,0,0,0,14,14,0,0,0,0,14,0,0,0,0,14,14,14,0,14,0,0,0,0,14,0,0,0,0,14,14,14,0,14,0,0,0,0,10,0,0,0,0,14,10,14,4,14,0,0,0,0,12,0,0,0,0,14,12,14,2,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,7,0,0,0,0,14,7,14,7,14,0,0,0,0,9,0,0,0,0,14,9,14,5,14,0,0,0,0,6,0,0,0,0,14,6,14,8,14,0,0,0,0,10,0,0,0,0,14,10,14,4,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,2,0,0,0,0,14,2,14,12,14,0,0,0,0,3,0,0,0,0,14,3,14,11,14,0,0,0,0,4,0,0,0,0,14,4,14,10,14,0,0,0,0,6,0,0,0,0,14,6,14,8,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,0,0,0,0,0,14,0,14,14,3,1,10,0,0,2,0,0,0,0,14,2,14,12,3,1,10,0,0,3,0,0,0,0,14,3,14,11,3,1,10,0,0,1,0,0,0,0,14,1,14,13,3,1,10,0,0,2,0,0,0,0,14,2,14,12,3,1,10,0,0,0,0,0,0,0,14,0,14,14,3,1,10,0,0,0,0,0,0,0,14,0,14,14,2,2,10,0,0,1,0,0,0,0,14,1,14,13,0,0,0,0,14,0,0,0,0,0,0,0,0,0,3,1,10,0,0,1,0,0,0,0,14,1,14,13,2,2,10,0,0,0,0,0,0,0,14,0,14,14,3,1,10,0,0,0,0,0,0,0,14,0,14,14],
     "06027": [17,17,0,0,0,0,9,2,6,0,0,6,5,6,0,0,9,2,6,0,0,0,0,0,0,17,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,15,0,0,0,0,17,15,17,2,17,0,0,0,0,13,0,0,0,0,17,13,17,4,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,9,0,0,0,0,17,9,17,8,17,0,0,0,0,11,0,0,0,0,17,11,17,6,17,0,0,0,0,12,0,0,0,0,17,12,17,5,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,2,0,0,0,0,17,2,17,15,17,0,0,0,0,4,0,0,0,0,17,4,17,13,17,0,0,0,0,5,0,0,0,0,17,5,17,12,17,0,0,0,0,9,0,0,0,0,17,9,17,8,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,0,0,0,0,0,17,0,17,17,6,5,6,0,0,4,0,0,0,0,17,4,17,13,6,5,6,0,0,6,0,0,0,0,17,6,17,11,6,5,6,0,0,4,0,0,0,0,17,4,17,13,6,5,6,0,0,2,0,0,0,0,17,2,17,15,6,5,6,0,0,0,0,0,0,0,17,0,17,17,6,5,6,0,0,0,0,0,0,0,17,0,17,17,9,2,6,0,0,4,0,0,0,0,17,4,17,13,0,0,0,0,17,0,0,0,0,0,0,0,0,0,6,5,6,0,0,5,0,0,0,0,17,5,17,12,9,2,6,0,0,0,0,0,0,0,17,0,17,17,6,5,6,0,0,0,0,0,0,0,17,0,17,17],
-    "06029": [17,17,0,0,0,0,4,3,10,0,0,4,3,10,0,0,2,5,10,0,0,0,0,0,0,17,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,14,0,0,0,0,17,14,17,3,17,0,0,0,0,14,0,0,0,0,17,14,17,3,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,8,0,0,0,0,17,8,17,9,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,9,0,0,0,0,17,9,17,8,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,1,0,0,0,0,17,1,17,16,17,0,0,0,0,6,0,0,0,0,17,6,17,11,17,0,0,0,0,7,0,0,0,0,17,7,17,10,17,0,0,0,0,8,0,0,0,0,17,8,17,9,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,3,0,0,0,0,17,3,17,14,4,3,10,0,0,4,0,0,0,0,17,4,17,13,4,3,10,0,0,2,0,0,0,0,17,2,17,15,4,3,10,0,0,3,0,0,0,0,17,3,17,14,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17,2,5,10,0,0,2,0,0,0,0,17,2,17,15,0,0,0,0,17,0,0,0,0,0,0,0,0,0,4,3,10,0,0,2,0,0,0,0,17,2,17,15,4,3,10,0,0,0,0,0,0,0,17,0,17,17,4,3,10,0,0,0,0,0,0,0,17,0,17,17],
+    "06029": [18,18,0,0,0,0,4,4,10,0,0,5,3,10,0,0,2,6,10,0,0,0,0,0,0,18,18,0,0,0,0,18,0,0,0,0,18,18,18,0,18,0,0,0,0,18,0,0,0,0,18,18,18,0,18,0,0,0,0,14,0,0,0,0,18,14,18,4,18,0,0,0,0,15,0,0,0,0,18,15,18,3,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,8,0,0,0,0,18,8,18,10,18,0,0,0,0,10,0,0,0,0,18,10,18,8,18,0,0,0,0,10,0,0,0,0,18,10,18,8,18,0,0,0,0,10,0,0,0,0,18,10,18,8,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,1,0,0,0,0,18,1,18,17,18,0,0,0,0,6,0,0,0,0,18,6,18,12,18,0,0,0,0,7,0,0,0,0,18,7,18,11,18,0,0,0,0,8,0,0,0,0,18,8,18,10,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,4,4,10,0,0,0,0,0,0,0,18,0,18,18,5,3,10,0,0,3,0,0,0,0,18,3,18,15,5,3,10,0,0,5,0,0,0,0,18,5,18,13,5,3,10,0,0,2,0,0,0,0,18,2,18,16,5,3,10,0,0,3,0,0,0,0,18,3,18,15,5,3,10,0,0,0,0,0,0,0,18,0,18,18,5,3,10,0,0,0,0,0,0,0,18,0,18,18,2,6,10,0,0,2,0,0,0,0,18,2,18,16,0,0,0,0,18,0,0,0,0,0,0,0,0,0,5,3,10,0,0,2,0,0,0,0,18,2,18,16,4,4,10,0,0,0,0,0,0,0,18,0,18,18,5,3,10,0,0,0,0,0,0,0,18,0,18,18],
     "06031": [9,9,0,0,0,0,2,1,6,0,0,1,2,6,0,0,0,3,6,0,0,0,0,0,0,9,9,0,0,0,0,9,0,0,0,0,9,9,9,0,9,0,0,0,0,9,0,0,0,0,9,9,9,0,9,0,0,0,0,8,0,0,0,0,9,8,9,1,9,0,0,0,0,6,0,0,0,0,9,6,9,3,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,7,0,0,0,0,9,7,9,2,9,0,0,0,0,5,0,0,0,0,9,5,9,4,9,0,0,0,0,4,0,0,0,0,9,4,9,5,9,0,0,0,0,7,0,0,0,0,9,7,9,2,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,4,0,0,0,0,9,4,9,5,9,0,0,0,0,6,0,0,0,0,9,6,9,3,9,0,0,0,0,7,0,0,0,0,9,7,9,2,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,1,0,0,0,0,9,1,9,8,1,2,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,0,0,0,0,0,9,0,9,9,0,3,6,0,0,0,0,0,0,0,9,0,9,9,0,0,0,0,9,0,0,0,0,0,0,0,0,0,1,2,6,0,0,0,0,0,0,0,9,0,9,9,2,1,6,0,0,0,0,0,0,0,9,0,9,9,1,2,6,0,0,0,0,0,0,0,9,0,9,9],
     "06033": [16,16,0,0,0,0,9,3,4,0,0,9,3,4,0,0,9,3,4,0,0,0,0,0,0,16,16,0,0,0,0,16,0,0,0,0,16,16,16,0,16,0,0,0,0,16,0,0,0,0,16,16,16,0,16,0,0,0,0,14,0,0,0,0,16,14,16,2,16,0,0,0,0,12,0,0,0,0,16,12,16,4,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,9,0,0,0,0,16,9,16,7,16,0,0,0,0,6,0,0,0,0,16,6,16,10,16,0,0,0,0,13,0,0,0,0,16,13,16,3,16,0,0,0,0,9,0,0,0,0,16,9,16,7,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,0,0,0,0,0,16,0,16,16,16,0,0,0,0,5,0,0,0,0,16,5,16,11,16,0,0,0,0,3,0,0,0,0,16,3,16,13,16,0,0,0,0,6,0,0,0,0,16,6,16,10,16,0,0,0,0,8,0,0,0,0,16,8,16,8,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,6,0,0,0,0,16,6,16,10,9,3,4,0,0,9,0,0,0,0,16,9,16,7,9,3,4,0,0,6,0,0,0,0,16,6,16,10,9,3,4,0,0,6,0,0,0,0,16,6,16,10,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,6,0,0,0,0,16,6,16,10,0,0,0,0,16,0,0,0,0,0,0,0,0,0,9,3,4,0,0,2,0,0,0,0,16,2,16,14,9,3,4,0,0,0,0,0,0,0,16,0,16,16,9,3,4,0,0,0,0,0,0,0,16,0,16,16],
     "06035": [23,23,0,0,0,0,9,0,13,1,0,1,9,13,0,0,4,6,13,0,0,0,0,0,0,23,23,0,0,0,0,23,0,0,0,0,23,23,22,0,23,0,0,0,0,23,0,0,0,0,23,23,22,0,23,0,0,0,0,15,0,0,0,0,23,15,22,7,23,0,0,0,0,18,0,0,0,0,23,18,22,4,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,15,0,0,0,0,23,15,22,7,23,0,0,0,0,17,0,0,0,0,23,17,22,5,23,0,0,0,0,10,0,0,0,0,23,10,22,12,23,0,0,0,0,22,0,0,0,0,23,22,22,0,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,0,0,0,0,0,23,0,22,22,23,0,0,0,0,4,0,0,0,0,23,4,22,18,23,0,0,0,0,7,0,0,0,0,23,7,22,15,23,0,0,0,0,7,0,0,0,0,23,7,22,15,23,0,0,0,0,13,0,0,0,0,23,13,22,9,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,9,0,13,1,0,0,0,0,0,0,23,0,22,22,1,9,13,0,0,1,0,0,0,0,23,1,22,21,1,9,13,0,0,1,0,0,0,0,23,1,22,21,1,9,13,0,0,1,0,0,0,0,23,1,22,21,1,9,13,0,0,1,0,0,0,0,23,1,22,21,1,9,13,0,0,0,0,0,0,0,23,0,22,22,1,9,13,0,0,0,0,0,0,0,23,0,22,22,4,6,13,0,0,1,0,0,0,0,23,1,22,21,0,0,0,0,23,0,0,0,0,0,0,0,0,0,1,9,13,0,0,1,0,0,0,0,23,1,22,21,9,0,13,1,0,0,0,0,0,0,23,0,22,22,1,9,13,0,0,0,0,0,0,0,23,0,22,22],
@@ -82895,7 +82887,7 @@
     "31019": [12,12,0,0,0,0,8,1,3,0,0,4,5,3,0,0,7,2,3,0,0,0,0,0,0,12,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,10,0,0,0,0,12,10,12,2,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,6,0,0,0,0,12,6,12,6,12,0,0,0,0,9,0,0,0,0,12,9,12,3,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,2,0,0,0,0,12,2,12,10,12,0,0,0,0,4,0,0,0,0,12,4,12,8,12,0,0,0,0,2,0,0,0,0,12,2,12,10,12,0,0,0,0,7,0,0,0,0,12,7,12,5,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,8,1,3,0,0,0,0,0,0,0,12,0,12,12,4,5,3,0,0,3,0,0,0,0,12,3,12,9,4,5,3,0,0,4,0,0,0,0,12,4,12,8,4,5,3,0,0,3,0,0,0,0,12,3,12,9,4,5,3,0,0,1,0,0,0,0,12,1,12,11,4,5,3,0,0,0,0,0,0,0,12,0,12,12,4,5,3,0,0,0,0,0,0,0,12,0,12,12,7,2,3,0,0,3,0,0,0,0,12,3,12,9,0,0,0,0,12,0,0,0,0,0,0,0,0,0,4,5,3,0,0,3,0,0,0,0,12,3,12,9,8,1,3,0,0,0,0,0,0,0,12,0,12,12,4,5,3,0,0,0,0,0,0,0,12,0,12,12],
     "31021": [10,10,0,0,0,0,5,1,4,0,0,4,2,4,0,0,5,1,4,0,0,0,0,0,0,10,10,0,0,0,0,10,0,0,0,0,10,10,10,0,10,0,0,0,0,10,0,0,0,0,10,10,10,0,10,0,0,0,0,8,0,0,0,0,10,8,10,2,10,0,0,0,0,9,0,0,0,0,10,9,10,1,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,6,0,0,0,0,10,6,10,4,10,0,0,0,0,5,0,0,0,0,10,5,10,5,10,0,0,0,0,6,0,0,0,0,10,6,10,4,10,0,0,0,0,6,0,0,0,0,10,6,10,4,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,0,0,0,0,0,10,0,10,10,10,0,0,0,0,1,0,0,0,0,10,1,10,9,10,0,0,0,0,2,0,0,0,0,10,2,10,8,10,0,0,0,0,1,0,0,0,0,10,1,10,9,10,0,0,0,0,5,0,0,0,0,10,5,10,5,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,0,0,0,0,0,10,0,10,10,4,2,4,0,0,3,0,0,0,0,10,3,10,7,4,2,4,0,0,4,0,0,0,0,10,4,10,6,4,2,4,0,0,3,0,0,0,0,10,3,10,7,4,2,4,0,0,0,0,0,0,0,10,0,10,10,4,2,4,0,0,0,0,0,0,0,10,0,10,10,4,2,4,0,0,0,0,0,0,0,10,0,10,10,5,1,4,0,0,3,0,0,0,0,10,3,10,7,0,0,0,0,10,0,0,0,0,0,0,0,0,0,4,2,4,0,0,3,0,0,0,0,10,3,10,7,5,1,4,0,0,0,0,0,0,0,10,0,10,10,4,2,4,0,0,0,0,0,0,0,10,0,10,10],
     "31023": [14,14,0,0,0,0,8,2,4,0,0,4,6,4,0,0,5,5,4,0,0,0,0,0,0,14,14,0,0,0,0,14,0,0,0,0,14,14,14,0,14,0,0,0,0,14,0,0,0,0,14,14,14,0,14,0,0,0,0,12,0,0,0,0,14,12,14,2,14,0,0,0,0,12,0,0,0,0,14,12,14,2,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,8,0,0,0,0,14,8,14,6,14,0,0,0,0,9,0,0,0,0,14,9,14,5,14,0,0,0,0,10,0,0,0,0,14,10,14,4,14,0,0,0,0,11,0,0,0,0,14,11,14,3,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,0,0,0,0,0,14,0,14,14,14,0,0,0,0,2,0,0,0,0,14,2,14,12,14,0,0,0,0,3,0,0,0,0,14,3,14,11,14,0,0,0,0,3,0,0,0,0,14,3,14,11,14,0,0,0,0,8,0,0,0,0,14,8,14,6,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,8,2,4,0,0,0,0,0,0,0,14,0,14,14,4,6,4,0,0,1,0,0,0,0,14,1,14,13,4,6,4,0,0,4,0,0,0,0,14,4,14,10,4,6,4,0,0,1,0,0,0,0,14,1,14,13,4,6,4,0,0,0,0,0,0,0,14,0,14,14,4,6,4,0,0,0,0,0,0,0,14,0,14,14,4,6,4,0,0,0,0,0,0,0,14,0,14,14,5,5,4,0,0,1,0,0,0,0,14,1,14,13,0,0,0,0,14,0,0,0,0,0,0,0,0,0,4,6,4,0,0,3,0,0,0,0,14,3,14,11,8,2,4,0,0,0,0,0,0,0,14,0,14,14,4,6,4,0,0,0,0,0,0,0,14,0,14,14],
-    "31025": [17,17,0,0,0,0,4,5,5,0,3,5,4,8,0,0,4,5,8,0,0,0,0,0,0,17,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,15,0,0,0,0,17,15,17,2,17,0,0,0,0,16,0,0,0,0,17,16,17,1,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,12,0,0,0,0,17,12,17,5,17,0,0,0,0,12,0,0,0,0,17,12,17,5,17,0,0,0,0,12,0,0,0,0,17,12,17,5,17,0,0,0,0,13,0,0,0,0,17,13,17,4,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,4,0,0,0,0,17,4,17,13,17,0,0,0,0,3,0,0,0,0,17,3,17,14,17,0,0,0,0,4,0,0,0,0,17,4,17,13,17,0,0,0,0,12,0,0,0,0,17,12,17,5,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,4,5,5,0,3,0,0,0,0,0,14,0,14,14,5,4,8,0,0,0,0,0,0,0,17,0,17,17,5,4,8,0,0,5,0,0,0,0,17,5,17,12,5,4,8,0,0,1,0,0,0,0,17,1,17,16,5,4,8,0,0,0,0,0,0,0,17,0,17,17,5,4,8,0,0,0,0,0,0,0,17,0,17,17,5,4,8,0,0,0,0,0,0,0,17,0,17,17,4,5,8,0,0,0,0,0,0,0,17,0,17,17,0,0,0,0,17,0,0,0,0,0,0,0,0,0,5,4,8,0,0,2,0,0,0,0,17,2,17,15,4,5,5,0,3,0,0,0,0,0,14,0,14,14,5,4,8,0,0,0,0,0,0,0,17,0,17,17],
+    "31025": [18,18,0,0,0,0,4,6,5,0,3,6,4,8,0,0,4,6,8,0,0,0,0,0,0,18,18,0,0,0,0,18,0,0,0,0,18,18,18,0,18,0,0,0,0,18,0,0,0,0,18,18,18,0,18,0,0,0,0,15,0,0,0,0,18,15,18,3,18,0,0,0,0,17,0,0,0,0,18,17,18,1,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,12,0,0,0,0,18,12,18,6,18,0,0,0,0,12,0,0,0,0,18,12,18,6,18,0,0,0,0,13,0,0,0,0,18,13,18,5,18,0,0,0,0,13,0,0,0,0,18,13,18,5,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,0,0,0,0,0,18,0,18,18,18,0,0,0,0,4,0,0,0,0,18,4,18,14,18,0,0,0,0,3,0,0,0,0,18,3,18,15,18,0,0,0,0,4,0,0,0,0,18,4,18,14,18,0,0,0,0,12,0,0,0,0,18,12,18,6,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,4,6,5,0,3,0,0,0,0,0,15,0,15,15,6,4,8,0,0,0,0,0,0,0,18,0,18,18,6,4,8,0,0,6,0,0,0,0,18,6,18,12,6,4,8,0,0,1,0,0,0,0,18,1,18,17,6,4,8,0,0,0,0,0,0,0,18,0,18,18,6,4,8,0,0,0,0,0,0,0,18,0,18,18,6,4,8,0,0,0,0,0,0,0,18,0,18,18,4,6,8,0,0,0,0,0,0,0,18,0,18,18,0,0,0,0,18,0,0,0,0,0,0,0,0,0,6,4,8,0,0,2,0,0,0,0,18,2,18,16,4,6,5,0,3,0,0,0,0,0,15,0,15,15,6,4,8,0,0,0,0,0,0,0,18,0,18,18],
     "31027": [11,11,0,0,0,0,2,1,7,0,1,2,1,8,0,0,2,1,8,0,0,0,0,0,0,11,11,0,0,0,0,11,0,0,0,0,11,11,11,0,11,0,0,0,0,11,0,0,0,0,11,11,11,0,11,0,0,0,0,11,0,0,0,0,11,11,11,0,11,0,0,0,0,10,0,0,0,0,11,10,11,1,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,8,0,0,0,0,11,8,11,3,11,0,0,0,0,8,0,0,0,0,11,8,11,3,11,0,0,0,0,8,0,0,0,0,11,8,11,3,11,0,0,0,0,9,0,0,0,0,11,9,11,2,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,3,0,0,0,0,11,3,11,8,11,0,0,0,0,2,0,0,0,0,11,2,11,9,11,0,0,0,0,1,0,0,0,0,11,1,11,10,11,0,0,0,0,8,0,0,0,0,11,8,11,3,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,8,0,0,1,0,0,0,0,11,1,11,10,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,8,0,0,1,0,0,0,0,11,1,11,10,2,1,8,0,0,0,0,0,0,0,11,0,11,11,2,1,8,0,0,0,0,0,0,0,11,0,11,11,2,1,8,0,0,0,0,0,0,0,11,0,11,11,2,1,8,0,0,1,0,0,0,0,11,1,11,10,0,0,0,0,11,0,0,0,0,0,0,0,0,0,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,7,0,1,0,0,0,0,0,10,0,10,10,2,1,8,0,0,0,0,0,0,0,11,0,11,11],
     "31029": [3,3,0,0,0,0,0,0,2,0,1,0,0,3,0,0,0,0,3,0,0,0,0,0,0,3,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,2,0,0,0,0,3,2,3,1,3,0,0,0,0,3,0,0,0,0,3,3,3,0,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,0,0,0,0,0,3,0,3,3,3,0,0,0,0,1,0,0,0,0,3,1,3,2,3,0,0,0,0,3,0,0,0,0,3,3,3,0,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,0,3,3,0,0,2,0,1,0,0,0,0,0,2,0,2,2,0,0,3,0,0,0,0,0,0,0,3,0,3,3],
     "31031": [9,9,0,0,0,0,0,1,7,0,1,1,0,8,0,0,0,1,8,0,0,0,0,0,0,9,9,0,0,0,0,9,0,0,0,0,9,9,9,0,9,0,0,0,0,9,0,0,0,0,9,9,9,0,9,0,0,0,0,7,0,0,0,0,9,7,9,2,9,0,0,0,0,5,0,0,0,0,9,5,9,4,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,5,0,0,0,0,9,5,9,4,9,0,0,0,0,4,0,0,0,0,9,4,9,5,9,0,0,0,0,4,0,0,0,0,9,4,9,5,9,0,0,0,0,4,0,0,0,0,9,4,9,5,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,0,0,0,0,0,9,0,9,9,9,0,0,0,0,2,0,0,0,0,9,2,9,7,9,0,0,0,0,1,0,0,0,0,9,1,9,8,9,0,0,0,0,5,0,0,0,0,9,5,9,4,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,0,1,7,0,1,0,0,0,0,0,8,0,8,8,1,0,8,0,0,0,0,0,0,0,9,0,9,9,1,0,8,0,0,1,0,0,0,0,9,1,9,8,1,0,8,0,0,0,0,0,0,0,9,0,9,9,1,0,8,0,0,0,0,0,0,0,9,0,9,9,1,0,8,0,0,0,0,0,0,0,9,0,9,9,1,0,8,0,0,0,0,0,0,0,9,0,9,9,0,1,8,0,0,0,0,0,0,0,9,0,9,9,0,0,0,0,9,0,0,0,0,0,0,0,0,0,1,0,8,0,0,0,0,0,0,0,9,0,9,9,0,1,7,0,1,0,0,0,0,0,8,0,8,8,1,0,8,0,0,0,0,0,0,0,9,0,9,9],
@@ -83304,7 +83296,7 @@
     "39059": [22,22,0,0,0,0,9,4,9,0,0,6,7,9,0,0,3,10,9,0,0,0,0,0,0,22,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,12,0,0,0,0,22,12,21,9,22,0,0,0,0,11,0,0,0,0,22,11,21,10,22,0,0,0,0,13,0,0,0,0,22,13,21,8,22,0,0,0,0,12,0,0,0,0,22,12,21,9,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,3,0,0,0,0,22,3,21,18,22,0,0,0,0,11,0,0,0,0,22,11,21,10,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,10,0,0,0,0,22,10,21,11,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,9,4,9,0,0,0,0,0,0,0,22,0,21,21,6,7,9,0,0,2,0,0,0,0,22,2,21,19,6,7,9,0,0,6,0,0,0,0,22,6,21,15,6,7,9,0,0,3,0,0,0,0,22,3,21,18,6,7,9,0,0,2,0,0,0,0,22,2,21,19,6,7,9,0,0,0,0,0,0,0,22,0,21,21,6,7,9,0,0,0,0,0,0,0,22,0,21,21,3,10,9,0,0,2,0,0,0,0,22,2,21,19,0,0,0,0,22,0,0,0,0,0,0,0,0,0,6,7,9,0,0,6,0,0,0,0,22,6,21,15,9,4,9,0,0,0,0,0,0,0,22,0,21,21,6,7,9,0,0,0,0,0,0,0,22,0,21,21],
     "39061": [79,79,0,0,0,0,52,10,17,0,0,17,45,17,0,0,17,45,17,0,0,0,0,0,0,79,79,0,0,0,0,79,0,0,0,0,79,79,76,0,79,0,0,0,0,79,0,0,0,0,79,79,76,0,79,0,0,0,0,55,0,0,0,0,79,55,76,21,79,0,0,0,0,52,0,0,0,0,79,52,76,24,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,40,0,0,0,0,79,40,76,36,79,0,0,0,0,37,0,0,0,0,79,37,76,39,79,0,0,0,0,69,0,0,0,0,79,69,76,7,79,0,0,0,0,40,0,0,0,0,79,40,76,36,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,9,0,0,0,0,79,9,76,67,79,0,0,0,0,33,0,0,0,0,79,33,76,43,79,0,0,0,0,0,0,0,0,0,79,0,76,76,79,0,0,0,0,37,0,0,0,0,79,37,76,39,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,52,10,17,0,0,0,0,0,0,0,79,0,76,76,17,45,17,0,0,10,0,0,0,0,79,10,76,66,17,45,17,0,0,17,0,0,0,0,79,17,76,59,17,45,17,0,0,10,0,0,0,0,79,10,76,66,17,45,17,0,0,8,0,0,0,0,79,8,76,68,17,45,17,0,0,0,0,0,0,0,79,0,76,76,17,45,17,0,0,0,0,0,0,0,79,0,76,76,17,45,17,0,0,10,0,0,0,0,79,10,76,66,0,0,0,0,79,0,0,0,0,0,0,0,0,0,17,45,17,0,0,9,0,0,0,0,79,9,76,67,52,10,17,0,0,0,0,0,0,0,79,0,76,76,17,45,17,0,0,0,0,0,0,0,79,0,76,76],
     "39063": [26,26,0,0,0,0,9,1,15,0,1,4,6,16,0,0,3,7,16,0,0,0,0,0,0,26,26,0,0,0,0,26,0,0,0,0,26,26,25,0,26,0,0,0,0,26,0,0,0,0,26,26,25,0,26,0,0,0,0,17,0,0,0,0,26,17,25,8,26,0,0,0,0,16,0,0,0,0,26,16,25,9,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,13,0,0,0,0,26,13,25,12,26,0,0,0,0,12,0,0,0,0,26,12,25,13,26,0,0,0,0,14,0,0,0,0,26,14,25,11,26,0,0,0,0,13,0,0,0,0,26,13,25,12,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,6,0,0,0,0,26,6,25,19,26,0,0,0,0,9,0,0,0,0,26,9,25,16,26,0,0,0,0,0,0,0,0,0,26,0,25,25,26,0,0,0,0,12,0,0,0,0,26,12,25,13,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,9,1,15,0,1,0,0,0,0,0,25,0,24,24,4,6,16,0,0,3,0,0,0,0,26,3,25,22,4,6,16,0,0,4,0,0,0,0,26,4,25,21,4,6,16,0,0,3,0,0,0,0,26,3,25,22,4,6,16,0,0,1,0,0,0,0,26,1,25,24,4,6,16,0,0,0,0,0,0,0,26,0,25,25,4,6,16,0,0,0,0,0,0,0,26,0,25,25,3,7,16,0,0,3,0,0,0,0,26,3,25,22,0,0,0,0,26,0,0,0,0,0,0,0,0,0,4,6,16,0,0,3,0,0,0,0,26,3,25,22,9,1,15,0,1,0,0,0,0,0,25,0,24,24,4,6,16,0,0,0,0,0,0,0,26,0,25,25],
-    "39065": [21,21,0,0,0,0,11,2,7,0,1,5,8,8,0,0,5,8,8,0,0,0,0,0,0,21,21,0,0,0,0,21,0,0,0,0,21,21,20,0,21,0,0,0,0,21,0,0,0,0,21,21,20,0,21,0,0,0,0,14,0,0,0,0,21,14,20,6,21,0,0,0,0,14,0,0,0,0,21,14,20,6,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,9,0,0,0,0,21,9,20,11,21,0,0,0,0,9,0,0,0,0,21,9,20,11,21,0,0,0,0,13,0,0,0,0,21,13,20,7,21,0,0,0,0,9,0,0,0,0,21,9,20,11,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,4,0,0,0,0,21,4,20,16,21,0,0,0,0,9,0,0,0,0,21,9,20,11,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,9,0,0,0,0,21,9,20,11,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,11,2,7,0,1,0,0,0,0,0,20,0,19,19,5,8,8,0,0,4,0,0,0,0,21,4,20,16,5,8,8,0,0,5,0,0,0,0,21,5,20,15,5,8,8,0,0,4,0,0,0,0,21,4,20,16,5,8,8,0,0,2,0,0,0,0,21,2,20,18,5,8,8,0,0,0,0,0,0,0,21,0,20,20,5,8,8,0,0,0,0,0,0,0,21,0,20,20,5,8,8,0,0,4,0,0,0,0,21,4,20,16,0,0,0,0,21,0,0,0,0,0,0,0,0,0,5,8,8,0,0,5,0,0,0,0,21,5,20,15,11,2,7,0,1,0,0,0,0,0,20,0,19,19,5,8,8,0,0,0,0,0,0,0,21,0,20,20],
+    "39065": [22,22,0,0,0,0,11,3,7,0,1,6,8,8,0,0,5,9,8,0,0,0,0,0,0,22,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,15,0,0,0,0,22,15,21,6,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,9,0,0,0,0,22,9,21,12,22,0,0,0,0,9,0,0,0,0,22,9,21,12,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,9,0,0,0,0,22,9,21,12,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,4,0,0,0,0,22,4,21,17,22,0,0,0,0,9,0,0,0,0,22,9,21,12,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,9,0,0,0,0,22,9,21,12,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,11,3,7,0,1,0,0,0,0,0,21,0,20,20,6,8,8,0,0,4,0,0,0,0,22,4,21,17,6,8,8,0,0,6,0,0,0,0,22,6,21,15,6,8,8,0,0,4,0,0,0,0,22,4,21,17,6,8,8,0,0,2,0,0,0,0,22,2,21,19,6,8,8,0,0,0,0,0,0,0,22,0,21,21,6,8,8,0,0,0,0,0,0,0,22,0,21,21,5,9,8,0,0,4,0,0,0,0,22,4,21,17,0,0,0,0,22,0,0,0,0,0,0,0,0,0,6,8,8,0,0,5,0,0,0,0,22,5,21,16,11,3,7,0,1,0,0,0,0,0,21,0,20,20,6,8,8,0,0,0,0,0,0,0,22,0,21,21],
     "39067": [22,22,0,0,0,0,8,3,11,0,0,2,9,11,0,0,1,10,11,0,0,0,0,0,0,22,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,12,0,0,0,0,22,12,21,9,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,12,0,0,0,0,22,12,21,9,22,0,0,0,0,11,0,0,0,0,22,11,21,10,22,0,0,0,0,8,0,0,0,0,22,8,21,13,22,0,0,0,0,12,0,0,0,0,22,12,21,9,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,8,0,0,0,0,22,8,21,13,22,0,0,0,0,10,0,0,0,0,22,10,21,11,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,11,0,0,0,0,22,11,21,10,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,8,3,11,0,0,0,0,0,0,0,22,0,21,21,2,9,11,0,0,1,0,0,0,0,22,1,21,20,2,9,11,0,0,2,0,0,0,0,22,2,21,19,2,9,11,0,0,1,0,0,0,0,22,1,21,20,2,9,11,0,0,1,0,0,0,0,22,1,21,20,2,9,11,0,0,0,0,0,0,0,22,0,21,21,2,9,11,0,0,0,0,0,0,0,22,0,21,21,1,10,11,0,0,1,0,0,0,0,22,1,21,20,0,0,0,0,22,0,0,0,0,0,0,0,0,0,2,9,11,0,0,2,0,0,0,0,22,2,21,19,8,3,11,0,0,0,0,0,0,0,22,0,21,21,2,9,11,0,0,0,0,0,0,0,22,0,21,21],
     "39069": [17,17,0,0,0,0,8,1,8,0,0,2,7,8,0,0,2,7,8,0,0,0,0,0,0,17,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,17,0,0,0,0,17,17,17,0,17,0,0,0,0,11,0,0,0,0,17,11,17,6,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,8,0,0,0,0,17,8,17,9,17,0,0,0,0,9,0,0,0,0,17,9,17,8,17,0,0,0,0,10,0,0,0,0,17,10,17,7,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,3,0,0,0,0,17,3,17,14,17,0,0,0,0,8,0,0,0,0,17,8,17,9,17,0,0,0,0,0,0,0,0,0,17,0,17,17,17,0,0,0,0,9,0,0,0,0,17,9,17,8,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,8,1,8,0,0,0,0,0,0,0,17,0,17,17,2,7,8,0,0,1,0,0,0,0,17,1,17,16,2,7,8,0,0,2,0,0,0,0,17,2,17,15,2,7,8,0,0,1,0,0,0,0,17,1,17,16,2,7,8,0,0,1,0,0,0,0,17,1,17,16,2,7,8,0,0,0,0,0,0,0,17,0,17,17,2,7,8,0,0,0,0,0,0,0,17,0,17,17,2,7,8,0,0,1,0,0,0,0,17,1,17,16,0,0,0,0,17,0,0,0,0,0,0,0,0,0,2,7,8,0,0,1,0,0,0,0,17,1,17,16,8,1,8,0,0,0,0,0,0,0,17,0,17,17,2,7,8,0,0,0,0,0,0,0,17,0,17,17],
     "39071": [15,15,0,0,0,0,7,1,7,0,0,4,4,7,0,0,3,5,7,0,0,0,0,0,0,15,15,0,0,0,0,15,0,0,0,0,15,15,15,0,15,0,0,0,0,15,0,0,0,0,15,15,15,0,15,0,0,0,0,11,0,0,0,0,15,11,15,4,15,0,0,0,0,9,0,0,0,0,15,9,15,6,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,8,0,0,0,0,15,8,15,7,15,0,0,0,0,7,0,0,0,0,15,7,15,8,15,0,0,0,0,9,0,0,0,0,15,9,15,6,15,0,0,0,0,9,0,0,0,0,15,9,15,6,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,2,0,0,0,0,15,2,15,13,15,0,0,0,0,6,0,0,0,0,15,6,15,9,15,0,0,0,0,0,0,0,0,0,15,0,15,15,15,0,0,0,0,7,0,0,0,0,15,7,15,8,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,7,1,7,0,0,0,0,0,0,0,15,0,15,15,4,4,7,0,0,3,0,0,0,0,15,3,15,12,4,4,7,0,0,4,0,0,0,0,15,4,15,11,4,4,7,0,0,4,0,0,0,0,15,4,15,11,4,4,7,0,0,3,0,0,0,0,15,3,15,12,4,4,7,0,0,0,0,0,0,0,15,0,15,15,4,4,7,0,0,0,0,0,0,0,15,0,15,15,3,5,7,0,0,3,0,0,0,0,15,3,15,12,0,0,0,0,15,0,0,0,0,0,0,0,0,0,4,4,7,0,0,2,0,0,0,0,15,2,15,13,7,1,7,0,0,0,0,0,0,0,15,0,15,15,4,4,7,0,0,0,0,0,0,0,15,0,15,15],
@@ -83653,7 +83645,7 @@
     "46121": [4,4,0,0,0,0,1,0,3,0,0,1,0,3,0,0,1,0,3,0,0,0,0,0,0,4,4,0,0,0,0,4,0,0,0,0,4,4,4,0,4,0,0,0,0,4,0,0,0,0,4,4,4,0,4,0,0,0,0,3,0,0,0,0,4,3,4,1,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,1,0,0,0,0,4,1,4,3,4,0,0,0,0,1,0,0,0,0,4,1,4,3,4,0,0,0,0,1,0,0,0,0,4,1,4,3,4,0,0,0,0,1,0,0,0,0,4,1,4,3,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,1,0,0,0,0,4,1,4,3,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,1,0,0,0,0,4,1,4,3,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,1,0,0,0,0,4,1,4,3,1,0,3,0,0,1,0,0,0,0,4,1,4,3,1,0,3,0,0,1,0,0,0,0,4,1,4,3,1,0,3,0,0,1,0,0,0,0,4,1,4,3,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,1,0,0,0,0,4,1,4,3,0,0,0,0,4,0,0,0,0,0,0,0,0,0,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4,1,0,3,0,0,0,0,0,0,0,4,0,4,4],
     "46123": [4,4,0,0,0,0,2,0,1,0,1,1,1,2,0,0,2,0,2,0,0,0,0,0,0,4,4,0,0,0,0,4,0,0,0,0,4,4,4,0,4,0,0,0,0,4,0,0,0,0,4,4,4,0,4,0,0,0,0,3,0,0,0,0,4,3,4,1,4,0,0,0,0,3,0,0,0,0,4,3,4,1,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,3,0,0,0,0,4,3,4,1,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,0,0,0,0,0,4,0,4,4,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,2,0,0,0,0,4,2,4,2,4,0,0,0,0,2,0,0,0,0,4,2,4,2,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,2,0,1,0,1,0,0,0,0,0,3,0,3,3,1,1,2,0,0,1,0,0,0,0,4,1,4,3,1,1,2,0,0,1,0,0,0,0,4,1,4,3,1,1,2,0,0,1,0,0,0,0,4,1,4,3,1,1,2,0,0,1,0,0,0,0,4,1,4,3,1,1,2,0,0,0,0,0,0,0,4,0,4,4,1,1,2,0,0,0,0,0,0,0,4,0,4,4,2,0,2,0,0,1,0,0,0,0,4,1,4,3,0,0,0,0,4,0,0,0,0,0,0,0,0,0,1,1,2,0,0,0,0,0,0,0,4,0,4,4,2,0,1,0,1,0,0,0,0,0,3,0,3,3,1,1,2,0,0,0,0,0,0,0,4,0,4,4],
     "46125": [12,12,0,0,0,0,6,3,2,0,1,5,4,3,0,0,3,6,3,0,0,0,0,0,0,12,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,9,0,0,0,0,12,9,12,3,12,0,0,0,0,11,0,0,0,0,12,11,12,1,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,10,0,0,0,0,12,10,12,2,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,3,0,0,0,0,12,3,12,9,12,0,0,0,0,7,0,0,0,0,12,7,12,5,12,0,0,0,0,2,0,0,0,0,12,2,12,10,12,0,0,0,0,7,0,0,0,0,12,7,12,5,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,6,3,2,0,1,0,0,0,0,0,11,0,11,11,5,4,3,0,0,2,0,0,0,0,12,2,12,10,5,4,3,0,0,5,0,0,0,0,12,5,12,7,5,4,3,0,0,3,0,0,0,0,12,3,12,9,5,4,3,0,0,0,0,0,0,0,12,0,12,12,5,4,3,0,0,0,0,0,0,0,12,0,12,12,5,4,3,0,0,0,0,0,0,0,12,0,12,12,3,6,3,0,0,2,0,0,0,0,12,2,12,10,0,0,0,0,12,0,0,0,0,0,0,0,0,0,5,4,3,0,0,3,0,0,0,0,12,3,12,9,6,3,2,0,1,0,0,0,0,0,11,0,11,11,5,4,3,0,0,0,0,0,0,0,12,0,12,12],
-    "46127": [12,12,0,0,0,0,5,4,2,0,1,7,2,3,0,0,5,4,3,0,0,0,0,0,0,12,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,8,0,0,0,0,12,8,12,4,12,0,0,0,0,12,0,0,0,0,12,12,12,0,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,5,0,0,0,0,12,5,12,7,12,0,0,0,0,5,0,0,0,0,12,5,12,7,12,0,0,0,0,11,0,0,0,0,12,11,12,1,12,0,0,0,0,5,0,0,0,0,12,5,12,7,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,0,0,0,0,0,12,0,12,12,12,0,0,0,0,1,0,0,0,0,12,1,12,11,12,0,0,0,0,5,0,0,0,0,12,5,12,7,12,0,0,0,0,4,0,0,0,0,12,4,12,8,12,0,0,0,0,5,0,0,0,0,12,5,12,7,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,5,4,2,0,1,0,0,0,0,0,11,0,11,11,7,2,3,0,0,3,0,0,0,0,12,3,12,9,7,2,3,0,0,7,0,0,0,0,12,7,12,5,7,2,3,0,0,3,0,0,0,0,12,3,12,9,7,2,3,0,0,0,0,0,0,0,12,0,12,12,7,2,3,0,0,0,0,0,0,0,12,0,12,12,7,2,3,0,0,0,0,0,0,0,12,0,12,12,5,4,3,0,0,3,0,0,0,0,12,3,12,9,0,0,0,0,12,0,0,0,0,0,0,0,0,0,7,2,3,0,0,5,0,0,0,0,12,5,12,7,5,4,2,0,1,0,0,0,0,0,11,0,11,11,7,2,3,0,0,0,0,0,0,0,12,0,12,12],
+    "46127": [13,13,0,0,0,0,6,4,2,0,1,8,2,3,0,0,6,4,3,0,0,0,0,0,0,13,13,0,0,0,0,13,0,0,0,0,13,13,13,0,13,0,0,0,0,13,0,0,0,0,13,13,13,0,13,0,0,0,0,8,0,0,0,0,13,8,13,5,13,0,0,0,0,13,0,0,0,0,13,13,13,0,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,5,0,0,0,0,13,5,13,8,13,0,0,0,0,5,0,0,0,0,13,5,13,8,13,0,0,0,0,12,0,0,0,0,13,12,13,1,13,0,0,0,0,5,0,0,0,0,13,5,13,8,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,0,0,0,0,0,13,0,13,13,13,0,0,0,0,1,0,0,0,0,13,1,13,12,13,0,0,0,0,5,0,0,0,0,13,5,13,8,13,0,0,0,0,4,0,0,0,0,13,4,13,9,13,0,0,0,0,5,0,0,0,0,13,5,13,8,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,6,4,2,0,1,0,0,0,0,0,12,0,12,12,8,2,3,0,0,4,0,0,0,0,13,4,13,9,8,2,3,0,0,8,0,0,0,0,13,8,13,5,8,2,3,0,0,4,0,0,0,0,13,4,13,9,8,2,3,0,0,0,0,0,0,0,13,0,13,13,8,2,3,0,0,0,0,0,0,0,13,0,13,13,8,2,3,0,0,0,0,0,0,0,13,0,13,13,6,4,3,0,0,4,0,0,0,0,13,4,13,9,0,0,0,0,13,0,0,0,0,0,0,0,0,0,8,2,3,0,0,6,0,0,0,0,13,6,13,7,6,4,2,0,1,0,0,0,0,0,12,0,12,12,8,2,3,0,0,0,0,0,0,0,13,0,13,13],
     "46129": [6,6,0,0,0,0,1,0,4,0,1,1,0,5,0,0,1,0,5,0,0,0,0,0,0,6,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,4,0,0,0,0,6,4,6,2,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,4,0,0,0,0,6,4,6,2,6,0,0,0,0,3,0,0,0,0,6,3,6,3,6,0,0,0,0,4,0,0,0,0,6,4,6,2,6,0,0,0,0,4,0,0,0,0,6,4,6,2,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,3,0,0,0,0,6,3,6,3,6,0,0,0,0,2,0,0,0,0,6,2,6,4,6,0,0,0,0,4,0,0,0,0,6,4,6,2,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,5,0,0,1,0,0,0,0,6,1,6,5,1,0,5,0,0,1,0,0,0,0,6,1,6,5,1,0,5,0,0,1,0,0,0,0,6,1,6,5,1,0,5,0,0,0,0,0,0,0,6,0,6,6,1,0,5,0,0,0,0,0,0,0,6,0,6,6,1,0,5,0,0,0,0,0,0,0,6,0,6,6,1,0,5,0,0,1,0,0,0,0,6,1,6,5,0,0,0,0,6,0,0,0,0,0,0,0,0,0,1,0,5,0,0,1,0,0,0,0,6,1,6,5,1,0,4,0,1,0,0,0,0,0,5,0,5,5,1,0,5,0,0,0,0,0,0,0,6,0,6,6],
     "46135": [6,6,0,0,0,0,2,0,4,0,0,0,2,4,0,0,0,2,4,0,0,0,0,0,0,6,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,5,0,0,0,0,6,5,6,1,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,5,0,0,0,0,6,5,6,1,6,0,0,0,0,5,0,0,0,0,6,5,6,1,6,0,0,0,0,3,0,0,0,0,6,3,6,3,6,0,0,0,0,6,0,0,0,0,6,6,6,0,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,0,0,0,0,0,6,0,6,6,6,0,0,0,0,2,0,0,0,0,6,2,6,4,6,0,0,0,0,3,0,0,0,0,6,3,6,3,6,0,0,0,0,3,0,0,0,0,6,3,6,3,6,0,0,0,0,5,0,0,0,0,6,5,6,1,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,2,4,0,0,0,0,0,0,0,6,0,6,6,2,0,4,0,0,0,0,0,0,0,6,0,6,6,0,2,4,0,0,0,0,0,0,0,6,0,6,6],
     "46137": [1,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,1,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,1,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,1,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,1],
@@ -84045,7 +84037,7 @@
     "50015": [11,11,0,0,0,0,3,0,5,0,3,2,1,8,0,0,3,0,8,0,0,0,0,0,0,11,11,0,0,0,0,11,0,0,0,0,11,11,11,0,11,0,0,0,0,11,0,0,0,0,11,11,11,0,11,0,0,0,0,10,0,0,0,0,11,10,11,1,11,0,0,0,0,10,0,0,0,0,11,10,11,1,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,9,0,0,0,0,11,9,11,2,11,0,0,0,0,8,0,0,0,0,11,8,11,3,11,0,0,0,0,8,0,0,0,0,11,8,11,3,11,0,0,0,0,9,0,0,0,0,11,9,11,2,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,0,0,0,0,0,11,0,11,11,11,0,0,0,0,6,0,0,0,0,11,6,11,5,11,0,0,0,0,3,0,0,0,0,11,3,11,8,11,0,0,0,0,8,0,0,0,0,11,8,11,3,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,3,0,5,0,3,0,0,0,0,0,8,0,8,8,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,8,0,0,2,0,0,0,0,11,2,11,9,2,1,8,0,0,0,0,0,0,0,11,0,11,11,2,1,8,0,0,0,0,0,0,0,11,0,11,11,3,0,8,0,0,2,0,0,0,0,11,2,11,9,0,0,0,0,11,0,0,0,0,0,0,0,0,0,2,1,8,0,0,2,0,0,0,0,11,2,11,9,3,0,5,0,3,0,0,0,0,0,8,0,8,8,2,1,8,0,0,0,0,0,0,0,11,0,11,11],
     "50017": [21,21,0,0,0,0,5,0,13,0,3,2,3,16,0,0,2,3,16,0,0,0,0,0,0,21,21,0,0,0,0,21,0,0,0,0,21,21,20,0,21,0,0,0,0,21,0,0,0,0,21,21,20,0,21,0,0,0,0,19,0,0,0,0,21,19,20,1,21,0,0,0,0,16,0,0,0,0,21,16,20,4,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,17,0,0,0,0,21,17,20,3,21,0,0,0,0,14,0,0,0,0,21,14,20,6,21,0,0,0,0,12,0,0,0,0,21,12,20,8,21,0,0,0,0,16,0,0,0,0,21,16,20,4,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,0,0,0,0,0,21,0,20,20,21,0,0,0,0,3,0,0,0,0,21,3,20,17,21,0,0,0,0,11,0,0,0,0,21,11,20,9,21,0,0,0,0,10,0,0,0,0,21,10,20,10,21,0,0,0,0,17,0,0,0,0,21,17,20,3,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,2,3,16,0,0,2,0,0,0,0,21,2,20,18,2,3,16,0,0,2,0,0,0,0,21,2,20,18,2,3,16,0,0,2,0,0,0,0,21,2,20,18,2,3,16,0,0,2,0,0,0,0,21,2,20,18,2,3,16,0,0,0,0,0,0,0,21,0,20,20,2,3,16,0,0,0,0,0,0,0,21,0,20,20,2,3,16,0,0,2,0,0,0,0,21,2,20,18,0,0,0,0,21,0,0,0,0,0,0,0,0,0,2,3,16,0,0,2,0,0,0,0,21,2,20,18,5,0,13,0,3,0,0,0,0,0,18,0,18,18,2,3,16,0,0,0,0,0,0,0,21,0,20,20],
     "50019": [22,22,0,0,0,0,3,3,11,0,5,6,0,16,0,0,3,3,16,0,0,0,0,0,0,22,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,22,0,0,0,0,22,22,21,0,22,0,0,0,0,20,0,0,0,0,22,20,21,1,22,0,0,0,0,19,0,0,0,0,22,19,21,2,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,13,0,0,0,0,22,13,21,8,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,14,0,0,0,0,22,14,21,7,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,0,0,0,0,0,22,0,21,21,22,0,0,0,0,2,0,0,0,0,22,2,21,19,22,0,0,0,0,8,0,0,0,0,22,8,21,13,22,0,0,0,0,6,0,0,0,0,22,6,21,15,22,0,0,0,0,13,0,0,0,0,22,13,21,8,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,3,3,11,0,5,0,0,0,0,0,17,0,17,17,6,0,16,0,0,5,0,0,0,0,22,5,21,16,6,0,16,0,0,6,0,0,0,0,22,6,21,15,6,0,16,0,0,3,0,0,0,0,22,3,21,18,6,0,16,0,0,5,0,0,0,0,22,5,21,16,6,0,16,0,0,0,0,0,0,0,22,0,21,21,6,0,16,0,0,0,0,0,0,0,22,0,21,21,3,3,16,0,0,3,0,0,0,0,22,3,21,18,0,0,0,0,22,0,0,0,0,0,0,0,0,0,6,0,16,0,0,3,0,0,0,0,22,3,21,18,3,3,11,0,5,0,0,0,0,0,17,0,17,17,6,0,16,0,0,0,0,0,0,0,22,0,21,21],
-    "50021": [37,37,0,0,0,0,7,1,17,0,12,5,3,29,0,0,4,4,29,0,0,0,0,0,0,37,37,0,0,0,0,37,0,0,0,0,37,37,36,0,37,0,0,0,0,37,0,0,0,0,37,37,36,0,37,0,0,0,0,35,0,0,0,0,37,35,36,1,37,0,0,0,0,30,0,0,0,0,37,30,36,6,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,29,0,0,0,0,37,29,36,7,37,0,0,0,0,25,0,0,0,0,37,25,36,11,37,0,0,0,0,23,0,0,0,0,37,23,36,13,37,0,0,0,0,30,0,0,0,0,37,30,36,6,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,4,0,0,0,0,37,4,36,32,37,0,0,0,0,15,0,0,0,0,37,15,36,21,37,0,0,0,0,12,0,0,0,0,37,12,36,24,37,0,0,0,0,28,0,0,0,0,37,28,36,8,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,5,0,0,0,0,37,5,36,31,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,0,0,0,0,0,37,0,36,36,5,3,29,0,0,0,0,0,0,0,37,0,36,36,4,4,29,0,0,4,0,0,0,0,37,4,36,32,0,0,0,0,37,0,0,0,0,0,0,0,0,0,5,3,29,0,0,4,0,0,0,0,37,4,36,32,7,1,17,0,12,0,0,0,0,0,25,0,24,24,5,3,29,0,0,0,0,0,0,0,37,0,36,36],
+    "50021": [37,37,0,0,0,0,7,1,17,0,12,5,3,29,0,0,4,4,29,0,0,0,0,0,0,37,37,0,0,0,0,37,0,0,0,0,37,37,36,0,37,0,0,0,0,37,0,0,0,0,37,37,36,0,37,0,0,0,0,35,0,0,0,0,37,35,36,1,37,0,0,0,0,30,0,0,0,0,37,30,36,6,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,29,0,0,0,0,37,29,36,7,37,0,0,0,0,25,0,0,0,0,37,25,36,11,37,0,0,0,0,23,0,0,0,0,37,23,36,13,37,0,0,0,0,30,0,0,0,0,37,30,36,6,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,0,0,0,0,0,37,0,36,36,37,0,0,0,0,5,0,0,0,0,37,5,36,31,37,0,0,0,0,15,0,0,0,0,37,15,36,21,37,0,0,0,0,12,0,0,0,0,37,12,36,24,37,0,0,0,0,28,0,0,0,0,37,28,36,8,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,7,1,17,0,12,0,0,0,0,0,25,0,24,24,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,5,0,0,0,0,37,5,36,31,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,4,0,0,0,0,37,4,36,32,5,3,29,0,0,0,0,0,0,0,37,0,36,36,5,3,29,0,0,0,0,0,0,0,37,0,36,36,4,4,29,0,0,4,0,0,0,0,37,4,36,32,0,0,0,0,37,0,0,0,0,0,0,0,0,0,5,3,29,0,0,4,0,0,0,0,37,4,36,32,7,1,17,0,12,0,0,0,0,0,25,0,24,24,5,3,29,0,0,0,0,0,0,0,37,0,36,36],
     "50023": [28,28,0,0,0,0,8,2,11,0,7,6,4,18,0,0,6,4,18,0,0,0,0,0,0,28,28,0,0,0,0,28,0,0,0,0,28,28,27,0,28,0,0,0,0,28,0,0,0,0,28,28,27,0,28,0,0,0,0,24,0,0,0,0,28,24,27,3,28,0,0,0,0,22,0,0,0,0,28,22,27,5,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,21,0,0,0,0,28,21,27,6,28,0,0,0,0,17,0,0,0,0,28,17,27,10,28,0,0,0,0,20,0,0,0,0,28,20,27,7,28,0,0,0,0,22,0,0,0,0,28,22,27,5,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,0,0,0,0,0,28,0,27,27,28,0,0,0,0,5,0,0,0,0,28,5,27,22,28,0,0,0,0,12,0,0,0,0,28,12,27,15,28,0,0,0,0,9,0,0,0,0,28,9,27,18,28,0,0,0,0,19,0,0,0,0,28,19,27,8,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,8,2,11,0,7,0,0,0,0,0,21,0,20,20,6,4,18,0,0,4,0,0,0,0,28,4,27,23,6,4,18,0,0,6,0,0,0,0,28,6,27,21,6,4,18,0,0,4,0,0,0,0,28,4,27,23,6,4,18,0,0,3,0,0,0,0,28,3,27,24,6,4,18,0,0,0,0,0,0,0,28,0,27,27,6,4,18,0,0,0,0,0,0,0,28,0,27,27,6,4,18,0,0,4,0,0,0,0,28,4,27,23,0,0,0,0,28,0,0,0,0,0,0,0,0,0,6,4,18,0,0,5,0,0,0,0,28,5,27,22,8,2,11,0,7,0,0,0,0,0,21,0,20,20,6,4,18,0,0,0,0,0,0,0,28,0,27,27],
     "50025": [36,36,0,0,0,0,8,3,23,0,2,5,6,25,0,0,3,8,25,0,0,0,0,0,0,36,36,0,0,0,0,36,0,0,0,0,36,36,35,0,36,0,0,0,0,36,0,0,0,0,36,36,35,0,36,0,0,0,0,30,0,0,0,0,36,30,35,5,36,0,0,0,0,27,0,0,0,0,36,27,35,8,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,26,0,0,0,0,36,26,35,9,36,0,0,0,0,22,0,0,0,0,36,22,35,13,36,0,0,0,0,19,0,0,0,0,36,19,35,16,36,0,0,0,0,28,0,0,0,0,36,28,35,7,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,0,0,0,0,0,36,0,35,35,36,0,0,0,0,6,0,0,0,0,36,6,35,29,36,0,0,0,0,11,0,0,0,0,36,11,35,24,36,0,0,0,0,11,0,0,0,0,36,11,35,24,36,0,0,0,0,22,0,0,0,0,36,22,35,13,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,5,6,25,0,0,2,0,0,0,0,36,2,35,33,5,6,25,0,0,5,0,0,0,0,36,5,35,30,5,6,25,0,0,2,0,0,0,0,36,2,35,33,5,6,25,0,0,2,0,0,0,0,36,2,35,33,5,6,25,0,0,0,0,0,0,0,36,0,35,35,5,6,25,0,0,0,0,0,0,0,36,0,35,35,3,8,25,0,0,2,0,0,0,0,36,2,35,33,0,0,0,0,36,0,0,0,0,0,0,0,0,0,5,6,25,0,0,2,0,0,0,0,36,2,35,33,8,3,23,0,2,0,0,0,0,0,34,0,33,33,5,6,25,0,0,0,0,0,0,0,36,0,35,35],
     "50027": [34,34,0,0,0,0,16,0,17,0,1,3,13,18,0,0,7,9,18,0,0,0,0,0,0,34,34,0,0,0,0,34,0,0,0,0,34,34,33,0,34,0,0,0,0,34,0,0,0,0,34,34,33,0,34,0,0,0,0,31,0,0,0,0,34,31,33,2,34,0,0,0,0,27,0,0,0,0,34,27,33,6,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,28,0,0,0,0,34,28,33,5,34,0,0,0,0,24,0,0,0,0,34,24,33,9,34,0,0,0,0,22,0,0,0,0,34,22,33,11,34,0,0,0,0,28,0,0,0,0,34,28,33,5,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,0,0,0,0,0,34,0,33,33,34,0,0,0,0,4,0,0,0,0,34,4,33,29,34,0,0,0,0,18,0,0,0,0,34,18,33,15,34,0,0,0,0,12,0,0,0,0,34,12,33,21,34,0,0,0,0,25,0,0,0,0,34,25,33,8,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,16,0,17,0,1,0,0,0,0,0,33,0,32,32,3,13,18,0,0,3,0,0,0,0,34,3,33,30,3,13,18,0,0,3,0,0,0,0,34,3,33,30,3,13,18,0,0,3,0,0,0,0,34,3,33,30,3,13,18,0,0,3,0,0,0,0,34,3,33,30,3,13,18,0,0,0,0,0,0,0,34,0,33,33,3,13,18,0,0,0,0,0,0,0,34,0,33,33,7,9,18,0,0,3,0,0,0,0,34,3,33,30,0,0,0,0,34,0,0,0,0,0,0,0,0,0,3,13,18,0,0,3,0,0,0,0,34,3,33,30,16,0,17,0,1,0,0,0,0,0,33,0,32,32,3,13,18,0,0,0,0,0,0,0,34,0,33,33],

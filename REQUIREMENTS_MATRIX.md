@@ -280,3 +280,7 @@ Resolve state award rows using the same primary profile key as the department br
 ## Roster operating names · 2026-12-20
 
 Match only explicit NPPES type 3 names on the same state NPI, require a unique roster name and city, retain supplied county agreement and exclude competing identities. Preserve legal suffixes and unit numbers. Service designations come from the state roster.
+
+## County directory and coverage follow-up · 2026-12-20
+
+Use only the reviewed registry routes with no prior county, service area, secondary placement or map point. Preserve house number, street suffix and unit. Require same-state county membership and agreement across all retained matching street and city observations. Show the original ZIP and any difference in the county review note. Reject disputed, withheld and historical records.

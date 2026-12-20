@@ -260,3 +260,7 @@ Territory managers should confirm current funding balances, installed equipment 
 ## Roster operating names · 2026-12-20
 
 Continue holding collisions, former names, cross-county disagreements, service areas and unmatched identities separately. Have territory managers confirm operator, current authority and site scope. No additional provider records were acquired.
+
+## County directory and coverage follow-up · 2026-12-20
+
+Territory managers should confirm the operating addresses. The retained street and city comparisons support county navigation only. Delano (93216 versus 93215), Alvo (68302 versus 68304) and North Sioux City (57409 versus 57049) have differing ZIPs. Mount Victory has two agreeing ranges at 212 S Wheeler St. No coordinates, affiliations or coverage areas were transferred. Leave other unmatched records in review.

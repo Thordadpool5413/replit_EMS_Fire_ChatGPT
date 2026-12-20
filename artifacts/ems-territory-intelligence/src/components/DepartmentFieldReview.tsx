@@ -1,3 +1,4 @@
+import {providerCurrency} from '../services/providerCardIntelligence';
 import {billingRowText} from '../services/cmsAmbulanceEvidence';
 import {PhysicalCoverage} from './PhysicalCoverage';
 import {AddressRecovery} from './AddressRecovery';
@@ -7,7 +8,7 @@ import {useQuery} from '@tanstack/react-query';
 import {loadClassifiedProviderCatalog} from '../services/providerCatalog';
 import {stateFips} from '../services/retainedGeographicScope';
 import {CLINICAL_SERVICE_LEVELS,TRANSPORT_SERVICE_LEVELS} from '../services/providerServiceClassification';
-import {matchesReviewScope,checks,fieldReviewRows,loadReviewRows,loadActivityRows,type Check} from '../services/fieldReview';
+import {matchesReviewScope,checks,fieldReviewRows,loadReviewRows,loadActivityRows,loadAwardRows,awardMatches,type Check} from '../services/fieldReview';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {DirectoryDesignation} from './ProviderServiceGeography';
 
@@ -35,19 +36,25 @@ function ReviewList({state,county}:{state:string;county?:string}){
  const categories=useQuery({queryKey:[...key,'presence'],enabled:!!directory.data,queryFn:()=>loadReviewRows(state,directory.data!,'presence'),retry:1});
  const activity=useQuery({queryKey:[...key,'nfirs',categories.dataUpdatedAt],enabled:!!directory.data&&!!categories.data,
   queryFn:()=>loadActivityRows(state,directory.data!,categories.data!),retry:1});
- const directoryRows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data,activity.data),[state,county,directory.data,facts.data,categories.data,activity.data]);
+ const awards=useQuery({queryKey:[...key,'awards',categories.dataUpdatedAt],enabled:!!directory.data&&!!categories.data,
+  queryFn:()=>loadAwardRows(state,directory.data!,categories.data!),retry:1});
+ const directoryRows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data,activity.data,awards.data),[state,county,directory.data,facts.data,categories.data,activity.data,awards.data]);
  const rows=useMemo(()=>directoryRows.filter(r=>matchesReviewScope(r.provider,kind,clinical,transport)),[directoryRows,kind,clinical,transport]);
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
- const filtered=rows.filter(r=>r.flags[check]&&(!query||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
+ const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
  const missing=rows.some(r=>r.flags[check]===undefined);
+ const loading=(check==='rescue'||check==='rescueWithoutDesignation')?activity.isFetching||categories.isFetching:
+  (check==='awards'||check==='descriptions'||check==='adjustments')?awards.isFetching||categories.isFetching:
+  facts.isFetching||categories.isFetching;
  const incomplete=directory.data.some(p=>!p.serviceClassification);
  return <>
   {incomplete&&<button type="button" onClick={()=>void directory.refetch()}>Retry service classifications</button>}
   {facts.isError&&<button type="button" onClick={()=>void facts.refetch()}>Retry billing and leadership data</button>}
   {categories.isError&&<button type="button" onClick={()=>void categories.refetch()}>Retry equipment and funding data</button>}
   {activity.isError&&<button type="button" onClick={()=>void activity.refetch()}>Retry incident reports</button>}
+  {awards.isError&&<button type="button" onClick={()=>void awards.refetch()}>Retry award details</button>}
   <AddressRecovery state={state} county={county} providers={directory.data}/>
   <div className="cg-field-review__filters">
    <label>Department type<select value={kind} onChange={e=>{setKind(e.target.value);setLimit(12)}}>
@@ -67,13 +74,13 @@ function ReviewList({state,county}:{state:string;county?:string}){
      return <option key={k} value={k} disabled={!available}>{checks[k]} · {available?rows.filter(r=>r.flags[k]).length:'unavailable'}</option>;
     })}
    </select></label>
-   <label>Find a department<input type="search" placeholder="Name, location, ID or billing NPI" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
+   <label>Find a department<input type="search" placeholder="Name, location, NPI, award or project" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
   </div>
   {kind==='ems-scope'&&<p>Includes EMS and combined organizations plus fire departments reporting clinical, transport or community paramedicine services. Confirm the current service level with the operator.</p>}
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
-  <p role="status">{missing?'The selected evidence is unavailable.':filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
+  <p role="status">{missing?(loading?'Loading selected evidence…':'The selected evidence is unavailable.'):filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
-  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity})=><li key={key}>
+  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity,awards})=><li key={key}>
    <a href={providerProfileHref(p.ref)}>{p.name}</a>
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
@@ -90,6 +97,19 @@ function ReviewList({state,county}:{state:string;county?:string}){
    </details>:!!facts?.medicareTransportNpis.length&&<p>2024 Medicare transport billing · NPI {facts.medicareTransportNpis.join(', ')}</p>}
    {flags.billing&&<strong>Who operates the transporting units and where are they based?</strong>}
    <p>{[flags.stations&&'Station information',flags.leaders&&'Named contact',flags.funding&&'Funding',flags.purchasing&&'Procurement',flags.equipment&&'Equipment',categories?.includes('lifecycleDate')&&'Lifecycle date'].filter(Boolean).join(' · ')}</p>
+   {flags.inventory&&facts&&<p>Equipment inventory · {facts.sourcedCurrentDeviceRows} source records · {facts.datedInventoryObservationRows} with dated owner and deployment details. Confirm installed quantities and replacement timing.</p>}
+   {!!awards.length&&<details className="min-w-0 [overflow-wrap:anywhere]" data-testid="department-awards">
+    <summary className="cursor-pointer py-3">Awards and transactions ({awards.length})</summary>
+    <p>Records may overlap and include adjustments. Confirm the current balance, equipment in use and who can approve a purchase.</p>
+    {awards.map((a,i)=><article className="border-t py-2" key={i}>
+     {query&&awardMatches(a,query)&&<p><strong>Matches your search</strong></p>}
+     <strong>{a.status} · {providerCurrency.format(a.amount!)}</strong>
+     <p>{[a.awardedOn,a.fiscalYear&&'FY '+a.fiscalYear,a.title,a.recipient].filter(Boolean).join(' · ')}</p>
+     {a.equipmentSource&&<p>{a.equipmentSource.role.replaceAll('-',' ')} · {a.equipmentSource.text}</p>}
+     <p>{[a.amountBasis,a.fundingStatus,a.basis].filter(Boolean).join(' ')}</p>
+     <a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label} · {a.source.date}</a>
+    </article>)}
+   </details>}
    {flags.lifecycle&&<strong>Confirm the installed equipment, replacement date and purchasing authority.</strong>}
   </li>)}</ul>}
   {!missing&&filtered.length>limit&&<button type="button" className="workspace-button" onClick={()=>setLimit(n=>n+12)}>Show more departments</button>}

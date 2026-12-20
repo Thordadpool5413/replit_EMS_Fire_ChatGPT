@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
+import {checkedAwardRows,awardMatches,checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
 import type {DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 
@@ -95,4 +95,21 @@ test('historical rescue reports are a subset and never confer a designation',()=
  assert.equal(rows('12009',[3,0])[0].activity?.rescueEms,0);
  assert.equal(rows('12009',[3,0])[0].flags.rescue,false);
  assert.equal(fieldReviewRows('FL',undefined,[department])[0].flags.rescue,undefined);
+});
+
+test('funding scope keeps zero and negative transactions, descriptions and inventory distinct',()=>{
+ const item={title:'Project',status:'De-obligation',amount:-56.12,basis:'Agency transaction',
+  equipmentSource:{text:'Rescue equipment',role:'grant-recipient'},source:{label:'Record',date:'FY 2023',url:'https://example.org'}};
+ const parse=(row:unknown,id='FDID:FL:1')=>checkedAwardRows('FL',[p],presence,{byProvider:{[id]:[row,{...item,amount:0,status:'Awarded'}]}});
+ for(const amount of [null,NaN,'1'])assert.throws(()=>parse({...item,amount}));
+ assert.throws(()=>parse(item,'FDID:GA:1'));
+ assert.throws(()=>parse({...item,source:{...item.source,url:'javascript:void(0)'}}));
+ const index=parse(item);
+ const rows=(county:string)=>fieldReviewRows('FL',county,[p],facts,presence,undefined,index);
+ assert.equal(rows('12001').length,0);
+ const row=rows('12095')[0];
+ assert.ok(row.flags.adjustments&&row.flags.awards&&row.flags.descriptions&&!row.flags.inventory);
+ assert.ok(awardMatches(row.awards[0],'rescue'));
+ assert.deepEqual(row.awards.map(a=>a.amount),[-56.12,0]);
+ assert.equal(fieldReviewRows('FL',undefined,[p],facts,presence)[0].flags.awards,undefined);
 });

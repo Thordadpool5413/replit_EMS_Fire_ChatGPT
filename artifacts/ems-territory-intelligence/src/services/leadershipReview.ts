@@ -1,6 +1,6 @@
 import type {Agency} from '../types';
 import {buildAccountCoverage,ACTIVITY_WINDOWS,type ActivityWindow} from './accountCoverage';
-import {buildWorkingPipeline,dealScope,DEAL_STAGES,type DealRecord} from './workingPipeline';
+import {buildWorkingPipeline,readablePipelineAccount,dealScope,DEAL_STAGES,type DealRecord} from './workingPipeline';
 import {buildReviewedAccountPriorities,MAX_REVIEW_ACCOUNTS,type ReviewedSample} from './reviewedAccountPriorities';
 import type {ResolveLocation} from './geographicResearch';
 import {validIsoDay} from './documentedIntelligence';
@@ -21,8 +21,7 @@ export function buildLeadershipReview(agencies:Agency[],selected:string[],sample
  const reviewed=active?buildReviewedAccountPriorities(agencies,eligibleIds,safeSamples,now):undefined;
  const missing=new Set(reviewed?.gaps.filter(g=>g.status==='unavailable'||g.status==='identity-excluded').map(g=>g.id));
  const byIdentity=new Map(scope.map(a=>{
-  const matches=device.filter(d=>d.agencyId===a.agency.id&&d.identityKey===a.identityKey);
-  const read=matches.length===1&&matches[0].status==='read'?matches[0]:undefined;
+  const read=readablePipelineAccount(device,a.agency.id,a.identityKey);
   return [a.identityKey,read] as const;
  }));
  const records=[...byIdentity.values()].flatMap(d=>d?.record?[d.record]:[]);
@@ -43,5 +42,5 @@ export function buildLeadershipReview(agencies:Agency[],selected:string[],sample
  }):[];
  rows.sort((a,b)=>(a.reasons.length?REVIEW_REASONS.indexOf(a.reasons[0]):99)-(b.reasons.length?REVIEW_REASONS.indexOf(b.reasons[0]):99)||a.agency.name.localeCompare(b.agency.name)||a.identityKey.localeCompare(b.identityKey));
  const readable=rows.filter(r=>r.dealAvailable);
- return {active,selected:selected.length,eligible:rows.length,excluded:active?selected.length-rows.length:0,rows,checked:rows.filter(r=>r.documentsAvailable).length,contacted:rows.filter(r=>r.activity==='recent').length,mapped:rows.filter(r=>r.mapped).length,deviceReadable:readable.length,recorded:readable.filter(r=>r.stage).length,qualified:readable.filter(r=>r.stage&&['qualified','evaluation','procurement'].includes(r.stage)).length,withheldActivity:active?coverage.withheld:0,attention:rows.filter(r=>r.reasons.length).length,byReason:REVIEW_REASONS.map(reason=>({reason,count:rows.filter(r=>r.reasons.includes(reason)).length})),byStage:DEAL_STAGES.map(stage=>({stage,count:readable.filter(r=>r.stage===stage).length}))};
+ return {active,commercial:pipeline.commercial,selected:selected.length,eligible:rows.length,excluded:active?selected.length-rows.length:0,rows,checked:rows.filter(r=>r.documentsAvailable).length,contacted:rows.filter(r=>r.activity==='recent').length,mapped:rows.filter(r=>r.mapped).length,deviceReadable:readable.length,recorded:readable.filter(r=>r.stage).length,qualified:readable.filter(r=>r.stage&&['qualified','evaluation','procurement'].includes(r.stage)).length,withheldActivity:active?coverage.withheld:0,attention:rows.filter(r=>r.reasons.length).length,byReason:REVIEW_REASONS.map(reason=>({reason,count:rows.filter(r=>r.reasons.includes(reason)).length})),byStage:DEAL_STAGES.map(stage=>({stage,count:readable.filter(r=>r.stage===stage).length}))};
 }

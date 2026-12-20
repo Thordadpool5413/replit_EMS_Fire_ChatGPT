@@ -1,7 +1,8 @@
+import {QualifiedAmounts} from './QualifiedAmounts';
 import React,{useEffect,useState} from 'react';
 import type {Agency} from '../types';
 import type {ReviewedSample} from '../services/reviewedAccountPriorities';
-import {buildWorkingPipeline,dealScope,loadDeal,DEAL_STAGES,DEAL_LABELS,EMPTY_DEAL,validateDealInput,type DealInput,type DealStage,type CommercialValue} from '../services/workingPipeline';
+import {buildWorkingPipeline,readablePipelineAccount,dealScope,loadDeal,DEAL_STAGES,DEAL_LABELS,EMPTY_DEAL,validateDealInput,type DealInput,type DealStage,type CommercialValue} from '../services/workingPipeline';
 import {useSharedPipeline,saveSharedDeal} from '../services/sharedPipeline';
 import {localDay} from '../utils/followUps';
 import {OPPORTUNITY_LABELS} from '../services/opportunityRadar';
@@ -10,7 +11,8 @@ const fields:[keyof Pick<DealInput,'need'|'authority'|'milestone'|'reference'|'n
 export function WorkingPipelinePanel({uid,agencies,selected,samples,started,onOpenAgency,onPlan}:{uid:string;agencies:Agency[];selected:string[];samples:ReviewedSample[];started:number;onOpenAgency:(a:Agency)=>void;onPlan:()=>void}){
  const [account,setAccount]=useState(''),[draft,setDraft]=useState<DealInput>(EMPTY_DEAL),[revision,setRevision]=useState(0),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[filter,setFilter]=useState<DealStage|'all'|'unrecorded'>('all');
  const scope=dealScope(agencies,selected,started),scopeKey=JSON.stringify(scope.map(a=>[a.agency.id,a.identityKey]).sort());
- const {reads,loading,reload}=useSharedPipeline(uid,agencies,selected,started);
+ const {reads:responses,loading,reload}=useSharedPipeline(uid,agencies,selected,started);
+ const reads=scope.flatMap(a=>readablePipelineAccount(responses,a.agency.id,a.identityKey)??[]);
  const records=reads.flatMap(v=>v.record?[v.record]:[]),errors=scope.filter(a=>!reads.some(v=>v.agencyId===a.agency.id&&v.identityKey===a.identityKey&&v.status==='read')).map(a=>a.agency.id);
  const r=buildWorkingPipeline(agencies,selected,samples,records,started,localDay());
  const candidate=r.rows.find(a=>a.agency.id===account),read=reads.find(a=>a.agencyId===account&&a.identityKey===candidate?.identityKey);
@@ -50,12 +52,7 @@ export function WorkingPipelinePanel({uid,agencies,selected,samples,started,onOp
   <header><h4 className="font-semibold">Working sales pipeline</h4><p className="text-xs">One internal working opportunity per selected provider. Only explicit user-confirmed records count; reviewed public evidence and existing CRM stages do not establish qualification or outcomes. Shared PostgreSQL records for authorized agency workspace members. One record per unique saved provider. Do not enter confidential or personal information.</p></header>
   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{[{label:'Qualified / active',value:r.qualified},{label:'Next-action / recency gaps',value:r.atRisk},{label:'No working record',value:reads.filter(v=>v.status==='read'&&!v.record).length}].map(t=><div className="rounded border p-2 min-w-0" key={t.label}><p className="text-xs break-words">{t.label}</p><strong className="text-xl tabular-nums">{t.value}</strong></div>)}</div>
   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{r.byStage.map(t=><button type="button" key={t.stage} aria-pressed={filter===t.stage} className="rounded border p-2 text-left min-w-0 min-h-20" onClick={()=>setFilter(t.stage)}><span className="block text-xs break-words">{DEAL_LABELS[t.stage]}</span><strong className="text-xl tabular-nums">{t.count}</strong></button>)}</div>
-  <div className="rounded border p-3 space-y-1 min-w-0" aria-label="Confirmed selected working amounts">
-   <h5 className="font-semibold">Confirmed qualified amounts</h5>
-   <p className="text-xs">{r.commercial.reported}/{r.commercial.active} active working records with a reported value · {r.commercial.unreported} without a value. {errors.length?errors.length+' selected record(s) unavailable; subtotal only.':''}</p>
-   {r.commercial.totals.map(t=><p key={t.currency} className="tabular-nums break-words">{t.currency}: <strong>{t.cents===null?'Not reported':new Intl.NumberFormat('en-US',{style:'currency',currency:t.currency,currencyDisplay:'code'}).format(t.cents/100)}</strong> ({t.reported} records)</p>)}
-   <p className="text-xs">Selected authorized accounts only. User-confirmed amounts are not recognized revenue or a probability-weighted forecast; currencies are not combined.</p>
-  </div>
+  {!loading&&<QualifiedAmounts commercial={r.commercial} unavailable={errors.length}/>}
   <p className="text-xs">{r.eligible} eligible selected accounts · {r.checked}/{r.selected} complete reviewed document samples. Not territory-wide coverage, revenue, forecast or company CRM reporting.</p>
   {loading?<p role="status">Loading shared opportunities…</p>:errors.length>0&&<p role="alert">{errors.length} shared account record(s) unavailable. Edits to those accounts are blocked.</p>}
   <button type="button" className="workspace-button min-h-11" disabled={busy} onClick={()=>{reload();setAccount('');setNotice('');}}>Reload shared records</button>

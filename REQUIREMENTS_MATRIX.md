@@ -288,3 +288,9 @@ Use only the reviewed registry routes with no prior county, service area, second
 ## API startup and deployment diagnostics · 2026-12-20
 
 Public GET and HEAD health checks must ignore incidental session credentials. Liveness reports process availability. Both readiness endpoints must return 503 when their schema checks fail. All workspace endpoints retain the existing authentication and authorization requirements. A failed application import must terminate startup.
+
+## 2026-12-20 · Provider classification and commercial workflows
+
+- **Service classification, partial.** The retained roster linker and independent segmentation verifier preserve established links, reject conflicting provider identities and retain the original service and license terms. Connecticut adds 502FR, C009B1, C073B1 and C117B2. Vermont adds 509 and 518. Three Connecticut Basic entries support BLS. Two fill a missing tier and Redding already had a BLS report. Vermont 509 adds ambulance transport. A first responder entry alone supplies no clinical tier.
+- **Product intelligence, implemented for the tested evidence paths.** The shared product plan supplies cited equipment, purchase, service and AED supply questions to public and saved provider preparation, Discovery, TPS and coaching. Product families remain separate. Independent product, end user, date and authority checks still apply. No account is advanced automatically.
+- **Calculations and access, partial.** PulseIQ requires reported grant status for grant points. The working pipeline, Leadership Review and Territory Analytics share the same selected, readable account totals by currency. Commercial parity tests cover missing values, explicit zero, currency, unsupported stage, deadline and identity boundaries. Production workspace delivery and complete calculation certification remain open.

@@ -80,6 +80,8 @@ import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
 import {packUsfaGeographicRow,summarizeUsfaGeographicOperations,mergeUsfaStateSummaries,type UsfaGeographicRow,type UsfaGeographicSummary} from '../src/services/usfaGeographicOperations';
+import {collectProductAccountEvidence,productAccountPlans} from '../src/services/productAccountQualification';
+import {tpsPreparation as serviceCards} from '../src/services/tpsPreparation';
 import {makeContext as serviceContext,routeKey as serviceKey} from '../src/services/providerSourceContextCore';
 import {tpsServicePreparation} from '../src/services/tpsPreparation';
 import {coachingWorkflowOptions as serviceCoaching} from '../src/services/fieldCoaching';
@@ -1273,11 +1275,24 @@ for (const state of Object.keys(manifest.byState).sort()) {
     assert.ok(classification,'Missing canonical service classification '+state+'/'+ref.id);
     if(process.env.ATLAS_COMMERCIAL_AUDIT){
       const route=serviceKey(ref);
-      const context={...serviceContext(ref,'?profile='+encodeURIComponent(route),[]),serviceClassification:classification};
+      const context={...serviceContext(ref,'?profile='+encodeURIComponent(route),[]),serviceClassification:classification,productAccountEvidence:collectProductAccountEvidence([])};
       const prep=tpsServicePreparation(context,ref);
       assert.ok(prep&&prep.length===classification.observations.length,route+' TPS service count');
       const discovery=serviceDiscovery([],ref,context);
       const coaching=serviceCoaching(ref,context);
+      const cards=serviceCards(context,ref,Date.now());
+      const plans=productAccountPlans(context);
+      assert.equal(plans.length,4,route+' product coverage');
+      for(const plan of plans){
+        for(const q of plan.workflowQuestions){
+          assert.equal(q.kind,'service-review');
+          assert.ok(!classification.conflictingMedicalScope&&!classification.noMedicalReported);
+          assert.ok(prep.some(p=>p.id===q.sources[0].observationId),route+' service question source');
+          assert.ok(cards.find(card=>card.family===plan.family)?.questions.some(x=>x.question===q.question),route+' TPS product');
+          assert.ok(discovery.some(f=>f.workflowQuestion?.id===q.id&&f.topic==='Operations'),route+' Discovery product');
+          assert.ok(coaching.some(item=>item.id===q.id&&item.question===q.question),route+' coaching product');
+        }
+      }
       for(const [i,item] of prep.entries()){
         const raw=classification.observations[i];
         assert.ok(item.draft.includes(raw.original)&&item.draft.includes(raw.source)&&item.draft.includes(item.limitation),route+' service provenance');

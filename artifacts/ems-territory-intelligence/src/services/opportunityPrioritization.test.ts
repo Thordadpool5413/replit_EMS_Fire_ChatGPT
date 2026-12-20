@@ -72,3 +72,17 @@ test('coverage counts unknowns explicitly; one unresolved category does not infl
  assert.equal(r.loadedRows,3);assert.equal(r.noTypedEvidence,1);assert.equal(r.typedRows,2);assert.equal(r.noEligibleSignals,1);assert.equal(r.reviewRequired,1);
  assert.equal(r.ranked.length,1);assert.equal(r.ranked[0].signals.length,1);assert.equal(r.ranked[0].reviewRequired,true);
 });
+
+test('dated priorities agree with independent boundary bands across a year rollover',()=>{
+ for(const delta of [0,1,14,15,45,46,89,90,91,364,365,366]){
+  const end=new Date(now+day*delta).toISOString().slice(0,10);
+  const contract=withDocs(b,fact(b,'contract','contract-expiration',end));
+  const result=buildOpportunityPriorities([contract],'all','all',now);
+  assert.equal(result.ranked[0]?.band,delta>365?undefined:delta<=90?'verify-soon':'plan-research');
+  if(delta<=90){
+   const request=withDocs(a,bid(a,'request',end));
+   const expected=delta<15?'verify-now':delta<46?'verify-soon':'plan-research';
+   assert.equal(buildOpportunityPriorities([request],'all','all',now).ranked[0]?.band,expected);
+  }
+ }
+});

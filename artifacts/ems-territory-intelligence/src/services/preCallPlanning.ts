@@ -224,6 +224,13 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
  // product panel, TPS, coaching and Discovery; never select an unrelated measure.
  if(family){
   const assessment=productAccountPlans({...context,productAccountEvidence:context.productAccountEvidence??collectProductAccountEvidence(context.observations)},Date.parse(plan.asOf+'T23:59:59Z')).find(p=>p.family===family);
+  for(const kind of ['asset-review','purchase-review','service-review'] as const){
+   const items=assessment?.workflowQuestions.filter(q=>q.kind===kind)??[];
+   if(!items.length)continue;
+   const first=items[0];
+   checks.push(first.role+' · '+first.question);
+   notes.push(workflowQuestionText(first)+(items.length>1?' See all '+items.length+' records in product qualification.':''));
+  }
   const q=assessment?.workflowQuestions.find(r=>r.kind==='agency-clinical'||r.kind==='clinical-workflow'||r.kind==='clinician-context'||r.kind==='medical-oversight');
   if(q){
    const role=assessment?.evidence.oversight[0],measure=assessment?.evidence.clinical[0];

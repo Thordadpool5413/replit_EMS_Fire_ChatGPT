@@ -1,4 +1,4 @@
-import {operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation} from './providerSourceContextCore';
+import {reportedServiceResearchObservations,operationalDimension,operationalPreparationKey,type OperationalDimension,type SourceContext,type SourceObservation} from './providerSourceContextCore';
 import type {ProviderEvidenceSource} from '../data/providerProfileEvidence';
 import {commercialActionsForQualifications,commercialActionText,type CommercialAction} from './commercialTerritoryPlanning';
 import {commercialPartyText,type CommercialParty} from './commercialPartyEvidence';
@@ -22,8 +22,8 @@ function eligible(o:SourceObservation){return o.kind==='observation'&&o.scope===
 function available(s:ProviderEvidenceSource,asOf:string){return !/^\d{4}-\d{2}-\d{2}$/.test(s.date)||s.date<=asOf;}
 function ordered(rows:SourceObservation[]){return rows.slice().sort((a,b)=>b.source.date.localeCompare(a.source.date)||a.observationId.localeCompare(b.observationId));}
 export type ClinicianResearch={observation:SourceObservation;roles:SourceObservation[]};
-export type ProductWorkflowQuestion={id:string;kind:'agency-clinical'|'clinical-workflow'|'clinician-context'|'medical-oversight'|'operational';role:string;question:string;limitations:string;sources:SourceObservation[]};
-export type ProductAccountEvidence={clinicianContext?:ClinicianResearch[];family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
+export type ProductWorkflowQuestion={id:string;kind:'asset-review'|'purchase-review'|'service-review'|'agency-clinical'|'clinical-workflow'|'clinician-context'|'medical-oversight'|'operational';role:string;question:string;limitations:string;sources:SourceObservation[]};
+export type ProductAccountEvidence={supportingSupplies?:SourceObservation[];clinicianContext?:ClinicianResearch[];family:AccountProductFamily;equipment:SourceObservation[];documents:SourceObservation[];clinical:SourceObservation[];protocolContext:SourceObservation[];operational:SourceObservation[];oversight:SourceObservation[]};
 export function collectProductAccountEvidence(observations:readonly SourceObservation[]):ProductAccountEvidence[]{
  const rows=observations.filter(eligible);
  const operations=ordered(rows.filter(o=>['operations','neris-native-metrics','nfirs-native-metrics','usfa-native-metrics','service-capabilities'].includes(o.groupId)&&!value(o,'clinicalObservation.measureId')&&typeof value(o,'label')==='string'&&value(o,'value')!==undefined));
@@ -40,6 +40,9 @@ export function collectProductAccountEvidence(observations:readonly SourceObserv
  const clinical=rows.filter(o=>['quality','operations'].includes(o.groupId)&&/^(provider|agency|department)$/i.test(str(o,'clinicalObservation.scope'))&&str(o,'clinicalObservation.measureId')&&typeof value(o,'value')==='number'&&Number.isFinite(value(o,'value')));
  return accountProductFamilies.map(family=>({family,
   equipment:ordered(rows.filter(o=>o.groupId==='equipment'&&value(o,'category')===family)),
+  // An explicit AED accessory reference belongs in procurement, never in device inventory.
+  supportingSupplies:family==='aed'?ordered(rows.filter(o=>o.groupId==='equipment'&&value(o,'category')==='supplies'&&
+   /\bAEDs?\b/i.test(str(o,'deployment')+' '+str(o,'details')))):[],
   documents:ordered(rows.filter(o=>o.groupId==='equipment-document-references'&&value(o,'family')===family)),
   clinical:ordered(clinical.filter(o=>guide[family].clinical.test(str(o,'label')+' '+str(o,'clinicalObservation.measureId')))),
   protocolContext:ordered(rows.filter(o=>o.groupId==='account-context'&&value(o,'area')==='Clinical workflow'&&guide[family].clinical.test(str(o,'title')+' '+str(o,'detail')))),
@@ -62,6 +65,39 @@ export function productWorkflowQuestions(e:ProductAccountEvidence):ProductWorkfl
   if(!sources.length)return;
   result.push({id:family+'/'+id,kind,role,question,limitations,sources:[...new Map(sources.map(o=>[o.observationId,o])).values()]});
  };
+ // Ask separately for every retained asset and every documentary mention.
+ // One grant may name multiple models. It cannot supply an installed quantity.
+ for(const o of e.equipment){
+  const model=[str(o,'manufacturer')||str(o,'brand'),str(o,'model')].filter(Boolean).join(' ')||g.label;
+  const service=str(o,'serviceEnds'),warranty=str(o,'warrantyEnds');
+  const dates=[service&&'service term '+service,warranty&&'warranty '+warranty].filter(Boolean);
+  const status=str(o,'status');
+  const prompts:Record<string,string>={
+   'Proposed purchase':'Was the proposal for '+model+' approved, revised or declined? Which record confirms the decision?',
+   'Purchase approved':'Was the approved '+model+' order placed? Which receiving record confirms delivery and the end user?',
+   'Purchase documented':'Where was the purchased '+model+' delivered and what record shows whether it entered service?',
+   'Service agreement':'Which '+model+' units and locations does the agreement cover, and what are the renewal terms?',
+   'Documented historically':'What is the current disposition of the historically documented '+model+'?',
+   'In service reported':'Is the reported '+model+' still in use? Which sites, vehicles and quantities can you confirm?',
+  };
+  const purchasing=['Proposed purchase','Purchase approved','Purchase documented'].includes(status);
+  const check=dates.length?' The record lists '+dates.join(' and ')+'. What renewal or replacement decision, if any, followed?':
+   status==='In service reported'?' What do maintenance records show about replacement timing?':'';
+  add('asset/'+o.observationId,purchasing?'purchase-review':'asset-review',purchasing?'Procurement / receiving':'Equipment custodian / fleet lead',
+   (prompts[status]??'What does the source establish about '+model+' and who can verify its status?')+check,
+   [o],'Confirm ownership and actual configuration before comparing vendors. The record alone does not establish current use or replacement demand.');
+ }
+ for(const o of e.supportingSupplies??[]){
+  add('supply/'+o.observationId,'purchase-review','Program manager / purchasing',
+   'Which AED program supplies were requested, which were approved and what was delivered to each site?',
+   [o],'Supplies are separate from device quantities. Confirm the actual recipient and delivery status.');
+ }
+ for(const o of e.documents){
+  const product=str(o,'matchedText')||g.label;
+  add('document/'+o.observationId,'purchase-review','Purchasing officer / end user',
+   'The document mentions '+product+'. Who requested it, who made the purchasing decision and what, if anything, was delivered? Which record confirms the end user?',
+   [o],'A document reference alone establishes neither a purchase nor available funding, installed equipment or an open bid.');
+ }
  if(e.clinical[0])add('agency-clinical','agency-clinical','Medical direction / quality lead','How does clinical leadership interpret this agency-reported measure, its cohort and reporting period, and which current '+g.label+' workflow criteria should be verified?',[e.clinical[0]],'Agency-reported measure, not evidence of device effect or purchase intent.');
  if(e.protocolContext[0])add('clinical-workflow','clinical-workflow','Medical direction / clinical educator',g.workflow+' Which current authorized local protocol confirms the reported workflow?',[e.protocolContext[0]],'Reported workflow only; verify current protocol and scope.');
  const clinician=e.clinicianContext?.[0];
@@ -105,13 +141,37 @@ export function productEvidenceGaps(e:ProductAccountEvidence,projects:readonly P
  if(!projects.some(p=>p.action.readiness.responseReady))add('procurement','Confirm the exact project, permissible purchasing channel, official status, current delegation, available funds and remaining quantity.','Purchasing authority / finance');
  return gaps;
 }
+// Use only a single dated service observation per question. In particular,
+// never pair a clinical level from one license with transport from another.
+function serviceQuestions(c:SourceContext,asOf:string):Partial<Record<AccountProductFamily,ProductWorkflowQuestion>>{
+ const result:Partial<Record<AccountProductFamily,ProductWorkflowQuestion>>={};
+ const classification=c.serviceClassification;
+ if(!classification||classification.conflictingMedicalScope||classification.noMedicalReported)return result;
+ for(const o of ordered(reportedServiceResearchObservations(c).filter(o=>eligible(o)&&available(o.source,asOf)))){
+  const levels=str(o,'clinical').split(' / '),modes=str(o,'transport').split(' / ');
+  const add=(family:AccountProductFamily,question:string)=>{
+   result[family]??={id:family+'/service/'+o.observationId,kind:'service-review',role:'Operations and medical direction',
+    question:'The source reports '+o.subject+'. '+question,sources:[o],
+    limitations:'Confirm current scope with the provider. No equipment ownership, current authorization or purchasing intent is implied.'};
+  };
+  if(levels.includes('BLS'))add('aed','Which BLS crews carry an AED, where are spares kept and who checks pads, batteries and readiness?');
+  if(levels.includes('ALS')||levels.includes('Paramedic'))add('monitor','Which ALS crews use monitors, and how do they manage power, accessories and data transfer during a call?');
+  if(modes.includes('Transport'))add('ventilator','Which transports, if any, require ventilation support and who supplies the equipment, training and maintenance?');
+  if(levels.includes('ALS')||levels.includes('BLS'))add('cpr','How do crews coordinate CPR during movement and handoff, and what equipment, if any, is approved for that workflow?');
+ }
+ return result;
+}
+
 export function productAccountPlans(c:SourceContext|undefined,now=Date.now()):ProductAccountPlan[]{
  if(!c?.productAccountEvidence)return [];
  const asOf=new Date(now).toISOString().slice(0,10);
+ const scoped=serviceQuestions(c,asOf);
  return c.productAccountEvidence.map(raw=>{
   const family=raw.family,g=guide[family];
-  const e:ProductAccountEvidence={family,equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf)),clinicianContext:(raw.clinicianContext??[]).filter(r=>available(r.observation.source,asOf)).map(r=>({...r,roles:r.roles.filter(o=>available(o.source,asOf))})).filter(r=>r.roles.length>0)};
+  const e:ProductAccountEvidence={family,supportingSupplies:raw.supportingSupplies?.filter(o=>available(o.source,asOf)),equipment:raw.equipment.filter(o=>available(o.source,asOf)),documents:raw.documents.filter(o=>available(o.source,asOf)),clinical:raw.clinical.filter(o=>available(o.source,asOf)),protocolContext:raw.protocolContext.filter(o=>available(o.source,asOf)),operational:raw.operational.filter(o=>available(o.source,asOf)),oversight:raw.oversight.filter(o=>available(o.source,asOf)),clinicianContext:(raw.clinicianContext??[]).filter(r=>available(r.observation.source,asOf)).map(r=>({...r,roles:r.roles.filter(o=>available(o.source,asOf))})).filter(r=>r.roles.length>0)};
   const workflowQuestions=productWorkflowQuestions(e);
+  const service=scoped[family];
+  if(service)workflowQuestions.push(service);
   const actions=commercialActionsForQualifications((c.commercialQualification??[]).filter(q=>q.category===family),asOf,now);
   const projects=actions.map(action=>{
    const q=action.q,id=q.projectId;

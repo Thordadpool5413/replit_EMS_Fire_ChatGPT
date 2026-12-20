@@ -11850,6 +11850,26 @@
           "matchBasis": "unique-nppes-dba-city",
           "operatingName": "Windsor Locks Lions Club Ambulance",
           "otherNameRow": 9326
+        },
+        {
+          "licenseId": "502FR",
+          "key": "FDID:CT:07080",
+          "matchBasis": "unique-company-name-city"
+        },
+        {
+          "licenseId": "C009B1",
+          "key": "NPI:1265683064",
+          "matchBasis": "unique-company-name-city"
+        },
+        {
+          "licenseId": "C073B1",
+          "key": "NPI:1689664153",
+          "matchBasis": "unique-company-name-city"
+        },
+        {
+          "licenseId": "C117B2",
+          "key": "NERIS:FD09190402",
+          "matchBasis": "unique-company-name-city"
         }
       ]
     },
@@ -15068,6 +15088,16 @@
           "matchBasis": "unique-nppes-dba-city",
           "operatingName": "South Royalton Rescue Squad",
           "otherNameRow": 362311
+        },
+        {
+          "licenseId": "509",
+          "key": "NPI:1861474272",
+          "matchBasis": "unique-company-name-city"
+        },
+        {
+          "licenseId": "518",
+          "key": "FDID:VT:03608",
+          "matchBasis": "unique-company-name-city"
         }
       ]
     },

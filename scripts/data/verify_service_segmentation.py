@@ -555,6 +555,13 @@ def verify_native_routes():
         if name.endswith(' inc the'):
             name='the '+name.removesuffix(' the')
         return name,city
+    def company(identity):
+        name,city=identity
+        tokens=name.split()
+        if tokens[:1]==['the'] and re.search(r' (company|department)( inc)?$',name):
+            name=' '.join(tokens[1:])
+        name=re.sub(r'\bcompany (?:no|number) ([0-9]+)\b', r'company \1',name)
+        return re.sub('^saint ','st ',name),re.sub('^saint ','st ',city)
     counts = {}
     for state, data in roster['states'].items():
         delivered = read(ROOT/('service-classification-'+state+'.json'))['byRoute']
@@ -595,8 +602,13 @@ def verify_native_routes():
                     assert link['operatingName'] in directory[route]['aliases']
                     assert directory[route].get('county') and sum(l['key']==key for l in data['exactNativeLinks'])==1
                 else:
-                    assert link['matchBasis']=='unique-expanded-name-city'
-                    assert expanded_registry[identity]==[route], (state,link)
+                    if link['matchBasis']=='unique-company-name-city':
+                        assert all(r==route for v,rs in dba_index.items() if company(v)==company(identity) for r in rs)
+                        assert sum(company(v)==company(identity) for v in identities.values())==1
+                        assert [r for v,rs in expanded_registry.items() if company(v)==company(identity) for r in rs]==[route]
+                    else:
+                        assert link['matchBasis']=='unique-expanded-name-city'
+                        assert expanded_registry[identity]==[route], (state,link)
                 assert not directory[route].get('countyConflict')
                 if 'county' in data['columns']:
                     reported = native_rows[link['licenseId']][data['columns'].index('county')]

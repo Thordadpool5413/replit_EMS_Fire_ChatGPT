@@ -5306,35 +5306,35 @@
         "id": "profile-sources",
         "module": "src/components/profile/ProviderFieldLineage.tsx",
         "route": "Canonical public Sources and linked saved Evidence",
-        "delivery": "All registered groups and scalar values with progressive disclosure; bounded preparation summary"
+        "delivery": "All registered groups and scalar values with progressive disclosure; bounded preparation summary. The product panel presents separate questions for reported service, dated device records, explicit AED accessories and document references. Each question retains its source and limitation."
       },
       {
         "id": "saved-call-preparation",
         "module": "src/components/profile/PreCallPlanner.tsx",
         "service": "src/services/preCallPlanning.ts",
         "route": "Linked saved provider Visit plan",
-        "delivery": "Same canonical source context, bounded cited preparation summary and copyable brief; link to complete observations"
+        "delivery": "Same canonical source context, bounded cited preparation summary and copyable brief; link to complete observations. Include a cited device, purchasing and service question when applicable to the selected family. The full panel preserves additional records."
       },
       {
         "id": "field-coaching",
         "module": "src/components/FieldCoachingPanel.tsx",
         "service": "src/services/fieldCoaching.ts",
         "route": "Selected eligible saved account in field coaching",
-        "delivery": "Same scoped context for preparation without changing reviewed opportunity status or creating customer claims"
+        "delivery": "Same scoped context for preparation without changing reviewed opportunity status or creating customer claims. Role questions cover each applicable device, purchasing reference and reported service. Keep source identity and limitations with the question."
       },
       {
         "id": "discovery-coach",
         "module": "src/components/profile/DiscoveryCoach.tsx",
         "service": "src/services/discoverySourceContext.ts",
         "route": "Canonical public Discovery and linked saved Discovery",
-        "delivery": "Same scoped retained evidence alongside existing dynamic sources, original values on demand and attribution-preserving bounded facts only after an existing user-triggered AI request"
+        "delivery": "Same scoped retained evidence alongside existing dynamic sources, original values on demand and attribution-preserving bounded facts only after an existing user-triggered AI request. Route asset checks to Equipment, purchasing evidence to Procurement and reported service questions to Operations."
       },
       {
         "id": "total-provider-selling",
         "module": "src/components/profile/DealDiscoveryWorkspace.tsx",
         "service": "src/services/providerSourceContext.ts",
         "route": "Saved provider Visit plan / working discovery plan",
-        "delivery": "Shared provider evidence on the existing stakeholder and authority plan; unique canonical saved account binding; role questions only, never inferred purchasing authority or automatic pipeline changes"
+        "delivery": "Shared provider evidence on the existing stakeholder and authority plan; unique canonical saved account binding; role questions only, never inferred purchasing authority or automatic pipeline changes. Include the family-specific questions and original references in TPS preparation. Keep approved, proposed, purchased and in-service stages distinct."
       },
       {
         "id": "provider-overview-preparation",

@@ -59,18 +59,42 @@ export function indexOpenFemaAfgRowsByState(records: readonly OpenFemaAfgRow[]){
  return states;
 }
 
+// Fallback for the complete operating name only. Preserve every district,
+ // unit, direction and jurisdiction. Never expand a bare municipal payee.
+function expandedRecipient(name:string){
+  const expanded=name.replace(/\bf\s*d$/,'fire department')
+    .replace(/\bv\s*f\s*c\b/g,'volunteer fire company')
+    .replace(/\b(fire engine|hose|engine) co\b/g,'$1 company')
+    .replace(/\b(ambulance|rescue) svc\b/g,'$1 service')
+    .replace(/\bassoc\b/g,'association')
+    .replace(/\be\s*m\s*s\b/g,'emergency medical services')
+    .replace(/\bfire dept\b/g,'fire department');
+  if(!/\b(fire department|fire company|fire district|fire protection district|ambulance|rescue|emergency medical services)\b/.test(expanded))return;
+  if(!/[a-z]{2}/.test(expanded.replace(/\b(fire|engine|company|department|ambulance|rescue|volunteer|emergency|medical|services?|protection|district|association|town|township|city|county|village|and|of|the|no|number)\b/g,'')))return;
+  return expanded;
+}
+
 export function resolveOpenFemaAfgAwards(
   state: string,
   providers: DirectoryProvider[],
   edition: Pick<OpenFemaAfgEdition, 'checked' | 'records' | 'firstFiscalYear' | 'lastFiscalYear'>,
   reviewed:ReadonlyMap<string,ReviewedStateAwardLink>=new Map(),
+  allowExpansion:(award:OpenFemaAfgRow,provider:DirectoryProvider)=>boolean=()=>false,
 ) {
   const names = new Map<string, Set<string>>();
+  const expandedNames=new Map<string,Set<DirectoryProvider>>();
   const stateProviderKeys = new Set<string>();
   for (const provider of providers) {
     if (provider.ref.state !== state) continue;
     const canonicalKey = profileSourceKey(departmentProfile(provider.ref));
     stateProviderKeys.add(canonicalKey);
+    for(const value of [provider.name,...(provider.aliases??[])]){
+      const expanded=expandedRecipient(normalizeAwardRecipientName(value));
+      if(!expanded)continue;
+      const rows=expandedNames.get(expanded)??new Set<DirectoryProvider>();
+      rows.add(provider);
+      expandedNames.set(expanded,rows);
+    }
     const values = [provider.name, ...(provider.aliases ?? [])];
     if (!values.some((value) => /\b(fire|ambulance|ems|rescue|emergency medical services)\b/i.test(value)))
       continue;
@@ -112,7 +136,12 @@ export function resolveOpenFemaAfgAwards(
     if(review&&!stateProviderKeys.has(review.providerKey))throw Error('Reviewed FEMA provider missing');
     let normalized=normalizedRecipients.get(row.vendorName);
     if(normalized===undefined){normalized=normalizeAwardRecipientName(row.vendorName);normalizedRecipients.set(row.vendorName,normalized);}
-    const owners = review?new Set([review.providerKey]):names.get(normalized);
+    const candidates=!review&&!names.has(normalized)?expandedNames.get(expandedRecipient(normalized)??''):undefined;
+    const single=candidates?.size===1?[...candidates][0]:undefined;
+    const expanded=single&&!single.countyConflict&&single.county&&
+      expandedRecipient(normalizeAwardRecipientName(single.name))===expandedRecipient(normalized)&&
+      allowExpansion(row,single)?profileSourceKey(departmentProfile(single.ref)):undefined;
+    const owners = expanded?new Set([expanded]):review?new Set([review.providerKey]):names.get(normalized);
     if (!owners?.size) {
       counters.unmatchedRows++;
       dispositions.push({...entry,status:'unmatched',providerKeys:[]});
@@ -146,6 +175,7 @@ export function resolveOpenFemaAfgAwards(
       status: 'Awarded',
       fiscalYear: row.fiscalYear,
       basis:
+        (expanded?'Unique expanded recipient name in the same state. Confirm recipient identity in the field. ':'')+
         `OpenFEMA identifies ${row.vendorName} as the grant recipient for ${row.programName} ` +
         `in FY ${row.fiscalYear}. This award record does not establish a specific item, ` +
         `purchase, expenditure, supplier, delivery, ownership or current equipment inventory.`,
@@ -161,7 +191,7 @@ export function resolveOpenFemaAfgAwards(
     (byProvider[key] ??= []).push(evidence);
     profiles.add(key);
     counters.attachedRows++;
-    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId,...(review?{reason:'exact reviewed federal recipient relationship'}:{})});
+    dispositions.push({...entry,status:'linked',providerKeys:[key],evidenceId,...(review?{reason:'exact reviewed federal recipient relationship'}:expanded?{reason:'unique same-state expanded recipient name'}:{})});
   }
   counters.profileCount = profiles.size;
   return { byProvider, counters, dispositions };

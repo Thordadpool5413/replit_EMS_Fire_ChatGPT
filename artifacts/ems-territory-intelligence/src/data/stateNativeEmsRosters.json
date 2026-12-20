@@ -2259,6 +2259,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "443",
+          "key": "NPI:1316582315",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "447",
           "key": "NPI:1689613341",
           "matchBasis": "unique-expanded-name-city"
@@ -2279,8 +2284,18 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "507",
+          "key": "FDID:MT:07002",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "704",
           "key": "NERIS:FD30029438",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "721",
+          "key": "FDID:MT:06001",
           "matchBasis": "unique-expanded-name-city"
         }
       ]
@@ -8381,6 +8396,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "0595",
+          "key": "FDID:ME:R0230",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "0670",
           "key": "FDID:ME:C4530",
           "matchBasis": "unique-expanded-name-city"
@@ -11487,6 +11507,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "0762SR",
+          "key": "FDID:CT:06111",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "0833FR",
           "key": "FDID:CT:07120",
           "matchBasis": "unique-expanded-name-city"
@@ -11494,6 +11519,26 @@
         {
           "licenseId": "0853SR",
           "key": "FDID:CT:05100",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1021SR",
+          "key": "NERIS:FD09180689",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1034SR",
+          "key": "FDID:CT:05140",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1042FR",
+          "key": "FDID:CT:08150",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1045FR",
+          "key": "FDID:CT:08155",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -11542,6 +11587,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "C006B1",
+          "key": "NPI:1821098781",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "C018B1",
           "key": "FDID:CT:06130",
           "matchBasis": "unique-expanded-name-city"
@@ -11569,6 +11619,11 @@
         {
           "licenseId": "C043P1",
           "key": "FDID:CT:02090",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C046B1",
+          "key": "NPI:1982692331",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -11617,6 +11672,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "C121B1",
+          "key": "NPI:1164410601",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "C123B1",
           "key": "FDID:CT:04110",
           "matchBasis": "unique-expanded-name-city"
@@ -11629,6 +11689,11 @@
         {
           "licenseId": "C127B1",
           "key": "FDID:CT:05170",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C129P1",
+          "key": "FDID:CT:03080",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -11649,6 +11714,16 @@
         {
           "licenseId": "C142B1",
           "key": "FDID:CT:03100",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C146B1",
+          "key": "FDID:CT:03120",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C149B1",
+          "key": "FDID:CT:01220",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -13552,6 +13627,11 @@
           "licenseId": "347",
           "key": "NERIS:FD38017543",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "82",
+          "key": "NPI:1558581918",
+          "matchBasis": "unique-expanded-name-city"
         }
       ]
     },
@@ -14769,8 +14849,18 @@
           "key": "FDID:VT:14450"
         },
         {
+          "licenseId": "1002",
+          "key": "NPI:1609849686",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "1216",
           "key": "FDID:VT:02609",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1314",
+          "key": "FDID:VT:13504",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -14781,6 +14871,11 @@
         {
           "licenseId": "338",
           "key": "NERIS:FD50007538",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "345",
+          "key": "FDID:VT:04660",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -17076,6 +17171,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "107",
+          "key": "FDID:IN:20015",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "1079",
           "key": "FDID:IN:32010",
           "matchBasis": "unique-expanded-name-city"
@@ -17116,6 +17216,16 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "144",
+          "key": "FDID:IN:45007",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "15",
+          "key": "NPI:1376513010",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "161",
           "key": "FDID:IN:30008",
           "matchBasis": "unique-expanded-name-city"
@@ -17123,6 +17233,11 @@
         {
           "licenseId": "172",
           "key": "FDID:IN:45010",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "21",
+          "key": "NPI:1497756043",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -17138,6 +17253,11 @@
         {
           "licenseId": "226",
           "key": "FDID:IN:10009",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "239",
+          "key": "NPI:1346305380",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -17191,6 +17311,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "514",
+          "key": "FDID:IN:29004",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "527",
           "key": "FDID:IN:34002",
           "matchBasis": "unique-expanded-name-city"
@@ -17236,6 +17361,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "70",
+          "key": "FDID:IN:29010",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "738",
           "key": "NERIS:FD18017529",
           "matchBasis": "unique-expanded-name-city"
@@ -17278,6 +17408,11 @@
         {
           "licenseId": "917",
           "key": "NPI:1922184860",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "96",
+          "key": "FDID:IN:70008",
           "matchBasis": "unique-expanded-name-city"
         }
       ]

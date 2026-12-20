@@ -1,3 +1,5 @@
+import {commercialPartyText} from './commercialPartyEvidence';
+import {authorityLinkText} from './procurementAuthorityInventory';
 import {commercialActionText} from './commercialTerritoryPlanning';
 import {reportedServiceResearchObservations,sameProvider,type ProviderRef,type SourceContext} from './providerSourceContextCore';
 import {productAccountPlans} from './productAccountQualification';
@@ -11,7 +13,18 @@ export function tpsPreparation(context:SourceContext|undefined,expected:Provider
     references:q.sources.map(o=>o.source.label+' · '+o.source.date+' · '+o.sourceRecordId)})),
    ...plan.evidenceGaps.map(q=>({role:q.role,question:q.question,limitation:'Evidence gap. Confirm before relying on this information.',references:q.sourceRecords})),
   ];
-  const projects=plan.projects.map(({action,gaps})=>({
+  const stakeholderEvidence=(text:string,source:{label:string;date:string;url:string})=>
+   [text,source.label,source.date,source.url].join(' · ');
+  const historical=[...new Set([
+   ...plan.historicalParties.map(p=>stakeholderEvidence(commercialPartyText(p),p.source)),
+   ...plan.independentAuthorities.map(a=>stakeholderEvidence(authorityLinkText(a),a.source))
+  ])];
+  const projects=plan.projects.map(({action,gaps,parties,authorities,lifecycle})=>({
+   stakeholders:[...new Set([
+    ...parties.map(p=>stakeholderEvidence(commercialPartyText(p),p.source)),
+    ...authorities.map(a=>stakeholderEvidence(authorityLinkText(a),a.source))
+   ])],
+   stages:[...new Set(lifecycle?.scopes.filter(s=>s.category===plan.family).flatMap(s=>s.documentedStages)??[])],
    detail:commercialActionText(action,now),
    limitations:[...action.q.limitations,...gaps],
    references:action.q.sources.map(s=>[s.label,s.date,s.url].join(' · ')),
@@ -20,7 +33,7 @@ export function tpsPreparation(context:SourceContext|undefined,expected:Provider
    id:o.observationId,detail:o.detail,limitation:o.limitation,
    reference:[o.source.label,o.source.date,o.source.url].join(' · ')
   }));
-  return {projects,records,family:plan.family,label:plan.label,why:plan.why,questions,
+  return {projects,records,historical,family:plan.family,label:plan.label,why:plan.why,questions,
    roles:plan.label+' · Roles to verify: '+plan.roles,
    action:plan.label+' · Proposed '+plan.asOf+': '+plan.nextAction};
  });

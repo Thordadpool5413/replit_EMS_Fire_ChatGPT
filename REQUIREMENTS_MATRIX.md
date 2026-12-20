@@ -256,3 +256,7 @@ State and county source lists now support search by retained fields and navigate
 ## Department field review · 2026-12-19
 
 DepartmentFieldReview consumes the classified directory, eligibility facts and evidence-presence files on demand. Billing review requires a retained positive transport code and no transport designation. Stations, equipment, lifecycle gaps, procurement, funding and named leadership remain independent.
+
+### December 19, 2026 • Partial evidence recovery
+
+Geographic placement, service reports, commercial delivery and release verification remain partial. The retained Census replay requires exact address components, concordant results from multiple source families and county agreement. Department field review supports both organizational identity and medical-service scope. TPS carries historical project roles and documented purchasing stages only within their corresponding product and account.

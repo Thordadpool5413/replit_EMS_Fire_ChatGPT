@@ -47,7 +47,9 @@ function ReviewList({state,county}:{state:string;county?:string}){
   <AddressRecovery state={state} county={county} providers={directory.data}/>
   <div className="cg-field-review__filters">
    <label>Department type<select value={kind} onChange={e=>{setKind(e.target.value);setLimit(12)}}>
-    <option value="all">All types</option><option value="fire">Fire</option><option value="ems">EMS</option><option value="combined">Combined Fire and EMS</option>
+    <option value="all">All types</option><option value="fire">Fire organization</option><option value="ems">EMS organization</option><option value="combined">Combined Fire and EMS organization</option>
+    <option value="fire-medical">Fire with reported medical service</option>
+    <option value="ems-scope">All EMS and fire medical services</option>
    </select></label>
    <label>Clinical level<select value={clinical} onChange={e=>{setClinical(e.target.value);setLimit(12)}}>
     <option value="all">All levels</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}<option value="unknown">No level reported</option>
@@ -63,6 +65,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
    </select></label>
    <label>Find a department<input type="search" placeholder="Name, location, ID or billing NPI" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
   </div>
+  {kind==='ems-scope'&&<p>Includes EMS and combined organizations plus fire departments reporting clinical, transport or community paramedicine services. Confirm the current service level with the operator.</p>}
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
   <p role="status">{missing?'The selected evidence is unavailable.':filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>

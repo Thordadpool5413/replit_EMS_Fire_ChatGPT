@@ -19,11 +19,19 @@ def clean(name):
 
 def pair(name, city):
     words = re.sub(r'\be m s\b', 'ems', clean(name)).split()
-    return ' '.join(WORDS.get(w, w) for w in words), clean(city)
+    name = ' '.join(WORDS.get(w, w) for w in words)
+    locality = re.sub(r' (town|city) of$', '', clean(city))
+    name = re.sub(r'\b(fire|engine|hose) co\b', r'\1 company', name)
+    name = re.sub(r'\b(ambulance|medical|rescue) services\b', r'\1 service', name)
+    # Only a municipal prefix repeating the exact locality can be elided.
+    for prefix in ('city of ', 'town of ', 'village of '):
+        if name.startswith(prefix + locality + ' fire '):
+            name = name[len(prefix):]
+    return name, locality
 
 
 def additional(state, data, providers, counties):
-    """Retained directory only. No word deletion, fuzzy scoring or city inference."""
+    """Retained directory only. Keep legal suffixes, unit numbers and locality. No fuzzy scoring."""
     index = defaultdict(list)
     for provider in providers:
         index[pair(provider['name'], provider.get('city'))].append(provider)

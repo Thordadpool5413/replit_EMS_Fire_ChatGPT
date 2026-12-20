@@ -10,7 +10,7 @@ import type { ProviderFundingEvidence } from '../src/data/providerProfileEvidenc
 import {federalContractObservation,texasGrantObservation,texasGrantProviderFunding,type FederalContractSourceRow,type TexasGrantSourceRow,type OtherFundingObservation} from '../src/services/retainedFundingSource';
 import { resolveStateEmsAwards } from '../src/services/stateEmsAwards';
 import { normalizeAwardRecipientName } from '../src/services/awardRecipientName';
-import { resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
+import { afgSourceObservation, resolveOpenFemaAfgAwards, indexOpenFemaAfgRowsByState, type OpenFemaAfgEdition, type FundingDisposition } from '../src/services/openFemaAfgAwards';
 import { femaPublicAssistanceEdition } from './femaPublicAssistanceAwards';
 import { resolveFemaPublicAssistanceAwards } from '../src/services/femaPublicAssistance';
 
@@ -106,7 +106,16 @@ export function departmentAwards(state: string, rows: DirectoryProvider[], count
   }
   const stateGrantRows=afgRowsByState.get(state)??[];
   const stateEdition={checked:grants.checked,firstFiscalYear:grants.firstFiscalYear,lastFiscalYear:grants.lastFiscalYear,records:stateGrantRows};
-  const afgAwards = resolveOpenFemaAfgAwards(state, rows, stateEdition,reviewedFemaRecipientLinks(state,rows,stateGrantRows,federalGrantArchiveBySource));
+  const afgAwards = resolveOpenFemaAfgAwards(state, rows, stateEdition,reviewedFemaRecipientLinks(state,rows,stateGrantRows,federalGrantArchiveBySource),
+    (award,provider)=>{
+      const {sourceUrl}=afgSourceObservation(award,grants.checked);
+      const detail=federalGrantDetailBySource.get(sourceUrl),archive=federalGrantArchiveBySource.get(sourceUrl);
+      for(const source of [detail,archive]){
+        if(source&&(source.state!==state||source.awardNumber!==award.awardNumber||source.femaSourceUrl!==sourceUrl))return false;
+      }
+      const counties=[...(archive?.recipientCountyFips??[]),...(detail?.recipientCountyFips?[detail.recipientCountyFips]:[])];
+      return counties.every(county=>county===provider.county);
+    });
   counters.grantRows = afgAwards.counters.sourceRows;
   counters.matched += afgAwards.counters.attachedRows;
   counters.ambiguous += afgAwards.counters.ambiguousRows;

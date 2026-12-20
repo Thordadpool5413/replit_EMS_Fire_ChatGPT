@@ -236,3 +236,7 @@ Preserve unmatched records for territory review. Expand only the controlled abbr
 ## Department field review · 2026-12-19
 
 Continue field review where carrier billing is present but the operator remains unclear. Preserve dated equipment limitations, purchase authority gaps and uncertain geography. Do not assign funds, equipment ownership or clinical capabilities from billing.
+
+## December 19, 2026 • Remaining retained evidence
+
+The post-#520 build leaves 12,990 additional usable source points to reach 95%, 269 directory profiles without an assigned county, 28,508 without service reports and 103,353 held relationships. Reconcile against retained operator identifiers and addresses. Withhold conflicting points, current ownership and unsupported clinical or financial assertions. Territory managers confirm current site, scope, recipient and role.

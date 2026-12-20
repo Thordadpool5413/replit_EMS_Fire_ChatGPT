@@ -1,5 +1,5 @@
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
- * Checks the public service, activity and billing slice only. Never opens a production workspace. */
+ * Checks the public service, activity, award and billing slice only. Never opens a production workspace. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -9,7 +9,8 @@ import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligen
 import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
 import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
-import {checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
+import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
+import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
 import {attachDirectoryServiceEdition} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
 import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
 
@@ -31,20 +32,34 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  assert.ok(!incidents.has(state+'/'+route));
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
-const totals={heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const totals={awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
  const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
  const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
  const activities=checkedActivityRows(state,providers,presence,read('nfirs-'+state));
- for(const {provider:p,facts,flags,activity} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities)){
+ const snapshot=read('awards-'+state);
+ const indexed=checkedAwardRows(state,providers,presence,snapshot);
+ let delivered=0;
+ for(const {provider:p,facts,flags,activity,awards} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
   const {ref,serviceClassification:s}=p;
   const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
   const c={...buildProviderSourceContext(ref,{medicare} as PublicBrief,undefined),serviceClassification:s};
   const billing=c.billingReview??[];
   const reports=s!.observations;
   const route=[state,ref.source,ref.id].join('/');
+  assert.deepEqual(awards,snapshot.byProvider[profileSourceKey(ref)]??[],route);
+  assert.equal(flags.awards,awards.length>0,route);
+  assert.equal(flags.adjustments,awards.some(r=>r.status==='De-obligation'),route);
+  assert.equal(flags.descriptions,awards.some(r=>!!r.equipmentSource?.text),route);
+  delivered+=awards.length;
+  totals.awardProfiles+=Number(flags.awards);
+  totals.inventoryProfiles+=Number(flags.inventory);
+  totals.negativeAmounts+=awards.filter(r=>r.amount!<0).length;
+  totals.adjustments+=awards.filter(r=>r.status==='De-obligation').length;
+  totals.zeroAmounts+=awards.filter(r=>r.amount===0).length;
+  totals.descriptions+=awards.filter(r=>r.equipmentSource).length;
   const pairCounts=incidents.get(route);
   assert.deepEqual(activity&&[activity.primary,activity.rescueEms],pairCounts,route);
   assert.equal(flags.rescue,(pairCounts?.[1]??0)>0,route);
@@ -95,6 +110,8 @@ for(const state of Object.keys(stateFips)){
   totals.billing+=units.length; totals.rateSchedules+=billing.length-units.length;
   totals.alsTransport+=Number(pair); totals.billingWithoutTransport+=Number(flags.billing);
  }
+ assert.equal(delivered,Object.values(snapshot.byProvider).flat().length,state);
+ totals.awardRows+=delivered;
  totals.states++;
 }
 const national=read('service-segmentation-national').summary;

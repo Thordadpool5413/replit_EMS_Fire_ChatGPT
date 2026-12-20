@@ -272,3 +272,7 @@ Partial operational and geographic recovery. ProviderServiceGeography now filter
 ## Department incident review · 2026-12-20
 
 Department field review shows positive 2024 NFIRS rescue and EMS activity with an independent missing designation filter. A reported zero remains visible. Missing links stay blank. Activity must never become a service designation or county incident total.
+
+## Department award review · 2026-12-20
+
+Resolve state award rows using the same primary profile key as the department brief. Display each source transaction separately, including zero amounts and de-obligations. Never infer available funds, installations or replacement dates from award text.

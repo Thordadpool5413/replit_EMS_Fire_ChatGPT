@@ -574,3 +574,7 @@ Local Chromium opened Shelby County EMS from statewide and county searches. At 1
 ## Department incident review · 2026-12-20
 
 TypeScript, 1,225 application tests and 386 Python tests passed locally. The national department replay compared 45,581 profiles with reconciliation records across 51 jurisdictions. All 18,711 matched incident pairs agreed, including 839 reported zeros. Of 17,872 positive rescue and EMS rows, 8,224 lacked a service designation. The replay excluded 2,986 held incident identities and exercised 182,324 product plans. This does not certify production or establish current capabilities.
+
+## Department award review · 2026-12-20
+
+Local application tests (1,226) and TypeScript passed. A separate client build against retained provider snapshots matched 17,770 transactions to 8,507 profiles. It preserved 48 negative amounts, 42 zero amounts and 2,254 project descriptions. Chromium verified Florida filters at 1,366 px, including negative adjustments, and a Brevard County search at 390 px. Three of 23 county profiles had awards. The expanded record showed the source amount to the cent. The national CI replay now compares all state award rows with the matching profile key. Live publication remains separate.

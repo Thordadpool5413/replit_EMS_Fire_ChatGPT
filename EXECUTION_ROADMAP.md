@@ -308,3 +308,7 @@ Review the distinct service levels and transport types reported on each roster r
 ## Department incident review · 2026-12-20
 
 State selection and county field review now expose historical rescue and EMS activity on exact registry identities. Keep current operating roles with the territory manager for confirmation.
+
+## Department award review · 2026-12-20
+
+The department review in national, state and county navigation now supports award and project search, signed transactions, source links and separate inventory evidence. Continue using department profiles for purchasing qualification.

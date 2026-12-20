@@ -1,3 +1,5 @@
+import type {ProviderFundingEvidence} from '../data/providerProfileEvidence';
+import {profileSourceKey} from './departmentIdentity';
 import {billedTier,isCmsTransportService,type BillingRow} from './cmsAmbulanceEvidence';
 import {matchesProviderService} from './providerServiceClassification';
 import {matchesDirectoryServiceFilter,matchesOrganization,type DirectoryProvider} from './providerCatalog';
@@ -66,6 +68,40 @@ export async function loadActivityRows(state:string,providers:DirectoryProvider[
  if(!response.ok)throw Error('Missing incident snapshot');
  return checkedActivityRows(state,providers,presence,await response.json());
 }
+type AwardIndex=Record<string,ProviderFundingEvidence[]>;
+export function checkedAwardRows(state:string,providers:DirectoryProvider[],presence:Record<string,string[]>,raw:unknown){
+ checkedReviewRows(state,providers,'presence',presence);
+ const source=(raw as {byProvider?:AwardIndex})?.byProvider;
+ if(!source||typeof source!=='object'||Array.isArray(source))throw Error('Invalid award snapshot');
+ const keys=new Map(providers.map(p=>[profileSourceKey(p.ref),reviewKey(p)]));
+ if(keys.size!==providers.length)throw Error('Ambiguous award identity');
+ const result:AwardIndex={};
+ for(const [id,rows] of Object.entries(source)){
+  const key=keys.get(id);
+  if(!key||!presence[key].includes('brief.funding')||!Array.isArray(rows)||!rows.length)
+   throw Error('Award identity mismatch');
+  for(const row of rows){
+   if(!row||![row.title,row.status,row.basis,row.source?.label,row.source?.date].every(v=>typeof v==='string'&&v.trim())||
+      !Number.isFinite(row.amount)||!/^https:\/\//i.test(row.source.url)||
+      [row.recipient,row.awardCode,row.transactionId,row.rowId,row.amountBasis,row.fundingStatus,row.awardedOn].some(v=>v!=null&&typeof v!=='string')||
+      (row.equipmentSource&&(typeof row.equipmentSource.text!=='string'||typeof row.equipmentSource.role!=='string')))throw Error('Invalid award evidence');
+   const url=new URL(row.source.url);
+   if(url.username||url.password)throw Error('Invalid award link');
+  }
+  result[key]=rows;
+ }
+ return result;
+}
+export async function loadAwardRows(state:string,providers:DirectoryProvider[],presence:Record<string,string[]>){
+ if(!Object.hasOwn(stateFips,state))throw Error('Invalid jurisdiction');
+ const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/awards-'+state+'.json',{cache:'no-store',signal:AbortSignal.timeout(30000)});
+ if(!response.ok)throw Error('Missing award snapshot');
+ return checkedAwardRows(state,providers,presence,await response.json());
+}
+export function awardMatches(row:ProviderFundingEvidence,query:string){
+ return [row.title,row.recipient,row.awardCode,row.transactionId,row.rowId,row.equipmentSource?.text,row.source.label]
+  .some(v=>v?.toLowerCase().includes(query));
+}
 export const checks={
  designation:'No reported service designation',
  rescue:'2024 rescue and EMS activity',
@@ -85,12 +121,16 @@ export const checks={
  lifecycle:'Equipment without a lifecycle date',
  purchasing:'Procurement records',
  funding:'Funding records',
+ awards:'Linked awards and transactions',
+ descriptions:'Award records with project descriptions',
+ adjustments:'Funding de-obligations',
+ inventory:'Sourced equipment inventory records',
  leaders:'Named leadership contacts',
  all:'All departments',
 };
 export type Check=keyof typeof checks;
 export function fieldReviewRows(state:string,county:string|undefined,providers:DirectoryProvider[],
- eligibility?:Record<string,ReviewSignals>,presence?:Record<string,string[]>,activities?:Record<string,Activity>){
+ eligibility?:Record<string,ReviewSignals>,presence?:Record<string,string[]>,activities?:Record<string,Activity>,awardIndex?:AwardIndex){
  if(!Object.hasOwn(stateFips,state)||(county!==undefined&&!countyInState(county,state)))return [];
  return providers.flatMap(provider=>{
   const p=provider;
@@ -98,6 +138,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const counties=[p.county,...(p.otherPlaces??[]).map(place=>place.county)].filter(v=>countyInState(v,state));
   if(county&&!counties.includes(county))return [];
   const key=reviewKey(p),facts=eligibility?.[key],categories=presence?.[key],s=p.serviceClassification;
+  const awards=awardIndex?.[key]??[];
   const activity=activities?.[key];
   const rescue=activities?(activity?.rescueEms??0)>0:undefined;
   const transport=s?s.transport.length===0:undefined;
@@ -114,9 +155,13 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
    stations:categories?.includes('brief.stations'),equipment,
    lifecycle:categories?!!equipment&&!categories.includes('lifecycleDate'):undefined,
    purchasing:categories?.includes('brief.procurement'),funding:categories?.includes('brief.funding'),
+   awards:awardIndex?awards.length>0:undefined,
+   descriptions:awardIndex?awards.some(r=>!!r.equipmentSource):undefined,
+   adjustments:awardIndex?awards.some(r=>r.status==='De-obligation'):undefined,
+   inventory:facts?facts.sourcedCurrentDeviceRows>0:undefined,
    leaders:facts?.namedLeadership,all:true,
   };
-  return [{provider,key,flags,facts,categories,activity}];
+  return [{provider,key,flags,facts,categories,activity,awards}];
  }).sort((a,b)=>a.provider.name.localeCompare(b.provider.name));
 }
 

@@ -252,3 +252,7 @@ Keep unresolved Connecticut and North Dakota roster rows at state scope. County 
 ## Department incident review · 2026-12-20
 
 Keep 2,986 unlinked NFIRS rows withheld. Territory managers can review 8,224 departments with positive rescue and EMS reports and no service designation. Confirm current operating sites, clinical level and transport responsibility separately.
+
+## Department award review · 2026-12-20
+
+Territory managers should confirm current funding balances, installed equipment and decision authority with the operator. Retained project descriptions include buildings and other non-device projects. Historical grants and contract recipient records remain scoped to the original recipient.

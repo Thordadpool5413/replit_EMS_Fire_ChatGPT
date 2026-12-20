@@ -40,7 +40,13 @@ if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceCommit)) {
   throw new Error(`Could not determine a valid source commit SHA: "${sourceCommit}"`);
 }
 
+// Keep deployment logs short enough to retain errors after Vite finishes.
+// The size report compresses thousands of assets solely for console output.
+const deploymentBuild = process.env.NODE_ENV === 'production' &&
+  Boolean(process.env.REPL_ID || process.env.REPLIT_DEPLOYMENT);
+
 export default defineConfig({
+  logLevel: deploymentBuild ? 'warn' : 'info',
   base: basePath,
   define: {
     __APP_SOURCE_COMMIT__: JSON.stringify(sourceCommit),
@@ -69,6 +75,12 @@ export default defineConfig({
     },
     process.env.ATLAS_BUILD_LOADER_RECEIPT && process.env.GITHUB_ACTIONS === 'true' &&
       (await import('./build/observeFrontendReads')).observeFrontendReads(),
+    deploymentBuild && {
+      name: 'atlas-deployment-progress',
+      apply: 'build',
+      buildStart() { console.info('ATLAS web build started', sourceCommit); },
+      writeBundle() { console.info('ATLAS web assets written', sourceCommit); },
+    },
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
@@ -100,6 +112,7 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
+    reportCompressedSize: !deploymentBuild,
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
     rollupOptions: {

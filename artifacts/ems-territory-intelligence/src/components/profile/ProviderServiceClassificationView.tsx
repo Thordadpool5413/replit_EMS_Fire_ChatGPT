@@ -1,3 +1,4 @@
+import {rosterIdentity} from '../../services/rosterOperatingNames';
 import React from 'react';
 import {safeSourceUrl} from '../../services/factReviewStore';
 import {useQuery} from '@tanstack/react-query';
@@ -23,7 +24,11 @@ function CanonicalClassification({service,compact,record}:{service:ProviderServi
   return rows;
  }});
  const effective=exactDirectoryProvider(query.data,record)?.serviceClassification;
- if(effective)return <ClassificationContent service={effective} compact={compact}/>;
+ if(effective)return <>
+  <ClassificationContent service={effective} compact={compact}/>
+  {effective.observations.map(o=>rosterIdentity(record,o)).filter(Boolean).map(label=>
+   <p className="text-sm break-words" data-testid="roster-operating-name" key={label}>{label}</p>)}
+ </>;
  const credentialState=query.isPending?'Loading canonical service classification…':'Canonical service classification unavailable; only independently loaded source designations are shown.';
  const retry=query.isPending?undefined:()=>void query.refetch();
  return record.state==='MO'?<MissouriCredentialClassification service={service} compact={compact} record={record} canonicalState={credentialState} retry={retry}/>:<ClassificationContent service={service} compact={compact} credentialState={credentialState} partial retry={retry}/>;

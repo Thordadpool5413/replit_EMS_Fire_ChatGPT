@@ -2297,6 +2297,34 @@
           "licenseId": "721",
           "key": "FDID:MT:06001",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "471",
+          "key": "NPI:1770541476",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Plains Community Ambulance",
+          "otherNameRow": 41078
+        },
+        {
+          "licenseId": "486",
+          "key": "NPI:1235178906",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Superior Area Ambulance Service",
+          "otherNameRow": 61355
+        },
+        {
+          "licenseId": "709",
+          "key": "NPI:1285692988",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "GREAT FALLS EMERGENCY SERVICES",
+          "otherNameRow": 41033
+        },
+        {
+          "licenseId": "810",
+          "key": "NPI:1912573965",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Sidney Health Center Care Flight",
+          "otherNameRow": 685055
         }
       ]
     },
@@ -8509,6 +8537,41 @@
           "licenseId": "1002",
           "key": "NERIS:FD23021589",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "0215",
+          "key": "NPI:1982672119",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "DELTA AMBULANCE",
+          "otherNameRow": 32647
+        },
+        {
+          "licenseId": "0280",
+          "key": "NPI:1275835563",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Fryeburg Rescue",
+          "otherNameRow": 378472
+        },
+        {
+          "licenseId": "0460",
+          "key": "NPI:1720062987",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Memorial Ambulance Corps.",
+          "otherNameRow": 21381
+        },
+        {
+          "licenseId": "1053",
+          "key": "NPI:1689295867",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Central Aroostook Ambulance Service",
+          "otherNameRow": 644280
+        },
+        {
+          "licenseId": "1066",
+          "key": "NPI:1184381451",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Southern Aroostook EMS",
+          "otherNameRow": 703513
         }
       ]
     },
@@ -11517,6 +11580,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "0482SR",
+          "key": "FDID:CT:03050",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "0494SR",
           "key": "FDID:CT:02113",
           "matchBasis": "unique-expanded-name-city"
@@ -11637,6 +11705,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "C041B1",
+          "key": "NPI:1801896634",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "C043P1",
           "key": "FDID:CT:02090",
           "matchBasis": "unique-expanded-name-city"
@@ -11644,6 +11717,11 @@
         {
           "licenseId": "C046B1",
           "key": "NPI:1982692331",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C047P1",
+          "key": "NPI:1114919305",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -11682,6 +11760,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "C108B1",
+          "key": "NPI:1780674242",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "C116B1",
           "key": "NPI:1386716439",
           "matchBasis": "unique-expanded-name-city"
@@ -11699,6 +11782,11 @@
         {
           "licenseId": "C123B1",
           "key": "FDID:CT:04110",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C124B1",
+          "key": "NPI:1942273123",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -11750,6 +11838,18 @@
           "licenseId": "C156P3",
           "key": "NERIS:FD09009290",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C166P1",
+          "key": "NPI:1194798298",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "C165P2",
+          "key": "NPI:1548252737",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Windsor Locks Lions Club Ambulance",
+          "otherNameRow": 9326
         }
       ]
     },
@@ -13652,6 +13752,48 @@
           "licenseId": "82",
           "key": "NPI:1558581918",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "142",
+          "key": "NPI:1740387059",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Spirit Lake EMS",
+          "otherNameRow": 152224
+        },
+        {
+          "licenseId": "150",
+          "key": "NPI:1710047162",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Jamestown Area Ambulance",
+          "otherNameRow": 198510
+        },
+        {
+          "licenseId": "28",
+          "key": "NPI:1679591929",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Lake Region Ambulance Service",
+          "otherNameRow": 97931
+        },
+        {
+          "licenseId": "36",
+          "key": "NPI:1356665962",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Fessenden Ambulance Service",
+          "otherNameRow": 362143
+        },
+        {
+          "licenseId": "54",
+          "key": "NPI:1184196933",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "HEBRON AMBULANCE SERVICE",
+          "otherNameRow": 599062
+        },
+        {
+          "licenseId": "71",
+          "key": "NPI:1295896934",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Lidgerwood Rural Ambulance Service District",
+          "otherNameRow": 200383
         }
       ]
     },
@@ -14912,6 +15054,20 @@
           "licenseId": "910",
           "key": "FDID:VT:14288",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1004",
+          "key": "NPI:1508820994",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Fair Haven Rescue Squad",
+          "otherNameRow": 37856
+        },
+        {
+          "licenseId": "802",
+          "key": "NPI:1881919363",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "South Royalton Rescue Squad",
+          "otherNameRow": 362311
         }
       ]
     },
@@ -17454,6 +17610,34 @@
           "licenseId": "96",
           "key": "FDID:IN:70008",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "1225",
+          "key": "NPI:1073113759",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Physicians Ambulance Service",
+          "otherNameRow": 663118
+        },
+        {
+          "licenseId": "169",
+          "key": "NPI:1114256021",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Plymouth Community Ambulance Service",
+          "otherNameRow": 356403
+        },
+        {
+          "licenseId": "195",
+          "key": "NPI:1760605224",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "Tri-creek Ambulance Service Agency",
+          "otherNameRow": 254036
+        },
+        {
+          "licenseId": "69",
+          "key": "NPI:1740681261",
+          "matchBasis": "unique-nppes-dba-city",
+          "operatingName": "St. Vincent Warrick EMS",
+          "otherNameRow": 474360
         }
       ]
     }

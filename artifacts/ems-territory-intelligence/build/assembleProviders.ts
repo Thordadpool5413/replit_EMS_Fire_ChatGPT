@@ -1,3 +1,4 @@
+import {operatingName} from '../src/services/rosterOperatingNames';
 import {measureCoverage,nationalCoverage,type CoverageRow} from '../src/services/physicalCoverage';
 import {buildProviderCardFacts} from '../src/services/providerCardIntelligence';
 import {RetainedPathReview} from './retainedPathReview';
@@ -830,6 +831,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     if (!county && !places.size && !p.withholdGeography && !(ref.source === 'state-ems' && state === 'MA')) {
       for (const [locationKey, location] of sameStatePracticeCounties) places.set(locationKey, location);
     }
+    const dba=operatingName(ref);
+    if(dba)alias.add(dba);
     if (!county && !places.size) counts.noCountyDirectory++;
     places.delete(county + '/' + (p.city ?? '').toLowerCase());
     for (const place of places.values()) counties.add(place.county);

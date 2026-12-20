@@ -29,3 +29,18 @@ class RetainedRosterLinks(unittest.TestCase):
         self.assertEqual(pair('City of Example Fire Dept', 'Example'), pair('Example FD', 'Example'))
         self.assertNotEqual(pair('Town of Example Fire Dept', 'Other'), pair('Example FD', 'Other'))
         self.assertNotEqual(pair('Example Engine Co 2','Example'),pair('Example Engine Company 1','Example'))
+
+    def test_dba_excludes_competing_identities_and_preserves_unit_and_county(self):
+        from link_retained_ems_rosters import operating_names
+        provider=dict(name='Legal Inc',city='Example',county='23001',ref=dict(state='ME',source='registry',id='nppes:1982672119'))
+        names={'NPI:1982672119':[('Example Ambulance',11),('Example Ambulance',12)]}
+        data=dict(columns=['licenseId','name','city','county'],rows=[['0215','Example Ambulance','Example','Test']],exactNativeLinks=[])
+        def links(ps):
+            return list(operating_names('ME',data,ps,{'23001':'Test County'},names))
+        self.assertEqual(links([provider])[0]['otherNameRow'],11)
+        for change in [dict(city='Elsewhere'),dict(county='23002'),dict(countyConflict=True),dict(name='Example Ambulance')]:
+            self.assertFalse(links([dict(provider,**change)]))
+        names['NPI:1275835563']=[('Example Ambulance',21)]
+        self.assertFalse(links([provider,dict(provider,ref=dict(provider['ref'],id='nppes:1275835563'))]))
+        data['rows'].append(['0002','Example Ambulance','Example','Test'])
+        self.assertFalse(links([provider]))

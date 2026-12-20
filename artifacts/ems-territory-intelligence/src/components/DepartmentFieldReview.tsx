@@ -43,7 +43,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
- const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
+ const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
  const missing=rows.some(r=>r.flags[check]===undefined);
  const loading=(check==='rescue'||check==='rescueWithoutDesignation')?activity.isFetching||categories.isFetching:
   (check==='awards'||check==='descriptions'||check==='adjustments')?awards.isFetching||categories.isFetching:

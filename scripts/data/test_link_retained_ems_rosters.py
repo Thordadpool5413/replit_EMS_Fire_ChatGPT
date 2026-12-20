@@ -23,3 +23,9 @@ class RetainedRosterLinks(unittest.TestCase):
         self.assertEqual(len(list(additional('MT',data,[org],{}))),1)
         self.assertFalse(list(additional('MT',data,[dict(org,name='Example Emergency Medical Services')],{})))
         self.assertFalse(list(additional('MT',data,[dict(org,city='Elsewhere')],{})))
+
+    def test_only_municipal_prefix_repeating_locality_and_no_unit_loss(self):
+        from link_retained_ems_rosters import pair
+        self.assertEqual(pair('City of Example Fire Dept', 'Example'), pair('Example FD', 'Example'))
+        self.assertNotEqual(pair('Town of Example Fire Dept', 'Other'), pair('Example FD', 'Other'))
+        self.assertNotEqual(pair('Example Engine Co 2','Example'),pair('Example Engine Company 1','Example'))

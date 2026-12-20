@@ -50,14 +50,23 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
   {plan&&<div className="space-y-2" key={plan.family}>
    <p>{plan.why}</p><p>{plan.roles}</p>
    <button type="button" className="workspace-button" onClick={()=>add('stakeholders',plan.roles)}>Add roles to verify</button>
+   {!!plan.historical.length&&<details className="min-w-0 border-t py-2 [overflow-wrap:anywhere]">
+    <summary>Historical product roles to confirm ({plan.historical.length})</summary>
+    <p>Check current responsibilities separately for each project.</p>
+    {plan.historical.map(v=><div key={v}><p>{v}</p>
+     <button type="button" className="workspace-button min-h-11" onClick={()=>add('stakeholders',[plan.label,'Verify historical role',v].join(' · '))}>Add role to verify</button></div>)}
+   </details>}
    {(plan.projects.length>0||plan.records.length>0)&&<details className="min-w-0 border-t py-2 [overflow-wrap:anywhere]" data-testid="tps-equipment-research">
     <summary>{plan.label} · Equipment and purchasing evidence ({plan.records.length} records, {plan.projects.length} assessments)</summary>
     <p>Records may overlap. Confirm current inventory, remaining funds and purchasing authority before planning a purchase.</p>
     {plan.projects.map((p,i)=><article key={i} className="space-y-2 border-t py-2">
      <h5>Purchasing assessment {i+1}</h5><p>{p.detail}</p>
+     {!!p.stages.length&&<p>Documented product stages · {p.stages.join(', ')}</p>}
+     {p.stakeholders.map(v=><div key={v}><p>{v}</p>
+      <button type="button" className="workspace-button min-h-11" onClick={()=>add('stakeholders',[plan.label,'Confirm current project responsibility',v].join(' · '))}>Add project role to verify</button></div>)}
      {p.limitations.map((v,j)=><p key={j}>{v}</p>)}
      {p.references.map((v,j)=><p className="text-xs" key={j}>{v}</p>)}
-     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',[plan.label,'Who approves this replacement, what funding remains and when is the purchase decision due?',p.detail,...p.limitations,...p.references].join(' · '))}>Add purchasing question</button>
+     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',[plan.label,'Who approves this replacement, what funding remains and when is the purchase decision due?',p.detail,...p.stages,...p.limitations,...p.references].join(' · '))}>Add purchasing question</button>
     </article>)}
     {plan.records.map(r=><article key={r.id} className="space-y-2 border-t py-2">
      <p>{r.detail}</p><p>{r.limitation}</p><p className="text-xs">{r.reference}</p>

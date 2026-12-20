@@ -502,6 +502,10 @@ def verify_native_routes():
                         ('vfc','volunteer fire company'),('emt','emergency medical technician')]
         for abbreviation, full in replacements:
             name = re.sub(r'\b'+abbreviation+r'\b', full, name)
+        city = re.sub(r' (?:city|town) of$', '', city)
+        name = re.sub(r'\b(fire|engine|hose) co\b', r'\1 company', name)
+        name = re.sub(r'\b(ambulance|rescue|medical) services\b', r'\1 service', name)
+        name = re.sub(r'^(?:town|city|village) of (?='+re.escape(city)+r' fire )','',name)
         return name,city
     counts = {}
     for state, data in roster['states'].items():

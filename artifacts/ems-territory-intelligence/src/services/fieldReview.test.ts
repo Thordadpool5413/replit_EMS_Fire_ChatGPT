@@ -53,6 +53,12 @@ test('department type and clinical/transport filters preserve the reported pairi
    {...source,original:'BLS transport',clinical:['BLS'],transport:['Transport']},
   ]}};
  assert.ok(matchesReviewScope(row,'fire','BLS','Transport'));
+ assert.ok(matchesReviewScope(row,'fire-medical','BLS','Transport'));
+ assert.ok(matchesReviewScope(row,'ems-scope','ALS','Nontransport'));
+ assert.ok(!matchesReviewScope(row,'fire-medical','ALS','Transport'));
+ assert.ok(!matchesReviewScope(p,'ems-scope','all','all'));
+ assert.ok(matchesReviewScope({...p,kind:'combined'},'ems-scope','all','all'));
+ assert.ok(!matchesReviewScope({...p,kind:'combined'},'fire-medical','all','all'));
  assert.ok(matchesReviewScope(row,'all','ALS','Nontransport'));
  assert.ok(!matchesReviewScope(row,'all','ALS','Transport'));
  assert.ok(!matchesReviewScope(row,'ems','BLS','Transport'));

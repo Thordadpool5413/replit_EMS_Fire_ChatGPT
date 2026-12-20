@@ -21,8 +21,10 @@ export function rosterReview(state:string,county?:string,names?:Record<string,st
  return {source:data.source,columns:data.columns,rows,isSchedule:state==='OR'||state==='WA'};
 }
 
+export function isRateState(state:string){return state==='WA'||state==='OR'}
+
 export function providerRateSchedule(ref:{state:string;source:string;id:string}){
- if(ref.source!=='registry'||!['WA','OR'].includes(ref.state)||!/^nppes:[12]\d{9}$/.test(ref.id))return;
+ if(ref.source!=='registry'||!isRateState(ref.state)||!/^nppes:[12]\d{9}$/.test(ref.id))return;
  const npi=ref.id.slice(6);
  if(!validateNpiCheckDigit(npi).isValid)return;
  const {source,rows,columns}=datasets[ref.state];
@@ -53,4 +55,19 @@ export function rosterDepartments(state:string,providers:readonly DirectoryProvi
   }
  }
  return matches;
+}
+
+
+// Use the schedule's billing identifier only. This neither binds a service
+// territory nor changes any operational designation.
+export function scheduleAccounts(state:string,providers:readonly DirectoryProvider[]){
+ const accounts=new Map<string,DirectoryProvider|null>();
+ if(!isRateState(state))return accounts;
+ for(const provider of providers){
+  if(provider.ref.state!==state)continue;
+  const schedule=providerRateSchedule(provider.ref);
+  if(!schedule)continue;
+  accounts.set(schedule.npi,accounts.has(schedule.npi)?null:provider);
+ }
+ return accounts;
 }

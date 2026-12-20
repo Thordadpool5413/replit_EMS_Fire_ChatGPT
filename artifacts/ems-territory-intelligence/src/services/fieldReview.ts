@@ -1,5 +1,5 @@
 import {matchesProviderService} from './providerServiceClassification';
-import type {DirectoryProvider} from './providerCatalog';
+import {matchesDirectoryServiceFilter,matchesOrganization,type DirectoryProvider} from './providerCatalog';
 import {countyInState,stateFips} from './retainedGeographicScope';
 
 export type ReviewSignals={
@@ -82,5 +82,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
 
 /** Match a pair only on a single report, even for departments with multiple stations. */
 export function matchesReviewScope(p:DirectoryProvider,kind:string,clinical:string,transport:string){
+ if(kind==='fire-medical')return matchesDirectoryServiceFilter(p,{context:kind,clinical,transport});
+ if(kind==='ems-scope')return matchesOrganization(p,'ems')&&matchesProviderService(p.serviceClassification,clinical,transport);
  return (kind==='all'||p.kind===kind)&&matchesProviderService(p.serviceClassification,clinical,transport);
 }

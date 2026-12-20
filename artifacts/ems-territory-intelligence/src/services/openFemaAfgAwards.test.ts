@@ -176,3 +176,15 @@ test('native grant recipient geography is independent of an operating route and 
  assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:{...archive,femaSourceUrl:'https://example.gov/different'}},'FL',countyState,names),undefined);
  assert.equal(retainedAfgRecipientCounty({...base,federalGrantArchive:archive},'FL',countyState,{}),undefined);
 });
+
+test('funding fallback requires a unique expanded operating name and geographic approval',()=>{
+ const agency={...provider('cocoa','FL','Cocoa Fire Department'),county:'12009'};
+ const input=edition([row({vendorName:'Cocoa F.D.'})]);
+ const resolve=(ps:DirectoryProvider[],ok=true)=>resolveOpenFemaAfgAwards('FL',ps,input,new Map(),()=>ok);
+ assert.equal(resolve([agency]).counters.attachedRows,1);
+ assert.equal(resolve([agency],false).counters.attachedRows,0);
+ assert.equal(resolve([agency,{...provider('other','FL','Cocoa Fire Dept'),county:'12009'}]).counters.attachedRows,0);
+ assert.equal(resolve([{...agency,name:'Cocoa Fire Department 2'}]).counters.attachedRows,0);
+ assert.equal(resolve([{...agency,county:''}]).counters.attachedRows,0);
+ assert.equal(resolve([{...agency,name:'Cocoa Fire District'}]).counters.attachedRows,0);
+});

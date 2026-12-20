@@ -540,3 +540,15 @@ Cross-checking against the prior directory found 115 more unique retained roster
 ## Department field review · 2026-12-19
 
 Local tests passed for 1,210 cases in the EMS suite. Chromium component tests at 390 and 1366 pixels covered CT, Brevard County and national to Florida navigation. CT credential 0024SR opened the Chaplin NERIS route. Simulated billing failure preserved equipment filtering. The 51 prior state directory files contained 5,339 departments with positive Medicare transport billing evidence. This figure measures billing evidence, not service status.
+
+## December 19, 2026 • Retained mapping and commercial recovery
+
+Compared with the merged #520 tree, the local provider build preserves existing service observations and AFG links. The build gained 27 roster observations across six states. Sixteen profiles gained their first service report, six gained their first clinical level and seven gained their first transport designation. These subsets overlap. The national reconciliation now holds 103,353 relationships, down by 91 historical award rows across 46 routes. Profiles with funding increased from 8,502 to 8,544.
+
+The additive location check and primary map consumption verifier counted 31,462 usable locations across the fixed 46,791 records, with 138 county conflicts still withheld. The directory has 38,564 points across 45,581 profiles. County assignments remained unchanged. No secondary practice, historical site or billing designation was promoted.
+
+Local validation included TypeScript, the provider build, the current client rebuilt with those provider assets, 1,219 application tests, 386 data tests, report regeneration and checks, national reconciliation, clinical linkage and the independent native roster check. A local browser exercised Department field review at 1366 and 390 pixels, national and county coverage, Montana service filters, Kansas approximate location, Alaska and Mississippi related sites and a saved-account TPS draft without saving changes. A disposable PostgreSQL 17 instance provisioned all 15 tables. The equipment route rejected invalid dates and quantities, unauthorized submissions and conflicting retries, enforced independent review and persisted the accepted record.
+
+Across 8,575 profiles carrying equipment, funding or purchasing flags, the local commercial check traced 35,725 account evidence events to Discovery and coaching and checked source identifiers in the draft data used by TPS. All profiles returned evidence. Nineteen procurement flags reflected project summaries without a separate procurement observation. All 19 had a product project in TPS and were excluded from direct transaction counts.
+
+GitHub verification for this increment, synchronization of the existing Replit workspace and production workflow certification remain open. The live coverage URL returned the application HTML on revision fc01024c5d00fe2ff3a1b5c9dac886b8b3333919.

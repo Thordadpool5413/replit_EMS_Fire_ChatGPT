@@ -48,6 +48,10 @@ test('project association is exact by both project and product; qualification ca
  const c={...context(),commercialQualification:[q(),q({key:'p2/aed',projectId:'p2',category:'aed',outcome:'future-capital'})],commercialParties:[party(),party({name:'Wrong product',category:'aed'}),party({name:'Other project',projectId:'p2'}),party({name:'Unverified program',relationship:'program-context'})]};
  const plans=productAccountPlans(c,now),monitor=plans.find(p=>p.family==='monitor')!;
  assert.equal(monitor.projects.length,1);assert.equal(monitor.projects[0].action.outcome,'restricted-purchasing');
+ const selected=tpsPreparation(c,ref,now).find(p=>p.family==='monitor')!;
+ assert.equal(selected.projects[0].stakeholders.length,1);
+ assert.match(selected.projects[0].stakeholders[0],/Intended department/);
+ assert.doesNotMatch(selected.projects[0].stakeholders[0],/Wrong product|Other project|Unverified program/);
  assert.deepEqual(monitor.projects[0].parties.map(p=>p.name),['Intended department']);
  assert.ok(monitor.projects[0].gaps.includes('Confirm actual current equipment end user and delivery.'));
  assert.ok(monitor.projects[0].gaps.includes('Current product-specific available funds not established.'));
@@ -106,6 +110,8 @@ test('reviewed product-scoped purchasing authority reaches preparation without a
  const c={...context(),procurementAuthorities:[link]};
  const monitor=productAccountPlans(c,now).find(p=>p.family==='monitor')!;
  assert.equal(monitor.basis,'purchasing-research');assert.equal(monitor.projects.length,0);
+ assert.equal(tpsPreparation(c,ref,now).find(p=>p.family==='monitor')!.historical.length,1);
+ assert.equal(tpsPreparation(c,ref,now).find(p=>p.family==='aed')!.historical.length,0);
  assert.equal(monitor.independentAuthorities.length,1);assert.ok(monitor.hasResearch);
  assert.equal(productAccountPlans(c,now).find(p=>p.family==='aed')!.independentAuthorities.length,0);
  assert.match(productAccountText(monitor,now),/Independent reviewed historical authority/);

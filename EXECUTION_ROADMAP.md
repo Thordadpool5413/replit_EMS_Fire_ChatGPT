@@ -292,3 +292,7 @@ Keep roster review independent of classification availability. Compare the retai
 ## Department field review · 2026-12-19
 
 Use Department field review for state and county follow-up. Prioritize evidence gaps separately from credential matching and commercial selection.
+
+## December 19, 2026 • Retained record recovery
+
+The local increment after #520 adds 27 roster observations, 91 historical grant relationships and one approximate Census street-range match. Continue with identity-specific retained evidence for unlinked funding and station records. Keep disputed counties, historical station locations and billing-only organizations separate. Production delivery remains open.

@@ -27,7 +27,7 @@ import virginia from '../data/virginiaAddressReview.json';
 test('current location shards preserve only exact unresolved review candidates',()=>{
  const read=(name:string)=>readFileSync(new URL('../../public/registry/locations/'+name,import.meta.url));
  const manifest=read('index.json');
- assert.equal(createHash('sha256').update(manifest).digest('hex'),'e1f59b47e7d6931714b2defcfd02acefc4013d3dd793ed2081a27df6a3bd0a48');
+ assert.equal(createHash('sha256').update(manifest).digest('hex'),'cb53c9c88da8d80eaa56abf8db3c47d27f9804c1bea777ecd816218d7ae9b4e4');
  const index=JSON.parse(manifest.toString());
  let eligible=0, mapped=0;
  for(const state of ['MN','MI','WI','VA']){

@@ -77,3 +77,15 @@ test('roster navigation uses delivered state credentials, preserves conflicts an
  const wrong={...serviceClassification,observations:serviceClassification.observations.map(o=>({...o,url:'https://example.org'}))};
  assert.equal(rosterDepartments(state,[{...agency,serviceClassification:wrong}]).size,0);
 });
+
+import {scheduleAccounts} from './retainedRosterReview';
+test('schedule navigation requires a unique same-state billing profile and never creates operational scope',()=>{
+ const p:DirectoryProvider={ref:{state:'OR',source:'registry',id:'nppes:1023182417'},name:'Billing account',county:'41003',city:'Corvallis',zip:'',kind:'ems'};
+ const id='1023182417';
+ assert.equal(scheduleAccounts('OR',[p]).get(id),p);
+ assert.equal(p.serviceClassification,undefined);
+ assert.equal(scheduleAccounts('OR',[p,p]).get(id),null);
+ assert.equal(scheduleAccounts('WA',[p]).size,0);
+ assert.equal(scheduleAccounts('OR',[{...p,ref:{...p.ref,id:'nppes:0000000000'}}]).size,0);
+ assert.equal(scheduleAccounts('OR',[{...p,ref:{...p.ref,source:'neris'}}]).size,0);
+});

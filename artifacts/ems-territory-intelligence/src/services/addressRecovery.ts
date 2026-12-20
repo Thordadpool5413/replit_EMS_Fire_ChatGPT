@@ -9,14 +9,18 @@ import {countyInState,stateFips} from './retainedGeographicScope';
 // does not join departments or authorize a point, even with a shared suite.
 const aliases=new Map(Object.entries({STREET:'ST',ROAD:'RD',AVENUE:'AVE',BOULEVARD:'BLVD',DRIVE:'DR',LANE:'LN',COURT:'CT',HIGHWAY:'HWY',PARKWAY:'PKWY',PLACE:'PL',TERRACE:'TER',CIRCLE:'CIR',NORTH:'N',SOUTH:'S',EAST:'E',WEST:'W',NORTHEAST:'NE',NORTHWEST:'NW',SOUTHEAST:'SE',SOUTHWEST:'SW'}));
 function normal(s:string){return s.toUpperCase().replace(/[.,]/g,' ').trim().split(/\s+/).map(w=>aliases.get(w)??w).join(' ')}
-export function addressRecovery(state:string,county:string|undefined,locations:Iterable<SnapshotLocation>,providers:DirectoryProvider[]){
- if(!Object.hasOwn(stateFips,state)||county&&!countyInState(county,state))throw Error('Invalid address scope');
+export function indexReviewProfiles(state:string,providers:DirectoryProvider[]){
  const profiles=new Map<string,DirectoryProvider|null>();
  for(const p of providers){
   if(p.ref.state!==state)continue;
   const key=profileSourceKey(p.ref);
   profiles.set(key,profiles.has(key)?null:p);
  }
+ return (key:string)=>profiles.get(departmentKey(state,key)??key)??undefined;
+}
+export function addressRecovery(state:string,county:string|undefined,locations:Iterable<SnapshotLocation>,providers:DirectoryProvider[]){
+ if(!Object.hasOwn(stateFips,state)||county&&!countyInState(county,state))throw Error('Invalid address scope');
+ const resolve=indexReviewProfiles(state,providers);
  const groups=new Map<string,{row:SnapshotLocation;provider?:DirectoryProvider}[]>();
  for(const row of locations){
   const a=row.address;
@@ -24,7 +28,7 @@ export function addressRecovery(state:string,county:string|undefined,locations:I
   if(county&&row.sourceCounty!==county)continue;
   const id=streetTarget(a);
   const group=groups.get(id)??[];
-  group.push({row,provider:profiles.get(departmentKey(state,row.key)??row.key)??undefined});
+  group.push({row,provider:resolve(row.key)});
   groups.set(id,group);
  }
  return [...groups.values()];

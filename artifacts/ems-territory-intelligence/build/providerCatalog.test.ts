@@ -17,6 +17,7 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.ok(assets.includes('data/providers/wa-ambulance-rates.json'));
   assert.ok(assets.includes('data/providers/clinical-coverage-national.json'));
   assert.ok(assets.includes('data/providers/service-segmentation-national.json'));
+  assert.ok(assets.includes('data/providers/physical-coverage.json'));
   assert.ok(assets.includes('data/providers/billing-reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/funding-reconciliation-national.json'));
   assert.ok(assets.includes('data/providers/operations-reconciliation-national.json'));

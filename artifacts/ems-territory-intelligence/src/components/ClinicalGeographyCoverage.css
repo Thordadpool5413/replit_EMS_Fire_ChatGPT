@@ -205,3 +205,9 @@
 .cg-field-review [data-testid="address-recovery"] label:has(input[type="checkbox"]) { display:flex; align-items:center; gap:.65rem; min-height:44px; }
 .cg-field-review [data-testid="address-recovery"] input[type="checkbox"] { width:1.2rem; height:1.2rem; min-height:0; flex:none; }
 .cg-field-review [data-testid="address-recovery"] { overflow-wrap:anywhere; }
+.cg-field-review .atlas-coverage { margin-block:1rem; overflow-wrap:anywhere; }
+.cg-field-review .coverage-pair { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.cg-field-review .coverage-pair > div { padding:.85rem; border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius:.75rem; }
+.cg-field-review .coverage-pair b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.cg-field-review .coverage-pair progress { width:100%; accent-color:#0e9384; height:.75rem; }
+.cg-field-review .atlas-coverage input[type=range] { padding:0; border:0; accent-color:#0e9384; }

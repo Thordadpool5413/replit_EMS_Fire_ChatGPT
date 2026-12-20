@@ -1,5 +1,5 @@
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
- * Checks the public service and billing slice only. Never opens a production workspace. */
+ * Checks the public service, activity and billing slice only. Never opens a production workspace. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -9,7 +9,7 @@ import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligen
 import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
 import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
-import {checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
+import {checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
 import {attachDirectoryServiceEdition} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
 import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
 
@@ -20,19 +20,38 @@ globalThis.fetch=async input=>{
  assert.ok(match,'Only built Medicare shards are allowed');
  return Response.json(read(match[1]));
 };
-const totals={states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const incidents=new Map<string,number[]>();
+let held=0;
+for(const record of read('reconciliation-source-nfirs-incidents').records){
+ if(record.status!=='linked'){held++;continue}
+ const [{route,state}]=record.routes;
+ assert.equal(record.routes.length,1);
+ assert.equal(record.operationalObservation.reportingYear,2024);
+ assert.equal(route,'registry/usfa:'+record.id.replace('/',':'));
+ assert.ok(!incidents.has(state+'/'+route));
+ incidents.set(state+'/'+route,record.operationalObservation.row);
+}
+const totals={heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
  const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
  const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
- for(const {provider:p,facts,flags} of fieldReviewRows(state,undefined,providers,eligibility,presence)){
+ const activities=checkedActivityRows(state,providers,presence,read('nfirs-'+state));
+ for(const {provider:p,facts,flags,activity} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities)){
   const {ref,serviceClassification:s}=p;
   const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
   const c={...buildProviderSourceContext(ref,{medicare} as PublicBrief,undefined),serviceClassification:s};
   const billing=c.billingReview??[];
   const reports=s!.observations;
   const route=[state,ref.source,ref.id].join('/');
+  const pairCounts=incidents.get(route);
+  assert.deepEqual(activity&&[activity.primary,activity.rescueEms],pairCounts,route);
+  assert.equal(flags.rescue,(pairCounts?.[1]??0)>0,route);
+  assert.equal(flags.rescueWithoutDesignation,flags.rescue&&!reports.length,route);
+  if(activity){totals.linkedActivity++;incidents.delete(route)}
+  if(flags.rescue)totals.rescue++;
+  if(flags.rescueWithoutDesignation)totals.rescueWithoutDesignation++;
   const units=billing.filter(o=>o.subject==='Historical transport billing');
   assert.deepEqual(units.map(o=>o.fields.find(f=>f.field==='npi')?.value).sort(),[...facts!.medicareTransportNpis].sort(),route);
   assert.equal(flags.billing,!!units.length&&!s!.transport.length,route);
@@ -79,6 +98,7 @@ for(const state of Object.keys(stateFips)){
  totals.states++;
 }
 const national=read('service-segmentation-national').summary;
+assert.equal(incidents.size,0);
 assert.equal(totals.states,51);
 assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
 assert.equal(totals.profiles,national.providers);

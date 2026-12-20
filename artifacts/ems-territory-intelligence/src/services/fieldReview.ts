@@ -41,8 +41,35 @@ export async function loadReviewRows<K extends Dataset>(state:string,providers:D
  if(!response.ok)throw Error('Missing evidence snapshot');
  return checkedReviewRows(state,providers,kind,await response.json());
 }
+type Activity={fdid:string;primary:number;rescueEms:number};
+export function checkedActivityRows(state:string,providers:DirectoryProvider[],presence:Record<string,string[]>,raw:unknown){
+ checkedReviewRows(state,providers,'presence',presence);
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid incident snapshot');
+ const index:Record<string,Activity>={};
+ for(const provider of providers){
+  const key=reviewKey(provider);
+  if(!presence[key].includes('nfirs'))continue;
+  const fdid=provider.ref.id.slice(8);
+  if(!/^[A-Z0-9]{5}$/.test(fdid)||key!=='registry/usfa:'+state+':'+fdid||!Object.hasOwn(raw,fdid))
+   throw Error('Incident identity mismatch');
+  const pair=(raw as Record<string,unknown>)[fdid];
+  if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isSafeInteger)||pair[0]<=0||pair[1]<0||pair[1]>pair[0])
+   throw Error('Invalid incident counts');
+  index[key]={fdid,primary:pair[0],rescueEms:pair[1]};
+ }
+ return index;
+}
+export async function loadActivityRows(state:string,providers:DirectoryProvider[],presence:Record<string,string[]>){
+ if(!Object.hasOwn(stateFips,state))throw Error('Invalid jurisdiction');
+ if(!Object.values(presence).some(categories=>categories.includes('nfirs')))return checkedActivityRows(state,providers,presence,{});
+ const response=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/nfirs-'+state+'.json',{cache:'no-store',signal:AbortSignal.timeout(30000)});
+ if(!response.ok)throw Error('Missing incident snapshot');
+ return checkedActivityRows(state,providers,presence,await response.json());
+}
 export const checks={
  designation:'No reported service designation',
+ rescue:'2024 rescue and EMS activity',
+ rescueWithoutDesignation:'Rescue and EMS activity, service designation missing',
  billing:'Medicare transport billing, transport designation missing',
  billedALS:'Historical Medicare ALS billing',
  billedBLS:'Historical Medicare BLS billing',
@@ -63,7 +90,7 @@ export const checks={
 };
 export type Check=keyof typeof checks;
 export function fieldReviewRows(state:string,county:string|undefined,providers:DirectoryProvider[],
- eligibility?:Record<string,ReviewSignals>,presence?:Record<string,string[]>){
+ eligibility?:Record<string,ReviewSignals>,presence?:Record<string,string[]>,activities?:Record<string,Activity>){
  if(!Object.hasOwn(stateFips,state)||(county!==undefined&&!countyInState(county,state)))return [];
  return providers.flatMap(provider=>{
   const p=provider;
@@ -71,9 +98,12 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const counties=[p.county,...(p.otherPlaces??[]).map(place=>place.county)].filter(v=>countyInState(v,state));
   if(county&&!counties.includes(county))return [];
   const key=reviewKey(p),facts=eligibility?.[key],categories=presence?.[key],s=p.serviceClassification;
+  const activity=activities?.[key];
+  const rescue=activities?(activity?.rescueEms??0)>0:undefined;
   const transport=s?s.transport.length===0:undefined;
   const equipment=categories?.includes('brief.equipment');
   const flags:Record<Check,boolean|undefined>={
+   rescue,rescueWithoutDesignation:rescue&&s?s.observations.length===0:rescue===false?false:undefined,
    designation:s?s.observations.length===0:undefined,
    billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
    billedALS:facts?.transportBilling?.some(r=>billedTier(r.code)==='ALS'),
@@ -86,7 +116,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
    purchasing:categories?.includes('brief.procurement'),funding:categories?.includes('brief.funding'),
    leaders:facts?.namedLeadership,all:true,
   };
-  return [{provider,key,flags,facts,categories}];
+  return [{provider,key,flags,facts,categories,activity}];
  }).sort((a,b)=>a.provider.name.localeCompare(b.provider.name));
 }
 

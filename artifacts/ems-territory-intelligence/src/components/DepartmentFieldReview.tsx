@@ -7,7 +7,7 @@ import {useQuery} from '@tanstack/react-query';
 import {loadClassifiedProviderCatalog} from '../services/providerCatalog';
 import {stateFips} from '../services/retainedGeographicScope';
 import {CLINICAL_SERVICE_LEVELS,TRANSPORT_SERVICE_LEVELS} from '../services/providerServiceClassification';
-import {matchesReviewScope,checks,fieldReviewRows,loadReviewRows,type Check} from '../services/fieldReview';
+import {matchesReviewScope,checks,fieldReviewRows,loadReviewRows,loadActivityRows,type Check} from '../services/fieldReview';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {DirectoryDesignation} from './ProviderServiceGeography';
 
@@ -33,7 +33,9 @@ function ReviewList({state,county}:{state:string;county?:string}){
  const key=['field-review',state,directory.dataUpdatedAt];
  const facts=useQuery({queryKey:[...key,'eligibility'],enabled:!!directory.data,queryFn:()=>loadReviewRows(state,directory.data!,'eligibility'),retry:1});
  const categories=useQuery({queryKey:[...key,'presence'],enabled:!!directory.data,queryFn:()=>loadReviewRows(state,directory.data!,'presence'),retry:1});
- const directoryRows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data),[state,county,directory.data,facts.data,categories.data]);
+ const activity=useQuery({queryKey:[...key,'nfirs',categories.dataUpdatedAt],enabled:!!directory.data&&!!categories.data,
+  queryFn:()=>loadActivityRows(state,directory.data!,categories.data!),retry:1});
+ const directoryRows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data,activity.data),[state,county,directory.data,facts.data,categories.data,activity.data]);
  const rows=useMemo(()=>directoryRows.filter(r=>matchesReviewScope(r.provider,kind,clinical,transport)),[directoryRows,kind,clinical,transport]);
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
@@ -45,6 +47,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {incomplete&&<button type="button" onClick={()=>void directory.refetch()}>Retry service classifications</button>}
   {facts.isError&&<button type="button" onClick={()=>void facts.refetch()}>Retry billing and leadership data</button>}
   {categories.isError&&<button type="button" onClick={()=>void categories.refetch()}>Retry equipment and funding data</button>}
+  {activity.isError&&<button type="button" onClick={()=>void activity.refetch()}>Retry incident reports</button>}
   <AddressRecovery state={state} county={county} providers={directory.data}/>
   <div className="cg-field-review__filters">
    <label>Department type<select value={kind} onChange={e=>{setKind(e.target.value);setLimit(12)}}>
@@ -70,10 +73,11 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
   <p role="status">{missing?'The selected evidence is unavailable.':filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
-  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories})=><li key={key}>
+  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity})=><li key={key}>
    <a href={providerProfileHref(p.ref)}>{p.name}</a>
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
+   {activity&&<p data-testid="incident-activity"><strong>2024 NFIRS · FDID {activity.fdid}</strong> · {activity.rescueEms.toLocaleString('en-US')} rescue and EMS reports out of {activity.primary.toLocaleString('en-US')} primary reports. Department-wide reporting may be incomplete and cannot establish current clinical level or transport status.</p>}
    {flags.designation&&<p>Confirm the service level and transport role at each operating site. Department type alone cannot establish either.</p>}
    {flags.unassigned&&<div><strong>County unresolved</strong>
     {p.countyConflict&&<p>Registry {p.countyConflict.registry} · Street match {p.countyConflict.streetMatch}. Confirm which address is operational.</p>}

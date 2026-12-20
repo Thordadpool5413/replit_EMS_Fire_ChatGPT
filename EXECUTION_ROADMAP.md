@@ -304,3 +304,7 @@ Connect dated Texas provider licenses, native EMS roster variants, matched Texas
 ## County roster integration · 2026-12-20
 
 Review the distinct service levels and transport types reported on each roster row before attaching a credential to a provider. Recheck geographic filters when the retained rosters change.
+
+## Department incident review · 2026-12-20
+
+State selection and county field review now expose historical rescue and EMS activity on exact registry identities. Keep current operating roles with the territory manager for confirmation.

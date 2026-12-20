@@ -1,3 +1,4 @@
+import {matchesProviderService} from './providerServiceClassification';
 import type {DirectoryProvider} from './providerCatalog';
 import {countyInState,stateFips} from './retainedGeographicScope';
 
@@ -72,4 +73,9 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   };
   return [{provider,key,flags,facts,categories}];
  }).sort((a,b)=>a.provider.name.localeCompare(b.provider.name));
+}
+
+/** Match a pair only on a single report, even for departments with multiple stations. */
+export function matchesReviewScope(p:DirectoryProvider,kind:string,clinical:string,transport:string){
+ return (kind==='all'||p.kind===kind)&&matchesProviderService(p.serviceClassification,clinical,transport);
 }

@@ -103,6 +103,8 @@ jobs:
           python3 scripts/data/verify_runtime_matrix.py generated-artifacts/provider-intelligence > generated-artifacts/provider-intelligence/independent-matrix-arithmetic.json
           cat generated-artifacts/provider-intelligence/independent-matrix-arithmetic.json >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/data/verify_service_segmentation.py
+          (cd scripts && node --import tsx check-department-workflows.mts) > generated-artifacts/provider-intelligence/department-workflows.json
+          cat generated-artifacts/provider-intelligence/department-workflows.json
           python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json
           pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
       - name: Retain verified state, county and individual provider intelligence gaps

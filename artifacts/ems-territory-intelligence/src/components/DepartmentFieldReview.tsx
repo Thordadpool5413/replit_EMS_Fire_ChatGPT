@@ -2,7 +2,8 @@ import React,{useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {loadClassifiedProviderCatalog} from '../services/providerCatalog';
 import {stateFips} from '../services/retainedGeographicScope';
-import {checks,fieldReviewRows,loadReviewRows,type Check} from '../services/fieldReview';
+import {CLINICAL_SERVICE_LEVELS,TRANSPORT_SERVICE_LEVELS} from '../services/providerServiceClassification';
+import {matchesReviewScope,checks,fieldReviewRows,loadReviewRows,type Check} from '../services/fieldReview';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {DirectoryDesignation} from './ProviderServiceGeography';
 
@@ -22,11 +23,13 @@ export function DepartmentFieldReview({state,county}:{state:string;county?:strin
 
 function ReviewList({state,county}:{state:string;county?:string}){
  const [check,setCheck]=useState<Check>('all'),[term,setTerm]=useState(''),[limit,setLimit]=useState(12);
+ const [kind,setKind]=useState('all'),[clinical,setClinical]=useState('all'),[transport,setTransport]=useState('all');
  const directory=useQuery({queryKey:['field-review-directory',state],queryFn:()=>loadClassifiedProviderCatalog(state,true),retry:1,staleTime:300000});
  const key=['field-review',state,directory.dataUpdatedAt];
  const facts=useQuery({queryKey:[...key,'eligibility'],enabled:!!directory.data,queryFn:()=>loadReviewRows(state,directory.data!,'eligibility'),retry:1});
  const categories=useQuery({queryKey:[...key,'presence'],enabled:!!directory.data,queryFn:()=>loadReviewRows(state,directory.data!,'presence'),retry:1});
- const rows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data),[state,county,directory.data,facts.data,categories.data]);
+ const directoryRows=useMemo(()=>fieldReviewRows(state,county,directory.data??[],facts.data,categories.data),[state,county,directory.data,facts.data,categories.data]);
+ const rows=useMemo(()=>directoryRows.filter(r=>matchesReviewScope(r.provider,kind,clinical,transport)),[directoryRows,kind,clinical,transport]);
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
@@ -38,6 +41,15 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {facts.isError&&<button type="button" onClick={()=>void facts.refetch()}>Retry billing and leadership data</button>}
   {categories.isError&&<button type="button" onClick={()=>void categories.refetch()}>Retry equipment and funding data</button>}
   <div className="cg-field-review__filters">
+   <label>Department type<select value={kind} onChange={e=>{setKind(e.target.value);setLimit(12)}}>
+    <option value="all">All types</option><option value="fire">Fire</option><option value="ems">EMS</option><option value="combined">Combined Fire and EMS</option>
+   </select></label>
+   <label>Clinical level<select value={clinical} onChange={e=>{setClinical(e.target.value);setLimit(12)}}>
+    <option value="all">All levels</option>{CLINICAL_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}<option value="unknown">No level reported</option>
+   </select></label>
+   <label>Transport status<select value={transport} onChange={e=>{setTransport(e.target.value);setLimit(12)}}>
+    <option value="all">All statuses</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}<option value="unknown">No status reported</option>
+   </select></label>
    <label>Review focus<select value={check} onChange={e=>{setCheck(e.target.value as Check);setLimit(12)}}>
     {(Object.keys(checks) as Check[]).filter(k=>!county||k!=='unassigned').map(k=>{
      const available=rows.every(r=>r.flags[k]!==undefined);
@@ -46,6 +58,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
    </select></label>
    <label>Find a department<input type="search" placeholder="Name, location, ID or billing NPI" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
   </div>
+  {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
   <p role="status">{missing?'The selected evidence is unavailable.':filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
   {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories})=><li key={key}>

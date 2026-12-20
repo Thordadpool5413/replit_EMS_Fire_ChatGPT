@@ -1,0 +1,63 @@
+/** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
+ * Checks the public service and billing slice only. Never opens a production workspace. */
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {loadMedicareSnapshot} from '../artifacts/ems-territory-intelligence/src/services/cmsAmbulanceEvidence';
+import {buildProviderSourceContext} from '../artifacts/ems-territory-intelligence/src/services/providerSourceContext';
+import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligence/src/services/discoverySourceContextCore';
+import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
+import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
+import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
+import {checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
+import {attachDirectoryServiceEdition} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
+import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
+
+const root=process.argv[2]??join(import.meta.dirname,'../artifacts/ems-territory-intelligence/dist/public/data/providers');
+const read=(name:string)=>JSON.parse(readFileSync(join(root,name+'.json'),'utf8'));
+globalThis.fetch=async input=>{
+ const match=String(input).match(/^\/data\/providers\/(medicare-2024-\d)\.json$/);
+ assert.ok(match,'Only built Medicare shards are allowed');
+ return Response.json(read(match[1]));
+};
+const totals={states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0};
+const now=Date.now();
+for(const state of Object.keys(stateFips)){
+ const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
+ const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
+ const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
+ for(const {provider:p,facts,flags} of fieldReviewRows(state,undefined,providers,eligibility,presence)){
+  const {ref,serviceClassification:s}=p;
+  const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
+  const c={...buildProviderSourceContext(ref,{medicare} as PublicBrief,undefined),serviceClassification:s};
+  const billing=c.billingReview??[];
+  const reports=s!.observations;
+  const route=[state,ref.source,ref.id].join('/');
+  const units=billing.filter(o=>o.subject==='Historical transport billing');
+  assert.deepEqual(units.map(o=>o.fields.find(f=>f.field==='npi')?.value).sort(),[...facts!.medicareTransportNpis].sort(),route);
+  assert.equal(flags.billing,!!units.length&&!s!.transport.length,route);
+  const pair=reports.some(o=>o.clinical?.includes('ALS')&&o.transport?.includes('Transport'));
+  assert.equal(matchesReviewScope(p,p.kind,'ALS','Transport'),pair,route);
+  const plans=tpsPreparation(c,ref,now);
+  assert.equal(new Set(plans.map(x=>x.family)).size,4,route);
+  const tps=tpsServicePreparation(c,ref)??[];
+  const discovery=mergeDiscoverySourceContext([],ref,c,now);
+  const coaching=coachingWorkflowOptions(ref,c,now);
+  assert.equal(tps.length,reports.length+billing.length,route);
+  for(const item of tps){
+   const fact=discovery.find(x=>x.sourceContext?.observationId===item.id);
+   assert.ok(fact&&fact.detail.includes(item.detail)&&fact.detail.includes(item.limitation),route);
+   assert.equal(fact.topic,billing.some(o=>o.observationId===item.id)?'Billing':'Operations',route);
+   assert.ok(coaching.some(q=>q.sources.some(o=>o.observationId===item.id&&o.detail===item.detail)),route);
+  }
+  totals.profiles++; totals.plans+=plans.length; totals.designations+=reports.length;
+  totals.billing+=units.length; totals.rateSchedules+=billing.length-units.length;
+  totals.alsTransport+=Number(pair); totals.billingWithoutTransport+=Number(flags.billing);
+ }
+ totals.states++;
+}
+const national=read('service-segmentation-national').summary;
+assert.equal(totals.states,51);
+assert.equal(totals.profiles,national.providers);
+assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
+console.log(JSON.stringify(totals));

@@ -29,7 +29,7 @@ test('schedules reach account research without adding a clinical or transport de
  assert.match(evidence.detail,/2025-05-22.*A0426/);
  assert.ok(tpsServicePreparation(context,ref)?.[0].draft.includes(evidence.detail));
  assert.ok(coachingWorkflowOptions(ref,context).some(q=>q.sources.includes(evidence)));
- assert.ok(mergeDiscoverySourceContext([],ref,context).some(q=>q.detail.includes(evidence.detail)));
+ assert.ok(mergeDiscoverySourceContext([],ref,context).some(q=>q.topic==='Billing'&&q.detail.includes(evidence.detail)));
  const other={...ref,state:'MT'};
  assert.equal(tpsServicePreparation(context,other),undefined);
  assert.deepEqual(coachingWorkflowOptions(other,context),[]);
@@ -53,6 +53,7 @@ test('only positive transport units for the same billing NPI enter commercial re
  for(const c of [run(null),run(0),run(-1),run(12,'A0425'),run(12,'A0429','1205946688')])assert.deepEqual(c.billingReview,[]);
  const c=run(12);
  assert.equal(c.billingReview?.length,1);
+ assert.equal(mergeDiscoverySourceContext([],c.provider.ref,c).find(row=>row.sourceContext===c.billingReview![0])?.topic,'Billing');
  assert.equal(c.billingReview![0].source.date,'2024');
  assert.match(c.billingReview![0].detail,/A0429 .*12 service units/);
  assert.equal(c.serviceClassification,undefined);

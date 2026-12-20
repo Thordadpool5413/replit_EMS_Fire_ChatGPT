@@ -1,9 +1,10 @@
+import {billedTier,isCmsTransportService,type BillingRow} from './cmsAmbulanceEvidence';
 import {matchesProviderService} from './providerServiceClassification';
 import {matchesDirectoryServiceFilter,matchesOrganization,type DirectoryProvider} from './providerCatalog';
 import {countyInState,stateFips} from './retainedGeographicScope';
 
 export type ReviewSignals={
- billingNpis:string[];medicareTransportNpis:string[];namedLeadership:boolean;
+ transportBilling?:BillingRow[];billingNpis:string[];medicareTransportNpis:string[];namedLeadership:boolean;
  sourcedCurrentDeviceRows:number;datedInventoryObservationRows:number;
 };
 type Signals={eligibility:ReviewSignals;presence:string[]};
@@ -14,6 +15,11 @@ function validEligibility(value:unknown){
  const row=value as ReviewSignals;
  return row&&strings(row.billingNpis)&&strings(row.medicareTransportNpis)&&
   row.medicareTransportNpis.every(npi=>/^\d{10}$/.test(npi)&&row.billingNpis.includes(npi))&&
+  (row.transportBilling===undefined||Array.isArray(row.transportBilling)&&row.transportBilling.every(r=>r&&
+   row.medicareTransportNpis.includes(r.npi)&&r.year===2024&&typeof r.code==='string'&&isCmsTransportService(r.code)&&
+   ['F','O'].includes(r.place)&&Number.isFinite(r.units)&&r.units>0)&&
+   new Set(row.transportBilling.map(r=>[r.npi,r.code,r.place].join('/'))).size===row.transportBilling.length&&
+   row.medicareTransportNpis.every(npi=>row.transportBilling!.some(r=>r.npi===npi)))&&
   typeof row.namedLeadership==='boolean'&&[row.sourcedCurrentDeviceRows,row.datedInventoryObservationRows].every(n=>Number.isSafeInteger(n)&&n>=0)&&
   row.datedInventoryObservationRows<=row.sourcedCurrentDeviceRows;
 }
@@ -38,6 +44,8 @@ export async function loadReviewRows<K extends Dataset>(state:string,providers:D
 export const checks={
  designation:'No reported service designation',
  billing:'Medicare transport billing, transport designation missing',
+ billedALS:'Historical Medicare ALS billing',
+ billedBLS:'Historical Medicare BLS billing',
  conflict:'Conflicting medical scope',
  clinical:'Clinical level missing',
  transport:'Transport designation missing',
@@ -68,6 +76,8 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const flags:Record<Check,boolean|undefined>={
    designation:s?s.observations.length===0:undefined,
    billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
+   billedALS:facts?.transportBilling?.some(r=>billedTier(r.code)==='ALS'),
+   billedBLS:facts?.transportBilling?.some(r=>billedTier(r.code)==='BLS'),
    conflict:s?.conflictingMedicalScope,clinical:s?s.clinical.length===0:undefined,transport,
    noPoint:!p.point,noAddress:!p.address?.trim()&&!p.point,
    unassigned:!counties.length,location:!!p.address?.trim()&&!p.point,

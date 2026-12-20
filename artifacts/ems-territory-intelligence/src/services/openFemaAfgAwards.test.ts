@@ -188,3 +188,11 @@ test('funding fallback requires a unique expanded operating name and geographic 
  assert.equal(resolve([{...agency,county:''}]).counters.attachedRows,0);
  assert.equal(resolve([{...agency,name:'Cocoa Fire District'}]).counters.attachedRows,0);
 });
+
+test('district and rescue variants retain unit and agency type',()=>{
+ for(const [reported,full] of [['Cocoa F.P.D.','Cocoa Fire Protection District'],['Cocoa Fire & Rescue','Cocoa Fire Rescue']]){
+  const input=edition([row({vendorName:reported})]);
+  const count=(name:string)=>resolveOpenFemaAfgAwards('FL',[{...provider('cocoa','FL',name),county:'12009'}],input,new Map(),()=>true).counters.attachedRows;
+  assert.equal(count(full),1);assert.equal(count(full+' 2'),0);assert.equal(count('Cocoa Fire Department'),0);
+ }
+});

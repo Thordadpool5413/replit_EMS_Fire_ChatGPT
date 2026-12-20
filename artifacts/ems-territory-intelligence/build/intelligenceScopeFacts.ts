@@ -5,7 +5,7 @@ import type { ProviderProfileRef } from '../src/navigation/providerProfileUrl';
 import type { PublicProviderProfile } from '../src/services/publicProviderProfile';
 import type { loadDepartmentBrief } from '../src/services/departmentBrief';
 import { profileSourceKey } from '../src/services/departmentIdentity';
-import { isCmsTransportService } from '../src/services/cmsAmbulanceEvidence';
+import { transportBillingRows } from '../src/services/cmsAmbulanceEvidence';
 
 export function providerIntelligenceScopeFacts(
   members: readonly {ref: ProviderProfileRef; profile: PublicProviderProfile}[],
@@ -35,11 +35,11 @@ export function providerIntelligenceScopeFacts(
     .filter(x=>x.label==='NERIS reported EMS capabilities')
     .map(x=>({value:x.value,source:x.source.label,date:x.source.date,url:x.source.url}));
   const billingNpis=[...new Set(brief.payments.map(p=>p.npi))].sort();
-  const medicareTransportNpis=[...new Set(brief.medicare.flatMap(p=>p && p.rows.some(r=>
-    isCmsTransportService(r.hcpcs) && typeof r.services==='number' && r.services>0) ? [p.npi] : []))].sort();
+  const transportBilling=brief.medicare.flatMap(p=>p&&billingNpis.includes(p.npi)?transportBillingRows(p):[]);
+  const medicareTransportNpis=[...new Set(transportBilling.map(row=>row.npi))].sort();
   const medicaidPublishedNpis=brief.payments.filter(p=>p.years && Object.keys(p.years).length>0).map(p=>p.npi).sort();
   return {
-    sources, medicalCapabilities,billingNpis,medicareTransportNpis,medicaidPublishedNpis,
+    sources, medicalCapabilities,billingNpis,medicareTransportNpis,transportBilling,medicaidPublishedNpis,
     namedMedicalRoles:roles.length, resolvedMedicalRoles:roles.filter(r=>Boolean(r.person.npi)).length,
     namedLeadership: Boolean(evidence?.contacts?.some(c=>c.name?.trim() && c.role?.trim())),
     structuredClinicalMeasures:quality.filter(q=>q.clinicalObservation?.scope==='provider').map(q=>({

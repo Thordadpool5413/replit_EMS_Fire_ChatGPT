@@ -260,3 +260,7 @@ DepartmentFieldReview consumes the classified directory, eligibility facts and e
 ### December 19, 2026 • Partial evidence recovery
 
 Geographic placement, service reports, commercial delivery and release verification remain partial. The retained Census replay requires exact address components, concordant results from multiple source families and county agreement. Department field review supports both organizational identity and medical-service scope. TPS carries historical project roles and documented purchasing stages only within their corresponding product and account.
+
+## Provider evidence integration · 2026-12-20
+
+Partial delivery for service and commercial scope. See DATA_DISPLAY_MAPPING.json sharedServiceClassificationGeography, scripts/check-department-workflows.mts and scripts/data/verify_service_segmentation.py. A provider license alone supplies neither clinical tier nor transport designation.

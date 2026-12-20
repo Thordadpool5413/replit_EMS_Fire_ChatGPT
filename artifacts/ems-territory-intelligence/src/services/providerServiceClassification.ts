@@ -12,7 +12,7 @@ type Clinical=typeof CLINICAL_SERVICE_LEVELS[number];
 type Transport=typeof TRANSPORT_SERVICE_LEVELS[number];
 type Meaning={clinical?:Clinical[];transport?:Transport[];communityParamedicine?:boolean;noMedical?:boolean};
 export type ServiceClassificationObservation=Meaning&{
-  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope'|'ky-native-license'|'mt-dphhs-license'|'me-ems-license'|'ct-dph-psa'|'nd-hhs-license'|'vt-doh-license'|'in-dhs-provider';
+  original:string;source:string;url:string;date:string|null;basis:'state-roster'|'neris-reported'|'mo-credential-directory'|'tx-provider-license'|'tx-first-responder-registration'|'oh-roster-clinical-scope'|'ma-ambulance-license-scope'|'ky-native-license'|'mt-dphhs-license'|'me-ems-license'|'ct-dph-psa'|'nd-hhs-license'|'vt-doh-license'|'in-dhs-provider';
   credentialId?:string;issued?:string;expires?:string;credentialStatus?:string;credentialScope?:'ground'|'emra'|'first-responder';scopeSourceUrl?:string;
 };
 export type ProviderServiceClassification={
@@ -44,16 +44,21 @@ const norm=(s:string)=>s.trim().toUpperCase().replace(/\s+/g,' ');
 const TX_FRO_ROSTER='https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsfirstresponderroster.xlsx';
 const TX_FRO_SCOPE='https://www.dshs.texas.gov/sites/default/files/legislative/2021-Reports/EMS-Complaints-and-Investigations-Report-FY2021.pdf#page=18';
 const validDay=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
-function texasFirstResponderRegistration(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
- if(record.stateCode!=='TX'||record.source.name!=='Texas DSHS source roster'||record.source.url!==TX_FRO_ROSTER)return;
- const credential=/^TX-DSHS:registration:(\d{6,7})$/.exec(record.registryKey??'')?.[1];
- if(!credential||record.identifier!=='First responder registration '+credential)return;
+const TX_PROVIDER_ROSTER=TX_FRO_ROSTER.replace('emsfirstresponderroster.xlsx','emsproviderroster.xlsx');
+function texasCredential(record:PublicProviderProfile):ServiceClassificationObservation|undefined{
+ if(record.stateCode!=='TX'||record.source.name!=='Texas DSHS source roster')return;
+ const provider=record.source.url===TX_PROVIDER_ROSTER;
+ if(!provider&&record.source.url!==TX_FRO_ROSTER)return;
+ const credential=(provider?/^TX-DSHS:license:(\d{6,7})$/:/^TX-DSHS:registration:(\d{6,7})$/).exec(record.registryKey??'')?.[1];
+ if(!credential||record.identifier!==(provider?'State EMS license ':'First responder registration ')+credential)return;
  const fields=new Map<string,string>();
  for(const f of record.registryFields??[]){if(fields.has(f.label))return;fields.set(f.label,f.value);}
  const date=record.source.date?.replace(/^Retrieved /,''),issued=fields.get('Issued'),expires=fields.get('Expires');
- if(fields.get('License type')!=='First Responder Organization'||fields.get('License rank')!=='First Responder'||
+ const original=provider?'Emergency Medical Service Provider':'First Responder Organization';
+ if(fields.get('License type')!==original||fields.get('License rank')!==(provider?'EMS Provider':'First Responder')||
     fields.get('Roster status')!=='Current'||fields.has('Secondary status')||fields.has('Date review')||
     !validDay(date)||!validDay(issued)||!validDay(expires)||issued>date||expires<date)return;
+ if(provider)return {original,source:record.source.name,url:TX_PROVIDER_ROSTER,date,basis:'tx-provider-license',credentialId:credential,credentialStatus:'Current',issued,expires};
  return {transport:['Nontransport'],original:'First Responder Organization',source:record.source.name,url:TX_FRO_ROSTER,date,
    basis:'tx-first-responder-registration',credentialId:credential,credentialScope:'first-responder',credentialStatus:'Current',issued,expires,scopeSourceUrl:TX_FRO_SCOPE};
 }
@@ -410,7 +415,7 @@ export function classifyProviderServices(records:readonly PublicProviderProfile[
   const nd=northDakotaReportedLicense(record);if(nd)observations.push(nd);
   const vt=vermontReportedLicense(record);if(vt)observations.push(vt);
   const ind=indianaReportedProvider(record);if(ind)observations.push(ind);
-  const texas=texasFirstResponderRegistration(record);if(texas)observations.push(texas);
+  const texas=texasCredential(record);if(texas)observations.push(texas);
   const ohioScope=ohioReportedClinicalScope(record);if(ohioScope){observations.push(ohioScope);continue;}
   const maScope=massachusettsAmbulanceScope(record);if(maScope){observations.push(maScope);continue;}
   const identity=record.identity,original=identity?.serviceLevel?.trim();
@@ -448,7 +453,11 @@ export function validateProviderServiceClassification(value:unknown):ProviderSer
  const s=value as ProviderServiceClassification;
  if(!s||!Array.isArray(s.observations)||s.observations.some(o=>!o||typeof o.original!=='string'||!o.original.trim()||
     typeof o.source!=='string'||!o.source.trim()||typeof o.url!=='string'||(o.date!==null&&typeof o.date!=='string')||
-    !['state-roster','neris-reported','mo-credential-directory','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope','ky-native-license','mt-dphhs-license','me-ems-license','ct-dph-psa','nd-hhs-license','vt-doh-license','in-dhs-provider'].includes(o.basis)||
+    !['state-roster','neris-reported','mo-credential-directory','tx-provider-license','tx-first-responder-registration','oh-roster-clinical-scope','ma-ambulance-license-scope','ky-native-license','mt-dphhs-license','me-ems-license','ct-dph-psa','nd-hhs-license','vt-doh-license','in-dhs-provider'].includes(o.basis)||
+    (o.basis==='tx-provider-license'&&!(o.original==='Emergency Medical Service Provider'&&o.source==='Texas DSHS source roster'&&
+     o.url===TX_PROVIDER_ROSTER&&o.credentialStatus==='Current'&&typeof o.credentialId==='string'&&/^\d{6,7}$/.test(o.credentialId)&&
+     validDay(o.date)&&validDay(o.issued)&&validDay(o.expires)&&o.issued<=o.date&&o.date<=o.expires&&
+     [o.transport,o.clinical,o.communityParamedicine,o.noMedical,o.scopeSourceUrl,o.credentialScope].every(v=>v===undefined)))||
     (o.basis==='tx-first-responder-registration'&&!validTexasFirstResponderObservation(o))||
     (o.basis==='oh-roster-clinical-scope'&&!validOhioReportedClinicalScope(o))||
     (o.basis==='ma-ambulance-license-scope'&&!validMassachusettsAmbulanceScope(o))||

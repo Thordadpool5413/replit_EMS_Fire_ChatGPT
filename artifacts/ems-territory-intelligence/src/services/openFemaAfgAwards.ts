@@ -68,6 +68,10 @@ function expandedRecipient(name:string){
     .replace(/\b(ambulance|rescue) svc\b/g,'$1 service')
     .replace(/\bassoc\b/g,'association')
     .replace(/\be\s*m\s*s\b/g,'emergency medical services')
+    .replace(/\bf\s*p\s*d\b/g,'fire protection district')
+    .replace(/\bfire prot(?:ection)? distr\b/g,'fire protection district')
+    .replace(/\b(fire|rescue) and (rescue|emergency medical services|ambulance|fire)\b/g,'$1 $2')
+    .replace(/\b(fire|rescue|ambulance) svcs\b/g,'$1 services')
     .replace(/\bfire dept\b/g,'fire department');
   if(!/\b(fire department|fire company|fire district|fire protection district|ambulance|rescue|emergency medical services)\b/.test(expanded))return;
   if(!/[a-z]{2}/.test(expanded.replace(/\b(fire|engine|company|department|ambulance|rescue|volunteer|emergency|medical|services?|protection|district|association|town|township|city|county|village|and|of|the|no|number)\b/g,'')))return;

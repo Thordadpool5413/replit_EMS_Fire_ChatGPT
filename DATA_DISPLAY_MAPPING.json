@@ -4993,7 +4993,9 @@
       "limits": "Separate unresolved research projection; no change to verified route, geography, provider observation counts or commercial calculations; end user confirms or corrects original relationship."
     },
     "sharedServiceClassificationGeography": {
-      "source": "Existing canonical classifyProviderServices and linked Missouri credential merge",
+      "source": "Canonical classifyProviderServices including dated Texas EMS provider licenses, native roster links and linked Missouri credentials",
+      "billingReview": "eligibility-facts-{state}.json transportBilling keyed by canonical route, billing NPI, reporting year, HCPCS and place of service. Positive historical units only. DepartmentFieldReview at state and county level, provider billing questions in Discovery, TPS and coaching. Excluded from operational filters.",
+      "addressContext": "Texas exact legal name and full mailing address county context in the directory only. No service area, operating identity or map point inherited.",
       "storage": "data/providers/service-classification-{state}.json#byRoute; data/providers/service-segmentation-{state|national}.json",
       "consumers": "PublicProviderSearch and AreaDepartmentDirectory via shared filterProviders; ServiceBrief; ClinicalGeographyCoverage via ProviderServiceGeography; existing portfolio equipment and segmentation consumers; shared provider source context, Discovery, pre-call preparation and field coaching",
       "scope": "Exact canonical routes and existing directory county memberships; segmentation schema 2 adds independent directory organization kinds alongside reported paired designations. Unknown and unavailable delivery distinct; no new service authority or identity inference."

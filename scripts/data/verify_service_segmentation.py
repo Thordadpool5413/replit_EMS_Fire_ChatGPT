@@ -139,6 +139,39 @@ def verify_missouri_credentials(population, original, audit, review, direction):
             'newSourceClassificationProfiles':new_source,'countiesWithCredentialProfiles':len(counties),
             'countiesWithNewReportedTransportProfiles':len(new_transport_counties),'unassignedCredentialProfiles':unassigned}
 
+def verify_texas_provider_licenses(population, roster, ledger):
+    day = roster['retrievedAt']
+    assert valid_day(day) and roster['jurisdiction']=='TX'
+    url = roster['sources']['provider']['sourceUrl']
+    assert url=='https://www.dshs.texas.gov/sites/default/files/CP-EMSTraumaSystems/compliance/docs/emsproviderroster.xlsx'
+    licenses = {r['sourceKey']:r for r in roster['records'] if r['rosterKind']=='provider'}
+    assert len(licenses)==roster['sources']['provider']['count']
+    expected=Counter()
+    for entry in ledger['records']:
+        key=entry['id'].rsplit('/',1)[-1]
+        if key not in licenses or entry['status']!='linked' or entry['sourceState']!='TX':
+            continue
+        r=licenses[key]
+        assert len(entry['routes'])==1 and entry['routes'][0]['state']=='TX'
+        assert key=='TX-DSHS:license:'+r['identifier']
+        if (r['licenseType']!='Emergency Medical Service Provider' or r['licenseRankAsReported']!='EMS Provider'
+            or r['status']!='Current' or r['secondaryStatus'] or r['licenseDateConflict']
+            or not all(valid_day(r[k]) for k in ('issuedOn','expiresOn')) or not r['issuedOn']<=day<=r['expiresOn']):
+            continue
+        obs=dict(original=r['licenseType'], source='Texas DSHS source roster', url=url, date=day,
+                 basis='tx-provider-license', credentialId=r['identifier'], credentialStatus=r['status'],
+                 issued=r['issuedOn'], expires=r['expiresOn'])
+        expected[(entry['routes'][0]['route'], json.dumps(obs,sort_keys=True))]+=1
+    delivered=Counter()
+    for profile in population:
+        ref=profile['ref']
+        for obs in profile['serviceClassification']['observations']:
+            if obs['basis']=='tx-provider-license':
+                assert ref['state']=='TX'
+                delivered[(ref['source']+'/'+ref['id'],json.dumps(obs,sort_keys=True))]+=1
+    assert expected and delivered==expected, (len(expected),len(delivered),list((expected-delivered).keys())[:1])
+    return dict(licenses=len(licenses),delivered=len(delivered),profiles=len(set(k[0] for k in delivered)))
+
 def verify_texas_first_responder_registrations(population, roster, identity_ledger):
     # Reconstruct from original native roster values and the already accepted
     # canonical identity ledger. No use of the classification adapter here.
@@ -494,7 +527,9 @@ def verify_native_routes():
     county_names = read(Path('artifacts/ems-territory-intelligence/public/registry/national/index.json'))['countyNames']
     def expanded(identity):
         name, city = identity
-        replacements = [('dept','department'),('vol','volunteer'),('vfd','volunteer fire department'),
+        name = re.sub(r'\b(fire|rescue) and (rescue|ems|emergency|ambulance|fire)\b', r'\1 \2', name)
+        replacements = [('v f d','vfd'),('v f c','vfc'),('f d','fd'),('f p d','fpd'),
+                        ('fpd','fire protection district'),('twnshp','township'),('dept','department'),('vol','volunteer'),('vfd','volunteer fire department'),
                         ('fd','fire department'),('twp','township'),('twshp','township'),('amb','ambulance'),
                         ('svc','service'),('dist','district'),('incorporated','inc'),('corp','corporation'),
                         ('assoc','association'),('prot','protection'),('e m s','ems'),
@@ -521,10 +556,11 @@ def verify_native_routes():
         native = {r[0]:pair(r[1],r[data['columns'].index('city')]) for r in data['rows']}
         assert len(native)==len(data['rows'])
         occurrences = Counter(native.values())
-        normalized = Counter(map(expanded,native.values()))
+        identities = {r[0]:expanded(pair(r[1].replace('&',' and '),r[data['columns'].index('city')])) for r in data['rows']}
+        normalized = Counter(identities.values())
         expanded_registry = defaultdict(list)
-        for identity, routes in registry.items():
-            expanded_registry[expanded(identity)].extend(routes)
+        for route, provider in directory.items():
+            expanded_registry[expanded(pair(provider['name'].replace('&',' and '),provider.get('city')))].append(route)
         native_rows = {r[0]:r for r in data['rows']}
         expected = []
         for link in data['exactNativeLinks']:
@@ -534,7 +570,7 @@ def verify_native_routes():
             assert all(source) and route in directory, (state,link)
             if 'matchBasis' in link:
                 assert link['matchBasis']=='unique-expanded-name-city'
-                identity = expanded(source)
+                identity = identities[link['licenseId']]
                 assert normalized[identity]==1 and expanded_registry[identity]==[route], (state,link)
                 assert not directory[route].get('countyConflict')
                 if 'county' in data['columns']:
@@ -564,6 +600,7 @@ def main():
     print('Independent national vendor calculation verification: '+json.dumps(vendor_delivery,sort_keys=True))
     credential_delivery = verify_missouri_credentials(snapshot['population'], read(Path('research/clinical-intelligence/mo-operating-credentials-2026-12-02.json')), read(ROOT/'official-eligibility-reconciliation.json'), read(Path('artifacts/ems-territory-intelligence/src/data/providerReviewedMoRosterLinks.json')), read(Path('research/clinical-intelligence/mo-medical-direction-2026-12-02.json')))
     texas_delivery = verify_texas_first_responder_registrations(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
+    texas_provider_delivery = verify_texas_provider_licenses(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems-review/TX-review.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     ohio_delivery = verify_ohio_clinical_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     massachusetts_delivery = verify_massachusetts_ambulance_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/public/registry/state-ems/MA.json')), read(ROOT/'reconciliation-source-provider-identities.json'))
     kentucky_delivery = verify_kentucky_license_scope(snapshot['population'], read(Path('artifacts/ems-territory-intelligence/src/data/kentuckyEmsLicenses.json')), read(Path('artifacts/ems-territory-intelligence/public/registry/locations/KY.json')), read(ROOT/'reconciliation-source-provider-identities.json'), read(Path('scripts/fixtures/census-2026-county-identities.json')))
@@ -622,7 +659,7 @@ def main():
     (OUT/'service-review.json').write_text(json.dumps(dict(sourceCommit=expected['sourceCommit'],rows=review)))
     result = {'nativeRosterLinks':verify_native_routes(),'sourceCommit':expected['sourceCommit'],'profiles':len(keys),
               'states':len(states),'countyScopesWithProfiles':len(counties),
-              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,'kentuckyLicenseDelivery':kentucky_delivery,
+              'countyScopesChecked':len(matrix['countyResults']),'national':nation,'missouriCredentialDelivery':credential_delivery,'texasFirstResponderDelivery':texas_delivery,'texasProviderDelivery':texas_provider_delivery,'ohioClinicalScopeDelivery':ohio_delivery,'massachusettsAmbulanceScopeDelivery':massachusetts_delivery,'kentuckyLicenseDelivery':kentucky_delivery,
               'scope':'Independent reconstruction of directory organization kinds and reported service rollups and original Missouri credential / Texas first-responder registration / Ohio clinical service-level / Massachusetts dated ambulance license scope / Kentucky native license observations against accepted canonical routes; no current licensing or production certification.'}
     (OUT/'independent-service-segmentation.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))

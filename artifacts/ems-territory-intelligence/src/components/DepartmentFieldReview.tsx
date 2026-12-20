@@ -1,3 +1,4 @@
+import {billingRowText} from '../services/cmsAmbulanceEvidence';
 import {PhysicalCoverage} from './PhysicalCoverage';
 import {AddressRecovery} from './AddressRecovery';
 import {reviewedProviderGeography} from '../services/reviewedProviderGeography';
@@ -78,7 +79,11 @@ function ReviewList({state,county}:{state:string;county?:string}){
     {p.countyConflict&&<p>Registry {p.countyConflict.registry} · Street match {p.countyConflict.streetMatch}. Confirm which address is operational.</p>}
     {reviewedProviderGeography(p.ref).map(g=><p key={g.sourceId}>{g.candidateCountyFips.length?'Candidate counties '+g.candidateCountyFips.join(', '):'No confirmed county'} · {g.corroboratedAddress||g.researchAddress||g.scope} · {g.limitations}</p>)}
    </div>}
-   {!!facts?.medicareTransportNpis.length&&<p>2024 Medicare transport billing · NPI {facts.medicareTransportNpis.join(', ')}</p>}
+   {facts?.transportBilling?.length?<details className="break-words">
+    <summary className="cursor-pointer py-2">Medicare transport billing · {[flags.billedALS&&'ALS',flags.billedBLS&&'BLS'].filter(Boolean).join(' / ')||'Other transport'} · NPI {facts.medicareTransportNpis.join(', ')}</summary>
+    {facts.transportBilling.map(r=><p key={[r.npi,r.code,r.place].join('/')}>{r.year} · NPI {r.npi} · {billingRowText(r)}</p>)}
+    <p>Confirm the operator and current clinical level with the department.</p>
+   </details>:!!facts?.medicareTransportNpis.length&&<p>2024 Medicare transport billing · NPI {facts.medicareTransportNpis.join(', ')}</p>}
    {flags.billing&&<strong>Who operates the transporting units and where are they based?</strong>}
    <p>{[flags.stations&&'Station information',flags.leaders&&'Named contact',flags.funding&&'Funding',flags.purchasing&&'Procurement',flags.equipment&&'Equipment',categories?.includes('lifecycleDate')&&'Lifecycle date'].filter(Boolean).join(' · ')}</p>
    {flags.lifecycle&&<strong>Confirm the installed equipment, replacement date and purchasing authority.</strong>}

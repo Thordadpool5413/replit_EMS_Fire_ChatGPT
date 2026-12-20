@@ -12,7 +12,7 @@ import {loadSupplementalPublicEvidenceResult,supplementalSourceLabels} from './s
 import {projectPublicFields,projectSupplementalFields,type PublicBrief} from './publicFieldLineage';
 import {providerProfileHref,type ProviderProfileRef} from '../navigation/providerProfileUrl';
 import {providerRateSchedule} from './retainedRosterReview';
-import {isCmsTransportService} from './cmsAmbulanceEvidence';
+import {transportBillingRows,billingRowText} from './cmsAmbulanceEvidence';
 import {billingQuestion,makeContext,assertProjectionDelivery,uniqueProvider,normalizedSourceKey} from './providerSourceContextCore';
 import {reviewedProviderGeography} from './reviewedProviderGeography';
 import {loadProviderResearchCandidates} from './providerResearchCandidates';
@@ -43,9 +43,9 @@ export function buildProviderSourceContext(ref:ProviderProfileRef,brief:PublicBr
  // cannot suppress the four research assessments or available supplemental facts.
  const billingReview=(brief?.medicare??[]).flatMap(edition=>{
   if(!edition)return [];
-  const rows=edition.rows.filter(r=>r.npi===edition.npi&&isCmsTransportService(r.hcpcs)&&typeof r.services==='number'&&Number.isFinite(r.services)&&r.services>0);
+  const rows=transportBillingRows(edition);
   return rows.length?[billingQuestion(ref,{label:'Original Medicare Part B',date:String(edition.reportingYear),url:edition.sourceUrl},
-   edition.npi,'Historical transport billing',rows.map(r=>r.hcpcs+' ('+r.placeOfService+') · '+r.services+' service units').join(', '))]:[];
+   edition.npi,'Historical transport billing',rows.map(billingRowText).join(', '))]:[];
  });
  const rate=providerRateSchedule(ref);
  if(rate)billingReview.push(billingQuestion(ref,{label:rate.source.authority,date:rate.source.observedOn,url:rate.source.directoryUrl},

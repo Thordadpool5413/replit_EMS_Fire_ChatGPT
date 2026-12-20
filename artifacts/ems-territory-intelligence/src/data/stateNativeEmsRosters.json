@@ -8381,6 +8381,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "0420",
+          "key": "FDID:ME:R3060",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "0505",
           "key": "FDID:ME:J0180",
           "matchBasis": "unique-expanded-name-city"
@@ -8393,6 +8398,11 @@
         {
           "licenseId": "0543",
           "key": "NERIS:FD23001512",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "0580",
+          "key": "FDID:ME:G0210",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -8423,6 +8433,11 @@
         {
           "licenseId": "0869",
           "key": "NERIS:FD23025785",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "0879",
+          "key": "FDID:ME:M2080",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -8458,6 +8473,11 @@
         {
           "licenseId": "0940",
           "key": "NERIS:FD23011231",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "0941",
+          "key": "FDID:ME:H3670",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -14887,6 +14907,11 @@
           "licenseId": "622",
           "key": "FDID:VT:12195",
           "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "910",
+          "key": "FDID:VT:14288",
+          "matchBasis": "unique-expanded-name-city"
         }
       ]
     },
@@ -17236,6 +17261,11 @@
           "matchBasis": "unique-expanded-name-city"
         },
         {
+          "licenseId": "200",
+          "key": "NPI:1215973888",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
           "licenseId": "21",
           "key": "NPI:1497756043",
           "matchBasis": "unique-expanded-name-city"
@@ -17268,6 +17298,11 @@
         {
           "licenseId": "303",
           "key": "FDID:IN:02001",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "323",
+          "key": "FDID:IN:32013",
           "matchBasis": "unique-expanded-name-city"
         },
         {
@@ -17393,6 +17428,11 @@
         {
           "licenseId": "85",
           "key": "FDID:IN:32015",
+          "matchBasis": "unique-expanded-name-city"
+        },
+        {
+          "licenseId": "86",
+          "key": "FDID:IN:41012",
           "matchBasis": "unique-expanded-name-city"
         },
         {

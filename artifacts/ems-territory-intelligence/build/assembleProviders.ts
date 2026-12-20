@@ -476,6 +476,11 @@ for (const state of Object.keys(manifest.byState).sort()) {
       profile?.name && profile.stateCode === state && profile.identifier && profile.source.name,
       'No source detail for ' + url,
     );
+    if (profile.identity?.sourceName === 'NPPES') {
+      assert.ok(manifest.sources.NPPES.stagedAt, 'Missing NPPES edition timestamp');
+      assert.equal(profile.identity.retrievedAt, manifest.sources.NPPES.stagedAt, 'NPPES retrieval time drift on ' + url);
+      assert.equal(profile.identity.sourceDate, manifest.sources.NPPES.reportingPeriod);
+    }
     const siblings = byAccount.get(url) ?? [];
     siblings.push({ ref, profile });
     byAccount.set(url, siblings);

@@ -258,6 +258,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
     const p=query.data;
     if(!p || !row || p.withholdGeography) return p;
     return {...p,countyFips:p.countyFips || row.county || undefined,county:p.county || geography.data?.countyNames[row.county],
+      ...(row.countyReviewNote ? {locationNote: [p.locationNote, row.countyReviewNote].filter(Boolean).join(' ')} : {}),
       ...(!p.coordinates && row.point ? {coordinates:{latitude:row.point[0],longitude:row.point[1]},locationLabel:row.pointBasis,mappedAddress:row.pointAddress} : {})};
   },[query.data,row,geography.data]);
   const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});

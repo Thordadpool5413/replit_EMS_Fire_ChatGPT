@@ -316,3 +316,7 @@ The department review in national, state and county navigation now supports awar
 ## Roster operating names · 2026-12-20
 
 Recover roster credentials through unique operating names and locality. Preserve the canonical profile and its geography. Use the operating name in search, profile service evidence and commercial preparation.
+
+## County directory and coverage follow-up · 2026-12-20
+
+Reconcile the Vermont funding change from #527 together with four directory placements. Rebuild both coverage and eligibility reports from the same public assets. Keep publication separate from repository checks.

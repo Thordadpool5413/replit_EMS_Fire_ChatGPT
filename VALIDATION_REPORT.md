@@ -582,3 +582,11 @@ Local application tests (1,226) and TypeScript passed. A separate client build a
 ## Roster operating names · 2026-12-20
 
 The retained comparison against 295bd80 identified 22 unique operating names and six more Connecticut name matches. The preliminary comparison projects 27 additional profiles with designations, 21 with clinical levels and 21 with transport scope. These groups overlap. National verification independently reconstructs each type 3 match from the pinned report and checks the published alias and designation. The department workflow replay checks the same identity in TPS, Discovery and coaching.
+
+## County directory and coverage follow-up · 2026-12-20
+
+The source tree of d117de7 matches #527 (6a458e8). A separate build of the original directory reproduced both report candidates from Actions run 50656001923 byte for byte. The funding count rose from 8,611 to 8,612 in the current source data, with the difference confined to Vermont 50021.
+
+The previous work note did not preserve route IDs. Comparing the 266 unassigned profiles with retained Census address ranges yielded four NPPES records with matching normalized full street, city and state and no conflicting county. The directory now includes Delano Ambulance Service (1902077860, Kern 06029), Alvo Rescue Squad (1851467989, Cass 31025), Southeastern Hardin Ambulance District (1679624480, Hardin 39065) and Dakota Valley Fire District (1518473529, Union 46127). ZIP differences remain visible for three. The comparison of all 45,581 directory records found only these four changes. The 38,564 points and original source addresses were unchanged. Directory placement rose from 45,315 to 45,319, leaving 262 without placement, including 27 with conflicting counties.
+
+Local checks passed for pnpm run typecheck, 1,232 application tests, 387 Python data tests, county identities and routing (51 jurisdictions and 3,144 county equivalents), and the Vite production build. Regenerated both JSON reports with scripts/report-project-coverage.py and scripts/report-intelligence-coverage.py and passed both --check runs. The department workflow replay covered 45,581 profiles and 182,324 product plans. A local Chromium preview verified the four profile breadcrumbs, county destinations and discrepancy notes at 390 and 1366 pixels. No production verification or publication is included.

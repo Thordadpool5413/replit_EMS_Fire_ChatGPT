@@ -12,7 +12,7 @@ import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/re
 import {operatingName} from '../artifacts/ems-territory-intelligence/src/services/rosterOperatingNames';
 import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
 import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
-import {attachDirectoryServiceEdition} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
+import {attachDirectoryServiceEdition,filterProviders} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
 import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
 
 const root=process.argv[2]??join(import.meta.dirname,'../artifacts/ems-territory-intelligence/dist/public/data/providers');
@@ -34,6 +34,10 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
 const totals={operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const expectedStreets = new Map([
+ ['CA/registry/nppes:1902077860', '06029'], ['NE/registry/nppes:1851467989', '31025'],
+ ['OH/registry/nppes:1679624480', '39065'], ['SD/registry/nppes:1518473529', '46127'],
+]);
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -88,6 +92,16 @@ for(const state of Object.keys(stateFips)){
    assert.equal(state,'TX');assert.equal(o.transport,undefined);assert.equal(o.clinical,undefined);
    totals.txLicenses++;
   }
+  if (p.countyReviewNote || expectedStreets.has(route)) {
+   const countyFips = expectedStreets.get(route);
+   assert.ok(countyFips, route);
+   assert.equal(p.county, countyFips, route);
+   assert.ok(p.countyReviewNote?.includes('Directory placement only'), route);
+   assert.ok(!p.point && !p.countyConflict, route);
+   assert.ok(filterProviders(providers, {category:'all', countyFips, documentedCountyOnly:true}).includes(p), route);
+   assert.ok(!filterProviders([p], {category:'all', unassignedOnly:true}).length, route);
+   expectedStreets.delete(route);
+  }
   if(p.countyBasis==='Texas matching legal name and mailing address'){
    const expected=new Map([['TX-DSHS:license:1001153','48049'],['nppes:1972528701','48381'],['TX-DSHS:license:1001137','48439']]);
    assert.equal(state,'TX');assert.equal(p.county,expected.get(ref.id),route);assert.ok(!p.point);
@@ -123,6 +137,7 @@ for(const state of Object.keys(stateFips)){
 }
 const national=read('service-segmentation-national').summary;
 assert.equal(incidents.size,0);
+assert.deepEqual([...expectedStreets.keys()], []);
 assert.equal(totals.states,51);
 assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
 assert.equal(totals.profiles,national.providers);

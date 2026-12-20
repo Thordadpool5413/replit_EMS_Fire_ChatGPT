@@ -35,13 +35,31 @@ def pair(name, city):
     return name, locality
 
 
-def additional(state, data, providers, counties):
+def company_pair(name, city):
+    name, locality = pair(name, city)
+    # Preserve company numbers, corporate suffixes and the full jurisdiction.
+    # Punctuation stripping already represents '#1' as '1'.
+    name = re.sub(r'^the (?=.+ (?:company|department)(?: inc)?$)', '', name)
+    name = re.sub(r'\bcompany (?:number|no) (?=[0-9]+(?: |$))', 'company ', name)
+    locality = re.sub(r'^saint ', 'st ', locality)
+    name = re.sub(r'^saint ', 'st ', name)
+    return name, locality
+
+
+def additional(state, data, providers, counties, *, company=False, aliases=None):
     """Retained directory only. Keep legal suffixes, unit numbers and locality. No fuzzy scoring."""
+    normalize = company_pair if company else pair
     index = defaultdict(list)
+    alternate = defaultdict(set)
     for provider in providers:
-        index[pair(provider['name'], provider.get('city'))].append(provider)
+        ref = provider['ref']
+        if company and aliases and ref['source']=='registry' and ref['id'].startswith('nppes:'):
+            npi = 'NPI:'+ref['id'][6:]
+            for alias, _ in aliases.get(npi, []):
+                alternate[normalize(alias, provider.get('city'))].add(npi)
+        index[normalize(provider['name'], provider.get('city'))].append(provider)
     columns = data['columns']
-    pairs = {r[0]: pair(r[1], r[columns.index('city')]) for r in data['rows']}
+    pairs = {r[0]: normalize(r[1], r[columns.index('city')]) for r in data['rows']}
     assert len(pairs) == len(data['rows'])
     occurrences = Counter(pairs.values())
     used = {item['key'] for item in data['exactNativeLinks']}
@@ -64,9 +82,9 @@ def additional(state, data, providers, counties):
             key = ref['id'].replace('usfa:', 'FDID:').replace('nppes:', 'NPI:')
         else:
             continue
-        if key not in used:
+        if key not in used and not alternate[identity].difference({key}):
             used.add(key)
-            yield dict(licenseId=row[0], key=key, matchBasis='unique-expanded-name-city')
+            yield dict(licenseId=row[0], key=key, matchBasis='unique-company-name-city' if company else 'unique-expanded-name-city')
 
 
 def retained_dbas():
@@ -131,7 +149,10 @@ def extend(payload):
         data['exactNativeLinks'].extend(extra)
         linked = list(operating_names(state,data,providers,counties,aliases))
         data['exactNativeLinks'].extend(linked)
-        print(state,len(extra),len(linked))
+        # A looser spelling must never replace a stronger primary or DBA match.
+        more = list(additional(state, data, providers, counties, company=True, aliases=aliases))
+        data['exactNativeLinks'].extend(more)
+        print(state,len(extra),len(linked),len(more))
 
 
 if __name__ == '__main__':

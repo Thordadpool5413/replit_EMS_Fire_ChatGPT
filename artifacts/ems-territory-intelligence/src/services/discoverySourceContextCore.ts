@@ -24,8 +24,8 @@ export function mergeDiscoverySourceContext(existing:DiscoveryFact[],ref:Provide
  });
  const parties:DiscoveryContextFact[]=(bound?.commercialParties??[]).map(r=>({topic:'Procurement',detail:commercialPartyText(r),source:r.source}));
  const plans=productAccountPlans(bound,now).filter(p=>p.hasResearch);
- const productResearch:DiscoveryContextFact[]=plans.flatMap(p=>{const source=productAccountSource(p);return source?[{topic:p.basis==='exploratory'?(p.workflowQuestions.some(q=>q.kind!=='operational')?'Quality':'Operations'):'Capital planning',detail:productAccountDiscoveryText(p),source,researchFamily:p.family}]:[];});
- const workflowResearch:DiscoveryContextFact[]=plans.flatMap(p=>p.workflowQuestions.map(q=>({topic:q.kind==='operational'?'Operations':'Quality',detail:workflowQuestionText(q),source:q.sources[0].source,researchFamily:p.family,workflowQuestion:q})));
+ const productResearch:DiscoveryContextFact[]=plans.flatMap(p=>{const source=productAccountSource(p);return source?[{topic:p.basis==='exploratory'?(p.workflowQuestions.some(q=>q.kind!=='operational'&&q.kind!=='service-review')?'Quality':'Operations'):'Capital planning',detail:productAccountDiscoveryText(p),source,researchFamily:p.family}]:[];});
+ const workflowResearch:DiscoveryContextFact[]=plans.flatMap(p=>p.workflowQuestions.map(q=>({topic:q.kind==='asset-review'?'Equipment':q.kind==='purchase-review'?'Procurement':q.kind==='operational'||q.kind==='service-review'?'Operations':'Quality',detail:workflowQuestionText(q),source:q.sources[0].source,researchFamily:p.family,workflowQuestion:q})));
  const candidateFacts:DiscoveryContextFact[]=(bound?.researchCandidates??[]).map(candidate=>{
   const o=candidateResearchObservation(bound!.provider.ref,candidate);
   return {topic:topics[o.category]??'Registry',detail:o.detail+' · Question: '+o.question,source:o.source,sourceContext:o,fields:o.fields};

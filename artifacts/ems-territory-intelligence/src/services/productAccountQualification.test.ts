@@ -207,3 +207,67 @@ test('TPS retains dated amounts and zero remaining units only for the matching p
  assert.match(unknown,/Available funding unknown/);
  assert.match(unknown,/Remaining quantity unknown/);
 });
+
+test('dated product verification follows exact equipment and mentions through Discovery, TPS and coaching',async()=>{
+ const {coachingWorkflowOptions}=await import('./fieldCoaching');
+ const c=context([
+  group('equipment','equipment',[
+   {category:'monitor',manufacturer:'Stryker',model:'LIFEPAK 15',status:'In service reported',serviceEnds:'2027-03-01'},
+   {category:'aed',model:'Future AED','source.date':'2027-01-01'},
+  ]),
+  group('equipment-document-references','equipment',[
+   {recordId:'g1',sourceField:'purpose',start:0,family:'monitor',matchedText:'LIFEPAK 15'},
+   {recordId:'g2',sourceField:'purpose',start:1,family:'monitor',matchedText:'LIFEPAK 15'},
+  ])
+ ]);
+ const plan=productAccountPlans(c,now).find(p=>p.family==='monitor')!;
+ assert.equal(plan.projects.length,0);
+ const questions=plan.workflowQuestions.filter(q=>q.kind==='asset-review'||q.kind==='purchase-review');
+ assert.equal(questions.length,3);
+ assert.equal(new Set(questions.map(q=>q.id)).size,3);
+ assert.match(questions[0].question,/2027-03-01/);
+ const cards=tpsPreparation(c,ref,now),facts=mergeDiscoverySourceContext([],ref,c,now),options=coachingWorkflowOptions(ref,c,now);
+ for(const q of questions){
+  assert.equal(q.sources.length,1);
+  assert.ok(cards.find(card=>card.family==='monitor')?.questions.some(i=>i.references.some(r=>r.includes(q.sources[0].sourceRecordId))));
+  assert.equal(facts.find(f=>f.workflowQuestion?.id===q.id)?.topic,q.kind==='asset-review'?'Equipment':'Procurement');
+  assert.ok(options.some(o=>o.id===q.id&&o.question===q.question));
+ }
+ assert.ok(!JSON.stringify(cards).includes('Future AED'));
+ assert.deepEqual(coachingWorkflowOptions({...ref,id:'wrong'},c,now),[]);
+});
+
+test('BLS AED, ALS monitor and transport prompts preserve separate scope and withhold medical conflicts',()=>{
+ const service={original:'BLS NO TRANSPORT',source:source.label,url:source.url,date:source.date,basis:'neris-reported' as const,clinical:['BLS' as const],transport:['Nontransport' as const]};
+ const classification={clinical:service.clinical,transport:service.transport,communityParamedicine:false,noMedicalReported:false,conflictingMedicalScope:false,observations:[service]};
+ const c={...context(),serviceClassification:classification};
+ const plans=productAccountPlans(c,now);
+ assert.deepEqual(plans.filter(p=>p.workflowQuestions.length).map(p=>p.family),['aed','cpr']);
+ assert.match(plans[0].workflowQuestions[0].question,/pads, batteries/);
+ const als={...service,original:'ALS TRANSPORT',clinical:['ALS' as const],transport:['Transport' as const]};
+ const both=productAccountPlans({...c,serviceClassification:{...classification,clinical:['ALS','BLS'],transport:['Nontransport','Transport'],observations:[als,service]}},now);
+ assert.ok(both.every(p=>p.workflowQuestions.length===1&&p.basis==='exploratory'&&!p.projects.length));
+ for(const family of ['monitor','ventilator'])assert.equal(both.find(p=>p.family===family)?.workflowQuestions[0].sources[0].subject,'ALS TRANSPORT');
+ for(const patch of [{conflictingMedicalScope:true},{noMedicalReported:true},{observations:[{...service,date:'2027-01-01'}]}]){
+  assert.ok(productAccountPlans({...c,serviceClassification:{...classification,...patch}},now).every(p=>!p.workflowQuestions.length));
+ }
+});
+
+test('a proposal, an approval and related AED supplies do not imply devices in service',()=>{
+ const c=context([group('equipment','equipment',[
+  {category:'monitor',model:'Example monitor',status:'Proposed purchase'},
+  {category:'ventilator',model:'Example vent',status:'Purchase approved'},
+  {category:'supplies',deployment:'Public-access AED program',quantity:4,status:'Proposed purchase'},
+  {category:'supplies',deployment:'General supplies',quantity:5,status:'Proposed purchase'},
+ ])]);
+ const plans=productAccountPlans(c,now);
+ const questions=plans.flatMap(p=>p.workflowQuestions);
+ assert.equal(questions.length,3);
+ assert.ok(questions.every(q=>q.kind==='purchase-review'&&!q.question.includes('still in use')));
+ assert.ok(questions.some(q=>q.question.includes('approved, revised or declined')));
+ assert.ok(questions.some(q=>q.question.includes('receiving record')));
+ const aed=plans.find(p=>p.family==='aed')!;
+ assert.equal(aed.evidence.equipment.length,0);
+ assert.equal(aed.workflowQuestions.length,1);
+ assert.match(aed.workflowQuestions[0].limitations,/separate from device quantities/);
+});

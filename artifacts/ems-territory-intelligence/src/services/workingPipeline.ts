@@ -34,6 +34,17 @@ export function validateDealInput(input:DealInput,now=Date.now()):string|undefin
  if(input.nextAction.trim()&&!input.dueDate||input.dueDate&&!input.nextAction.trim())return 'A next action and its due date must be recorded together.';
  return undefined;
 }
+// A missing record is a readable, empty account. An ambiguous response is unavailable.
+export function readablePipelineAccount<T extends {agencyId:string;identityKey:string;status:string;record?:DealRecord}>(
+ reads:readonly T[], agencyId:string, identityKey:string
+):T|undefined {
+ const matches=reads.filter(d=>d.agencyId===agencyId&&d.identityKey===identityKey);
+ if(matches.length!==1||matches[0].status!=='read')return undefined;
+ const {record}=matches[0];
+ if(record&&(record.agencyId!==agencyId||record.identityKey!==identityKey))return undefined;
+ return matches[0];
+}
+
 export function dealScope(agencies:Agency[],selected:string[],started:number,now=Date.now()){
  if(!Number.isFinite(now)||!Number.isFinite(started)||started>now||now-started>=300000||selected.length>MAX_REVIEW_ACCOUNTS||selected.length!==new Set(selected).size)return [];
  return eligiblePriorityAccounts(agencies).filter(a=>selected.includes(a.agency.id)&&providerIdentityReady(a.agency,agencies));

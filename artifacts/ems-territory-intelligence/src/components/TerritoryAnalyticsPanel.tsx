@@ -1,3 +1,4 @@
+import {QualifiedAmounts} from './QualifiedAmounts';
 import React,{useState} from 'react';
 import type {Agency} from '../types';
 import type {ReviewedSample} from '../services/reviewedAccountPriorities';
@@ -29,6 +30,7 @@ export function TerritoryAnalyticsPanel({uid,agencies,selected,samples,started,o
   {loading&&<p role="status">Loading shared pipeline records…</p>}
   <header><h4 className="font-semibold">Territory performance analytics</h4><p className="text-xs">Read-only recorded activity and current research/workflow coverage for the same selected eligible accounts. No team or rep attribution, activity effectiveness or revenue causation inferred.</p></header>
   <p className="text-xs">{r.eligible} eligible of {r.selected} selected · {r.excluded} excluded identities. Missing or unreadable records are not evidence of no activity.</p>
+  {!loading&&<QualifiedAmounts commercial={r.commercial} unavailable={r.eligible-r.deviceReadable}/>}
   <label>Comparison period<select className={control} value={windowDays} onChange={e=>setWindowDays(Number(e.target.value) as ActivityWindow)}>{ACTIVITY_WINDOWS.map(w=><option key={w} value={w}>{w} days vs preceding {w} days</option>)}</select></label>
   <section className="rounded border p-3 space-y-3 min-w-0"><h5 className="font-semibold">Recorded activity comparison</h5><p className="text-xs">Current {r.start} – {r.today} · Previous {r.previousStart} – {r.previousEnd}. Equal-length inclusive local calendar date windows.</p>
    {comparisons.map(t=><div key={t.label} className="space-y-1"><p className="font-medium">{t.label}</p><div className="grid grid-cols-2 gap-2"><p className="text-xs">Current <strong className="block text-lg tabular-nums">{t.current}</strong></p><p className="text-xs">Previous <strong className="block text-lg tabular-nums">{t.previous}</strong></p></div><p className="text-xs">Recorded count difference: {t.current-t.previous>0?'+':''}{t.current-t.previous}</p></div>)}

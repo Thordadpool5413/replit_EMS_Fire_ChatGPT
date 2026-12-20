@@ -44,3 +44,24 @@ class RetainedRosterLinks(unittest.TestCase):
         self.assertFalse(links([provider,dict(provider,ref=dict(provider['ref'],id='nppes:1275835563'))]))
         data['rows'].append(['0002','Example Ambulance','Example','Test'])
         self.assertFalse(links([provider]))
+
+class CompanySpelling(unittest.TestCase):
+    def test_company_numbers_and_protected_mappings(self):
+        from link_retained_ems_rosters import company_pair
+        self.assertEqual(company_pair('Essex Fire Engine Company Number 1','Saint Cloud'),
+                         company_pair('Essex Fire Engine Co. #1','St. Cloud'))
+        self.assertNotEqual(company_pair('Lisbon Fire Dept. Inc.', 'Lisbon'),
+                            company_pair('The Lisbon Fire Department','Lisbon'))
+        agency = dict(name='West Fire Company No. 2',city='West',ref=dict(state='CT',source='registry',id='usfa:CT:12345'))
+        data = dict(columns=['licenseId','name','city'],rows=[['01','West Fire Co. #2','West']],exactNativeLinks=[])
+        def find(*ps):
+            return list(additional('CT', data, ps, {}, company=True))
+        self.assertEqual(find(agency)[0]['key'],'FDID:CT:12345')
+        for other in [dict(name='West Fire Company Number 1'),dict(city='East'),dict(countyConflict=True)]:
+            self.assertFalse(find(dict(agency,**other)))
+        self.assertFalse(find(agency,dict(agency,name='West Fire Company Number 2')))
+        competitor = dict(name='Other Organization',city='West',ref=dict(state='CT',source='registry',id='nppes:1982672119'))
+        self.assertFalse(list(additional('CT',data,[agency,competitor],{},company=True,
+                                         aliases={'NPI:1982672119':[('West Fire Co. Number 2',17)]})))
+        data['exactNativeLinks']=[dict(key='FDID:CT:12345',licenseId='02')]
+        self.assertFalse(find(agency))

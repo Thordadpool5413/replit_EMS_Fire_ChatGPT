@@ -46,7 +46,7 @@ export interface PulseIqWeightDetail {
 export const PULSE_IQ_FACTOR_RULES: Record<PulseIqFactorEvaluation['key'], string> = {
   fleet: 'Competitor monitor: 100 at 9+ years, 85 at 7–8, 65 at 5–6, otherwise 40. ZOLL monitor: 75 at 7+ years, otherwise 30.',
   clinical: 'Annual cardiac arrests: 100 at 1,800+, 85 at 1,000–1,799, 70 at 500–999, otherwise 50.',
-  grant: 'AFG award: 100. Otherwise active SAFER grant: 60. Neither recorded: 25.',
+  grant: 'AFG award: 100. Otherwise active SAFER grant: 60. Both explicitly negative: 25. Missing status earns no points.',
   software: 'Any listed ZOLL billing or ePCR software: 35. Otherwise: 95. Missing software names earn no points.'
 };
 
@@ -101,6 +101,10 @@ export function evaluatePulseIqFactors(
   const cardiacScore = cardiac >= 1800 ? 100 : cardiac >= 1000 ? 85 : cardiac >= 500 ? 70 : 50;
   const grantStatusMapped = hasMappedFederalGrantStatus(agency);
   const grantAwarded = hasMappedAfgAward(agency);
+  // A linked grant document alone says nothing about either status flag.
+  const afg = agency.grantStatus?.afgAwarded;
+  const safer = agency.grantStatus?.saferGrantActive;
+  const grantReported = grantStatusMapped && (grantAwarded || safer === true || (afg === false && safer === false));
   const grantScore = grantAwarded
     ? 100
     : grantStatusMapped && agency.grantStatus?.saferGrantActive === true
@@ -167,9 +171,9 @@ export function evaluatePulseIqFactors(
         label: 'Grant status used',
         valueUsed: !grantStatusMapped
           ? 'Grant status not source-linked'
-          : `${grantAwarded ? 'AFG awarded' : 'No AFG award recorded'} · ${agency.grantStatus?.saferGrantActive === true ? 'SAFER active' : 'No active SAFER grant recorded'}`,
+          : `${afg === true ? 'AFG awarded' : afg === false ? 'No AFG award recorded' : 'AFG not reported'} · ${safer === true ? 'SAFER active' : safer === false ? 'No active SAFER grant recorded' : 'SAFER not reported'}`,
         sourceKey: 'federalGrant',
-        usedDefault: !grantStatusMapped
+        usedDefault: !grantReported
       }]
     },
     {

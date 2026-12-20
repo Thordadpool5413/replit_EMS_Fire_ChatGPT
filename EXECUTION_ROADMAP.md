@@ -320,3 +320,7 @@ Recover roster credentials through unique operating names and locality. Preserve
 ## County directory and coverage follow-up · 2026-12-20
 
 Reconcile the Vermont funding change from #527 together with four directory placements. Rebuild both coverage and eligibility reports from the same public assets. Keep publication separate from repository checks.
+
+## API startup and deployment diagnostics · 2026-12-20
+
+Bind the API port before loading application dependencies and route probes through the initialized application. Keep readiness dependent on storage. Limit deployment log noise to preserve errors after web asset generation. Publication remains a separate operation.

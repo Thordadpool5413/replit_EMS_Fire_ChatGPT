@@ -10,7 +10,7 @@ const router: IRouter = Router();
 
 export const apiReadinessHandler: RequestHandler = (_req, res) => {
   const data = HealthCheckResponse.parse({ status: "ok" });
-  res.json(data);
+  res.set("Cache-Control", "no-store").json(data);
 };
 
 router.get("/", apiReadinessHandler);

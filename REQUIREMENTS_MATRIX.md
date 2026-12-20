@@ -284,3 +284,7 @@ Match only explicit NPPES type 3 names on the same state NPI, require a unique r
 ## County directory and coverage follow-up · 2026-12-20
 
 Use only the reviewed registry routes with no prior county, service area, secondary placement or map point. Preserve house number, street suffix and unit. Require same-state county membership and agreement across all retained matching street and city observations. Show the original ZIP and any difference in the county review note. Reject disputed, withheld and historical records.
+
+## API startup and deployment diagnostics · 2026-12-20
+
+Public GET and HEAD health checks must ignore incidental session credentials. Liveness reports process availability. Both readiness endpoints must return 503 when their schema checks fail. All workspace endpoints retain the existing authentication and authorization requirements. A failed application import must terminate startup.

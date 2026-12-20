@@ -264,3 +264,7 @@ Continue holding collisions, former names, cross-county disagreements, service a
 ## County directory and coverage follow-up · 2026-12-20
 
 Territory managers should confirm the operating addresses. The retained street and city comparisons support county navigation only. Delano (93216 versus 93215), Alvo (68302 versus 68304) and North Sioux City (57409 versus 57049) have differing ZIPs. Mount Victory has two agreeing ranges at 212 S Wheeler St. No coordinates, affiliations or coverage areas were transferred. Leave other unmatched records in review.
+
+## API startup and deployment diagnostics · 2026-12-20
+
+The failed Replit build 103cf9b4 returned a truncated log ending at Vite completion. Request the first failed stage and exit code from the full build history if available. Earlier pre-listen errors on c082f0f7 do not identify the failed command. Preserve the prior deployment while investigating.

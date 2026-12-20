@@ -1,3 +1,4 @@
+import {PhysicalCoverage} from './PhysicalCoverage';
 import {AddressRecovery} from './AddressRecovery';
 import {reviewedProviderGeography} from '../services/reviewedProviderGeography';
 import React,{useMemo,useState} from 'react';
@@ -16,8 +17,9 @@ export function DepartmentFieldReview({state,county}:{state:string;county?:strin
  return <details className="cg-field-review" data-testid="department-field-review" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary>Department field review</summary>
   <p>Review the department’s operating role, billing organization and purchasing contacts separately. Confirm current services and equipment with the territory manager.</p>
+  {open&&!county&&<PhysicalCoverage state={code||'all'} onSelect={setChosen}/>}
   {state==='all'&&<label>State or district<select value={chosen} onChange={e=>setChosen(e.target.value)}>
-   <option value="">Choose a jurisdiction</option>{Object.keys(stateFips).sort().map(s=><option key={s}>{s}</option>)}
+   <option value="">National coverage</option>{Object.keys(stateFips).sort().map(s=><option key={s}>{s}</option>)}
   </select></label>}
   {open&&Object.hasOwn(stateFips,code)&&<ReviewList key={code+'/'+county} state={code} county={county}/>}
  </details>;

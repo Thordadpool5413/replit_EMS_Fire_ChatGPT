@@ -1,3 +1,4 @@
+import {measureCoverage,nationalCoverage,type CoverageRow} from '../src/services/physicalCoverage';
 import {buildProviderCardFacts} from '../src/services/providerCardIntelligence';
 import {RetainedPathReview} from './retainedPathReview';
 import {measureCommercialCoverage} from '../src/services/commercialCoverage';
@@ -410,6 +411,7 @@ const sourceRouteKey=(state:string,key:string)=>state+'/'+key;
 const fundIds={afg:'funding-afg',publicAssistance:'funding-pa',other:'funding-other',stateEms:'funding-state-ems'} as const;
 const officialAudit: Record<string, ReturnType<typeof buildOfficialEligibilityState>['audit']> = {};
 const nationalClinicalCoverage=emptyCoverage();
+const locationCoverage:Record<string,CoverageRow>={};
 const stateClinicalCoverage:Record<string,Coverage>={};
 type PartyCounts={profilesEvaluated:number;profilesWithParties:number;relationships:number;byRole:Record<string,number>};
 const emptyPartyCounts=():PartyCounts=>({profilesEvaluated:0,profilesWithParties:0,relationships:0,byRole:{}});
@@ -902,6 +904,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       'Only Massachusetts licenses without unique source-matched addresses may remain statewide',
     );
   }
+  locationCoverage[state]=measureCoverage(state,locations.entries.values(),rows);
   if (process.argv[2]) {
     await writeFile(path.join(process.argv[2], state + '.json'), JSON.stringify(rows));
     // Station shard is published below for both build-time and runtime consumers.
@@ -1606,6 +1609,7 @@ assert.equal(
 assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equipment evaluation must include every canonical directory route');
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const serviceSegmentation=segmentationByGeography(equipmentEvidencePriority.population!);
+await publishSnapshot('physical-coverage.json',JSON.stringify({schemaVersion:1,states:locationCoverage,national:nationalCoverage(locationCoverage)}));
 await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:2,state:'all',summary:serviceSegmentation.national,counties:{}}));
 for(const state of Object.keys(manifest.byState)){
  const summary=serviceSegmentation.states[state];

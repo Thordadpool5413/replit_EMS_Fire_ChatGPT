@@ -174,7 +174,7 @@ export function requiredProviderCatalogAssets() {
   // be regenerated rather than quietly hiding previously acquired evidence.
   const medicareAssets=Array.from({length:10},(_,digit)=>'medicare-2024-'+digit);
   return ['index.html','source-revision.json','data/providers/equipment-evidence-priority.json.gz',...[
-    ...stateAssets,...medicareAssets,'national-ambulance-reconciliation',
+    ...stateAssets,...medicareAssets,'physical-coverage','national-ambulance-reconciliation',
     'clinical-coverage-national','service-segmentation-national','billing-reconciliation-national','wa-ambulance-rates','wa-ambulance-rate-reconciliation',
     'official-eligibility-reconciliation','equipment-evidence-priority','funding-reconciliation-national','operations-reconciliation-national','practice-reconciliation-national','reconciliation-national','field-lineage-national','integration-verification-national','source-delivery-public-national','source-delivery-supplemental-national',
   ].map(file=>'data/providers/'+file+'.json'), ...RECONCILIATION_SOURCES.flatMap(id => {

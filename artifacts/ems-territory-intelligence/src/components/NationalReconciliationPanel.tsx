@@ -258,6 +258,7 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
   const source=useQuery({queryKey:['national-reconciliation-source',region,selected],queryFn:({signal})=>loadReconciliationSourceLedger<Row>(selected,{cache:'no-cache',signal},region==='all'?undefined:region),enabled:open&&!!selected&&!!data?.datasets[selected],staleTime:Infinity});
   const validCounty=!county||!!local.data&&Object.hasOwn(local.data.counties,county);
   const scopedRows=useMemo(()=>validCounty?(source.data??[]).filter(row=>retainedRowInDestination(row,region,county,route)):[],[source.data,region,county,route,validCounty]);
+  const held=Object.entries(counts??{}).map(([id,c])=>({id,count:c.identity_unresolved+c.geography_unresolved+c.ambiguous+c.identity_conflict+c.review_required})).filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
   const expected=route?profileCounts?.[selected]??0:counts?.[selected]?.records??0;
   const scopeMismatch=!!source.data&&!!data&&(region==='all'||!!local.data)&&(!validCounty||scopedRows.length!==expected);
   const rows=scopedRows.filter(row=>{
@@ -278,6 +279,13 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
       {!record&&<CommercialEquipmentGapQueue key={region+'/'+(county??'')} state={region} county={county}/>}
       <details><summary>Coverage and scope limitations</summary>{data.limitations.map(t=><p key={t}>{t}</p>)}</details>
       {<div>
+        {!record&&held.length>0&&<details data-testid="held-source-work">
+         <summary>{fmt(held.reduce((n,h)=>n+h.count,0))} source relationships awaiting resolution</summary>
+         <p>Select a source to inspect the original records below. Geography can identify a source area without identifying the operator or equipment owner.</p>
+         <div className="flex flex-wrap gap-2">{held.map(({id,count})=><button type="button" key={id} className="workspace-button min-h-11" onClick={()=>{
+          setSelected(id);setStatus('unresolved');setSearch('');setEquipmentFilter('all');setScope('all');setLimit(50);
+         }}>{data.datasets[id]?.label??id} · {fmt(count)}</button>)}</div>
+        </details>}
         <label>Inspect retained source records <select aria-label="Retained source dataset" value={selected} onChange={e=>{setSelected(e.target.value);setEquipmentFilter('all');setLimit(50);setStatus('all');setScope('all');}}><option value="">Select dataset</option>{Object.entries(data.datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}</select></label>
         {selected&&<><label>Status <select aria-label="Retained source status" value={status} onChange={e=>{setStatus(e.target.value);setLimit(50);}}><option value="unresolved">Unresolved / review</option><option value="all">All statuses</option>{statusKeys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
           {!record&&geographicCounts&&<label>Geographic relationship <select value={scope} onChange={e=>{setScope(e.target.value as ScopeKind|'all');setLimit(50);}}><option value="all">All supported scopes</option>{scopeKeys.filter(k=>k!=='neither'||region==='all'&&!county).map(k=><option key={k} value={k}>{scopeLabels[k]}</option>)}</select></label>}

@@ -1,3 +1,4 @@
+import {missingPaths} from '../services/fieldPathCoverage';
 import {IntegrationVerificationSummary} from './IntegrationVerificationSummary';
 import {useQuery} from '@tanstack/react-query';
 import {useState} from 'react';
@@ -48,8 +49,32 @@ export function FieldLineageSummary({state,county}:{state:string;county?:string}
  <p>Counts of populated fields delivered to the shared public evidence renderer. Unknown paths are counted but their values are not published. County totals may overlap. Private database and external live APIs are not included.</p>
  {n.isError||s.isError?<p role="alert">Field lineage data unavailable. <button onClick={()=>{void n.refetch();if(county)void s.refetch();}}>Retry</button></p>:!n.data||county&&!s.data?<p role="status">Loading field lineage…</p>:!summary?<p>No provider field records in this geographic scope.</p>:<>
  <p>{summary.profiles.toLocaleString()} profiles · {total(summary.mapped).toLocaleString()} mapped field occurrences · {total(summary.unmapped).toLocaleString()} occurrences requiring review</p>
+ {state==="all"&&!county&&n.data&&<MissingFieldPaths data={n.data}/>}
  <label>Field status <select value={filter} onChange={e=>setFilter(e.target.value)}><option value="unmapped">Mapping review</option><option value="mapped">Mapped</option></select></label>
  <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Field path</th><th>Occurrences</th></tr></thead><tbody>{entries.map(([key,count])=><tr key={key}><td className="break-all">{key}</td><td>{count.toLocaleString()}</td></tr>)}</tbody></table></div>
  </>}
  </>}</details><IntegrationVerificationSummary state={state} county={county}/><FunctionalDeliverySummary key={state+'/'+(county??'')} state={state} county={county}/></>;
+}
+
+function MissingFieldPaths({data}:{data:National}){
+ const [term,setTerm]=useState(''),[limit,setLimit]=useState(20);
+ const audit=useQuery({queryKey:['supplemental-path-coverage'],queryFn:async()=>{
+  const r=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/integration-verification-national.json',{cache:'no-cache'});
+  if(!r.ok)throw Error();
+  const d=await r.json();
+  if(d.schemaVersion!==1||d.national?.profiles!==data.national.profiles||!d.mappedPaths||total(d.mappedPaths)!==d.national.mapped)throw Error();
+  return d.mappedPaths as Record<string,number>;
+ }});
+ if(audit.isPending)return <p>Checking supplemental fields…</p>;
+ if(audit.isError)return <button type="button" onClick={()=>void audit.refetch()}>Retry supplemental field coverage</button>;
+ const gaps=missingPaths(data.groups,data.national.mapped,audit.data);
+ const filtered=gaps.filter(g=>[g.key,g.source,g.consumer].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+ return <details data-testid="missing-field-paths">
+  <summary>{gaps.length} registered fields without a national provider value</summary>
+  <p>{gaps.filter(g=>g.active).length} belong to groups with other populated fields. Values may still exist in geographic or source records.</p>
+  <label>Search fields or sources<input type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(20)}}/></label>
+  <p role="status">{filtered.length} fields</p>
+  <ul>{filtered.slice(0,limit).map(g=><li key={g.key} className="break-words py-2"><strong>{g.key}</strong><p>{g.source} → {g.consumer}</p><p>{g.action}</p></li>)}</ul>
+  {filtered.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+20)}>Show more fields</button>}
+ </details>;
 }

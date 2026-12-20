@@ -9,7 +9,8 @@ DIRECTORY = ROOT / 'dist/public/data/providers'
 WORDS = dict(dept='department', vol='volunteer', vfd='volunteer fire department',
              fd='fire department', twp='township', twshp='township', amb='ambulance',
              svc='service', dist='district', incorporated='inc', corp='corporation',
-             assoc='association', prot='protection')
+             assoc='association', prot='protection', ems='emergency medical services',
+             svcs='services', vfc='volunteer fire company', emt='emergency medical technician')
 
 
 def clean(name):

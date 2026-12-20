@@ -36,6 +36,7 @@ export async function loadReviewRows<K extends Dataset>(state:string,providers:D
  return checkedReviewRows(state,providers,kind,await response.json());
 }
 export const checks={
+ designation:'No reported service designation',
  billing:'Medicare transport billing, transport designation missing',
  conflict:'Conflicting medical scope',
  clinical:'Clinical level missing',
@@ -63,6 +64,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const transport=s?s.transport.length===0:undefined;
   const equipment=categories?.includes('brief.equipment');
   const flags:Record<Check,boolean|undefined>={
+   designation:s?s.observations.length===0:undefined,
    billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
    conflict:s?.conflictingMedicalScope,clinical:s?s.clinical.length===0:undefined,transport,
    unassigned:!counties.length,location:!!p.address?.trim()&&!p.point,

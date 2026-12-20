@@ -107,3 +107,16 @@ test('exact archived organization contact retains native source identity across 
   assert.equal(o.scope,'unresolved');assert.equal(o.identityBasis,'content');assert.equal(o.source.url,'');
  }
 });
+
+import {accountEvidenceReview} from './accountEvidenceReview';
+import {coachingWorkflowOptions as accountCoaching} from './fieldCoaching';
+test('account funding and purchasing reach preparation without assuming a product, owner or available balance',()=>{
+ const c=build(project(procurement(0),group('funding','funding',[{documentId:'fund',rowId:'01',amount:15700,'source.label':'Grant','source.url':'https://example.gov/fund','source.date':'2024-01-02'}])));
+ const items=accountEvidenceReview(c,ref);
+ assert.equal(items.length,2);
+ assert.match(items.find(x=>x.label==='Funding')!.draft,/15700/);
+ assert.match(items.find(x=>x.label==='Purchasing')!.draft,/amount: 0/i);
+ for(const item of items)assert.ok(accountCoaching(ref,c).some(q=>q.sources.includes(item.observation)));
+ assert.deepEqual(accountEvidenceReview(c,{...ref,state:'IL'}),[]);
+ assert.deepEqual(accountEvidenceReview({...c,observations:c.observations.map(o=>({...o,scope:'geography'}))},ref),[]);
+});

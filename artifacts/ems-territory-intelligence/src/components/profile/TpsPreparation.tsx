@@ -1,3 +1,4 @@
+import {accountEvidenceReview} from '../../services/accountEvidenceReview';
 import React,{useState} from 'react';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {useOpportunityClock} from '../../hooks/useOpportunityDay';
@@ -7,6 +8,9 @@ import {tpsPreparation,tpsServicePreparation,type TpsField} from '../../services
 export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef;add:(field:TpsField,text:string)=>void;hasAction:boolean}){
  const query=useProviderSourceContext(record);
  const {now}=useOpportunityClock(query.data?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
+ const [term,setTerm]=useState(''),[limit,setLimit]=useState(8);
+ const events=accountEvidenceReview(query.data,record);
+ const visible=events.filter(e=>e.draft.toLowerCase().includes(term.trim().toLowerCase()));
  const services=tpsServicePreparation(query.data,record);
  const plans=tpsPreparation(query.data,record,now);
  const [family,setFamily]=useState('');
@@ -25,6 +29,18 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
      <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',o.draft)}>Add service question to working opportunity</button>
     </div>)}
   </details>
+  {!!events.length&&<details data-testid="tps-account-events" className="min-w-0 border-b py-2 [overflow-wrap:anywhere]">
+   <summary>Account funding, purchasing and equipment ({events.length})</summary>
+   <p>These are account records across products. Events can overlap. An award is not an available balance, and a proposal does not confirm installation.</p>
+   <label>Find an event<input type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(8)}} placeholder="Amount, model, date or record ID"/></label>
+   <p role="status">{visible.length} matching records</p>
+   {visible.slice(0,limit).map(({observation:o,label,action,reference,draft})=><article key={o.observationId} className="space-y-2 py-2 border-t">
+    <strong>{label} · {o.source.date}</strong><p>{o.detail}</p><p>{o.limitation}</p>
+    <p>{reference}</p><p>{action}</p><p>{o.question}</p>
+    <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',draft)}>Add account evidence to working opportunity</button>
+   </article>)}
+   {visible.length>limit&&<button type="button" className="workspace-button min-h-11" onClick={()=>setLimit(n=>n+8)}>Show more events</button>}
+  </details>}
   <label>Product to prepare
    <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
     <option value="">Choose a product</option>

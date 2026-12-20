@@ -16,6 +16,7 @@ function add(t:Totals,p:Projected){
 }
 const groups=[['official-enrollments','enrollments','enrollmentId'],['official-credentials','credentials','credential'],['wa-rate-owner','rates','sourceRow'],['wa-contractor','contractors','row.sourceRow'],['historical-station-details','stations','sourceId'],['historical-station-identity-only','stationIdentities','sourceId'],['secondary-practice-details','practices','sourceKey']] as const;
 export async function verifySupplementalIntegration(entries:Entry[],write:(name:string,payload:string)=>Promise<void>){
+ const mappedPaths:Record<string,number>={};
  const national=empty(),states:Record<string,Totals>={};
  const delivery=new SourceDeliveryCatalog('supplemental');
  const routes=new Set<string>();
@@ -38,6 +39,7 @@ export async function verifySupplementalIntegration(entries:Entry[],write:(name:
     }
     if(records.length)rowCounts[id]=records.length;
    }
+   for(const [path,n] of Object.entries(projected.counts.mapped))mappedPaths[path]=(mappedPaths[path]??0)+n;
    const counts:Projected={rows:rowCounts,mapped:fieldCountTotal(projected.counts.mapped),unmapped:fieldCountTotal(projected.counts.unmapped),reviewPaths:projected.counts.unmapped};
    providers[route]=counts;add(national,counts);add(stateTotal,counts);
    for(const county of new Set(places))add(counties[county]??=empty(),counts);
@@ -47,6 +49,6 @@ export async function verifySupplementalIntegration(entries:Entry[],write:(name:
  }
  assert.equal(national.profiles,entries.length);
  await delivery.publish(write);
- await write('integration-verification-national.json',JSON.stringify({schemaVersion:1,scope:'Retained supplemental public sources; canonical loader and field projection verified at build. Deployed browser, private database, live APIs and unadapted source families not verified.',national,states}));
+ await write('integration-verification-national.json',JSON.stringify({schemaVersion:1,scope:'Retained supplemental public sources; canonical loader and field projection verified at build. Deployed browser, private database, live APIs and unadapted source families not verified.',national,states,mappedPaths}));
  console.log('Supplemental integration verification '+JSON.stringify(national));
 }

@@ -1733,6 +1733,9 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </header>
           )}
 
+          {activeSection === 'equipment' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="inventory" />}
+          {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length) ?
+            <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} /></div> : null}
           {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
           {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
@@ -1754,6 +1757,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <DealStoryBriefingView key={agency.id} agency={agency} variant="full" onOpenDossier={() => setShowDossierModal(true)} />
             </div>
           )}
+          {activeSection === 'purchasing' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="purchases" />}
           {activeSection === 'purchasing' && <ProviderStory evidence={publicEvidence} topic="Funding" />}
           {activeSection === 'purchasing' && <ProviderProcurementEvidence evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderPurchasing registryKey={publicEvidence?.registryKey ?? (publicIdentity && registryIdentityKey(publicIdentity))} />}
@@ -3620,5 +3624,6 @@ function ProviderBillingImport({ agency }: { agency: Agency }) {
       <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
       <MedicareDenialImportPanel agencies={[agency]} />
     </details>
+    <ProviderSourceWorkspace agencyId={agency.id} kind="billing" />
   </>;
 }

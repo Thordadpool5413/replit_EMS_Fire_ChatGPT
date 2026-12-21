@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import express from 'express';
+import { parseProviderSourceRows, providerSourceHeadings } from '@workspace/api-zod/provider-sources';
 import { legacyClinicalOutcomeHeadings, parseProviderSourceRows, providerSourceHeadings } from '@workspace/api-zod/provider-sources';
 import { pipelineIdentity } from '../lib/workingPipeline';
 
@@ -14,6 +15,13 @@ const agency = { id: key, name: 'Fixture provider', stateCode: 'FL', registryIde
 } };
 const csv = (kind: keyof typeof providerSourceHeadings, row: string) => providerSourceHeadings[kind].join(',') + '\n' + row;
 const billing = csv('billing', registry + ',2025-01-01,2025-12-31,Commercial,BlueCross,100,80,15,0,200000,100000');
+const inventory = csv('inventory', registry + ',2025-11-04,aed,ZOLL,AED 3,1,station,Station 1');
+const purchases = csv('purchases', registry + ',2025-11-04,paid,Invoice 1,aed,ZOLL,AED 3,Supplier,1,185000');
+
+test('source templates enforce registry identity, evidence scope, stage and denial denominator', () => {
+  assert.equal(parseProviderSourceRows(billing, 'billing', registry)[0].final, 0);
+  assert.equal(parseProviderSourceRows(inventory, 'inventory', registry)[0].owned, 1);
+  assert.equal(parseProviderSourceRows(purchases, 'purchases', registry)[0].event, 'paid');
 const clinicalOutcomes = legacyClinicalOutcomeHeadings.join(',') + '\n' +
   registry + ',2025-01-01,2025-12-31,ROSC,Resuscitation attempted,12,30';
 const inventory = csv('inventory', registry + ',2025-11-04,aed,ZOLL,AED 3,1,station,Station 1');
@@ -46,6 +54,8 @@ test('source templates enforce registry identity, evidence scope, stage, denomin
 });
 
 test('private provider evidence survives reloads and revisions with access and identity controls', async () => {
+  assert.equal(process.env.ATLAS_EVIDENCE_CI, '1');
+  assert.equal(process.env.DATABASE_URL, 'postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci');
   assertEvidenceCiDatabase();
   process.env.ATLAS_AGENCY_EDITOR_IDS = 'provider-source-editor';
   process.env.ATLAS_AGENCY_VIEWER_IDS = 'provider-source-viewer';
@@ -79,6 +89,10 @@ test('private provider evidence survives reloads and revisions with access and i
     assert.equal((await request('billing', outsider)).status, 403);
     assert.equal((await request('billing', viewer, body)).status, 403);
     assert.equal((await request('billing', editor, body, 'https://another.example')).status, 403);
+    assert.equal((await request('billing', editor, { ...body, denialDefinition: 'not provided' })).status, 400);
+    assert.equal((await request('billing', editor, body)).status, 201);
+    assert.equal((await request('billing', editor, body)).status, 200);
+    const saved = await request('billing', viewer);
     assert.equal((await request('clinical', editor, { ...body, csv: clinical, sourceUrl: 'http://example.org/report' })).status, 400);
     assert.equal((await request('clinical', editor, { ...body, csv: clinical, sourceUrl: 'https://user:pass@example.org/report' })).status, 400);
     assert.equal((await request('billing', editor, { ...body, denialDefinition: 'not provided' })).status, 400);
@@ -96,11 +110,14 @@ test('private provider evidence survives reloads and revisions with access and i
     assert.equal(saved.body.canWrite, false);
     assert.equal((await request('billing', editor, { ...body, source: 'Stale edit' })).status, 409);
     assert.equal((await request('billing', editor, { ...body, expectedRevision: 1, source: 'New revision' })).status, 201);
+    assert.equal((await request('billing?revision=1', viewer)).body.snapshot.source, 'Agency fixture');
     assert.equal((await request('billing'+exactQuery+'&revision=1', viewer)).body.snapshot.source, 'Agency fixture');
     for (const [kind, sheet] of [['inventory', inventory], ['purchases', purchases]] as const) {
       assert.equal((await request(kind, editor, { ...body, csv: sheet })).status, 201);
       assert.equal((await request(kind, viewer)).body.snapshot.rows.length, 1);
     }
+    await db.update(agencyRecordsTable).set({ payload: { ...agency, registryIdentity: { ...agency.registryIdentity, identifier: '61191' } } }).where(eq(agencyRecordsTable.id, key));
+    assert.equal((await request('billing', viewer)).body.snapshot, null);
     for (const [kind, sheet] of [['clinical', clinicalOutcomes], ['operations', operations], ['funding', funding]] as const) {
       assert.equal((await request(kind, viewer, { ...body, csv: sheet })).status, 403);
       assert.equal((await request(kind, outsider)).status, 403);

@@ -64,6 +64,10 @@ function audit(ref: string, name: string, key: string | undefined, county: strin
   const evidence = findProviderEvidence(key, name);
   const equipment = evidence?.equipment ?? [];
   const aeds = equipment.filter(row => row.category === 'aed');
+  const datedOwned = equipment.filter(row => row.status === 'In service reported' && row.owner && row.quantity !== undefined);
+  const acquisitionHistory = [...new Set(equipment.flatMap(row => [row.lastPurchasedOn ? 'Purchase dated ' + row.lastPurchasedOn : '',
+    row.paidOn ? 'Paid ' + row.paidOn : '', row.acquiredOn ? 'Acquired ' + row.acquiredOn : ''].filter(Boolean)))];
+  const payerDenials = [...new Set(evidence?.billingDenials?.flatMap(row => row.denialPayer ? [row.denialPayer] : []) ?? [])];
   const { owned: datedOwned, acquisitions: acquisitionHistory, namedPayers: payerDenials } = publicProviderEvidenceCoverage(evidence);
   const inService = aeds.filter(row => row.status === 'In service reported');
   const scopedModelCount = inService.some(row => row.manufacturer && row.model && row.quantity !== undefined);
@@ -72,6 +76,7 @@ function audit(ref: string, name: string, key: string | undefined, county: strin
   const direct = stationObservations.filter(row => row.contact?.phone || row.contact?.email);
   const sources = [...new Set([
     ...equipment.map(row => row.source.url),
+    ...(evidence?.stationDirectory ? [evidence.stationDirectory.source.url] : []),
     ...(evidence?.funding?.map(row => row.source.url) ?? []),
     ...directories.map(directory => directory.source.url),
     ...(evidence?.billing?.map(row => row.source.url) ?? []),
@@ -205,6 +210,7 @@ for (const [state, file, field] of [['TX', 'TX-review.json', 'sourceKey'], ['NY'
 if (new Set(records.map(row => row.source_listing_ref)).size !== records.length) throw Error('Duplicate source listing route.');
 const counts = () => ({ listing_rows: 0, county_assigned: 0, in_service_model_count: 0, in_service_partial: 0, dated_aed_only: 0,
   with_dated_owned_count: 0, with_dated_equipment_events: 0, with_payer_named_denials: 0,
+  with_purchase_date: 0, with_payment_date: 0, with_direct_station_contact: 0, with_transport_billing: 0, with_payer_breakdown: 0, with_denials: 0, with_quality: 0 });
   with_purchase_date: 0, with_payment_date: 0, with_direct_station_contact: 0, with_transport_billing: 0,
   with_payer_breakdown: 0, with_denials: 0, with_quality: 0, with_equipment: 0, with_funding: 0,
   with_operations: 0, with_billing: 0, with_contacts: 0, with_stations: 0, with_service_areas: 0, with_procurement: 0 });

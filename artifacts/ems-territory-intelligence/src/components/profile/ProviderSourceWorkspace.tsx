@@ -1,3 +1,19 @@
+import { useState } from 'react';
+import { useAuth } from '@workspace/replit-auth-web';
+import { ClipboardList, PackageCheck, Receipt } from 'lucide-react';
+import {
+  billingDenialDefinitions, equipmentCategories, inventoryScopes, MAX_PROVIDER_SOURCE_CSV, payerCategories,
+  parseProviderSourceRows, providerSourceHeadings, purchaseEvents, type ProviderSourceKind, type ProviderSourceRow,
+} from '@workspace/api-zod/provider-sources';
+import { ScrollableTableRegion } from '../ScrollableTableRegion';
+
+const headings = {
+  inventory: { title: 'Provider-owned inventory', icon: PackageCheck, help: 'Enter owned equipment counts as of a stated date. Use an agency asset register or a documented subset such as a station or apparatus.' },
+  purchases: { title: 'Provider purchase history', icon: ClipboardList, help: 'Enter the event documented by the source. Keep approvals, orders, documented purchases, deliveries, payments and cancellations on separate rows.' },
+  billing: { title: 'Aggregate payer and denial records', icon: Receipt, help: 'Enter one row per payer or named plan and reporting period. Initial and final denials use the same positive adjudicated denominator. Blank means unpublished or unavailable.' },
+};
+type Report = {
+  revision: number; savedAt: string; source: string; cohort: string; definition: string; rows: ProviderSourceRow[];
 import {privateProviderSourceColumns,providerSnapshotReadPath,assertProviderSnapshotRead} from '../../services/privateProviderSourceDisplay';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@workspace/replit-auth-web';
@@ -36,6 +52,11 @@ async function request<T>(path: string, body?: object): Promise<T> {
   return result as T;
 }
 
+export function ProviderSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: ProviderSourceKind }) {
+  const { user } = useAuth();
+  return user ? <PrivateSourceWorkspace key={[user.id, agencyId, kind].join(':')} agencyId={agencyId} kind={kind} /> : null;
+}
+function PrivateSourceWorkspace({ agencyId, kind }: { agencyId: string; kind: ProviderSourceKind }) {
 export function ProviderSourceWorkspace({
   agencyId, kind, expectedRegistryKey, readOnly = false,
 }: { agencyId: string; kind: ProviderSourceKind; expectedRegistryKey?:string; readOnly?: boolean }) {
@@ -58,12 +79,17 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
   const [busy, setBusy] = useState(false);
   const { title, icon: Icon, help } = headings[kind];
 
+  async function load() {
   const load = useCallback(async () => {
     setBusy(true);
     setMessage('');
     setDraft(undefined);
     setWorkspace(undefined);
     setHistory(undefined);
+    try { setWorkspace(await request<Workspace>(path)); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Provider source records could not be loaded.'); }
+    finally { setBusy(false); }
+  }
     try {
       const current=await request<Workspace>(providerSnapshotReadPath(agencyId,kind,expectedRegistryKey));
       assertProviderSnapshotRead(current,expectedRegistryKey);
@@ -79,6 +105,7 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
     setMessage('');
     setHistory(undefined);
     try {
+      const previous = await request<Workspace>(path + '?revision=' + revision);
       const previous = await request<Workspace>(providerSnapshotReadPath(agencyId,kind,expectedRegistryKey,revision));
       assertProviderSnapshotRead(previous,expectedRegistryKey,revision);
       if (previous.binding !== workspace.binding || !previous.snapshot) throw Error('The account or source revision changed.');
@@ -99,12 +126,14 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
     finally { setBusy(false); }
   }
   async function save() {
+    if (!workspace?.canWrite || !draft || !attested) return;
     if (readOnly || !workspace?.canWrite || !draft || !attested) return;
     setBusy(true);
     setMessage('');
     try {
       const { snapshot } = await request<{ snapshot: Report }>(path, {
         binding: workspace.binding, expectedRevision: workspace.snapshot?.revision ?? 0,
+        source, cohort, denialDefinition, attested, csv: draft.csv,
         source, sourceUrl, cohort, denialDefinition, attested, csv: draft.csv,
       });
       setWorkspace({ ...workspace, snapshot });
@@ -119,6 +148,16 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
   }
 
   const template = 'data:text/csv;charset=utf-8,' + encodeURIComponent(providerSourceHeadings[kind].join(',') + '\n');
+  const categories = kind === 'billing' ? payerCategories : equipmentCategories;
+  const providesDenials = kind === 'billing' && draft?.rows.some(row => row.initial !== null || row.final !== null);
+  return <details className="pr-panel" onToggle={event => {
+    if (event.currentTarget.open && !busy) void load();
+  }}>
+    <summary className="font-semibold"><Icon size={17} aria-hidden="true" /> {title}</summary>
+    <p>{help}</p>
+    {busy && <p role="status">Working with private provider records…</p>}
+    {message && <p role="status">{message}</p>}
+    {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>Refresh saved records</button>}
   const categoryList = kind === 'billing' ? ['Payers', payerCategories] as const
     : kind === 'clinical' ? ['Clinical measures', clinicalMeasures] as const
       : kind === 'inventory' || kind === 'purchases' ? ['Equipment categories', equipmentCategories] as const : undefined;
@@ -148,6 +187,12 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
           <button className="pr-source-link" type="button" disabled={busy} onClick={() => setHistory(undefined)}>Close revision history</button>
         </section>}
       </> : <p>No records have been saved to this profile for this category.</p>}
+      {workspace.canWrite && <details>
+        <summary>Import an authorized {kind === 'billing' ? 'billing' : 'agency'} CSV</summary>
+        <a href={template} download={kind + '-provider-template.csv'} className="pr-source-link">Download exact CSV template</a>
+        <p>{kind === 'billing' ? 'Payers' : 'Equipment categories'} · {categories.join(', ')}</p>
+        {kind === 'purchases' && <p>Event types · {purchaseEvents.join(', ')}</p>}
+        {kind === 'inventory' && <p>Coverage scope · {inventoryScopes.join(', ')}. Give a scope reference for any subset.</p>}
       {!readOnly && workspace.canWrite && <details>
         <summary>Import an authorized {kind} CSV</summary>
         <p>{help}</p>
@@ -187,6 +232,25 @@ function PrivateSourceWorkspace({ agencyId, kind, expectedRegistryKey, readOnly 
         </>}
       </details>}
     </>}
+  </details>;
+}
+
+function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: ProviderSourceRow[]; label: string }) {
+  const columns = kind === 'billing' ? [
+    ['start', 'Period start'], ['end', 'Period end'], ['payer', 'Payer category'], ['payerName', 'Payer or plan name'], ['claims', 'Claims'], ['adjudicated', 'Adjudicated'],
+    ['initial', 'Initial denials'], ['final', 'Final denials'], ['billed', 'Billed'], ['paid', 'Paid'],
+  ] : kind === 'inventory' ? [
+    ['asOf', 'As of'], ['category', 'Category'], ['manufacturer', 'Make'], ['model', 'Model'], ['owned', 'Owned units'], ['scope', 'Scope'], ['scopeReference', 'Scope reference'],
+  ] : [
+    ['eventDate', 'Event date'], ['event', 'Status'], ['reference', 'Source record'], ['category', 'Category'], ['manufacturer', 'Make'],
+    ['model', 'Model'], ['supplier', 'Supplier'], ['quantity', 'Units'], ['amount', 'Source amount'],
+  ];
+
+  function value(key: string, row: ProviderSourceRow) {
+    const cell = row[key];
+    if (cell === null || cell === '') return '—';
+    if (typeof cell !== 'number') return cell;
+    if (['billed', 'paid', 'amount'].includes(key)) return money.format(cell / 100);
     {!busy && <button type="button" className="pr-source-link" onClick={() => void load()}>{workspace ? 'Refresh saved records' : 'Retry saved records'}</button>}
   </section>;
 }

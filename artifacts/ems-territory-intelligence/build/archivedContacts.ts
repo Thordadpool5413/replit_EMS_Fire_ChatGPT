@@ -2,7 +2,7 @@ import {readFile} from './directBuildReads';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { DepartmentContact } from '../src/services/departmentBrief';
-import {nativeHeadquartersSiteKey,type NativeUsfaHeadquarters} from './stationHistory';
+import {nativeHeadquartersSiteKey,type OperatorIndex,type NativeUsfaHeadquarters} from './stationHistory';
 import { retainedNppesOrganizationFields } from '../src/services/retainedNppesOrganizationFields';
 import type { RetainedContactLocality } from '../src/services/countyPracticeLocations';
 
@@ -38,10 +38,11 @@ type NpiReport = {
 // Locality metadata is collected only during the existing checksum-verified
 // archive read. Do not add the raw address or a new provider association to
 // the emitted contact object.
-export async function archivedContacts(localities?: Map<string,RetainedContactLocality>,headquarters?:Map<string,NativeUsfaHeadquarters>) {
+export async function archivedContacts(localities?: Map<string,RetainedContactLocality>,headquarters?:Map<string,NativeUsfaHeadquarters>,operators?:OperatorIndex) {
   const result = new Map<string, DepartmentContact>();
   const fire = await archive<FireReport>('usfa-native-national', 'source/native-usfa.json');
   const sourceRows = new Map(fire.rows.map((r) => [r.sourceRowNumber, r.native]));
+  if(operators)for(const {native} of fire.rows)operators.observe(native);
   const nativeHq=(row:Record<string,string>):NativeUsfaHeadquarters=>({name:row['Fire dept name'],state:row['HQ state'],street:row['HQ addr1'],city:row['HQ city'],zip:row['HQ zip']});
   const siteCounts=new Map<string,number>();
   if(headquarters)for(const row of sourceRows.values()){
@@ -54,6 +55,7 @@ export async function archivedContacts(localities?: Map<string,RetainedContactLo
     const row = sourceRows.get(link.nativeSourceRowNumbers[0]);
     if (!row || link.primaryKey !== 'FDID:' + row['HQ state'] + ':' + row.FDID)
       throw Error('USFA contact identity mismatch');
+    operators?.accept(link.primaryKey,row);
     if(headquarters&&!row['HQ addr2']?.trim()){
       const hq=nativeHq(row),site=nativeHeadquartersSiteKey(hq);
       if(site&&siteCounts.get(site)===1)headquarters.set(link.primaryKey,hq);

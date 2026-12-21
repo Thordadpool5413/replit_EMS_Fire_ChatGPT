@@ -39,6 +39,12 @@ export class NationalReconciliation {
     assert.ok(!row.sourceCounty||this.countyState.has(row.sourceCounty),'Unknown source county');
     if(row.sourceCounties){assert.ok(!row.sourceCounty&&row.sourceState==='WA'&&['wa-rates','wa-contractors'].includes(dataset)&&row.waRateObservation,'Multiple source counties require the retained Washington service-county record');assert.ok(new Set(row.sourceCounties).size===row.sourceCounties.length&&row.sourceCounties.every(c=>this.countyState.get(c)===row.sourceState),'Invalid source county set');}
     const linked=row.status==='linked'||row.status==='geography_unresolved';
+    if(row.stationReviewGap){
+      const fdid=row.stationObservation?.reportedFdid.trim();
+      assert.ok(dataset==='historical-stations'&&row.status==='identity_conflict'&&fdid&&row.candidates?.length===1&&
+        row.candidates[0].state===row.sourceState&&row.candidates[0].route==='registry/usfa:'+row.sourceState+':'+fdid,
+        'A station review question requires a held, single matching department ID');
+    }
     if(row.stationIdentity)assert.ok(dataset==='historical-stations'&&row.stationObservation&&row.status==='linked'&&row.routes?.length===1&&row.stationIdentity.providerKey&&row.stationIdentity.basis,'Historical site identity requires an exact linked source row');
     assert.equal(Boolean(row.routes?.length),linked,'Verified route/status mismatch '+dataset+'/'+row.id);
     // Preserve the source family and its existing verified/held routes. These

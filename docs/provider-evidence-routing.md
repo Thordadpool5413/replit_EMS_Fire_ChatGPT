@@ -32,7 +32,7 @@ Open National intelligence, then Service evidence to verify. Select a count and 
 - Among profiles missing a designation, 2,068 explicitly report firefighting and 242 have EMS-only personnel. The groups overlap. The full population has 16,814 profiles with explicit firefighting and 3,620 with EMS-only staffing.
 - Of 32,401 missing a clinical level, 4,254 have an ALS or BLS billing clue. Of these, 3,286 have ALS codes and 4,008 have BLS codes. The groups overlap. Of 32,894 missing a transport role, 4,583 have relevant historical billing. Confirm the crew, operator and period. Keep reported nonmedical scope separate.
 - The 252 county cases after the two placements below split into 27 conflicts, 165 other cases with addresses, and 60 needing a site address. Confirm the physical site before changing county placement or coordinates.
-- The 101,969 held records comprise 90,396 unresolved identities, 9,564 conflicts, 1,654 ambiguous matches, 280 geography cases and 75 requiring eligibility review. They include 40,262 fire grant records and 35,977 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
+- The 101,211 held records comprise 90,396 unresolved identities, 8,806 conflicts, 1,654 ambiguous matches, 280 geography cases and 75 requiring eligibility review. They include 40,262 fire grant records and 35,219 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
 - Of 200 equipment references without confirmed operators, 185 are contracts and 15 are state EMS records. Confirm the buyer, receiving site and product before creating an inventory or replacement event.
 - Of the 319 empty paths, 178 have geographic evidence only, 99 have empty adapter inputs, 16 are empty in the retained federal editions, 24 fall outside the incident schema, one is a diagnostic and one has no structured narrative. Preserve geographic evidence at the correct level and keep empty fields available for future editions.
 
@@ -76,17 +76,32 @@ Run `python3 scripts/data/verify_commercial_scenarios.py` with the workspace dep
 
 ## Single-candidate review
 
-Of 10,317 records with one candidate at fca01bd, 1,189 now link to 1,163 distinct provider profiles in 47 jurisdictions. The remaining 9,128 include 9,121 historical stations and seven municipal billing records.
+The review started with 10,317 records at fca01bd. The first pass linked 1,189 rows to 1,163 profiles. The operator review at baseline 1d4fe8e linked another 758 historical rows. The remaining 8,370 include 8,363 historical stations and seven municipal billing records.
 
 Start in National intelligence, open the retained source records, select Historical stations, choose **Unresolved / review** and **One candidate to check**. The historical department ID filter separates the following cases within the selected geography.
 
 | ID comparison | Held | Why the record remains held |
 | --- | ---: | --- |
-| Same FDID | 7,921 | The number is present on the expected state route, but the operator or site did not pass the retained evidence checks. |
+| Same FDID | 7,163 | The number is present on the expected state route, but the operator or site did not pass the retained evidence checks. |
 | Different FDID or registry system | 149 | A physical site may be occupied by a successor. Confirm a dated relationship to the original operator. |
 | No historical FDID | 1,051 | The named parent and physical site need sufficient independent support. |
 
 Expand the verification question and compare the original address and ID with the directory entry. A search never changes an assignment. The seven municipal billing cases have their own question under Medicare and Medicaid. None contributes claims to the candidate department.
+
+### Historical operator review
+
+Select **Same FDID, operator unresolved** and use **First item to check** to narrow the list. Each held record appears once, under the first check it failed. Other issues may still apply. Open a row to see its original station information and a question for the territory manager. Search and filters never create a relationship.
+
+| First item | Rows | What to check |
+| --- | ---: | --- |
+| Operating name | 6,151 | Confirm the dated operator. A district, company and department may be different organizations. |
+| Direct department phone | 607 | Check for a site-specific line, a shared dispatch number, or a change in number. |
+| Locality | 246 | Compare the reported county, city and ZIP with the registry. |
+| Physical site | 159 | Check units, street details and competing occupants. |
+
+Of the original 7,921 matching IDs, 758 passed all checks across 48 jurisdictions. ATLAS compares the site-designated HIFLD line against the entire pinned USFA headquarters phone column, including rows without a provider route. The line must occur on one USFA row and have no competing site-reported FDID in the state archive. The USFA record must already have an exact FDID, state, name, city and ZIP connection to the directory. The historical record must agree on the state FDID, county, city, ZIP and distinctive operator name. Standard fire department and fire rescue wording is accepted only for an unambiguous operator. A competing site, unit detail or competing operator blocks this recovery.
+
+The resulting **Historical operator only** label appears in Stations and Discovery. The original address and phone remain historical. This evidence does not assign current station ownership, a station number, clinical scope, a service area, equipment, replacement spend or an opportunity. The comparison uses existing public records in memory. The review field contains only the category.
 
 ### Historical operators
 

@@ -1,5 +1,15 @@
 # Validation report
 
+## Archived operator comparison
+
+At baseline 1d4fe8e there were 7,921 held records with a single matching state FDID. The local production build linked 758 more historical observations across 758 providers in 48 jurisdictions. The historical ledger contains 17,736 linked rows, including 1,111 identity-only observations. Of the 758 additions, 745 also have a source county. Historical site geography stays separate from the provider directory.
+
+Passed locally with `pnpm run typecheck`, `node scripts/test-ems-unit.mjs` (1,269), Python unittest discovery in `scripts/data` (390), and `pnpm --dir artifacts/ems-territory-intelligence run build` with commercial and loader receipts. Regenerated and checked both root coverage reports with `scripts/report-project-coverage.py` and `scripts/report-intelligence-coverage.py`. The reports were unchanged. The retained input comparison increased the checked station measurement rows from 15,867 to 16,625. The measured truck field still has no usable value.
+
+Local Chromium checks at 1366 × 768 and 390 × 844 selected every populated matching-ID review category, verified its visible questions, switched to a different ID category and confirmed filter reset. Historical operator samples from AL, ME, NY and WY displayed the same archived association and limitations in Stations and Discovery. The expanded `scripts/check-department-workflows.mts` checks rendering and Discovery routing for each new operator link and matching-ID hold. The national validator independently compares the original public lines and their uniqueness, department keys, operator names and locality fields.
+
+The live app reported revision 3b37941 and 15,819 linked historical rows during a separate read-only check. The API root, health and readiness returned 200. This does not verify the new code in production. Replit was left unchanged.
+
 ## Historical station and state EMS award reconciliation
 
 Compared with fca01bd, the production build links 1,189 of the 10,317 single-candidate source rows across 1,163 profiles. The [review guide](docs/provider-evidence-routing.md#single-candidate-review) breaks down the station, grant and billing decisions. All 90,744 zero-candidate and 2,097 multiple-candidate records remain held, along with 9,128 single-candidate records. The 200 unlinked equipment records remain separate. Historical identity and award evidence do not assign a clinical level, transport service or current inventory.

@@ -18,6 +18,7 @@ export type HistoricStationSite = {
   ZIP: string;
   FDID: string;
   CONTDATE: number | null;
+  COUNTY?: string;
   FIPS?: string | null;
   GEOPREC?: string | null;
   NUMTRKS: number;
@@ -201,7 +202,38 @@ function sameFireDepartmentAtHeadquarters(a:string,b:string){
  const department=(s:string)=>s.match(/^(.+) fire (?:rescue(?: department)?|department(?: rescue)?)$/)?.[1];
  return !!department(a)&&department(a)===department(b);
 }
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address'|'fdid_operator_usfa_site'|'fdid_operator_usfa_station'|'operator_neris_site';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+// Compare public lines only in memory. A shared dispatch number must not
+// establish the operator of a station, even with a matching department ID.
+export function publicLine(raw:string|undefined){
+ if(!raw||!/^[+()0-9. \-]+$/.test(raw))return;
+ const n=raw.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
+ if(/^[2-9]\d{2}[2-9]\d{6}$/.test(n)&&!/(\d)\1{6}$/.test(n))return n;
+}
+export class OperatorIndex {
+ readonly phones=new Map<string, number>();
+ readonly addresses=new Map<string, Set<string>>();
+ readonly departments=new Map<string, {name:string;city:string;zip:string;county:string;line?:string}>();
+ observe(row:Record<string,string>){
+  const line=publicLine(row['HQ phone']);
+  if(line)this.phones.set(line,(this.phones.get(line)??0)+1);
+  const site=siteKey(row['HQ addr1'],row['HQ city'],row['HQ zip']);
+  if(!site)return;
+  const key=row['HQ state']+'/'+site;
+  const occupants=this.addresses.get(key)??new Set<string>();
+  occupants.add('FDID:'+row['HQ state']+':'+row.FDID);
+  this.addresses.set(key,occupants);
+ }
+ // Only the archive's exact FDID, state, name, city and ZIP crosswalk
+ // can enroll a department. Unmatched native rows still count above.
+ accept(key:string,row:Record<string,string>){
+  this.departments.set(key,{name:row['Fire dept name'],city:row['HQ city'],zip:row['HQ zip'],
+   county:row.County,line:publicLine(row['HQ phone'])});
+ }
+}
+function fireFamily(name:string){
+ return name.replace(/ fire (?:rescue(?: department)?|department(?: rescue)?)$/,' fire department');
+}
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address'|'fdid_operator_usfa_site'|'fdid_operator_usfa_station'|'operator_neris_site'|'archive_operator_line';stationReviewGap?:import('../src/services/stationHistory').StationReviewGap;claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -211,6 +243,7 @@ export function matchHistoricStations(
   confirmedNames:ReadonlyMap<string,readonly string[]>=new Map(),
   usfaHeadquarters:ReadonlyMap<string,NativeUsfaHeadquarters>=new Map(),
   legacy:readonly LegacyParent[]=[],
+  index?:OperatorIndex,
 ) {
   const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string; unit:string|null }[]>();
   for (const parent of parents) {
@@ -233,9 +266,20 @@ export function matchHistoricStations(
       if(k)legacyAtSite.set(k,[...(legacyAtSite.get(k)??[]),parent]);
     }
   }
+  const lineClaims=new Map<string,Set<string>>();
+  for(const row of sites){
+    const line=publicLine(row.TELEPHONE);
+    if(row.PHONELOC!=='YES'||!line)continue;
+    const ids=lineClaims.get(line)??new Set<string>();
+    ids.add(row.FDID.trim());
+    lineClaims.set(line,ids);
+  }
+  const families=new Map<string,number>();
   const operators=new Map<string,number>();
   for(const name of agencyNames.values()){
     const norm=historicOperator(name);
+    const family=fireFamily(norm);
+    families.set(family,(families.get(family)??0)+1);
     operators.set(norm,(operators.get(norm)??0)+1);
   }
   const results: Record<string, ArchivedStation[]> = {};
@@ -315,12 +359,32 @@ export function matchHistoricStations(
       clean&&claimed&&legacyMatch&&identical?'fdid_operator_usfa_station':
       clean&&identical&&site&&!site.unit?.trim()&&site.key===sole&&historicOperator(site.parent)===owner&&
       /^\d{5}(?:-\d{4})?$/.test(site.postal??'')?'operator_neris_site':undefined;
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':siteBasis;
+    // Deliberately assign only the historical operator. A headquarters
+    // phone corroborates identity but cannot locate a present-day station.
+    const gap=()=>{
+      const contact=claimed&&index?.departments.get(claimed);
+      if(!contact)return 'registry';
+      if(!distinctiveFireOperator(operator)||!distinctiveFireOperator(owner)||
+         historicOperator(contact.name)!==owner||fireFamily(operator)!==fireFamily(owner)||
+         families.get(fireFamily(owner))!==1)return 'operator';
+      if(!words(r.CITY)||!words(r.COUNTY)||words(r.CITY)!==words(contact.city)||
+         words(r.COUNTY)!==words(contact.county)||!/^\d{5}(?:-\d{4})?$/.test(contact.zip)||
+         !/^\d{5}(?:-\d{4})?$/.test(r.ZIP)||r.ZIP.slice(0,5)!==contact.zip.slice(0,5))return 'locality';
+      if(!clean||!k||[...(index?.addresses.get(state+'/'+k)??[])].some(key=>key!==claimed))return 'site';
+      const line=publicLine(r.TELEPHONE);
+      if(!line||r.PHONELOC!=='YES'||contact.line!==line||index?.phones.get(line)!==1||
+         lineClaims.get(line)?.size!==1)return 'line';
+      return undefined;
+    };
+    const sameId=!!claimed&&claimed===sole&&!!own;
+    const stationReviewGap=sameId?gap():undefined;
+    const phoneBasis=sameId&&!stationReviewGap?'archive_operator_line':undefined;
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':siteBasis??phoneBasis;
     if (!basis || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
-      dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
+      dispositions?.push({...sourceContext,...(stationReviewGap?{stationReviewGap}:{}),status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
-    const key = exact||additional||hqRecovery ? claimed! : basis===siteBasis?sole!:(site??sharedNamedSite)!.key;
+    const key = exact||additional||hqRecovery ? claimed! : basis===siteBasis||basis==='archive_operator_line'?sole!:(site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
     const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||operatorFormRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');

@@ -619,11 +619,32 @@ def validate(d):
         return (state," ".join(replacements.get(w,w) for w in hq_words(street).split()),hq_words(city),postal[:5])
     def hq_native_address(r):return hq_address(r["HQ addr1"],r["HQ city"],r["HQ state"],r["HQ zip"])
     hq_address_counts=Counter(k for r in native_fire_rows.values() if (k:=hq_native_address(r)))
+    # Count every native row, including ones without a canonical route.
+    # Keep telephone comparisons in memory. No phone values in audit logs.
+    def operator_phone(raw):
+        if not raw or re.search(r"[^0-9().+ \-]",raw):return None
+        digits=re.sub(r"[^0-9]","",raw)
+        if not re.fullmatch(r"1?[2-9]\d{2}[2-9]\d{6}",digits) or len(set(digits[-7:]))==1:return None
+        return digits[-10:]
+    def operator_family(name):
+        return re.sub(r" fire (?:department(?: rescue)?|rescue(?: department)?)$"," fire department",name)
+    native_phone_counts=Counter(operator_phone(r["native"]["HQ phone"]) for r in fire["rows"])
+    phone_operators=defaultdict(set)
+    for record in station_original.values():
+        if record["PHONELOC"]=="YES":
+            phone_operators[record["STATE"],operator_phone(record["TELEPHONE"])].add(record["FDID"].strip())
+    native_occupants=defaultdict(set)
+    for company in native_fire_rows.values():
+        key=hq_address(company["HQ addr1"],company["HQ city"],company["HQ state"],company["HQ zip"][:5])
+        if key:native_occupants[key].add("FDID:"+company["HQ state"]+":"+company["FDID"])
+    operator_sources={}
+    station_gaps={}
     hq_accepted={}
     for link in fire["baselineReconciliation"]:
         if link["outcome"]!="exact-fdid-state-name-city-zip" or len(link["nativeSourceRowNumbers"])!=1:continue
         r=native_fire_rows[link["nativeSourceRowNumbers"][0]]
         assert link["primaryKey"]=="FDID:"+r["HQ state"]+":"+r["FDID"]
+        operator_sources[link["primaryKey"]]=r
         k=hq_native_address(r)
         if k and hq_address_counts[k]==1 and not r["HQ addr2"].strip():hq_accepted[link["primaryKey"]]=r
     def hq_name(v):
@@ -790,6 +811,7 @@ def validate(d):
         native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
         catalog_names={row["ref"]["source"]+"/"+row["ref"]["id"]:historical_operator_form(row["name"]) for row in rows}
         unique_operators=Counter(catalog_names.values())
+        operator_families=Counter(operator_family(label) for label in catalog_names.values())
         registry_sites=site_index(st,"usfa-stations")
         current_sites=site_index(st,"neris-stations")
         emitted={}
@@ -802,6 +824,10 @@ def validate(d):
         assert len({v["sourceId"] for v in dispositions})==len(dispositions)
         assert set(emitted)=={v["sourceId"] for v in dispositions if v["status"]=="linked"}
         for entry in dispositions:
+            if "stationReviewGap" in entry:
+                assert entry["status"]=="identity_conflict" and entry["candidateKeys"]==[entry["claimedKey"]]
+                assert entry["stationReviewGap"] in {"registry","operator","locality","site","line"}
+                station_gaps[st+"/"+str(entry["sourceId"])]=entry["stationReviewGap"]
             if entry["status"] not in ("linked","no_historical_measure"):continue
             original=station_original[st+"/"+str(entry["sourceId"])]
             identity_only=entry["status"]=="no_historical_measure"
@@ -830,7 +856,7 @@ def validate(d):
                 assert entry["claimedKey"]==provider
                 assert provider in entry["candidateKeys"]
                 assert set(entry["candidateKeys"])=={provider}
-            if entry["basis"] in {"fdid_operator_usfa_site","fdid_operator_usfa_station","operator_neris_site"}:
+            if entry["basis"] in {"fdid_operator_usfa_site","fdid_operator_usfa_station","operator_neris_site","archive_operator_line"}:
                 # Reconstruct the full address independently of the candidate list.
                 basis=entry["basis"]
                 assert original["STATE"]==st and not (original.get("ADDRESS2") or "").strip()
@@ -849,7 +875,20 @@ def validate(d):
                 current=current_sites[address]
                 assert all(p["key"]==provider for p,c in usfa)
                 assert all(p["state"]==st and native_routes.get("NERIS:"+p["id"])==native_routes[provider] for p,c in current)
-                if basis=="fdid_operator_usfa_site":
+                if basis=="archive_operator_line":
+                    contact=operator_sources[provider]
+                    assert historical_operator_form(contact["Fire dept name"])==owner
+                    assert operator_family(owner)==operator_family(label)
+                    assert operator_families[operator_family(owner)]==1
+                    assert hq_words(original["COUNTY"]) and hq_words(original["COUNTY"])==hq_words(contact["County"])
+                    assert address[2]==hq_words(contact["HQ city"]) and address[3]==contact["HQ zip"][:5]
+                    assert re.fullmatch(r"\d{5}(?:-\d{4})?",contact["HQ zip"])
+                    assert not native_occupants[address]-{provider}
+                    assert not identity_only and original["PHONELOC"]=="YES"
+                    line=operator_phone(original["TELEPHONE"])
+                    assert line and line==operator_phone(contact["HQ phone"])==operator_phone(site["phone"])
+                    assert native_phone_counts[line]==1 and phone_operators[st,line]=={claimed}
+                elif basis=="fdid_operator_usfa_site":
                     native=hq_accepted[provider]
                     assert hq_native_address(native)==address and historical_operator_form(native["Fire dept name"])==owner
                     if owner!=label:
@@ -1763,6 +1802,13 @@ def validate(d):
                         if row["status"] in ("identity_unresolved","identity_conflict","ambiguous"):station_delivery["additional_held_native_county"]+=1
                 assert row.get("sourceCounty")==county and row.get("sourceCountyBasis")==basis,key
                 assert row.get("stationIdentity")==station_identity_expected.get(key),key
+                assert row.get("stationReviewGap")==station_gaps.get(key),key
+                candidates=row.get("candidates",[])
+                direct="registry/usfa:"+original["STATE"]+":"+original["FDID"].strip()
+                same_department=(row["status"]=="identity_conflict" and len(candidates)==1 and
+                    candidates[0]["state"]==original["STATE"] and candidates[0]["route"]==direct)
+                assert same_department==(key in station_gaps),key
+                if same_department:station_delivery["review:"+station_gaps[key]]+=1
                 station_delivery[row["status"]]+=1
                 if row.get("stationIdentity",{}).get("scope")=="historical-site-identity-only":station_delivery["identity_only"]+=1
                 if county:

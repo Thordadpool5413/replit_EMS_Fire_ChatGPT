@@ -88,6 +88,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
       <p className="pr-muted">{directory.stations.length} locations in the department directory. Shared stations retain their published relationship.</p>
       <ProviderSourceLink source={directory.source} />
       {directory.visitContact && <div className="pr-station-call">
+        <h3>{directory.visitContact.role}</h3><ContactLinks contact={directory.visitContact} />
         <h3>{[directory.visitContact.name, directory.visitContact.role].filter(Boolean).join(' · ')}</h3><ContactLinks contact={directory.visitContact} />
         <ProviderSourceLink source={directory.visitContact.source} />
         <p className="pr-muted">Call ahead for a station visit. This number reaches the published office.</p>
@@ -98,6 +99,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
           <h3>{station.name}</h3>
           <p className="pr-icon-heading"><MapPin size={15} aria-hidden="true" />{station.address}</p>
           {station.apparatus && <p className="pr-icon-heading"><CarFront size={15} aria-hidden="true" />{station.apparatus}</p>}
+          {station.activity && <dl className="pr-source-grid" aria-label={station.activity.period + ' station activity'}>
           <ProviderAssetAllocations evidence={evidence} station={station} source={directory.source}/>
           {station.activity && <dl className="pr-source-grid" aria-label={station.activity.period + ' station activity'}>
             <div><dt>Reporting period</dt><dd>{station.activity.period}</dd></div>
@@ -105,6 +107,7 @@ export function ProviderStations({ profile, evidence }: { profile: Pick<PublicPr
             <div><dt>Primary calls</dt><dd>{station.activity.primaryCalls.toLocaleString('en-US')}</dd></div>
             <div><dt>Responses with valid enroute time</dt><dd>{station.activity.responses.toLocaleString('en-US')}</dd></div>
           </dl>}
+          {station.contact && <><p className="pr-muted">{station.contact.role}</p><ContactLinks contact={station.contact} /></>}
           {station.contact && <><p className="pr-muted">{[station.contact.name, station.contact.role].filter(Boolean).join(' · ')}</p><ContactLinks contact={station.contact} /><ProviderSourceLink source={station.contact.source} /></>}
         </li>)}
       </ul>

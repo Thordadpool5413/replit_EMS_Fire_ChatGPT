@@ -164,6 +164,9 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 }
 
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
+  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
+  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })));
+  if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
   const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? []), ...(evidence?.serviceCapabilities ?? [])];
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
@@ -225,6 +228,7 @@ function Claims({ brief, evidence, loading, unavailable }: {
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
     <ProviderPublishedBilling evidence={evidence} />
+    {agency ? <CmsAmbulanceEvidencePanel agency={agency} autoLoad /> : <p className="pr-muted">No organization NPI linked to this public profile. Use the NPPES organization listing or the linked workspace account to look up reported Medicare service units and payments.</p>}
     {billingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
       matchSourceUrl={brief?.billingLink?.npi === npi ? brief.billingLink.corroborationUrl : undefined}
       matchBasis={brief?.billingLink?.npi === npi ? brief.billingLink.matchBasis : undefined} />)}

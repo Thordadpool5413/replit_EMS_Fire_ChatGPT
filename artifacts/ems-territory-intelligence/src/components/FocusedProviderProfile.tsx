@@ -2097,6 +2097,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
         )}
         </ProfileDetail>)}
 
+                {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi }} autoLoad/>}
+                {activeSection === 'medicare' && <>
+                  <ProviderPublishedBilling evidence={publicEvidence} />
+                  <ProviderBillingImport agency={agency} />
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
                 {activeSection === 'medicare' && <>
                   <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>
@@ -3607,6 +3611,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 function ProviderBillingImport({ agency }: { agency: Agency }) {
   const { user } = useAuth();
   if (!user) return null;
+  return <details className="pr-panel">
+    <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
+    <MedicareDenialImportPanel agencies={[agency]} />
+  </details>;
   return <>
     <details className="pr-panel">
       <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>

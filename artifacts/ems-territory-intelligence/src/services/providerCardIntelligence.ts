@@ -66,6 +66,7 @@ export function buildProviderCardFacts(evidence?: ProviderEvidence, agency?: Age
         label: providerEquipmentLabels[entry.category],
         value: [quantity, model].filter(Boolean).join(' · ') || entry.deployment || providerEquipmentLabels[entry.category],
         status: entry.status,
+        detail: [entry.details, details([
         detail: [entry.details, assetScopeLabels[equipmentAssetScope(entry)], details([
           ['Supplier', entry.supplier], ['Approved', entry.approvedOn], ['Purchased', entry.lastPurchasedOn], ['Paid', entry.paidOn],
           ['Owner', entry.owner], ['Maintainer', entry.maintainedBy], ['Acquired', entry.acquiredOn],

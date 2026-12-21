@@ -1,5 +1,5 @@
 import {SourceAccountComparison} from './SourceAccountComparison';
-import {equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
+import {candidateGroup,candidateLabels,type CandidateGroup,equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
 import {texasGrantAwardedOn} from '../services/retainedFundingSource';
 import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
 import {FederalGrantArchiveFields} from './RetainedFederalGrantArchive';
@@ -210,6 +210,16 @@ export function CommercialEquipmentGapQueue({state='all',county,category='all',s
   {open&&<EquipmentGapRecords key={[state,county,category,search].join('|')} region={state} county={county} category={category} search={search}/>}
  </details>;
 }
+function CandidateFilter({value,onChange,rows}:{value:CandidateGroup|'all';onChange:(v:CandidateGroup|'all')=>void;rows:Pick<Row,'candidates'>[]}){
+ const totals={none:0,one:0,many:0};
+ for(const row of rows)totals[candidateGroup(row)]++;
+ return <label className="block">Provider candidates
+   <select className="block min-h-11 max-w-full" value={value} onChange={e=>onChange(e.target.value as CandidateGroup|'all')}>
+    <option value="all">All candidate counts ({rows.length})</option>
+    {(Object.keys(candidateLabels) as CandidateGroup[]).map(k=><option value={k} key={k}>{candidateLabels[k]} ({totals[k]})</option>)}
+   </select>
+  </label>;
+}
 function EquipmentGapRecords({region,county,category,search}:{region:string;county?:string;category:string;search:string}){
  const q=useQuery({queryKey:['commercial-equipment-document-gaps',region,county],queryFn:({signal})=>loadEquipmentDocumentGaps(region,county,signal),staleTime:Infinity});
  const [filter,setFilter]=useState(category),[text,setText]=useState(search),[limit,setLimit]=useState(20);
@@ -217,7 +227,9 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
  const all=available.flatMap(({dataset,rows})=>selectEquipmentDocumentGaps(rows,region,county).map(row=>({dataset,row})));
  const [role,setRole]=useState('all');
  const matched=available.flatMap(({dataset,rows})=>selectEquipmentDocumentGaps(rows,region,county,filter,text).map(row=>({dataset,row})));
- const selected=matched.filter(({row})=>role==='all'||equipmentDocumentDisposition(row)===role);
+ const [group,setGroup]=useState<CandidateGroup|'all'>('all');
+ const byRole=matched.filter(({row})=>role==='all'||equipmentDocumentDisposition(row)===role);
+ const selected=byRole.filter(({row})=>group==='all'||candidateGroup(row)===group);
  return <section className="space-y-2 break-words min-w-0" aria-label="Unlinked equipment document research">
   <p className="text-xs">Original retained records without a verified provider route. Review the recipient, purchaser, operating end user and exact source document independently. Contract recipients may be suppliers; excluded and duplicate rows are not pursuit targets. Source geography is not service territory. Clinical and transport filters do not apply until identity is verified.</p>
   <p className="text-xs">Scope: {region==='all'?'National':region}{county?' · source county '+county:''} · three retained funding ledgers including native contract actions, not a complete equipment market or current opportunity census.</p>
@@ -225,6 +237,7 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
    {!!q.data?.unavailable.length&&<p role="alert">Incomplete source coverage: {q.data.unavailable.map(d=>equipmentGapLabels[d]).join(', ')} unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>}
    <p data-testid="unlinked-equipment-document-count" data-unlinked-count={all.length} data-matching-count={selected.length} data-coverage={q.data?.unavailable.length?'partial':'complete'}>{all.length.toLocaleString()} retained unlinked records in available ledgers · {selected.length.toLocaleString()} matching records.</p>
    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">{equipmentGapDatasets.map(d=><div key={d}><dt>{equipmentGapLabels[d]}</dt><dd>{q.data?.unavailable.includes(d)?'Unavailable':all.filter(r=>r.dataset===d).length.toLocaleString()}</dd></div>)}</dl>
+   <CandidateFilter value={group} onChange={v=>{setGroup(v);setLimit(20);}} rows={byRole.map(x=>x.row)}/>
    <label>Relationship to verify
     <select className="block max-w-full min-h-11" value={role} onChange={e=>{setRole(e.target.value);setLimit(20)}}>
      <option value="all">All records ({matched.length})</option>
@@ -267,6 +280,7 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
   const [status,setStatus]=useState('all');
   const [scope,setScope]=useState<ScopeKind|'all'>('all');
   const [search,setSearch]=useState('');
+  const [candidate,setCandidate]=useState<CandidateGroup|'all'>('all');
   const [step,setStep]=useState<Resolution|'all'>('all');
   const [equipmentFilter,setEquipmentFilter]=useState('all');
   const [limit,setLimit]=useState(50);
@@ -296,7 +310,8 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
     if(key)counts.set(key,(counts.get(key)??0)+1);
     return counts;
   },new Map<Resolution,number>());
-  const rows=step==='all'?matches:matches.filter(row=>resolutionFor(row)===step);
+  const byStep=step==='all'?matches:matches.filter(row=>resolutionFor(row)===step);
+  const rows=candidate==='all'?byStep:byStep.filter(row=>candidateGroup(row)===candidate);
   return <details data-testid="national-reconciliation"  data-reconciliation-state={region} data-reconciliation-county={county??''} data-reconciliation-route={route??''} className="pr-panel min-w-0" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><strong>National Intelligence Reconciliation Engine</strong></summary>
     <p className="pr-muted">Retained public evidence, classified at its original reporting grain. A linked record has a verified directory route, not necessarily a confirmed current operating relationship. Geography unresolved can retain a verified provider route. Source-reported geography is not proof of service area. Unresolved is not unavailable.</p>
@@ -312,11 +327,11 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
          <summary>{fmt(held.reduce((n,h)=>n+h.count,0))} source relationships awaiting resolution</summary>
          <p>Select a source to inspect the original records below. Geography can identify a source area without identifying the operator or equipment owner.</p>
          <div className="flex flex-wrap gap-2">{held.map(({id,count})=><button type="button" key={id} className="workspace-button min-h-11" onClick={()=>{
-          setSelected(id);setStep('all');setStatus('unresolved');setSearch('');setEquipmentFilter('all');setScope('all');setLimit(50);
+          setSelected(id);setStep('all');setCandidate('all');setStatus('unresolved');setSearch('');setEquipmentFilter('all');setScope('all');setLimit(50);
          }}>{data.datasets[id]?.label??id} · {fmt(count)}</button>)}</div>
         </details>}
-        <label>Inspect retained source records <select aria-label="Retained source dataset" value={selected} onChange={e=>{setSelected(e.target.value);setStep('all');setSearch('');setEquipmentFilter('all');setLimit(50);setStatus('all');setScope('all');}}><option value="">Select dataset</option>{Object.entries(data.datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}</select></label>
-        {selected&&<><label>Status <select aria-label="Retained source status" value={status} onChange={e=>{setStatus(e.target.value);setStep('all');setLimit(50);}}><option value="unresolved">Unresolved / review</option><option value="all">All statuses</option>{statusKeys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
+        <label>Inspect retained source records <select aria-label="Retained source dataset" value={selected} onChange={e=>{setSelected(e.target.value);setStep('all');setCandidate('all');setSearch('');setEquipmentFilter('all');setLimit(50);setStatus('all');setScope('all');}}><option value="">Select dataset</option>{Object.entries(data.datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}</select></label>
+        {selected&&<><label>Status <select aria-label="Retained source status" value={status} onChange={e=>{setStatus(e.target.value);setStep('all');setCandidate('all');setLimit(50);}}><option value="unresolved">Unresolved / review</option><option value="all">All statuses</option>{statusKeys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
           {!record&&geographicCounts&&<label>Geographic relationship <select value={scope} onChange={e=>{setScope(e.target.value as ScopeKind|'all');setLimit(50);}}><option value="all">All supported scopes</option>{scopeKeys.filter(k=>k!=='neither'||region==='all'&&!county).map(k=><option key={k} value={k}>{scopeLabels[k]}</option>)}</select></label>}
           {['funding-pa','funding-other','funding-state-ems'].includes(selected)&&<label>Equipment references <select aria-label="Retained equipment category" value={equipmentFilter} onChange={e=>{setEquipmentFilter(e.target.value);setLimit(50);}}><option value="all">All records</option><option value="aed">AEDs</option><option value="monitor">Cardiac monitors</option><option value="cpr">Mechanical CPR</option><option value="ventilator">Ventilators</option></select></label>}
           {!scopeMismatch&&source.data&&(steps.size>0||step!=='all')&&<label className="block">Next verification step
@@ -325,6 +340,7 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
             {(Object.keys(resolutionLabels) as Resolution[]).map(id=><option key={id} value={id}>{resolutionLabels[id]} ({steps.get(id)??0})</option>)}
            </select>
           </label>}
+          {!scopeMismatch&&source.data&&<CandidateFilter value={candidate} onChange={v=>{setCandidate(v);setLimit(50);}} rows={byStep}/>}
           <label>Search records <input aria-label="Search retained source records" value={search} onChange={e=>{setSearch(e.target.value);setLimit(50);}} placeholder="Source ID, reason, provider route, equipment model"/></label>
           <p><a href={reconciliationSourceLedgerHref(selected,region==='all'?undefined:region)} download>Download {region==='all'?'complete national':region+' state'} source ledger (compressed JSON)</a></p>
           {source.isError?<p role="alert">Source ledger unavailable. <button type="button" onClick={()=>void source.refetch()}>Retry</button></p>:source.isPending?<p role="status">Loading source ledger…</p>:scopeMismatch?<p role="alert">Source ledger and destination index disagree. Evidence cannot be certified for this view. <button type="button" onClick={()=>{void source.refetch();void nation.refetch();if(region!=='all')void local.refetch();}}>Retry</button></p>:<><p data-testid="scoped-source-count" data-source-scope={region}>{fmt(rows.length)} matching source records · {fmt(scopedRows.length)} retained at this destination</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source record</th><th>Status and reason</th><th>Provider relationship</th></tr></thead><tbody>{rows.slice(0,limit).map(row=><tr key={row.id} data-reconciliation-record={row.id}><td className="break-words">{row.id}{row.label&&<p>{row.label}</p>}{row.sourceScopeStates&&row.verifiedRouteCounties&&<div className="text-xs"><p>Source geography: {row.sourceScopeStates.join(', ')||'Not established'}{row.sourceCounty?' · county '+row.sourceCounty:''}</p><p>Verified provider-associated counties: {row.verifiedRouteCounties.join(', ')||'None established'}</p>{!record&&<p>{scopeLabels[independentRowScope(row,region,county)!]}</p>}</div>}<RetainedSourceRowFields row={row}/>{row.sourceCounties&&<p>Source-reported rate service counties (FIPS): {row.sourceCounties.join(', ')||'No exact match'}<small className="block">{row.sourceCountyBasis}</small></p>}{row.sourceCountyReported&&<p>Reported source jurisdiction: {row.sourceCountyReported}{row.sourceCounty?' · FIPS '+row.sourceCounty:' · county match unresolved'}{row.sourceCountyBasis&&<small className="block">{row.sourceCountyBasis}</small>}</p>}{!row.sourceCountyReported&&row.sourceCounty&&row.sourceCountyBasis&&<p>Source-address county: {row.sourceCounty}<small className="block">{row.sourceCountyBasis} · Not proof of provider identity, station or service area.</small></p>}{!!row.counties?.length&&<small>Associated county FIPS: {row.counties.join(', ')}</small>}</td><td>{labels[row.status]}<br/><small>{row.reason}</small><ResolutionStep dataset={selected} row={row}/></td><td>{row.routes?.map(r=><p key={r.state+'/'+r.route}><a href={href(r)+(data.datasets[selected]?.destination?'#'+data.datasets[selected].destination.section:'')}>{r.state}/{r.route}</a></p>)}{row.candidates?.map(r=><p key={r.state+'/'+r.route}><a href={href(r)}>Research candidate: {r.state}/{r.route}</a></p>)}</td></tr>)}</tbody></table></div>{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+50)}>Show more records</button>}</>}

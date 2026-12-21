@@ -6,8 +6,13 @@ export function ReviewBasis({review}:{review:DirectoryChecks['review']}){
  if(!review)return null;
  return <details data-testid="service-review-basis" className="min-w-0 break-words rounded border p-3">
   <summary className="cursor-pointer font-semibold">Service evidence · {review.label} ({review.basis.length})</summary>
+  {review.followUp&&<div className="py-2 space-y-1" data-testid="service-conversation" data-follow-up={review.followUp.key}>
+   <strong>{review.followUp.title}</strong>
+   <p>{review.followUp.question}</p>
+   <p className="text-sm">{review.followUp.planning}</p>
+  </div>}
   {review.basis.length?<><ul className="divide-y">{review.basis.map((text,i)=><li className="py-2 text-sm" key={i}>{text}</li>)}</ul>
-   <p className="text-xs">These records can describe different roles and dates. Billing, incident activity and registry categories do not establish current clinical authority or which organization transported patients.</p></>:
+   <p className="text-xs">Service units describe billing activity. They cannot be used as call counts. These records can describe different roles and dates. Billing, incident activity and registry categories do not establish current clinical authority or which organization transported patients.</p></>:
    <p>No additional billing, registry or incident clues in this comparison. Confirm the operating organization and its service agreement.</p>}
  </details>;
 }

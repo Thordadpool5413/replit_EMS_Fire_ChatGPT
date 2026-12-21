@@ -7,6 +7,12 @@ export const resolutionLabels={
 };
 export type Resolution=keyof typeof resolutionLabels;
 
+export const candidateLabels={none:'No candidate',one:'One candidate to check',many:'Several candidates to compare'};
+export type CandidateGroup=keyof typeof candidateLabels;
+export function candidateGroup(row:Pick<Evidence,'candidates'>):CandidateGroup{
+ const n=row.candidates?.length??0;
+ return n===0?'none':n===1?'one':'many';
+}
 export function resolutionFor(row:Evidence):Resolution|undefined{
  switch(row.status){
   case 'geography_unresolved':return 'geography';
@@ -22,7 +28,9 @@ export function resolutionFor(row:Evidence):Resolution|undefined{
 export function resolutionQuestion(dataset:string,row:Evidence){
  const step=resolutionFor(row);
  if(!step)return;
- const specific=step==='geography'?'Which physical address and county are documented for this site? Keep existing account links and verify any mailing address separately.':
+ const specific=step==='conflict'&&dataset==='historical-stations'?
+  'Which department operated the station on the archive date? Compare the original fire department ID, station address and operating dates. A single candidate can still have a conflicting identity.':
+  step==='geography'?'Which physical address and county are documented for this site? Keep existing account links and verify any mailing address separately.':
   step==='recipient'?'Who placed this order and where was it delivered? Match the purchase order and receiving record. A contract recipient may be the supplier.':
   step==='conflict'?'Which dated source identifier resolves the conflicting assignments? Preserve both records until the conflict is resolved.':
   step==='compare'?'Which candidate has the original identifier and matching operating site? Check the name, jurisdiction and date against each candidate.':

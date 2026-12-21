@@ -7,7 +7,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from functools import lru_cache
 
-LABELS = ('matched','single','identity','fireResponse','emsStaff','als','bls','transport','scope')
+LABELS = ('matched','single','identity','fireResponse','emsStaff','als','bls','transport','scope','pending','mixedTier','alsTier','blsTier',
+          'otherTier','staffLead','rosterLead','responseLead','registrationLead')
 TRANSPORT = {'A0426','A0427','A0428','A0429','A0430','A0431','A0433','A0434'}
 TAXONOMY = {'341600000X','3416A0800X','3416L0300X','3416S0300X'}
 
@@ -68,6 +69,7 @@ def verify_review(root):
                     if codes:
                         row=dict(npi=src['key'][4:],codes=codes,edition=src['date'] or 'Edition unknown')
                         if src['deactivated']: row['deactivated']=src['deactivated']
+                        if src['reactivated']: row['reactivated']=src['reactivated']
                         registry.append(row)
                 if (src['key'].startswith('STATE-EMS:') or (state=='NY' and src['source']=='Westchester Regional EMS Council' and src['key'].startswith('NY-WREMSCO:')) or (src['key'].startswith('TX-DSHS:') and src['credentialType'])):
                     entries.append((src['key'],src['source'],src['date'] or 'Edition unknown'))
@@ -82,6 +84,7 @@ def verify_review(root):
                     rescue=True
                     assert actual['rescue']==dict(fdid=fdid,count=r,total=n,year=2024),route
             assert rescue==('rescue' in actual)
+            lines=defaultdict(list)
             billed=defaultdict(set)
             for npi in facts['billingNpis']:
                 data=medicare(npi[1]).get(npi)
@@ -89,7 +92,8 @@ def verify_review(root):
                 for record in data[-1]:
                     if record[0] in TRANSPORT and (record[3] or 0)>0:
                         billed[npi].add(record[0])
-            assert actual['billing']==[dict(npi=n,year=2024,codes=sorted(billed[n])) for n in sorted(billed)],route
+                        lines[npi].append(dict(code=record[0],place=record[1],units=record[3]))
+            assert actual['billing']==[dict(npi=n,year=2024,codes=sorted(billed[n]),lines=sorted(lines[n],key=lambda x:(x["code"],x["place"]))) for n in sorted(billed)],route
             assert all(b['code'] in TRANSPORT for b in facts['transportBilling'])
             codes=set().union(*billed.values())
             registered={r['npi'] for r in registry if not r.get('deactivated')}
@@ -99,6 +103,19 @@ def verify_review(root):
             if any(n['fire'] for n in expected):flags.append('fireResponse')
             if not service['observations']:
                 flags.append('matched' if linked else 'single' if registry or billed or rescue or entries or staffed else 'identity')
+                if 'identity' not in flags:
+                    flags.append('pending')
+                    if codes:
+                        has_als=bool({'A0426','A0427','A0433'} & codes)
+                        has_bls=bool({'A0428','A0429'} & codes)
+                        flags.append({(True,True):'mixedTier',(True,False):'alsTier',
+                                      (False,True):'blsTier',(False,False):'otherTier'}[has_als,has_bls])
+                    elif staffed:flags.append('staffLead')
+                    elif entries:flags.append('rosterLead')
+                    elif rescue:flags.append('responseLead')
+                    else:
+                        assert registry
+                        flags.append('registrationLead')
             if not service['clinical']:
                 if codes.intersection({'A0426','A0427','A0433'}):flags.append('als')
                 if codes.intersection({'A0428','A0429'}):flags.append('bls')

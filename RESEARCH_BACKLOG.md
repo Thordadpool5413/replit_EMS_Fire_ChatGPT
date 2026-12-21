@@ -1,5 +1,11 @@
 # Research backlog
 
+## Remaining provider evidence after service routing
+
+Of the 27,865 profiles without an explicit service report, 10,795 lack a usable EMS clue in the retained comparison. The directory includes 10,718 fire and 77 combined organizations in that group. The checked native EMS capability fields are empty. Keep fire evidence visible and ask the operator about response and transport separately. A roster value of “None” in 15 Ohio records cannot supply a clinical tier.
+
+The Damascus, Ohio records disagree on ZIP and the comparison address lacks a mapped point. Confirm the physical site before assigning a county. All 200 unlinked equipment documents currently lack candidate routes. Compare the original order, receiving site and operating agency before creating any inventory relationship. The 319 empty provider paths retain their prior dispositions. Do not attach geographic aggregates to individual providers.
+
 ## December 7 retained NERIS incident identity review
 
 The current adapter has 16 incident-summary records without a unique verified provider route. A targeted exact-ID query against the public NERIS department layer returned one department for those IDs. `FD53039264` names Klickitat County Fire District #1 in Trout Lake, WA, at 2415 Highway 141. The district confirms that address as its operating station. The retained USFA source names the same district under `FDID:WA:20D01` and reports 2483 Highway 141. The retained department, station, and map shards do not contain the NERIS identity. The candidate stays visible at source-state scope. Obtain direct crosswalk or dated address evidence before publishing a provider relationship, and preserve each source address under its reported scope. The other 15 exact IDs returned zero department rows in this public query. Retain their original incident summaries and seek a dated department edition or an explicit identifier-change record. [NERIS department layer](https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0) · [District source](https://www.klickitatfiredistrict1.gov/about)

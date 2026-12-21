@@ -86,3 +86,50 @@ export function sharedAddressCounty(
  return {county,note:'Directory placement only. Same street and city'+(address.zip?' and ZIP':' (ZIP missing)')+' in '+evidence+
   '. No shared identity, service area or coordinates assumed. Confirm the operating site before visiting.'};
 }
+
+// Two retained spelling differences reviewed at address grain. Do not turn
+// "nearby spelling" into a general join, correct a source value or copy a pin.
+const localityReviews = new Map([
+  ['NPI:1093821431', {
+    state:'CT', zip:'06088', street:'25 SCHOOL ST', city:'EAST WINDOSR',
+    peer:'NPI:1114919305', locality:'EAST WINDSOR', county:'09110',
+  }],
+  ['NPI:1245409358', {
+    state:'WV', zip:'25125', street:'13175 CLAY HWY', city:'LIZEMORE',
+    peer:'FDID:WV:08104', locality:'LIZEMORES', county:'54015',
+  }],
+]);
+
+export function reviewedLocalityCounty(
+ key:string, state:string, locations:ReadonlyMap<string,SnapshotLocation>,
+ countyStates:ReadonlyMap<string,string>, countyNames:Readonly<Record<string,string>>,
+){
+ const review=localityReviews.get(key);
+ if(!review||review.state!==state||countyStates.get(review.county)!==state||!countyNames[review.county])return;
+ const source=locations.get(key),peer=locations.get(review.peer);
+ if(!source?.address||!peer?.address||source.key!==key||peer.key!==review.peer||
+    source.source!=='NPPES'||!source.sourceDate||!peer.sourceDate||source.status!=='no-match'||
+    source.match||source.sourceCounty||source.countyFips||
+    source.address.city.toUpperCase()!==review.city||peer.address.city.toUpperCase()!==review.locality)return;
+ const street=(s:string)=>s.trim().toUpperCase().replace(/ HIGHWAY$/,' HWY').replace(/ STREET$/,' ST');
+ const sameSite=(r:SnapshotLocation)=>r.address?.state===state&&r.address.zip===review.zip&&street(r.address.street)===review.street;
+ if(!sameSite(source)||!sameSite(peer))return;
+ for(const record of locations.values()){
+  if(!sameSite(record))continue;
+  if(record.state!==state||record.status==='review'||
+    [record.sourceCounty,record.countyFips].some(fips=>fips&&fips!==review.county))return;
+ }
+ let basis:string;
+ if(state==='CT'){
+  if(peer.source!=='NPPES'||peer.status!=='mapped'||peer.match?.method!=='nad-address-point'||
+     peer.countyFips!==review.county||peer.match.point.countyFips!==review.county||
+     peer.match.point.authority!=='State of Connecticut')return;
+  basis='National Address Database point '+peer.match.point.objectId;
+ }else{
+  if(peer.source!=='USFA'||peer.status!=='no-match'||peer.match||peer.sourceCounty!==review.county)return;
+  basis='USFA reported county';
+ }
+ return {county:review.county,note:'Directory placement only. Same street and ZIP in '+basis+' · '+peer.key+
+  ' ('+peer.sourceDate+'). Recorded localities differ ('+review.city+' / '+review.locality+
+  '). Confirm the physical site. No shared identity, service area or coordinates assumed.'};
+}

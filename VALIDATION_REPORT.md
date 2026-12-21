@@ -1,5 +1,16 @@
 # Validation report
 
+## Service follow-up and address review
+
+Baseline b5587c6. The audited frontend production build passed. Both coverage reports were regenerated and checked with `scripts/report-project-coverage.py` and `scripts/report-intelligence-coverage.py` against the combined build. County coverage is 45,329 of 45,581. The Connecticut and West Virginia directory notes preserve address spellings and leave coordinates unset.
+
+- `pnpm run typecheck`, the API build, `node scripts/test-ems-unit.mjs` (1,261 tests), the 390 Python tests, the health probe and local workspace persistence checks passed.
+- `cd scripts && node --import tsx check-department-workflows.mts` exercised 45,581 profiles and 182,324 product plans. Among 17,070 follow-ups, 172 lack counties, 3,470 lack points, 2,638 have funding and 16 have equipment evidence. These sets overlap. The 103,158 held source records include 10,317 with one candidate. All 200 unlinked equipment documents lack a retained candidate.
+- `python3 scripts/data/verify_commercial_scenarios.py` passed 25,000 synthetic score and finance cases, 1,000 pipeline books and 752 deadline cases. A separate count from the equipment records matched vendor totals across 12,784 geography and product combinations. Sparse observations limit market interpretation.
+- Local Chromium checks at 390 and 1,366 pixels matched the starting question across Overview, Discovery and Sources for one profile in each group. The national list, Florida, Duval and Brevard counties, held station comparison, equipment comparison, and both new placement notes passed. Brevard returned two matching profiles and two primary map points. An isolated saved account preserved a single TPS entry after two adds and a reload, leaving the customer answer and account unchanged.
+
+GitHub check status is revision-specific. Live database recovery, deployed workflow behavior and comprehensive commercial certification remain open.
+
 ## December 6 responsive Home, county and mobile regression correction
 
 This bounded local UI slice fixes the tablet Home map controls being hidden at widths where the mobile “Map options” toggle is not rendered, keeps the phone provider-search target at least 44×44 px, and updates county-polish assertions to match the current Reports/Settings navigation and county inspection flow. The Home state-selection outline and county theme contrast checks were also revalidated. This does not close the broader design or provider-profile coverage requirements.

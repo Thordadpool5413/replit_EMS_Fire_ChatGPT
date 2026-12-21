@@ -4,10 +4,11 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {emptyReview,checkTrace,serviceReview,type ServiceTrace} from './serviceReviewEvidence';
+import {followUpKeys,firstFollowUp,serviceReviewNote,type FollowUp,emptyReview,checkTrace,serviceReview,type ServiceTrace} from './serviceReviewEvidence';
 import {directoryChecks} from './providerVerification';
 import {isCmsTransportService} from './cmsAmbulanceEvidence';
-import {attachDirectoryServiceEdition,type DirectoryProvider} from './providerCatalog';
+import {candidateGroup,resolutionQuestion} from './relationshipResolution';
+import {attachDirectoryServiceEdition,filterProviders,matchesDirectoryServiceFilter,DEFAULT_DIRECTORY_SERVICE_FILTER,type DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 import {measureProviderSegmentation,validateServiceSegmentationEdition} from './providerSegmentationCoverage';
 import {ReviewBasis} from '../components/profile/ProviderFieldChecks';
@@ -25,7 +26,8 @@ test('a registry category and two historical billing tiers are clues, never an A
  const before=JSON.stringify(service);
  const [row]=attachDirectoryServiceEdition([p],'ME',{schemaVersion:1,state:'ME',byRoute:{[route]:service},reviewByRoute:{[route]:observed}});
  const checks=directoryChecks(row);
- assert.deepEqual(checks.review?.flags,{fireResponse:false,emsStaff:false,matched:true,single:false,identity:false,als:true,bls:true,transport:true,scope:false});
+ assert.deepEqual(checks.review?.flags,{mixedTier:true,pending:true,alsTier:false,blsTier:false,otherTier:false,staffLead:false,
+  rosterLead:false,responseLead:false,registrationLead:false,fireResponse:false,emsStaff:false,matched:true,single:false,identity:false,als:true,bls:true,transport:true,scope:false});
  const html=renderToStaticMarkup(<ReviewBasis review={checks.review}/>);
  for(const term of ['A0427 ALS','A0428 BLS','Land ambulance','Test release','2024'])assert.ok(html.includes(term));
  assert.ok(checks.items.find(i=>i.id==='clinical')?.question.includes('ALS and BLS'));
@@ -93,4 +95,63 @@ test('NERIS firefighting and EMS-only personnel are separate from training, clin
  assert.equal(serviceReview(service,{...t,rescue:{fdid:'12345',count:2,total:4,year:2024}}).matched,true);
  fixture.jurisdiction='WA';
  assert.throws(()=>serviceTrace(ref,facts,[],{},native));
+});
+
+test('one review conversation per unreported agency, including overlapping evidence',()=>{
+ const rescue={fdid:'12345',year:2024,count:2,total:8};
+ const roster=[{key:'STATE-EMS:fixture',source:'Roster',edition:'2026',description:'Agency roster entry only'}];
+ const staff=[{id:'FD00000000',date:'2026-10-01',fire:[],staff:{pt:1}}];
+ const billed=(...codes:string[])=>({...observed,roster,neris:staff,rescue,billing:[{...observed.billing[0],codes}]});
+ const rows:[FollowUp,ServiceTrace][]=[
+  ['mixedTier',billed('A0426','A0429')],['alsTier',billed('A0433','A0434')],
+  ['blsTier',billed('A0428','A0431')],['otherTier',billed('A0430','A0434')],
+  ['staffLead',{...base,neris:staff,roster,rescue}],['rosterLead',{...base,roster,rescue}],
+  ['responseLead',{...base,rescue,registry:observed.registry}],['registrationLead',{...base,registry:observed.registry}],
+ ];
+ assert.equal(rows.length,followUpKeys.length);
+ for(const [lead,t] of rows){
+  const record={...p,serviceClassification:service,serviceTrace:checkTrace(t,ref)};
+  const note=serviceReviewNote(service,t);
+  assert.deepEqual(followUpKeys.filter(k=>note.flags[k]),[lead]);
+  assert.equal(firstFollowUp(note.flags),lead);
+  assert.equal(directoryChecks(record).items.find(q=>q.id==='designation')?.question,note.followUp?.question);
+  for(const key of followUpKeys)assert.equal(matchesDirectoryServiceFilter(record,{...DEFAULT_DIRECTORY_SERVICE_FILTER,review:key}),key===lead);
+  assert.ok(matchesDirectoryServiceFilter(record,{...DEFAULT_DIRECTORY_SERVICE_FILTER,review:'pending'}));
+  assert.equal(matchesDirectoryServiceFilter(record,{...DEFAULT_DIRECTORY_SERVICE_FILTER,clinical:'ALS',review:'pending'}),false);
+  assert.equal(serviceReviewNote({...service,observations:[{} as never]},t).followUp,undefined);
+ }
+ assert.equal(serviceReviewNote(service,base).followUp,undefined);
+ assert.equal(matchesDirectoryServiceFilter({...p,serviceClassification:service},{...DEFAULT_DIRECTORY_SERVICE_FILTER,review:'pending'}),false);
+});
+
+test('the directory preserves billing units and scopes search to the exact provider',()=>{
+ const line={code:'A0427',place:'F',units:17.5};
+ const evidence=(lines:typeof line[])=>({...observed,billing:[{...observed.billing[0],codes:['A0427'],lines}]});
+ for(const rows of [[],[line,line],[{...line,place:'X'}],[{...line,units:0}],[{...line,code:'A0429'}]]){
+  assert.throws(()=>checkTrace(evidence(rows),ref));
+ }
+ const trace=checkTrace(evidence([line]),ref);
+ const record={...p,serviceClassification:service,serviceTrace:trace};
+ assert.ok(serviceReviewNote(service,trace).basis.some(v=>v.includes('A0427 (F) 17.5')));
+ for(const query of ['A0427','0000000000']){
+  const scope={category:'all' as const,query,countyFips:'23001',serviceFilter:{...DEFAULT_DIRECTORY_SERVICE_FILTER,review:'pending' as const}};
+  assert.deepEqual(filterProviders([record,p],scope),[record]);
+  assert.deepEqual(filterProviders([record],{...scope,countyFips:'23003'}),[]);
+  assert.equal(compareAccounts({id:'test'},'ME',[record],query)[0].status,'Directory search only');
+ }
+ const malformed={...emptyReview(),pending:1,matched:1};
+ const summary=measureProviderSegmentation([record]);
+ assert.throws(()=>validateServiceSegmentationEdition({schemaVersion:2,state:'ME',summary,counties:{},review:{total:malformed,counties:{}}},'ME'));
+});
+
+test('a single historical candidate stays in conflict review',()=>{
+ const candidate={state:'ME',route};
+ assert.equal(candidateGroup({}),'none');
+ assert.equal(candidateGroup({candidates:[candidate]}),'one');
+ assert.equal(candidateGroup({candidates:[candidate,{state:'WA',route:'registry/fixture'}]}),'many');
+ const source={candidates:[candidate],status:'identity_conflict' as const};
+ const step=resolutionQuestion('historical-stations',source);
+ assert.equal(step?.step,'conflict');
+ assert.match(step!.question,/archive date/);
+ assert.equal(compareAccounts({...source,id:'test'},'ME',[p],'')[0].status,'Retained candidate');
 });

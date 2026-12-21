@@ -25,6 +25,7 @@ import {
 import { providerProfileHref, type ProviderProfileRef } from '../navigation/providerProfileUrl';
 import type { CountyBoundaryNode } from '../services/countyBoundaryHierarchyService';
 import { countyViewport, mapWidth, mapHeight, worldPoint, type XY } from '../services/countyMapProjection';
+import {reviewLabels} from '../services/serviceReviewEvidence';
 import {serviceContextLabels} from './DirectoryServiceFilters';
 import {useServiceNavigation} from './ServiceNavigation';
 import {activeDirectoryServiceFilter, filterProviders, loadClassifiedProviderCatalog} from '../services/providerCatalog';
@@ -261,7 +262,7 @@ export function CountySiteMap({
         {layer==='Departments' && departments.data && <span>{pins.Departments.length} of {matches.length} department matches have a primary point here.
           {matches.length>pins.Departments.length?' Other matches have a secondary association or no point.':''}</span>}
         {layer==='Stations'&&parents.enabled&&<span>{parents.pending?'Loading parent departments…':'Filtered by parent department. Station capabilities remain unconfirmed.'}</span>}
-        {parents.enabled&&<span>{[category==='all'?'All organizations':category==='ems'?'EMS including Fire providers':'Fire and combined',filter.clinical==='unknown'?'Level not reported':filter.clinical,filter.transport==='unknown'?'Transport not reported':filter.transport,filter.context==='all'?'all':serviceContextLabels[filter.context]].filter(v=>v!=='all').join(' · ')}</span>}
+        {parents.enabled&&<span>{[category==='all'?'All organizations':category==='ems'?'EMS including Fire providers':'Fire and combined',filter.clinical==='unknown'?'Level not reported':filter.clinical,filter.transport==='unknown'?'Transport not reported':filter.transport,filter.context==='all'?'all':serviceContextLabels[filter.context],filter.review?reviewLabels[filter.review]:'all'].filter(v=>v!=='all').join(' · ')}</span>}
         {(parents.incomplete||((activeDirectoryServiceFilter(filter)||category==='ems')&&departments.data?.some(r=>!r.serviceClassification)))&&<span>Some classifications are unavailable. Results may be incomplete.</span>}
       </div>}
       <div className="cm-layers" role="group" aria-label="County map layers">

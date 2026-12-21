@@ -1,3 +1,4 @@
+import {firstFollowUp,followUpLabels,serviceReview} from '../../services/serviceReviewEvidence';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import React, { type ReactNode } from 'react';
 import {
@@ -206,6 +207,7 @@ export function ServiceBrief({
     : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
   const clinical=clinicalCoverageFlags(data?.evidence);
   const service=directoryRow?.serviceClassification??(data?classifyProviderServices(data.records,data.evidence):undefined);
+  const serviceLead=service&&directoryRow?.serviceTrace&&firstFollowUp(serviceReview(service,directoryRow.serviceTrace));
   const facts = selectFacts([...(data?.facts ?? []), ...workspaceFacts]),
     lead = facts[0],
     Lead = lead ? symbols[lead.kind] : ClipboardList;
@@ -266,6 +268,9 @@ export function ServiceBrief({
         </a>
       )}
       {status}
+      {serviceLead&&<a href={href+'#sources'} className="db-card-sources break-words" data-testid="service-lead-link">
+       Verify · {followUpLabels[serviceLead]}
+      </a>}
       {directoryRow?.serviceClassification
        ? <PublishedClassification record={directoryRow.ref} service={directoryRow.serviceClassification} compact/>
        : <ProviderServiceClassificationView record={ref} service={service??classifyProviderServices([])} compact/>}

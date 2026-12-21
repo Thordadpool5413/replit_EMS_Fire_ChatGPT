@@ -1,4 +1,4 @@
-import {serviceReview,reviewLabels} from './serviceReviewEvidence';
+import {serviceReview,reviewLabels,followUpLabels} from './serviceReviewEvidence';
 import type {ProviderFundingEvidence} from '../data/providerProfileEvidence';
 import {profileSourceKey} from './departmentIdentity';
 import {billedTier,isCmsTransportService,type BillingRow} from './cmsAmbulanceEvidence';
@@ -104,6 +104,9 @@ export function awardMatches(row:ProviderFundingEvidence,query:string){
   .some(v=>v?.toLowerCase().includes(query));
 }
 export const checks={
+ pending:reviewLabels.pending,...followUpLabels,
+ pendingCounty:'EMS follow-up · county needed',pendingPoint:'EMS follow-up · no map point',
+ pendingFunding:'EMS follow-up · funding records',pendingEquipment:'EMS follow-up · equipment records',
  designation:'No reported service designation',
  fireResponse:reviewLabels.fireResponse,emsStaff:reviewLabels.emsStaff,
  matched:reviewLabels.matched,single:reviewLabels.single,identity:reviewLabels.identity,
@@ -152,6 +155,11 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const equipment=categories?.includes('brief.equipment');
   const review=s&&p.serviceTrace?serviceReview(s,p.serviceTrace):undefined;
   const flags:Record<Check,boolean|undefined>={
+   pendingCounty:review&&review.pending&&!counties.length,pendingPoint:review&&review.pending&&!p.point,
+   pendingFunding:review&&review.pending&&categories?.includes('brief.funding'),
+   pendingEquipment:review&&review.pending&&equipment,
+   pending:review?.pending,mixedTier:review?.mixedTier,alsTier:review?.alsTier,blsTier:review?.blsTier,otherTier:review?.otherTier,
+   staffLead:review?.staffLead,rosterLead:review?.rosterLead,responseLead:review?.responseLead,registrationLead:review?.registrationLead,
    fireResponse:review?.fireResponse,emsStaff:review?.emsStaff,
    matched:review?.matched,single:review?.single,identity:review?.identity,alsReview:review?.als,blsReview:review?.bls,scopeReview:review?.scope,
    rescue,rescueWithoutDesignation:rescue&&s?s.observations.length===0:rescue===false?false:undefined,

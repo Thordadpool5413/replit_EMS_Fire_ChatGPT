@@ -21,7 +21,7 @@ export function serviceTrace(ref:ProviderProfileRef,facts:Facts,presence:string[
  for(const x of facts.sources){
   if(x.source==='CMS NPPES'&&/^NPI:\d{10}$/.test(x.key)){
    const codes=[...new Set((x.taxonomies??'').split(/,\s*/).filter(code=>Object.hasOwn(ambulanceCodes,code)))].sort();
-   if(codes.length)t.registry.push({npi:x.key.slice(4),edition:x.date??'Edition unknown',codes,...(x.deactivated?{deactivated:x.deactivated}:{})});
+   if(codes.length)t.registry.push({npi:x.key.slice(4),edition:x.date??'Edition unknown',codes,...(x.deactivated?{deactivated:x.deactivated}:{}),...(x.reactivated?{reactivated:x.reactivated}:{})});
   }
   if(x.source==='Texas DSHS source roster'&&x.credentialType&&x.key.startsWith('TX-DSHS:')){
    t.roster.push({key:x.key,source:x.source,edition:x.date??'Edition unknown',description:x.credentialType+
@@ -31,8 +31,10 @@ export function serviceTrace(ref:ProviderProfileRef,facts:Facts,presence:string[
   }
  }
  for(const npi of facts.medicareTransportNpis){
-  const codes=[...new Set(facts.transportBilling.filter(x=>x.npi===npi&&x.year===2024&&x.units>0).map(x=>x.code))].sort();
-  t.billing.push({npi,year:2024,codes});
+  const lines=facts.transportBilling.filter(x=>x.npi===npi&&x.year===2024&&x.units>0)
+   .map(({code,place,units})=>({code,place,units})).sort((a,b)=>a.code.localeCompare(b.code)||a.place.localeCompare(b.place));
+  const codes=[...new Set(lines.map(x=>x.code))].sort();
+  t.billing.push({npi,year:2024,codes,lines});
  }
  if(presence.includes('nfirs')){
   const fdid=ref.id.slice(8),pair=incidents?.[fdid];

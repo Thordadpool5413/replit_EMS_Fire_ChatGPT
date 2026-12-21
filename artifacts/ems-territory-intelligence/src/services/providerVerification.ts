@@ -38,10 +38,19 @@ export function directoryChecks(row:DirectoryProvider):DirectoryChecks{
     item.question='The linked billing records include '+levels+' in 2024. Which organization staffed those units, and what levels are authorized today?';
    }
    if(item.id==='transport'&&flags.transport)item.question='Who operated the vehicles behind the 2024 billed transports, and who handles transport today?';
-   if(item.id==='designation'&&flags.matched)item.question='Which organization provided EMS care, and which organization billed or supported the response?';
+   if(item.id==='designation'&&review.followUp){
+    item.question=review.followUp.question;
+    item.request+=' '+review.followUp.planning;
+   }
    if(item.id==='medical'&&flags.scope)item.question='Do the nonmedical report and historical activity describe different operators, dates or response roles?';
    if(item.id==='county'||item.id==='location')continue;
    const detail=review.basis.filter(b=>item.id==='clinical'||item.id==='transport'?b.startsWith('Medicare'):true);
+   if(item.id==='designation'&&review.followUp){
+    const key=review.followUp.key;
+    const first=key==='responseLead'?'NFIRS':key==='registrationLead'?'NPPES':key==='staffLead'?'NERIS':
+      key==='rosterLead'?row.serviceTrace?.roster[0]?.source:'Medicare';
+    if(first)detail.sort((a,b)=>Number(b.startsWith(first))-Number(a.startsWith(first)));
+   }
    if(detail.length)item.request+=' Check '+detail.slice(0,2).join(' / ')+(detail.length>2?' and '+(detail.length-2)+' more records in Sources.':'.');
   }
  }

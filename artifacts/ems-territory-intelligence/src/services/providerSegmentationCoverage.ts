@@ -1,4 +1,4 @@
-import {reviewKeys,type ReviewCount} from './serviceReviewEvidence';
+import {followUpKeys,reviewKeys,type ReviewCount} from './serviceReviewEvidence';
 import type {DirectoryServiceFilter} from './providerCatalog';
 import {CLINICAL_SERVICE_LEVELS,TRANSPORT_SERVICE_LEVELS,matchesProviderService} from './providerServiceClassification';
 import {equipmentDirectoryCounties,portfolioProviderKey,type PortfolioDirectoryProvider} from './portfolioEquipmentPriority';
@@ -75,13 +75,20 @@ export function validateServiceSegmentationEdition(value:unknown,state:string):S
   const check=(v:unknown,c:ServiceSegmentationSummary)=>{
    if(!isObject(v)||reviewKeys.some(k=>!Number.isSafeInteger(v[k])||Number(v[k])<0||Number(v[k])>c.providers)||
      Number(v.matched)+Number(v.single)+Number(v.identity)!==c.noSourceClassification||
+     Number(v.pending)!==Number(v.matched)+Number(v.single)||
+     followUpKeys.reduce((n,k)=>n+Number(v[k]),0)!==Number(v.pending)||
+     Number(v.mixedTier)+Number(v.alsTier)>Number(v.als)||Number(v.mixedTier)+Number(v.blsTier)>Number(v.bls)||
      Number(v.als)>c.clinicalUnreported||Number(v.bls)>c.clinicalUnreported||Number(v.transport)>c.transportUnreported||Number(v.scope)>c.noMedicalReported)
     throw Error('Invalid service follow-up totals');
   };
   const r=value.review;
   if(!isObject(r)||!isObject(r.counties)||Object.keys(r.counties).length!==Object.keys(value.counties).length)throw Error('Incomplete review geography');
   check(r.total,summary);
-  for(const [code,counts] of Object.entries(value.counties))check(r.counties[code],counts as ServiceSegmentationSummary);
+  for(const [code,counts] of Object.entries(value.counties)){
+   check(r.counties[code],counts as ServiceSegmentationSummary);
+   const local=r.counties[code] as ReviewCount,total=r.total as ReviewCount;
+   if(reviewKeys.some(k=>local[k]>total[k]))throw Error('County follow-up exceeds state population');
+  }
  }
  return value as ServiceSegmentationEdition;
 }

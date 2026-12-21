@@ -1,19 +1,21 @@
-import {reviewKeys,reviewLabels,serviceReview,serviceReviewNote} from '../services/serviceReviewEvidence';
+import {firstFollowUp,followUpKeys,followUpLabels,reviewKeys,reviewLabels,serviceReview,serviceReviewNote} from '../services/serviceReviewEvidence';
 import {ReviewBasis} from './profile/ProviderFieldChecks';
 import {rosterIdentity} from '../services/rosterOperatingNames';
 import {useServiceNavigation} from './ServiceNavigation';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
-import {loadClassifiedProviderCatalog,type DirectoryProvider} from '../services/providerCatalog';
+import {loadClassifiedProviderCatalog,type DirectoryServiceFilter,type DirectoryProvider} from '../services/providerCatalog';
 import {serviceMetrics} from '../services/providerSegmentationCoverage';
-type Metric=Omit<ReturnType<typeof serviceMetrics>['main'][number],'matches'>&{matches:(row:DirectoryProvider)=>boolean};
+type Metric=Omit<ReturnType<typeof serviceMetrics>['main'][number],'matches'|'filter'>&{filter:DirectoryServiceFilter;matches:(row:DirectoryProvider)=>boolean};
 
 export function DirectoryDesignation({row}:{row:DirectoryProvider}){
  const s=row.serviceClassification;
  if(!s)return <p>Service classification unavailable</p>;
+ const lead=row.serviceTrace&&firstFollowUp(serviceReview(s,row.serviceTrace));
  const pairs=[...new Set(s.observations.flatMap(o=>(o.clinical??[]).flatMap(level=>
   (o.transport??[]).map(mode=>level+' · '+mode))))];
  return <p className="text-sm break-words">Clinical: {s.clinical.join(', ')||'Not reported'} · Transport: {s.transport.join(', ')||'Not reported'}
+ {lead&&<span className="block font-medium" data-testid="directory-service-lead">Verify · {followUpLabels[lead]}</span>}
  {s.conflictingMedicalScope?' · Conflicting medical scope':s.noMedicalReported?' · No medical services reported':''}
  {s.communityParamedicine?' · Community paramedicine':''}
  {s.observations.some(o=>o.basis==='tx-provider-license')&&<span className="block">Texas EMS provider license on file. Confirm clinical level and transport separately.</span>}
@@ -46,6 +48,7 @@ function Matches({state,county,metric,national=false}:{state:string;county?:stri
  const rows=React.useMemo(()=>(q.data??[]).filter(r=>!county||r.county===county||r.otherPlaces?.some(place=>place.county===county)).filter(metric.matches).sort((a,b)=>a.name.localeCompare(b.name)),[q.data,county,metric]);
  if(q.isPending)return <p role="status">Loading providers…</p>;
  if(q.isError)return <button type="button" onClick={()=>void q.refetch()}>Directory unavailable. Retry</button>;
+ if(metric.filter.review&&q.data.some(r=>!r.serviceTrace))return <p role="alert">Service evidence is incomplete for this state. Reload the directory before reviewing results.</p>;
  return <><p role="status">{state} {county} · {metric.label} · {rows.length.toLocaleString('en-US')} matches</p>
  {!national&&rows.length!==metric.count&&<p role="alert">The directory and summary counts differ. Reload to check the current edition.</p>}
  <ul className="space-y-2">{rows.slice(0,limit).map(row=><li className="break-words" data-service-route={[row.ref.state,row.ref.source,row.ref.id].join('/')} key={row.ref.source+'/'+row.ref.id}>
@@ -69,9 +72,11 @@ function ClassificationSummary({state,county}:{state:string;county?:string}){
  const {main,details}=serviceMetrics(counts);
  const trace=county?q.data?.review?.counties[county]:q.data?.review?.total;
  const followUp:Metric[]=trace?reviewKeys.map(key=>({
-  label:reviewLabels[key],count:trace[key],filter:{context:'all',clinical:'all',transport:'all'},
+  label:reviewLabels[key],count:trace[key],filter:{context:'all',clinical:'all',transport:'all',review:key},
   matches:row=>!!row.serviceTrace&&!!row.serviceClassification&&serviceReview(row.serviceClassification,row.serviceTrace)[key],
  })):[];
+ const conversations=followUp.filter(m=>followUpKeys.some(k=>m.filter.review===k)||m.filter.review==='pending');
+ const evidence=followUp.filter(m=>!conversations.includes(m));
  const dl=(rows:Metric[])=> <dl className="cg-coverage__metrics">{rows.map(m=><div key={m.label}>
  <dt>{m.label}</dt><dd><button type="button" className="min-h-11 underline disabled:no-underline" disabled={!m.count}
  aria-label={m.label+' · '+m.count+' providers'} aria-pressed={selected===m.label}
@@ -87,9 +92,15 @@ function ClassificationSummary({state,county}:{state:string;county?:string}){
  <p>Select a count to browse providers. Clinical and transport lists can overlap. Pairings require the same source designation.</p>
  {dl(main)}{results(main)}
  {trace&&<details data-testid="service-review-geography"><summary>Service evidence to verify</summary>
+ <section className="my-2 min-w-0" data-testid="service-follow-up">
+ <h5 className="font-semibold">Start a service conversation</h5>
+ <p>Each profile with an EMS clue and no reported service designation appears once below the total. Start with billing, then staffing, roster, response history or registration. Open Sources for the other records.</p>
+ {dl(conversations)}{results(conversations)}
+ </section>
+ <h5 className="font-semibold">Compare supporting records</h5>
  <p>For the {counts.noSourceClassification.toLocaleString('en-US')} profiles without a designation, the first three counts separate matching source types, other records and organization only. Firefighting, staffing, billing and scope counts cover the entire directory and can overlap.</p>
  <p>Multiple sources means matching registration and billing NPIs, or at least two of rescue/EMS activity, EMS-only staffing and ambulance records. Confirm the operator and date before assigning a role.</p>
- {dl(followUp)}{results(followUp)}</details>}
+ {dl(evidence)}{results(evidence)}</details>}
  <details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}{results(details)}</details>
  <p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
 }

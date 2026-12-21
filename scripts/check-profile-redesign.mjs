@@ -147,6 +147,40 @@ try {
     await waitFor(cdp,'!'+get(result),'close county service results');
     await ev('(()=>{const panel='+get(target)+'.closest("details");if(!panel.open)panel.querySelector("summary").click()})()');
     await waitFor(cdp, get(target)+'.getClientRects().length > 0', 'visible service pairing control');
+    // A follow-up count must filter the same directory and map without manufacturing a designation.
+    const evidence=(await loadEdition('service-classification-FL')).reviewByRoute;
+    const pending=rows.filter(row=>{
+      if(row.county!=='12009'&&!row.otherPlaces?.some(p=>p.county==='12009'))return false;
+      const id=row.ref.source+'/'+row.ref.id,t=evidence[id];
+      return !services[id].observations.length && !!(t.billing.length || t.registry.length || t.roster.length ||
+        t.rescue || t.neris.some(n=>Object.keys(n.staff).length));
+    });
+    assert.ok(pending.length>0,'Brevard needs a retained service review fixture');
+    const wanted=pending.map(row=>'FL/'+row.ref.source+'/'+row.ref.id).sort();
+    const panel=root+' [data-testid=service-review-geography]';
+    const select=get(directory+'select[aria-label="Directory follow-up evidence"]');
+    const button=get(panel+' [data-testid=service-follow-up] button');
+    await ev('(()=>{const p='+get(panel)+';if(!p.open)p.querySelector("summary").click()})()');
+    await waitFor(cdp,button+'?.getClientRects().length>0','visible service review total',15000);
+    assert.equal(await ev(button+'.textContent.trim()'),wanted.length.toLocaleString('en-US'));
+    await ev(button+'.click()');
+    const pointCount=pending.filter(row=>row.point&&row.county==='12009').length;
+    await waitFor(cdp,select+'?.value==="pending" && '+clinical+'?.value==="all" && '+mode+'?.value==="all" && '+
+      count+'?.textContent==="'+wanted.length+'" && '+pins+'?.textContent==="'+pointCount+'"',
+      'EMS review count reaches county filters and primary map points',30000);
+    const serviceLinks='Array.from(document.querySelectorAll(".territory-explorer-screen .dd-cards [data-testid=service-lead-link]"),a=>a.href)';
+    const actual=[];
+    while(actual.length<wanted.length){
+      await waitFor(cdp,serviceLinks+'.some(href=>!'+JSON.stringify(actual)+'.includes(href))','exact service review card links',30000);
+      const urls=await ev(serviceLinks);
+      actual.push(...urls);
+      if(actual.length<wanted.length)await ev(get(directory+'.dd-pages button:last-child')+'.click()');
+    }
+    assert.ok(actual.every(href=>new URL(href).hash==='#sources'));
+    assert.deepEqual(actual.map(href=>new URL(href).searchParams.get('profile')).sort(),wanted);
+    await ev(button+'.click()');
+    await waitFor(cdp,select+'?.value===""','clear service follow-up filter',15000);
+    console.log('PASS: service review matches canonical county cards, source links and available map points');
   }
   const cocoa = new URL('?profile=FL/state-ems/518',base);
   await reads.collect();

@@ -1,3 +1,4 @@
+import {traceSearchTerms} from '../services/serviceReviewEvidence';
 import {directoryChecks} from '../services/providerVerification';
 import {FieldCheckList,ReviewBasis} from './profile/ProviderFieldChecks';
 import {providerCurrency} from '../services/providerCardIntelligence';
@@ -45,7 +46,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
- const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
+ const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...traceSearchTerms(r.provider.serviceTrace),...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
  const missing=rows.some(r=>r.flags[check]===undefined);
  const loading=(check==='rescue'||check==='rescueWithoutDesignation')?activity.isFetching||categories.isFetching:
   (check==='awards'||check==='descriptions'||check==='adjustments')?awards.isFetching||categories.isFetching:
@@ -71,12 +72,12 @@ function ReviewList({state,county}:{state:string;county?:string}){
     <option value="all">All statuses</option>{TRANSPORT_SERVICE_LEVELS.map(v=><option key={v}>{v}</option>)}<option value="unknown">No status reported</option>
    </select></label>
    <label>Review focus<select value={check} onChange={e=>{setCheck(e.target.value as Check);setLimit(12)}}>
-    {(Object.keys(checks) as Check[]).filter(k=>!county||k!=='unassigned').map(k=>{
+    {(Object.keys(checks) as Check[]).filter(k=>!county||!['unassigned','pendingCounty','disputedCounty','locatedCounty','missingSite'].includes(k)).map(k=>{
      const available=rows.every(r=>r.flags[k]!==undefined);
      return <option key={k} value={k} disabled={!available}>{checks[k]} · {available?rows.filter(r=>r.flags[k]).length:'unavailable'}</option>;
     })}
    </select></label>
-   <label>Find a department<input type="search" placeholder="Name, location, NPI, award or project" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
+   <label>Find a department<input type="search" placeholder="Name, location, NPI, billing code or award" value={term} onChange={e=>{setTerm(e.target.value);setLimit(12)}}/></label>
   </div>
   {kind==='ems-scope'&&<p>Includes EMS and combined organizations plus fire departments reporting clinical, transport or community paramedicine services. Confirm the current service level with the operator.</p>}
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}

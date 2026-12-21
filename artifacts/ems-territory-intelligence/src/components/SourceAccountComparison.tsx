@@ -32,7 +32,7 @@ function Comparison({row}:{row:ComparisonInput}){
    </select>
   </label>
   <label className="block">Search directory for comparison
-   <input className="block min-h-11 w-full" type="search" placeholder="Identifier, name, alias, city or ZIP" disabled={!state}
+   <input className="block min-h-11 w-full" type="search" placeholder="Name, ID, NPI, billing code, city or ZIP" disabled={!state}
     value={query} onChange={e=>{setQuery(e.target.value);setLimit(5)}}/>
   </label>
   {state&&(directory.isError?<button type="button" className="workspace-button" onClick={()=>void directory.refetch()}>Directory unavailable. Retry</button>:

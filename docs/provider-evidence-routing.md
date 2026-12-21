@@ -31,8 +31,8 @@ Open National intelligence, then Service evidence to verify. Select a count and 
 
 - Among profiles missing a designation, 2,068 explicitly report firefighting and 242 have EMS-only personnel. The groups overlap. The full population has 16,814 profiles with explicit firefighting and 3,620 with EMS-only staffing.
 - Of 32,401 missing a clinical level, 4,254 have an ALS or BLS billing clue. Of these, 3,286 have ALS codes and 4,008 have BLS codes. The groups overlap. Of 32,894 missing a transport role, 4,583 have relevant historical billing. Confirm the crew, operator and period. Keep reported nonmedical scope separate.
-- The 254 county cases split into 27 conflicts, 167 other cases with addresses, and 60 needing a site address. Confirm the physical site before changing county placement or coordinates.
-- The 103,160 held records comprise 90,396 unresolved identities, 10,723 conflicts, 1,654 ambiguous matches, 282 geography cases and 105 requiring eligibility review. They include 40,262 fire grant records and 37,136 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
+- The 252 county cases after the two placements below split into 27 conflicts, 165 other cases with addresses, and 60 needing a site address. Confirm the physical site before changing county placement or coordinates.
+- The 103,158 held records comprise 90,396 unresolved identities, 10,723 conflicts, 1,654 ambiguous matches, 280 geography cases and 105 requiring eligibility review. They include 40,262 fire grant records and 37,136 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
 - Of 200 equipment references without confirmed operators, 185 are contracts and 15 are state EMS records. Confirm the buyer, receiving site and product before creating an inventory or replacement event.
 - Of the 319 empty paths, 178 have geographic evidence only, 99 have empty adapter inputs, 16 are empty in the retained federal editions, 24 fall outside the incident schema, one is a diagnostic and one has no structured narrative. Preserve geographic evidence at the correct level and keep empty fields available for future editions.
 
@@ -41,3 +41,35 @@ Open National intelligence, then Service evidence to verify. Select a count and 
 The independent Python comparison reconstructs group membership and geographic counts from the retained NERIS shards, original Medicare rows, NFIRS activity and linked eligibility records. The department workflow check compares the resulting review fields with rendered questions, saved-account field identities and commercial consumers. The two checks use the same canonical roster. They cannot establish a new real-world link where an original identifier is absent.
 
 Reproduce after an audited production build with `python3 scripts/data/verify_service_review.py`, `python3 scripts/data/verify_service_segmentation.py`, `node scripts/test-ems-unit.mjs` and `(cd scripts && node --import tsx check-department-workflows.mts)`. Production persistence, recovery, private API behavior and end-to-end release verification require separate checks on the corresponding deployed revision.
+
+## Service conversations
+
+At baseline b5587c6, the 4,653 profiles with corroborating sources and the 12,417 with other retained clues include 8,025 fire, 7,138 EMS and 1,907 combined organizations. Each profile appears in one starting group. Billing takes precedence, followed by EMS-only personnel, a roster, response history and registration. This order chooses a useful question and does not rank sales opportunities. Multiple billing tiers on a profile may belong to different billing NPIs.
+
+| Start with | Profiles | Ask about |
+| --- | ---: | --- |
+| ALS and BLS billing | 2,896 | Separate crews, operators and equipment pools |
+| ALS billing without BLS | 240 | ALS staffing, monitors and replacement dates |
+| BLS billing without ALS | 939 | AED coverage, handoff and intercept partners |
+| Air or specialty billing without either tier | 372 | Transport agreements, monitoring and ventilation |
+| EMS-only personnel | 237 | Units, response roles and training |
+| Agency roster | 237 | Operating authorization and receiving station |
+| Rescue or EMS responses | 7,812 | Medical response versus rescue and the transporting agency |
+| Ambulance registration | 4,337 | Billing identity, operator and purchasing authority |
+| **Distinct profiles** | **17,070** | **All other records remain available in Sources** |
+
+### Where to find the records
+
+Open Service evidence to verify and select the total or a starting group. The county directory and map use the same provider filter. Only a primary site with a point in that county receives a department pin. Station filters compare the actual parent. Clearing the selection restores the broader directory. Search by an original NPI, taxonomy, billing code, roster identifier or department identifier. In Department field review, narrow the group to profiles missing county placement or a map point, or those with funding or equipment records. These additional lists overlap. Among the 17,070 profiles, 13,600 have a primary point and 3,470 lack one. After the two directory placements, 172 still lack a county. The 4,447 profiles in the first four billing groups have 10,986 positive code and place-of-service lines across their retained billing records.
+
+The Sources and Overview panels keep original dated evidence next to the service question. Discovery and coaching use that question. Adding it to TPS is explicit. Saved account review uses the full route and field key and cannot silently change the imported designation. Published service units describe the billing NPI, reporting year, code and place of service. They are not counts of patients, calls or fleet units. The billing descriptions come from the retained 2024 Medicare edition. An intercept cannot supply the transport role. Reported NPI reactivation dates are visible alongside deactivations without assuming current operating authority.
+
+### County and relationship checks
+
+East Windsor in Connecticut has a retained address point on the same street and ZIP with a transposed city spelling. The West Virginia comparison uses the retained USFA county at the same street and ZIP under Lizemore and Lizemores. The review accepts only the specified source pair, address and county. It rejects conflicting counties and does not assign a point, merge identities or change the source spelling. The Ohio comparison remains open.
+
+The ledger and equipment panels can separate zero, one and multiple candidates within the current scope. A single candidate can still have a conflicting historical operator. Compare its station ID, date and address before linking. Never count a document as installed equipment based on candidate count.
+
+### Rechecking commercial calculations
+
+Run `python3 scripts/data/verify_commercial_scenarios.py` with the workspace dependencies installed. The script sends synthetic cases to the application functions in memory and compares the results with an independent Python calculation. It exercises four PulseIQ factors with the CMS denial weight disabled, half-up dollar recovery, replacement and credit limits, reported USD and CAD subtotals at active stages, and bid and contract date boundaries. The fixed date and seed make mismatches reproducible. A passing run does not verify live balances, market coverage, sales outcomes or access to private accounts.

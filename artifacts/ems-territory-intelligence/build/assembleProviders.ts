@@ -77,7 +77,7 @@ import {
   loadPublicProviderProfile,
   type PublicProviderProfile,
 } from '../src/services/publicProviderProfile';
-import { retainedStreetCounty, sharedAddressCounty } from './retainedStreetCounty';
+import { retainedStreetCounty, sharedAddressCounty, reviewedLocalityCounty } from './retainedStreetCounty';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
@@ -748,9 +748,12 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const matches=addressIdentity?addressContext.get(addressIdentity):undefined;
     const addressCounty=matches?.size===1?[...matches][0]:undefined;
     const existingCounty = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || censusAddressCounty || confirmedRoster || regionalCounty || addressCounty || '';
-    const streetReview = canUseFallback && !existingCounty && ref.source === 'registry' &&
-      !byParent.get(key)?.size && !evidence?.serviceAreas?.length && !sameStatePracticeCounties.size
-      ? retainedStreetCounty(key, state, locations.entries, censusCountyState, manifest.countyNames)
+    const compareStreet = canUseFallback && !existingCounty && ref.source === 'registry' &&
+      !byParent.get(key)?.size && !evidence?.serviceAreas?.length && !sameStatePracticeCounties.size;
+    const localityReview = compareStreet
+      ? reviewedLocalityCounty(key, state, locations.entries, censusCountyState, manifest.countyNames) : undefined;
+    const streetReview = compareStreet
+      ? localityReview ?? retainedStreetCounty(key, state, locations.entries, censusCountyState, manifest.countyNames)
         ?? sharedAddressCounty(key, state, locations.entries, censusCountyState, manifest.countyNames) : undefined;
     const county = existingCounty || streetReview?.county || '';
     const native = ref.source === 'registry' ? registryById.get(ref.id) : undefined;
@@ -855,7 +858,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
       city: p.city ?? '',
       zip: p.zip ?? '',
       county,
-      ...(streetReview ? { countyBasis: 'Street and city match · directory only' as const, countyReviewNote: streetReview.note }
+      ...(streetReview ? { countyBasis: localityReview ? 'Street and ZIP match · directory only' as const
+        : 'Street and city match · directory only' as const, countyReviewNote: streetReview.note }
         : countyBasis ? { countyBasis } : {}),
       ...(censusAddressMatch ? { countyMatchAddress: censusAddressMatch.matchedAddress } : {}),
       ...(countyConflict ? { countyConflict } : {}),

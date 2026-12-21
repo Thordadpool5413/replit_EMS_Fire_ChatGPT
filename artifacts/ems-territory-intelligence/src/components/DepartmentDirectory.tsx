@@ -104,7 +104,7 @@ export function DepartmentResults({
     : [],[evidenceCategory,evidenceIndex.data,query.data]);
   const candidates = useMemo(
     () =>
-      filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory)}).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
+      filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory||scope.serviceFilter?.review)}).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
         (a, b) =>
           a.name.localeCompare(b.name) ||
           a.ref.state.localeCompare(b.ref.state) ||
@@ -116,7 +116,7 @@ export function DepartmentResults({
     row.county !== scope.countyFips && !row.otherPlaces?.some(p => p.county === scope.countyFips)) : [];
   const matches = disputed.length ? candidates.filter(row => !disputed.includes(row)) : candidates;
   const [cursor, setCursor] = useState({ scope: '', page: 0 });
-  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context].join(
+  const signature = [stateKey, scope.category, scope.city, scope.countyFips, scope.query, scope.zip, scope.unassignedOnly,evidenceCategory,scope.serviceFilter?.clinical,scope.serviceFilter?.transport,scope.serviceFilter?.context,scope.serviceFilter?.review].join(
     '|',
   );
   const pages = Math.ceil(matches.length / 8),
@@ -136,8 +136,8 @@ export function DepartmentResults({
         </p>
       )}
       {unavailableEvidence.length>0&&<p role="alert">Provider evidence unavailable or incomplete for {unavailableEvidence.join(', ')}. Results from other loaded states remain available. <button type="button" onClick={()=>void evidenceIndex.refetch()}>Retry evidence</button></p>}
-      {(scope.category==='ems'||activeDirectoryServiceFilter(scope.serviceFilter))&&query.data?.records.some(row=>!row.serviceClassification)&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
-      {activeDirectoryServiceFilter(scope.serviceFilter)&&<p className="pr-muted">Filters use source-reported provider designations, not current operating authority or county-wide service coverage. Combined clinical/transport matches require the same source designation.</p>}
+      {(scope.category==='ems'||activeDirectoryServiceFilter(scope.serviceFilter))&&query.data?.records.some(row=>!row.serviceClassification||(scope.serviceFilter?.review&&!row.serviceTrace))&&<p role="status">Some loaded directory records lack a classification payload. They are not counted as source-reported unknown service levels. Reload the latest directory edition.</p>}
+      {activeDirectoryServiceFilter(scope.serviceFilter)&&<p className="pr-muted">Review filters use historical records. Verify the current operator and service level before planning. Combined clinical/transport matches require the same source designation.</p>}
       {scope.category==='ems'&&<p className="pr-muted">EMS includes EMS organizations, combined departments and Fire departments with reported medical capabilities. Choose EMS organization only to narrow the list.</p>}
       {disputed.length>0&&<details className="p-2" data-testid="disputed-county-matches">
         <summary>Review {disputed.length} disputed county matches outside the count</summary>

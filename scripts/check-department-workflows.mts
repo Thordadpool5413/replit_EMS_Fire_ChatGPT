@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {directoryChecks,directoryReviewFacts} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
 import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
 import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
-import {resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
+import {reviewKeys,followUpKeys} from '../artifacts/ems-territory-intelligence/src/services/serviceReviewEvidence';
+import {candidateGroup,resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
 import {measureCommercialCoverage} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
 import {createRequire} from 'node:module';
 import {ProductAccountQualificationPanel} from '../artifacts/ems-territory-intelligence/src/components/profile/ProductAccountQualificationPanel';
@@ -56,16 +57,23 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  assert.ok(!incidents.has(state+'/'+route));
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
-const totals={reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const totals={followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
+ heldCandidates:{none:0,one:0,many:0},equipmentCandidates:{none:0,one:0,many:0},reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const sharedCounties = new Map([['09130',1],['17197',1],['17063',1],['21173',1],['36117',1],['39071',1],['47031',1],['48295',1]]);
 let aliasReports=0;
 const expectedStreets = new Map([
+ ['CT/registry/nppes:1093821431', '09110'], ['WV/registry/nppes:1245409358', '54015'],
  ['CA/registry/nppes:1902077860', '06029'], ['NE/registry/nppes:1851467989', '31025'],
  ['OH/registry/nppes:1679624480', '39065'], ['SD/registry/nppes:1518473529', '46127'],
 ]);
 const now=Date.now();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
+ const reviewTotal=read('service-segmentation-'+state).review.total;
+ for(const review of reviewKeys){
+  const filtered=filterProviders(providers,{category:'all',serviceFilter:{review,context:'all',clinical:'all',transport:'all'}});
+  assert.equal(filtered.length,reviewTotal[review],state+' directory '+review);
+ }
  const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
  const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
  const activities=checkedActivityRows(state,providers,presence,read('nfirs-'+state));
@@ -129,6 +137,10 @@ for(const state of Object.keys(stateFips)){
     assert.equal(sharedCounties.get(p.county),1,route);
     sharedCounties.delete(p.county);
     assert.match(p.countyReviewNote!,/USFA reported county|Census address range/);
+   }
+   if(p.countyReviewNote?.startsWith('Directory placement only. Same street and ZIP')){
+    assert.equal(p.countyBasis,'Street and ZIP match · directory only',route);
+    assert.match(p.countyReviewNote,/Recorded localities differ/);
    }
    assert.ok(countyFips, route);
    assert.equal(p.county, countyFips, route);
@@ -202,6 +214,24 @@ for(const state of Object.keys(stateFips)){
   assert.deepEqual(directoryReviewFacts(c,{...ref,id:'unrelated'}),[],route);
   const markup=renderToStaticMarkup(createElement(ProviderFieldChecks,{context:c,record:ref,add:()=>{}}));
   const review=c.directoryChecks.review!;
+  const grouped=followUpKeys.filter(k=>flags[k]);
+  assert.equal(flags.pending,!!(flags.matched||flags.single),route+' combined review population');
+  assert.equal(grouped.length,Number(flags.pending),route+' conversation conservation');
+  if(flags.pending){
+   const next=review.followUp!;
+   assert.equal(next.key,grouped[0],route);
+   assert.ok(markup.includes(escaped(next.title))&&markup.includes(escaped(next.planning)),route+' product conversation');
+   assert.ok(prompts.some(q=>q.id==='designation'&&q.question===next.question&&q.request.includes(next.planning)),route);
+   assert.equal(flags.pendingPoint,!p.point,route);
+   assert.equal(flags.pendingCounty,flags.unassigned,route);
+   assert.equal(flags.pendingFunding,flags.funding,route);
+   assert.equal(flags.pendingEquipment,flags.equipment,route);
+   totals.followUps++;
+   totals.followUpsWithoutPoint+=Number(flags.pendingPoint);
+   totals.followUpsWithoutCounty+=Number(flags.pendingCounty);
+   totals.followUpsWithFunding+=Number(flags.pendingFunding);
+   totals.followUpsWithEquipment+=Number(flags.pendingEquipment);
+  }else assert.equal(review.followUp,undefined);
   assert.equal(review.flags.als,Boolean(flags.billedALS&&flags.clinical),route+' ALS follow-up');
   assert.equal(review.flags.bls,Boolean(flags.billedBLS&&flags.clinical),route+' BLS follow-up');
   assert.equal(review.flags.transport,flags.billing,route+' transport follow-up');
@@ -238,6 +268,7 @@ assert.equal(incidents.size,0);
 assert.deepEqual([...expectedStreets.keys()], []);
 assert.equal(aliasReports,13);
 assert.equal(sharedCounties.size,0);
+assert.equal(totals.followUps,read('service-segmentation-national').review.total.pending);
 assert.equal(totals.states,51);
 assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
 assert.equal(totals.profiles,national.providers);
@@ -256,17 +287,21 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
   assert.equal(!!question,heldStatuses.includes(row.status),dataset);
   if(!question)continue;
   checked++;
+  totals.heldCandidates[candidateGroup(row)]++;
   if(!row.routes?.length&&row.equipmentReferences?.mentions?.length){
    const families=[...new Set<string>(row.equipmentReferences.mentions.map((m:{family:string})=>m.family))];
    const kind=row.otherFundingObservation?.kind==='federal-contract'?'contract-recipient':'identity-review';
    assert.equal(equipmentFollowUp(kind,families).length,1+families.length,dataset);
    if(kind==='contract-recipient'&&row.status==='identity_unresolved')assert.equal(question.step,'recipient');
+   totals.equipmentCandidates[candidateGroup(row)]++;
    totals.unlinkedReferences++;
   }
  }
  assert.equal(checked,expected,dataset);
  totals.heldRecords+=checked;
 }
+assert.equal(Object.values(totals.heldCandidates).reduce((n,c)=>n+c),totals.heldRecords);
+assert.equal(Object.values(totals.equipmentCandidates).reduce((n,c)=>n+c),totals.unlinkedReferences);
 // Rebuild commercial denominators from individual source records without
 // the coverage calculator's family list or per-provider flag helpers.
 const portfolio=read('equipment-evidence-priority');

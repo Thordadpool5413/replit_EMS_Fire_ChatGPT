@@ -1,5 +1,7 @@
 # Requirements matrix
 
+[Service follow-up](docs/provider-evidence-routing.md#service-conversations) adds one starting question per unreported provider with EMS evidence, linked directory and map filters, original billing units and retained candidate counts. Source-reported designations, territory manager decisions, product ownership and live release verification remain distinct.
+
 [Provider evidence routing](docs/provider-evidence-routing.md) documents service, geography and commercial review coverage. Dated comparisons do not close current authority, equipment ownership or production requirements.
 
 [Provider follow-up](docs/provider-commercial-verification-20261220.md#provider-follow-up) tracks the additional checks for service levels, directory placement, held sources, empty field paths and commercial calculations. Provider questions do not close evidence or production requirements.

@@ -1,4 +1,4 @@
-import {checkTrace,type ServiceTrace} from './serviceReviewEvidence';
+import {checkTrace,serviceReview,traceSearchTerms,type ReviewCount,type ServiceTrace} from './serviceReviewEvidence';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
 import {matchesProviderService,validateProviderServiceClassification,type ProviderServiceClassification} from './providerServiceClassification';
@@ -12,7 +12,7 @@ export type DirectoryProvider = {
   zip: string;
   county: string;
   countyReviewNote?: string;
-  countyBasis?: 'Street and city match · directory only' | 'Texas matching legal name and mailing address' | 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match' | 'Census street address match' | 'Ohio roster corroborated by federal directory' | 'Westchester regional EMS directory' | 'North Carolina OSFM directory' | 'Official municipality directory';
+  countyBasis?: 'Street and ZIP match · directory only' | 'Street and city match · directory only' | 'Texas matching legal name and mailing address' | 'Census 2020 ZIP area' | 'Texas DSHS mailing county' | 'Census 2024 Ohio roster locality' | 'USGS and Census locality match' | 'Census street address match' | 'Ohio roster corroborated by federal directory' | 'Westchester regional EMS directory' | 'North Carolina OSFM directory' | 'Official municipality directory';
   countyMatchAddress?: string;
   countyConflict?: { registry: string; streetMatch: string };
   kind: 'ems' | 'fire' | 'combined';
@@ -27,10 +27,10 @@ export type DirectoryProvider = {
   otherPlaces?: { county: string; city: string; basis: string }[];
 };
 
-export type DirectoryServiceFilter={clinical:string;transport:string;context:'all'|'combined'|'fire-only'|'ems-only'|'community'|'fire-medical'|'unreported'|'no-medical'|'conflicting'};
+export type DirectoryServiceFilter={review?:keyof ReviewCount;clinical:string;transport:string;context:'all'|'combined'|'fire-only'|'ems-only'|'community'|'fire-medical'|'unreported'|'no-medical'|'conflicting'};
 export const DEFAULT_DIRECTORY_SERVICE_FILTER:DirectoryServiceFilter={clinical:'all',transport:'all',context:'all'};
 export function activeDirectoryServiceFilter(f:DirectoryServiceFilter=DEFAULT_DIRECTORY_SERVICE_FILTER){
- return f.clinical!=='all'||f.transport!=='all'||f.context!=='all';
+ return !!f.review||f.clinical!=='all'||f.transport!=='all'||f.context!=='all';
 }
 export function matchesOrganization(row: DirectoryProvider, category: 'all'|'fire'|'ems') {
  const service=row.serviceClassification;
@@ -44,6 +44,7 @@ export function matchesDirectoryServiceFilter(row:DirectoryProvider,f:DirectoryS
  if(f.context==='ems-only'&&row.kind!=='ems')return false;
  if(f.context==='combined'&&row.kind!=='combined')return false;
  const s=row.serviceClassification;
+ if(f.review&&(!s||!row.serviceTrace||!serviceReview(s,row.serviceTrace)[f.review]))return false;
  if(!s)return ['combined','fire-only','ems-only'].includes(f.context)&&f.clinical==='all'&&f.transport==='all';
  if(f.context==='community'&&!s.communityParamedicine)return false;
  if(f.context==='unreported'&&s.observations.length)return false;
@@ -161,7 +162,9 @@ export function filterProviders(
     if (scope.zip && !row.zip.startsWith(scope.zip)) return false;
     if (!matchesOrganization(row,scope.category)) return false;
     if(!matchesDirectoryServiceFilter(row,scope.serviceFilter))return false;
+    if(!words.length)return true;
     const searchable = [
+      ...traceSearchTerms(row.serviceTrace),
       row.name,
       row.ref.id,
       row.city,

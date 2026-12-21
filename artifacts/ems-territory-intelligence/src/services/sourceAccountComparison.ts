@@ -1,3 +1,4 @@
+import {traceSearchTerms} from './serviceReviewEvidence';
 import type {DirectoryProvider} from './providerCatalog';
 import {stateFips} from './retainedGeographicScope';
 
@@ -23,7 +24,7 @@ export function compareAccounts(row:ComparisonInput,state:string,providers:Direc
   const key=p.ref.source+'/'+p.ref.id;
   const status=linked.has(key)?'Existing link':candidates.has(key)?'Retained candidate':'Directory search only';
   if(search.trim()){
-   if(q.length<3||!words.every(w=>[p.name,p.city,p.address,p.county,p.zip,key,...(p.aliases??[])]
+   if(q.length<3||!words.every(w=>[p.name,p.city,p.address,p.county,p.zip,key,...(p.aliases??[]),...traceSearchTerms(p.serviceTrace)]
     .some(v=>v&&clean(v).includes(w))))continue;
   }else if(!linked.has(key)&&!candidates.has(key))continue;
   result.push({key,status,p});

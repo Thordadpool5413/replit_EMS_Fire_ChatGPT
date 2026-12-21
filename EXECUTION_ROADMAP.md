@@ -1,5 +1,7 @@
 # Execution roadmap
 
+[Historical operator review](docs/provider-evidence-routing.md#historical-operator-review) at baseline 1d4fe8e resolves 758 of 7,921 same-ID cases. Continue with the 6,151 operating name questions, preserving company, department and district distinctions. Keep the seven municipal billing decisions separate.
+
 [Single-candidate review](docs/provider-evidence-routing.md#single-candidate-review) starts from fca01bd and 10,317 records. Recheck station identity against the archived physical site and full operator label. Track reviewed state EMS awards by source row. Resolve municipal billing scope only where the retained edition establishes the operating relationship.
 
 [Service follow-up](docs/provider-evidence-routing.md#service-conversations) starts with 17,070 unreported profiles. Use the review filter to narrow the directory, county map and parent stations. Follow the operating agency separately from billing and procurement. Keep records with unresolved identity available in the comparison queue.

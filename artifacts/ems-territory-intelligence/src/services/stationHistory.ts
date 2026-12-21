@@ -1,7 +1,23 @@
 import { loadReconciliationSourceLedger } from './providerCatalogAssets';
 import type { DiscoveryFact } from './discoveryEvidence';
 
+export const stationGapLabels={
+ registry:'Check the original USFA registry link',
+ operator:'Confirm the operating name',
+ locality:'Check county, city and ZIP',
+ site:'Resolve the physical site or competing address',
+ line:'Verify a direct department phone',
+};
+export type StationReviewGap=keyof typeof stationGapLabels;
+export const stationGapQuestions:Record<StationReviewGap,string>={
+ registry:'Which retained department record ties this FDID to an operator on the archive date?',
+ operator:'Did the archived name identify the same department, a separate company or a district? Check the operating name on the archive date.',
+ locality:'Which county, city and ZIP applied to this operator when the station was listed? Keep the headquarters and service area separate.',
+ site:'Check the full site address, unit and other departments at the same address. Who operated this site at the time?',
+ line:'Was this a direct station line or a shared dispatch number? Confirm which department held it on the archive date.',
+};
 const identityReasons:Record<string,string>={
+ archive_operator_line:'Historical operator only. The FDID, name, county, city, ZIP and site phone agree with a unique USFA headquarters line. Current station location and ownership remain unconfirmed.',
  native_fdid_and_name:'Exact fire department ID and reported name',
  native_fdid_and_confirmed_alias:'Exact fire department ID and verified operating name',
  native_fdid_and_station_name_address:'Exact fire department ID, station name and address',
@@ -53,7 +69,7 @@ export const stationSourceMeasurementLabels={
  FRST_MBRS:'Fire personnel',EMS_MBRS:'EMS personnel',TOTALPERS:'Total personnel',
 } as const;
 export type StationSourceIdentity={providerKey:string;basis:string;stationId?:string;scope:'historical-site-identity-only'|'historical-site-measures'};
-export type StationSourceRecord={id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;routes?:readonly {state:string;route:string}[]};
+export type StationSourceRecord={stationReviewGap?:StationReviewGap;id:string;status:string;sourceState?:string;sourceCounty?:string;sourceCountyReported?:string;sourceCountyBasis?:string;stationObservation?:StationSourceObservation;stationIdentity?:StationSourceIdentity;routes?:readonly {state:string;route:string}[]};
 export function filterStationSourceRecords(rows:readonly StationSourceRecord[],state='all',county?:string){
  return rows.filter(row=>row.stationObservation&&(state==='all'||row.sourceState===state)&&(!county||row.sourceCounty===county));
 }

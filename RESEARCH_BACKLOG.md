@@ -1,5 +1,9 @@
 # Research backlog
 
+## Historical operator review after 1d4fe8e
+
+The matching-ID worklist now has 7,163 records. Review the dated operating name on 6,151, direct phone evidence on 607, jurisdiction evidence on 246 and physical site on 159. A common dispatch line can serve several departments. Keep 149 different-ID or registry-system cases and 1,051 missing IDs separate. [Review instructions](docs/provider-evidence-routing.md#historical-operator-review) document the comparison and its limits.
+
 ## Remaining operator and recipient evidence
 
 Seven single-candidate billing rows still need a dated relationship between the municipality and the operating agency. Five have an owner or department name conflict and two have unresolved county placement. The latter require both geography and operator review. Keep the municipality separate from the responding department.

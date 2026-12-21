@@ -1,3 +1,5 @@
+import {HistoricalStationSourceFields} from "../components/HistoricalStationSourceRecords";
+import {stationHistorySource,historicalStationDiscoveryFacts,stationGapLabels,stationGapQuestions,type StationReviewGap} from "./stationHistory";
 import {serviceTrace} from '../../build/serviceReviewTrace';
 import {compareAccounts,comparisonStates} from './sourceAccountComparison';
 import React from 'react';
@@ -168,4 +170,26 @@ test('single station conflict filters preserve missing, padded, historical and n
  assert.equal(stationReview({...source,stationObservation:{...stationObservation,reportedFdid:' '}}),'noId');
  assert.equal(stationReview({...source,candidates:[target,target]}),undefined);
  assert.equal(stationReview({...source,status:'linked'}),undefined);
+});
+
+test('operator review questions stay in the ledger and historical associations reach only the linked route',()=>{
+ const row={id:'FL/1',status:'identity_conflict',stationObservation:{
+  name:'Station 7',street:'10 Main St',state:'FL',city:'Town',zip:'32901',reportedFdid:'01234',
+  contactDateAsReported:null,archiveCollectionDate:'2026-11-26',sourceUrl:stationHistorySource+'/1',
+  measurements:{NUMTRKS:1,NUMABUL:0,TOTAL_VEHI:1,FRST_MBRS:null,EMS_MBRS:null,TOTALPERS:null}}};
+ const route='registry/usfa:FL:01234';
+ for(const gap of Object.keys(stationGapLabels) as StationReviewGap[]){
+  const held={...row,stationReviewGap:gap};
+  const html=renderToStaticMarkup(<HistoricalStationSourceFields row={held}/>);
+  assert.ok(html.includes(stationGapLabels[gap])&&html.includes(stationGapQuestions[gap]));
+  assert.deepEqual(historicalStationDiscoveryFacts([held],'FL',route),[]);
+ }
+ const linked={...row,status:'linked',routes:[{state:'FL',route}],stationIdentity:{
+  providerKey:'FDID:FL:01234',basis:'archive_operator_line',scope:'historical-site-measures' as const}};
+ const html=renderToStaticMarkup(<HistoricalStationSourceFields row={linked}/>);
+ assert.match(html,/Historical operator only/);
+ assert.doesNotMatch(html,/Verified historical site association/);
+ assert.deepEqual(historicalStationDiscoveryFacts([{...linked,stationObservation:{...linked.stationObservation,sourceUrl:'https://example.org/station'}}],'FL',route),[]);
+ assert.match(historicalStationDiscoveryFacts([linked],'FL',route)[0].detail,/Current station location and ownership remain unconfirmed/);
+ assert.deepEqual(historicalStationDiscoveryFacts([linked],'FL',route+'1'),[]);
 });

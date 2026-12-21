@@ -5,6 +5,8 @@ import {directoryChecks,directoryReviewFacts} from '../artifacts/ems-territory-i
 import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
 import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
 import {reviewKeys,followUpKeys} from '../artifacts/ems-territory-intelligence/src/services/serviceReviewEvidence';
+import {HistoricalStationSourceFields} from '../artifacts/ems-territory-intelligence/src/components/HistoricalStationSourceRecords';
+import {historicalStationDiscoveryFacts,stationGapLabels,stationGapQuestions,type StationReviewGap} from '../artifacts/ems-territory-intelligence/src/services/stationHistory';
 import {stationReview,candidateGroup,resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
 import {measureCommercialCoverage} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
 import {createRequire} from 'node:module';
@@ -58,6 +60,7 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
 const totals={followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
+ historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
  stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
  heldCandidates:{none:0,one:0,many:0},equipmentCandidates:{none:0,one:0,many:0},reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const sharedCounties = new Map([['09130',1],['17197',1],['17063',1],['21173',1],['36117',1],['39071',1],['47031',1],['48295',1]]);
@@ -312,6 +315,24 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  if(!expected)continue;
  let checked=0;
  for(const row of read('reconciliation-source-'+dataset).records){
+  if(row.stationIdentity?.basis==='archive_operator_line'){
+   assert.equal(dataset,'historical-stations');
+   const site=row.stationObservation;
+   const route='registry/usfa:'+site.state+':'+site.reportedFdid.trim();
+   assert.equal(row.status,'linked');
+   assert.equal(row.routes.length,1);
+   assert.equal(row.routes[0].state,site.state);
+   assert.equal(row.routes[0].route,route);
+   assert.ok(routes.has(site.state+'/'+route));
+   assert.ok(!row.stationIdentity.stationId&&!row.stationReviewGap&&!row.candidates?.length);
+   const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
+   assert.match(markup,/Historical operator only/);
+   const facts=historicalStationDiscoveryFacts([row],site.state,route);
+   assert.equal(facts.length,1);
+   assert.ok(facts[0].detail.includes(row.id)&&facts[0].detail.includes('archive_operator_line'));
+   assert.ok(facts[0].detail.includes('Current station location and ownership remain unconfirmed'));
+   totals.historicalOperatorLines++;
+  }
   const question=resolutionQuestion(dataset,row);
   assert.equal(!!question,heldStatuses.includes(row.status),dataset);
   if(!question)continue;
@@ -326,6 +347,15 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
     assert.ok(key);
     assert.equal(key,!reported?'noId':target.state===row.sourceState&&target.route==='registry/usfa:'+row.sourceState+':'+reported?'sameId':'differentId');
     assert.equal(row.routes?.length??0,0);
+    assert.equal(Boolean(row.stationReviewGap),key==='sameId',row.id);
+    if(key==='sameId'){
+     const gap:StationReviewGap=row.stationReviewGap;
+     assert.ok(Object.hasOwn(stationGapLabels,gap));
+     const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
+     assert.ok(markup.includes(stationGapLabels[gap])&&markup.includes(stationGapQuestions[gap]),row.id);
+     assert.deepEqual(historicalStationDiscoveryFacts([row],target.state,target.route),[]);
+     totals.stationGaps[gap]++;
+    }
     totals.stationChecks[key]++;
    }
   }
@@ -345,6 +375,8 @@ assert.equal(Object.values(totals.heldCandidates).reduce((n,c)=>n+c),totals.held
 assert.equal(Object.values(totals.equipmentCandidates).reduce((n,c)=>n+c),totals.unlinkedReferences);
 // Rebuild commercial denominators from individual source records without
 // the coverage calculator's family list or per-provider flag helpers.
+assert.ok(totals.historicalOperatorLines>0);
+assert.equal(Object.values(totals.stationGaps).reduce((a,b)=>a+b,0),totals.stationChecks.sameId);
 const portfolio=read('equipment-evidence-priority');
 const devices=new Map<string,Set<string>>();
 for(const entry of portfolio.providers){

@@ -1,5 +1,7 @@
 # Requirements matrix
 
+[Historical operator identity](docs/provider-evidence-routing.md#historical-operator-review) uses the retained HIFLD site line and USFA headquarters registry with identity and locality checks. Route verified historical evidence to Stations and Discovery. Keep the first unresolved check on held records in the source ledger. Current operational, commercial and deployment requirements remain open.
+
 [Historical station and grant relationships](docs/provider-evidence-routing.md#single-candidate-review) require an identified operator or a reviewed award recipient. Preserve the original historical FDID and archive values, the scope of each funding row and all unresolved operator conflicts. Treat field review, commercial certification and production delivery separately.
 
 [Service follow-up](docs/provider-evidence-routing.md#service-conversations) adds one starting question per unreported provider with EMS evidence, linked directory and map filters, original billing units and retained candidate counts. Source-reported designations, territory manager decisions, product ownership and live release verification remain distinct.

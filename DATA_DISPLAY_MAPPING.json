@@ -4953,7 +4953,7 @@
     "historicalStationIdentityDelivery": {
       "dataset": "historical-stations",
       "source": "Pinned HIFLD station archive, USFA native headquarters and station rows, retained NERIS station and parent catalog, canonical provider routes",
-      "scope": "Historical site association only. Identity-only rows remain outside operational station-history measures. Additional explicit station-label recovery requires a unique physical site, meaningful exact parent name, identical station ordinal and no known conflicting FDID. The historical operator comparison also supports an exact state FDID and corroborated USFA physical site, or a unique NERIS site and matching operator. Conflicting parents remain held. These additional relationships never assign a current station number or establish operating scope.",
+      "scope": "Historical site association only. Identity-only rows remain outside operational station-history measures. Additional explicit station-label recovery requires a unique physical site, meaningful exact parent name, identical station ordinal and no known conflicting FDID. The historical operator comparison also supports an exact state FDID and corroborated USFA physical site, or a unique NERIS site and matching operator. A historical operator can also be supported by the exact state FDID, distinctive operator, county, city, ZIP and a site-reported phone unique to one native USFA headquarters. The stationReviewGap field directs held matching IDs to their first unresolved check. Conflicting parents remain held. These additional relationships never assign a current station number or establish operating scope.",
       "fields": [
         "stationIdentity.providerKey",
         "stationIdentity.basis",

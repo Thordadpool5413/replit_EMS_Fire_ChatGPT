@@ -37,7 +37,7 @@ import { loadNerisMapState } from '../src/services/nerisStationMap';
 import {medicareBillingShard,medicaidBillingShard,type OrganizationBillingReference} from '../src/services/retainedOrganizationBilling';
 import {retainedNerisObservation,retainedNfirsObservation} from '../src/services/retainedOperationalEvidence';
 import { archivedContactObservation, factSection, loadDepartmentBrief } from '../src/services/departmentBrief';
-import { historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint, type NativeUsfaHeadquarters } from './stationHistory';
+import { OperatorIndex, historicSites, historicStationObservation, matchHistoricStations, reportedStationCounty, corroboratedHistoricalStationCounty, type HistoricStationDisposition, type HistoricReportedPoint, type NativeUsfaHeadquarters } from './stationHistory';
 import {createSourceCoverageGeography} from '../../../scripts/lib/sourceCoverageGeography.mts';
 import { archivedContacts } from './archivedContacts';
 import assert from 'node:assert/strict';
@@ -287,7 +287,8 @@ const billingPracticeCandidates=new Map<string,Map<string,{ref:ProviderProfileRe
 const practiceDisposition=new Map<string,{status:'linked_operating_identity'|'linked_billing_identity'|'ambiguous_billing_identity'|'no_verified_provider_route';ref?:ProviderProfileRef;county?:string;candidateRefs?:ProviderProfileRef[]}>();
 const archivedContactLocalities=new Map<string,RetainedContactLocality>();
 const usfaHeadquarters=new Map<string,NativeUsfaHeadquarters>();
-const allContacts = await archivedContacts(archivedContactLocalities,usfaHeadquarters);
+const operatorIndex=new OperatorIndex();
+const allContacts = await archivedContacts(archivedContactLocalities,usfaHeadquarters,operatorIndex);
 const historicalStationPoints=new Map<string,HistoricReportedPoint>();
 const siteArchive = await historicSites(historicalStationPoints);
 const stationBoundaries=JSON.parse(await readFile(new URL('../public/data/us-counties-boundaries.json',import.meta.url),'utf8')) as {features:Parameters<typeof createSourceCoverageGeography>[0]};
@@ -886,6 +887,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     stationOperatingNames,
     usfaHeadquarters,
     await loadLegacyStationState(state),
+    operatorIndex,
   );
   assert.equal(stationDispositions.length,(siteArchive.get(state)??[]).length);
   assert.equal(stationDispositions.filter(row=>row.status==='linked').length,Object.values(stationHistory).flat().length);
@@ -1409,7 +1411,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const originalCounty=reportedStationCounty(original);
     const placement=retainedPracticeCounty({state,city:original.CITY??'',zip:original.ZIP??''},undefined,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames)
       ??corroboratedHistoricalStationCounty(original,historicalStationPoints.get(state+'/'+entry.sourceId),state,zctaCounty,providerLocalities.zipLocalities,censusCountyState,manifest.countyNames,stationCountyAtPoint);
-    reconciliation.add('historical-stations',{stationObservation:historicStationObservation(original),...(originalCounty!==undefined?{sourceCountyReported:originalCounty}:{}),...(status==='linked'&&entry.providerKey&&entry.basis?{stationIdentity:{providerKey:entry.providerKey,basis:entry.basis,...(entry.stationId?{stationId:entry.stationId}:{}),scope:entry.status==='no_historical_measure'?'historical-site-identity-only':'historical-site-measures'}}:{}),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
+    reconciliation.add('historical-stations',{...(entry.stationReviewGap?{stationReviewGap:entry.stationReviewGap}:{}),stationObservation:historicStationObservation(original),...(originalCounty!==undefined?{sourceCountyReported:originalCounty}:{}),...(status==='linked'&&entry.providerKey&&entry.basis?{stationIdentity:{providerKey:entry.providerKey,basis:entry.basis,...(entry.stationId?{stationId:entry.stationId}:{}),scope:entry.status==='no_historical_measure'?'historical-site-identity-only':'historical-site-measures'}}:{}),...(placement?{sourceCounty:placement.county,sourceCountyBasis:placement.countyBasis}:{}),id:state+'/'+entry.sourceId,status,reason:[entry.status,entry.basis,entry.claimedKey?'Source claims '+entry.claimedKey:undefined].filter(Boolean).join(' · '),label:[entry.sourceName,entry.sourceAddress].filter(Boolean).join(' · '),sourceState:state,...(status==='linked'&&target?{routes:[target]}:candidates.length?{candidates}:{})});
   }
   const enrollmentNative=new Map((officialEligibility.byState.get(state)??[]).map(row=>[row.enrollmentId,row]));
   for(const entry of official.audit){

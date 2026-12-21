@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historicSites,matchHistoricStations,corroboratedHistoricalStationCounty,reportedStationCounty,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
+import {OperatorIndex,publicLine,historicSites,matchHistoricStations,corroboratedHistoricalStationCounty,reportedStationCounty,type HistoricStationDisposition,type HistoricStationSite} from './stationHistory';
 import {readFileSync} from 'node:fs';
 import type {NerisCatalogDepartment} from '../src/services/nerisStationCatalog';
 
@@ -218,4 +218,45 @@ test('a unique NERIS parent and site corroborate a historical operator without r
  assert.deepEqual(matchHistoricStations('FL',[site],[parent,parent],providers),{});
  assert.deepEqual(matchHistoricStations('FL',[{...site,FDID:'09876'}],[parent],providers),{});
  assert.deepEqual(matchHistoricStations('FL',[site],[{...parent,name:'Other Fire Department'}],providers),{});
+});
+
+test('a unique public line supports only a historical operator with matching jurisdiction, identity and name',()=>{
+ const providers=new Map([[canonical,'Alpine Volunteer Fire Department']]);
+ const hq={'HQ phone':'321-555-1212','HQ city':'Town','HQ zip':'32901-1234','HQ state':'FL',
+  FDID:'12345','HQ addr1':'1 Central Rd',County:'Test','Fire dept name':'Alpine Volunteer Fire Department'};
+ const source=row({NAME:'Alpine Fire Rescue Station 7',COUNTY:'TEST',TELEPHONE:'+1 (321) 555-1212'});
+ const run=(changes:Partial<HistoricStationSite>={},extra?:typeof hq,second?:HistoricStationSite,accept=true)=>{
+  const proof=new OperatorIndex();
+  proof.observe(hq);
+  if(extra)proof.observe(extra);
+  if(accept)proof.accept(canonical,hq);
+  const dispositions:HistoricStationDisposition[]=[];
+  const history=matchHistoricStations('FL',[{...source,...changes},...second?[second]:[]],[],providers,dispositions,new Map(),new Map(),[],proof);
+  return {record:dispositions[0],site:history[canonical]?.[0]};
+ };
+ const {record,site}=run();
+ assert.equal(record.basis,'archive_operator_line');
+ assert.equal(site.identityBasis,record.basis);
+ assert.equal(site.name,source.NAME);
+ assert.equal(site.address,'10 Main Street, Town, FL, 32901');
+ assert.equal(site.stationId,undefined);
+ assert.equal(site.phone,source.TELEPHONE);
+ assert.equal(record.stationReviewGap,undefined);
+ assert.equal(run({},undefined,undefined,false).record.stationReviewGap,'registry');
+ for(const patch of [{NAME:'Alpine Fire District'},{NAME:'South Alpine Fire Rescue'},{NAME:'Alpine Fire Company'}])
+  assert.equal(run(patch).record.stationReviewGap,'operator');
+ for(const patch of [{CITY:'Elsewhere'},{COUNTY:'Elsewhere'},{COUNTY:' '},{ZIP:'32902'}])
+  assert.equal(run(patch).record.stationReviewGap,'locality');
+ for(const patch of [{ADDRESS2:'suite 5'},{ADDRESS:'PO BOX 1'}])
+  assert.equal(run(patch).record.stationReviewGap,'site');
+ for(const patch of [{PHONELOC:'NO'},{TELEPHONE:'3215551212 x7'},{TELEPHONE:'3215551213'}])
+  assert.equal(run(patch).record.stationReviewGap,'line');
+ assert.equal(run({},{...hq,FDID:'99882'}).record.stationReviewGap,'line');
+ assert.equal(run({},undefined,{...source,FDID:'00887',OBJECTID:2}).record.stationReviewGap,'line');
+ assert.equal(run({},{...hq,FDID:'99882','HQ addr1':'10 Main St','HQ phone':''}).record.stationReviewGap,'site');
+ assert.equal(run({FDID:'012345'}).site,undefined);
+ providers.set('FDID:FL:99999','Alpine Fire Rescue');
+ assert.equal(run().record.stationReviewGap,'operator');
+ for(const invalid of ['800-000-0000','9999999999','911','000','321-555-1212/3','3215551212 ext 19'])
+  assert.equal(publicLine(invalid),undefined);
 });

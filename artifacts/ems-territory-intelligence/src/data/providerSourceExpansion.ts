@@ -9,8 +9,6 @@ const cache = source('Cache County Council budget carryover packet, PO 28957', '
 const californiaCity = source('California City paid check register, check 202400591', '2024-11-07', 'https://www.californiacity-ca.gov/CC/images/11_12_2024_AGENDA.pdf');
 const fairfaxQuality = source('Fairfax County FY2025 Adopted Budget, fire and rescue performance', 'CY2023', 'https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2025/adopted/volume1/92.pdf');
 const fairfaxBilling = source('Fairfax County FY2026 Adopted Budget, EMS transport billing performance', 'FY2026 budget', 'https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2026/adopted/pm/92_pm.pdf');
-const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');
-
 const fairfaxPayments = source('Fairfax County FY2024 budget questions, EMS charges and collections', '2023',
   'https://www.fairfaxcounty.gov/budget/sites/budget/files/assets/documents/fy2024/qa/fy_2024_qa.pdf');
 const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');

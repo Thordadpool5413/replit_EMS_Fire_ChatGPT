@@ -74,10 +74,6 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
   const params = scope(req.params.agencyId, req.params.kind);
   const body = object(req.body);
   const source = cleanLabel(body.source);
-  const cohort = params?.kind === 'billing' ? cleanLabel(body.cohort) : '';
-  const definition = params?.kind === 'billing' ? cleanLabel(body.denialDefinition) : '';
-  const { binding, expectedRevision, csv } = body;
-  if (!params || !source || typeof binding !== 'string' || !/^[a-f0-9]{64}$/.test(binding) ||
   const sourceUrl = cleanSourceUrl(body.sourceUrl);
   const cohort = params?.kind === 'billing' ? cleanLabel(body.cohort) : '';
   const definition = params?.kind === 'billing' ? cleanLabel(body.denialDefinition) : '';
@@ -101,7 +97,6 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
       if (params.kind === 'billing' && definition === 'not provided' && rows.some(row => row.initial !== null || row.final !== null)) {
         return { status: 400, error: 'Select the reported denial definition when providing denied counts.' };
       }
-      const report = { source, cohort, definition, rows };
       const report = { source, sourceUrl, cohort, definition, rows };
       const digest = createHash('sha256').update(JSON.stringify(report)).digest('hex');
       const [latest] = await tx.select().from(snapshots).where(snapshotScope(params.agencyId, binding, params.kind))

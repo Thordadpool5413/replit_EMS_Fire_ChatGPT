@@ -20,9 +20,6 @@ router.get("/readyz", makeReadinessHandler(()=>db.execute(sql`
   select s.sid, a.id, a.revision, p.agency_id, p.identity_key, p.binding,
          p.revision, p.record, p.updated_by, p.updated_at,
          h.agency_id, h.revision, h.identity_key, h.binding, h.record, h.actor_uid, h.created_at,
-         i.agency_id, i.binding, i.kind, i.revision, i.digest, i.report, i.author_uid, i.created_at
-  from sessions s cross join agency_records a
-  cross join working_pipeline p cross join working_pipeline_history h cross join provider_source_snapshots i
          i.agency_id, i.binding, i.kind, i.revision, i.digest, i.report, i.author_uid, i.created_at,
          n.agency_id, n.parent_id, n.station_id, n.submission_id, n.note, n.author_uid, n.source_snapshot, n.created_at,
          e.agency_id, e.parent_id, e.station_id, e.submission_id, e.observation, e.source_snapshot,

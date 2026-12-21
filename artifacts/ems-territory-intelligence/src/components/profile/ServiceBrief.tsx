@@ -274,16 +274,23 @@ export function ServiceBrief({
       {directoryRow?.serviceClassification
        ? <PublishedClassification record={directoryRow.ref} service={directoryRow.serviceClassification} compact/>
        : <ProviderServiceClassificationView record={ref} service={service??classifyProviderServices([])} compact/>}
-      {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
+      {data && (clinical.medicalDirection || data.evidence?.quality?.length || data.facts.some(f=>f.kind==='claims') || data.medicare.some(Boolean) || clinical.physicianAnnual || clinical.physicianProcedures) ? (
         <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
-          {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">
-            <HeartPulse size={14} aria-hidden="true"/> {clinical.agencyOutcomes?'Published agency outcomes':clinical.directorNpi?'Medical director NPI linked':'Medical direction evidence'}
+          {!!data.evidence?.quality?.length && <a href={href+'#quality'} className="db-card-sources">
+            <HeartPulse size={14} aria-hidden="true"/> {clinical.agencyOutcomes?'Published agency outcomes':clinical.agencyClinicalProcess?'Published care measures':'Published quality measures'}
+          </a>}
+          {clinical.medicalDirection && <a href={href+'#quality'} className="db-card-sources">
+            <HeartPulse size={14} aria-hidden="true"/> {clinical.directorNpi?'Medical director NPI linked':'Medical direction evidence'}
             {clinical.physicianQuality&&' · MIPS'}
           </a>}
-          {(clinical.physicianAnnual||clinical.physicianProcedures||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&<a href={href+'#claims'} className="db-card-sources">
-            <BadgeDollarSign size={14} aria-hidden="true"/> {clinical.physicianAnnual||clinical.physicianProcedures?'Physician Medicare evidence':'Agency billing evidence'}
+          {(data.facts.some(f=>f.kind==='claims') || data.medicare.some(Boolean)) && <a href={href+'#claims'} className="db-card-sources">
+            <BadgeDollarSign size={14} aria-hidden="true"/> Agency billing evidence
           </a>}
-        </div>}
+          {(clinical.physicianAnnual||clinical.physicianProcedures) && <a href={href+'#claims'} className="db-card-sources">
+            <BadgeDollarSign size={14} aria-hidden="true"/> Physician Medicare evidence
+          </a>}
+        </div>
+      ) : null}
       {lead && (
         <div className="db-band">
           {story}

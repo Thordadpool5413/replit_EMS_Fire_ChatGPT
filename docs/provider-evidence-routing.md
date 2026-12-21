@@ -125,3 +125,14 @@ The 30 individually reviewed source rows name 19 recipients in five retained doc
 | Total | 30 | 19 | $1,542,063.26 |
 
 Amounts describe source award rows across multiple years. Do not add grantee matches or project totals to those amounts. Equipment wording supports a conversation about intended use. Confirm purchasing authority, vendor, receipt and operational status separately before creating a sales opportunity.
+
+## Quality, pediatrics and payer evidence
+
+| Evidence | Directory profile | Saved account | Interpretation |
+| --- | --- | --- | --- |
+| Department brief quality metrics | Overview and Quality & outcomes | Overview and Operations & Clinical | Preserve the original period and cohort. Separate process measures, outcomes and other performance figures. |
+| Pediatric reports | Pediatric care on Overview, detail under Quality & outcomes | Overview and Operations & Clinical | Require an explicit pediatric cohort for a public clinical result. Mapped respiratory support describes a care process. Never substitute adult survival, equipment or physician data. |
+| Public billing | Overview and Claims | Overview and Financial Intelligence | Group transport units and latest Medicaid payments by billing organization. Retain all source years in detail. Exclude mileage from transport units. |
+| Workspace snapshots | Quality & outcomes or Claims for an authorized linked account | Operations & Clinical or Financial Intelligence | Summarize current agency rows and named payer periods within the existing permission boundary. Keep all rows in the source table, including scoped comparisons. |
+
+Missing, loading, unavailable and reported zero have different meanings. A provider can have a medical director or a billing relationship without reporting its clinical performance. The summary adds no clinical or financial estimates to downstream scoring.

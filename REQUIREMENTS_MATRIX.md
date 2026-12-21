@@ -1,5 +1,7 @@
 # Requirements matrix
 
+Provider quality, outcomes, pediatric care and billing — presentation implemented for linked public briefs and authorized source snapshots. Directory profiles use Quality & outcomes and Claims. Saved profiles use Operations & Clinical and Financial Intelligence. Clinical coverage and live authenticated verification remain partial. See [provider evidence routing](docs/provider-evidence-routing.md#quality-pediatrics-and-payer-evidence).
+
 [Historical operator identity](docs/provider-evidence-routing.md#historical-operator-review) uses the retained HIFLD site line and USFA headquarters registry with identity and locality checks. Route verified historical evidence to Stations and Discovery. Keep the first unresolved check on held records in the source ledger. Current operational, commercial and deployment requirements remain open.
 
 [Historical station and grant relationships](docs/provider-evidence-routing.md#single-candidate-review) require an identified operator or a reviewed award recipient. Preserve the original historical FDID and archive values, the scope of each funding row and all unresolved operator conflicts. Treat field review, commercial certification and production delivery separately.

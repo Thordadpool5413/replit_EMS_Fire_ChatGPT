@@ -1,5 +1,9 @@
 # Research backlog
 
+## Pediatric and clinical reporting
+
+The 45,581-profile baseline has 17 quality briefs, eight with structured clinical observations. None of those observations identifies a separate pediatric cohort. Review retained aggregate reports for the exact agency, cohort, period, measure, scope and reported counts before mapping further values. Retain unsourced legacy percentages outside verified profiles. Verify authorized snapshot coverage separately without copying workspace data into public artifacts.
+
 ## Historical operator review after 1d4fe8e
 
 The matching-ID worklist now has 7,163 records. Review the dated operating name on 6,151, direct phone evidence on 607, jurisdiction evidence on 246 and physical site on 159. A common dispatch line can serve several departments. Keep 149 different-ID or registry-system cases and 1,051 missing IDs separate. [Review instructions](docs/provider-evidence-routing.md#historical-operator-review) document the comparison and its limits.

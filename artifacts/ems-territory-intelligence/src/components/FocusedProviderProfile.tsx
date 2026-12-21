@@ -1,3 +1,4 @@
+import { ProviderPerformance, PediatricEvidence, PayerSnapshot } from './profile/ProviderPerformance';
 import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './profile/ProviderFieldLineage';
@@ -843,8 +844,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     if (activeSection === 'equipment') return sec === 'fleet' || sec === 'software' || sec === 'battlecard';
     if (activeSection === 'purchasing') return sec === 'suppliers' || sec === 'grants';
     if (activeSection === 'decision_makers') return sec === 'leadership';
-    if (activeSection === 'operations') return sec === 'apparatus' || (sec === 'clinical' && profileServiceMode !== 'fire');
-    if (activeSection === 'medicare') return sec === 'billing' && profileServiceMode !== 'fire';
+    if (activeSection === 'operations') return sec === 'apparatus' || sec === 'clinical';
+    if (activeSection === 'medicare') return sec === 'billing';
     if (activeSection === 'activity') return sec === 'notes';
     if (activeSection === 'evidence') return sec === 'evidence_ledger';
     return false;
@@ -1691,6 +1692,9 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && (
             <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>Review individual facts and sources</button></div>
           )}
+          {activeSection === 'overview' && <ProviderPerformance agency={rawAgency} evidence={publicEvidence}
+            brief={departmentBrief.data} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}
+            openSection={topic=>topic==='quality' ? navigateProfileSection('operations','saved-quality') : navigateProfileSection('medicare','saved-payers')}/>}
           {activeSection === 'overview' && (
             <ProfileCommandOverview agency={agency} onReviewFact={fieldId=>{setRequestedReviewField(fieldId);navigateProfileSection('evidence');}} onNavigate={navigateProfileSection} onOpenSources={openProfileSources}>
               <ProfileAttentionSummary key={agency.id} agency={agency} onNavigate={navigateProfileSection} />
@@ -1700,6 +1704,18 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && department && <ServiceBrief record={department} name={agency.name} overview linkToPublicProfile/>}
           {department && (activeSection==='purchasing' || activeSection==='evidence') && <DepartmentAwardLedger record={department} coverage={activeSection==='evidence'}/>}
           {activeSection === 'decision_makers' && department && <DepartmentContacts record={department}/>}
+          {activeSection === 'operations' && <div id="saved-quality" className="grid min-w-0 gap-3">
+            <PediatricEvidence agency={rawAgency} evidence={publicEvidence} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}/>
+                {showSection('clinical') && publicEvidence?.quality?.length ? (
+                  <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
+                    <ProviderMetrics metrics={publicEvidence.quality} /></section>
+                ) : null}
+          </div>}
+          {activeSection === 'medicare' && <section className="pr-panel" id="saved-payers">
+            <h2>Billing &amp; payments</h2>
+            <PayerSnapshot brief={departmentBrief.data} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}/>
+            <p className="pr-muted">Compare charges, allowed amounts and payments by payer. A denial rate needs adjudicated claims and a stated denial definition.</p>
+          </section>}
           {activeSection === 'operations' && department && <StationContactHistory record={department}/>}
           {activeSection === 'medicare' && department && <ProviderRetainedOrganizationBilling key={rawAgency.id} record={department}/>}
           {activeSection === 'evidence' && department && <><DepartmentSourceFields record={department}/><NationalReconciliationPanel record={department}/><ProviderFieldLineage record={department}/></>}
@@ -1733,9 +1749,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </header>
           )}
 
-          {activeSection === 'equipment' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="inventory" />}
-          {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length) ?
-            <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} /></div> : null}
           {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
           {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
@@ -1757,7 +1770,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <DealStoryBriefingView key={agency.id} agency={agency} variant="full" onOpenDossier={() => setShowDossierModal(true)} />
             </div>
           )}
-          {activeSection === 'purchasing' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="purchases" />}
           {activeSection === 'purchasing' && <ProviderStory evidence={publicEvidence} topic="Funding" />}
           {activeSection === 'purchasing' && <ProviderProcurementEvidence evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderPurchasing registryKey={publicEvidence?.registryKey ?? (publicIdentity && registryIdentityKey(publicIdentity))} />}
@@ -1895,18 +1907,15 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           </ProfileDetail>)}
 
                 {showSection('clinical') && <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>}
-                {showSection('clinical') && publicEvidence?.quality?.length ? (
-                  <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
-                    <ProviderMetrics metrics={publicEvidence.quality} /></section>
-                ) : null}
                 {showSection('clinical') && (<ProfileDetail testId="detail-clinical" icon={HeartPulse} tone="red" kind="reported" defaultOpen title="Clinical performance & quality measures" summary="Survival funnel, quality measures and protocol alignment. Modeled uplift is labeled and never an achieved outcome.">
         {/* SECTION: CLINICAL EMERGENCY PERFORMANCE, QUALITY & PATIENT OUTCOMES */}
         {showSection('clinical') &&
           !(
-            hasAgencyFactEvidence(agency, 'clinicalOutcomes')
+            hasAgencyFactEvidence(agency, 'clinicalOutcomes') &&
+            (profileServiceMode !== 'fire' || hasMappedAgencyFactEvidence(rawAgency, 'clinicalOutcomes'))
           ) ? (
             <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-              Clinical charts are not available in this account record. Available call and outcome fields remain listed in the operational baseline above.
+              Clinical charts are not available in the saved account fields. Review published measures and authorized source records separately.
             </div>
           ) : showSection('clinical') && (
           <div className="space-y-6">
@@ -1914,8 +1923,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 default values and projected survivors, so they are not shown on agency profiles. */}
             <ClinicalMeasures agency={agency} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              
               {/* Card A: Clinical Emergency Performance & Patient Outcomes */}
               <section className="acp-card space-y-4">
                 <div className="flex items-center justify-between">
@@ -1988,66 +1995,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 </div>
               </section>
 
-              {/* Card B: NEMSQA Quality & Clinical Care Outcomes */}
-              <section className="acp-card space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
-                    <Stethoscope className="w-4 h-4 text-[#1E3A8A]" />
-                    <span>Quality &amp; NEMSQA Clinical Quality Outcomes</span>
-                  </h2>
-                  <span className="text-xs text-slate-500 font-medium">National NEMSQA Benchmarks</span>
-                </div>
-
-                <div className="space-y-3.5 text-xs">
-                  {[
-                    {
-                      label: 'Cardiac-01: 12-Lead STEMI ECG Acquired ≤ 10 Mins',
-                      val: agency.qualityMetrics.nemsqaStemi12LeadAcquisitionPct,
-                      bench: 85
-                    },
-                    {
-                      label: 'Resuscitation: Chest Compression Fraction (CCF %)',
-                      val: agency.qualityMetrics.nemsqaChestCompressionFractionPct,
-                      bench: 78
-                    },
-                    {
-                      label: 'Airway: EtCO2 Waveform Capnography Compliance (35–45 mmHg)',
-                      val: agency.qualityMetrics.nemsqaEtco2VentilationCompliancePct,
-                      bench: 64
-                    },
-                    {
-                      label: 'Pediatrics-01: Pediatric Respiratory Assessment & Support',
-                      val: agency.qualityMetrics.nemsqaPediatricRespiratorySupportPct,
-                      bench: 72
-                    },
-                    {
-                      label: 'Stroke-01: Last Known Well (LKW) Time Documented',
-                      val: agency.qualityMetrics.nemsqaStrokeLkwDocumentedPct,
-                      bench: 80
-                    },
-                    {
-                      label: 'Trauma-01: Pain Assessment & Effective Analgesic Care',
-                      val: agency.qualityMetrics.nemsqaPainManagementEffectivePct,
-                      bench: 75
-                    }
-                  ].map(item => (
-                    <div key={item.label} className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-800">{item.label}</span>
-                        <span className="font-bold font-mono tabular-nums text-[#0F172A]">
-                          {reportMetric(item.val, '%')} <span className="text-slate-400 font-normal">(Benchmark: {item.bench}%)</span>
-                        </span>
-                      </div>
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#1E3A8A] h-full rounded-full" style={{ width: `${hasReportedValue(item.val) ? Math.min(100, item.val) : 0}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-            </div>
-
             {/* Card C: Regional EMS Clinical Protocols & Receiving Hospital Telemetry Alignment */}
             <section className="acp-card space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2101,10 +2048,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
         )}
         </ProfileDetail>)}
 
-                {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi }} autoLoad/>}
-                {activeSection === 'medicare' && <>
-                  <ProviderPublishedBilling evidence={publicEvidence} />
-                  <ProviderBillingImport agency={agency} />
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
                 {activeSection === 'medicare' && <>
                   <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>
@@ -2137,9 +2080,9 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
         {showSection('billing') && (<ProfileDetail testId="detail-hcpcs" icon={FileText} tone="blue" kind="reported" title="HCPCS procedure breakdown & GADCS status" summary="Procedure-level claim records where a CMS source is attached">
         {/* SECTION: INSURANCE OUTCOMES (MEDICARE, MEDICAID, COMMERCIAL, SELF-PAY) & DENIALS / RECOVERABLE */}
-        {showSection('billing') && !hasAgencyFactEvidence(agency, 'cmsClaims') ? (
+        {showSection('billing') && (!hasAgencyFactEvidence(agency, 'cmsClaims') || (profileServiceMode === 'fire' && !hasMappedAgencyFactEvidence(rawAgency, 'cmsClaims'))) ? (
           <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            CMS claim and revenue fields are not listed in this account record. Available financial fields remain listed in the operational baseline above.
+            No account-entered claims or revenue figures. See the linked payer records above for public billing data.
           </div>
         ) : showSection('billing') && (
           <section className="acp-card space-y-6">
@@ -3615,15 +3558,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 function ProviderBillingImport({ agency }: { agency: Agency }) {
   const { user } = useAuth();
   if (!user) return null;
-  return <details className="pr-panel">
-    <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
-    <MedicareDenialImportPanel agencies={[agency]} />
-  </details>;
   return <>
     <details className="pr-panel">
       <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
       <MedicareDenialImportPanel agencies={[agency]} />
     </details>
-    <ProviderSourceWorkspace agencyId={agency.id} kind="billing" />
   </>;
 }

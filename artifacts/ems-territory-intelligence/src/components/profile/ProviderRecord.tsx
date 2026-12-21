@@ -1,3 +1,4 @@
+import { ProviderPerformance, PediatricEvidence, PayerSnapshot } from './ProviderPerformance';
 import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './ProviderFieldLineage';
 import { NationalReconciliationPanel } from '../NationalReconciliationPanel';
@@ -148,14 +149,14 @@ function Overview({ profile }: { profile: PublicProviderProfile }) {
   </section>;
 }
 
-function Quality({ evidence }: { evidence?: ProviderEvidence }) {
+function Quality({ evidence, loading, failed }: { evidence?: ProviderEvidence; loading: boolean; failed: boolean }) {
   const metrics = evidence?.quality ?? [];
   return <section className="pr-panel pr-operations">
     <h2 className="pr-icon-heading"><HeartPulse size={21} aria-hidden="true" /> Quality &amp; outcomes</h2>
     <p className="pr-muted">Department-level figures with the original reporting dates. When the report includes a measure definition, it appears next to the value.</p>
     {metrics.length > 0
       ? <ProviderMetrics metrics={metrics} />
-      : <p>No department-level outcome or response performance report on file.</p>}
+      : <p role="status">{failed ? 'Could not load the department report.' : loading ? 'Checking department reports…' : 'No public department outcome or performance measures in the linked reports.'}</p>}
     <div className="pr-quality-followup">
       <h3>Measures to confirm with the department</h3>
       <p className="pr-muted">Cardiac arrest survival to discharge, bystander CPR or AED use, CPR fraction and compression quality, first-shock timing, and case-review workflow.</p>
@@ -164,9 +165,6 @@ function Quality({ evidence }: { evidence?: ProviderEvidence }) {
 }
 
 function Sources({ profile, evidence }: { profile: PublicProviderProfile; evidence?: ProviderEvidence }) {
-  const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? [])];
-  rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })));
-  if (evidence?.stationDirectory) rows.push(evidence.stationDirectory);
   const rows: { source: ProviderEvidenceSource }[] = [...(evidence?.equipment ?? []), ...(evidence?.funding ?? []), ...(evidence?.operations ?? []), ...(evidence?.quality ?? []), ...(evidence?.billing ?? []), ...(evidence?.payerMix ?? []), ...(evidence?.billingDenials ?? []), ...(evidence?.accountContext ?? []), ...(evidence?.contacts ?? []), ...(evidence?.serviceCapabilities ?? [])];
   rows.push(...(evidence?.identitySources ?? []).map(source => ({ source })), ...(evidence?.procurement ?? []));
   rows.push(...(evidence?.serviceAreas ?? []), ...(evidence?.offices ?? []));
@@ -227,8 +225,9 @@ function Claims({ brief, evidence, loading, unavailable }: {
   const billingNpis = brief?.payments.map(({ npi }) => npi) ?? [];
   return <section className="pr-panel">
     <h2 className="pr-icon-heading"><Receipt size={22} aria-hidden="true" /> Claims &amp; reimbursement</h2>
+    <PayerSnapshot brief={brief} failed={unavailable} loading={loading}/>
+    <p className="pr-muted">Charges, allowed amounts and payments describe different amounts. Published service rows alone cannot establish a denial rate. Check the payer, period and adjudicated claims in the source.</p>
     <ProviderPublishedBilling evidence={evidence} />
-    {agency ? <CmsAmbulanceEvidencePanel agency={agency} autoLoad /> : <p className="pr-muted">No organization NPI linked to this public profile. Use the NPPES organization listing or the linked workspace account to look up reported Medicare service units and payments.</p>}
     {billingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
       matchSourceUrl={brief?.billingLink?.npi === npi ? brief.billingLink.corroborationUrl : undefined}
       matchBasis={brief?.billingLink?.npi === npi ? brief.billingLink.matchBasis : undefined} />)}
@@ -339,6 +338,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         <p>Census street-address match · {geography.data?.countyNames[row.countyConflict.streetMatch] ?? row.countyConflict.streetMatch}</p>
         <p>This profile appears in both county directories while the headquarters county is unresolved.</p>
       </section>}
+      {section === 'overview' && ref && <ProviderPerformance evidence={evidence} brief={brief.data} loading={brief.isPending} failed={brief.isError}/>}
       {section === 'overview' && ref && <ServiceBrief record={ref} name={profile.name} location={profile.address ?? profile.city} category={row?.kind} serviceLevel={profile.identity?.serviceLevel} reportedStations={profile.reportedStationCount} reportDate={profile.source.date} overview/>}
       {section === 'overview' && <ProviderChanges evidence={timelineEvidence ?? evidence}/>}
       <ProfileReplitSourceData identity={profile?.identity} section={section} record={ref??undefined} />
@@ -374,9 +374,9 @@ export default function ProviderRecord({ reference }: { reference: string }) {
               [profileSourceKey(ref), ...departmentAliases(ref.state, profileSourceKey(ref))].filter((key) => key.startsWith('TX-DSHS:license:'))
             } />}
             {brief.data?.payments.map(({ npi }) => <NppesPracticeLocationsPanel key={npi} sourceNpi={npi} state={profile.stateCode} />)}</>}
-          {section === 'claims' && <><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
-            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} />{ref&&<ProviderRetainedOrganizationBilling key={reference} record={ref}/>}</>}
-          {section === 'quality' && <><Quality evidence={evidence} /><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
+          {section === 'claims' && <><Claims brief={brief.data} evidence={evidence} loading={brief.isPending}
+            unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))} />{ref&&<ProviderRetainedOrganizationBilling key={reference} record={ref}/>}<ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/><ProviderOfficialEligibility record={ref} kind="enrollment"/></>}
+          {section === 'quality' && <><PediatricEvidence evidence={evidence} loading={brief.isPending} failed={brief.isError}/><Quality evidence={evidence} loading={brief.isPending} failed={brief.isError}/><ProviderClinicalRelationship evidence={evidence} loading={brief.isPending}/><PhysicianProviderNetwork evidence={evidence} record={ref}/>{profile.countyFips === '53033' && <KingCountyOutcome />}</>}
           {section === 'operations' && <Operations profile={profile} evidence={evidence} records={brief.data?.records} record={ref} />}
           {section === 'sources' && <>{ref && <><DepartmentSourceFields record={ref}/><NationalReconciliationPanel record={ref}/><ProviderFieldLineage record={ref}/></>}<ProviderOfficialEligibility record={ref} kind="credential"/><Sources profile={profile} evidence={evidence}/><InlineAgencyRecords state={profile.stateCode} registryKey={profile.registryKey} evidence={evidence}/><ProviderEvidenceStatus evidence={evidence}/></>}
           {ref && <WorkspaceDepartmentFacts record={ref} section={section} identity={profile.identity} />}
@@ -395,6 +395,16 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
         {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
       </header>
+      {section === 'overview' && <ProviderPerformance evidence={timelineEvidence} brief={brief.data} loading={brief.isPending} failed={brief.isError}/>}
+      {section === 'quality' && <>
+        <PediatricEvidence evidence={timelineEvidence} loading={brief.isPending} failed={brief.isError}/>
+        <Quality evidence={timelineEvidence} loading={brief.isPending} failed={brief.isError}/>
+      </>}
+      {section === 'claims' && <>
+        <Claims brief={brief.data} evidence={timelineEvidence} loading={brief.isPending}
+          unavailable={brief.isError || Boolean(brief.data?.unavailable.includes('NPPES identity links'))}/>
+        <ProviderRetainedOrganizationBilling key={reference} record={ref}/>
+      </>}
       <ServiceBrief record={ref} name={row.name} category={row.kind} overview/>
       <ProviderOverviewPreparation record={ref}/>
       <label>Available intelligence section <select value={section} onChange={event=>{window.location.hash=event.target.value;}}>{sections.map(({id,label})=><option key={id} value={id}>{label}</option>)}</select></label>

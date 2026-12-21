@@ -635,6 +635,12 @@ def verify_native_routes():
     return counts
 
 
+def verify_edition(edition, state, summary, counties, review):
+    # Reconcile the exact public document, including independently reconstructed review counts.
+    assert edition == {'schemaVersion': 2, 'state': state, 'summary': summary,
+                       'counties': counties, 'review': review}, state
+
+
 def main():
     snapshot = read(ROOT/'equipment-evidence-priority.json')
     expected = read(OUT/'service-segmentation-rollups.json')
@@ -669,6 +675,9 @@ def main():
     population_by_route={(p['ref']['state'],p['ref']['source'],p['ref']['id']):p for p in snapshot['population']}
     catalog_routes=set()
     review=[]
+    from verify_service_review import verify_review
+    reviews = verify_review(ROOT)
+    assert set(reviews) == set(states) | {'all'}
     for state, summary in states.items():
         directory=read(ROOT/(state+'.json'))
         classifications=read(ROOT/('service-classification-'+state+'.json'))
@@ -690,11 +699,10 @@ def main():
             assert classifications['byRoute'][ref['source']+'/'+ref['id']]==population_by_route[key]['serviceClassification'], key
             catalog_routes.add(key)
         edition=read(ROOT/('service-segmentation-'+state+'.json'))
-        assert {k:v for k,v in edition.items() if k!='review'}=={'schemaVersion':2,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
+        scoped_counties = {key.split('/')[1]: value for key, value in counties.items() if key.startswith(state+'/')}
+        verify_edition(edition, state, summary, scoped_counties, reviews[state])
     assert catalog_routes==keys
-    assert read(ROOT/'service-segmentation-national.json')=={'schemaVersion':2,'state':'all','summary':nation,'counties':{}}
-    from verify_service_review import verify_review
-    verify_review(ROOT)
+    verify_edition(read(ROOT/'service-segmentation-national.json'), 'all', nation, {}, reviews['all'])
     assert nation == expected['national']
     assert states == expected['states']
     assert counties == expected['counties']

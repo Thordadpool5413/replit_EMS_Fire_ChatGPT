@@ -1,3 +1,5 @@
+import {serviceTrace} from './serviceReviewTrace';
+import {emptyReview,serviceReview,reviewKeys,type ReviewCount,type ServiceTrace} from '../src/services/serviceReviewEvidence';
 import {operatingName} from '../src/services/rosterOperatingNames';
 import {measureCoverage,nationalCoverage,type CoverageRow} from '../src/services/physicalCoverage';
 import {buildProviderCardFacts} from '../src/services/providerCardIntelligence';
@@ -162,6 +164,8 @@ await publishSnapshot('federal-afg-archive.json',JSON.stringify(federalGrantArch
 function afgWithFederalDetail(row:Parameters<typeof afgSourceObservation>[0]){const o=afgSourceObservation(row,openFemaAfgEdition.checked);const detail=federalGrantDetailBySource.get(o.sourceUrl),archive=federalGrantArchiveBySource.get(o.sourceUrl);return {...o,...(detail?{federalGrantDetail:detail}:{}),...(archive?{federalGrantArchive:archive}:{})};}
 const readArchive = async (filename: string) =>
   gunzipSync(await readFile(new URL('./data/' + filename + '.json.gz', import.meta.url))).toString();
+const nationalReview=emptyReview();
+const stateReviews:Record<string,{total:ReviewCount;counties:Record<string,ReviewCount>}>={};
 const nfirsArchive=await readFile(new URL('./data/nfirs-2024.json.gz',import.meta.url));
 const nfirsArchiveSha256=createHash('sha256').update(nfirsArchive).digest('hex');
 const nfirs = JSON.parse(gunzipSync(nfirsArchive).toString()) as Record<string, Record<string, [number, number]>>;
@@ -1047,6 +1051,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
       jurisdiction === state && (area === state || manifest.countyNames[area]) ? [[area, emptyCoverage()]] : []),
   );
   const operationProfiles:Record<string,{counties:string[];contactSourceKeys:string[];billingContactSourceKeys:string[];historicStationIds:number[];equipmentRows:number;procurementRows:number;namedLeadershipRows:number;operationsRows:number;usfa:UsfaGeographicRow|null}>={};
+  const reviewByRoute:Record<string,ServiceTrace>={};
   const presenceByProfile: Record<string, string[]> = {};
   const scopeFactsByProfile: Record<string, ReturnType<typeof providerIntelligenceScopeFacts> & {officialEnrollmentRows?: number; officialMoCredentialRows?: number;waAmbulanceRateRows?: number;waContractorRows?: number}> = {};
   const officialCandidates: MatchCandidate[] = [];
@@ -1202,6 +1207,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const members = byAccount.get(providerProfileHref(row.ref));
     assert.ok(members?.length, 'Missing source-native scope evidence for ' + profileRoute);
     scopeFactsByProfile[profileRoute] = providerIntelligenceScopeFacts(members, brief);
+    reviewByRoute[profileRoute]=serviceTrace(row.ref,scopeFactsByProfile[profileRoute],presenceByProfile[profileRoute],nfirs[state],brief.nerisDepartmentNative??[]);
     const countyKeys=[...new Set([row.county,...(row.otherPlaces??[]).map(p=>p.county)].filter(Boolean))].sort();
     const contactSourceKeys=[...new Set(brief.contacts.map(contact=>contact.key))].sort();
     const billingContactSourceKeys=[...new Set(brief.billingContacts.map(contact=>contact.key))].sort();
@@ -1269,11 +1275,20 @@ for (const state of Object.keys(manifest.byState).sort()) {
     input.serviceClassification=mergeReportedCredentialServices(input.serviceClassification,entry.credentials,official.shard.credentialObservedOn);
   }
   // Use the exact post-credential-merge classification already used by portfolio segmentation.
+  const geoReview=stateReviews[state]={total:emptyReview(),counties:{} as Record<string,ReviewCount>};
   const classifications=new Map(equipmentEvidencePriorityInputs.slice(stateEquipmentStart).map(p=>[p.ref.source+'/'+p.ref.id,p.serviceClassification]));
   assert.equal(classifications.size,rows.length,'Service classification directory population '+state);
   for(const row of rows){
     const ref=row.ref,classification=classifications.get(ref.source+'/'+ref.id);
     assert.ok(classification,'Missing canonical service classification '+state+'/'+ref.id);
+    const subject=ref.source+'/'+ref.id;
+    const trace=reviewByRoute[subject];
+    const flags=serviceReview(classification,trace);
+    const areas=new Set([row.county,...(row.otherPlaces??[]).map(place=>place.county)]);
+    const targets=[nationalReview,geoReview.total];
+    for(const code of areas)if(code)targets.push(geoReview.counties[code]??=emptyReview());
+    for(const flag of reviewKeys)if(flags[flag])for(const target of targets)target[flag]++;
+
     if(process.env.ATLAS_COMMERCIAL_AUDIT){
       const route=serviceKey(ref);
       const context={...serviceContext(ref,'?profile='+encodeURIComponent(route),[]),serviceClassification:classification,productAccountEvidence:collectProductAccountEvidence([])};
@@ -1304,7 +1319,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
   }
   // Additive state asset preserves the original directory byte contract and its
   // existing consumers. Both assets use the same canonical provider routes.
-  await publishSnapshot('service-classification-'+state+'.json',JSON.stringify({schemaVersion:1,state,byRoute:Object.fromEntries(classifications)}));
+  await publishSnapshot('service-classification-'+state+'.json',JSON.stringify({schemaVersion:1,state,byRoute:Object.fromEntries(classifications),reviewByRoute}));
   for(const [route,facts] of Object.entries(scopeFactsByProfile)){
     const entry=official.shard.byProfile[route];
     facts.officialEnrollmentRows=entry?.enrollments.length??0;
@@ -1669,12 +1684,12 @@ assert.equal(equipmentEvidencePriority.population?.length,counts.profiles,'Equip
 await publishSnapshot('equipment-evidence-priority.json', JSON.stringify(equipmentEvidencePriority));
 const serviceSegmentation=segmentationByGeography(equipmentEvidencePriority.population!);
 await publishSnapshot('physical-coverage.json',JSON.stringify({schemaVersion:1,states:locationCoverage,national:nationalCoverage(locationCoverage)}));
-await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:2,state:'all',summary:serviceSegmentation.national,counties:{}}));
+await publishSnapshot('service-segmentation-national.json',JSON.stringify({schemaVersion:2,state:'all',summary:serviceSegmentation.national,counties:{},review:{total:nationalReview,counties:{}}}));
 for(const state of Object.keys(manifest.byState)){
  const summary=serviceSegmentation.states[state];
  assert.ok(summary,'Missing state service segmentation '+state);
  const counties=Object.fromEntries(Object.entries(serviceSegmentation.counties).filter(([key])=>key.startsWith(state+'/')).map(([key,value])=>[key.split('/')[1],value]));
- await publishSnapshot('service-segmentation-'+state+'.json',JSON.stringify({schemaVersion:2,state,summary,counties}));
+ await publishSnapshot('service-segmentation-'+state+'.json',JSON.stringify({schemaVersion:2,state,summary,counties,review:stateReviews[state]}));
 }
 const commercialCoverage=measureCommercialCoverage(equipmentEvidencePriority,new Date().toISOString().slice(0,10),Date.now(),authorityCoverage(providerProfileEvidence).links);
 assert.ok(commercialCoverage,'Commercial coverage requires complete canonical provider denominator');

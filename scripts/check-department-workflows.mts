@@ -107,7 +107,7 @@ for(const state of Object.keys(stateFips)){
   assert.equal(flags.billing,!!units.length&&!s!.transport.length,route);
   const expectedRows=medicare.flatMap(m=>!m?[]:m.rows.flatMap(r=>
    r.npi===m.npi&&r.services!==null&&Number.isFinite(r.services)&&r.services>0&&
-   ['A0426','A0427','A0428','A0429','A0430','A0431','A0432','A0433','A0434'].includes(r.hcpcs)?
+   ['A0426','A0427','A0428','A0429','A0430','A0431','A0433','A0434'].includes(r.hcpcs)?
     [{npi:m.npi,year:m.reportingYear,code:r.hcpcs,place:r.placeOfService,units:r.services}]:[]));
   assert.deepEqual(facts!.transportBilling,expectedRows,route);
   for(const [tier,codes] of [['ALS',['A0426','A0427','A0433']],['BLS',['A0428','A0429']]] as const){
@@ -194,13 +194,20 @@ for(const state of Object.keys(stateFips)){
   }
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
+  assert.equal(p.serviceTrace?.route,route);
   const prompts=c.directoryChecks.items;
   const reviewFields=directoryReviewFacts(c,ref);
   assert.deepEqual(reviewFields.map(field=>field.id),prompts.map(q=>'directory-check/'+route+'/'+q.id),route);
   assert.ok(reviewFields.every(field=>field.candidateSource.sourceRecordId===route),route);
   assert.deepEqual(directoryReviewFacts(c,{...ref,id:'unrelated'}),[],route);
   const markup=renderToStaticMarkup(createElement(ProviderFieldChecks,{context:c,record:ref,add:()=>{}}));
+  const review=c.directoryChecks.review!;
+  assert.equal(review.flags.als,Boolean(flags.billedALS&&flags.clinical),route+' ALS follow-up');
+  assert.equal(review.flags.bls,Boolean(flags.billedBLS&&flags.clinical),route+' BLS follow-up');
+  assert.equal(review.flags.transport,flags.billing,route+' transport follow-up');
+  if(prompts.length)for(const detail of review.basis)assert.ok(markup.includes(escaped(detail)),route+' missing service evidence');
   assert.equal(prompts.some(q=>q.id==='county'),flags.unassigned,route+' county routing');
+  assert.equal([flags.disputedCounty,flags.locatedCounty,flags.missingSite].filter(Boolean).length,Number(flags.unassigned),route+' county review split');
   if(!s!.conflictingMedicalScope&&!s!.noMedicalReported){
    assert.equal(prompts.some(q=>q.id==='clinical'),flags.clinical,route+' clinical gap');
    assert.equal(prompts.some(q=>q.id==='transport'),flags.transport,route+' transport gap');

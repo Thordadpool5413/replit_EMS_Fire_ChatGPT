@@ -1,3 +1,4 @@
+import {serviceReview,reviewLabels} from './serviceReviewEvidence';
 import type {ProviderFundingEvidence} from '../data/providerProfileEvidence';
 import {profileSourceKey} from './departmentIdentity';
 import {billedTier,isCmsTransportService,type BillingRow} from './cmsAmbulanceEvidence';
@@ -104,6 +105,9 @@ export function awardMatches(row:ProviderFundingEvidence,query:string){
 }
 export const checks={
  designation:'No reported service designation',
+ fireResponse:reviewLabels.fireResponse,emsStaff:reviewLabels.emsStaff,
+ matched:reviewLabels.matched,single:reviewLabels.single,identity:reviewLabels.identity,
+ alsReview:reviewLabels.als,blsReview:reviewLabels.bls,scopeReview:reviewLabels.scope,
  rescue:'2024 rescue and EMS activity',
  rescueWithoutDesignation:'Rescue and EMS activity, service designation missing',
  billing:'Medicare transport billing, transport designation missing',
@@ -113,6 +117,9 @@ export const checks={
  clinical:'Clinical level missing',
  transport:'Transport designation missing',
  unassigned:'County unresolved',
+ disputedCounty:'Unresolved county · competing records',
+ locatedCounty:'Unresolved county · address to check',
+ missingSite:'Unresolved county · address needed',
  noPoint:'All departments without a map point',
  noAddress:'No map point or directory address',
  location:'Address without a map point',
@@ -143,7 +150,10 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const rescue=activities?(activity?.rescueEms??0)>0:undefined;
   const transport=s?s.transport.length===0:undefined;
   const equipment=categories?.includes('brief.equipment');
+  const review=s&&p.serviceTrace?serviceReview(s,p.serviceTrace):undefined;
   const flags:Record<Check,boolean|undefined>={
+   fireResponse:review?.fireResponse,emsStaff:review?.emsStaff,
+   matched:review?.matched,single:review?.single,identity:review?.identity,alsReview:review?.als,blsReview:review?.bls,scopeReview:review?.scope,
    rescue,rescueWithoutDesignation:rescue&&s?s.observations.length===0:rescue===false?false:undefined,
    designation:s?s.observations.length===0:undefined,
    billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
@@ -151,6 +161,9 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
    billedBLS:facts?.transportBilling?.some(r=>billedTier(r.code)==='BLS'),
    conflict:s?.conflictingMedicalScope,clinical:s?s.clinical.length===0:undefined,transport,
    noPoint:!p.point,noAddress:!p.address?.trim()&&!p.point,
+   disputedCounty:!counties.length&&!!p.countyConflict,
+   locatedCounty:!counties.length&&!p.countyConflict&&!!p.address?.trim(),
+   missingSite:!counties.length&&!p.countyConflict&&!p.address?.trim(),
    unassigned:!counties.length,location:!!p.address?.trim()&&!p.point,
    stations:categories?.includes('brief.stations'),equipment,
    lifecycle:categories?!!equipment&&!categories.includes('lifecycleDate'):undefined,

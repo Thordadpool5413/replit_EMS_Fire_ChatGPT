@@ -1,10 +1,12 @@
+import {reviewKeys,reviewLabels,serviceReview,serviceReviewNote} from '../services/serviceReviewEvidence';
+import {ReviewBasis} from './profile/ProviderFieldChecks';
 import {rosterIdentity} from '../services/rosterOperatingNames';
 import {useServiceNavigation} from './ServiceNavigation';
 import {providerProfileHref} from '../navigation/providerProfileUrl';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
 import {loadClassifiedProviderCatalog,type DirectoryProvider} from '../services/providerCatalog';
 import {serviceMetrics} from '../services/providerSegmentationCoverage';
-type Metric=ReturnType<typeof serviceMetrics>['main'][number];
+type Metric=Omit<ReturnType<typeof serviceMetrics>['main'][number],'matches'>&{matches:(row:DirectoryProvider)=>boolean};
 
 export function DirectoryDesignation({row}:{row:DirectoryProvider}){
  const s=row.serviceClassification;
@@ -48,7 +50,8 @@ function Matches({state,county,metric,national=false}:{state:string;county?:stri
  {!national&&rows.length!==metric.count&&<p role="alert">The directory and summary counts differ. Reload to check the current edition.</p>}
  <ul className="space-y-2">{rows.slice(0,limit).map(row=><li className="break-words" data-service-route={[row.ref.state,row.ref.source,row.ref.id].join('/')} key={row.ref.source+'/'+row.ref.id}>
  <a href={providerProfileHref(row.ref)}>{row.name}</a> · {row.city} · {row.kind}
- <DirectoryDesignation row={row}/></li>)}</ul>
+ <DirectoryDesignation row={row}/>
+ {row.serviceTrace&&row.serviceClassification&&<ReviewBasis review={serviceReviewNote(row.serviceClassification,row.serviceTrace)}/>}</li>)}</ul>
  {rows.length>limit&&<button className="workspace-button min-h-11" type="button" onClick={()=>setLimit(n=>n+20)}>Show more providers</button>}</>;
 }
 
@@ -64,6 +67,11 @@ function ClassificationSummary({state,county}:{state:string;county?:string}){
  if(q.isError)return <p role="status">Reported service classifications unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>;
  if(!counts)return <p>No directory provider associations in this published geographic service summary. This is not proof of no service.</p>;
  const {main,details}=serviceMetrics(counts);
+ const trace=county?q.data?.review?.counties[county]:q.data?.review?.total;
+ const followUp:Metric[]=trace?reviewKeys.map(key=>({
+  label:reviewLabels[key],count:trace[key],filter:{context:'all',clinical:'all',transport:'all'},
+  matches:row=>!!row.serviceTrace&&!!row.serviceClassification&&serviceReview(row.serviceClassification,row.serviceTrace)[key],
+ })):[];
  const dl=(rows:Metric[])=> <dl className="cg-coverage__metrics">{rows.map(m=><div key={m.label}>
  <dt>{m.label}</dt><dd><button type="button" className="min-h-11 underline disabled:no-underline" disabled={!m.count}
  aria-label={m.label+' · '+m.count+' providers'} aria-pressed={selected===m.label}
@@ -77,7 +85,12 @@ function ClassificationSummary({state,county}:{state:string;county?:string}){
  }
  return <section aria-label="Reported provider service classifications" data-testid="geographic-service-segmentation"><h4>Organization, ALS, BLS and transport classifications</h4>
  <p>Select a count to browse providers. Clinical and transport lists can overlap. Pairings require the same source designation.</p>
- {dl(main)}{results(main)}<details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}{results(details)}</details>
+ {dl(main)}{results(main)}
+ {trace&&<details data-testid="service-review-geography"><summary>Service evidence to verify</summary>
+ <p>For the {counts.noSourceClassification.toLocaleString('en-US')} profiles without a designation, the first three counts separate matching source types, other records and organization only. Firefighting, staffing, billing and scope counts cover the entire directory and can overlap.</p>
+ <p>Multiple sources means matching registration and billing NPIs, or at least two of rescue/EMS activity, EMS-only staffing and ambulance records. Confirm the operator and date before assigning a role.</p>
+ {dl(followUp)}{results(followUp)}</details>}
+ <details><summary>Reported service pairings and evidence gaps</summary>{dl(details)}{results(details)}</details>
  <p className="pr-muted">Distinct directory providers with retained source-reported designations. Organization kind is the directory category, not clinical capability or operating status. Reported service segments and county memberships can overlap. A provider's designation is not proof of county-wide service or current operating authority. Unknown is not absence.</p></section>;
 }
 

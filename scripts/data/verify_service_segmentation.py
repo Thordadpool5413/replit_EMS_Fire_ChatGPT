@@ -690,9 +690,11 @@ def main():
             assert classifications['byRoute'][ref['source']+'/'+ref['id']]==population_by_route[key]['serviceClassification'], key
             catalog_routes.add(key)
         edition=read(ROOT/('service-segmentation-'+state+'.json'))
-        assert edition=={'schemaVersion':2,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
+        assert {k:v for k,v in edition.items() if k!='review'}=={'schemaVersion':2,'state':state,'summary':summary,'counties':{key.split('/')[1]:value for key,value in counties.items() if key.startswith(state+'/')}}, state
     assert catalog_routes==keys
     assert read(ROOT/'service-segmentation-national.json')=={'schemaVersion':2,'state':'all','summary':nation,'counties':{}}
+    from verify_service_review import verify_review
+    verify_review(ROOT)
     assert nation == expected['national']
     assert states == expected['states']
     assert counties == expected['counties']

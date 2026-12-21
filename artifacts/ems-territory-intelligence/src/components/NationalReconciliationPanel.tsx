@@ -1,3 +1,4 @@
+import {SourceAccountComparison} from './SourceAccountComparison';
 import {equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
 import {texasGrantAwardedOn} from '../services/retainedFundingSource';
 import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
@@ -238,6 +239,7 @@ function EquipmentGapRecords({region,county,category,search}:{region:string;coun
     <summary>{row.label??row.id} · {labels[row.status]} · {[...new Set(equipmentGapMentions(row).map(m=>m.model??m.matchedText))].join(', ')}</summary>
     <p>Native record: {row.id} · {equipmentGapLabels[dataset]}</p><p>Source geography: {row.sourceScopeStates?.join(', ')||'Not established'}{row.sourceCounty?' · '+row.sourceCounty:''} · {row.reason}</p>
     <p>{equipmentDocumentDisposition(row)==='excluded'?'Excluded or duplicate: preserve the original record; do not pursue as a buying signal.':equipmentDocumentDisposition(row)==='contract-recipient'?'Verify the actual purchasing agency and operating end user; the named contract recipient is not an installed-equipment owner.':'Verify the original recipient identity, then acquisition, delivery, current ownership and purchasing scope.'}</p>
+    {equipmentDocumentDisposition(row)!=="excluded"&&<SourceAccountComparison row={row}/>}
     <ul className="list-disc pl-5">{equipmentFollowUp(equipmentDocumentDisposition(row),equipmentGapMentions(row).map(m=>m.family)).map(q=><li key={q}>{q}</li>)}</ul>
     {row.equipmentReferences&&<RecoveredEquipmentReferences reference={row.equipmentReferences}/>}
     <FederalEquipmentNarratives entries={row.equipmentNarratives??[]}/>
@@ -256,6 +258,7 @@ function ResolutionStep({dataset,row}:{dataset:string;row:Row}){
  return <details className="text-sm py-2 min-w-0 break-words" data-review-step={step.step}>
   <summary>{step.title}</summary>
   <p>{step.question}</p>
+  <SourceAccountComparison row={row}/>
  </details>;
 }
 export function NationalReconciliationPanel({state='all',county,record}:{state?:string;county?:string;record?:ProviderProfileRef}){

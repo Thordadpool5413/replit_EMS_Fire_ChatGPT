@@ -1,5 +1,5 @@
 import {directoryChecks} from '../services/providerVerification';
-import {FieldCheckList} from './profile/ProviderFieldChecks';
+import {FieldCheckList,ReviewBasis} from './profile/ProviderFieldChecks';
 import {providerCurrency} from '../services/providerCardIntelligence';
 import {billingRowText} from '../services/cmsAmbulanceEvidence';
 import {PhysicalCoverage} from './PhysicalCoverage';
@@ -87,6 +87,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
    {activity&&<p data-testid="incident-activity"><strong>2024 NFIRS · FDID {activity.fdid}</strong> · {activity.rescueEms.toLocaleString('en-US')} rescue and EMS reports out of {activity.primary.toLocaleString('en-US')} primary reports. Department-wide reporting may be incomplete and cannot establish current clinical level or transport status.</p>}
+   <ReviewBasis review={directoryChecks(p).review}/>
    <FieldCheckList items={directoryChecks(p).items}/>
    {flags.unassigned&&<div><strong>County unresolved</strong>
     {p.countyConflict&&<p>Registry {p.countyConflict.registry} · Street match {p.countyConflict.streetMatch}. Confirm which address is operational.</p>}

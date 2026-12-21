@@ -1,5 +1,7 @@
 # Execution roadmap
 
+[Provider evidence routing](docs/provider-evidence-routing.md) tracks historical service clues, unresolved county cases and comparisons against the directory. Keep original source and operator roles distinct.
+
 ## National full-stack completion
 
 [Provider follow-up and validation](docs/provider-commercial-verification-20261220.md#provider-follow-up) covers retained directory aliases, shared street evidence, the resolution queue and commercial checks. Continue review of unmatched records using dated identifiers, operating locations and end-user evidence. Keep production changes on hold.

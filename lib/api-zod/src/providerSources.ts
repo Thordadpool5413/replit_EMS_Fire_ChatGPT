@@ -1,14 +1,12 @@
-export const providerSourceKinds = ['inventory', 'purchases', 'billing'] as const;
-export type ProviderSourceKind = typeof providerSourceKinds[number];
-export const payerCategories = ['Medicare FFS', 'Medicare Advantage', 'Medicaid FFS', 'Medicaid Managed Care',
-  'Commercial', 'Self-pay', 'VA', 'Other', 'Unknown'] as const;
 export const providerSourceKinds = ['inventory', 'purchases', 'billing', 'clinical', 'operations', 'funding'] as const;
 export type ProviderSourceKind = typeof providerSourceKinds[number];
 export const payerCategories = ['Medicare FFS', 'Medicare Advantage', 'Medicaid FFS', 'Medicaid Managed Care',
   'Commercial', 'Self-pay', 'VA', 'Other', 'Unknown'] as const;
 export const clinicalMeasures = [
   'ROSC', 'Survival to hospital discharge', 'Favorable neurological survival',
-  'Bystander CPR', 'Bystander AED use', 'STEMI 12-lead ECG', 'Stroke assessment', 'Other reported measure',
+  'Bystander CPR', 'Bystander AED use', 'STEMI 12-lead ECG', 'Stroke assessment',
+  'Pediatric respiratory support', 'Pediatric ROSC', 'Pediatric survival to hospital discharge',
+  'Pediatric favorable neurological survival', 'Other reported measure',
 ] as const;
 export const legacyClinicalOutcomeHeadings = [
   'registry_key', 'period_start', 'period_end', 'measure', 'cohort', 'numerator', 'denominator',
@@ -41,7 +39,6 @@ export function isProviderSourceKind(value: unknown): value is ProviderSourceKin
 export function parseProviderSourceRows(csv: string, kind: ProviderSourceKind, registryKey: string): ProviderSourceRow[] {
   if (typeof csv !== 'string' || csv.length > MAX_PROVIDER_SOURCE_CSV) throw Error('Choose a CSV under 65 KB.');
   const [header, ...records] = readCsv(csv.replace(/^\uFEFF/, ''));
-  const columns = providerSourceHeadings[kind];
   const legacyClinical = kind === 'clinical' && header?.join(',') === legacyClinicalOutcomeHeadings.join(',');
   const columns = legacyClinical ? legacyClinicalOutcomeHeadings : providerSourceHeadings[kind];
   if (header?.join(',') !== columns.join(',') || !records.length || records.length > 300) {
@@ -157,8 +154,6 @@ function text(value: string, required = true) {
   return (!required || value.length > 0) && value.length <= 120 && !/[\u0000-\u001f\u007f]/.test(value);
 }
 function date(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1900-01-01' && value <= new Date().toISOString().slice(0, 10)
-    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   return calendarDate(value) && value <= new Date().toISOString().slice(0, 10);
 }
 function calendarDate(value: string) {

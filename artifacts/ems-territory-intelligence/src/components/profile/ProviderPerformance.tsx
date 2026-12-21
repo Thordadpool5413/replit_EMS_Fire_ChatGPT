@@ -1,0 +1,130 @@
+import React from 'react';
+import { ArrowRight, HeartPulse, Baby, Receipt } from 'lucide-react';
+import type { DepartmentMetric, ProviderEvidence } from '../../data/providerProfileEvidence';
+import type { Agency } from '../../types';
+import type { loadDepartmentBrief } from '../../services/departmentBrief';
+import { buildProviderCardFacts, formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
+import { publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
+import { retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
+
+type Brief = Pick<Awaited<ReturnType<typeof loadDepartmentBrief>>, 'medicare'|'payments'|'unavailable'>;
+type Topic = 'quality'|'claims';
+type Props = {
+  brief?: Brief;
+  evidence?: ProviderEvidence;
+  loading?: boolean;
+  failed?: boolean;
+  agency?: Agency;
+  openSection?: (topic: Topic) => void;
+};
+
+// Only a provider-scoped observation with an explicit pediatric cohort may
+// populate a pediatric result. Names, payer age bands and equipment are not cohorts.
+export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
+  const outcomes: DepartmentMetric[] = [], processes: DepartmentMetric[] = [], other: DepartmentMetric[] = [];
+  const childOutcomes: DepartmentMetric[] = [], childProcesses: DepartmentMetric[] = [];
+  for (const metric of metrics) {
+    const obs = metric.clinicalObservation;
+    if (!obs || obs.scope !== 'provider') { other.push(metric); continue; }
+    const pediatric = /^(?:pa?ediatric|children|infants|neonates)\b/i.test(obs.cohort.trim()) &&
+      !/\b(?:adults?|mixed|all ages)\b/i.test(obs.cohort);
+    if (obs.kind === 'outcome') (pediatric ? childOutcomes : outcomes).push(metric);
+    else if (obs.kind === 'process') (pediatric ? childProcesses : processes).push(metric);
+    else other.push(metric);
+  }
+  return {outcomes, processes, other, childOutcomes, childProcesses};
+}
+
+function Result({metric}: {metric: DepartmentMetric}) {
+  return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
+    <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
+    {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
+  </p>;
+}
+
+export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed'|'loading'>) {
+  const medicare = (brief?.medicare ?? []).flatMap(edition => {
+    if (!edition?.rows.length) return [];
+    const units = publishedCmsTransportUnits(edition.rows);
+    return [<p key={edition.npi} className="break-words">
+      <strong>Medicare {edition.reportingYear}</strong> · {units === undefined
+        ? 'Service codes published, transport units unreported'
+        : units.toLocaleString('en-US')+' transport service units'}
+      <span className="block text-xs opacity-80">CMS Part B · NPI {edition.npi}</span>
+    </p>];
+  });
+  const medicaid = (brief?.payments ?? []).flatMap(({npi,years}) => {
+    const latest = years && retainedMedicaidRows(years)[0];
+    if (!latest) return [];
+    return [<p key={npi} className="break-words">
+      <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(latest.paidCents/100)} paid
+      <span className="block text-xs opacity-80">HHS · NPI {npi}</span>
+    </p>];
+  });
+  const partial = failed || brief?.unavailable.some(s => ['NPPES identity links','Original Medicare billing','Medicaid payments'].includes(s));
+  return <>
+    {medicare}{medicaid}
+    {partial ? <p role="status">Some payer records could not be loaded.</p>
+      : loading ? <p role="status">Checking payer records…</p>
+      : !medicare.length && !medicaid.length && <p>No public payer figures in this brief.</p>}
+    {(medicare.length>0 || medicaid.length>0) && <p className="text-xs opacity-80">Published billing records can omit small counts. Service units and claim lines do not count unique patients or trips.</p>}
+  </>;
+}
+
+export function ProviderPerformance({brief,evidence,loading,failed,agency,openSection}:Props) {
+  const {outcomes,processes,other,childProcesses,childOutcomes} = qualityGroups(evidence?.quality);
+  const saved = agency ? buildProviderCardFacts(undefined,agency).quality : [];
+  const pediatric = saved.find(f => f.label === 'Pediatric respiratory support');
+  const savedLead = saved.find(f => f !== pediatric);
+  const missing = failed ? 'Could not load the provider report.' : loading ? 'Checking provider reports…' : undefined;
+  const jump = (topic: Topic, label: string) => {
+    const content = <>{label}<ArrowRight size={15} aria-hidden="true"/></>;
+    const style = 'pr-source-link inline-flex min-h-11 items-center gap-1 text-sm font-semibold';
+    return openSection ? <button className={style} type="button" onClick={()=>openSection(topic)}>{content}</button>
+      : <a className={style} href={'#'+topic}>{content}</a>;
+  };
+  const cell='min-w-0 break-words space-y-1 text-sm';
+  const heading='flex items-center gap-2 font-semibold';
+  const reported = evidence?.billing?.[0] ?? evidence?.payerMix?.[0] ?? evidence?.billingDenials?.[0];
+  return <section className="pr-panel grid min-w-0 gap-4 lg:grid-cols-3" data-testid="provider-performance" aria-label="Provider quality and billing summary">
+    <div className={cell}>
+      <h3 className={heading}><HeartPulse size={18} aria-hidden="true"/>Quality &amp; outcomes</h3>
+      {outcomes[0] && <Result metric={outcomes[0]}/>}
+      {processes[0] && <Result metric={processes[0]}/>}
+      {!outcomes.length && !processes.length && (other[0] ? <Result metric={other[0]}/>
+        : savedLead ? <p>{savedLead.label} · {savedLead.value} · {savedLead.source.label} {savedLead.source.date}</p>
+        : <p>{missing ?? 'No general quality measure in the linked reports.'}</p>)}
+      {jump('quality','Review measures')}
+    </div>
+    <div className={cell}>
+      <h3 className={heading}><Baby size={18} aria-hidden="true"/>Pediatric care</h3>
+      {childProcesses[0] ? <Result metric={childProcesses[0]}/> : pediatric
+        ? <p>Respiratory support · {pediatric.value} · {pediatric.source.label} {pediatric.source.date}</p>
+        : <p>{missing ?? 'Care process · No pediatric measure reported.'}</p>}
+      {childOutcomes[0] ? <Result metric={childOutcomes[0]}/> : !missing && <p>No pediatric outcome reported separately.</p>}
+      {jump('quality','Review pediatric data')}
+    </div>
+    <div className={cell}>
+      <h3 className={heading}><Receipt size={18} aria-hidden="true"/>Billing &amp; payments</h3>
+      <PayerSnapshot brief={brief} failed={failed} loading={loading}/>
+      {reported && <Result metric={reported}/>}
+      {jump('claims','Review billing')}
+    </div>
+  </section>;
+}
+
+export function PediatricEvidence({evidence,agency,loading,failed}:Props) {
+  const {childOutcomes,childProcesses} = qualityGroups(evidence?.quality);
+  const saved = agency && buildProviderCardFacts(undefined,agency).quality.find(f=>f.label==='Pediatric respiratory support');
+  const pending = failed ? 'Provider reports could not be loaded.' : loading ? 'Checking provider reports…' : undefined;
+  return <section className="pr-panel" aria-label="Pediatric care and outcomes">
+    <h3 className="pr-icon-heading"><Baby size={18} aria-hidden="true"/>Pediatric care and outcomes</h3>
+    {childProcesses.map((metric,i)=><Result key={i} metric={metric}/>)}
+    {saved && <p>Respiratory support · {saved.value} · {saved.source.label} {saved.source.date}</p>}
+    {!pending && !saved && !childProcesses.length && <p>Respiratory support · No pediatric process measure in the linked reports.</p>}
+    {childOutcomes.map((metric,i)=><Result key={i} metric={metric}/>)}
+    {!pending && !childOutcomes.length && <p>No pediatric patient outcome reported separately.</p>}
+    {pending && <p role="status">{pending}</p>}
+    <p className="pr-muted">Ask which age range and reporting period the department uses, how many children were eligible for respiratory support and how many received it. Request survival to discharge separately for pediatric cardiac arrests.</p>
+  </section>;
+}

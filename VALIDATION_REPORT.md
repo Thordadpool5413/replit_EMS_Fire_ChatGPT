@@ -1,5 +1,9 @@
 # Validation report
 
+## Provider quality and payer routing
+
+The 5c368f7 merge duplicated source declarations, JSX and array entries, breaking the profile and documentary checks. The subsequent 66e5c6a merge repeated older snapshot code, SQL and equipment entries. Use the existing six-kind parser, permission checks and complete readiness query once. The repair preserves the existing expanded records once, station activity, payer mix, denial figures and procurement sources. Type checking, API build and style ownership passed on the repaired sources. The five tests in ProviderPerformance.test.tsx passed, covering explicit cohorts, zero values, pending and failed reads, separate billing NPIs, mileage exclusion, Medicaid cents, clinical import scope and adjudicated denial rates. No live workspace data was read. Public coverage measures availability, not clinical comparability or deployment.
+
 ## Archived operator comparison
 
 At baseline 1d4fe8e there were 7,921 held records with a single matching state FDID. The local production build linked 758 more historical observations across 758 providers in 48 jurisdictions. The historical ledger contains 17,736 linked rows, including 1,111 identity-only observations. Of the 758 additions, 745 also have a source county. Historical site geography stays separate from the provider directory.

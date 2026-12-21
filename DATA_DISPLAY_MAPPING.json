@@ -5113,6 +5113,12 @@
       "privateSectionRouting": "src/services/privateProviderSourceDisplay.ts; WorkspaceDepartmentFacts authorized viewer/editor read-only; saved Operations and Purchasing use existing API authorization and identity-bound revisions",
       "verification": "ProviderServiceClassificationView.test.tsx and privateProviderSourceDisplay.test.ts; live private records and commercial calculations not certified by this mapping"
     },
+    "providerQualityAndPayers": {
+      "consumer": "src/components/profile/ProviderPerformance.tsx on public, partial registry and saved provider screens. Quality and Claims map to Operations & Clinical and Financial Intelligence on saved accounts.",
+      "scope": "Department brief metrics plus mapped agency facts. Explicit pediatric cohort required for pediatric results. Preserve Medicare transport service units and latest Medicaid claim lines and paid amounts by NPI and year.",
+      "private": "ProviderSourceWorkspace renders WorkspaceMeasureSummary for the current authorized clinical or billing snapshot only. Separate regional rows and use adjudicated claims for denial percentages.",
+      "validation": "src/components/profile/ProviderPerformance.test.tsx"
+    },
     "metricPresentationConservation": {
       "scope": "Shared ProviderMetrics for public and saved Operations/Quality sections. Preserve all original input metrics exactly once across cards, period comparisons and apparatus groupings.",
       "validation": "src/components/profile/ProviderMetrics.test.tsx; original ordinal conservation including zero, bounds, duplicate labels, undated and distinct cohorts.",

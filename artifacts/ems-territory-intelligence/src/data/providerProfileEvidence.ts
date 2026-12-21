@@ -748,7 +748,6 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       basis: 'Combined proposal amount for one monitor and three AEDs.', purchasingVehicle: 'TMP-9340', source: jolietPurchase,
     }],
   },
-  ...expandedProviderRecords,
   ...departmentCouncilRecords,
   ...capitalPlanningBudgetEvidence,
   ...expandedProviderRecords,

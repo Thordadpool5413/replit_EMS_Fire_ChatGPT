@@ -1,7 +1,7 @@
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
  * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
 import assert from 'node:assert/strict';
-import {directoryChecks} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
+import {directoryChecks,directoryReviewFacts} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
 import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
 import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
 import {resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
@@ -195,6 +195,10 @@ for(const state of Object.keys(stateFips)){
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
   const prompts=c.directoryChecks.items;
+  const reviewFields=directoryReviewFacts(c,ref);
+  assert.deepEqual(reviewFields.map(field=>field.id),prompts.map(q=>'directory-check/'+route+'/'+q.id),route);
+  assert.ok(reviewFields.every(field=>field.candidateSource.sourceRecordId===route),route);
+  assert.deepEqual(directoryReviewFacts(c,{...ref,id:'unrelated'}),[],route);
   const markup=renderToStaticMarkup(createElement(ProviderFieldChecks,{context:c,record:ref,add:()=>{}}));
   assert.equal(prompts.some(q=>q.id==='county'),flags.unassigned,route+' county routing');
   if(!s!.conflictingMedicalScope&&!s!.noMedicalReported){

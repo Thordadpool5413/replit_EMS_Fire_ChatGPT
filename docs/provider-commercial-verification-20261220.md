@@ -36,12 +36,14 @@ The three service counts overlap. Eight additional street and locality matches a
 
 ### Where to act
 
+- In a linked saved account, open Sources and choose the field check under Recorded values and sources. Save the dated answer and its basis as a note or flag. The existing fact review history keeps the reviewer, method, source, time, agency and provider route. The existing workspace queue handles synchronization. Field responses cannot alter published classifications, county placement or scores.
+
 - Review questions in the profile, Discovery and call preparation. TPS can copy a question into a hypothesis. Coaching can turn it into a measurable follow-up. Neither action changes published evidence. Confirm the current operator, effective dates and source with the territory manager.
 - Use the reconciliation filters to separate location issues, conflicts, competing providers, eligibility, contract recipients and missing operators. Check delivery evidence by product. The 185 contract and 15 state EMS references remain outside installed inventory and pipeline values until the end user is supported.
 - For the 319 paths, 178 have independent geographic evidence, 16 have no retained federal value, 99 have empty adapter inputs and 24 fall outside the incident schema. One is a failure diagnostic. One is a structured roster without narrative text. The source exception audit fails if this index drifts. Regenerate it using `python3 scripts/data/provider_field_dispositions.py` after the audit and rebuild.
 
 ### Validation and remaining boundaries
 
-The local app suite passed 1,248 tests and the data suite passed 389 tests. The independent roster replay verified 495 matches in six states. The commercial regression compares fractional weight settings to a separate reference, including a 67.5 tie that previously rounded down. Scenario inputs reject positive sub-cent prices that could silently round to zero. The department workflow check compares all products and four individual categories across the nation and 51 jurisdictions, including evidence and documentary gaps. It also checks the linkage between questions and individual profiles.
+The local app suite passed 1,249 tests and the data suite passed 389 tests. The independent roster replay verified 495 matches in six states. The commercial regression compares fractional weight settings to a separate reference, including a 67.5 tie that previously rounded down. Scenario inputs reject positive sub-cent prices that could silently round to zero. The department workflow check compares all products and four individual categories across the nation and 51 jurisdictions, including evidence and documentary gaps. It also checks the linkage between questions and individual profiles.
 
 These tests do not establish actual customer ownership, purchase authority, opportunity probability or field accuracy. Test database results apply only to the isolated instance. Production revision, private workflows and recovery remain separate verification items. This change does not publish or update a Replit workspace.

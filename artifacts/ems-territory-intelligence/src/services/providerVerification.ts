@@ -36,3 +36,17 @@ export function checksFor(context:SourceContext|undefined,ref:ProviderRef|undefi
  return [context.provider.ref,c.ref].every(r=>r.state===ref.state&&r.source===ref.source&&r.id===ref.id)?c.items:[];
 }
 export const fieldCheckText=(item:FieldCheck)=>[item.label+' to verify',item.question,item.request].join(' · ');
+
+// Keep notes separate from imported service observations. The full route is
+// part of the field key so relinking an account never reuses another site's notes.
+export function directoryReviewFacts(context:SourceContext|undefined,ref:ProviderRef|undefined){
+ if(!ref)return [];
+ const identity=[ref.state,ref.source,ref.id].join('/');
+ return checksFor(context,ref).map(check=>({
+  id:'directory-check/'+identity+'/'+check.id,
+  label:'Field check · '+check.label,
+  value:['conflict','medical','location'].includes(check.id)?'Review required':'Not reported',
+  check,
+  candidateSource:{sourceRecordId:identity,sourceName:'Provider directory follow-up',sourceKind:'directory'},
+ }));
+}

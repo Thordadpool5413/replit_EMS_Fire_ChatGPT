@@ -6,7 +6,7 @@ import type { ReviewedStateAwardLink, StateEmsAward } from '../data/stateEmsAwar
 import { reconcileProviderEvidence } from './reconcileProviderEvidence';
 import { providerEquipmentReferenceRows } from './equipmentSourceRecovery';
 import { qualifyProviderOpportunities } from './opportunityQualification';
-import { resolveStateEmsAwards, stateEmsAwardRecords, stateAwardFunding } from './stateEmsAwards';
+import { allReviewedStateAwardLinks, resolveStateEmsAwards, stateEmsAwardRecords, stateAwardFunding } from './stateEmsAwards';
 
 const base = stateEmsAwardRecords[0];
 const identity = { key: 'FDID:FL:52021', name: 'Baker County Fire Rescue Department', aliases: ['Baker County Fire Rescue'] };
@@ -231,4 +231,29 @@ test('bulk retained RSAF review preserves 29 distinct original items across nine
  assert.ok(mentions.some(r=>r.family==='monitor'&&r.model==='LIFEPAK 35'&&r.quantity===2&&r.originalText===target.purpose));
  const isolated={registryKey:roanoke.registryKey,registryName:roanoke.registryName,funding:roanoke.funding, equipment:[]};
  assert.deepEqual(qualifyProviderOpportunities(isolated.equipment,'2026-12-13'),[]);
+});
+
+test('reviewed single-candidate funding rows stay pinned to document, page, amount and recipient',()=>{
+ const links=allReviewedStateAwardLinks.filter(link=>link.reviewedOn==='2026-12-21');
+ assert.equal(new Set(links.map(l=>l.recordId)).size,30);
+ assert.equal(new Set(links.map(l=>l.providerKey)).size,19);
+ const sums:Record<string,number>={FL:0,VA:0,ID:0};
+ for(const link of links){
+  const row=stateEmsAwardRecords.find(r=>r.recordId===link.recordId)!;
+  const target={key:link.providerKey,name:link.providerName};
+  const resolve=(r:StateEmsAward)=>resolveStateEmsAwards(row.state,[target],[r],[link]);
+  const funding=resolve(row).byProvider[link.providerKey][0];
+  assert.equal(funding.recipient,row.recipient);
+  assert.equal(funding.amount,row.reportedAward);
+  assert.equal(funding.equipmentSource?.role,'grant-recipient');
+  assert.equal(funding.equipmentSource?.text,row.purpose);
+  assert.equal(funding.source.url,link.evidenceUrls[0]);
+  assert.ok(findProviderEvidenceByConfirmedKeys([link.providerKey])?.funding?.some(f=>f.evidenceId===row.recordId));
+  sums[row.state]+=Math.round(row.reportedAward*100);
+  for(const changed of [{page:row.page+1},{reportedAward:row.reportedAward+1},{recipient:'Another department'},
+    {documentId:'changed'},{rowId:'other'},{sourceUrl:'https://example.org/changed'},{reportedCounty:'Other county'}]){
+   assert.deepEqual(resolve({...row,...changed}).byProvider,{});
+  }
+ }
+ assert.deepEqual(sums,{FL:47718781,ID:51152084,VA:55335461});
 });

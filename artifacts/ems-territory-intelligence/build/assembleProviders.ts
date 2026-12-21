@@ -66,6 +66,7 @@ import {
   type SourceDirectoryRecord,
 } from '../src/services/nationalSourceDirectory';
 import { loadNationalLocationState } from '../src/services/nationalLocationSnapshot';
+import { loadLegacyStationState } from '../src/services/usfaStationCatalog';
 import { loadNerisStateCatalog } from '../src/services/nerisStationCatalog';
 import { loadFloridaRoster } from '../src/services/floridaEmsRoster';
 import { loadOhioRoster } from '../src/services/stateEmsRoster';
@@ -884,6 +885,7 @@ for (const state of Object.keys(manifest.byState).sort()) {
     stationDispositions,
     stationOperatingNames,
     usfaHeadquarters,
+    await loadLegacyStationState(state),
   );
   assert.equal(stationDispositions.length,(siteArchive.get(state)??[]).length);
   assert.equal(stationDispositions.filter(row=>row.status==='linked').length,Object.values(stationHistory).flat().length);

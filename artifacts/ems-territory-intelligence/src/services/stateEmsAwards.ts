@@ -1,3 +1,4 @@
+import { retainedAwardReview, retainedAwardMatches } from './retainedStateAwardReview';
 import importedRows from '../data/stateEmsAwardRecords.json';
 import idahoRows from '../data/idahoEmsAwardRecords.json';
 import idahoVehicleRows from '../data/idahoEmsaveVehicleAwardRecords.json';
@@ -12,7 +13,7 @@ import { reviewedOperatingProviderIdentities, reviewedOperatingProviderDisplayNa
 export const stateEmsAwardRecords: readonly StateEmsAward[] = [
   ...importedRows, ...idahoRows, ...idahoVehicleRows, ...idahoFy2027Rows,
 ] as StateEmsAward[];
-export const allReviewedStateAwardLinks = [...reviewedStateAwardLinks, ...reviewedIdahoAwardLinks];
+export const allReviewedStateAwardLinks = [...reviewedStateAwardLinks, ...reviewedIdahoAwardLinks, ...stateEmsAwardRecords.flatMap(r=>retainedAwardReview(r)??[])];
 const packet = {
   label: 'Previously imported Florida award schedule in Baker County packet', date: '2026-02-17',
   url: 'https://www.bakercountyfl.org/board/agenda/CountyCommission_2172026_1.pdf',
@@ -108,7 +109,7 @@ export function resolveStateEmsAwards(
     const targets = reviewed && providers.filter(provider => provider.key === reviewed.providerKey);
     const stateQualified = !reviewed || !/^(FDID|STATE-EMS):/.test(reviewed.providerKey) ||
       reviewed.providerKey.split(':')[1] === state;
-    if (reviewed && stateQualified && targets?.length === 1 && reviewed.providerName === targets[0].name &&
+    if (reviewed && retainedAwardMatches(row,reviewed) && stateQualified && targets?.length === 1 && reviewed.providerName === targets[0].name &&
       reviewed.reviewedOn && reviewed.method.trim() && reviewed.evidenceUrls.length &&
       reviewed.evidenceUrls.every(url => /^https:\/\//.test(url))) {
       const replacements = [...valid.values()].filter(next => next.supersedes === row.recordId &&

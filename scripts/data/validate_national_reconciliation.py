@@ -635,6 +635,32 @@ def validate(d):
         v=re.sub(r"\bvfd\b","volunteer fire department",v)
         v=re.sub(r"\bfd\b","fire department",v)
         return re.sub(r"\s+(?:inc|incorporated)$","",v).strip()
+    def historical_operator_form(value, historic=False):
+        name=hq_name(value)
+        if historic:
+            name=re.sub(r" (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$","",name)
+        name=re.sub(r" (?:inc|incorporated)$","",name)
+        name=re.sub(r"\bemergency medical services\b","ems",name)
+        name=re.sub(r"\bvolunteer fire\b","fire",name)
+        return re.sub(r"\b(fire company|fire district|fire protection district) (?:no|number) (\d+)$",r"\1 \2",name)
+    def site_index(state,folder):
+        by_address=defaultdict(list)
+        base=app_root/"public/registry"/folder
+        metadata=[item for item in read(base/"index.json")["chunks"] if item["state"]==state]
+        if not metadata:
+            assert folder=="usfa-stations" and state in {"DC","HI"} and not (base/(state+".json")).exists()
+            return by_address
+        assert len(metadata)==1 and metadata[0]["file"]==state+".json"
+        data=(base/metadata[0]["file"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest()==metadata[0]["sha256"]
+        for parent in json.loads(data):
+            for child in parent["stations"]:
+                street,unit,city,region,postal=child["address"]
+                if region!=state:continue
+                if folder=="neris-stations" and (child["parentNameConflict"] or not child["physicalStreetFormat"]):continue
+                address=hq_address(street,city,state,(postal or "")[:5])
+                if address:by_address[address].append((parent,child))
+        return by_address
     hq_neris_sites={}
     station_seen=set()
     station_delivery=Counter()
@@ -762,6 +788,10 @@ def validate(d):
         expected["historical-stations"]+=len(ops["stationDispositions"])
         historical=read(d/("stations-"+st+".json"))
         native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
+        catalog_names={row["ref"]["source"]+"/"+row["ref"]["id"]:historical_operator_form(row["name"]) for row in rows}
+        unique_operators=Counter(catalog_names.values())
+        registry_sites=site_index(st,"usfa-stations")
+        current_sites=site_index(st,"neris-stations")
         emitted={}
         for provider,sites in historical.items():
             assert provider in native_routes,(st,provider)
@@ -800,6 +830,44 @@ def validate(d):
                 assert entry["claimedKey"]==provider
                 assert provider in entry["candidateKeys"]
                 assert set(entry["candidateKeys"])=={provider}
+            if entry["basis"] in {"fdid_operator_usfa_site","fdid_operator_usfa_station","operator_neris_site"}:
+                # Reconstruct the full address independently of the candidate list.
+                basis=entry["basis"]
+                assert original["STATE"]==st and not (original.get("ADDRESS2") or "").strip()
+                assert entry["candidateKeys"]==[provider] and not entry.get("stationId")
+                address=hq_address(original["ADDRESS"],original["CITY"],st,original["ZIP"])
+                assert address
+                claimed=original["FDID"].strip()
+                if claimed or basis!="operator_neris_site":
+                    assert claimed and provider==entry["claimedKey"]=="FDID:"+st+":"+claimed
+                label=historical_operator_form(original["NAME"],True)
+                owner=catalog_names[native_routes[provider]]
+                assert unique_operators[owner]==1 and "fire" in label.split()
+                assert not set(label.split()).intersection({"engine","ladder","station","headquarters"})
+                assert re.search("[a-z]",re.sub(r"\b(city|town|township|village|county|fire|protection|department|rescue|district|volunteer|station|ems|emergency|service|services|company|association|inc|of|the|no|number)\b","",label))
+                usfa=registry_sites[address]
+                current=current_sites[address]
+                assert all(p["key"]==provider for p,c in usfa)
+                assert all(p["state"]==st and native_routes.get("NERIS:"+p["id"])==native_routes[provider] for p,c in current)
+                if basis=="fdid_operator_usfa_site":
+                    native=hq_accepted[provider]
+                    assert hq_native_address(native)==address and historical_operator_form(native["Fire dept name"])==owner
+                    if owner!=label:
+                        pattern=r"(.+) fire (?:department(?: rescue)?|rescue(?: department)?)"
+                        a,b=re.fullmatch(pattern,label),re.fullmatch(pattern,owner)
+                        assert a and b and a[1]==b[1]
+                elif basis=="fdid_operator_usfa_station":
+                    assert len(usfa)==1
+                    parent,child=usfa[0]
+                    assert not child["duplicateSourceFields"] and not (child["address"][1] or "").strip()
+                    site=child["physicalAddressCandidate"]
+                    assert hq_address(site["street"],site["city"],site["state"],site["zip"][:5])==address
+                    assert label==owner==historical_operator_form(parent["name"])
+                else:
+                    assert len(current)==1
+                    parent,child=current[0]
+                    assert label==owner==historical_operator_form(parent["name"])
+                    assert not (child["address"][1] or "").strip() and re.fullmatch(r"\d{5}(?:-\d{4})?",child["address"][4])
             if entry["basis"]=="native_fdid_name_verified_usfa_hq_address":
                 assert entry["claimedKey"]==provider=="FDID:"+st+":"+original["FDID"].strip()
                 assert entry["candidateKeys"]==[provider] and not entry.get("stationId") and not (original.get("ADDRESS2") or "").strip()

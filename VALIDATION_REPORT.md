@@ -1,5 +1,11 @@
 # Validation report
 
+## Historical station and state EMS award reconciliation
+
+Compared with fca01bd, the production build links 1,189 of the 10,317 single-candidate source rows across 1,163 profiles. The [review guide](docs/provider-evidence-routing.md#single-candidate-review) breaks down the station, grant and billing decisions. All 90,744 zero-candidate and 2,097 multiple-candidate records remain held, along with 9,128 single-candidate records. The 200 unlinked equipment records remain separate. Historical identity and award evidence do not assign a clinical level, transport service or current inventory.
+
+The local production build, both regenerated coverage checks, type checking, 1,267 JavaScript tests and 390 Python tests passed. The before-and-after comparison covered all held records. Independent arithmetic checks passed for 25,000 score and finance scenarios, 1,000 pipelines, 752 deadline cases and 12,784 market geography and category combinations. Local workspace persistence checks passed. Commercial certification and live verification of this revision remain open. No production changes were made.
+
 ## Service follow-up and address review
 
 Baseline b5587c6. The audited frontend production build passed. Both coverage reports were regenerated and checked with `scripts/report-project-coverage.py` and `scripts/report-intelligence-coverage.py` against the combined build. County coverage is 45,329 of 45,581. The Connecticut and West Virginia directory notes preserve address spellings and leave coordinates unset.

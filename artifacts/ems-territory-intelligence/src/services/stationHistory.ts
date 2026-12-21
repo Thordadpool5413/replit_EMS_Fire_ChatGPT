@@ -1,6 +1,24 @@
 import { loadReconciliationSourceLedger } from './providerCatalogAssets';
 import type { DiscoveryFact } from './discoveryEvidence';
 
+const identityReasons:Record<string,string>={
+ native_fdid_and_name:'Exact fire department ID and reported name',
+ native_fdid_and_confirmed_alias:'Exact fire department ID and verified operating name',
+ native_fdid_and_station_name_address:'Exact fire department ID, station name and address',
+ native_station_address_and_parent:'Matching station address and reported parent name',
+ native_station_name_address_parent_retired_key:'Named physical site and current parent. Historical FDID unconfirmed.',
+ native_station_label_address_parent_unresolved_fdid:'Physical address, named operator and station label. Historical FDID unresolved.',
+ native_shared_address_unique_station_name:'Unique named station with a shared address and one verified parent',
+ native_station_operator_form_ordinal_address:'Operator name, station number and NERIS site address',
+ native_fdid_name_verified_usfa_hq_address:'Fire department ID, operator name and unique USFA headquarters address',
+ fdid_operator_usfa_site:'Same FDID and unique USFA headquarters street, city and ZIP. Fire department wording differs across editions.',
+ fdid_operator_usfa_station:'Same FDID, operator and street, city and ZIP in the USFA station catalog',
+ operator_neris_site:'Unique NERIS physical address and matching parent operator. No current station number inferred.',
+};
+export function stationIdentityLabel(basis:string){
+ return Object.hasOwn(identityReasons,basis)?identityReasons[basis]:basis;
+}
+
 export type ArchivedStation = {
   sourceId: number;
   name: string;
@@ -62,7 +80,7 @@ export function historicalStationDiscoveryFacts(rows:readonly StationSourceRecor
    'Historical HIFLD source observation '+row.id+'; verify current site and apparatus with the customer. Not current fleet, staff or equipment inventory.',
    identity.scope==='historical-site-identity-only'?'Identity only; no publishable positive measures or station phone.':'Historical source measurements only.',
    o.name,[o.street,o.city,o.state,o.zip].filter(Boolean).join(', '),
-   'Verified relationship: '+identity.providerKey+'; basis: '+identity.basis,
+   'Historical relationship: '+identity.providerKey+' · '+stationIdentityLabel(identity.basis)+' ('+identity.basis+')',
    identity.stationId?'Corroborating NERIS station ID: '+identity.stationId:'',
    'Reported historical FDID: '+(o.reportedFdid||'Not reported')+' (not reassigned)',
    'Source contact date: '+date,'Archive collected: '+o.archiveCollectionDate,

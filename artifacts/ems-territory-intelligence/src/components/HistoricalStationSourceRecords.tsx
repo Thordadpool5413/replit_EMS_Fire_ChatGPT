@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {filterProviderStationSourceRecords,filterStationSourceRecords,loadStationSourceRecords,stationHistorySource,stationSourceMeasurementLabels,type StationSourceRecord} from '../services/stationHistory';
+import {stationIdentityLabel,filterProviderStationSourceRecords,filterStationSourceRecords,loadStationSourceRecords,stationHistorySource,stationSourceMeasurementLabels,type StationSourceRecord} from '../services/stationHistory';
 import {departmentProfile} from '../services/departmentIdentity';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 
@@ -13,9 +13,9 @@ export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
  return <article className="pr-source-tile min-w-0 break-words" data-source-grain="historical-station" data-historical-source-id={row.id}>
   <h4>{o.name||'Unnamed archived site'}</h4>
   <p>{[o.street,o.city,o.state,o.zip].filter(Boolean).join(', ')}</p>
-  <p>Reported FDID: {o.reportedFdid||'Not reported'} · {row.status.replaceAll('_',' ')}</p>
+  <p>Reported FDID: {o.reportedFdid?.trim()||'Not reported'} · {row.status.replaceAll('_',' ')}</p>
   {row.stationIdentity&&<p data-testid="historical-site-identity">Verified historical site association: {row.stationIdentity.providerKey}{row.stationIdentity.stationId?' · NERIS site '+row.stationIdentity.stationId:''}. {row.stationIdentity.scope==='historical-site-identity-only'?'Identity only; no publishable positive measures or station phone.':'Historical source measurements only.'} The original reported FDID is not reassigned.</p>}
-  {row.stationIdentity&&<p>Retained identity evidence basis: <span data-testid="historical-site-identity-basis">{row.stationIdentity.basis}</span></p>}
+  {row.stationIdentity&&<p>{stationIdentityLabel(row.stationIdentity.basis)} <span className="pr-muted" data-testid="historical-site-identity-basis">{row.stationIdentity.basis}</span></p>}
   {row.sourceCountyReported&&<p>Original HIFLD county FIPS as reported: {row.sourceCountyReported}. {row.sourceCounty&&row.sourceCounty!==row.sourceCountyReported?'Retained county sources differ; verify original geography.':''}</p>}
   {row.sourceCounty&&<p>Approximate source-address county: {row.sourceCounty} · {row.sourceCountyBasis}. Not a verified current site or service territory.</p>}
   <dl className="pr-metrics">{Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{

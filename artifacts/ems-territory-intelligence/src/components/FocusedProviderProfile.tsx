@@ -145,7 +145,7 @@ import {CmsAmbulanceEvidencePanel} from './profile/CmsAmbulanceEvidencePanel';
 import {NppesPracticeLocationsPanel} from './profile/NppesPracticeLocationsPanel';
 import {NerisProfileStations} from './profile/NerisDepartmentStations';
 import {UsfaProfileStations} from './profile/UsfaLegacyStations';
-import { FactReviewPanel } from './profile/FactReviewPanel';
+import { SavedFactReviewPanel } from './profile/FactReviewPanel';
 import { ADDRESS_CANDIDATE_FIELD } from '../services/addressCandidateValidation';
 import type { AgencySourceRecordData } from '../services/agencySourceRecordStore';
 import {
@@ -2960,7 +2960,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
                 {activeSection === 'evidence' && (
           <section className="acp-fact-review" aria-label="Fact review" data-testid="section-fact-review">
-            <FactReviewPanel key={agency.id+':'+(requestedReviewField??'default')} agency={agency} requestedFieldId={requestedReviewField} addressCandidate={providerAddressReview(rawAgency,directoryAgencies)} />
+            <SavedFactReviewPanel record={department} key={agency.id+':'+(requestedReviewField??'default')} agency={agency} requestedFieldId={requestedReviewField} addressCandidate={providerAddressReview(rawAgency,directoryAgencies)} />
           </section>
         )}
 

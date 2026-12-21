@@ -1,6 +1,11 @@
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
  * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
 import assert from 'node:assert/strict';
+import {directoryChecks,directoryReviewFacts} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
+import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
+import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
+import {resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
+import {measureCommercialCoverage} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
 import {createRequire} from 'node:module';
 import {ProductAccountQualificationPanel} from '../artifacts/ems-territory-intelligence/src/components/profile/ProductAccountQualificationPanel';
 const appRequire=createRequire(new URL('../artifacts/ems-territory-intelligence/package.json',import.meta.url));
@@ -17,7 +22,7 @@ import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligen
 import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
 import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
-import {operatingName} from '../artifacts/ems-territory-intelligence/src/services/rosterOperatingNames';
+import {operatingName,rosterIdentity} from '../artifacts/ems-territory-intelligence/src/services/rosterOperatingNames';
 import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
 import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
 import {attachDirectoryServiceEdition,filterProviders} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
@@ -51,7 +56,9 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  assert.ok(!incidents.has(state+'/'+route));
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
-const totals={renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const totals={reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const sharedCounties = new Map([['09130',1],['17197',1],['17063',1],['21173',1],['36117',1],['39071',1],['47031',1],['48295',1]]);
+let aliasReports=0;
 const expectedStreets = new Map([
  ['CA/registry/nppes:1902077860', '06029'], ['NE/registry/nppes:1851467989', '31025'],
  ['OH/registry/nppes:1679624480', '39065'], ['SD/registry/nppes:1518473529', '46127'],
@@ -73,7 +80,7 @@ for(const state of Object.keys(stateFips)){
   const equipment=rows.equipment??0,documents=rows['equipment-document-references']??0;
   const brief=equipment||documents?await loadDepartmentBrief(ref):{medicare} as PublicBrief;
   if(equipment||documents)assert.deepEqual(brief.unavailable,[],ref.id);
-  const c={...buildProviderSourceContext(ref,brief,undefined),serviceClassification:s};
+  const c={...buildProviderSourceContext(ref,brief,undefined),serviceClassification:s,directoryChecks:directoryChecks(p)};
   const billing=c.billingReview??[];
   const reports=s!.observations;
   const route=[state,ref.source,ref.id].join('/');
@@ -116,7 +123,13 @@ for(const state of Object.keys(stateFips)){
    totals.txLicenses++;
   }
   if (p.countyReviewNote || expectedStreets.has(route)) {
-   const countyFips = expectedStreets.get(route);
+   const shared=p.countyReviewNote?.startsWith('Directory placement only. Same street and city');
+   const countyFips = shared?p.county:expectedStreets.get(route);
+   if(shared){
+    assert.equal(sharedCounties.get(p.county),1,route);
+    sharedCounties.delete(p.county);
+    assert.match(p.countyReviewNote!,/USFA reported county|Census address range/);
+   }
    assert.ok(countyFips, route);
    assert.equal(p.county, countyFips, route);
    assert.ok(p.countyReviewNote?.includes('Directory placement only'), route);
@@ -162,6 +175,17 @@ for(const state of Object.keys(stateFips)){
   }
   assert.equal(renderedRecords,equipment+documents,route+' record questions');
   const tps=tpsServicePreparation(c,ref)??[];
+  for(const report of reports){
+   const name=rosterIdentity(ref,report);
+   if(!name?.startsWith('Directory alias · '))continue;
+   assert.ok(p.aliases?.some(alias=>name.includes(' · '+alias+' · ')),route);
+   assert.ok(tps.some(o=>o.detail.includes(name)),route+' alias absent from TPS');
+   for(const compact of [false,true]){
+    const rendered=renderToStaticMarkup(createElement(PublishedClassification,{record:ref,service:s!,compact}));
+    assert.ok(rendered.includes(escaped(name)),route+' alias missing on preloaded classification');
+   }
+   aliasReports++;
+  }
   const dba=operatingName(ref);
   if(dba){
    assert.ok(p.aliases?.includes(dba),route);
@@ -170,6 +194,23 @@ for(const state of Object.keys(stateFips)){
   }
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
+  const prompts=c.directoryChecks.items;
+  const reviewFields=directoryReviewFacts(c,ref);
+  assert.deepEqual(reviewFields.map(field=>field.id),prompts.map(q=>'directory-check/'+route+'/'+q.id),route);
+  assert.ok(reviewFields.every(field=>field.candidateSource.sourceRecordId===route),route);
+  assert.deepEqual(directoryReviewFacts(c,{...ref,id:'unrelated'}),[],route);
+  const markup=renderToStaticMarkup(createElement(ProviderFieldChecks,{context:c,record:ref,add:()=>{}}));
+  assert.equal(prompts.some(q=>q.id==='county'),flags.unassigned,route+' county routing');
+  if(!s!.conflictingMedicalScope&&!s!.noMedicalReported){
+   assert.equal(prompts.some(q=>q.id==='clinical'),flags.clinical,route+' clinical gap');
+   assert.equal(prompts.some(q=>q.id==='transport'),flags.transport,route+' transport gap');
+   assert.equal(prompts.some(q=>q.id==='designation'),flags.designation,route+' service gap');
+  }
+  for(const q of prompts){
+   assert.ok(markup.includes(escaped(q.question))&&markup.includes(escaped(q.request)),route+' verification panel');
+   assert.ok(coaching.some(o=>o.id==='verification/'+q.id&&o.question===q.question&&!o.sources.length),route+' coaching gap');
+   totals.reviewPrompts++;
+  }
   assert.equal(tps.length,reports.length+billing.length,route);
   for(const item of tps){
    const fact=discovery.find(x=>x.sourceContext?.observationId===item.id);
@@ -188,9 +229,72 @@ for(const state of Object.keys(stateFips)){
 const national=read('service-segmentation-national').summary;
 assert.equal(incidents.size,0);
 assert.deepEqual([...expectedStreets.keys()], []);
+assert.equal(aliasReports,13);
+assert.equal(sharedCounties.size,0);
 assert.equal(totals.states,51);
 assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
 assert.equal(totals.profiles,national.providers);
 assert.equal(totals.renderedProductPanels,national.providers*4);
 assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
+// Compare the complete held population with the source ledger, independently
+// of the UI filtering. A review question cannot authorize an account link.
+const reconciliation=read('reconciliation-national');
+const heldStatuses=['identity_unresolved','identity_conflict','geography_unresolved','review_required','ambiguous'];
+for(const [dataset,summary] of Object.entries(reconciliation.national) as [string,Record<string,number>][]){
+ const expected=heldStatuses.reduce((n,status)=>n+summary[status],0);
+ if(!expected)continue;
+ let checked=0;
+ for(const row of read('reconciliation-source-'+dataset).records){
+  const question=resolutionQuestion(dataset,row);
+  assert.equal(!!question,heldStatuses.includes(row.status),dataset);
+  if(!question)continue;
+  checked++;
+  if(!row.routes?.length&&row.equipmentReferences?.mentions?.length){
+   const families=[...new Set<string>(row.equipmentReferences.mentions.map((m:{family:string})=>m.family))];
+   const kind=row.otherFundingObservation?.kind==='federal-contract'?'contract-recipient':'identity-review';
+   assert.equal(equipmentFollowUp(kind,families).length,1+families.length,dataset);
+   if(kind==='contract-recipient'&&row.status==='identity_unresolved')assert.equal(question.step,'recipient');
+   totals.unlinkedReferences++;
+  }
+ }
+ assert.equal(checked,expected,dataset);
+ totals.heldRecords+=checked;
+}
+// Rebuild commercial denominators from individual source records without
+// the coverage calculator's family list or per-provider flag helpers.
+const portfolio=read('equipment-evidence-priority');
+const devices=new Map<string,Set<string>>();
+for(const entry of portfolio.providers){
+ assert.ok(!devices.has(entry.evidenceKey));
+ devices.set(entry.evidenceKey,new Set(entry.equipment.map((e:{category:string})=>e.category)));
+}
+for(const category of ['all','aed','monitor','cpr','ventilator']){
+ const actual=measureCommercialCoverage(portfolio,new Date(now).toISOString().slice(0,10),now,[],{category})!;
+ const expected=new Map<string,number[]>();
+ const families=['aed','monitor','cpr','ventilator'];
+ for(const row of portfolio.population){
+  const {state,source,id}=row.ref;
+  const products=devices.get([state,source,id].join('/'))??new Set<string>();
+  const documents=new Set<string>((row.documentReferences??[]).map((r:{family:string})=>r.family));
+  const applicable=families.filter(f=>category==='all'||category===f);
+  for(const area of ['all',state]){
+   const values=expected.get(area)??[0,0,0,0];
+   values[0]++;
+   values[1]+=Number(category==='all'?products.size>0:products.has(category));
+   values[2]+=Number(applicable.some(f=>documents.has(f)));
+   values[3]+=Number(applicable.some(f=>documents.has(f)&&!products.has(f)));
+   expected.set(area,values);
+  }
+ }
+ for(const row of [{state:'all',...actual.total},...actual.states]){
+  assert.deepEqual([row.providers,row.equipmentEvidence,row.documentaryReferences,row.documentaryResearchGap],
+   expected.get(row.state),row.state+' / '+category);
+  assert.equal(row.qualified+row.unclassified,row.providers);
+  assert.equal(row.linkedProject+row.withoutLinkedProject,row.providers);
+  assert.ok(row.responseReady<=row.activeCompetitive&&row.activeCompetitive<=row.qualified);
+  expected.delete(row.state);
+  totals.commercialScopes++;
+ }
+ assert.equal(expected.size,0);
+}
 console.log(JSON.stringify(totals));

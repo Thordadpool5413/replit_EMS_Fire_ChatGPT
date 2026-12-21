@@ -256,6 +256,23 @@ export function calculateScore(
   const factors = evaluatePulseIqFactors(agency, weights);
   const totalWeight = factors.reduce((sum,f)=>sum+f.weight,0);
   if (!totalWeight) return 0;
+  // Keep the common integer-weight path fast. Decimal settings can otherwise
+  // turn a true half point into 67.49999999999999 and change account order.
+  if (factors.some(f=>!Number.isInteger(f.weight))) {
+    const terms=factors.map(f=>{
+      const [mantissa,power='0']=String(f.weight).split('e');
+      const [whole,fraction='']=mantissa.split('.');
+      return {points:BigInt(f.baseScore),digits:BigInt(whole+fraction),exponent:Number(power)-fraction.length};
+    });
+    const scale=Math.min(...terms.map(t=>t.exponent));
+    let numerator=0n,denominator=0n;
+    for (const term of terms) {
+      const weight=term.digits*10n**BigInt(term.exponent-scale);
+      numerator+=term.points*weight;
+      denominator+=weight;
+    }
+    return Math.min(99,Number((2n*numerator+denominator)/(2n*denominator)));
+  }
   const raw = factors.reduce((sum,f)=>sum+f.baseScore*f.weight,0) / totalWeight;
 
   return Math.min(99, Math.max(0, Math.round(raw)));

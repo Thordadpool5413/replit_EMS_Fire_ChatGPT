@@ -52,3 +52,37 @@ export function retainedStreetCounty(
         ? 'The reported ZIP ' + review.zip + ' differs. Confirm the address before visiting.' : 'Confirm the operating site before visiting.'),
   };
 }
+
+// Directory geography only. A co-located department cannot supply a pin,
+// operating identity, coverage area or equipment evidence to its neighbor.
+export function sharedAddressCounty(
+ key:string,state:string,locations:ReadonlyMap<string, SnapshotLocation>,
+ countyStates:ReadonlyMap<string,string>,countyNames:Readonly<Record<string,string>>,
+){
+ const source=locations.get(key);
+ if(!source?.address||source.source!=='NPPES'||source.state!==state||source.address.state!==state||
+    source.sourceCounty||source.countyFips||source.match||!['no-match','not-eligible'].includes(source.status))return;
+ const street=source.address.street.replace(/, POST OFFICE BOX \d+$/i,'');
+ if(!/^\d+\s+\S/.test(street)||!source.address.city.trim()||/\b(?:P\.?\s*O\.?|POST OFFICE) BOX\b/i.test(street))return;
+ const address={...source.address,street};
+ const token=(a:StreetAddress)=>streetKey(a).replace(/ ROAD$/,' RD');
+ const wanted=token(address), counties=new Set<string>();
+ const matches:SnapshotLocation[]=[];
+ for(const peer of locations.values()){
+  if(!peer.address||peer.key===key||peer.address.state!==state||token(peer.address)!==wanted)continue;
+  if(peer.status==='review'||peer.state!==state)return;
+  for(const county of [peer.sourceCounty,peer.countyFips])if(county)counties.add(county);
+  if(!peer.sourceDate||!/^\d{5}$/.test(peer.address.zip))continue;
+  if(address.zip&&peer.address.zip!==address.zip)continue;
+  // A missing ZIP requires a mapped Census address range. A registry-only
+  // comparison requires the entire ZIP and the original physical street.
+  if(peer.status==='mapped'&&peer.match?.method==='census-address-range'&&peer.countyFips)matches.push(peer);
+  else if(peer.source==='USFA'&&peer.sourceCounty&&peer.status==='no-match'&&address.zip&&street===source.address.street)matches.push(peer);
+ }
+ if(!matches.length||counties.size!==1)return;
+ const [county]=counties;
+ if(countyStates.get(county)!==state||!countyNames[county])return;
+ const evidence=matches.map(m=>(m.match?'Census address range':'USFA reported county')+' · '+m.key+' ('+m.sourceDate+')').join(' · ');
+ return {county,note:'Directory placement only. Same street and city'+(address.zip?' and ZIP':' (ZIP missing)')+' in '+evidence+
+  '. No shared identity, service area or coordinates assumed. Confirm the operating site before visiting.'};
+}

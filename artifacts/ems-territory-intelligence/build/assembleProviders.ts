@@ -75,7 +75,7 @@ import {
   loadPublicProviderProfile,
   type PublicProviderProfile,
 } from '../src/services/publicProviderProfile';
-import { retainedStreetCounty } from './retainedStreetCounty';
+import { retainedStreetCounty, sharedAddressCounty } from './retainedStreetCounty';
 import type { DirectoryProvider } from '../src/services/providerCatalog';
 import { findProviderEvidenceByConfirmedKeys, linkedBillingOrganization, providerProfileEvidence } from '../src/data/providerProfileEvidence';
 import { loadUsfaProfileOperations } from '../src/services/usfaProfileOperations';
@@ -746,7 +746,8 @@ for (const state of Object.keys(manifest.byState).sort()) {
     const existingCounty = recordedCounty || mailingCounty || localityCounty || statisticalCounty || federalLocality || censusAddressCounty || confirmedRoster || regionalCounty || addressCounty || '';
     const streetReview = canUseFallback && !existingCounty && ref.source === 'registry' &&
       !byParent.get(key)?.size && !evidence?.serviceAreas?.length && !sameStatePracticeCounties.size
-      ? retainedStreetCounty(key, state, locations.entries, censusCountyState, manifest.countyNames) : undefined;
+      ? retainedStreetCounty(key, state, locations.entries, censusCountyState, manifest.countyNames)
+        ?? sharedAddressCounty(key, state, locations.entries, censusCountyState, manifest.countyNames) : undefined;
     const county = existingCounty || streetReview?.county || '';
     const native = ref.source === 'registry' ? registryById.get(ref.id) : undefined;
     const location = native?.[1] === 'USFA' ? locations.entries.get(key) : undefined;

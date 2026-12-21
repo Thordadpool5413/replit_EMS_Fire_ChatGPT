@@ -337,3 +337,5 @@ def report(root,out,contract,registry=REGISTRY):
 
 if __name__=="__main__":
     report(ROOT,OUT,read(Path("DATA_DISPLAY_MAPPING.json")))
+    from provider_field_dispositions import validate
+    validate(read(OUT/'unobserved-field-investigation.json')['paths'])

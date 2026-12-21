@@ -1,3 +1,4 @@
+import {directoryChecks} from './providerVerification';
 import {providerAuthorityLinks} from './procurementAuthorityInventory';
 import {commercialPartyEvidence} from './commercialPartyEvidence';
 import {collectProductAccountEvidence} from './productAccountQualification';
@@ -60,11 +61,12 @@ export function attachCommercialContext(c:SourceContext,evidence:ProviderEvidenc
 export async function loadProviderSourceContext(input:ProviderProfileRef){
  const rows=await loadClassifiedProviderCatalog(input.state);
  const ref=uniqueProvider(rows,departmentProfile(input));
- const serviceClassification=exactDirectoryProvider(rows,ref)?.serviceClassification;
+ const provider=exactDirectoryProvider(rows,ref);
+ const serviceClassification=provider?.serviceClassification;
  const [brief,extra,research]=await Promise.allSettled([loadDepartmentBrief(ref),loadSupplementalPublicEvidenceResult(ref),loadProviderResearchCandidates(ref)]);
  if(brief.status==='rejected'&&extra.status==='rejected'&&research.status==='rejected')throw Error('Public source pathways unavailable');
  const failures=[...(brief.status==='rejected'?['Canonical public brief']:[]),...(extra.status==='rejected'?['Supplemental public evidence']:extra.value.unavailable.map(k=>supplementalSourceLabels[k]))];
  if(research.status==='rejected')failures.push('Account research candidates');
  const context=buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
- return {...context,serviceClassification,researchCandidates:research.status==='fulfilled'?research.value:[],unavailable:serviceClassification?context.unavailable:[...new Set([...context.unavailable,'Shared provider service classification'])].sort()};
+ return {...context,serviceClassification,directoryChecks:provider?directoryChecks(provider):undefined,researchCandidates:research.status==='fulfilled'?research.value:[],unavailable:serviceClassification?context.unavailable:[...new Set([...context.unavailable,'Shared provider service classification'])].sort()};
 }

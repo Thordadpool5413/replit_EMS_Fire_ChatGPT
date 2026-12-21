@@ -1,8 +1,10 @@
 // Planning assumptions are not current prices, awarded amounts or reimbursements.
 function cents(value:unknown){
  if(typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
- const n=Math.round(value*100);
- return Number.isSafeInteger(n)&&Math.abs(value*100-n)<0.0001?n:null;
+ const match=/^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+ if(!match)return null;
+ const n=Number(match[1])*100+Number((match[2]??'').padEnd(2,'0'));
+ return Number.isSafeInteger(n)?n:null;
 }
 export function replacementCapitalScenario(reported:unknown,included:unknown,unitPrice:unknown,tradeIn:unknown){
  if(typeof reported!=='number'||!Number.isSafeInteger(reported)||reported<=0)return null;

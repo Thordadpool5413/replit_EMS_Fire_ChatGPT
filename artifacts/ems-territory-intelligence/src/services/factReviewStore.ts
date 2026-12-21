@@ -37,6 +37,11 @@ function storage(): StorageLike {
   return window.localStorage;
 }
 function validate(entry: FactReviewEntry): boolean {
+  if(typeof entry?.fieldId==='string'&&entry.fieldId.startsWith('directory-check/')){
+    if(!['note','flag'].includes(entry.action)||!safe(entry.note)||!safe(entry.sourceRecordId)||
+       entry.sourceKind!=='directory'||entry.correctedValue!==undefined||entry.originalValue!==entry.previousValue||
+       !entry.fieldId.startsWith('directory-check/'+entry.sourceRecordId+'/'))return false;
+  }
   if(entry?.fieldId==='identity.address.gis-candidate'&&(entry.action==='correct'||!safe(entry.sourceRecordId)||!safe(entry.sourceName)||entry.sourceKind!=='dataset'||!safe(entry.sourcePeriod)||!entry.sourceUrl?.startsWith('https://')||!safeSourceUrl(entry.sourceUrl)||entry.originalValue!==entry.previousValue||(['confirm','flag'].includes(entry.action)&&!safe(entry.note))))return false;
   return safe(entry?.id) && safe(entry.agencyId) && safe(entry.fieldId) &&
     actions.includes(entry.action) && safe(entry.reviewer) && safe(entry.method) &&

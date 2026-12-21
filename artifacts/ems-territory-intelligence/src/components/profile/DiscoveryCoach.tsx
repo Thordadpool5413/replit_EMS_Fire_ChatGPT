@@ -1,3 +1,4 @@
+import {ProviderFieldChecks} from './ProviderFieldChecks';
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import stationArt from '../../assets/provider-station-art.webp';
 import fireArt from '../../assets/provider-fire-art.webp';
@@ -93,6 +94,7 @@ export function DiscoveryCoach({agency,evidence,identity,billingNpi,providerRef}
     })}</section>:<p>No matched public evidence is loaded for this assistant.</p>}
     {boundContext&&<p><a href={boundContext.provider.route+'#sources'}>Open all provider source observations</a>. Related physician records, billing identities and geographic context retain their own scope.</p>}
 
+    <ProviderFieldChecks record={ref} context={boundContext}/>
     {boundContext&&<ProductAccountQualificationPanel key={boundContext.provider.key} context={boundContext}/>}
     {boundContext?.commercialQualification&&<CommercialOpportunitySummary items={boundContext.commercialQualification} showEmpty={false}/>}
     <details className="discovery-fold"><summary><Scale aria-hidden="true"/>Compare equipment for a crew evaluation</summary>

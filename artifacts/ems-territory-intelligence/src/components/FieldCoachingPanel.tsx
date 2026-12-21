@@ -25,8 +25,8 @@ function CoachingWorkflowResearch({record,onUse,disabled}:{record:ProviderProfil
  if(q.isError)return <p role="alert">Workflow research unavailable. Other coaching prompts remain available. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>;
  if(!options.length)return <p className="text-xs">No source-supported product workflow question is available. Continue general verification.</p>;
  return <section data-testid="coaching-workflow-research" className="rounded border p-3 min-w-0 space-y-2 break-words">
-  <h5 className="font-semibold">Source-supported coaching preparation</h5>
-  <label>Workflow to verify<select className="block w-full min-w-0 rounded border p-2 bg-transparent" value={selected} disabled={disabled} onChange={e=>setSelected(e.target.value)}><option value="">Select evidence-linked research</option>{options.map(o=><option value={o.id} key={o.id}>{o.label} · {o.id.split('/').slice(1).join(' / ')}</option>)}</select></label>
+  <h5 className="font-semibold">Account coaching preparation</h5>
+  <label>Workflow to verify<select className="block w-full min-w-0 rounded border p-2 bg-transparent" value={selected} disabled={disabled} onChange={e=>setSelected(e.target.value)}><option value="">Select a verification question</option>{options.map(o=><option value={o.id} key={o.id}>{o.label} · {o.id.split('/').slice(1).join(' / ')}</option>)}</select></label>
   {item&&<><p>{item.question}</p><p className="text-xs">{item.limitations}</p>{item.sources.map(o=><p key={o.observationId} className="text-xs">{o.source.label} · {o.source.date} · <a href={o.source.url} target="_blank" rel="noreferrer">Original source</a></p>)}<button type="button" className="workspace-button min-h-11" disabled={disabled} onClick={()=>onUse(item.action,item.measure)}>Use as internal coaching draft</button></>}
   <p className="text-xs">Nothing is saved until you review and explicitly confirm the commitment. This is research, not a rep score or purchase qualification.</p>
  </section>;

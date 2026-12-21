@@ -1,3 +1,4 @@
+import {checksFor} from './providerVerification';
 import {accountEvidenceReview} from './accountEvidenceReview';
 import type {Agency,FieldNote} from '../types';
 import {savedDepartmentRef,matchedWorkspaceAgency} from './matchedWorkspaceFacts';
@@ -76,7 +77,11 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
   question:o.question,limitations:o.limitation,sources:[o],action,
   measure:'Record the confirmed status, responsible party and next review date. Reference '+o.sourceRecordId+'.'
  }));
- return [...product,...service,...billing,...events,...sites,...candidates];
+ const gaps=checksFor(context,expected).map(item=>({
+  id:'verification/'+item.id,label:'Field check · '+item.label,question:item.question,limitations:item.request,sources:[],
+  action:item.question,measure:'Document the answer, responsible role, effective date and source, or schedule follow-up for the open question.'
+ }));
+ return [...gaps,...product,...service,...billing,...events,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

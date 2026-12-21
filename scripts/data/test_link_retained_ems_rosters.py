@@ -65,3 +65,20 @@ class CompanySpelling(unittest.TestCase):
                                          aliases={'NPI:1982672119':[('West Fire Co. Number 2',17)]})))
         data['exactNativeLinks']=[dict(key='FDID:CT:12345',licenseId='02')]
         self.assertFalse(find(agency))
+
+class DirectoryAliases(unittest.TestCase):
+    def test_directory_requires_unique_corroborated_alias(self):
+        from link_retained_ems_rosters import directory_names
+        p=dict(name='West FD',city='West',county='23001',aliases=['West Fire & Rescue'],ref=dict(state='ME',source='registry',id='usfa:ME:12345'))
+        d=dict(columns=['id','name','city','county'],rows=[['1','West Fire Rescue','West','Test']],exactNativeLinks=[])
+        def match(*providers):
+            return list(directory_names('ME',d,providers,{'23001':'Test County'},{}))
+        self.assertEqual(match(p)[0]['directoryAlias'],'West Fire & Rescue')
+        for change in [dict(county='23005'),dict(countyConflict=True),dict(city='East'),dict(aliases=[])]:
+            self.assertFalse(match(dict(p,**change)))
+        self.assertFalse(match(p,dict(p,ref=dict(p['ref'],id='nppes:1000000001'))))
+        d['exactNativeLinks']=[dict(key='FDID:ME:12345',licenseId='0')]
+        self.assertFalse(match(p))
+        d['exactNativeLinks']=[]
+        d['rows'].append(['2','West Fire and Rescue','West','Test'])
+        self.assertFalse(match(p))

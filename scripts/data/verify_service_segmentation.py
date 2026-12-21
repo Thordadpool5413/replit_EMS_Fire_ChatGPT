@@ -595,7 +595,18 @@ def verify_native_routes():
             if 'matchBasis' in link:
                 identity = identities[link['licenseId']]
                 assert normalized[identity]==1
-                if link['matchBasis']=='unique-nppes-dba-city':
+                if link['matchBasis']=='unique-directory-alias-city':
+                    provider = directory[route]
+                    assert key.startswith('FDID:'+state+':') and provider.get('county')
+                    assert sum(l['key']==key for l in data['exactNativeLinks'])==1
+                    assert sum(company(v)==company(identity) for v in identities.values())==1
+                    def matches_name(name, record):
+                        return company(expanded(pair(name.replace('&',' and '),record.get('city'))))==company(identity)
+                    assert link['directoryAlias'] in provider['aliases'] and matches_name(link['directoryAlias'],provider)
+                    assert not matches_name(provider['name'],provider)
+                    assert {k for k,p in directory.items() if any(matches_name(n,p) for n in
+                            [p['name'],*p.get('aliases',[]),*(n for _,n in dbas.get(k,[]))])}=={route}
+                elif link['matchBasis']=='unique-nppes-dba-city':
                     assert not expanded_registry[identity] and dba_index[identity]=={route}, (state,link)
                     assert (link['otherNameRow'],link['operatingName']) in dbas[route]
                     assert expanded(pair(link['operatingName'].replace('&',' and '),directory[route]['city']))==identity

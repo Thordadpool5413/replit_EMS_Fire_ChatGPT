@@ -1,3 +1,4 @@
+import {ProviderFieldChecks} from './ProviderFieldChecks';
 import {accountEvidenceReview} from '../../services/accountEvidenceReview';
 import React,{useState} from 'react';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
@@ -19,6 +20,7 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
  if(!plans.length)return <p>No matched product preparation available.</p>;
  return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
+  <ProviderFieldChecks context={query.data} record={record} add={text=>add('hypothesis',text)}/>
   <details className="border-b py-2" data-testid="tps-service-review">
    <summary>Verify service scope {services?'('+services.length+')':''}</summary>
    {!services?<p>Service classification unavailable for this account.</p>:!services.length?

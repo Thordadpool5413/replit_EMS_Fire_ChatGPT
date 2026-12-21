@@ -1,3 +1,4 @@
+import {ProviderFieldChecks} from './ProviderFieldChecks';
 import {AdditionalSourceObservations} from './AdditionalSourceObservations';
 import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
@@ -24,6 +25,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
    {context.serviceClassification&&<ProviderServiceClassificationView service={context.serviceClassification}/>}
+   <ProviderFieldChecks record={context.provider.ref} context={context}/>
    <ProviderResearchCandidates key={context.provider.key} records={context.researchCandidates??[]}/>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}
    <ProductAccountQualificationPanel key={context.provider.key} context={context}/>

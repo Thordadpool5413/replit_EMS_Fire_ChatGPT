@@ -1,5 +1,7 @@
 # Requirements matrix
 
+[Provider follow-up](docs/provider-commercial-verification-20261220.md#provider-follow-up) tracks the additional checks for service levels, directory placement, held sources, empty field paths and commercial calculations. Provider questions do not close evidence or production requirements.
+
 The [national full-stack completion directive](docs/national-full-stack-completion-directive.md) adds a reconciliation and verification workstream. Its [deliverable register](docs/national-full-stack-reconciliation.md#deliverable-register) tracks acceptance evidence alongside the permanent requirement IDs below.
 
 ## December 6 responsive UI evidence for DESIGN-052

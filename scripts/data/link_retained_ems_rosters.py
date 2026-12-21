@@ -137,6 +137,52 @@ def operating_names(state,data,providers,counties,aliases):
     yield from (c for c in candidates if frequency[c['key']]==1)
 
 
+
+def directory_names(state, data, providers, counties, dbas):
+    """Reuse names already bound to a canonical department. Never join a peer by name alone."""
+    candidates = defaultdict(dict)
+    competing = defaultdict(set)
+    for p in providers:
+        ref = p['ref']
+        city = p.get('city')
+        key = ref['id'].replace('usfa:', 'FDID:').replace('nppes:', 'NPI:')
+        if ref['source'] == 'neris':
+            key = 'NERIS:' + ref['id']
+        for name in [p['name'], *p.get('aliases', []), *(name for name, _ in dbas.get(key, []))]:
+            competing[company_pair(name, city)].add(key)
+        if ref['state'] != state or ref['source'] != 'registry' or not re.fullmatch('FDID:'+state+':[A-Z0-9]+',key):
+            continue
+        if p.get('countyConflict') or not p.get('county'):
+            continue
+        for alias in p.get('aliases', []):
+            if not re.search('[a-zA-Z]',alias) or re.fullmatch(r'FD[0-9]+|nppes:[0-9]+|usfa:.*',alias):
+                continue
+            candidates[company_pair(alias, city)][key] = (p,alias)
+    columns = data['columns']
+    pairs = {r[0]:company_pair(r[1], r[columns.index('city')]) for r in data['rows']}
+    occurrences = Counter(pairs.values())
+    used = {link['key'] for link in data['exactNativeLinks']}
+    existing = {link['licenseId'] for link in data['exactNativeLinks']}
+    possible = defaultdict(list)
+    for row in data['rows']:
+        identity = pairs[row[0]]
+        if row[0] in existing or not all(identity) or occurrences[identity]!=1 or len(competing[identity])!=1:
+            continue
+        if len(candidates[identity]) != 1:
+            continue
+        key, (p,alias) = next(iter(candidates[identity].items()))
+        if key in used or company_pair(p['name'],p.get('city'))==identity:
+            continue
+        if 'county' in columns:
+            county = counties.get(p['county'],'').removesuffix(' County')
+            if not county or clean(county)!=clean(row[columns.index('county')]):
+                continue
+        possible[key].append(dict(licenseId=row[0], key=key, matchBasis='unique-directory-alias-city', directoryAlias=alias))
+    for matches in possible.values():
+        if len(matches)==1:
+            yield matches[0]
+
+
 def extend(payload):
     aliases = retained_dbas()
     counties = json.loads((ROOT/'public/registry/national/index.json').read_bytes())['countyNames']
@@ -152,7 +198,9 @@ def extend(payload):
         # A looser spelling must never replace a stronger primary or DBA match.
         more = list(additional(state, data, providers, counties, company=True, aliases=aliases))
         data['exactNativeLinks'].extend(more)
-        print(state,len(extra),len(linked),len(more))
+        named = list(directory_names(state,data,providers,counties,aliases))
+        data['exactNativeLinks'].extend(named)
+        print(state,len(extra),len(linked),len(more),len(named))
 
 
 if __name__ == '__main__':

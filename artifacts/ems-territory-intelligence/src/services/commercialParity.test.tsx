@@ -106,3 +106,23 @@ test('commercial ordering, expired notices and unknown incumbents stay separate 
  const later=commercialActionsForQualifications(rows,'2026-12-22',now+172800000);
  assert.ok(later.every(a=>!a.deadline&&!a.readiness.responseReady&&a.band!=='respond'&&a.band!=='develop'));
 });
+
+test('decimal calibrations preserve half points and ranking at every scale',()=>{
+ const a={id:'account',annualCardiacArrestCalls:500,installedFleet:{defibAgeYears:4,defibBrand:'Stryker'}} as Agency;
+ const score=(fleet:number,clinical:number)=>calculateScore(a,{...grantOnly,grantAwardWeight:0,fleetAgeWeight:fleet,cardiacVolumeWeight:clinical});
+ assert.equal(score(0.1,1.1),68);
+ assert.equal(score(1e-8,1.1e-7),68);
+ assert.equal(score(0.100000000000001,1.1),67);
+ for(let f=1;f<=40;f++)for(let c=1;c<=40;c++){
+  const exact=Math.floor(((40*f+70*c)*2+f+c)/(2*(f+c)));
+  assert.equal(score(f/10,c/10),exact);
+ }
+});
+test('replacement and recovery reject subcent amounts instead of silently rounding them',()=>{
+ for(const price of [0.0000001,1.0000001,1.9999999,10000.001]){
+  assert.equal(replacementCapitalScenario(2,2,price,0),null);
+  assert.equal(claimsRecoveryScenario(price,50),null);
+ }
+ assert.equal(replacementCapitalScenario(3,3,10.01,0.01)?.net,30);
+ assert.equal(claimsRecoveryScenario(0.5,100),1);
+});

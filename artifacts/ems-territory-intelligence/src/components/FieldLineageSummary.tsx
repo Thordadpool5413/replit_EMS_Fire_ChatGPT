@@ -57,7 +57,7 @@ export function FieldLineageSummary({state,county}:{state:string;county?:string}
 }
 
 function MissingFieldPaths({data}:{data:National}){
- const [term,setTerm]=useState(''),[limit,setLimit]=useState(20);
+ const [term,setTerm]=useState(''),[limit,setLimit]=useState(20),[reason,setReason]=useState('');
  const audit=useQuery({queryKey:['supplemental-path-coverage'],queryFn:async()=>{
   const r=await fetch((import.meta.env?.BASE_URL??'/')+'data/providers/integration-verification-national.json',{cache:'no-cache'});
   if(!r.ok)throw Error();
@@ -68,13 +68,19 @@ function MissingFieldPaths({data}:{data:National}){
  if(audit.isPending)return <p>Checking supplemental fields…</p>;
  if(audit.isError)return <button type="button" onClick={()=>void audit.refetch()}>Retry supplemental field coverage</button>;
  const gaps=missingPaths(data.groups,data.national.mapped,audit.data);
- const filtered=gaps.filter(g=>[g.key,g.source,g.consumer].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+ const reasons=[...new Set(gaps.map(g=>g.label))].sort();
+ const filtered=gaps.filter(g=>(!reason||reason===g.label)&&[g.key,g.source,g.consumer,g.label].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
  return <details data-testid="missing-field-paths">
   <summary>{gaps.length} registered fields without a national provider value</summary>
   <p>{gaps.filter(g=>g.active).length} belong to groups with other populated fields. Values may still exist in geographic or source records.</p>
+  <label>Reason for missing provider value
+   <select className="block max-w-full min-h-11" value={reason} onChange={e=>{setReason(e.target.value);setLimit(20)}}>
+    <option value="">All reasons</option>{reasons.map(label=><option key={label} value={label}>{label} ({gaps.filter(g=>g.label===label).length})</option>)}
+   </select>
+  </label>
   <label>Search fields or sources<input type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(20)}}/></label>
   <p role="status">{filtered.length} fields</p>
-  <ul>{filtered.slice(0,limit).map(g=><li key={g.key} className="break-words py-2"><strong>{g.key}</strong><p>{g.source} → {g.consumer}</p><p>{g.action}</p></li>)}</ul>
+  <ul>{filtered.slice(0,limit).map(g=><li key={g.key} className="break-words py-2"><strong>{g.key}</strong><p>{g.label}</p><p>{g.source} → {g.consumer}</p><p>{g.action}</p></li>)}</ul>
   {filtered.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+20)}>Show more fields</button>}
  </details>;
 }

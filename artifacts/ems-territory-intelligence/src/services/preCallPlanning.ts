@@ -1,3 +1,4 @@
+import {checksFor,fieldCheckText} from './providerVerification';
 import {isResearchCandidate,researchCandidateSummary} from './providerResearchCandidates';
 import type {Agency} from '../types';
 import {commercialPartyText} from './commercialPartyEvidence';
@@ -273,7 +274,8 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   notes.push('No recognized service designation in the published classification edition. This does not establish absence of services.');
   if(!notes.some(n=>n.startsWith('Published operational research:')||n.startsWith('Evidence-linked clinical workflow research:')))questions[1]='Which clinical service levels and transport capabilities are currently provided, and from which operating locations?';
  }
- if(!notes.length)return plan;
+ for(const item of checksFor(context,expected))checks.push(fieldCheckText(item));
+ if(!notes.length&&!checks.length)return plan;
  return {...plan,context:plan.context+' '+notes.join(' '),points:{...plan.points,questions},preparation:plan.preparation+' '+checks.join(' ')};
 }
 export function formatPreCallPlan(plan:CallPlan,publicContext?:SourceContext):string{

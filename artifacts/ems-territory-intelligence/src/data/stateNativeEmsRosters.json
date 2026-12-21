@@ -2325,6 +2325,12 @@
           "matchBasis": "unique-nppes-dba-city",
           "operatingName": "Sidney Health Center Care Flight",
           "otherNameRow": 685055
+        },
+        {
+          "licenseId": "156",
+          "key": "FDID:MT:08001",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Lewistown Fire Rescue"
         }
       ]
     },
@@ -8572,6 +8578,42 @@
           "matchBasis": "unique-nppes-dba-city",
           "operatingName": "Southern Aroostook EMS",
           "otherNameRow": 703513
+        },
+        {
+          "licenseId": "0140",
+          "key": "FDID:ME:J1680",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Carmel Fire & Rescue"
+        },
+        {
+          "licenseId": "0415",
+          "key": "FDID:ME:N3030",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Liberty Fire & Rescue"
+        },
+        {
+          "licenseId": "0863",
+          "key": "FDID:ME:L1410",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Bowdoinham Fire & Rescue"
+        },
+        {
+          "licenseId": "0872",
+          "key": "FDID:ME:I2060",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Denmark Fire Rescue Department"
+        },
+        {
+          "licenseId": "0967",
+          "key": "FDID:ME:F5190",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Windsor Fire & Rescue"
+        },
+        {
+          "licenseId": "0978",
+          "key": "FDID:ME:H4480",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "South Bristol Volunteer Fire Department"
         }
       ]
     },
@@ -11870,6 +11912,18 @@
           "licenseId": "C117B2",
           "key": "NERIS:FD09190402",
           "matchBasis": "unique-company-name-city"
+        },
+        {
+          "licenseId": "C013B1",
+          "key": "FDID:CT:08020",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "BOZRAH VOLUNTEER FIRE COMPANY INC"
+        },
+        {
+          "licenseId": "C067B1",
+          "key": "FDID:CT:03060",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Hebron Fire Department"
         }
       ]
     },
@@ -17668,6 +17722,30 @@
           "matchBasis": "unique-nppes-dba-city",
           "operatingName": "St. Vincent Warrick EMS",
           "otherNameRow": 474360
+        },
+        {
+          "licenseId": "260",
+          "key": "FDID:IN:34006",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "RUSSIAVILLE VOLUNTEER FIRE DEPARTMENT INC."
+        },
+        {
+          "licenseId": "348",
+          "key": "FDID:IN:82007",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "SCOTT TOWNSHIP VOLUNTEER FIRE DEPARTMENT INC"
+        },
+        {
+          "licenseId": "507",
+          "key": "FDID:IN:32008",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "EEL RIVER TOWNSHIP FIRE RESCUE INC"
+        },
+        {
+          "licenseId": "779",
+          "key": "FDID:IN:45005",
+          "matchBasis": "unique-directory-alias-city",
+          "directoryAlias": "Dyer Fire Department"
         }
       ]
     }

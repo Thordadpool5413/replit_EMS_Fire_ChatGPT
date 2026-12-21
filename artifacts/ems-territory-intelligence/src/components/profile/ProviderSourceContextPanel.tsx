@@ -1,6 +1,6 @@
 import {ProviderFieldChecks} from './ProviderFieldChecks';
 import {AdditionalSourceObservations} from './AdditionalSourceObservations';
-import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
+import {PublishedClassification} from './ProviderServiceClassificationView';
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
 import React from 'react';
 import {ProviderResearchCandidates} from './ProviderResearchCandidates';
@@ -24,7 +24,7 @@ export function ProviderSourceContextPanel({context,loading,error,onRetry}:Props
   {loading&&<p role="status">Loading retained provider observations...</p>}
   {error&&<p role="alert">Provider evidence unavailable. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
   {context&&<>
-   {context.serviceClassification&&<ProviderServiceClassificationView service={context.serviceClassification}/>}
+   {context.serviceClassification&&<PublishedClassification record={context.provider.ref} service={context.serviceClassification}/>}
    <ProviderFieldChecks record={context.provider.ref} context={context}/>
    <ProviderResearchCandidates key={context.provider.key} records={context.researchCandidates??[]}/>
    {context.commercialQualification&&<CommercialOpportunitySummary items={context.commercialQualification}/>}

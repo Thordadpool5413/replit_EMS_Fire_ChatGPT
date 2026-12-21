@@ -35,7 +35,7 @@ import type { DirectoryProvider } from '../../services/providerCatalog';
 import type { FloridaEmsLicense } from '../../services/floridaEmsRoster';
 import { safeSourceUrl } from '../../services/factReviewStore';
 import { classifyProviderServices } from '../../services/providerServiceClassification';
-import { ProviderServiceClassificationView } from './ProviderServiceClassificationView';
+import { ProviderServiceClassificationView, PublishedClassification } from './ProviderServiceClassificationView';
 import { clinicalCoverageFlags } from '../../services/physicianCmsEvidence';
 
 type Props = {
@@ -266,7 +266,9 @@ export function ServiceBrief({
         </a>
       )}
       {status}
-      <ProviderServiceClassificationView record={directoryRow?.serviceClassification?undefined:ref} service={service??classifyProviderServices([])} compact/>
+      {directoryRow?.serviceClassification
+       ? <PublishedClassification record={directoryRow.ref} service={directoryRow.serviceClassification} compact/>
+       : <ProviderServiceClassificationView record={ref} service={service??classifyProviderServices([])} compact/>}
       {data&&(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess||data.medicare.some(Boolean)||data.payments.some(p=>p.years&&Object.keys(p.years).length))&&
         <div className="db-card-source-actions" aria-label="Clinical and billing evidence links">
           {(clinical.medicalDirection||clinical.agencyOutcomes||clinical.agencyClinicalProcess)&&<a href={href+'#quality'} className="db-card-sources">

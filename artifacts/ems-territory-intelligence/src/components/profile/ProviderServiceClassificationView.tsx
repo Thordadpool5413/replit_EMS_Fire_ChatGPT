@@ -10,6 +10,15 @@ import {loadClassifiedProviderCatalog,exactDirectoryProvider} from '../../servic
 
 /** Shared source-reported service classification for overview and functional operations. */
 type Props={service:ProviderServiceClassification;compact?:boolean;record?:ProviderProfileRef|null};
+// Sources, overview and directory cards already have the canonical edition.
+// Render the same match basis there without requesting the directory again.
+export function PublishedClassification({service,compact=false,record}:Props){
+ return <>
+  <ClassificationContent service={service} compact={compact}/>
+  {record&&service.observations.map(o=>rosterIdentity(record,o)).filter(Boolean).map(label=>
+   <p className="text-sm break-words" data-testid="roster-operating-name" key={label}>{label}</p>)}
+ </>;
+}
 export function ProviderServiceClassificationView({service,compact=false,record}:Props){
   const ref=record&&departmentProfile(record);
   return ref?<CanonicalClassification service={service} compact={compact} record={ref}/>:<ClassificationContent service={service} compact={compact}/>;
@@ -24,11 +33,7 @@ function CanonicalClassification({service,compact,record}:{service:ProviderServi
   return rows;
  }});
  const effective=exactDirectoryProvider(query.data,record)?.serviceClassification;
- if(effective)return <>
-  <ClassificationContent service={effective} compact={compact}/>
-  {effective.observations.map(o=>rosterIdentity(record,o)).filter(Boolean).map(label=>
-   <p className="text-sm break-words" data-testid="roster-operating-name" key={label}>{label}</p>)}
- </>;
+ if(effective)return <PublishedClassification record={record} service={effective} compact={compact}/>;
  const credentialState=query.isPending?'Loading canonical service classification…':'Canonical service classification unavailable; only independently loaded source designations are shown.';
  const retry=query.isPending?undefined:()=>void query.refetch();
  return record.state==='MO'?<MissouriCredentialClassification service={service} compact={compact} record={record} canonicalState={credentialState} retry={retry}/>:<ClassificationContent service={service} compact={compact} credentialState={credentialState} partial retry={retry}/>;

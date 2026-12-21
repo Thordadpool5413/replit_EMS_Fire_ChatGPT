@@ -2,6 +2,7 @@
  * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
 import assert from 'node:assert/strict';
 import {directoryChecks} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
+import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
 import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
 import {resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
 import {measureCommercialCoverage} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
@@ -179,6 +180,10 @@ for(const state of Object.keys(stateFips)){
    if(!name?.startsWith('Directory alias · '))continue;
    assert.ok(p.aliases?.some(alias=>name.includes(' · '+alias+' · ')),route);
    assert.ok(tps.some(o=>o.detail.includes(name)),route+' alias absent from TPS');
+   for(const compact of [false,true]){
+    const rendered=renderToStaticMarkup(createElement(PublishedClassification,{record:ref,service:s!,compact}));
+    assert.ok(rendered.includes(escaped(name)),route+' alias missing on preloaded classification');
+   }
    aliasReports++;
   }
   const dba=operatingName(ref);

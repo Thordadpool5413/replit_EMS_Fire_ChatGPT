@@ -1,5 +1,5 @@
 import {AdditionalSourceObservations} from './AdditionalSourceObservations';
-import {ProviderServiceClassificationView} from './ProviderServiceClassificationView';
+import {PublishedClassification} from './ProviderServiceClassificationView';
 import {ProcurementAuthorityLifecycle} from './ProcurementAuthorityLifecycle';
 import {CommercialPartyEvidence} from './CommercialPartyEvidence';
 import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
@@ -48,7 +48,7 @@ export function ProviderOverviewPreparationView({context,loading,error,onRetry}:
        <p>Showing {Math.min(3,commercial.actions.length)} prioritized purchasing classifications from {commercial.total.actions} linked qualifications. Review full evidence for other projects.</p>
        <CommercialOpportunitySummary items={commercial.actions.slice(0,3).map(a=>a.q)} showEmpty={false}/>
      </div>}
-     {context.serviceClassification&&<ProviderServiceClassificationView service={context.serviceClassification}/>}
+     {context.serviceClassification&&<PublishedClassification record={context.provider.ref} service={context.serviceClassification}/>}
      {commercial&&(commercial.total.authorities>0||commercial.total.lifecycle>0||commercial.total.parties>0)&&<details className="min-w-0">
        <summary>Purchasing authorities, lifecycle and commercial parties</summary>
        <p className="pr-muted">Showing {commercial.authorities.length}/{commercial.total.authorities} authority links, {commercial.lifecycle.length}/{commercial.total.lifecycle} projects and {commercial.parties.length}/{commercial.total.parties} party relationships.</p>

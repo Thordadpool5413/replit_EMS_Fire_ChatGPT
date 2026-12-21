@@ -2,6 +2,34 @@ import copy
 import unittest
 from verify_service_segmentation import verify_missouri_credentials, verify_texas_first_responder_registrations, verify_ohio_clinical_scope, verify_massachusetts_ambulance_scope, verify_kentucky_county_membership
 
+class ServiceEditionTests(unittest.TestCase):
+    def test_exact_national_and_state_edition(self):
+        from verify_service_segmentation import verify_edition
+        for state in ('all', 'FL'):
+            summary = {'providers': 2}
+            counties = {} if state == 'all' else {'12031': {'providers': 2}}
+            review = {'total': {'matched': 1}, 'counties': {} if not counties else {'12031': {'matched': 1}}}
+            edition = dict(schemaVersion=2, state=state, summary=summary, counties=counties, review=review)
+            verify_edition(edition, state, summary, counties, review)
+            for field in edition:
+                incomplete = dict(edition)
+                del incomplete[field]
+                with self.assertRaises(AssertionError):
+                    verify_edition(incomplete, state, summary, counties, review)
+            for path in [('summary', 'providers'), ('review', 'total', 'matched')] + (
+                [('review', 'counties', '12031', 'matched')] if counties else []
+            ):
+                wrong = copy.deepcopy(edition)
+                target = wrong
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] += 1
+                with self.assertRaises(AssertionError):
+                    verify_edition(wrong, state, summary, counties, review)
+            with self.assertRaises(AssertionError):
+                verify_edition(dict(edition, unexpected=True), state, summary, counties, review)
+
+
 class MissouriServiceDeliveryTests(unittest.TestCase):
     # Small fixture explicitly supplies no additional reviewed roster rows.
     def verify_fixture(self, p, s, a):

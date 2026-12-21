@@ -24,6 +24,7 @@ def verify_review(root):
 
     folder=Path('artifacts/ems-territory-intelligence/public/registry/neris-department-facts')
     index=json.loads((folder/'index.json').read_bytes())
+    reviews={}
     national=blank()
     deliveries=0
     for file in sorted(root.glob('??.json')):
@@ -108,13 +109,16 @@ def verify_review(root):
                 if fips:counties[fips].update(flags)
             deliveries+=1
         geo=read('service-segmentation-'+state)
-        assert geo['review']=={'total':dict(total),'counties':{f:dict(c) for f,c in counties.items()}},state
+        reviews[state]={'total':dict(total),'counties':{f:dict(c) for f,c in counties.items()}}
+        assert geo['review']==reviews[state],state
         assert set(geo['counties'])==set(counties)
         national.update(total)
     summary=read('service-segmentation-national')
     assert deliveries==summary['summary']['providers']>0
-    assert summary['review']=={'total':dict(national),'counties':{}}
+    reviews['all']={'total':dict(national),'counties':{}}
+    assert summary['review']==reviews['all']
     print('Verified provider follow-up lists',deliveries,dict(national))
+    return reviews
 
 if __name__=='__main__':
     verify_review(Path('artifacts/ems-territory-intelligence/dist/public/data/providers'))

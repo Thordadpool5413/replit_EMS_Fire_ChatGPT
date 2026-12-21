@@ -1,6 +1,7 @@
 import {readFile} from './directBuildReads';
 import { createHash } from 'node:crypto';
 import { unzipSync, strFromU8 } from 'fflate';
+import type { LegacyParent } from '../src/services/usfaStationCatalog';
 import type { NerisCatalogDepartment } from '../src/services/nerisStationCatalog';
 import { stationHistorySource, type ArchivedStation, type StationSourceObservation } from '../src/services/stationHistory';
 import { departmentProfile, profileSourceKey } from '../src/services/departmentIdentity';
@@ -180,7 +181,27 @@ function exactOperatorFormStationLabel(historical:string,parent:string,current:s
  const stem=fireCompanyStem(name[1]);
  return !!stem&&stem===fireCompanyStem(parent)&&stationOrdinal(name[2])===stationOrdinal(current);
 }
-export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
+// Reconcile the historical department only. A station suffix on the archive
+// is not an assertion that this is the current station with that ordinal.
+function historicOperator(value:string, removeStation=false){
+ const label=exactHeadquartersOperator(value);
+ const operator=removeStation?label.replace(/ (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$/,''):label;
+ return operator.replace(/ (inc|incorporated)$/,'')
+   .replace(/\bemergency medical services\b/g,'ems')
+   .replace(/\bvolunteer fire\b/g,'fire')
+   .replace(/\b(fire company|fire district|fire protection district) (?:no|number) (\d+)$/,'$1 $2');
+}
+function distinctiveFireOperator(value:string){
+ return /\bfire\b/.test(value)&&!(/\b(?:station|headquarters|engine|ladder)\b/.test(value))&&
+  /[a-z]/.test(value.replace(/\b(?:city|town|township|village|county|fire|protection|department|rescue|district|volunteer|station|ems|emergency|service|services|company|association|inc|of|the|no|number)\b/g,''));
+}
+function sameFireDepartmentAtHeadquarters(a:string,b:string){
+ // Require the entire distinguishing name and a fire department or rescue
+ // designation on both sides. Never interchange districts or companies.
+ const department=(s:string)=>s.match(/^(.+) fire (?:rescue(?: department)?|department(?: rescue)?)$/)?.[1];
+ return !!department(a)&&department(a)===department(b);
+}
+export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address'|'fdid_operator_usfa_site'|'fdid_operator_usfa_station'|'operator_neris_site';claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
   sites: HistoricStationSite[],
@@ -189,8 +210,9 @@ export function matchHistoricStations(
   dispositions?:HistoricStationDisposition[],
   confirmedNames:ReadonlyMap<string,readonly string[]>=new Map(),
   usfaHeadquarters:ReadonlyMap<string,NativeUsfaHeadquarters>=new Map(),
+  legacy:readonly LegacyParent[]=[],
 ) {
-  const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string }[]>();
+  const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string; unit:string|null }[]>();
   for (const parent of parents) {
     const key = profileSourceKey(departmentProfile({ state, source: 'neris', id: parent.id }));
     for (const station of parent.stations) {
@@ -198,9 +220,23 @@ export function matchHistoricStations(
       const k = siteKey(station.address[0], station.address[2], station.address[4]);
       if (!k) continue;
       const list = sourceSites.get(k) ?? [];
-      list.push({ key, id: station.id, parent: parent.name, name:station.name, postal:station.address[4], parentState:parent.state });
+      list.push({ key, id: station.id, parent: parent.name, name:station.name, postal:station.address[4], parentState:parent.state, unit:station.address[1] });
       sourceSites.set(k, list);
     }
+  }
+  const legacyAtSite=new Map<string,LegacyParent[]>();
+  for(const parent of legacy){
+    if(parent.state!==state||parent.key!=='FDID:'+state+':'+parent.fdid)continue;
+    for(const station of parent.stations){
+      const [street,,city,region,zip]=station.address;
+      const k=region===state&&siteKey(street,city,zip);
+      if(k)legacyAtSite.set(k,[...(legacyAtSite.get(k)??[]),parent]);
+    }
+  }
+  const operators=new Map<string,number>();
+  for(const name of agencyNames.values()){
+    const norm=historicOperator(name);
+    operators.set(norm,(operators.get(norm)??0)+1);
   }
   const results: Record<string, ArchivedStation[]> = {};
   for (const r of sites) {
@@ -254,12 +290,37 @@ export function matchHistoricStations(
     const hqRecovery=!!own&&!!claimed&&!!hq&&r.STATE===state&&
       candidateKeys.length===1&&candidateKeys[0]===claimed&&
       (!matched?.length||matched.every(m=>m.key===claimed))&&corroboratesNativeHeadquarters(r,hq);
-    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':undefined;
-    if ((!exact && !paired && !additional && !retiredSite && !sharedRecovery && !stationLabelRecovery && !operatorFormRecovery && !hqRecovery) || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
+    // A single candidate is only a starting point. Recheck all physical
+    // parents, including those absent from the canonical directory.
+    const operator=historicOperator(r.NAME,true);
+    const sole=candidateKeys.length===1?candidateKeys[0]:undefined;
+    const legacyParents=k?legacyAtSite.get(k):undefined;
+    const clean=!!sole&&!!k&&r.STATE===state&&!r.ADDRESS2?.trim()&&
+      /^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&/[a-z]/i.test(r.ADDRESS)&&
+      (!claimed||claimed===sole)&&(!matched||matched.every(m=>m.key===sole&&m.parentState===state))&&
+      !legacyParents?.some(parent=>parent.key!==sole)&&distinctiveFireOperator(operator);
+    const owner=sole?historicOperator(agencyNames.get(sole)!):'';
+    const native=clean&&hq&&own&&claimed===sole&&hq.state===state&&
+      historicOperator(hq.name)===owner&&distinctiveFireOperator(owner)&&
+      words(hq.city)===words(r.CITY)&&hq.zip.slice(0,5)===r.ZIP.slice(0,5);
+    const identical=operator===owner&&operators.get(owner)===1;
+    const sameHq=native&&nativeHeadquartersSiteKey(hq)===state+'/'+k;
+    const legacyMatch=legacyParents?.length===1&&legacyParents[0].key===claimed&&
+      historicOperator(legacyParents[0].name)===owner&&legacyParents[0].stations.some(station=>{
+        const addr=station.physicalAddressCandidate;
+        return addr?.state===state&&!station.address[1]?.trim()&&!station.duplicateSourceFields&&
+          siteKey(addr.street,addr.city,addr.zip)===k;
+      });
+    const siteBasis=sameHq&&operators.get(owner)===1&&(identical||sameFireDepartmentAtHeadquarters(operator,owner))?'fdid_operator_usfa_site':
+      clean&&claimed&&legacyMatch&&identical?'fdid_operator_usfa_station':
+      clean&&identical&&site&&!site.unit?.trim()&&site.key===sole&&historicOperator(site.parent)===owner&&
+      /^\d{5}(?:-\d{4})?$/.test(site.postal??'')?'operator_neris_site':undefined;
+    const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':siteBasis;
+    if (!basis || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
       dispositions?.push({...sourceContext,status:(own||site||matched?.length)?'identity_conflict':'unmatched'});
       continue;
     }
-    const key = exact||additional||hqRecovery ? claimed! : (site??sharedNamedSite)!.key;
+    const key = exact||additional||hqRecovery ? claimed! : basis===siteBasis?sole!:(site??sharedNamedSite)!.key;
     if (!agencyNames.has(key)) {dispositions?.push({...sourceContext,status:'unmatched'});continue;}
     const stationId=(paired||stationCorroborated||retiredSite||stationLabelRecovery||operatorFormRecovery||additional&&site?.key===key)?site?.id:sharedRecovery&&sharedNamedSite?.key===key?sharedNamedSite.id:undefined;
     const digits = r.TELEPHONE.replace(/\D/g, '');

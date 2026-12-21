@@ -2,7 +2,7 @@ import {traceSearchTerms} from './serviceReviewEvidence';
 import type {DirectoryProvider} from './providerCatalog';
 import {stateFips} from './retainedGeographicScope';
 
-export type ComparisonInput={id:string;label?:string;sourceState?:string;sourceScopeStates?:string[];
+export type ComparisonInput={stationObservation?:import('./stationHistory').StationSourceObservation;id:string;label?:string;sourceState?:string;sourceScopeStates?:string[];
  candidates?:{state:string;route:string}[];routes?:{state:string;route:string}[]};
 
 export function comparisonStates(row:ComparisonInput){

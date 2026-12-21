@@ -32,7 +32,7 @@ Open National intelligence, then Service evidence to verify. Select a count and 
 - Among profiles missing a designation, 2,068 explicitly report firefighting and 242 have EMS-only personnel. The groups overlap. The full population has 16,814 profiles with explicit firefighting and 3,620 with EMS-only staffing.
 - Of 32,401 missing a clinical level, 4,254 have an ALS or BLS billing clue. Of these, 3,286 have ALS codes and 4,008 have BLS codes. The groups overlap. Of 32,894 missing a transport role, 4,583 have relevant historical billing. Confirm the crew, operator and period. Keep reported nonmedical scope separate.
 - The 252 county cases after the two placements below split into 27 conflicts, 165 other cases with addresses, and 60 needing a site address. Confirm the physical site before changing county placement or coordinates.
-- The 103,158 held records comprise 90,396 unresolved identities, 10,723 conflicts, 1,654 ambiguous matches, 280 geography cases and 105 requiring eligibility review. They include 40,262 fire grant records and 37,136 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
+- The 101,969 held records comprise 90,396 unresolved identities, 9,564 conflicts, 1,654 ambiguous matches, 280 geography cases and 75 requiring eligibility review. They include 40,262 fire grant records and 35,977 historical station records. Compare original identifiers, dates and operating sites before mapping. These are record counts across different sources and can overlap with other gap lists.
 - Of 200 equipment references without confirmed operators, 185 are contracts and 15 are state EMS records. Confirm the buyer, receiving site and product before creating an inventory or replacement event.
 - Of the 319 empty paths, 178 have geographic evidence only, 99 have empty adapter inputs, 16 are empty in the retained federal editions, 24 fall outside the incident schema, one is a diagnostic and one has no structured narrative. Preserve geographic evidence at the correct level and keep empty fields available for future editions.
 
@@ -73,3 +73,40 @@ The ledger and equipment panels can separate zero, one and multiple candidates w
 ### Rechecking commercial calculations
 
 Run `python3 scripts/data/verify_commercial_scenarios.py` with the workspace dependencies installed. The script sends synthetic cases to the application functions in memory and compares the results with an independent Python calculation. It exercises four PulseIQ factors with the CMS denial weight disabled, half-up dollar recovery, replacement and credit limits, reported USD and CAD subtotals at active stages, and bid and contract date boundaries. The fixed date and seed make mismatches reproducible. A passing run does not verify live balances, market coverage, sales outcomes or access to private accounts.
+
+## Single-candidate review
+
+Of 10,317 records with one candidate at fca01bd, 1,189 now link to 1,163 distinct provider profiles in 47 jurisdictions. The remaining 9,128 include 9,121 historical stations and seven municipal billing records.
+
+Start in National intelligence, open the retained source records, select Historical stations, choose **Unresolved / review** and **One candidate to check**. The historical department ID filter separates the following cases within the selected geography.
+
+| ID comparison | Held | Why the record remains held |
+| --- | ---: | --- |
+| Same FDID | 7,921 | The number is present on the expected state route, but the operator or site did not pass the retained evidence checks. |
+| Different FDID or registry system | 149 | A physical site may be occupied by a successor. Confirm a dated relationship to the original operator. |
+| No historical FDID | 1,051 | The named parent and physical site need sufficient independent support. |
+
+Expand the verification question and compare the original address and ID with the directory entry. A search never changes an assignment. The seven municipal billing cases have their own question under Medicare and Medicaid. None contributes claims to the candidate department.
+
+### Historical operators
+
+The 1,159 additional historical rows cover 1,144 providers. Of those rows, 974 match a USFA headquarters, 177 match a NERIS site and eight match a USFA station. Measures or contact details are available on 1,077 rows. The other 82 establish identity only.
+
+The additional rules compare the full street, city, state and ZIP. They preserve leading zeroes on the FDID. They expand a limited set of abbreviations and permit the presence or omission of a volunteer descriptor. A department and a rescue label may differ only with the same distinctive fire organization name, an exact state FDID and a unique native USFA headquarters address. A separate rule accepts a matching USFA station with its physical address and exact parent key. A NERIS-only site requires a unique physical parent match and matching operator names. A conflicting candidate or FDID blocks these rules.
+
+On the provider profile, open Stations to see the source archive, its identity basis and any original figures. Discovery uses the same historical relationship. A station can have a verified operator association without a positive count or public station phone. Keep these identity-only records out of measured history, current apparatus totals, installed equipment and clinical scope.
+
+### State grant recipients
+
+The 30 reviewed rows bring the linked state EMS award count from 111 to 141. Seventeen recipients gained their first funding summary, bringing the total with funding summaries to 8,629.
+
+The 30 individually reviewed source rows name 19 recipients in five retained documents. Reviews pin the document digest and row, source page, reported amount, recipient, state and canonical key. The vehicle report additionally specifies the award county. The retained directory tests check the original Florida license, USFA, NERIS or NPPES identity. Use **Equipment & funding** and **Grants** on the profile. Expand the recipient review for the original schedule and identity reference.
+
+| State | Rows | Recipients | Reported USD across the retained cycles |
+| --- | ---: | ---: | ---: |
+| Florida | 8 | 8 | $477,187.81 |
+| Idaho | 6 | 3 | $511,520.84 |
+| Virginia | 16 | 8 | $553,354.61 |
+| Total | 30 | 19 | $1,542,063.26 |
+
+Amounts describe source award rows across multiple years. Do not add grantee matches or project totals to those amounts. Equipment wording supports a conversation about intended use. Confirm purchasing authority, vendor, receipt and operational status separately before creating a sales opportunity.

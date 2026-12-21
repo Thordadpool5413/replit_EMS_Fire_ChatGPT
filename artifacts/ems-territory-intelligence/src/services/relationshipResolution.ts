@@ -56,3 +56,20 @@ export function equipmentFollowUp(kind:'excluded'|'contract-recipient'|'identity
  }
  return questions;
 }
+
+// Compare only the original, state-qualified FDID. Never infer a department
+// from an address candidate or strip the leading zeroes from an identifier.
+export const stationReviewLabels={
+ sameId:'Same FDID, operator unresolved',
+ differentId:'Different FDID or registry system',
+ noId:'No historical FDID',
+};
+export type StationReview=keyof typeof stationReviewLabels;
+export function stationReview(row:Pick<LedgerRecord,'stationObservation'|'status'|'candidates'>):StationReview|undefined{
+ const site=row.stationObservation;
+ if(!site||row.status!=='identity_conflict'||row.candidates?.length!==1)return;
+ const fdid=site.reportedFdid?.trim();
+ if(!fdid)return 'noId';
+ const target=row.candidates[0];
+ return target.state===site.state&&target.route==='registry/usfa:'+site.state+':'+fdid?'sameId':'differentId';
+}

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {loadSourceDirectoryState} from './nationalSourceDirectory';
@@ -25,19 +26,39 @@ test('individually reviewed rescue operator does not broaden name-only provider 
  assert.equal(isAgencyOperator({name,registryIdentity:{sourceName:'NPPES'}}),false);
 });
 
-test('all eighteen December 9 award reviews resolve against the actual retained canonical directory, not self-authored fixture identities',async()=>{
+// The actual directory also uses a generated operator list. Reconstruct it
+// from the archived CMS edition so the pre-build tests exercise the same route.
+async function archivedOperators(state:string){
+ const ids:string[]=[];
+ for(let digit=0;digit<10;digit++){
+  const bytes=await readFile(new URL('../../build/data/medicare-2024-'+digit+'.json.gz',import.meta.url));
+  const {providers}=JSON.parse(gunzipSync(bytes).toString()) as {
+   providers:Record<string,[string,string,string,string,[string,string,number,number|null][]]>
+  };
+  for(const [id,[,,region,kind,rows]] of Object.entries(providers)){
+   if(region===state&&kind==='Ambulance Service Provider'&&rows.some(([code,,,units])=>
+     ['A0427','A0429','A0430','A0431','A0433'].includes(code)&&(units??0)>0))ids.push(id);
+  }
+ }
+ return Response.json(ids);
+}
+
+for(const [date,count] of [['2026-12-09',18],['2026-12-21',30]] as const)
+test(date+' award reviews resolve against the actual retained canonical directory',async()=>{
  const original=globalThis.fetch,root=new URL('../../public/',import.meta.url);
  globalThis.fetch=async input=>{
   const url=new URL(String(input),'https://build.local');
   assert.equal(url.origin,'https://build.local');
+  const operators=url.pathname.match(/^\/data\/providers\/ambulance-operators-([A-Z]{2})\.json$/);
+  if(operators)return archivedOperators(operators[1]);
   const file=new URL('.'+url.pathname,root);
   assert.ok(file.href.startsWith(root.href));
   try{return new Response(await readFile(file));}
   catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return new Response(null,{status:404});throw error;}
  };
  try{
-  const links=allReviewedStateAwardLinks.filter(link=>link.reviewedOn==='2026-12-09');
-  assert.equal(links.length,18);
+  const links=allReviewedStateAwardLinks.filter(link=>link.reviewedOn===date);
+  assert.equal(links.length,count);
   for(const state of ['FL','ID','VA']){
    const selected=links.filter(link=>link.recordId.startsWith(state+':'));
    const identities:{key:string;name:string}[]=[];
@@ -46,7 +67,8 @@ test('all eighteen December 9 award reviews resolve against the actual retained 
    for(const link of selected){
     const npi=link.providerKey.startsWith('NPI:');
     const fire=link.providerKey.startsWith('FDID:');
-    const ref:ProviderProfileRef={state,source:npi||fire?'registry':'state-ems',id:npi?'nppes:'+link.providerKey.slice(4):fire?'usfa:'+link.providerKey.slice(5):link.providerKey.split(':').at(-1)!};
+    const neris=link.providerKey.startsWith('NERIS:');
+    const ref:ProviderProfileRef={state,source:npi||fire?'registry':neris?'neris':'state-ems',id:npi?'nppes:'+link.providerKey.slice(4):fire?'usfa:'+link.providerKey.slice(5):link.providerKey.split(':').at(-1)!};
     assert.deepEqual(departmentProfile(ref),ref,'Canonical identity changed: '+link.providerKey);
     assert.equal(profileSourceKey(ref),link.providerKey);
     if(fire){

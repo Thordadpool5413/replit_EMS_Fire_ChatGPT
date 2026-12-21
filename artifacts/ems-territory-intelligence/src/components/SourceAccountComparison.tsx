@@ -41,6 +41,12 @@ function Comparison({row}:{row:ComparisonInput}){
     <ul>{results.slice(0,limit).map(({p,key,status})=><li className="py-2 border-t" key={key}>
      <strong>{status}</strong> · <a className="underline" href={providerProfileHref(p.ref)+'#sources'}>{p.name}</a>
      <p>{state}/{key} · {p.kind} · {p.address||p.city}{p.county?' · County '+p.county:''}</p>
+     {row.stationObservation&&status==='Retained candidate'&&<div data-testid="station-operator-comparison" className="my-2 space-y-1 rounded border p-2">
+      <p><strong>Archive</strong> · {row.stationObservation.state} · FDID {row.stationObservation.reportedFdid?.trim()||'not reported'} · {row.stationObservation.name}</p>
+      <p>{[row.stationObservation.street,row.stationObservation.city,row.stationObservation.zip].filter(Boolean).join(', ')}</p>
+      <p><strong>Directory</strong> · {p.name} · {[p.address,p.city,p.ref.state,p.zip].filter(Boolean).join(', ')||'Address unavailable'}</p>
+      <p>Who operated this location on the source date? Confirm the department name and any change in ownership before attributing vehicles or personnel.</p>
+     </div>}
      <DirectoryDesignation row={p}/>
      {p.serviceTrace&&p.serviceClassification&&<ReviewBasis review={serviceReviewNote(p.serviceClassification,p.serviceTrace)}/>}
     </li>)}</ul>

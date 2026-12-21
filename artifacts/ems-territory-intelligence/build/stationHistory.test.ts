@@ -172,3 +172,50 @@ test('exact native FDID, distinctive normalized operator and unique USFA HQ addr
  const other:NerisCatalogDepartment={id:'FD99999999',name:'Other Fire Department',state:'FL',oid:1,address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,stations:[{id:'ST99999999',parentId:'FD99999999',oid:2,name:'Station 2',address:['10 Main Street',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
  assert.deepEqual(matchHistoricStations('FL',[r],[other],new Map([...canonicalNames,['NERIS:FD99999999','Other Fire Department']]),[],new Map(),native),{});
 });
+
+test('archive wording can vary with exact FDID and unique physical headquarters but not locality alone',()=>{
+ const native=new Map([[canonical,{name:'Alpine Volunteer Fire Department',state:'FL',street:'10 Main St',city:'Town',zip:'32901'}]]);
+ const providers=new Map([[canonical,'Alpine Volunteer Fire Department']]);
+ for(const NAME of ['Alpine Fire Department Station 2','Alpine Fire Rescue']){
+  const d:HistoricStationDisposition[]=[];
+  const archive=row({NAME});
+  const history=matchHistoricStations('FL',[archive],[],providers,d,new Map(),native);
+  assert.equal(history[canonical][0].identityBasis,'fdid_operator_usfa_site');
+  assert.equal(d[0].claimedKey,canonical);
+  assert.equal(d[0].stationId,undefined);
+  for(const change of [{CITY:'Other'},{ADDRESS:'12 Main St'},{ADDRESS2:'B'},{ZIP:'12345'},
+   {NAME:'Alpine Fire District'},{NAME:'Alpine Valley Fire Department'},{FDID:'01234'},{FDID:' '}])
+   assert.deepEqual(matchHistoricStations('FL',[{...archive,...change}],[],providers,[],new Map(),native),{});
+  const collision=new Map([...providers,['FDID:FL:00100','Alpine Fire Department'] as [string,string]]);
+  assert.deepEqual(matchHistoricStations('FL',[archive],[],collision,[],new Map(),native),{});
+ }
+});
+
+test('USFA child requires the exact parent, clean address, unique physical row and matching operator',()=>{
+ const providers=new Map([[canonical,'Alpine Volunteer Fire Department']]);
+ const archive=row({NAME:'Alpine Fire Department Station 2'});
+ const legacy:import('../src/services/usfaStationCatalog').LegacyParent={
+  state:'FL',city:'Town',name:'Alpine Volunteer Fire Department',fdid:'12345',key:canonical,nerisParentCandidates:[],
+  stations:[{name:'Station 2',address:['10 Main St',null,'Town','FL','32901'],sourceKey:'USFA-STATION-ROW:1:test',
+    sourceRow:1,duplicateSourceFields:false,nerisAddressCandidates:[],
+    physicalAddressCandidate:{street:'10 Main St',city:'Town',state:'FL',zip:'32901'}}]};
+ const result=(entries:typeof legacy[])=>matchHistoricStations('FL',[archive],[],providers,[],new Map(),new Map(),entries);
+ assert.equal(result([legacy])[canonical][0].identityBasis,'fdid_operator_usfa_station');
+ assert.deepEqual(result([legacy,legacy]),{});
+ assert.deepEqual(result([{...legacy,stations:[{...legacy.stations[0],duplicateSourceFields:true}]}]),{});
+ assert.deepEqual(result([legacy,{...legacy,key:'FDID:FL:00100',fdid:'00100'}]),{});
+});
+
+test('a unique NERIS parent and site corroborate a historical operator without reassigning a station ID',()=>{
+ const id='FD99999999',key='NERIS:'+id, name='Alpine Volunteer Fire Department';
+ const providers=new Map([[key,name]]);
+ const parent:NerisCatalogDepartment={id,name,state:'FL',oid:1,address:['10 Main St',null,'Town','FL','32901'],coordinates:null,exportDate:null,reportedStationCount:1,departmentType:null,entityType:null,
+  stations:[{id:'ST99999999',parentId:id,oid:2,name:'Station 4',address:['10 Main St',null,'Town','FL','32901'],coordinates:null,exportDate:null,sharedPoint:false,physicalStreetFormat:true,parentNameConflict:false}]};
+ const site=row({FDID:'',NAME:'Alpine Fire Department Station 2'});
+ const matched=matchHistoricStations('FL',[site],[parent],providers);
+ assert.equal(matched[key][0].identityBasis,'operator_neris_site');
+ assert.equal(matched[key][0].stationId,undefined);
+ assert.deepEqual(matchHistoricStations('FL',[site],[parent,parent],providers),{});
+ assert.deepEqual(matchHistoricStations('FL',[{...site,FDID:'09876'}],[parent],providers),{});
+ assert.deepEqual(matchHistoricStations('FL',[site],[{...parent,name:'Other Fire Department'}],providers),{});
+});

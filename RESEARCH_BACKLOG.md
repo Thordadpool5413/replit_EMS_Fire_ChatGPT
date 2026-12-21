@@ -1,5 +1,11 @@
 # Research backlog
 
+## Remaining operator and recipient evidence
+
+Seven single-candidate billing rows still need a dated relationship between the municipality and the operating agency. Five have an owner or department name conflict and two have unresolved county placement. The latter require both geography and operator review. Keep the municipality separate from the responding department.
+
+For unresolved historical stations, use the historical department ID filter to distinguish matching, different and absent identifiers. A shared place, matching number alone or current operator cannot establish the historical operator. Of the 200 equipment documents without candidate routes, 185 name federal contractors and 15 are state EMS awards. The former need a receiving agency. For the latter, compare the original award recipient and the licensed entity before assigning an account.
+
 ## Remaining provider evidence after service routing
 
 Of the 27,865 profiles without an explicit service report, 10,795 lack a usable EMS clue in the retained comparison. The directory includes 10,718 fire and 77 combined organizations in that group. The checked native EMS capability fields are empty. Keep fire evidence visible and ask the operator about response and transport separately. A roster value of “None” in 15 Ohio records cannot supply a clinical tier.

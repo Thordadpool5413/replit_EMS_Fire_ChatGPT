@@ -7,7 +7,7 @@ import test from 'node:test';
 import {followUpKeys,firstFollowUp,serviceReviewNote,type FollowUp,emptyReview,checkTrace,serviceReview,type ServiceTrace} from './serviceReviewEvidence';
 import {directoryChecks} from './providerVerification';
 import {isCmsTransportService} from './cmsAmbulanceEvidence';
-import {candidateGroup,resolutionQuestion} from './relationshipResolution';
+import {stationReview,candidateGroup,resolutionQuestion} from './relationshipResolution';
 import {attachDirectoryServiceEdition,filterProviders,matchesDirectoryServiceFilter,DEFAULT_DIRECTORY_SERVICE_FILTER,type DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 import {measureProviderSegmentation,validateServiceSegmentationEdition} from './providerSegmentationCoverage';
@@ -154,4 +154,18 @@ test('a single historical candidate stays in conflict review',()=>{
  assert.equal(step?.step,'conflict');
  assert.match(step!.question,/archive date/);
  assert.equal(compareAccounts({...source,id:'test'},'ME',[p],'')[0].status,'Retained candidate');
+});
+
+test('single station conflict filters preserve missing, padded, historical and non-USFA identifiers',()=>{
+ const stationObservation={name:'Station',city:'Town',state:'FL',street:'1 Main St',zip:'32901',
+  reportedFdid:' 01234 ',contactDateAsReported:null,sourceUrl:'https://example.org/1',archiveCollectionDate:'2026-11-26',
+  measurements:{NUMTRKS:null,NUMABUL:null,TOTAL_VEHI:null,FRST_MBRS:null,EMS_MBRS:null,TOTALPERS:null}};
+ const target={state:'FL',route:'registry/usfa:FL:01234'};
+ const source={status:'identity_conflict' as const,stationObservation,candidates:[target]};
+ assert.equal(stationReview(source),'sameId');
+ for(const route of ['registry/usfa:FL:1234','registry/usfa:GA:01234','neris/01234'])
+  assert.equal(stationReview({...source,candidates:[{...target,route}]}),'differentId');
+ assert.equal(stationReview({...source,stationObservation:{...stationObservation,reportedFdid:' '}}),'noId');
+ assert.equal(stationReview({...source,candidates:[target,target]}),undefined);
+ assert.equal(stationReview({...source,status:'linked'}),undefined);
 });

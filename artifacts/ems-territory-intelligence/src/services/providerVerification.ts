@@ -1,9 +1,10 @@
+import {serviceReviewNote} from './serviceReviewEvidence';
 import type {DirectoryProvider} from './providerCatalog';
 import type {ProviderRef,SourceContext} from './providerSourceContextCore';
 import {countyInState} from './retainedGeographicScope';
 
 export type FieldCheck={id:'conflict'|'designation'|'medical'|'clinical'|'transport'|'county'|'location';label:string;question:string;request:string};
-export type DirectoryChecks={ref:ProviderRef;items:FieldCheck[]};
+export type DirectoryChecks={ref:ProviderRef;items:FieldCheck[];review?:ReturnType<typeof serviceReviewNote>};
 
 // These are questions about the current edition. They are never observations,
 // answers, evidence of absence, buying signals or scoring inputs.
@@ -23,11 +24,28 @@ export function directoryChecks(row:DirectoryProvider):DirectoryChecks{
   const conflict=row.countyConflict;
   items.push({id:'county',label:conflict?'County conflict':'County unresolved',
    question:conflict?'Which physical site explains the difference between registry county '+conflict.registry+' and address county '+conflict.streetMatch+'?':'What is the physical operating address and county for this location?',
-   request:'Verify the street, city and county together. Separate mailing, billing and service areas.'});
+   request:(row.address?.trim()?'Compare the retained address '+row.address.trim()+' with the operating site. ':'Request the physical street address first. ')+
+    'Verify the street, city and county together. Separate mailing, billing and service areas.'});
  }else if(row.countyReviewNote){
   items.push({id:'location',label:'Directory placement only',question:'Does the reported address represent an active operating site?',request:row.countyReviewNote});
  }
- return {ref:row.ref,items};
+ const review=s&&row.serviceTrace?serviceReviewNote(s,row.serviceTrace):undefined;
+ if(review){
+  const {flags}=review;
+  for(const item of items){
+   if(item.id==='clinical'&&(flags.als||flags.bls)){
+    const levels=[flags.als?'ALS':'',flags.bls?'BLS':''].filter(Boolean).join(' and ');
+    item.question='The linked billing records include '+levels+' in 2024. Which organization staffed those units, and what levels are authorized today?';
+   }
+   if(item.id==='transport'&&flags.transport)item.question='Who operated the vehicles behind the 2024 billed transports, and who handles transport today?';
+   if(item.id==='designation'&&flags.matched)item.question='Which organization provided EMS care, and which organization billed or supported the response?';
+   if(item.id==='medical'&&flags.scope)item.question='Do the nonmedical report and historical activity describe different operators, dates or response roles?';
+   if(item.id==='county'||item.id==='location')continue;
+   const detail=review.basis.filter(b=>item.id==='clinical'||item.id==='transport'?b.startsWith('Medicare'):true);
+   if(detail.length)item.request+=' Check '+detail.slice(0,2).join(' / ')+(detail.length>2?' and '+(detail.length-2)+' more records in Sources.':'.');
+  }
+ }
+ return {ref:row.ref,items,review};
 }
 
 export function checksFor(context:SourceContext|undefined,ref:ProviderRef|undefined):FieldCheck[]{

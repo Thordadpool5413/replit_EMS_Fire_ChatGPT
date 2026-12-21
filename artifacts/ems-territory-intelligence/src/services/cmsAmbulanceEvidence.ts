@@ -98,7 +98,9 @@ export async function loadMedicareSnapshot(npi:string) {
   }, npi, 2024, medicareSnapshotDataset);
 }
 
-export const isCmsTransportService = (code: string) => /^(A042[6-9]|A043[0-4])$/.test(code);
+// The retained Medicare description for A0432 says a separate volunteer
+// ambulance furnished transport. Keep the original intercept in claim detail.
+export const isCmsTransportService = (code: string) => /^(A042[6-9]|A043[0134])$/.test(code);
 
 
 /** One retained-first selection policy for Claims, Financial Intelligence and Discovery.

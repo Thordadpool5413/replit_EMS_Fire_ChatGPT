@@ -1,3 +1,4 @@
+import {checkTrace,type ServiceTrace} from './serviceReviewEvidence';
 import type { ProviderProfileRef } from '../navigation/providerProfileUrl';
 import { departmentProfile, profileSourceKey } from './departmentIdentity';
 import {matchesProviderService,validateProviderServiceClassification,type ProviderServiceClassification} from './providerServiceClassification';
@@ -17,6 +18,7 @@ export type DirectoryProvider = {
   kind: 'ems' | 'fire' | 'combined';
   // Optional for legacy editions. An explicit empty classification is not missing delivery.
   serviceClassification?:ProviderServiceClassification;
+  serviceTrace?:ServiceTrace;
   address?: string;
   point?: [number, number];
   pointBasis?: string;
@@ -51,17 +53,21 @@ export function matchesDirectoryServiceFilter(row:DirectoryProvider,f:DirectoryS
  return matchesProviderService(s,f.clinical,f.transport);
 }
 
-export type DirectoryServiceEdition={schemaVersion:1;state:string;byRoute:Record<string,ProviderServiceClassification>};
+export type DirectoryServiceEdition={schemaVersion:1;state:string;byRoute:Record<string,ProviderServiceClassification>;reviewByRoute?:Record<string,ServiceTrace>};
 /** Bind only the exact same state and complete route population. Do not mix
  * editions or turn unavailable delivery into a source-reported unknown. */
 export function attachDirectoryServiceEdition(rows:DirectoryProvider[],state:string,edition:DirectoryServiceEdition){
  if(edition?.schemaVersion!==1||edition.state!==state||!edition.byRoute||Object.keys(edition.byRoute).length!==rows.length)throw Error('Unexpected service classification edition');
+ const traces=edition.reviewByRoute;
+ if(traces!==undefined&&(!traces||Object.keys(traces).length!==rows.length))throw Error('Incomplete service review population');
  const seen=new Set<string>();
  return rows.map(row=>{
   const route=row.ref.source+'/'+row.ref.id,service=edition.byRoute[route];
   if(row.ref.state!==state||seen.has(route)||!Object.hasOwn(edition.byRoute,route)||!service||!Array.isArray(service.clinical)||!Array.isArray(service.transport)||!Array.isArray(service.observations))throw Error('Unexpected service classification route');
   seen.add(route);
-  return {...row,serviceClassification:validateProviderServiceClassification(service)};
+  const {serviceTrace:_stale,...original}=row;
+  return {...original,serviceClassification:validateProviderServiceClassification(service),
+   ...(traces?{serviceTrace:checkTrace(traces[route],row.ref)}:{})};
  });
 }
 const pending = new Map<string, Promise<DirectoryProvider[]>>();

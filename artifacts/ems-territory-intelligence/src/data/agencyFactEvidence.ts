@@ -13,6 +13,7 @@ export const AGENCY_FACT_EVIDENCE_FIELDS: Array<{
   { key: 'annualEmergencyVolume', label: 'Annual emergency volume' },
   { key: 'apparatusBreakdown', label: 'Apparatus and emergency vehicle breakdown' },
   { key: 'receivingHospitalStemi', label: 'Receiving hospitals and STEMI cath lab logistics' },
+  { key: 'aedFleet', label: 'AED fleet' },
   { key: 'defibrillatorBiomedicalFleet', label: 'Active defibrillator and biomedical fleet' },
   { key: 'maintenanceContracts', label: 'Frontline apparatus and maintenance contracts' },
   { key: 'communicationsSystems', label: '911 CAD and ePCR systems' },
@@ -102,6 +103,24 @@ export function hasMappedAgencyFactEvidence(
   return hasMappedFactSource(agency.factEvidence?.[key]);
 }
 
+/** True only when an AFG award is tied to a mapped, non-model source record. */
+export function hasMappedAfgAward(
+  agency: Pick<Agency, 'factEvidence' | 'grantStatus'>,
+): boolean {
+  const evidence = agency.factEvidence?.federalGrant;
+  return agency.grantStatus?.afgAwarded === true &&
+    evidence?.sourceKind !== 'logic' &&
+    hasMappedFactSource(evidence);
+}
+
+/** True when grant-status values have a mapped, non-model source record. */
+export function hasMappedFederalGrantStatus(
+  agency: Pick<Agency, 'factEvidence'>,
+): boolean {
+  const evidence = agency.factEvidence?.federalGrant;
+  return evidence?.sourceKind !== 'logic' && hasMappedFactSource(evidence);
+}
+
 function containsDisplayableValue(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
@@ -130,6 +149,7 @@ export function getAgencyFactValues(
     annualEmergencyVolume: [agency.annualCallVolume, agency.annual911Transports],
     apparatusBreakdown: [agency.apparatusFleet, agency.fleet],
     receivingHospitalStemi: [agency.hospitalLogistics, agency.clinical?.primaryReceivingHospitals, agency.gisData?.primaryReceivingHospital],
+    aedFleet: [agency.installedFleet?.aedBrand, agency.installedFleet?.aedUnitsCount],
     defibrillatorBiomedicalFleet: [agency.installedFleet, agency.fleet],
     maintenanceContracts: [agency.competitorContract, agency.installedFleet?.warrantyContractDoc],
     communicationsSystems: [agency.installedFleet?.dispatchCadVendor, agency.installedFleet?.epcrCadSoftware, agency.fleet?.currentCadVendor],

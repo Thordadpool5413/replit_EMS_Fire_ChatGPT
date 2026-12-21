@@ -61,3 +61,14 @@ test('county and national equipment layers activate for product-only selections'
  assert.equal(isEquipmentFilterActive({presence:'all',family:'monitors'}),true);
  assert.equal(isEquipmentFilterActive({presence:'all',family:'all',vendor:'stryker'}),true);
 });
+
+test('missing equipment is not zero penetration while observed competitor-only evidence permits zero recorded ZOLL',async()=>{
+ const {recordedVendorPenetration}=await import('./equipmentComposition');
+ const missing={...emptyCoverage(),total:12,notReported:12,unreported:12};
+ assert.equal(recordedVendorPenetration(missing,'monitors').zollPercent,null);
+ assert.equal(recordedVendorPenetration(missing,'monitors').competitorPercent,null);
+ const observed={...emptyCoverage(),total:12,reported:1,competitor:1,notReported:11,vendorCounts:{stryker:1}};
+ assert.equal(recordedVendorPenetration(observed,'monitors').zollPercent,0);
+ assert.equal(recordedVendorPenetration(observed,'monitors').competitorPercent,1/12*100);
+ assert.equal(recordedVendorPenetration(observed,'monitors').statewideMarketShareEstablished,false);
+});

@@ -1,5 +1,7 @@
 import { and, asc, eq, gt } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
+// Load the request logger augmentation even when this router is checked outside app.ts.
+import type {} from "pino-http";
 import {
   sharedEvidenceDecisionsTable,
   sharedEvidenceRecordsTable,
@@ -15,7 +17,7 @@ const workspaceIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 const agencyKeyPattern = /^(?:NPI:\d{10}|NERIS:[A-Z0-9.-]{1,80}|FDID:[A-Z]{2}:[A-Z0-9.-]{1,80}|STATE-EMS:[A-Z]{2}:(?:agency-code|license):[A-Z0-9.-]{1,80})$/;
 const factIdPattern = /^[A-Za-z0-9_-]{1,100}$/;
 const evidenceKinds = new Set([
-  "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
+  "installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
   "contract-expiration", "procurement-open", "procurement-awarded", "procurement-closed", "grant-awarded", "capital-approved",
 ]);
 const decisionReasons = {
@@ -83,7 +85,7 @@ function readEvidence(value: unknown, now = Date.now()): EvidencePayload | undef
       !text(record.enteredAt, 40) || !Number.isFinite(Date.parse(record.enteredAt)) || Date.parse(record.enteredAt) > now ||
       record.documentDate > record.enteredAt.slice(0, 10)) return undefined;
   if ((agencyKey.startsWith("FDID:") || agencyKey.startsWith("STATE-EMS:")) && agencyKey.split(":")[1] !== stateCode) return undefined;
-  if (["installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(kind) &&
+  if (["installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(kind) &&
       /\b(?:unknown|no|without|not|proposed|recommended|considering|planned|requested|bid solicitation|previously used|formerly|retired|removed|out of service|decommissioned|discontinued|replaced|disposed|sold|surplus|trade.in|demonstration|demo|loaner)\b/i.test(record.value)) return undefined;
   if (kind === "contract-expiration" && (!validDay(record.value) || record.value < record.documentDate)) return undefined;
   if (kind === "procurement-open" && (!validDay(record.dueDate) || record.dueDate < record.documentDate)) return undefined;
@@ -218,6 +220,10 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
       return;
     }
     const after = req.get("x-after");
+    if (after !== undefined && !factIdPattern.test(after)) {
+      fail(res, 400, "INVALID_EVIDENCE_CURSOR", "The evidence cursor is invalid.");
+      return;
+    }
     const rows = await db.select()
       .from(sharedEvidenceRecordsTable)
       .where(and(
@@ -227,9 +233,13 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
       ))
       .orderBy(asc(sharedEvidenceRecordsTable.factId))
       .limit(51);
-    const valid = rows.map((row) => ({ row, evidence: readEvidence(row.payload) }))
-      .filter((item): item is { row: typeof rows[number]; evidence: EvidencePayload } => !!item.evidence);
-    const records = valid.slice(0, 50);
+    // Page by stored row identity before validating payloads. A corrupt row
+    // must never terminate the scan or allow its payload to change the identity.
+    const page = rows.slice(0, 50);
+    const records = page.map((row) => ({ row, evidence: readEvidence(row.payload) }))
+      .filter((item): item is { row: typeof rows[number]; evidence: EvidencePayload } =>
+        !!item.evidence && item.evidence.agencyKey === item.row.agencyKey &&
+        item.evidence.factId === item.row.factId);
     res.json({
       records: records.map(({ row, evidence }) => ({
         evidence,
@@ -237,8 +247,8 @@ router.get("/evidence/workspaces/:workspaceId/agencies/:agencyKey", async (req, 
         authorIdentityMapped: row.authorIdentityMapped,
         publishedAt: row.publishedAt.toISOString(),
       })),
-      withheld: rows.length - valid.length,
-      next: valid.length > 50 ? records.at(-1)?.row.factId ?? null : null,
+      withheld: page.length - records.length,
+      next: rows.length > 50 ? page.at(-1)!.factId : null,
     });
   } catch (error) {
     req.log?.error({ err: error }, "Evidence list request failed");

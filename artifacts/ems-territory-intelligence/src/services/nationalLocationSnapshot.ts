@@ -193,7 +193,71 @@ export function snapshotSourceUrl(e:SnapshotLocation){
  if(proof)return 'https://services5.arcgis.com/lPbcyJOcoLyZmvo6/arcgis/rest/services/NERIS%20Public%20Fire%20Departments/FeatureServer/0/query?'+new URLSearchParams({where:'OBJECTID='+proof.department.objectId,outFields:'*',returnGeometry:'true',outSR:'4326',f:'pjson'});
  return e.officialAddressEvidence?.sourceUrl??(e.source==='NPPES'?'https://npiregistry.cms.hhs.gov/provider-view/'+e.key.slice(4):e.source==='USFA'?'https://apps.usfa.fema.gov/registry/search':'https://www.floridahealth.gov/wp-content/uploads/2025/08/ems-providers.pdf');
 }
-export function snapshotMapRows(state:LocationState|undefined,scope:{county:string;city:string;category:string}){
+export function snapshotMapRows(state:LocationState|undefined,scope:{county:string;city:string;category:string;query?:string}){
+ const terms=(scope.query??'').toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const matches=(row:SnapshotLocation)=>{
+  if(!terms.length)return true;
+  const text=[row.name,row.key,row.source,row.state,row.countyName,row.countyFips,row.address?.street,row.address?.city,row.address?.zip].join(' ').toLowerCase();
+  return terms.every(term=>text.includes(term));
+ };
  const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+(county|parish|borough|planning region|census area|municipality)$/,'');
- return [...(state?.entries.values()??[])].filter(e=>e.status==='mapped'&&e.match&&e.address&&(!e.sourceCounty||e.sourceCounty===e.countyFips)&&(scope.category==='all'||(scope.category==='fire'?e.source==='USFA':e.source!=='USFA'))&&(scope.county==='all'||e.countyFips===scope.county||normalize(e.countyName??'')===normalize(scope.county))&&(scope.city==='all'||normalize(e.address.city)===normalize(scope.city)));
+ return [...(state?.entries.values()??[])].filter(e=>e.status==='mapped'&&e.match&&e.address&&(!e.sourceCounty||e.sourceCounty===e.countyFips)&&(scope.category==='all'||(scope.category==='fire'?e.source==='USFA':e.source!=='USFA'))&&(scope.county==='all'||e.countyFips===scope.county||normalize(e.countyName??'')===normalize(scope.county))&&(scope.city==='all'||normalize(e.address.city)===normalize(scope.city))&&matches(e));
+}
+
+// Keep address comparisons outside coordinate selection and county assignment.
+const streetIndexes=new WeakMap<LocationState,Map<string,SnapshotLocation|null>>();
+const streetKey=(a:StreetAddress)=>JSON.stringify([a.state,a.city,a.street].map(v=>v.trim().toUpperCase()));
+// Weaker equivalence is only for review text. Never use it for coordinates.
+const reviewIndexes=new WeakMap<LocationState,Map<string,SnapshotLocation[]>>();
+function reviewKey(a:StreetAddress){
+ const aliases:Record<string,string>={STREET:'ST',ROAD:'RD',AVENUE:'AVE',DRIVE:'DR',BOULEVARD:'BLVD',WEST:'W',EAST:'E',NORTH:'N',SOUTH:'S'};
+ const street=a.street.toUpperCase().replace(/[.,]/g,'').trim().split(/\s+/).map(v=>Object.prototype.hasOwnProperty.call(aliases,v)?aliases[v]:v).join(' ');
+ return JSON.stringify([a.state,a.city.trim().toUpperCase(),street,a.zip]);
+}
+function alternateStreetReview(a:StreetAddress,state:LocationState,original:SnapshotLocation){
+ let index=reviewIndexes.get(state);
+ if(!index){
+  index=new Map();
+  for(const entry of state.entries.values()){
+   if(entry.status!=='mapped'||!entry.address||!entry.match)continue;
+   const key=reviewKey(entry.address);
+   const list=index.get(key)??[];
+   list.push(entry);index.set(key,list);
+  }
+  reviewIndexes.set(state,index);
+ }
+ const matches=index.get(reviewKey(a));
+ if(!matches?.length)return '';
+ const first=matches[0];
+ if(matches.some(m=>m.state!==original.state||!m.countyFips||m.countyFips!==first.countyFips||
+    (m.sourceCounty&&m.sourceCounty!==m.countyFips)||(original.sourceCounty&&original.sourceCounty!==m.countyFips)||
+    m.match?.latitude!==first.match?.latitude||m.match?.longitude!==first.match?.longitude))return '';
+ return 'Address review only. Compare '+a.street+' with '+first.address!.street+' in '+matches.map(m=>m.key).join(', ')+'. The city and ZIP agree. Confirm the operating site before routing. No provider link or coordinates transferred.';
+}
+export function retainedZipReview(row:SourceDirectoryRecord,state:LocationState|undefined,location:ListingLocation){
+ const a=location.address;
+ if(!state||!a||location.status!=='no-match'||row[9]||!a.zip||!isPhysicalStreet(a.street))return '';
+ const identity=snapshotRegistryIdentity(row);
+ const key=identity&&registryIdentityKey(identity);
+ const original=key?state.entries.get(key):undefined;
+ if(!original||original.status!=='no-match'||original.sourceCounty!==row[6]||original.state!==row[3]||
+    !original.address||streetKey(original.address)!==streetKey(a)||original.address.zip!==a.zip)return '';
+ const comparison=alternateStreetReview(a,state,original);
+ if(comparison||!row[6])return comparison;
+ let index=streetIndexes.get(state);
+ if(!index){
+  index=new Map();
+  for(const other of state.entries.values()){
+   if(other.status!=='mapped'||!other.address||!other.match)continue;
+   const id=streetKey(other.address);
+   index.set(id,index.has(id)?null:other);
+  }
+  streetIndexes.set(state,index);
+ }
+ const other=index.get(streetKey(a));
+ if(!other?.address?.zip||other.state!==row[3]||other.countyFips!==row[6]||
+    other.sourceCounty&&other.sourceCounty!==row[6])return '';
+ const zip=other.address.zip.slice(0,5);
+ if(!/^\d{5}$/.test(zip)||!/^\d{5}/.test(a.zip)||zip===a.zip.slice(0,5))return '';
+ return 'ZIP review only. This listing reports '+a.zip+'. A separate '+other.source+' record ('+other.key+') reports '+zip+' for the same street and city. Confirm the ZIP before routing. No shared provider identity or map pin is inferred.';
 }

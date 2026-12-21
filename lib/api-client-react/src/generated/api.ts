@@ -79,6 +79,162 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetMobileOpeningSplashVideoUrl = () => {
+
+
+
+
+  return `/api/branding/opening-splash-mobile-v1.mp4`
+}
+
+/**
+ * Serves only the fixed mobile branding video from App Storage, with byte-range support.
+ * @summary Read the public portrait opening splash video
+ */
+export const getMobileOpeningSplashVideo = async ( options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetMobileOpeningSplashVideoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMobileOpeningSplashVideoQueryKey = () => {
+    return [
+    `/api/branding/opening-splash-mobile-v1.mp4`
+    ] as const;
+    }
+
+
+export const getGetMobileOpeningSplashVideoQueryOptions = <TData = Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMobileOpeningSplashVideoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>> = ({ signal }) => getMobileOpeningSplashVideo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMobileOpeningSplashVideoQueryResult = NonNullable<Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>>
+export type GetMobileOpeningSplashVideoQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the public portrait opening splash video
+ */
+
+export function useGetMobileOpeningSplashVideo<TData = Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMobileOpeningSplashVideo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMobileOpeningSplashVideoQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetOpeningSplashVideoUrl = () => {
+
+
+
+
+  return `/api/branding/opening-splash-v1.mp4`
+}
+
+/**
+ * Serves only the fixed branding video from App Storage. Supports byte ranges; no private objects or upload operations are exposed.
+ * @summary Read the public opening splash video
+ */
+export const getOpeningSplashVideo = async ( options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetOpeningSplashVideoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpeningSplashVideoQueryKey = () => {
+    return [
+    `/api/branding/opening-splash-v1.mp4`
+    ] as const;
+    }
+
+
+export const getGetOpeningSplashVideoQueryOptions = <TData = Awaited<ReturnType<typeof getOpeningSplashVideo>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpeningSplashVideo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpeningSplashVideoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpeningSplashVideo>>> = ({ signal }) => getOpeningSplashVideo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpeningSplashVideo>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpeningSplashVideoQueryResult = NonNullable<Awaited<ReturnType<typeof getOpeningSplashVideo>>>
+export type GetOpeningSplashVideoQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the public opening splash video
+ */
+
+export function useGetOpeningSplashVideo<TData = Awaited<ReturnType<typeof getOpeningSplashVideo>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpeningSplashVideo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpeningSplashVideoQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getApiRootUrl = () => {
 
 
@@ -497,7 +653,7 @@ export const getCommitAgencyMutationUrl = (agencyId: string,) => {
 }
 
 /**
- * Requires an authenticated agency-workspace editor. A repeated mutation ID returns its original revision; stale revisions are rejected without overwriting newer data.
+ * Requires an authenticated agency-workspace editor. A repeated mutation ID returns its original receipt revision and current agency payload with its own _revision; stale new mutations are rejected without overwriting newer data.
  * @summary Apply an idempotent offline mutation
  */
 export const commitAgencyMutation = async (agencyId: string,

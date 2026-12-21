@@ -1,0 +1,57 @@
+name: Restore exact CI coverage candidates
+on:
+  push:
+    branches: ['repair/coverage-artifact-fd2223c']
+    paths: ['.github/workflows/restore-exact-coverage-artifact.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd2223cfabb2d78c0726ea6806ffb388ce891db6
+          fetch-depth: 1
+      - name: Verify and restore exact reports to an isolated repair branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = fd2223cfabb2d78c0726ea6806ffb388ce891db6
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = fd2223cfabb2d78c0726ea6806ffb388ce891db6
+          gh api repos/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/artifacts/17104743998/zip > "$RUNNER_TEMP/coverage.zip"
+          echo "1bf5b471a7797646d2b1b86711cb515be32b9304366a4392a7316ee233b0cd2f  $RUNNER_TEMP/coverage.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          expected = {
+              "DATA_COVERAGE_REPORT.json": ("6dcb3d6dae8097a3ddea7e73ae6dea0339ed8d35ae7253191ede52c826ca35b1", "391a09e0495b5578e2e838783787013a39200dc1"),
+              "INTELLIGENCE_ELIGIBILITY_REPORT.json": ("f7213350b39baeafa85a7b59cada4193cf246410d7d4a47c0cf27dbc5259ec7d", "8f4bdd0c318d0c0968ab309f571eb0b9d930cc45"),
+          }
+          payloads = {}
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "coverage.zip") as archive:
+              for name, (sha256, blob) in expected.items():
+                  data = archive.read("evidence-cycle/coverage-repair/" + name)
+                  assert hashlib.sha256(data).hexdigest() == sha256
+                  assert hashlib.sha1(b"blob " + str(len(data)).encode() + b"\x00" + data).hexdigest() == blob
+                  payloads[name] = data
+          coverage = json.loads(payloads["DATA_COVERAGE_REPORT.json"])
+          eligibility = json.loads(payloads["INTELLIGENCE_ELIGIBILITY_REPORT.json"])
+          assert coverage["national"]["brief.funding"] == 8502
+          assert coverage["national"]["profiles"] == 45581
+          assert coverage["national"]["brief.equipment"] == 63
+          assert coverage["national"]["brief.procurement"] == 37
+          assert eligibility["coverageSha256"] == expected["DATA_COVERAGE_REPORT.json"][0]
+          for name, data in payloads.items():
+              pathlib.Path(name).write_bytes(data)
+          PY
+          git add -- DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json
+          test "$(git diff --cached --name-only)" = "$(printf '%s\n' DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json)"
+          test "$(git rev-parse :DATA_COVERAGE_REPORT.json)" = 391a09e0495b5578e2e838783787013a39200dc1
+          test "$(git rev-parse :INTELLIGENCE_ELIGIBILITY_REPORT.json)" = 8f4bdd0c318d0c0968ab309f571eb0b9d930cc45
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Reconcile coverage reports with exact main fd2223c build artifact'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = fd2223cfabb2d78c0726ea6806ffb388ce891db6
+          git push origin HEAD:refs/heads/repair/coverage-baselines-fd2223c

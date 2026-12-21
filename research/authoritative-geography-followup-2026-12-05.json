@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "baselineArtifactId": 15951635101,
+  "officialRetainedExceptions": 103850,
+  "reviewedBacklog": 7,
+  "backlogRemaining": 283,
+  "exceptionClosures": 0,
+  "observations": [
+    {
+      "sourceId": "OH/state-ems/02-E002",
+      "name": "Bluffton EMS",
+      "source": {
+        "label": "Municipal facilities listing",
+        "url": "https://www.bluffton-ohio.com/facilities",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "115 E Washington St, Bluffton, OH",
+      "limitation": "Municipal listing corroborates an EMS address; no independently confirmed physical county or state roster ID.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/02-E002",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/02-E002"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/14-E002",
+      "name": "Blanchester Community Service Association",
+      "source": {
+        "label": "Clinton County EMA Directory, updated December 15, 2025, page 8",
+        "url": "https://www.cc-ema.org/_files/ugd/2428e8_68fb4d3c16ca406c945568f6aa3bf644.pdf#page=8",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "108 West Center Street, Blanchester, OH 45107",
+      "limitation": "County emergency directory identifies Blanchester EMS as district 8-2; independently match legal organization and physical county before assignment.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/14-E002",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/14-E002"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/25-E136",
+      "name": "AmeriKare Ambulance",
+      "source": {
+        "label": "MORPC transportation inventory, 2018 expiry",
+        "url": "https://www.morpc.org/wp-content/uploads/2023/03/AppendixIInventoryofTransportationServiceProviders.pdf#page=1",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "3877 E Livingston Avenue, Columbus, OH 43227",
+      "limitation": "Historical provider address; inventory does not establish current operating status or exact roster relationship.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/25-E136",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/25-E136"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/25-E190",
+      "name": "Ambah Care",
+      "source": {
+        "label": "FMCSA carrier snapshot USDOT 3523795",
+        "url": "https://safer.fmcsa.dot.gov/query.asp?query_param=USDOT&query_string=3523795&query_type=queryCarrierSnapshot&searchtype=ANY",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "6475 E Main St Ste 100, Reynoldsburg, OH 43068-7317",
+      "limitation": "Carrier filing from 2020; no current EMS authority, physical county or exact roster relationship established.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/25-E190",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/25-E190"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/25-E201",
+      "name": "Amerimed",
+      "source": {
+        "label": "FMCSA carrier snapshot USDOT 3505981",
+        "url": "https://safer.fmcsa.dot.gov/query.asp?query_param=USDOT&query_string=3505981&query_type=queryCarrierSnapshot&searchtype=ANY",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "510 E Wilson Bridge Rd Ste H, Worthington, OH 43085",
+      "limitation": "Carrier address is not a station or operating territory; independent roster link and county needed.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/25-E201",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/25-E201"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/29-M931",
+      "name": "788th ABW Fire Dept-WPAFB",
+      "source": {
+        "label": "Wright-Patterson AFB official 2023 article",
+        "url": "https://www.wpafb.af.mil/News/Article-Display/Article/3420162/plan-prepare-respond-the-788th-civil-engineer-squadron-keeps-wright-patt-safe-i/",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": null,
+      "limitation": "Official article establishes 788th Civil Engineer Squadron Fire and Emergency Services, not exact retained roster identity or county.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/29-M931",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/29-M931"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    },
+    {
+      "sourceId": "OH/state-ems/41-205",
+      "name": "Berholz Vol Fire Dept",
+      "source": {
+        "label": "Carroll County public directory",
+        "url": "https://carrollcountyohio.us/Directory",
+        "reviewedOn": "2026-12-05"
+      },
+      "address": "724 Monroe St, Bergholz, OH 43908",
+      "limitation": "County directory association and spelling variation are not proof of physical county or exact source identity.",
+      "original": {
+        "action": "Obtain exact authoritative physical address/county evidence for this roster identifier.",
+        "authoritativeRecovery": {
+          "exceptionClosed": false,
+          "productionVerified": false,
+          "recoveryStatus": "held_pending_additional_evidence"
+        },
+        "baseRevision": "848d1a5c995220ff590b659cfee81970d6f68048",
+        "baselineArtifactId": 15951635101,
+        "classification": "city_only_roster",
+        "countyAssignmentChanged": false,
+        "dataset": "provider-geography",
+        "exceptionClosed": false,
+        "existingDisposition": "geography_unresolved",
+        "sourceFiles": [
+          "artifacts/ems-territory-intelligence/public/registry/state-ems/OH.json"
+        ],
+        "sourceId": "OH/state-ems/41-205",
+        "sourceState": "OH",
+        "verifiedProviderRoute": "OH/state-ems/41-205"
+      },
+      "status": "held_pending_additional_evidence",
+      "exceptionClosed": false,
+      "countyAssignmentChanged": false,
+      "productionVerified": false,
+      "nextAction": "Corroborate exact retained agency identity, source address type, current status and street-level county with official source."
+    }
+  ]
+}

@@ -9,6 +9,8 @@ import {matchesEquipmentFilter,equipmentGeographyScope} from '../utils/equipment
 import React, { useState, useMemo, useRef } from 'react';
 import { Agency, PredictiveWeights, TerritoryCluster } from '../types';
 import { DEFAULT_WEIGHTS } from '../utils/pulseIqScoring';
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
+import { formatCurrency as formatPlanningCurrency } from '../utils/formatters';
 import { TERRITORY_CLUSTERS } from '../data/healthcareData';
 import { ALL_50_STATES_SUMMARIES } from '../data/nationalGeographicData';
 import { US_STATES_SVG_PATHS, EAST_COAST_CALLOUT_STATES } from '../data/usStatesSvgPaths';
@@ -1691,6 +1693,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
               <div className="flex items-center gap-1">
                 <span className="text-xs text-[#53657B] dark:text-slate-400 font-medium">State:</span>
                 <select
+                  aria-label="Fleet map state"
                   value={selectedState}
                   onChange={(e) => {
                     const st = e.target.value;
@@ -1698,8 +1701,9 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                     setSelectedCounty('all');
                     setSelectedCity('all');
                     if (onSelectState) onSelectState(st);
-                    if (onSelectCounty) onSelectCounty('all');
-                    if (onSelectCity) onSelectCity('all');
+                    // The parent resets descendants atomically with the new state.
+                    else if (onSelectCounty) onSelectCounty('all');
+                    else if (onSelectCity) onSelectCity('all');
                   }}
                   className="bg-white dark:bg-[#111C2D] border border-[#DFE6EF] dark:border-[#1E2D42] rounded-lg px-2.5 py-1 text-xs text-[#14283F] dark:text-slate-200 font-semibold focus:outline-none focus:border-[#285EE8] shadow-2xs cursor-pointer"
                 >
@@ -1723,7 +1727,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                       setSelectedCounty(c);
                       setSelectedCity('all');
                       if (onSelectCounty) onSelectCounty(c);
-                      if (onSelectCity) onSelectCity('all');
+                      else if (onSelectCity) onSelectCity('all');
                     }}
                     className="bg-white dark:bg-[#111C2D] border border-[#DFE6EF] dark:border-[#1E2D42] rounded-lg px-2.5 py-1 text-xs text-[#14283F] dark:text-slate-200 font-semibold focus:outline-none focus:border-[#285EE8] shadow-2xs cursor-pointer max-w-[160px]"
                   >
@@ -1813,8 +1817,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                     setSelectedCategory('all');
                     setNemsisAcuityFilter('all');
                     if (onSelectState) onSelectState('all');
-                    if (onSelectCounty) onSelectCounty('all');
-                    if (onSelectCity) onSelectCity('all');
+                    else if (onSelectCounty) onSelectCounty('all');
+                    else if (onSelectCity) onSelectCity('all');
                     if (onSelectCategory) onSelectCategory('all');
                   }}
                   className="px-2.5 py-1 text-xs text-[#285EE8] bg-[#285EE8]/10 hover:bg-[#285EE8]/15 border border-[#285EE8]/30 rounded-lg font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0"
@@ -2661,8 +2665,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                           setSelectedCounty('all');
                           setSelectedCity('all');
                           if (onSelectState) onSelectState(next);
-                          if (onSelectCounty) onSelectCounty('all');
-                          if (onSelectCity) onSelectCity('all');
+                          else if (onSelectCounty) onSelectCounty('all');
+                          else if (onSelectCity) onSelectCity('all');
 
                           if (next !== 'all' && boundary) {
                             setZoomLevel(1.55);
@@ -2852,8 +2856,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                           setSelectedCounty('all');
                           setSelectedCity('all');
                           if (onSelectState) onSelectState(next);
-                          if (onSelectCounty) onSelectCounty('all');
-                          if (onSelectCity) onSelectCity('all');
+                          else if (onSelectCounty) onSelectCounty('all');
+                          else if (onSelectCity) onSelectCity('all');
                         }}
                       >
                         <line
@@ -3330,8 +3334,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                     setSelectedCounty('all');
                     setSelectedCity('all');
                     if (onSelectState) onSelectState(next);
-                    if (onSelectCounty) onSelectCounty('all');
-                    if (onSelectCity) onSelectCity('all');
+                    else if (onSelectCounty) onSelectCounty('all');
+                    else if (onSelectCity) onSelectCity('all');
                   }}
                   className="w-full py-1.5 px-3 bg-[#285EE8] hover:bg-[#194BC8] text-white rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                 >
@@ -3763,8 +3767,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
           setSelectedCounty('all');
           setSelectedCity('all');
           if (onSelectState) onSelectState(st);
-          if (onSelectCounty) onSelectCounty('all');
-          if (onSelectCity) onSelectCity('all');
+          else if (onSelectCounty) onSelectCounty('all');
+          else if (onSelectCity) onSelectCity('all');
         }}
         onSelectAgency={onSelectAgency}
         globalCategory={selectedCategory}
@@ -4301,7 +4305,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                   <h4 className="font-semibold text-sm text-white">{hoveredAgency.name}</h4>
                   <p className="text-xs text-slate-400">{hoveredAgency.city}, {hoveredAgency.stateCode} · {hoveredAgency.county}</p>
                   <div className="mt-2 text-xs text-emerald-400 font-semibold tabular-nums">
-                    Target: {hoveredAgency.zollOpportunity.primaryTargetProduct} (${(hoveredAgency.zollOpportunity.estimatedDealValue || hoveredAgency.zollOpportunity.projectedPipelineValue).toLocaleString()})
+                    Target: {hoveredAgency.zollOpportunity.primaryTargetProduct} · model {formatPlanningCurrency(documentedPlanningEstimate(hoveredAgency),{fallback:'Not reported'})}
                   </div>
                   <button
                     onClick={() => {
@@ -4347,7 +4351,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                       <div className="text-xs text-slate-400">{agency.city}, {agency.stateCode}</div>
                       <div className="mt-1 flex items-center justify-between text-xs tabular-nums">
                         <span className="text-rose-400 font-medium">{getAgencyLayerVisual(agency, selectedLayer).metricDisplay}</span>
-                        <span className="text-emerald-400 font-semibold">${(agency.zollOpportunity.estimatedDealValue || agency.zollOpportunity.projectedPipelineValue).toLocaleString()}</span>
+                        <span className="text-emerald-400 font-semibold">Model {formatPlanningCurrency(documentedPlanningEstimate(agency),{fallback:'Not reported'})}</span>
                       </div>
                     </div>
                   ))}

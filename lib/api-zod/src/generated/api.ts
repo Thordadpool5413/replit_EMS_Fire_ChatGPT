@@ -9,6 +9,28 @@ import * as zod from 'zod';
 
 
 /**
+ * Serves only the fixed mobile branding video from App Storage, with byte-range support.
+ * @summary Read the public portrait opening splash video
+ */
+export const GetMobileOpeningSplashVideoHeader = zod.object({
+  "Range": zod.string().optional()
+})
+
+export const GetMobileOpeningSplashVideoResponse = zod.unknown()
+
+
+/**
+ * Serves only the fixed branding video from App Storage. Supports byte ranges; no private objects or upload operations are exposed.
+ * @summary Read the public opening splash video
+ */
+export const GetOpeningSplashVideoHeader = zod.object({
+  "Range": zod.string().optional()
+})
+
+export const GetOpeningSplashVideoResponse = zod.unknown()
+
+
+/**
  * Returns server health status at the API base path
  * @summary API root health check
  */
@@ -101,7 +123,7 @@ export const UpdateAgencyRecordResponse = zod.object({
 
 
 /**
- * Requires an authenticated agency-workspace editor. A repeated mutation ID returns its original revision; stale revisions are rejected without overwriting newer data.
+ * Requires an authenticated agency-workspace editor. A repeated mutation ID returns its original receipt revision and current agency payload with its own _revision; stale new mutations are rejected without overwriting newer data.
  * @summary Apply an idempotent offline mutation
  */
 export const commitAgencyMutationPathAgencyIdMax = 300;

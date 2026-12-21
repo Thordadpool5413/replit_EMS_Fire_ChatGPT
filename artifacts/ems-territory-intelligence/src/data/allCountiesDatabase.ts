@@ -2,7 +2,8 @@
 import type { CountyHealthRecord } from '../types';
 import { gunzipSync, strFromU8 } from 'fflate';
 import compressedCountyDataUrl from './all-counties-database.json.gz?url';
-import { ACS_COUNTY_METRICS_BY_FIPS } from './acsCountyData';
+import { ACS_COUNTY_METRICS_BY_FIPS, ACS_COUNTY_SOURCE } from './acsCountyData';
+import { publishCountyReference } from '../services/countyReferenceFigures';
 
 export interface CityBoundaryRecord {
   name: string;
@@ -34,7 +35,9 @@ const countyJsonBytes =
     ? gunzipSync(compressedCountyData)
     : compressedCountyData;
 const packedCounties = JSON.parse(strFromU8(countyJsonBytes)) as ComprehensiveCountyRecord[];
-export const ALL_NATIONWIDE_COUNTIES: ComprehensiveCountyRecord[] = packedCounties.map((county) => ({
-  ...county,
-  acsCountyContext: ACS_COUNTY_METRICS_BY_FIPS.get(county.countyFips) ?? null,
-}));
+export const ALL_NATIONWIDE_COUNTIES: ComprehensiveCountyRecord[] = packedCounties.map((county) =>
+  publishCountyReference({
+    ...county,
+    acsCountyContext: ACS_COUNTY_METRICS_BY_FIPS.get(county.countyFips) ?? null,
+  }, ACS_COUNTY_SOURCE),
+);

@@ -1,0 +1,415 @@
+/** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
+ * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
+import assert from 'node:assert/strict';
+import {directoryChecks,directoryReviewFacts} from '../artifacts/ems-territory-intelligence/src/services/providerVerification';
+import {PublishedClassification} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderServiceClassificationView';
+import {ProviderFieldChecks} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderFieldChecks';
+import {reviewKeys,followUpKeys} from '../artifacts/ems-territory-intelligence/src/services/serviceReviewEvidence';
+import {HistoricalStationSourceFields} from '../artifacts/ems-territory-intelligence/src/components/HistoricalStationSourceRecords';
+import {historicalStationDiscoveryFacts,stationGapLabels,stationGapQuestions,type StationReviewGap} from '../artifacts/ems-territory-intelligence/src/services/stationHistory';
+import {stationReview,candidateGroup,resolutionQuestion,equipmentFollowUp} from '../artifacts/ems-territory-intelligence/src/services/relationshipResolution';
+import {measureCommercialCoverage} from '../artifacts/ems-territory-intelligence/src/services/commercialCoverage';
+import {createRequire} from 'node:module';
+import {ProductAccountQualificationPanel} from '../artifacts/ems-territory-intelligence/src/components/profile/ProductAccountQualificationPanel';
+const appRequire=createRequire(new URL('../artifacts/ems-territory-intelligence/package.json',import.meta.url));
+const {createElement}=appRequire('react');
+const {renderToStaticMarkup}=appRequire('react-dom/server');
+const escapes:Record<string,string>={'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#x27;','"':'&quot;'};
+const escaped=(s:string)=>s.replace(/[&<>'"]/g,c=>escapes[c]);
+import {readFileSync} from 'node:fs';
+import {join,resolve,sep} from 'node:path';
+import {loadDepartmentBrief} from '../artifacts/ems-territory-intelligence/src/services/departmentBrief';
+import {loadMedicareSnapshot} from '../artifacts/ems-territory-intelligence/src/services/cmsAmbulanceEvidence';
+import {buildProviderSourceContext} from '../artifacts/ems-territory-intelligence/src/services/providerSourceContext';
+import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligence/src/services/discoverySourceContextCore';
+import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
+import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
+import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
+import {operatingName,rosterIdentity} from '../artifacts/ems-territory-intelligence/src/services/rosterOperatingNames';
+import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
+import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
+import {attachDirectoryServiceEdition,filterProviders} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
+import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
+
+const root=process.argv[2]??join(import.meta.dirname,'../artifacts/ems-territory-intelligence/dist/public/data/providers');
+const read=(name:string)=>JSON.parse(readFileSync(join(root,name+'.json'),'utf8'));
+// No network access. Resolve the same generated shards and public source files as the app.
+const retained=resolve(import.meta.dirname,'../artifacts/ems-territory-intelligence/public');
+globalThis.fetch=async input=>{
+ const url=new URL(String(input),'https://build.local');
+ assert.equal(url.origin,'https://build.local');
+ const generated=url.pathname.startsWith('/data/providers/');
+ const base=generated?resolve(root):retained;
+ const file=resolve(base,generated?url.pathname.slice('/data/providers/'.length):'.'+url.pathname);
+ assert.ok(file.startsWith(base+sep));
+ try{return new Response(readFileSync(file));}
+ catch(error){
+  if((error as NodeJS.ErrnoException).code==='ENOENT')return new Response(null,{status:404});
+  throw error;
+ }
+};
+const incidents=new Map<string,number[]>();
+let held=0;
+for(const record of read('reconciliation-source-nfirs-incidents').records){
+ if(record.status!=='linked'){held++;continue}
+ const [{route,state}]=record.routes;
+ assert.equal(record.routes.length,1);
+ assert.equal(record.operationalObservation.reportingYear,2024);
+ assert.equal(route,'registry/usfa:'+record.id.replace('/',':'));
+ assert.ok(!incidents.has(state+'/'+route));
+ incidents.set(state+'/'+route,record.operationalObservation.row);
+}
+const totals={followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
+ historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
+ stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
+ heldCandidates:{none:0,one:0,many:0},equipmentCandidates:{none:0,one:0,many:0},reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
+const sharedCounties = new Map([['09130',1],['17197',1],['17063',1],['21173',1],['36117',1],['39071',1],['47031',1],['48295',1]]);
+let aliasReports=0;
+const expectedStreets = new Map([
+ ['CT/registry/nppes:1093821431', '09110'], ['WV/registry/nppes:1245409358', '54015'],
+ ['CA/registry/nppes:1902077860', '06029'], ['NE/registry/nppes:1851467989', '31025'],
+ ['OH/registry/nppes:1679624480', '39065'], ['SD/registry/nppes:1518473529', '46127'],
+]);
+const now=Date.now();
+const reviewed=new Map<string,string>();
+const routes=new Set<string>();
+for(const state of Object.keys(stateFips)){
+ const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
+ const reviewTotal=read('service-segmentation-'+state).review.total;
+ for(const review of reviewKeys){
+  const filtered=filterProviders(providers,{category:'all',serviceFilter:{review,context:'all',clinical:'all',transport:'all'}});
+  assert.equal(filtered.length,reviewTotal[review],state+' directory '+review);
+ }
+ const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
+ const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
+ const activities=checkedActivityRows(state,providers,presence,read('nfirs-'+state));
+ const snapshot=read('awards-'+state);
+ const receipts=read('source-delivery-public-'+state).providers;
+ const indexed=checkedAwardRows(state,providers,presence,snapshot);
+ let delivered=0;
+ for(const {provider:p,facts,flags,activity,awards} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
+  const {ref,serviceClassification:s}=p;
+  const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
+  const rows=receipts[ref.source+'/'+ref.id].groupRows;
+  const equipment=rows.equipment??0,documents=rows['equipment-document-references']??0;
+  const brief=equipment||documents?await loadDepartmentBrief(ref):{medicare} as PublicBrief;
+  if(equipment||documents)assert.deepEqual(brief.unavailable,[],ref.id);
+  const c={...buildProviderSourceContext(ref,brief,undefined),serviceClassification:s,directoryChecks:directoryChecks(p)};
+  const billing=c.billingReview??[];
+  const reports=s!.observations;
+  const route=[state,ref.source,ref.id].join('/');
+  assert.deepEqual(awards,snapshot.byProvider[profileSourceKey(ref)]??[],route);
+  routes.add(route);
+  for(const award of awards){
+   if(award.identityReview?.reviewedOn!=='2026-12-21')continue;
+   const review=award.identityReview;
+   assert.ok(award.evidenceId&&!reviewed.has(award.evidenceId));
+   assert.equal(review.recordId,award.evidenceId);
+   assert.equal(review.providerKey,profileSourceKey(ref));
+   assert.equal(review.providerName,p.name);
+   assert.equal(award.equipmentSource?.role,'grant-recipient');
+   assert.equal(award.source.url,review.evidenceUrls[0]);
+   assert.ok(Number.isFinite(award.amount));
+   totals.reviewedAmountCents+=Math.round(award.amount!*100);
+   reviewed.set(award.evidenceId,route);
+  }
+  assert.equal(flags.awards,awards.length>0,route);
+  assert.equal(flags.adjustments,awards.some(r=>r.status==='De-obligation'),route);
+  assert.equal(flags.descriptions,awards.some(r=>!!r.equipmentSource?.text),route);
+  delivered+=awards.length;
+  totals.awardProfiles+=Number(flags.awards);
+  totals.inventoryProfiles+=Number(flags.inventory);
+  totals.negativeAmounts+=awards.filter(r=>r.amount!<0).length;
+  totals.adjustments+=awards.filter(r=>r.status==='De-obligation').length;
+  totals.zeroAmounts+=awards.filter(r=>r.amount===0).length;
+  totals.descriptions+=awards.filter(r=>r.equipmentSource).length;
+  const pairCounts=incidents.get(route);
+  assert.deepEqual(activity&&[activity.primary,activity.rescueEms],pairCounts,route);
+  assert.equal(flags.rescue,(pairCounts?.[1]??0)>0,route);
+  assert.equal(flags.rescueWithoutDesignation,flags.rescue&&!reports.length,route);
+  if(activity){totals.linkedActivity++;incidents.delete(route)}
+  if(flags.rescue)totals.rescue++;
+  if(flags.rescueWithoutDesignation)totals.rescueWithoutDesignation++;
+  const units=billing.filter(o=>o.subject==='Historical transport billing');
+  assert.deepEqual(units.map(o=>o.fields.find(f=>f.field==='npi')?.value).sort(),[...facts!.medicareTransportNpis].sort(),route);
+  assert.equal(flags.billing,!!units.length&&!s!.transport.length,route);
+  const expectedRows=medicare.flatMap(m=>!m?[]:m.rows.flatMap(r=>
+   r.npi===m.npi&&r.services!==null&&Number.isFinite(r.services)&&r.services>0&&
+   ['A0426','A0427','A0428','A0429','A0430','A0431','A0433','A0434'].includes(r.hcpcs)?
+    [{npi:m.npi,year:m.reportingYear,code:r.hcpcs,place:r.placeOfService,units:r.services}]:[]));
+  assert.deepEqual(facts!.transportBilling,expectedRows,route);
+  for(const [tier,codes] of [['ALS',['A0426','A0427','A0433']],['BLS',['A0428','A0429']]] as const){
+   const expected=expectedRows.some(r=>codes.some(c=>c===r.code));
+   const flag=tier==='ALS'?'billedALS':'billedBLS';
+   assert.equal(flags[flag],expected,route);
+   assert.equal(units.some(o=>o.detail.includes('· '+tier+' billing')),expected,route);
+   totals[flag]+=Number(expected);
+  }
+  totals.missingClinicalWithTier+=Number(flags.clinical&&(flags.billedALS||flags.billedBLS));
+  for(const o of reports.filter(o=>o.basis==='tx-provider-license')){
+   assert.equal(state,'TX');assert.equal(o.transport,undefined);assert.equal(o.clinical,undefined);
+   totals.txLicenses++;
+  }
+  if (p.countyReviewNote || expectedStreets.has(route)) {
+   const shared=p.countyReviewNote?.startsWith('Directory placement only. Same street and city');
+   const countyFips = shared?p.county:expectedStreets.get(route);
+   if(shared){
+    assert.equal(sharedCounties.get(p.county),1,route);
+    sharedCounties.delete(p.county);
+    assert.match(p.countyReviewNote!,/USFA reported county|Census address range/);
+   }
+   if(p.countyReviewNote?.startsWith('Directory placement only. Same street and ZIP')){
+    assert.equal(p.countyBasis,'Street and ZIP match · directory only',route);
+    assert.match(p.countyReviewNote,/Recorded localities differ/);
+   }
+   assert.ok(countyFips, route);
+   assert.equal(p.county, countyFips, route);
+   assert.ok(p.countyReviewNote?.includes('Directory placement only'), route);
+   assert.ok(!p.point && !p.countyConflict, route);
+   assert.ok(filterProviders(providers, {category:'all', countyFips, documentedCountyOnly:true}).includes(p), route);
+   assert.ok(!filterProviders([p], {category:'all', unassignedOnly:true}).length, route);
+   expectedStreets.delete(route);
+  }
+  if(p.countyBasis==='Texas matching legal name and mailing address'){
+   const expected=new Map([['TX-DSHS:license:1001153','48049'],['nppes:1972528701','48381'],['TX-DSHS:license:1001137','48439']]);
+   assert.equal(state,'TX');assert.equal(p.county,expected.get(ref.id),route);assert.ok(!p.point);
+   totals.addressCounties++;
+  }
+  const pair=reports.some(o=>o.clinical?.includes('ALS')&&o.transport?.includes('Transport'));
+  assert.equal(matchesReviewScope(p,p.kind,'ALS','Transport'),pair,route);
+  const plans=tpsPreparation(c,ref,now);
+  assert.equal(new Set(plans.map(x=>x.family)).size,4,route);
+  // Exercise the production panel for each family, even for profiles with no service report.
+  const productRows=c.productAccountEvidence??[];
+  const accessories=productRows.flatMap(p=>p.supportingSupplies??[]).length;
+  assert.equal(productRows.flatMap(p=>p.equipment).length+accessories,equipment,route+' device or accessory');
+  assert.equal(productRows.flatMap(p=>p.documents).length,documents,route+' document');
+  totals.equipmentRows+=equipment;
+  totals.accessoryRows+=accessories;
+  totals.documentRows+=documents;
+  let renderedRecords=0;
+  for(const plan of plans){
+   const markup=renderToStaticMarkup(createElement(ProductAccountQualificationPanel,{context:c,focus:plan.family}));
+   const where=route+' / '+plan.family;
+   assert.ok(markup.includes('data-product-family="'+plan.family+'"'),where);
+   assert.ok(markup.includes(escaped(plan.label)),where);
+   renderedRecords+=(markup.match(/data-workflow-question="[^"]+\/(asset|document|supply)\//g)??[]).length;
+   for(const item of plan.questions){
+    assert.ok(markup.includes(escaped(item.question)),where+' missing question');
+    if(item.limitation.startsWith('Evidence gap.')){
+     assert.ok(markup.includes('not proof of the missing field'),where+' missing gap caution');
+    }else{
+     assert.ok(markup.includes(escaped(item.limitation)),where+' missing limitation');
+    }
+    totals.renderedQuestions++;
+   }
+   totals.renderedProductPanels++;
+  }
+  assert.equal(renderedRecords,equipment+documents,route+' record questions');
+  const tps=tpsServicePreparation(c,ref)??[];
+  for(const report of reports){
+   const name=rosterIdentity(ref,report);
+   if(!name?.startsWith('Directory alias · '))continue;
+   assert.ok(p.aliases?.some(alias=>name.includes(' · '+alias+' · ')),route);
+   assert.ok(tps.some(o=>o.detail.includes(name)),route+' alias absent from TPS');
+   for(const compact of [false,true]){
+    const rendered=renderToStaticMarkup(createElement(PublishedClassification,{record:ref,service:s!,compact}));
+    assert.ok(rendered.includes(escaped(name)),route+' alias missing on preloaded classification');
+   }
+   aliasReports++;
+  }
+  const dba=operatingName(ref);
+  if(dba){
+   assert.ok(p.aliases?.includes(dba),route);
+   assert.ok(tps.some(o=>o.detail.includes(dba)&&o.detail.includes(ref.id.slice(6))&&o.detail.includes('NPPES type 3')),route);
+   totals.operatingNames++;
+  }
+  const discovery=mergeDiscoverySourceContext([],ref,c,now);
+  const coaching=coachingWorkflowOptions(ref,c,now);
+  assert.equal(p.serviceTrace?.route,route);
+  const prompts=c.directoryChecks.items;
+  const reviewFields=directoryReviewFacts(c,ref);
+  assert.deepEqual(reviewFields.map(field=>field.id),prompts.map(q=>'directory-check/'+route+'/'+q.id),route);
+  assert.ok(reviewFields.every(field=>field.candidateSource.sourceRecordId===route),route);
+  assert.deepEqual(directoryReviewFacts(c,{...ref,id:'unrelated'}),[],route);
+  const markup=renderToStaticMarkup(createElement(ProviderFieldChecks,{context:c,record:ref,add:()=>{}}));
+  const review=c.directoryChecks.review!;
+  const grouped=followUpKeys.filter(k=>flags[k]);
+  assert.equal(flags.pending,!!(flags.matched||flags.single),route+' combined review population');
+  assert.equal(grouped.length,Number(flags.pending),route+' conversation conservation');
+  if(flags.pending){
+   const next=review.followUp!;
+   assert.equal(next.key,grouped[0],route);
+   assert.ok(markup.includes(escaped(next.title))&&markup.includes(escaped(next.planning)),route+' product conversation');
+   assert.ok(prompts.some(q=>q.id==='designation'&&q.question===next.question&&q.request.includes(next.planning)),route);
+   assert.equal(flags.pendingPoint,!p.point,route);
+   assert.equal(flags.pendingCounty,flags.unassigned,route);
+   assert.equal(flags.pendingFunding,flags.funding,route);
+   assert.equal(flags.pendingEquipment,flags.equipment,route);
+   totals.followUps++;
+   totals.followUpsWithoutPoint+=Number(flags.pendingPoint);
+   totals.followUpsWithoutCounty+=Number(flags.pendingCounty);
+   totals.followUpsWithFunding+=Number(flags.pendingFunding);
+   totals.followUpsWithEquipment+=Number(flags.pendingEquipment);
+  }else assert.equal(review.followUp,undefined);
+  assert.equal(review.flags.als,Boolean(flags.billedALS&&flags.clinical),route+' ALS follow-up');
+  assert.equal(review.flags.bls,Boolean(flags.billedBLS&&flags.clinical),route+' BLS follow-up');
+  assert.equal(review.flags.transport,flags.billing,route+' transport follow-up');
+  if(prompts.length)for(const detail of review.basis)assert.ok(markup.includes(escaped(detail)),route+' missing service evidence');
+  assert.equal(prompts.some(q=>q.id==='county'),flags.unassigned,route+' county routing');
+  assert.equal([flags.disputedCounty,flags.locatedCounty,flags.missingSite].filter(Boolean).length,Number(flags.unassigned),route+' county review split');
+  if(!s!.conflictingMedicalScope&&!s!.noMedicalReported){
+   assert.equal(prompts.some(q=>q.id==='clinical'),flags.clinical,route+' clinical gap');
+   assert.equal(prompts.some(q=>q.id==='transport'),flags.transport,route+' transport gap');
+   assert.equal(prompts.some(q=>q.id==='designation'),flags.designation,route+' service gap');
+  }
+  for(const q of prompts){
+   assert.ok(markup.includes(escaped(q.question))&&markup.includes(escaped(q.request)),route+' verification panel');
+   assert.ok(coaching.some(o=>o.id==='verification/'+q.id&&o.question===q.question&&!o.sources.length),route+' coaching gap');
+   totals.reviewPrompts++;
+  }
+  assert.equal(tps.length,reports.length+billing.length,route);
+  for(const item of tps){
+   const fact=discovery.find(x=>x.sourceContext?.observationId===item.id);
+   assert.ok(fact&&fact.detail.includes(item.detail)&&fact.detail.includes(item.limitation),route);
+   assert.equal(fact.topic,billing.some(o=>o.observationId===item.id)?'Billing':'Operations',route);
+   assert.ok(coaching.some(q=>q.sources.some(o=>o.observationId===item.id&&o.detail===item.detail)),route);
+  }
+  totals.profiles++; totals.plans+=plans.length; totals.designations+=reports.length;
+  totals.billing+=units.length; totals.rateSchedules+=billing.length-units.length;
+  totals.alsTransport+=Number(pair); totals.billingWithoutTransport+=Number(flags.billing);
+ }
+ assert.equal(delivered,Object.values(snapshot.byProvider).flat().length,state);
+ totals.awardRows+=delivered;
+ totals.states++;
+}
+totals.reviewedRows=reviewed.size;
+totals.reviewedRecipients=new Set(reviewed.values()).size;
+assert.deepEqual([totals.reviewedRows,totals.reviewedRecipients,totals.reviewedAmountCents],[30,19,154206326]);
+for(const row of read('reconciliation-source-funding-state-ems').records){
+ const id=row.stateEmsObservation?.recordId;
+ if(!reviewed.has(id))continue;
+ assert.equal(row.status,'linked',id);
+ assert.equal(row.routes.length,1,id);
+ assert.equal(row.routes[0].state+'/'+row.routes[0].route,reviewed.get(id),id);
+ reviewed.delete(id);
+}
+assert.equal(reviewed.size,0);
+const national=read('service-segmentation-national').summary;
+assert.equal(incidents.size,0);
+assert.deepEqual([...expectedStreets.keys()], []);
+assert.equal(aliasReports,13);
+assert.equal(sharedCounties.size,0);
+assert.equal(totals.followUps,read('service-segmentation-national').review.total.pending);
+assert.equal(totals.states,51);
+assert.equal(totals.addressCounties,3);assert.equal(totals.txLicenses,685);
+assert.equal(totals.profiles,national.providers);
+assert.equal(totals.renderedProductPanels,national.providers*4);
+assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
+// Compare the complete held population with the source ledger, independently
+// of the UI filtering. A review question cannot authorize an account link.
+const reconciliation=read('reconciliation-national');
+const heldStatuses=['identity_unresolved','identity_conflict','geography_unresolved','review_required','ambiguous'];
+for(const [dataset,summary] of Object.entries(reconciliation.national) as [string,Record<string,number>][]){
+ const expected=heldStatuses.reduce((n,status)=>n+summary[status],0);
+ if(!expected)continue;
+ let checked=0;
+ for(const row of read('reconciliation-source-'+dataset).records){
+  if(row.stationIdentity?.basis==='archive_operator_line'){
+   assert.equal(dataset,'historical-stations');
+   const site=row.stationObservation;
+   const route='registry/usfa:'+site.state+':'+site.reportedFdid.trim();
+   assert.equal(row.status,'linked');
+   assert.equal(row.routes.length,1);
+   assert.equal(row.routes[0].state,site.state);
+   assert.equal(row.routes[0].route,route);
+   assert.ok(routes.has(site.state+'/'+route));
+   assert.ok(!row.stationIdentity.stationId&&!row.stationReviewGap&&!row.candidates?.length);
+   const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
+   assert.match(markup,/Historical operator only/);
+   const facts=historicalStationDiscoveryFacts([row],site.state,route);
+   assert.equal(facts.length,1);
+   assert.ok(facts[0].detail.includes(row.id)&&facts[0].detail.includes('archive_operator_line'));
+   assert.ok(facts[0].detail.includes('Current station location and ownership remain unconfirmed'));
+   totals.historicalOperatorLines++;
+  }
+  const question=resolutionQuestion(dataset,row);
+  assert.equal(!!question,heldStatuses.includes(row.status),dataset);
+  if(!question)continue;
+  checked++;
+  totals.heldCandidates[candidateGroup(row)]++;
+  if(row.candidates?.length===1){
+   const target=row.candidates[0];
+   assert.ok(routes.has(target.state+'/'+target.route),dataset+' '+row.id);
+   if(dataset==='historical-stations'){
+    const reported=row.stationObservation.reportedFdid.trim();
+    const key=stationReview(row);
+    assert.ok(key);
+    assert.equal(key,!reported?'noId':target.state===row.sourceState&&target.route==='registry/usfa:'+row.sourceState+':'+reported?'sameId':'differentId');
+    assert.equal(row.routes?.length??0,0);
+    assert.equal(Boolean(row.stationReviewGap),key==='sameId',row.id);
+    if(key==='sameId'){
+     const gap:StationReviewGap=row.stationReviewGap;
+     assert.ok(Object.hasOwn(stationGapLabels,gap));
+     const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
+     assert.ok(markup.includes(stationGapLabels[gap])&&markup.includes(stationGapQuestions[gap]),row.id);
+     assert.deepEqual(historicalStationDiscoveryFacts([row],target.state,target.route),[]);
+     totals.stationGaps[gap]++;
+    }
+    totals.stationChecks[key]++;
+   }
+  }
+  if(!row.routes?.length&&row.equipmentReferences?.mentions?.length){
+   const families=[...new Set<string>(row.equipmentReferences.mentions.map((m:{family:string})=>m.family))];
+   const kind=row.otherFundingObservation?.kind==='federal-contract'?'contract-recipient':'identity-review';
+   assert.equal(equipmentFollowUp(kind,families).length,1+families.length,dataset);
+   if(kind==='contract-recipient'&&row.status==='identity_unresolved')assert.equal(question.step,'recipient');
+   totals.equipmentCandidates[candidateGroup(row)]++;
+   totals.unlinkedReferences++;
+  }
+ }
+ assert.equal(checked,expected,dataset);
+ totals.heldRecords+=checked;
+}
+assert.equal(Object.values(totals.heldCandidates).reduce((n,c)=>n+c),totals.heldRecords);
+assert.equal(Object.values(totals.equipmentCandidates).reduce((n,c)=>n+c),totals.unlinkedReferences);
+// Rebuild commercial denominators from individual source records without
+// the coverage calculator's family list or per-provider flag helpers.
+assert.ok(totals.historicalOperatorLines>0);
+assert.equal(Object.values(totals.stationGaps).reduce((a,b)=>a+b,0),totals.stationChecks.sameId);
+const portfolio=read('equipment-evidence-priority');
+const devices=new Map<string,Set<string>>();
+for(const entry of portfolio.providers){
+ assert.ok(!devices.has(entry.evidenceKey));
+ devices.set(entry.evidenceKey,new Set(entry.equipment.map((e:{category:string})=>e.category)));
+}
+for(const category of ['all','aed','monitor','cpr','ventilator']){
+ const actual=measureCommercialCoverage(portfolio,new Date(now).toISOString().slice(0,10),now,[],{category})!;
+ const expected=new Map<string,number[]>();
+ const families=['aed','monitor','cpr','ventilator'];
+ for(const row of portfolio.population){
+  const {state,source,id}=row.ref;
+  const products=devices.get([state,source,id].join('/'))??new Set<string>();
+  const documents=new Set<string>((row.documentReferences??[]).map((r:{family:string})=>r.family));
+  const applicable=families.filter(f=>category==='all'||category===f);
+  for(const area of ['all',state]){
+   const values=expected.get(area)??[0,0,0,0];
+   values[0]++;
+   values[1]+=Number(category==='all'?products.size>0:products.has(category));
+   values[2]+=Number(applicable.some(f=>documents.has(f)));
+   values[3]+=Number(applicable.some(f=>documents.has(f)&&!products.has(f)));
+   expected.set(area,values);
+  }
+ }
+ for(const row of [{state:'all',...actual.total},...actual.states]){
+  assert.deepEqual([row.providers,row.equipmentEvidence,row.documentaryReferences,row.documentaryResearchGap],
+   expected.get(row.state),row.state+' / '+category);
+  assert.equal(row.qualified+row.unclassified,row.providers);
+  assert.equal(row.linkedProject+row.withoutLinkedProject,row.providers);
+  assert.ok(row.responseReady<=row.activeCompetitive&&row.activeCompetitive<=row.qualified);
+  expected.delete(row.state);
+  totals.commercialScopes++;
+ }
+ assert.equal(expected.size,0);
+}
+console.log(JSON.stringify(totals));

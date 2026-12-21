@@ -35,3 +35,16 @@ test('unsafe source protocols are never exposed as links',()=>{
   assert.equal(safeSourceUrl('javascript:alert(1)'),undefined);
   assert.equal(safeSourceUrl('https://example.org/research'),'https://example.org/research');
 });
+test('directory field notes persist on the linked account without creating a correction or confirmation',()=>{
+ const store=memory();
+ const report=entry({action:'note',fieldId:'directory-check/ME/registry/usfa:ME:12345/clinical',
+  sourceRecordId:'ME/registry/usfa:ME:12345',sourceKind:'directory',originalValue:'Not reported',previousValue:'Not reported',
+  note:'Local service agreement needs an effective date'});
+ appendFactReview(report,store);
+ assert.deepEqual(loadFactReviews('agency-a',store),[report]);
+ assert.deepEqual(loadFactReviews('agency-b',store),[]);
+ for(const change of [{action:'confirm' as const},{action:'correct' as const,correctedValue:'ALS'},{note:' '},{sourceRecordId:'another'}]){
+  assert.throws(()=>appendFactReview({...report,id:'two',...change},store));
+ }
+ assert.deepEqual(loadFactReviews('agency-a',store),[report]);
+});

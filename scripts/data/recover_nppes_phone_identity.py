@@ -105,7 +105,7 @@ def source_inputs():
  if not{'HQ phone','HQ addr1','HQ addr2','County'}<=set(usfa['headers']):raise ValueError('Native USFA phone/headquarters schema changed')
  return snapshot,native,usfa,usfa_manifest
 
-def derive(snapshot,native,usfa,usfa_manifest,code_values,*,name_resolver=None):
+def derive(snapshot,native,usfa,usfa_manifest,code_values,*,name_resolver=None,eligible_statuses=ELIGIBLE):
  if name_resolver is None:name_resolver=name_basis
  from retain_usfa_native_source import native_identity
  originals={e['key']:e for e in snapshot['entries']};national={native_key(r):r for r in snapshot['nationalRows']if native_key(r)}
@@ -133,7 +133,7 @@ def derive(snapshot,native,usfa,usfa_manifest,code_values,*,name_resolver=None):
  county_index=county_names();pairs=[];rejected=[];outcomes=collections.Counter()
  for key,record in sorted(cms_by_key.items()):
   old=originals[key]
-  if old['status']not in ELIGIBLE:outcomes['original-status-ineligible']+=1;continue
+  if eligible_statuses is not None and old['status']not in eligible_statuses:outcomes['original-status-ineligible']+=1;continue
   reason=None;p=phone(record['telephone']);source=record['primaryAddress']
   if not active(record)or source['country']not in('','US'):reason='native-cms-record-inactive-or-nondomestic'
   elif not p:reason='invalid-native-primary-practice-phone'

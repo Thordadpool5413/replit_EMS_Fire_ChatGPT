@@ -1,8 +1,8 @@
 /**
  * State and territorial EMS source routes.
  *
- * A directory route is not a state license dataset. Ohio and Florida have staged state rosters;
- * the other direct state routes are manual references, not ingested license datasets.
+ * A directory route is not a state license dataset. Florida, Massachusetts and Ohio have staged
+ * state rosters; Texas and Westchester have separate regional/state source catalogs.
  */
 export type EmsJurisdictionCoverageStatus =
   | "official-agency-roster"
@@ -22,6 +22,14 @@ export interface EmsJurisdictionSourceCoverage {
   periodAndFreshness: string;
   appConnection: string;
   limitations: string;
+  supplementalSources?: {
+    name: string;
+    url: string;
+    scope: string;
+    freshness: string;
+    appConnection: string;
+    limitations: string;
+  }[];
 }
 
 const EMS_GOV_STATE_SYSTEMS =
@@ -95,6 +103,13 @@ const TERRITORY_JURISDICTIONS: Array<[string, string]> = [
   ["VI", "U.S. Virgin Islands"],
 ];
 
+const retainedRosterStates = new Set(["KY","MT","ME","CT","ND","VT","IN"]);
+function retainedScope(code:string) {
+  if (retainedRosterStates.has(code)) return "View dated agency records in the state service section. Only matched records contribute to provider designations. A listing is not a county service boundary.";
+  if (code==="WA"||code==="OR") return "The state service section lists ambulance rate schedules. A billing code is not a county assignment or an operating designation.";
+  return undefined;
+}
+
 function directoryRoute(
   code: string,
   name: string,
@@ -113,7 +128,7 @@ function directoryRoute(
     periodAndFreshness:
       "Directory page has no per-jurisdiction source date in this app; check the linked office.",
     appConnection:
-      "Manual reference link only; no state license feed or provider records are connected.",
+      retainedScope(code) ?? "Manual reference link only; no state license feed or provider records are connected.",
     limitations:
       "An office listing is not an agency roster, license status, active-service-area record, or apparatus inventory.",
   };
@@ -153,7 +168,7 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
           sourceScope:"Monthly organization-level EMS provider agency roster.",
           matchKeys:["Texas-issued provider license identifier","Organization name and reported address"],
           periodAndFreshness:"Verify the downloaded edition and individual status with DSHS.",
-          appConnection:"Official source link and review-only acquisition pipeline; no Texas records published in app yet.",
+            appConnection:"A searchable directory currently exposes 765 named entries from the 1,386-row provider and first-responder source package. The source-reported address and geography remain separate; the roster does not generate saved agency accounts.",
           limitations:"Reported address is not necessarily a physical station; no inferred service level, FDID, NPI or equipment."
         } : code === "VA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
@@ -175,11 +190,31 @@ export const EMS_JURISDICTION_SOURCE_COVERAGE: EmsJurisdictionSourceCoverage[] =
           periodAndFreshness:"Bundled source update 2026-05-05; retrieved 2026-11-24.",
           appConnection:"1,520 state source listings staged in the searchable Ohio roster; explicit account creation for reported EMS service levels.",
           limitations:"Agency codes are not license numbers, FDIDs or NPIs. Listings are not current licensure or service-area proof."
-        } : code === "PA" || code === "MA" ? {
+        } : code === "NY" ? {
+          ...directoryRoute(code,name,"state"),
+          supplementalSources:[{
+            name:"Westchester Regional EMS Council agency directory",
+            url:"https://wremsco.org/WREMSCOAgencies/",
+            scope:"Regional source catalog with 88 reported rows; it is not a statewide EMS roster.",
+            freshness:"The source does not publish a record date; the review catalog was retrieved 2026-11-26.",
+            appConnection:"39 named regional listings are searchable. Potential NPPES/USFA links remain source references; saved agency profiles are created only through user action.",
+            limitations:"Regional listings do not establish statewide coverage, current licensure, service areas, locations, equipment or operations.",
+          }],
+        } : code === "MA" ? {
+          code,name,level:"state" as const,coverageStatus:"official-agency-roster" as const,
+          sourceName:"Massachusetts DPH Office of Emergency Medical Services ambulance service licenses",
+          sourceUrl:"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
+          directoryUrl:"https://checkahealthlicense.mass.gov/",
+          sourceScope:"Current Ambulance Service License records with a Massachusetts-reported organization address.",
+          matchKeys:["Massachusetts ambulance license number","Organization name and reported city","License status and service level"],
+          periodAndFreshness:"Bundled public export generated 2026-11-28; Census street-address matches use Public_AR_Current/Current_Current checked 2026-11-29. The state page defines Current status as operational regardless of the displayed expiration date.",
+          appConnection:"305 current Massachusetts-address license listings are included in the statewide directory; 295 use Census ZIP-area or unique locality placement and 9 more use unique U.S. Census street-address matches. AMB-3289 (Lahey Hospital Ambulance) stays statewide because the geocoder did not uniquely match its reported street address. Street-address matches are shown in registry details; some geocoded ZIPs differ from the license export, which remains unchanged.",
+          limitations:"A license address is not a station coordinate or county service boundary, and it never creates a station pin. Equipment, clinical outcomes, grants and supplier contracts require separate provider-level sources."
+        } : code === "PA" ? {
           code,name,level:"state" as const,coverageStatus:"official-license-reference" as const,
-          sourceName:code==="PA"?"Pennsylvania EMS agency public search":"Massachusetts licensed ambulance service directory",
-          sourceUrl:code==="PA"?"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx":"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
-          directoryUrl:code==="PA"?"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx":"https://www.mass.gov/info-details/find-an-ambulance-service-in-massachusetts",
+          sourceName:"Pennsylvania EMS agency public search",
+          sourceUrl:"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx",
+          directoryUrl:"https://ems.health.pa.gov/registry/Search/AgencyPublicSearch.aspx",
           sourceScope:"Official state provider lookup or ambulance service listing.",
           matchKeys:["Agency name","State-issued identifier where published"],
           periodAndFreshness:"Check the source directly for the current record and reporting date.",
@@ -198,6 +233,78 @@ export function getEmsJurisdictionSourceCoverage(
   return EMS_JURISDICTION_SOURCE_COVERAGE.find(
     (entry) => entry.code === code.trim().toUpperCase(),
   );
+}
+
+export type RosterConnectionKind = "connected" | "partial" | "manual" | "not-connected";
+
+export interface RosterConnection {
+  kind: RosterConnectionKind;
+  label: string;
+  detail: string;
+  sourceLinkLabel: string;
+  directoryLinkLabel: string;
+}
+
+/** What this app has connected. A missing roster is not a license determination and not a county. */
+export function rosterConnection(entry: EmsJurisdictionSourceCoverage): RosterConnection {
+  const detail=retainedScope(entry.code);
+  if(detail)return {
+    kind:"partial", label:retainedRosterStates.has(entry.code)?"Retained roster":"Rates only",
+    detail,sourceLinkLabel:"Open state office directory",directoryLinkLabel:"State EMS program",
+  };
+  if (entry.coverageStatus === "official-agency-roster") {
+    if (entry.code === "OH") return {
+      kind: "connected",
+      label: "Roster connected",
+      detail: "Ohio agency list: code, name, headquarters city, and reported service level. An agency code is not a license number. A city is not a county.",
+      sourceLinkLabel: "Open Ohio agency list",
+      directoryLinkLabel: "Ohio EMS agency list",
+    };
+    if (entry.code === "FL") return {
+      kind: "connected",
+      label: "Roster connected",
+      detail: "Florida EMS provider license list. A license address is not a county or a service area.",
+      sourceLinkLabel: "Open Florida license search",
+      directoryLinkLabel: "Florida EMS program",
+    };
+    if (entry.code === "MA") return {
+      kind: "connected",
+      label: "Roster connected",
+      detail: "Massachusetts current ambulance-service license list. A license address is not a county or a service area.",
+      sourceLinkLabel: "Open Massachusetts license list",
+      directoryLinkLabel: "Massachusetts license check",
+    };
+    return {
+      kind: "connected",
+      label: "Roster connected",
+      detail: "A state roster is already in this app. It is not a county assignment.",
+      sourceLinkLabel: "Open state roster",
+      directoryLinkLabel: "State EMS program",
+    };
+  }
+  if (entry.coverageStatus === "official-license-reference") {
+    if (/manual|no automatic|no automated/i.test(entry.appConnection)) return {
+      kind: "manual",
+      label: "Manual lookup only",
+      detail: "No roster is ingested. Use the state site. A missing record in this app is not a license determination and not a county.",
+      sourceLinkLabel: "Open manual lookup",
+      directoryLinkLabel: "State EMS office",
+    };
+    return {
+      kind: "partial",
+      label: "Partial roster",
+      detail: entry.appConnection + " A row that is not in the searchable set is not connected. This is not a license determination and not a county.",
+      sourceLinkLabel: "Open source roster",
+      directoryLinkLabel: "State records office",
+    };
+  }
+  return {
+    kind: "not-connected",
+    label: "Roster not connected",
+    detail: "Office link only. No state license feed or provider roster is in this app. That is not a license determination and not a county.",
+    sourceLinkLabel: "Open state office map",
+    directoryLinkLabel: "EMS.gov state systems",
+  };
 }
 
 export const EMS_JURISDICTION_SOURCE_URLS = {

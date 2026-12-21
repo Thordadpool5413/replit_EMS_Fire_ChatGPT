@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validatePrimaryParentBindings,applyOfficialAddressEvidence,snapshotSourceUrl,parseSnapshotEntry,enrichRegistryRow,snapshotMapRows,listingLocation,type LocationState} from './nationalLocationSnapshot';
+import {retainedZipReview,validatePrimaryParentBindings,applyOfficialAddressEvidence,snapshotSourceUrl,parseSnapshotEntry,enrichRegistryRow,snapshotMapRows,listingLocation,type LocationState} from './nationalLocationSnapshot';
 import type {SourceDirectoryRecord} from './nationalSourceDirectory';
 const e={key:'NPI:1234567893',name:'Example EMS',state:'FL',source:'NPPES',sourceDate:'2026-11-09 monthly release',address:{street:'123 Main Street',city:'Example',state:'FL',zip:'32901'},status:'mapped',match:{latitude:28.1,longitude:-80.6,matchedAddress:'123 MAIN ST, EXAMPLE, FL, 32901',method:'census-address-range'},sourceCounty:'',countyFips:'12009'};
 const row:SourceDirectoryRecord=['nppes:1234567893','NPPES','Example EMS','FL','Example','32901','','','unassigned','','','https://npiregistry.cms.hhs.gov/provider-view/1234567893'];
@@ -99,4 +99,40 @@ test('exact primary parent binding is independent of JSON object-key order',()=>
  const donor=Object.fromEntries(Object.entries(parent).reverse());
  const child={...e,primaryAddressEvidence:{method:'nppes-usfa-primary-site-correlation',donor:{entry:donor}}};
  assert.doesNotThrow(()=>validatePrimaryParentBindings([parent,child]));
+});
+
+test('primary map search combines retained identity and address terms without overriding scope or county conflicts',()=>{
+ const pin=parseSnapshotEntry(e,'FL',{'12009':'Brevard County'});
+ const state:LocationState={entries:new Map([[pin.key,pin]]),generatedAt:'2026-11-26',nppesProcessed:true};
+ const all={county:'all',city:'all',category:'all'};
+ for(const query of [' EXAMPLE  ems 32901 ','1234567893','Brevard Main','  '])
+  assert.equal(snapshotMapRows(state,{...all,query}).length,1,query);
+ assert.equal(snapshotMapRows(state,{...all,query:'unrelated'}).length,0);
+ assert.equal(snapshotMapRows(state,{...all,query:'Example',category:'fire'}).length,0);
+ assert.equal(snapshotMapRows(state,{...all,query:'Example',county:'Orange'}).length,0);
+ assert.equal(snapshotMapRows({...state,entries:new Map([[pin.key,{...pin,sourceCounty:'12095'}]])},{...all,query:'Example'}).length,0);
+});
+
+test('ZIP discrepancies require one mapped street in the same county and never supply a pin',()=>{
+ const mapped=parseSnapshotEntry(e,'FL',{'12009':'Brevard County'});
+ const address={...e.address,zip:'32902'};
+ const original={...mapped,status:'no-match' as const,match:null,sourceCounty:'12009',address};
+ const other={...mapped,key:'FDID:FL:12345',source:'USFA' as const};
+ const listing:SourceDirectoryRecord=['nppes:1234567893','NPPES','Example EMS','FL','Example','32902','12009','Brevard','source-county','','123 Main Street','https://npiregistry.cms.hhs.gov/provider-view/1234567893'];
+ const lookup=(extra:typeof other[])=>retainedZipReview(listing,{generatedAt:'2026-11-26',nppesProcessed:true,entries:new Map([original,...extra].map(r=>[r.key,r] as const))},{address,status:'no-match',match:null});
+ assert.match(lookup([other]),/32902.*32901/);
+ assert.equal(lookup([{...other,countyFips:'12001'}]),'');
+ assert.equal(lookup([other,{...other,key:'another'}]),'');
+ assert.equal(original.match,null);
+});
+
+test('street variants produce review text only and incompatible coordinates suppress the comparison',()=>{
+ const mapped=parseSnapshotEntry(e,'FL',{'12009':'Brevard County'});
+ const original={...mapped,status:'no-match' as const,match:null};
+ const other={...mapped,key:'NPI:1234567802',address:{...e.address,street:'123 MAIN ST.'}};
+ const lookup=(entries:typeof other[])=>retainedZipReview(row,{generatedAt:'2026-11-26',nppesProcessed:true,entries:new Map([original,...entries].map(r=>[r.key,r] as const))},{address:e.address,status:'no-match',match:null});
+ assert.match(lookup([other]),/Address review only/);
+ assert.equal(lookup([{...other,address:{...other.address,street:'123 MAIN ST STE A'}}]),'');
+ assert.equal(lookup([other,{...other,key:'second',countyFips:'12001'}]),'');
+ assert.equal(original.match,null);
 });

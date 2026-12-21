@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "canonicalResolver": "artifacts/ems-territory-intelligence/src/services/departmentIdentity.ts",
+  "rules": [
+    {
+      "id": "ID-01",
+      "condition": "Existing authoritative exact state/issuer/namespace-qualified crosswalk with no contradictory evidence",
+      "action": "resolve_existing_provider"
+    },
+    {
+      "id": "ID-02",
+      "condition": "Unique current external identifier with authoritative source and corroborated operating identity",
+      "action": "resolve_existing_provider_or_propose_reviewed_crosswalk"
+    },
+    {
+      "id": "ID-03",
+      "condition": "Name plus independent official evidence establishes unique agency identity and role",
+      "action": "resolve_only_after_independent_corroboration"
+    },
+    {
+      "id": "ID-04",
+      "condition": "Ambiguous, conflicting or absent identity",
+      "action": "quarantine_candidate_no_confirmed_publication"
+    },
+    {
+      "id": "ID-05",
+      "condition": "Verified individual NPI or qualified medical license and corroborated identity",
+      "action": "resolve_physician_not_appointment"
+    },
+    {
+      "id": "ID-06",
+      "condition": "Official appointment names physician but global identity unresolved",
+      "action": "show_source_reported_name_under_correct_provider_if_permitted_no_cross_provider_person_merge"
+    },
+    {
+      "id": "ID-07",
+      "condition": "Explicit oversight appointment and resolved provider plus physician",
+      "action": "create_effective_dated_many_to_many_relationship"
+    },
+    {
+      "id": "ID-08",
+      "condition": "Shared billing NPI, parent, address, physician or county",
+      "action": "do_not_merge_or_inherit_data"
+    },
+    {
+      "id": "ID-09",
+      "condition": "Outcome scope is regional/system/county",
+      "action": "publish_as_labeled_context_only_not_provider_metric"
+    },
+    {
+      "id": "ID-10",
+      "condition": "Clinical reporting period fully inside documented physician oversight and exact agency association",
+      "action": "link_agency_observation_to_physician_as_noncausal_association"
+    },
+    {
+      "id": "ID-11",
+      "condition": "Unknown or overlapping appointment boundary",
+      "action": "retain_agency_outcome_no_physician_specific_attribution"
+    },
+    {
+      "id": "ID-12",
+      "condition": "Permission unknown, withdrawn or source suppression",
+      "action": "withhold_affected_publication_and_derived_exports"
+    },
+    {
+      "id": "ID-13",
+      "condition": "Source refresh fails",
+      "action": "retain_last_permitted_record_mark_stale_and_retry"
+    },
+    {
+      "id": "ID-14",
+      "condition": "Correction or successor identity established",
+      "action": "version_history_invalidate_dependent_caches_preserve_routes"
+    }
+  ],
+  "prohibitedJoinKeys": [
+    "name_only",
+    "county_only",
+    "zip_only",
+    "shared_address_only",
+    "physician_name_only",
+    "shared_billing_npi_as_operating_identity",
+    "regional_membership_as_outcome_attribution"
+  ],
+  "statusDimensions": [
+    "research",
+    "availability",
+    "identity",
+    "mapping",
+    "clinical_scope",
+    "source_authority",
+    "freshness",
+    "user_validation",
+    "permissions",
+    "publication"
+  ]
+}

@@ -1,13 +1,19 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {ClipboardList,Copy,ExternalLink} from 'lucide-react';
 import type {Agency} from '../../types';
-import {buildPreCallPlan,CALL_FOCUS_LABELS,formatPreCallPlan,type CallFocus,type CallPlan} from '../../services/preCallPlanning';
+import {buildPreCallPlan,applyOperationalCallContext,CALL_FOCUS_LABELS,formatPreCallPlan,type CallFocus,type CallPlan} from '../../services/preCallPlanning';
 import {utcDay} from '../../services/documentedIntelligence';
+import {savedDepartmentRef,matchedWorkspaceAgency} from '../../services/matchedWorkspaceFacts';
+import {sameProvider,type SourceContext} from '../../services/providerSourceContextCore';
+import {useProviderSourceContext} from './useProviderSourceContext';
+import {ProviderSourceContextPanel} from './ProviderSourceContextPanel';
+import {ProductAccountQualificationPanel} from './ProductAccountQualificationPanel';
+import type {AccountProductFamily} from '../../services/productAccountQualification';
 const labels={'document-led':'Dated local source','discovery':'Discovery only','identity-review':'Identity review required','evidence-review':'Evidence review required'} as const;
 
-function CopyPlan({plan}:{plan:CallPlan}){
+function CopyPlan({plan,context}:{plan:CallPlan;context?:SourceContext}){
  const [status,setStatus]=useState<'idle'|'copying'|'copied'|'manual'>('idle');
- const text=formatPreCallPlan(plan);
+ const text=formatPreCallPlan(plan,context);
  async function copy(){
   setStatus('copying');
   try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(text);setStatus('copied');}
@@ -22,8 +28,14 @@ function CopyPlan({plan}:{plan:CallPlan}){
 export function PreCallPlanner({agency,directory,onOpenSources}:{agency:Agency;directory:Agency[];onOpenSources:()=>void}){
  const [focus,setFocus]=useState<CallFocus>('recommended'),[day,setDay]=useState(()=>utcDay(Date.now()));
  useEffect(()=>{const t=window.setInterval(()=>setDay(utcDay(Date.now())),60_000);return()=>window.clearInterval(t);},[]);
- const plan=useMemo(()=>buildPreCallPlan(agency,directory,focus),[agency,directory,focus,day]);
+ const basePlan=useMemo(()=>buildPreCallPlan(agency,directory,focus),[agency,directory,focus,day]);
+ const candidate=basePlan.status!=='identity-review'?savedDepartmentRef(agency):undefined;
+ const ref=candidate&&matchedWorkspaceAgency(candidate,directory)?.id===agency.id?candidate:undefined;
+ const published=useProviderSourceContext(ref);
+ const context=ref&&published.data&&sameProvider(published.data.provider.ref,ref)?published.data:undefined;
+ const plan=applyOperationalCallContext(basePlan,context,ref);
  const p=plan.points,e=plan.source;
+ const productFocus=({'installed-aed':'aed','installed-monitor':'monitor','installed-cpr':'cpr','installed-ventilator':'ventilator'} as Partial<Record<CallFocus,AccountProductFamily>>)[focus];
  return <section className="pcp-panel pcp-precall" aria-label="Evidence-based pre-call plan" data-testid="provider-precall-planner">
   <div className="pcp-heading"><ClipboardList size={20} aria-hidden="true"/><div><h3>Pre-call plan</h3><p>One objective. Three qualifying questions. One proposed next step.</p></div></div>
   <div className="pcp-body">
@@ -40,7 +52,9 @@ export function PreCallPlanner({agency,directory,onOpenSources}:{agency:Agency;d
     {plan.reviewNote&&<p>{plan.reviewNote}</p>}
    </div></details>
    <p>Research draft only · {plan.asOf} UTC. No buying intent, named decision maker or customer objection is assumed. Confirm sources and communication rules. No automatic save or external AI request.</p>
-   <div className="pcp-actions"><CopyPlan key={formatPreCallPlan(plan)} plan={plan}/><button className="pcp-button" type="button" onClick={onOpenSources}>Review sources</button></div>
+   {context&&<ProductAccountQualificationPanel key={context.provider.key} context={context} focus={productFocus}/>}
+   {ref&&<details className="pcp-precall-details"><summary>Published provider context</summary><ProviderSourceContextPanel context={context} loading={published.isPending} error={published.isError} onRetry={()=>void published.refetch()}/></details>}
+   <div className="pcp-actions"><CopyPlan key={formatPreCallPlan(plan)+':'+(context?.preparation.map(o=>o.observationId).join(',')??'')} plan={plan} context={context}/><button className="pcp-button" type="button" onClick={onOpenSources}>Review sources</button></div>
   </div>
  </section>;
 }

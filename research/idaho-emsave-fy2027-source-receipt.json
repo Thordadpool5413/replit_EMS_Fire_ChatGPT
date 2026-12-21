@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "state": "ID",
+  "sourceUrl": "https://ems.idaho.gov/wp-content/uploads/2026/06/Award-List-Published-062926.pdf",
+  "sourceCommit": "556a90bbb2a759b6926d712de09e04ff12f69956",
+  "acquiredAt": "2026-12-14T03:35:14.873067+00:00",
+  "pdfSha256": "c66b6d78c24a45ac2f16f16b769e4e2ba3cc8975b78a1c4db6edebd4680fe9f4",
+  "layoutSha256": "58f9e14295cd8b0d90d0ea3be8467e6e87a2de871be60e90bd51799fba41a8d7",
+  "sourceBytes": 311945,
+  "sourceRows": 39,
+  "awardCents": 169964000,
+  "acquisitionRunId": 49206269925,
+  "acquisitionArtifactId": 16714414162,
+  "artifactSha256": "4ff6232ba5b4dc8e549f932c8210ea5b904a0591c31190cd4284fb6b18a7f798",
+  "reviewedRows": 8,
+  "reviewedAwardCents": 15411572,
+  "heldRows": 31,
+  "disposition": "Original independently checked; explicit source row reviews integrated; no production deployment assertion"
+}

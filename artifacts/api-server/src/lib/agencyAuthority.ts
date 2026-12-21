@@ -1,3 +1,4 @@
+import {authorityIdentityMaterial} from '../../../../shared/authorityIdentity.mjs';
 import {object} from './facilityEquipment';
 import {createHash} from 'node:crypto';
 export const ROLES=['leadership','clinical','operations','biomedical','procurement','budget','final-approval','other'] as const;
@@ -8,11 +9,8 @@ function clean(v:unknown,max:number):string|undefined{
 }
 /** Bind the observation to a saved account snapshot. An identity change withholds old claims, never transfers them. */
 export function authorityIdentity(p:Record<string,unknown>):string|undefined{
- const id=clean(p.id,300),name=clean(p.name,300),state=clean(p.stateCode,2),source=typeof p.verificationSource==='string'?p.verificationSource:'';
- if(!id||!name||!state||!/^[A-Z]{2}$/.test(state)||p.dataProvenanceTier==='generated_prospect'||/^(?:zoll-agency-|zoll-lead-|territory-[a-z]{2}-(?:ems|fire)-|(?:ems|fire)-[a-z]{2}-\d{5}(?:-|$))/i.test(id)||/geographic prospect generator|generated geography-based prospect|Imported public-facing directory candidate|Imported account candidate/i.test(source))return undefined;
- const direct=object(p.registryIdentity);
- const links=(Array.isArray(p.sourceRecordAssociations)?p.sourceRecordAssociations:[]).map(object).filter(a=>a.decision==='confirmed').map(a=>JSON.stringify([a.sourceName,a.sourceRecordId,object(a.sourceFields).stateCode,object(a.sourceFields).identifierKind])).sort();
- return createHash('sha256').update(JSON.stringify([id,name,state,direct.sourceName,direct.identifier,direct.stateCode,direct.identifierKind,direct.deactivatedAt,links])).digest('hex');
+ const material=authorityIdentityMaterial(p);
+ return material===undefined?undefined:createHash('sha256').update(material).digest('hex');
 }
 export function parseAuthority(v:unknown,today=new Date().toISOString().slice(0,10)):AuthorityObservation|undefined{
  const p=object(v),name=clean(p.name,160),title=clean(p.title,200),organization=clean(p.organization,240),scope=clean(p.scope,240),description=clean(p.description,2000),observedOn=clean(p.observedOn,10),role=p.role as AuthorityRole,basis=p.basis;

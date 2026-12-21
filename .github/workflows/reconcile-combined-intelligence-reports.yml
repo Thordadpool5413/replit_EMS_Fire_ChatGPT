@@ -1,0 +1,87 @@
+name: Reconcile combined intelligence reports
+on:
+  push:
+    branches: [fix/reconcile-combined-intelligence-reports-20261203]
+    paths:
+      - '.github/workflows/reconcile-combined-intelligence-reports.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: combined-intelligence-report-reconciliation
+  cancel-in-progress: true
+jobs:
+  regenerate:
+    if: github.ref == 'refs/heads/fix/reconcile-combined-intelligence-reports-20261203'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-ems-unit.mjs
+      - run: pnpm run typecheck
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Regenerate report from combined source revision and validate all associations
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/combined-report"
+          cp INTELLIGENCE_ELIGIBILITY_REPORT.json "$RUNNER_TEMP/combined-report/before.json"
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --ledger-dir "$RUNNER_TEMP/combined-report/ledger"
+          python3 scripts/report-intelligence-coverage.py --check
+          python3 scripts/report-provider-gap-coverage.py --ledger-dir "$RUNNER_TEMP/combined-report/ledger" --output "$RUNNER_TEMP/combined-report/gaps"
+          python3 scripts/data/validate_clinical_linkage.py --output "$RUNNER_TEMP/combined-report/clinical-linkage-validation.json"
+          python3 scripts/data/validate_wa_rate_integration.py --ledger-dir "$RUNNER_TEMP/combined-report/ledger" --output "$RUNNER_TEMP/combined-report/wa-rate-validation.json"
+          python3 scripts/data/validate_wa_contractor_linkage.py --output "$RUNNER_TEMP/combined-report/wa-contractor-validation.json"
+          mkdir -p "$RUNNER_TEMP/combined-report/official"
+          python3 scripts/data/validate_official_eligibility.py "$RUNNER_TEMP/combined-report/official"
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          python3 - <<'PY'
+          import os,json,pathlib
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'combined-report'
+          old=json.loads((out/'before.json').read_text())
+          new=json.loads(pathlib.Path('INTELLIGENCE_ELIGIBILITY_REPORT.json').read_text())
+          for key in ('sourceRouteCount','geography','targetPercent','certification','metricDefinitions','coverageSha256','policySha256'):
+              assert old[key]==new[key],key
+          assert old['national']==new['national'],'Unexpected nationwide evidence change'
+          assert old['states']==new['states'],'Unexpected state evidence change'
+          assert old['counties']==new['counties'],'Unexpected county evidence change'
+          assert old['unassignedByState']==new['unassignedByState'],'Unexpected unassigned evidence change'
+          changed={st:[k for k,v in vals.items() if v!=old['inputHashes'][st][k]] for st,vals in new['inputHashes'].items()}
+          changed={st:keys for st,keys in changed.items() if keys}
+          print('Changed input hashes:',json.dumps(changed,sort_keys=True))
+          (out/'report-delta.json').write_text(json.dumps({'changedInputHashes':changed,'geography':new['geography'],'profiles':new['national']['profiles'],'metricCountsUnchanged':True},indent=2)+'\n')
+          PY
+      - name: Commit regenerated reports on corrective branch only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add INTELLIGENCE_ELIGIBILITY_REPORT.json docs/clinical-intelligence/2026-12-02-official-eligibility-audit.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'Synchronize verified eligibility report with combined Missouri and Washington build'
+            git push origin HEAD:refs/heads/fix/reconcile-combined-intelligence-reports-20261203
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-intelligence-reconciliation
+          path: ${{ runner.temp }}/combined-report/
+          if-no-files-found: warn
+          retention-days: 30

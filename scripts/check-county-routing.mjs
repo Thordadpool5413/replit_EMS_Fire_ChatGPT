@@ -44,8 +44,22 @@ assert.equal(territoryEngine.resolveOrSynthesizeAgency('CT','Hartford County','U
 assert.equal(territoryEngine.resolveOrSynthesizeAgency('CT','Western Connecticut Planning Region','Danbury'),undefined,'Missing regional metrics must not create synthetic operational inputs');
 assert(!nationalProviderDb.getInitialBaselineAgencies().some(a=>a.stateCode==='CT'&&a.verificationSource?.includes('Geographic prospect generator')));
 assert.equal(territoryEngine.getCountyRecord('AK','Anchorage Borough')?.countyName,'Anchorage Municipality');
-const {lookupZipCode,NATIONAL_ZIP_CITY_REGISTRY}=await import(${JSON.stringify(path.join(app,'src/data/nationalZipCityRegistry.ts'))});
+const {lookupZipCode,lookupZipCandidates,searchLocations,NATIONAL_ZIP_CITY_REGISTRY}=await import(${JSON.stringify(path.join(app,'src/data/nationalZipCityRegistry.ts'))});
 assert.equal(lookupZipCode('06199'),undefined,'Unknown ZIP must not choose the first county');
+const allCounties=territoryEngine.getCountiesForState('all');
+for(const county of allCounties){
+ const found=searchLocations('fips:'+county.countyFips);
+ assert.equal(found.length,1,county.countyFips);
+ assert.equal(found[0].fipsCounty,county.countyFips);
+ assert.equal(found[0].county,county.countyName);
+ assert.equal(territoryEngine.getCountyRecord(county.stateCode,county.countyFips)?.countyFips,county.countyFips);
+ for(const zip of county.primaryZipCodes??[]){
+  if(!/^\\d{5}$/.test(zip))continue;
+  const candidates=lookupZipCandidates(zip);
+  assert(candidates.some(row=>row.fipsCounty===county.countyFips),county.countyFips+' '+zip);
+  if(candidates.length>1)assert.equal(lookupZipCode(zip),undefined,zip+' ambiguous');
+ }
+}
 const ctLocations=NATIONAL_ZIP_CITY_REGISTRY.filter(r=>r.stateCode==='CT');assert(ctLocations.length>0);
 for(const location of ctLocations){const region=canonicalizeAgencyCounty({stateCode:'CT',city:location.city,county:location.county,countyFips:location.fipsCounty});assert(/^091[1-9]0$/.test(region.countyFips),'ZIP '+location.zipCode+' did not resolve through its exact town to a current region');}
 console.log(JSON.stringify({status:'PASS',states:51,projectedCounties:projected,connecticutProfiles:ct.length,connecticutZipLocations:ctLocations.length,newYorkCanonicalCounty:newYork.county,legacyCountyFallback:'unresolved',networkRequests:'none'}));

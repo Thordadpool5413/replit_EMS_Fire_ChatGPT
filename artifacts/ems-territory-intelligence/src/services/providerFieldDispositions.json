@@ -1,0 +1,1253 @@
+{
+  "account-context:source.excerpt": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing-contacts:emergencyManagement": {
+    "checked": 434,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing-contacts:fax": {
+    "checked": 434,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing-contacts:mailing": {
+    "checked": 434,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing-contacts:organization": {
+    "checked": 434,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing-contacts:website": {
+    "checked": 434,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.cohort": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.denominator": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.kind": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.measureId": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.numerator": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.reporter": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:clinicalObservation.scope": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:comparison": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:denialPayer": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:reportedComparison": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billing:source.excerpt": {
+    "checked": 25,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.cohort": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.denominator": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.kind": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.measureId": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.numerator": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.reporter": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:clinicalObservation.scope": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:comparison": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:reportedComparison": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "billingDenials:source.excerpt": {
+    "checked": 13,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "brief-status:unavailable[]": {
+    "status": "conditional_source_failure_diagnostic"
+  },
+  "equipment:assetContext.allocations[].stationAddress": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.allocations[].stationDirectoryUrl": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.allocations[].stationNumber": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.addendaCheckedOn": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.eligibilityBasis": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.eligibilityCheckedOn": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.eligibilitySourceUrl": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.nextMilestone": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.nextMilestoneOn": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.noticeAddendaBasis": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.noticeAddendaSourceUrl": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.purchasingWindow": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.remainingPurchaseQuantity": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.remainingQuantityAsOf": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.remainingQuantityBasis": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:assetContext.capitalProject.supplierEligibility": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:batteriesExpireOn": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "equipment:padsExpireOn": {
+    "checked": 102,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "evidence-identity:identitySources[].excerpt": {
+    "checked": 1450,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "funding:federalAwardDetail.annualObservations[].agencyCode": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].awardId": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].fiscalYear": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].nativeTransactionKey": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].recipientContext": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].source.archiveSha256": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].source.csvLine": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].source.fileUrl": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].source.member": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.action_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.action_type": {
+    "geographic": 12,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.action_type_code": {
+    "geographic": 12,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.award_id_piid": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.award_type": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.award_type_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.awarding_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.awarding_sub_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.base_and_all_options_value": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.base_and_exercised_options_value": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.contract_award_unique_key": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.contract_transaction_unique_key": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.federal_action_obligation": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.funding_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.funding_sub_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.modification_number": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.naics_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.naics_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.period_of_performance_current_end_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.period_of_performance_start_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.primary_place_of_performance_city_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.primary_place_of_performance_county_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.primary_place_of_performance_state_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.product_or_service_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.product_or_service_code_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_city_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_county_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_parent_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_parent_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_parent_uei": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_state_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.recipient_uei": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.total_dollars_obligated": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.total_outlayed_amount_for_overall_award": {
+    "geographic": 9,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.annualObservations[].values.transaction_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.fields.recipientDuns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalAwardDetail.fields.totalOutlay": {
+    "geographic": 126,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.fields.totalSubawardAmount": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalAwardDetail.transactionHistory.administrativeActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.awardId": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.endpoint": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.latestActionDate": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.negativeActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.netTransactionObligation": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.observedOn": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.optionActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.payloadSha256": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.reconciliation": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].actionDate": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].actionType": {
+    "geographic": 113,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].actionTypeDescription": {
+    "geographic": 113,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].contractType": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].contractTypeDescription": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].description": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].id": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].modificationNumber": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.rows[].obligation": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalAwardDetail.transactionHistory.status": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantArchive.rows[].values.correction_delete_indicator_code": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalGrantArchive.rows[].values.correction_delete_indicator_description": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalGrantArchive.rows[].values.recipient_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalGrantArchive.rows[].values.recipient_parent_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "funding:federalGrantArchive.rows[].values.recipient_parent_name": {
+    "geographic": 499,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantArchive.rows[].values.recipient_parent_uei": {
+    "geographic": 220,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.authority": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.awardNumber": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.checkedOn": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.evidence[].date": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.evidence[].detail": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.evidence[].kind": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.evidence[].sourceUrl": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.limitation": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.opportunityDisposition": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.paymentDate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.product": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.purpose": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.recipient": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.recipientUei": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.recommendedAgreementCeiling": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.reimbursementDate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.reportedPaymentApproximate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.reportedReimbursementApproximate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.requestedQuantity": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.scope": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.status": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:federalGrantDetail.reviewedPurchase.supplier": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "funding:previousReports[].source.excerpt": {
+    "checked": 18178,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "funding:publishedOn": {
+    "checked": 18178,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "funding:spendBy": {
+    "checked": 18178,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "funding:supersededBy[]": {
+    "checked": 18178,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "funding:supersedes": {
+    "checked": 18178,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "historical-station-details:figures.Trucks": {
+    "checked": 16625,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "historical-station-identity-only:missingMeasurements[]": {
+    "checked": 1111,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "medical-oversight:corroboration[].excerpt": {
+    "checked": 1236,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "medical-oversight:source.excerpt": {
+    "checked": 1236,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "neris-native-metrics:clinicalObservation.cohort": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.denominator": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.kind": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.measureId": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.numerator": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.reporter": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:clinicalObservation.scope": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:comparison": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:denialPayer": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:format": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:reportedComparison": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "neris-native-metrics:source.excerpt": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.cohort": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.denominator": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.kind": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.measureId": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.numerator": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.reporter": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:clinicalObservation.scope": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:comparison": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:denialPayer": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:format": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:reportedComparison": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "nfirs-native-metrics:source.excerpt": {
+    "status": "not_applicable_to_native_incident_contract"
+  },
+  "offices:source.excerpt": {
+    "checked": 1,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.cohort": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.denominator": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.kind": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.measureId": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.numerator": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.reporter": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:clinicalObservation.scope": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:denialPayer": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:reportedComparison": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "operations:source.excerpt": {
+    "checked": 36,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.cohort": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.denominator": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.kind": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.measureId": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.numerator": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.reporter": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:clinicalObservation.scope": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:comparison": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:denialPayer": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:reportedComparison": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "payerMix:source.excerpt": {
+    "checked": 66,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "people:source.excerpt": {
+    "checked": 56,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "quality:comparison": {
+    "checked": 70,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "quality:denialPayer": {
+    "checked": 70,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].agencyCode": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].awardId": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].fiscalYear": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].nativeTransactionKey": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].recipientContext": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].source.archiveSha256": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].source.csvLine": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].source.fileUrl": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].source.member": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.action_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.action_type": {
+    "geographic": 12,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.action_type_code": {
+    "geographic": 12,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.award_id_piid": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.award_type": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.award_type_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.awarding_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.awarding_sub_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.base_and_all_options_value": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.base_and_exercised_options_value": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.contract_award_unique_key": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.contract_transaction_unique_key": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.federal_action_obligation": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.funding_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.funding_sub_agency_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.modification_number": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.naics_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.naics_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.period_of_performance_current_end_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.period_of_performance_start_date": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.primary_place_of_performance_city_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.primary_place_of_performance_county_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.primary_place_of_performance_state_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.product_or_service_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.product_or_service_code_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_city_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_county_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_parent_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_parent_name": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_parent_uei": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_state_code": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.recipient_uei": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.total_dollars_obligated": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.total_outlayed_amount_for_overall_award": {
+    "geographic": 9,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.annualObservations[].values.transaction_description": {
+    "geographic": 26,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.fields.recipientDuns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalAwardDetail.fields.totalOutlay": {
+    "geographic": 126,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.fields.totalSubawardAmount": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.administrativeActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.awardId": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.endpoint": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.latestActionDate": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.negativeActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.netTransactionObligation": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.observedOn": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.optionActions": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.payloadSha256": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.reconciliation": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].actionDate": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].actionType": {
+    "geographic": 113,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].actionTypeDescription": {
+    "geographic": 113,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].contractType": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].contractTypeDescription": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].description": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].id": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].modificationNumber": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.rows[].obligation": {
+    "geographic": 212,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalAwardDetail.transactionHistory.status": {
+    "geographic": 99,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.correction_delete_indicator_code": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.correction_delete_indicator_description": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.recipient_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.recipient_parent_duns": {
+    "geographic": 0,
+    "status": "not_populated_in_checked_federal_editions"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.recipient_parent_name": {
+    "geographic": 499,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantArchive.rows[].values.recipient_parent_uei": {
+    "geographic": 220,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.authority": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.awardNumber": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.checkedOn": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.evidence[].date": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.evidence[].detail": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.evidence[].kind": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.evidence[].sourceUrl": {
+    "geographic": 4,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.limitation": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.opportunityDisposition": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.paymentDate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.product": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.purpose": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.recipient": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.recipientUei": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.recommendedAgreementCeiling": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.reimbursementDate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.reportedPaymentApproximate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.reportedReimbursementApproximate": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.requestedQuantity": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.scope": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.status": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:federalGrantDetail.reviewedPurchase.supplier": {
+    "geographic": 1,
+    "status": "independent_federal_evidence_without_provider_value"
+  },
+  "retained-awards:previousReports[].source.excerpt": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:publishedOn": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:purchasingVehicle": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:spendBy": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:supersededBy[]": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "retained-awards:supersedes": {
+    "checked": 17978,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "service-areas:source.excerpt": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "service-capabilities:source.excerpt": {
+    "checked": 30672,
+    "status": "structured_neris_source_without_excerpt"
+  },
+  "stationDirectories:source.excerpt": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectories:stations[].contact.email": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectories:stations[].contact.name": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectories:stations[].contact.source.excerpt": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectories:visitContact.name": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectories:visitContact.source.excerpt": {
+    "checked": 5,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:source.excerpt": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:stations[].contact.email": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:stations[].contact.name": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:stations[].contact.source.excerpt": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:visitContact.name": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  },
+  "stationDirectory:visitContact.source.excerpt": {
+    "checked": 9,
+    "status": "unpopulated_in_checked_adapter_inputs"
+  }
+}

@@ -1,3 +1,4 @@
+import {loadAuthorityWorkspace} from '../../services/authorityWorkspace';
 import React,{useEffect,useRef,useState} from 'react';
 import {useAuth} from '@workspace/replit-auth-web';
 import type {Agency,FieldNote} from '../../types';
@@ -32,7 +33,7 @@ function PrivatePlanner({agency,directory,onOpenSources,onCreateTask}:{agency:Ag
    if(!active())return;
    if(parent){setMessage('Checking reviewed station equipment…');try{data.station=await get('/api/agencies/'+encodeURIComponent(agency.id)+'/facilities/'+encodeURIComponent(parent.identifier)+'/equipment-conversion') as LifecycleSample;}catch{data.station=undefined;}}
    if(!active())return;
-   setMessage('Checking documented authority categories…');try{data.authority=await get('/api/agencies/'+encodeURIComponent(agency.id)+'/authority-coverage') as AuthorityCoverage;}catch{data.authority=undefined;}
+   setMessage('Checking documented authority categories…');try{data.authority=await loadAuthorityWorkspace(agency,true,c.signal) as AuthorityCoverage;}catch{data.authority=undefined;}
    if(!active())return;
    if(!navigator.onLine||Date.now()-data.started>=300000)throw Error('Sample expired or connection lost.');
    setSample({identity,data});setMessage('');

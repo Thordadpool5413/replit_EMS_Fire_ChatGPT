@@ -1,3 +1,4 @@
+import { observeBrowser, trackReads } from './retained-browser-coverage.mjs';
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -28,6 +29,8 @@ try {
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', { urls: ['*replit.app*'] });
   const ev = expression => evaluate(cdp, expression);
+  const reads = trackReads(ev,output);
+  const coverage = await observeBrowser(cdp,ev,base,output);
   for (const [width,height] of [[320,568],[390,660],[430,740],[667,375],[1366,768]]) {
     const phone=width<768;
     await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -38,6 +41,7 @@ try {
     const before=await ev('JSON.stringify({...localStorage})');
     const measure=()=>ev(`(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};return {viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,map:r(".home-map-viewport"),nav:r(".pi-mobile-nav"),actions:r(".home-map-phone-actions"),padding:parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom)}})()`);
     const initial=await measure();
+    await reads.collect(); await coverage?.collect();
     const capture = await cdp.send('Page.captureScreenshot', {format:'png', captureBeyondViewport:false});
     await writeFile(path.join(output, 'home-'+width+'x'+height+'.png'), Buffer.from(capture.result.data, 'base64'));
     console.log("MAP_GEOMETRY "+JSON.stringify({width,height,...initial}));
@@ -45,7 +49,10 @@ try {
     assert.ok(initial.page<=initial.viewport+1, 'Page overflow at '+width);
     if(phone){
       assert.ok(await ev('[...document.querySelectorAll(".home-map-leader rect")].every(e=>{const r=e.getBoundingClientRect(),v=document.querySelector(".home-map-viewport").getBoundingClientRect();return r.left>=v.left && r.right<=v.right})'), 'Northeast callouts remain inside the map');
-      assert.ok(await ev('[...document.querySelectorAll(".home-map-svg text")].filter(t=>/^[A-Z]{2}$/.test(t.textContent)).every(t=>parseFloat(getComputedStyle(t).fontSize)*Math.abs(t.getScreenCTM().a)>=8.5)'), 'State labels remain readable at phone scale');
+      const labels=await ev(`[...document.querySelectorAll(".home-map-svg text")].filter(t=>/^[A-Z]{2}$/.test(t.textContent.trim())).map(t=>({code:t.textContent.trim(),fontSize:parseFloat(getComputedStyle(t).fontSize),scale:Math.abs(t.getScreenCTM().a),screenPx:parseFloat(getComputedStyle(t).fontSize)*Math.abs(t.getScreenCTM().a)}))`);
+      assert.ok(labels.length>=50, 'State labels must be present');
+      assert.ok(labels.every(label=>label.screenPx>=8.5), 'State labels remain readable at phone scale: '+JSON.stringify(labels.filter(label=>label.screenPx<8.5)));
+      console.log('MAP_LABEL_MIN '+JSON.stringify({width,height,count:labels.length,screenPx:Math.min(...labels.map(label=>label.screenPx))}));
       assert.equal(await ev('document.querySelectorAll(".atlas-phone-key").length'),1,'One phone map legend');
       assert.equal(await ev('document.querySelectorAll(".home-map-legend-v2").length'),0,'Desktop legend is absent on phones');
       assert.ok(initial.map.bottom<=initial.actions.y+1,'Map appears above phone controls');
@@ -84,11 +91,26 @@ try {
   const destinations = ['Agencies','Field Work','Reports'];
   await ev('document.querySelector(".pi-mobile-more").open=true');
   const extra = await ev('[...document.querySelectorAll(".pi-mobile-more__link")].map(e=>e.textContent.trim())');
+  const required = new Map([['Data health & sync','NPI Check Digit'],['Federal sources','Nationwide Federal Registry']]);
+  for (const label of required.keys()) assert.ok(extra.includes(label),label);
   for (const destination of [...destinations,...extra]) {
     await ev('document.querySelector(".pi-mobile-more").open=true');
     await ev('(()=>{const b=[...document.querySelectorAll(".pi-mobile-nav button")].find(b=>(b.getAttribute("aria-label")||b.textContent).trim()==='+JSON.stringify(destination)+');if(!b)throw Error("Missing destination");b.click()})()');
-    await ev('new Promise(r=>setTimeout(r,1000))');
+    await waitFor(cdp, `[...document.querySelectorAll('.pi-mobile-nav button[aria-current="page"]')]
+      .some(button => (button.getAttribute('aria-label') || button.textContent).trim() === ${JSON.stringify(destination)})`,
+      'active mobile workspace ' + destination);
     await ev('window.scrollTo(0,0);document.querySelector(".pi-mobile-more").open=false');
+    if (destination==='Fleet & response map') {
+      const stateMenu = 'document.querySelector(\'select[aria-label="Fleet map state"]\')';
+      await waitFor(cdp,'Boolean('+stateMenu+')','fleet state selection',30000);
+      await ev('(()=>{const s='+stateMenu+';s.value="FL";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+      await reads.finish();
+      await waitFor(cdp,'[...document.querySelectorAll("select")].some(s=>s.options[0]?.text==="All Cities" && s.options.length>1)','populated city filter',30000);
+      await reads.collect();
+      await ev('(()=>{const s='+stateMenu+';s.value="all";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+    }
+    if (required.has(destination)) await waitFor(cdp,'document.body.textContent.includes('+JSON.stringify(required.get(destination))+')',destination,30000);
+    await reads.collect(); await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'workspace-'+destination.replace(/[^a-z0-9]+/gi,'-')+'.png'),Buffer.from(shot.result.data,'base64'));
     const runtimeError=await ev('[...document.querySelectorAll("details")].find(e=>e.textContent.includes("Technical details"))?.textContent || ""');
@@ -104,6 +126,7 @@ try {
     await cdp.send('Page.navigate',{url:base+query});
     await waitFor(cdp,'Boolean(document.querySelector('+JSON.stringify(selector)+'))',name,60000);
     await ev('document.fonts.ready.then(()=>true)');
+    await reads.collect(); await coverage?.collect();
     const shot=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile(path.join(output,'geography-'+name+'.png'),Buffer.from(shot.result.data,'base64'));
     assert.ok(await ev('document.documentElement.scrollWidth<=391'),'Geography width '+name);
@@ -111,6 +134,30 @@ try {
     assert.ok(await ev('Math.round(document.querySelector(".equipment-filter-select").getBoundingClientRect().height)>=44'),'Expanded equipment filter target');
     await ev('document.querySelector(".equipment-filter-disclosure").open=false');
   }
+  // Enter through the public directory, without a saved account or selected state.
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+  await cdp.send('Page.navigate',{url:base});
+  const browse = '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Browse agency directory")';
+  await waitFor(cdp,'Boolean('+browse+') && !document.querySelector(".opening-splash")','national browse control',60000);
+  await ev('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="National view").click()');
+  await ev('('+browse+').click()');
+  const nationalInput='document.querySelector(\'input[aria-label="Search national registry"]\')';
+  await waitFor(cdp,'Boolean('+nationalInput+')','national directory search',60000);
+  if (coverage?.waiting) {
+    const toggle = 'document.querySelector(".dd-unassigned input")';
+    await ev(toggle+'.click()');
+    await waitFor(cdp, `document.querySelector('[data-testid=public-provider-count] strong')?.textContent.trim()==='${coverage.waiting.toLocaleString("en-US")}' && !document.querySelector('[data-testid=public-provider-count]').textContent.includes("loaded states")`, 'complete nationwide county review count',120000);
+    console.log('PASS nationwide county review',coverage.waiting);
+    await ev(toggle+'.click()');
+  }
+  await ev('(()=>{const el='+nationalInput+';Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"Flagler County Fire Rescue");el.dispatchEvent(new Event("input",{bubbles:true}))})()');
+  const flagler='[...document.querySelectorAll("[data-testid=public-provider-result] h3")].some(h=>h.textContent.trim()==="Flagler County Fire Rescue")';
+  await waitFor(cdp,flagler,'nationwide provider result without a selected state',120000);
+  await ev('(()=>{const s=document.querySelector(\'select[aria-label="Registry state"]\');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"FL");s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+  await waitFor(cdp,'document.querySelector(\'input[aria-label="Search departments"]\')?.value==="Flagler County Fire Rescue" && '+flagler,'state filter keeps national query and matching profile',60000);
+  console.log('PASS national provider search and state refinement');
+  await reads.finish();
+  await coverage?.finish();
   await writeFile(path.join(output,'results.json'),JSON.stringify(results,null,2));
 } finally {
   if(cdp)cdp.close();

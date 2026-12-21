@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {localWatches,localScopeIds,laRecordUrl,type LocalSample,type LocalScope} from './localProcurementContract';
+import {localReview,watchMatchesContext,watchMatchesEvidence} from './localProcurementResolution';
+import {durhamCountyEmsEvidence} from '../data/durhamCountyEmsEvidence';
+import type {SourceContext,SourceObservation} from './providerSourceContextCore';
+const watch=localWatches.find(w=>w.id==='durham-0145')!;
+const fields=[{field:'transactionId',path:'transactionId',value:watch.projectId}];
+const observation:SourceObservation={groupId:'procurement',category:'procurement',subject:'Authorization',scope:'provider',kind:'observation',sourceRecordId:'record',associationId:'association',observationId:'obs',revisionId:'revision',identityBasis:'native',source:{label:'County minutes',date:'2026-04-13',url:watch.url},fields,detail:'Authorization',limitation:'No delivery evidence',question:'Verify order and receipt'};
+const context:SourceContext={provider:{ref:{state:'NC',source:'registry',id:'nppes:1437159613'},key:'NC/registry/nppes:1437159613',route:'?profile=NC%2Fregistry%2Fnppes%3A1437159613'},groups:[],observations:[observation],preparation:[],unavailable:[],counts:{mapped:{},unmapped:{}}};
+const date='2026-12-06T12:00:00.000Z';
+const scope=(id:string):LocalScope=>({id,status:'unavailable',attemptedAt:date,lastSuccess:null,document:null,awards:[],sourceRows:0,withheld:0,hasMore:false});
+test('exact local project binding rejects wrong provider, geography, source and project',()=>{
+ assert.equal(watchMatchesContext(watch,context),true);
+ assert.equal(watchMatchesEvidence(watch,durhamCountyEmsEvidence),true);
+ assert.equal(watchMatchesEvidence(watch,{...durhamCountyEmsEvidence,registryKey:'NPI:0000000000'}),false);
+ assert.equal(watchMatchesContext(watch,{...context,provider:{...context.provider,ref:{...context.provider.ref,state:'FL'}}}),false);
+ assert.equal(watchMatchesContext(watch,{...context,observations:[{...observation,scope:'geography'}]}),false);
+ assert.equal(watchMatchesContext(watch,{...context,observations:[{...observation,source:{...observation.source,url:'https://example.org/other'}}]}),false);
+ assert.equal(watchMatchesContext(watch,{...context,observations:[{...observation,fields:[{...fields[0],value:'different'}]}]}),false);
+ const sample:LocalSample={schemaVersion:1,state:'NC',runAt:date,scopes:localScopeIds('NC').map(scope)};
+ assert.equal(localReview(sample,context).documents.length,1);
+ assert.equal(localReview(sample,context).unresolvedAwards.length,0);
+ assert.equal(durhamCountyEmsEvidence.equipment?.filter(e=>e.assetContext?.capitalProject?.projectId===watch.projectId).length,2);
+});
+test('local awards are regional unresolved candidates; conflicting repeated native ids are withheld',()=>{
+ const row={id:'a',title:'Cardiac monitor mechanical CPR',department:'Fire Department',contract:'C1',opportunity:null,awardDay:'2026-12-01',expires:null,amount:10,vendor:null,url:laRecordUrl('a')};
+ const sample:LocalSample={schemaVersion:1,state:'CA',runAt:date,scopes:localScopeIds('CA').map(id=>id==='la-cardiac'||id==='la-cpr'?{...scope(id),status:'retrieved',lastSuccess:date,sourceRows:1,awards:[id==='la-cpr'?{...row,amount:11}:row]}:scope(id))};
+ assert.equal(localReview(sample).conflictingAwards,1);
+ assert.equal(localReview(sample).unresolvedAwards.length,0);
+ assert.equal(localReview(sample,context).unresolvedAwards.length,0);
+});

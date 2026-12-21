@@ -24,12 +24,14 @@ import {
 import { ScrollableTableRegion } from './ScrollableTableRegion';
 import { Agency } from '../types';
 import {
-  computeNationwideStateAggregations,
+  computeNationwideStateAggregations, gatewayAmount,
   deriveProcurementOpportunitiesFromAgencies,
   deriveFleetTelemetryFromAgencies,
   executeSafeHarborAnonymization
 } from '../data/procurementAndTelemetryData';
 import { DataLabel } from './DataLabel';
+import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
+import { formatCurrency } from '../utils/formatters';
 
 interface LiveOpenFemaAward {
   id: string;
@@ -107,6 +109,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
   const [fleetSearch, setFleetSearch] = useState('');
 
   const stateAggregations = useMemo(() => computeNationwideStateAggregations(agencies), [agencies]);
+  const accountCount = stateAggregations.reduce((count,row)=>count+row.totalAgencies,0);
   const procurementOpportunities = useMemo(() => deriveProcurementOpportunitiesFromAgencies(agencies), [agencies]);
   const fleetTelemetry = useMemo(() => deriveFleetTelemetryFromAgencies(agencies), [agencies]);
 
@@ -147,7 +150,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
 
   const filteredProcurements = useMemo(() => {
     return procurementOpportunities.filter(p => {
-      if (procurementFilter !== 'All' && p.scopeCategory !== procurementFilter) return false;
+      if (procurementFilter !== 'All' && !p.researchSignals.some(signal => signal === procurementFilter)) return false;
       if (
         procurementSearch &&
         !p.agencyName.toLowerCase().includes(procurementSearch.toLowerCase()) &&
@@ -175,13 +178,14 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
 
   return (
     <div className="workspace-view-container min-w-0 w-full">
+      <ClinicalGeographyCoverage/>
       {/* Top Banner */}
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-[#1E3A8A] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                LIVE REPLIT BACKEND &amp; FEDERAL REGISTRY AGGREGATION
+                PUBLIC SOURCE EVIDENCE &amp; SAVED WORKSPACE
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                 CMS NPPES v2.1 · OPENFEMA AFG v2 · USFA · NEMSIS v3.5.0 · CMS GADCS
@@ -198,7 +202,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{agencies.length.toLocaleString()} Active Agencies Aggregated</span>
+              <span>{accountCount.toLocaleString()} loaded workspace agencies</span>
             </div>
           </div>
         </div>
@@ -218,7 +222,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
               <span>1. State Claims &amp; GADCS Aggregation</span>
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              {stateAggregations.length} Active States · Live Dataset Rollup
+              {stateAggregations.length} state rows · loaded workspace rollup
             </div>
           </button>
 
@@ -269,7 +273,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
               <span>4. Fleet Lifecycle &amp; TCO Ledger</span>
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Derived from {agencies.length.toLocaleString()} source-listed agencies
+              Derived from {accountCount.toLocaleString()} source-listed agencies
             </div>
           </button>
         </div>
@@ -287,7 +291,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </span>
               </div>
               <div className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-                {agencies.length.toLocaleString()}
+                {accountCount.toLocaleString()}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalCloudSynced.toLocaleString()} synced in Replit storage
@@ -317,7 +321,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </span>
               </div>
               <div className="text-2xl font-semibold text-slate-900 dark:text-white mt-1 tabular-nums">
-                {totalBilledRecords ? `$${(totalBilledSpend / 1_000_000).toFixed(2)}M` : 'Not reported'}
+                {gatewayAmount(totalBilledSpend,totalBilledRecords)}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalBilledRecords.toLocaleString()} agency records have billed-volume values
@@ -326,13 +330,13 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
 
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500 font-medium">Recoverable CO-16 Denials</span>
+                <span className="text-xs text-slate-500 font-medium">Estimated recoverable revenue</span>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                   Forecast Model
                 </span>
               </div>
               <div className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
-                {totalRecoverableRecords ? `+$${(totalRecoverableSpend / 1_000_000).toFixed(2)}M/yr` : 'Not reported'}
+                {gatewayAmount(totalRecoverableSpend,totalRecoverableRecords)}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
                 {totalRecoverableRecords.toLocaleString()} agency records have recovery-estimate values
@@ -352,7 +356,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 </p>
               </div>
               <div className="flex items-center gap-1.5 text-xs flex-wrap">
-                {['All', 'South', 'West', 'Northeast', 'Midwest'].map(r => (
+                {['All', 'South', 'West', 'Northeast', 'Midwest', 'Unassigned'].map(r => (
                   <button
                     key={r}
                     onClick={() => setSelectedRegion(r)}
@@ -368,7 +372,8 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
               </div>
             </div>
 
-            <ScrollableTableRegion label="State-by-state aggregation table">
+            <p className="text-sm text-slate-600 dark:text-slate-300">The table below reflects loaded workspace agency records, not the national public provider directory. Use the public provider intelligence section above for the canonical nationwide evidence counts.</p>
+            <ScrollableTableRegion label="State-by-state workspace aggregation table">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
                   <tr>
@@ -378,7 +383,8 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                     <th className="py-2.5 px-4 text-right"><DataLabel kind="claims">Medicare Claims</DataLabel></th>
                     <th className="py-2.5 px-4 text-right">Billed Volume</th>
                     <th className="py-2.5 px-4 text-right"><DataLabel kind="claims">Claim records</DataLabel></th>
-                    <th className="py-2.5 px-4 text-right">Recoverable Rev</th>
+                    <th className="py-2.5 px-4 text-right">Recovery estimate</th>
+                    <th className="py-2.5 px-4 text-right">AFG amounts by account</th>
                     <th className="py-2.5 px-4">Data Provenance</th>
                   </tr>
                 </thead>
@@ -396,15 +402,19 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                         <span className="block text-[10px] text-slate-400">{s.medicareClaimsDataCount} records</span>
                       </td>
                       <td data-testid={`text-billed-coverage-${s.stateCode}`} className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
-                        {s.billedVolumeDataCount ? `$${(s.totalBilledVolumeDollars / 1_000_000).toFixed(2)}M` : 'Not reported'}
+                        {gatewayAmount(s.totalBilledVolumeDollars,s.billedVolumeDataCount)}
                         <span className="block text-[10px] font-normal text-slate-400">{s.billedVolumeDataCount} records</span>
                       </td>
                       <td data-testid={`text-denial-coverage-${s.stateCode}`} className="py-3 px-4 text-right text-slate-700 dark:text-slate-300">
                         {s.denialRateDataCount ? `${s.denialRateDataCount} matched-count records` : 'No matched-count records'}
                       </td>
                       <td data-testid={`text-recovery-coverage-${s.stateCode}`} className="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400">
-                        {s.recoverableRevenueDataCount ? `+$${(s.totalRecoverableDollars / 1000).toFixed(0)}K` : 'Not reported'}
+                        {gatewayAmount(s.totalRecoverableDollars,s.recoverableRevenueDataCount)}
                         <span className="block text-[10px] font-normal text-slate-400">{s.recoverableRevenueDataCount} records</span>
+                      </td>
+                      <td className="py-3 px-4 text-right" data-testid={`text-afg-coverage-${s.stateCode}`}>
+                        {gatewayAmount(s.totalAfgDollars,s.afgAwardAmountDataCount)}
+                        <span className="block text-[10px] text-slate-500">{s.afgAwardAmountDataCount} amounts · {s.afgGrantRecipients} recipient accounts</span>
                       </td>
                       <td className="py-3 px-4 font-sans">
                         <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#1E3A8A] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
@@ -535,14 +545,14 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
               <div>
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                    [FORECAST / PULSEIQ MODEL + COOPERATIVE VEHICLES]
+                    [SOURCE-MAPPED RESEARCH SIGNALS]
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">
-                  Derived Capital Replacement Windows &amp; Approved Cooperative Vehicles ({filteredProcurements.length})
+                  Documented Procurement Research Signals ({filteredProcurements.length})
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Computed from real agency fleet ages, contract expiration horizons, and pre-competed national cooperative contracts (Sourcewell, HGACBuy, NPPGov, NASPO).
+                  Mapped agency observations for research. Historical grants, fleet records and contract dates do not establish a current opportunity, available budget or purchasing eligibility.
                 </p>
               </div>
 
@@ -563,10 +573,9 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                   className="text-xs border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800 font-semibold"
                 >
                   <option value="All">All Scope Categories</option>
-                  <option value="Monitor-Defibrillators (ALS)">Monitor-Defibrillators (ALS)</option>
-                  <option value="Mechanical CPR Systems">Mechanical CPR Systems</option>
-                  <option value="Transport Ventilators">Transport Ventilators</option>
-                  <option value="ePCR & CAD Telemetry Software">ePCR &amp; CAD Telemetry Software</option>
+                  <option value="Monitor fleet research">Monitor fleet research</option>
+                  <option value="Contract research">Contract research</option>
+                  <option value="Grant research">Grant research</option>
                 </select>
               </div>
             </div>
@@ -584,13 +593,13 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                       </span>
                       <span className="text-slate-500">FDID {opp.fdid}</span>
                       {opp.npiNumber && <span className="text-slate-500">· NPI {opp.npiNumber}</span>}
-                      <span className="text-rose-700 font-bold">· Contract Exp: {opp.contractEndDate} ({opp.monthsUntilExpiry}m)</span>
+                      <span className="text-rose-700 font-bold">· Reported contract end: {opp.contractEndDate ?? 'Not reported'} {opp.contractDays === null ? '' : opp.contractDays < 0 ? '(historical)' : `(${opp.contractDays} days)`}</span>
                     </div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white">
                       {opp.agencyName} ({opp.city}, {opp.stateCode})
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300">
-                      Incumbent: <strong>{opp.unitCount}× {opp.incumbentSystem}</strong> ({opp.fleetAgeYears} yrs old) · Eligible Co-Op Vehicle: <strong className="text-[#1E3A8A] dark:text-blue-400 font-mono">{opp.recommendedCoopVehicle}</strong>
+                      Reported fleet: <strong>{opp.unitCount ?? 'Unknown count'} · {opp.incumbentSystem}</strong> ({opp.fleetAgeYears === null ? 'Age unknown' : `${opp.fleetAgeYears} yrs`}) · {opp.researchSignals.join(' · ')}{opp.afgGrantAwarded && ` · Reported AFG award: ${formatCurrency(opp.afgAwardAmount, {fallback:'Amount unknown'})}`} · Purchasing eligibility not verified
                     </div>
                     <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px]">
                       <a
@@ -617,13 +626,13 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                   <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-2 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-200 dark:border-slate-700">
                     <div className="text-left lg:text-right">
                       <div className="text-[10px] uppercase text-slate-500 font-medium">
-                        Forecast CapEx Range (Low / Base / High)
+                        Documented planning model (not pipeline)
                       </div>
                       <div className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                        ${(opp.estimatedCapExLow / 1000).toFixed(0)}K / ${(opp.estimatedCapExBase / 1000).toFixed(0)}K / ${(opp.estimatedCapExHigh / 1000).toFixed(0)}K
+                        {formatCurrency(opp.documentedPlanningValue, {fallback:'Unknown'})}
                       </div>
                       <div className="text-[11px] text-slate-500 tabular-nums">
-                        PulseIQ Score: <strong className="font-semibold text-slate-900 dark:text-white">{opp.pulseIqScore}/100</strong>
+                        PulseIQ Score: <strong className="font-semibold text-slate-900 dark:text-white">{opp.pulseIqScore === null ? 'Not available' : `${opp.pulseIqScore}/100`}</strong>
                       </div>
                     </div>
                     {onSelectAgency && (
@@ -727,7 +736,7 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                 Agency Fleet Lifecycle &amp; 5-Year TCO Telemetry ({filteredFleet.length.toLocaleString()} Agencies)
               </h4>
               <p className="text-xs text-slate-500">
-                Derived directly from your synchronized agency records—zero fabricated device serial numbers.
+                Mapped observations only. Warranty, replacement timing and financial savings require independent supporting evidence.
               </p>
             </div>
             <div className="relative">
@@ -772,19 +781,19 @@ export const NationwideDataGatewayView: React.FC<NationwideDataGatewayViewProps>
                       <div className="text-[11px] text-slate-500">{item.city}, {item.stateCode} · FDID {item.fdid}</div>
                     </td>
                     <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
-                      {item.unitCount}× {item.incumbentModel}
+                      {item.unitCount ?? 'Unknown count'} · {item.incumbentModel}
                     </td>
                     <td className="py-3 px-4 text-right font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
-                      {item.fleetAgeYears} yrs
+                      {item.fleetAgeYears === null ? 'Unknown' : `${item.fleetAgeYears} yrs`}
                     </td>
                     <td className="py-3 px-4 text-rose-700 dark:text-rose-400 font-semibold">
-                      {item.warrantyStatus}
+                      {item.warrantyStatus ?? 'Not independently reported'}
                     </td>
                     <td className="py-3 px-4 text-slate-600 dark:text-slate-300 tabular-nums">
-                      {item.contractEndDate}
+                      {item.contractEndDate ?? 'Not reported'}
                     </td>
                     <td className="py-3 px-4 text-right font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                      +${item.estimatedFiveYearTcoSavings.toLocaleString()}
+                      {formatCurrency(item.estimatedFiveYearTcoSavings, {fallback:'Not established'})}
                     </td>
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">

@@ -1003,3 +1003,26 @@ test('compact PulseIQ explainer ranks against current agencies and recalibrated 
   assert.match(markupWithClinicalWeights, /Territory rank: #3 of 3 · Top 100%/);
   assert.match(markupWithExpandedAgencySet, /Territory rank: #2 of 4 · Top 50%/);
 });
+
+test('PulseIQ rounds once across fleet, clinical, grant and software thresholds',()=>{
+ const base=agency(0,0);
+ const source={sourceKind:'link' as const,reviewed:true,sourceName:'Fixture',sourceRecordId:'test',sourceUrl:'https://example.gov/grants'};
+ let cases=0;
+ for(const [brand,age,fleet] of [['Other',4,40],['Other',5,65],['Other',7,85],['Other',9,100],['ZOLL',6,30],['ZOLL',7,75]] as const)
+ for(const [calls,clinical] of [[0,50],[499,50],[500,70],[999,70],[1000,85],[1799,85],[1800,100]] as const)
+ for(const [afgAwarded,saferGrantActive,grant] of [[false,false,25],[false,true,60],[true,true,100]] as const)
+ for(const [billingSoftware,software] of [['Other',95],['ZOLL',35]] as const){
+  const record:Agency={...base,annualCardiacArrestCalls:calls,
+   installedFleet:{...base.installedFleet,defibBrand:brand,defibAgeYears:age,billingSoftware},
+   grantStatus:{...base.grantStatus,afgAwarded,saferGrantActive},factEvidence:{federalGrant:source}};
+  for(const [f,c,g,s] of [[40,27,20,13],[1,27,45,27],[1,1,1,1],[0,0,0,0]]){
+   const denominator=f+c+g+s;
+   const numerator=f*fleet+c*clinical+g*grant+s*software;
+   const expected=denominator?Math.min(99,Math.floor((2*numerator+denominator)/(2*denominator))):0;
+   const weights={...DEFAULT_WEIGHTS,fleetAgeWeight:f,cardiacVolumeWeight:c,grantAwardWeight:g,softwareWhitespaceWeight:s};
+   assert.equal(calculateScore(record,weights),expected,JSON.stringify({age,brand,calls,grant,software,weights}));
+   cases++;
+  }
+ }
+ assert.equal(cases,1008);
+});

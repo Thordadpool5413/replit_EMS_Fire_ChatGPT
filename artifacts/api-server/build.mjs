@@ -18,6 +18,8 @@ async function buildAll() {
     entryPoints: [path.resolve(artifactDir, "src/index.ts")],
     platform: "node",
     bundle: true,
+    // Keep the listener lightweight. Load application dependencies after binding the port.
+    splitting: true,
     format: "esm",
     outdir: distDir,
     outExtension: { ".js": ".mjs" },

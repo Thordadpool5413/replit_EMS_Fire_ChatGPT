@@ -6,8 +6,11 @@ import {createMunicipalDiscoveryService} from '../lib/municipalSpendingDiscovery
 import {parseMunicipalQuery} from '../lib/municipalDiscoveryContract';
 import {authorizedSamGateway,readSamConfig,createSamDiscoveryService,SamDiscoveryError} from '../lib/samSolicitationDiscovery';
 import {parseSamQuery} from '../lib/samDiscoveryContract';
-import {boundedJson} from '../lib/publicIntelligenceDiscovery';
-import {FEED_SOURCE_URL,validateDiscoveryFeed} from '../lib/recurringDiscoveryContract';
+import {createNationalProcurementService} from '../lib/nationalProcurementCollector';
+import {nationalStates} from '../lib/nationalProcurementContract';
+import {createLocalProcurementService} from '../lib/localProcurementCollector';
+import {localStates,localScopeIds} from '../lib/localProcurementContract';
+import {createRecurringDiscoveryService} from '../lib/recurringDiscoveryService';
 import {createChicagoDiscoveryService} from '../lib/chicagoDiscovery';
 import {parseChicagoQuery} from '../lib/chicagoDiscoveryContract';
 import {fetchNppesLocation,fetchCensusLocation,boundedLocationService} from '../lib/providerLocation';
@@ -54,15 +57,15 @@ router.get('/discovery/sam',async(req,res)=>{
   req.log.warn('SAM.gov discovery unavailable');res.status(502).json({error:'SAM.gov could not confirm a notice page. No records were inferred.'});
  }
 });
+const recurringFeed=createRecurringDiscoveryService(),nationalProcurement=createNationalProcurementService(),localProcurement=createLocalProcurementService();
 router.get('/discovery/feed',async(req,res)=>{
  res.set('Cache-Control','no-store');
  try{
-  const response=await fetch(FEED_SOURCE_URL,{headers:{Accept:'application/json, text/plain'},redirect:'error',signal:AbortSignal.timeout(10_000)});
-  if(response.status===404){res.status(503).json({error:'The recurring discovery feed has not been initialized.'});return;}
-  if(!response.ok)throw Error('Feed unavailable.');
-  // GitHub raw serves JSON as text/plain. Preserve the shared streaming size limit.
-  const page=await boundedJson(new Response(response.body,{status:response.status,headers:{'content-type':'application/json','content-length':response.headers.get('content-length')??'0'}}),'ATLAS feed');
-  res.json(validateDiscoveryFeed(page));
+  const local=req.query.local;
+  if(local!==undefined){if(typeof local!=='string'||!localStates.includes(local)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid local jurisdiction required.'});return;}if(!localScopeIds(local).length){res.status(404).json({error:'No direct local source adapter configured for this jurisdiction.'});return;}res.json(await localProcurement(local));return;}
+  const state=req.query.state;
+  if(state!==undefined){if(typeof state!=='string'||!nationalStates.includes(state)||Object.keys(req.query).length!==1){res.status(400).json({error:'Valid national jurisdiction required.'});return;}res.json(await nationalProcurement(state));return;}
+  res.json(await recurringFeed());
  }catch{req.log.warn('Recurring public discovery feed unavailable');res.status(502).json({error:'Discovery feed unavailable or invalid. No new records were inferred.'});}
 });
 const chicago=createChicagoDiscoveryService();

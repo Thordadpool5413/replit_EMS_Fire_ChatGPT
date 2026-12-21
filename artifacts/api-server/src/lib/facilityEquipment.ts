@@ -1,5 +1,5 @@
 /** User-entered evidence only. No inferred manufacturer, ownership or fleet size. */
-export const EQUIPMENT_FAMILIES=["monitors","cpr","ventilators","software"] as const;
+export const EQUIPMENT_FAMILIES=["aed","monitors","cpr","ventilators","software"] as const;
 export const EQUIPMENT_MAKERS=["zoll","stryker","philips","hamilton","weinmann","draeger","medtronic","mindray","schiller","nihon-kohden","eso","imagetrend","other","unknown"] as const;
 type Family=typeof EQUIPMENT_FAMILIES[number];
 type Maker=typeof EQUIPMENT_MAKERS[number];

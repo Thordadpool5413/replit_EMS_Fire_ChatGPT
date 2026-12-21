@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "status": "expected_behavior_not_executed_tests",
+  "cases": [
+    {
+      "id": "CASE-01",
+      "name": "same_director_multiple_agencies",
+      "scenario": "Two distinct canonical agencies share one verified physician",
+      "expected": "One physician, two oversight relationships, no agency merge or copied outcomes",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-02",
+      "name": "same_name_physicians",
+      "scenario": "Same physician name, different licenses",
+      "expected": "Separate identities; ambiguous source name remains unresolved",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-03",
+      "name": "unknown_appointment_dates",
+      "scenario": "Appointment source contains no dates",
+      "expected": "Display as source-reported, no inferred effective dates or historical outcome attribution",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-04",
+      "name": "appointment_change",
+      "scenario": "Clinical reporting year spans medical director change",
+      "expected": "Agency outcome retained; no single physician attribution",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-05",
+      "name": "regional_outcome",
+      "scenario": "Regional system publishes survival measure",
+      "expected": "System context only, no agency-specific value",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-06",
+      "name": "shared_billing",
+      "scenario": "Multiple agencies share NPI",
+      "expected": "Billing totals linked as context without duplication; not attributed as own claims",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-07",
+      "name": "no_claims",
+      "scenario": "Nontransport fire first responder lacks CMS data",
+      "expected": "Clinical/oversight remains valid, claims unavailable",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-08",
+      "name": "suppressed",
+      "scenario": "Published clinical or Medicare value suppressed",
+      "expected": "No value reconstruction, null with suppression status",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-09",
+      "name": "missing_denominator",
+      "scenario": "Source publishes percentage only",
+      "expected": "As-reported display with missing denominator; no pooled rate",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-10",
+      "name": "unknown_followup",
+      "scenario": "Some hospital outcomes unknown",
+      "expected": "No assumption missing equals death; report source completeness",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-11",
+      "name": "different_cohort",
+      "scenario": "Utstein subset and all arrests have different definitions",
+      "expected": "No direct comparison/aggregation without compatible definition",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-12",
+      "name": "actual_vs_target",
+      "scenario": "Budget report contains actual, estimated and target columns",
+      "expected": "Label and store separately; targets not observed outcomes",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-13",
+      "name": "duplicate_source",
+      "scenario": "Same roster or clinical report processed twice",
+      "expected": "Idempotent relationship and observation counts",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-14",
+      "name": "source_revision",
+      "scenario": "Authority corrects prior report",
+      "expected": "Historical evidence preserved; active record superseded; caches invalidated",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-15",
+      "name": "source_failure",
+      "scenario": "Source returns error or schema changes",
+      "expected": "Last permitted data retained; marked stale; queue retry/quarantine",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-16",
+      "name": "permission_revoked",
+      "scenario": "Authorized aggregate source rights withdrawn",
+      "expected": "Remove/restrict derived API, search, cache, export and summary access",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-17",
+      "name": "private_leak",
+      "scenario": "Private workspace data included in public build fixture",
+      "expected": "Build or publish fails; no restricted data in public artifacts",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-18",
+      "name": "malicious_document",
+      "scenario": "Source document contains instructions to change system",
+      "expected": "Treat as untrusted source content, no instruction execution",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-19",
+      "name": "station_parent",
+      "scenario": "Station belongs to multi-county parent",
+      "expected": "Station and parent distinct; no station-owned inference",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-20",
+      "name": "multi_county",
+      "scenario": "Same canonical provider serves multiple counties",
+      "expected": "National unique count once; county presence nonadditive",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-21",
+      "name": "protocol_device",
+      "scenario": "Device mentioned in protocol",
+      "expected": "No ownership or deployment claim",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-22",
+      "name": "research_collision",
+      "scenario": "Publication author same name as unrelated physician",
+      "expected": "No author match without corroboration",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-23",
+      "name": "user_validation",
+      "scenario": "Source verified, user has not validated",
+      "expected": "Legitimate sourced info visible with pending user validation",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-24",
+      "name": "source_reported_name",
+      "scenario": "Official director roster only has name, no global identity",
+      "expected": "Show sourced name on exact agency; no speculative physician links",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-25",
+      "name": "live_parity",
+      "scenario": "CI green but Replit not synchronized",
+      "expected": "Code and CI status distinct from live deployment",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-26",
+      "name": "coverage_denominator",
+      "scenario": "Unresolved providers exist",
+      "expected": "Retain applicable unresolved providers in denominator; report unknown eligibility separately",
+      "implementationTestPath": null,
+      "result": null
+    },
+    {
+      "id": "CASE-27",
+      "name": "correction_propagation",
+      "scenario": "User disputes wrong association and verified source corrects it",
+      "expected": "All linked profile/search/report/cache views reflect correction, audit preserved",
+      "implementationTestPath": null,
+      "result": null
+    }
+  ]
+}

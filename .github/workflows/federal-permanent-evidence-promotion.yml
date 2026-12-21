@@ -1,0 +1,38 @@
+name: Promote verified federal acquisition artifact
+on:
+  push:
+    branches: [federal-permanent-evidence-promotion-20261207]
+    paths: ['.github/workflows/federal-permanent-evidence-promotion.yml', 'scripts/data/promote_federal_acquisition.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/federal-permanent-evidence-promotion-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: federal-award-acquisition-receipts
+          run-id: 47884800543
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified-federal
+      - name: Independently verify artifact and preserve every prior retained record
+        run: python3 scripts/data/promote_federal_acquisition.py --artifact "${RUNNER_TEMP}/verified-federal" --apply
+      - name: Commit only reviewed evidence packs to the dedicated branch
+        env:
+          PROMOTION_BRANCH: federal-permanent-evidence-promotion-20261207
+        run: |
+          git diff --check
+          git add artifacts/ems-territory-intelligence/build/data/federal-award-detail-source.json artifacts/ems-territory-intelligence/build/data/federal-award-transaction-source.json artifacts/ems-territory-intelligence/build/data/federal-afg-award-detail-source.json docs/federal-permanent-evidence-promotion-2026-12-07.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Promote checksum-verified federal acquisition artifact 16088183674'
+          git push origin HEAD:refs/heads/${PROMOTION_BRANCH}

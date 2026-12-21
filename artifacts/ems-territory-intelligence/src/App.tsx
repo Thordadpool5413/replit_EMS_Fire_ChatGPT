@@ -1,3 +1,4 @@
+import { savedDepartmentKey } from './utils/providerRecordTrust';
 import {WorkspaceIcon} from './components/design/WorkspaceIcon';
 import {PwaControls, PwaStatusBanner} from './pwa/PwaControls';
 import { recordImportRun } from './services/importRunStore';
@@ -161,6 +162,9 @@ export default function App() {
   // Agency synchronization uses the Replit API with local recovery for offline edits.
   const {
     agencies,
+    savedIdentityClaims,
+    savedDirectoryIdentityClaimCount,
+    savedDirectoryIdentityClaimsComplete,
     directoryStatus,
     nationalDirectoryStatus,
     retryNationalDirectory,
@@ -845,7 +849,7 @@ export default function App() {
   const dayRouteCount = agencies.filter(a => a.inDayRoute).length;
   const bookmarkedCount = agencies.filter(a => a.isBookmarked).length;
   const storedActive = activeAccount || selectedAgency;
-  const currentActive = storedActive ? agencies.find(a => a.id === storedActive.id) ?? storedActive : null;
+  const currentActive = storedActive ? agencies.find(a => a.id === storedActive.id) ?? agencies.find(a => !!savedDepartmentKey(storedActive) && savedDepartmentKey(a) === savedDepartmentKey(storedActive)) ?? null : null;
   const selectedProfileCity = globalCity.trim().toLowerCase() === 'all' ? '' : globalCity.trim();
   const selectedProfileCounty = globalCounty.trim().toLowerCase() === 'all' ? '' : globalCounty.trim();
   const profileBackLabel = activeTab === 'home'
@@ -1306,12 +1310,13 @@ export default function App() {
         <React.Suspense fallback={<WorkspaceLoadingState />}>
         <ErrorBoundary key={activeTab} onReset={handleGoHome}>
         {/* Executive Home & Guided Onboarding Hub */}
-        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} directoryStatus={nationalDirectoryStatus} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
+        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} identityClaims={savedIdentityClaims} directoryIdentityClaimCount={savedDirectoryIdentityClaimCount} directoryIdentityClaimsComplete={savedDirectoryIdentityClaimsComplete} directoryStatus={nationalDirectoryStatus} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
         {activeTab === 'home' && (
           <div className="workspace-view-container min-w-0 w-full">
             <ErrorBoundary fallback={<HomeMapFailureFallback onBrowseDirectory={() => handleNavigateTab('states_directory')} />}>
               <HomeHubView
                 agencies={agencies}
+                onUpdateAgency={updateAgencyInCloud}
                 directoryLoad={nationalDirectoryStatus}
                 onRetryDirectory={retryNationalDirectory}
                 onNavigateTab={handleNavigateTab}
@@ -1347,7 +1352,7 @@ export default function App() {
         {/* Predictive Lead Queue (Accounts Workspace) */}
         {activeTab === 'queue' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public registry listings and saved accounts together. Source listings are separate from saved work and require end-user validation.</p></section>
+            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public registry listings and saved Replit agency profiles together. Public source records are separate from saved profiles.</p></section>
             <ReviewedAccountPriorityQueue agencies={agencies} onOpenAgency={handleOpenAgencyProfile} onCreateTask={createFollowUp}/>
             <PredictiveLeadQueue
               agencies={agencies}

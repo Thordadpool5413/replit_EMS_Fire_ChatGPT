@@ -11,6 +11,16 @@ const fairfaxQuality = source('Fairfax County FY2025 Adopted Budget, fire and re
 const fairfaxBilling = source('Fairfax County FY2026 Adopted Budget, EMS transport billing performance', 'FY2026 budget', 'https://www.fairfaxcounty.gov/budget/sites/budget/files/Assets/documents/fy2026/adopted/pm/92_pm.pdf');
 const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');
 
+const fairfaxPayments = source('Fairfax County FY2024 budget questions, EMS charges and collections', '2023',
+  'https://www.fairfaxcounty.gov/budget/sites/budget/files/assets/documents/fy2024/qa/fy_2024_qa.pdf');
+const lafayette = source('Lafayette Fire Department annual report', 'CY2025', 'https://www.lafayetteco.gov/DocumentCenter/View/46439/2025-Annual-Report-v33?bidId=');
+
+const elginInventory = source('City of Elgin council inventory report', '2025-09-24', 'https://elginil.gov/Archive/ViewFile/Item/9437');
+const elginBudget = source('City of Elgin September 24, 2025 council packet, page 137 budget impact table', '2025-09-24', 'https://elginil.gov/Archive/ViewFile/Item/9437#page=137');
+const elginApproval = source('City of Elgin council minutes', '2025-09-24', 'https://elginil.gov/Archive.aspx?ADID=9488');
+const middletownDeployment = source('Town of Middletown AED deployment announcement', '2024-03-07',
+  'https://www.middletownri.gov/m/newsflash/Archive/Item/2513?arcId=4430');
+
 function directStations(name: string, jurisdiction: string, rows: [string, string, string][], citation: ProviderEvidenceSource): ProviderStation[] {
   return rows.map(([number, street, phone]) => ({
     number, name, address: street + ', ' + jurisdiction, category: 'Department',
@@ -19,6 +29,49 @@ function directStations(name: string, jurisdiction: string, rows: [string, strin
 }
 
 export const expandedProviderRecords: ProviderEvidence[] = [
+  {
+    registryKey: 'FDID:IL:KA191', registryName: 'Elgin Fire Department', combinedServices: true,
+    equipment: [
+      { category: 'aed', status: 'In service reported', quantity: 142, owner: 'City of Elgin',
+        maintainedBy: 'Elgin Fire Department', deployment: 'City buildings and vehicles',
+        assetContext:{scope:'municipal-mixed',quantityBasis:'dated-inventory'},
+        details: 'The September 2025 report counts 142 deployed municipal AEDs. It identifies ZOLL AED 3 units in the program and does not give a complete model-by-model count.',
+        source: elginInventory },
+      { category: 'aed', status: 'Proposed purchase', manufacturer: 'ZOLL', model: 'AED 3',
+        supplier: 'Second Chance Cardiac Solutions', quantity: 22,
+        assetContext:{scope:'municipal-mixed',quantityBasis:'requested',capitalProject:{
+          projectId:'elgin-aed-replacement-289199-2025',sourceRecordId:'9437:p137:289199',relationship:'exact-project',
+          scopeId:'289199:aed-replacement',stage:'proposal',eventOn:'2025-09-24',fundingStatus:'budget-identified',
+          availableFundingAmount:40000,availableFundingAsOf:'2025-09-24',
+          availableFundingBasis:'Council packet budget impact table: General Fund, account 010-2802-735.92-46, project 289199; budgeted and available amounts both $40,000 at reporting.',
+          packageAmount:35151,procurementMethod:'cooperative',purpose:'replacement',
+          limitation:'Historical reported budget availability, not a current uncommitted balance, payment or separate additive purchase.'
+        }},
+        details:'Staff requested replacement of 22 AEDs using the state purchasing contract; the proposed price and available budget are different measures.',
+        source:elginBudget },
+      { category: 'aed', status: 'Purchase approved', manufacturer: 'ZOLL', model: 'AED 3',
+        supplier: 'Second Chance Cardiac Solutions', quantity: 22, approvedOn: '2025-09-24',
+        deployment: 'Citywide AED replacement program', assetContext:{scope:'municipal-mixed',quantityBasis:'authorized',capitalProject:{
+          projectId:'elgin-aed-replacement-289199-2025',sourceRecordId:'9488:aed-replacement',relationship:'exact-project',
+          scopeId:'289199:aed-replacement',stage:'authorization',eventOn:'2025-09-24',fundingStatus:'authorized',
+          packageAmount:35151,procurementMethod:'cooperative',purpose:'replacement',
+          fundingBasis:'Council approval of 22 AEDs; not a disbursement or current available balance.',
+          limitation:'Order, delivery and payment remain unverified.'
+        }}, details: 'Council authorized the contract. The minutes do not include an invoice, payment or delivery date.',
+        source: elginApproval },
+    ],
+    funding: [{ title: 'Replacement AED contract', status: 'Approved', amount: 35151, transactionId:'elgin-aed-replacement-289199-2025',
+      basis: 'Council authorized the replacement contract for 22 devices through the State of Illinois contract.',
+      source: elginApproval }],
+  },
+  {
+    registryKey: 'FDID:RI:01900', registryName: 'Middletown Fire Department',
+    equipment: [{ category: 'aed', status: 'In service reported', manufacturer: 'ZOLL', model: 'AED 3', quantity: 1,
+      deployment: 'Gaudet Athletic Complex public-access site',
+      assetContext:{scope:'public-access',quantityBasis:'allocation',events:[{kind:'installed',date:'2024-03',note:'Town reported deployment at this site in March 2024.'}],allocations:[{kind:'public-site',label:'Gaudet Athletic Complex',quantity:1}]},
+      details: 'The town reported that Middletown Fire provided this device at one public-access site. The announcement describes deployment in March 2024.',
+      source: middletownDeployment }],
+  },
   {
     registryKey: 'FDID:IL:LA401', registryName: 'Waukegan Fire Department', combinedServices: true,
     stationDirectory: {
@@ -61,6 +114,7 @@ export const expandedProviderRecords: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', model: 'LIFEPAK 1000', manufacturer: 'Physio-Control / Stryker', quantity: 4,
       status: 'Documented historically', deployment: 'Fire department allocation', acquiredOn: '2024-01-24',
+      assetContext:{scope:'department-allocation',quantityBasis:'allocation',events:[{kind:'allocated',date:'2024-01-24',note:'Four of eleven acquired town devices distributed to the fire department; seven assigned elsewhere.'}],allocations:[{kind:'department',label:'Carver Fire Department',quantity:4}]},
       details: 'The town reported distributing four of eleven acquired LIFEPAK 1000 AEDs to the fire department on this date. The remaining LIFEPAK 1000 units were allocated to police and EMS.',
       source: carver,
     }],
@@ -75,6 +129,7 @@ export const expandedProviderRecords: ProviderEvidence[] = [
     equipment: [{
       category: 'aed', manufacturer: 'ZOLL', model: 'AED Plus', supplier: 'ZOLL Medical',
       lastPurchasedOn: '2022', status: 'Purchase documented',
+      assetContext:{scope:'department-allocation',quantityBasis:'unresolved',events:[{kind:'ordered',date:'2021',note:'Fire purchase order placed in 2021.'},{kind:'received',date:'2022',note:'Budget carryover packet records receipt in 2022.'},{kind:'paid',date:'2022',note:'Budget carryover packet records payment in 2022.'}]},
       details: 'County budget records state that the Fire purchase order was placed in 2021 and the AED was received and paid for in 2022. The source specifies the year.',
       source: cache,
     }],
@@ -102,10 +157,16 @@ export const expandedProviderRecords: ProviderEvidence[] = [
         context: 'Count among the 61 patients in the reported Utstein cohort.', source: fairfaxQuality },
     ],
     billing: [
+      { label: 'Payments received on EMS transports', value: 21492217.91, format: 'currency', reportingPeriod: 'FY2022', source: fairfaxPayments },
+      { label: 'EMS transport charges', value: 39058632.80, format: 'currency', reportingPeriod: 'FY2022', source: fairfaxPayments },
       { label: 'Actual transport revenue billing', value: 23000000, format: 'currency', reportingPeriod: 'FY2023', context: 'Department program figure. Payer split unpublished.', source: fairfaxBilling },
       { label: 'Actual transport revenue billing', value: 16500000, format: 'currency', reportingPeriod: 'FY2024', context: 'Department program figure. Payer split unpublished.', source: fairfaxBilling },
       { label: 'Transport bills processed', value: 59334, reportingPeriod: 'FY2023', source: fairfaxBilling },
       { label: 'Transport bills processed', value: 43011, reportingPeriod: 'FY2024', source: fairfaxBilling },
+    ],
+    payerMix: [
+      { label: 'Share of payments received from insurance, including Medicare', value: 96.5, format: 'percent', reportingPeriod: 'FY2022', context: 'Share of dollars collected.', source: fairfaxPayments },
+      { label: 'Share of payments received directly from patients', value: 3.5, format: 'percent', reportingPeriod: 'FY2022', context: 'Share of dollars collected.', source: fairfaxPayments },
     ],
   },
   {

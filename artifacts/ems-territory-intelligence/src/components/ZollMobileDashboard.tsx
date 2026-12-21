@@ -1,3 +1,4 @@
+import { matchesAgencyScope } from '../utils/providerRecordTrust';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -42,6 +43,8 @@ import { CompetitiveBattlecardView } from './CompetitiveBattlecardView';
 import { MobileDashboardPulseIqScore } from './PulseIqSurfaceDisplays';
 import { PulseIqScoreExplainerHub } from './PulseIqScoreExplainerHub';
 import { formatCurrency } from '../utils/formatters';
+import { hasAgencyContractEvidence } from '../data/agencyFactEvidence';
+import { availableTerritoryScore, criticalTerritoryAccount, documentedPlanningEstimate, reportedContractDays, reportedMonitorFleet, selectedTerritoryAccounts, summarizeKnownNumbers } from '../utils/territoryCommercialValues';
 
 interface ZollMobileDashboardProps {
   agencies: Agency[];
@@ -70,56 +73,27 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
   const [mobileClarityDrawer, setMobileClarityDrawer] = useState<Record<string, 'deal_story' | 'battlecard' | 'score_explainer' | null>>({});
   const [visibleCardCount, setVisibleCardCount] = useState<number>(24);
 
-  // Active Territory Stats & Metrics
+  const selectedAccounts = useMemo(()=>selectedTerritoryAccounts(agencies),[agencies]);
+  // The existing working pipeline has stage/evidence but no monetary amount.
+  // A documented population model is displayed separately, never as qualified pipeline.
   const territoryStats = useMemo(() => {
-    const total = agencies.length;
-    const dayRoute = agencies.filter(a => a?.inDayRoute);
-    const critical = agencies.filter(a => {
-      const days = a?.competitorContract?.renewalWindowDays ?? 180;
-      const status = a?.competitorContract?.status || '';
-      const score = a?.zollOpportunity?.pulseIqScore ?? 50;
-      return days <= 90 || status.includes('Expiring') || score >= 90;
-    });
-    const highPriority = agencies.filter(a => (a?.zollOpportunity?.pulseIqScore ?? 50) >= 80);
-    const totalPipelineValue = agencies.reduce((acc, a) => acc + (a?.zollOpportunity?.projectedPipelineValue || 120000), 0);
-    const competitorUnits = agencies.reduce((acc, a) => acc + (a?.installedFleet?.defibUnitsCount || 0), 0);
-
-    // Competitor Brand Breakdown
-    let strykerUnits = 0;
-    let philipsUnits = 0;
-    let zollUnits = 0;
-    let otherUnits = 0;
-
-    agencies.forEach(a => {
-      const b = (a?.installedFleet?.defibBrand || '').toLowerCase();
-      const count = a?.installedFleet?.defibUnitsCount || 0;
-      if (b.includes('stryker') || b.includes('lifepak')) strykerUnits += count;
-      else if (b.includes('philips') || b.includes('mrx') || b.includes('heartstart')) philipsUnits += count;
-      else if (b.includes('zoll')) zollUnits += count;
-      else otherUnits += count;
-    });
-
-    const totalTracked = strykerUnits + philipsUnits + zollUnits + otherUnits || 1;
-    const strykerPct = Math.round((strykerUnits / totalTracked) * 100);
-    const philipsPct = Math.round((philipsUnits / totalTracked) * 100);
-    const zollPct = Math.round((zollUnits / totalTracked) * 100);
-
-    return {
-      total,
-      dayRouteCount: dayRoute.length,
-      criticalCount: critical.length,
-      highPriorityCount: highPriority.length,
-      totalPipelineValue,
-      competitorUnits,
-      strykerPct,
-      philipsPct,
-      zollPct
-    };
-  }, [agencies]);
+    const dayRoute = selectedAccounts.filter(a => a.inDayRoute);
+    const critical = selectedAccounts.filter(a => criticalTerritoryAccount(a,weights));
+    const highPriority = selectedAccounts.filter(a => (availableTerritoryScore(a,weights) ?? -1) >= 80);
+    const model = summarizeKnownNumbers(selectedAccounts.map(documentedPlanningEstimate));
+    const fleets = selectedAccounts.map(reportedMonitorFleet);
+    const units = summarizeKnownNumbers(fleets.map(f=>f.units));
+    const percent = (vendor:string) => units.value !== null && units.value > 0
+      ? Math.round(100*fleets.filter(f=>f.vendor===vendor).reduce((n,f)=>n+(f.units??0),0)/units.value) : null;
+    return {total:selectedAccounts.length,dayRouteCount:dayRoute.length,criticalCount:critical.length,
+      highPriorityCount:highPriority.length,totalPipelineValue:model.value,modelCount:model.knownCount,
+      competitorUnits:units.value,unitCount:units.knownCount,
+      strykerPct:percent('Stryker / Physio-Control'),philipsPct:percent('Philips'),zollPct:percent('ZOLL')};
+  }, [selectedAccounts,weights]);
 
   // Filtered & Ranked Leads
   const filteredAgencies = useMemo(() => {
-    return agencies
+    return selectedAccounts
       .filter(agency => {
         if (!agency) return false;
         // Query search
@@ -135,26 +109,24 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
 
         // Category / Filter Mode
         if (filterMode === 'critical') {
-          const days = agency.competitorContract?.renewalWindowDays ?? 180;
-          const score = agency.zollOpportunity?.pulseIqScore ?? 50;
-          return days <= 90 || score >= 90;
+          return criticalTerritoryAccount(agency,weights);
         }
         if (filterMode === 'high_priority') {
-          return (agency.zollOpportunity?.pulseIqScore ?? 50) >= 80;
+          return (availableTerritoryScore(agency,weights) ?? -1) >= 80;
         }
         if (filterMode === 'day_route') {
           return !!agency.inDayRoute;
         }
         if (filterMode === 'ems') {
-          return agency.providerCategory === 'EMS' || !(agency.agencyType || '').toLowerCase().includes('fire');
+          return matchesAgencyScope(agency, 'ems');
         }
         if (filterMode === 'fire') {
-          return agency.providerCategory === 'FIRE' || (agency.agencyType || '').toLowerCase().includes('fire');
+          return matchesAgencyScope(agency, 'fire');
         }
         return true;
       })
-      .sort((a, b) => (b?.zollOpportunity?.pulseIqScore ?? 50) - (a?.zollOpportunity?.pulseIqScore ?? 50));
-  }, [agencies, searchQuery, filterMode]);
+      .sort((a,b)=>(availableTerritoryScore(b,weights)??-1)-(availableTerritoryScore(a,weights)??-1));
+  }, [selectedAccounts, searchQuery, filterMode,weights]);
 
   // Stage Progression Options
   const stages: LeadStage[] = [
@@ -249,13 +221,13 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
 
           <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
-              Conversion pipeline
+              Documented model subtotal
             </span>
             <span className="text-2xl font-[650] text-[#1D4ED8] dark:text-blue-400 tabular-nums block mt-0.5">
-              ${(territoryStats.totalPipelineValue / 1000000).toFixed(1)}M
+              {formatCurrency(territoryStats.totalPipelineValue,{fallback:'Not reported'})}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
-              {territoryStats.competitorUnits} defib units
+              {territoryStats.modelCount}/{territoryStats.total} modeled · not qualified pipeline
             </span>
           </div>
 
@@ -397,40 +369,40 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#111827] dark:text-slate-200">Territory Defibrillator Fleet Installed Base</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Total: {territoryStats.competitorUnits} monitor units</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Reported: {territoryStats.competitorUnits ?? 'Not reported'} monitor units · {territoryStats.unitCount}/{territoryStats.total} accounts</span>
               </div>
 
               {/* Stacked Percentage Bar */}
               <div className="h-4 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex shadow-inner">
                 <div 
-                  style={{ width: `${territoryStats.strykerPct}%` }} 
+                  style={{ width: `${territoryStats.strykerPct ?? 0}%` }} 
                   className="bg-amber-500 transition-all duration-500 relative group cursor-pointer"
-                  title={`Stryker: ${territoryStats.strykerPct}%`}
+                  title={`Stryker: ${territoryStats.strykerPct === null ? 'Not reported' : territoryStats.strykerPct+'%'}`}
                 />
                 <div 
-                  style={{ width: `${territoryStats.philipsPct}%` }} 
+                  style={{ width: `${territoryStats.philipsPct ?? 0}%` }} 
                   className="bg-rose-500 transition-all duration-500 relative group cursor-pointer"
-                  title={`Philips (Legacy/EoL): ${territoryStats.philipsPct}%`}
+                  title={`Philips: ${territoryStats.philipsPct === null ? 'Not reported' : territoryStats.philipsPct+'%'}`}
                 />
                 <div 
-                  style={{ width: `${territoryStats.zollPct}%` }} 
+                  style={{ width: `${territoryStats.zollPct ?? 0}%` }} 
                   className="bg-emerald-600 transition-all duration-500 relative group cursor-pointer"
-                  title={`ZOLL Installed: ${territoryStats.zollPct}%`}
+                  title={`ZOLL Installed: ${territoryStats.zollPct === null ? 'Not reported' : territoryStats.zollPct+'%'}`}
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                  <span className="text-[#374151] dark:text-slate-300 font-medium">Stryker LIFEPAK 15 ({territoryStats.strykerPct}%)</span>
+                  <span className="text-[#374151] dark:text-slate-300 font-medium">Stryker / Physio-Control ({territoryStats.strykerPct === null ? 'Not reported' : territoryStats.strykerPct+'%'})</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
-                  <span className="text-[#374151] dark:text-slate-300 font-medium">Philips MRx EoL ({territoryStats.philipsPct}%)</span>
+                  <span className="text-[#374151] dark:text-slate-300 font-medium">Philips ({territoryStats.philipsPct === null ? 'Not reported' : territoryStats.philipsPct+'%'})</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span className="text-[#374151] dark:text-slate-300 font-medium">ZOLL X Series ({territoryStats.zollPct}%)</span>
+                  <span className="text-[#374151] dark:text-slate-300 font-medium">ZOLL ({territoryStats.zollPct === null ? 'Not reported' : territoryStats.zollPct+'%'})</span>
                 </div>
               </div>
             </motion.div>
@@ -517,11 +489,11 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
           {[
             { id: 'all', label: 'All Ranked', count: agencies.length },
-            { id: 'critical', label: 'Critical (90d expiry)', count: territoryStats.criticalCount },
+            { id: 'critical', label: 'Critical (expiry or estimate 90+)', count: territoryStats.criticalCount },
             { id: 'high_priority', label: '⭐ PulseIQ estimate 80+', count: territoryStats.highPriorityCount },
             { id: 'day_route', label: `Today's route (${territoryStats.dayRouteCount})`, count: territoryStats.dayRouteCount },
-            { id: 'ems', label: 'EMS Providers', count: agencies.filter(a => a.providerCategory === 'EMS' || !a.agencyType.toLowerCase().includes('fire')).length },
-            { id: 'fire', label: 'Fire Departments', count: agencies.filter(a => a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire')).length }
+            { id: 'ems', label: 'EMS Providers', count: agencies.filter(a => matchesAgencyScope(a, 'ems')).length },
+            { id: 'fire', label: 'Fire Departments', count: agencies.filter(a => matchesAgencyScope(a, 'fire')).length }
           ].map((pill) => {
             const isActive = filterMode === pill.id;
             return (
@@ -562,8 +534,10 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
           ) : (
             filteredAgencies.slice(0, visibleCardCount).map((agency, index) => {
               const chiefContact = agency.keyContacts.find(c => c.role.toLowerCase().includes('chief')) || agency.keyContacts[0];
-              const isUrgent = agency.competitorContract.renewalWindowDays <= 90;
-              const pulseScore = agency.zollOpportunity?.pulseIqScore;
+              const contractDays = reportedContractDays(agency);
+              const isUrgent = contractDays !== null && contractDays >= 0 && contractDays <= 90;
+              const pulseScore = availableTerritoryScore(agency,weights);
+              const fleet = reportedMonitorFleet(agency);
 
               return (
                 <motion.div
@@ -602,7 +576,7 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
                               <>
                                 <span aria-hidden="true" className="text-slate-300">·</span>
                                 <span className="font-semibold text-amber-700 dark:text-amber-400">
-                                  Contract ends in {agency.competitorContract?.renewalWindowDays ?? 90}d
+                                  Contract ends in {contractDays}d
                                 </span>
                               </>
                             )}
@@ -650,21 +624,21 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
                       <div>
                         <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400 block">Current defib fleet</span>
                         <span className="font-semibold text-[#111827] dark:text-slate-200 truncate block mt-0.5">
-                          {agency.installedFleet?.defibUnitsCount || 0} {agency.installedFleet?.defibBrand || 'LIFEPAK 15'} devices
+                          {fleet.units === null ? 'Quantity not reported' : fleet.units+' devices'} · {fleet.brand ?? 'Brand not reported'}
                         </span>
                       </div>
 
                       <div>
                         <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400 block">Contract vendor</span>
                         <span className="font-semibold text-[#111827] dark:text-slate-200 truncate block mt-0.5">
-                          {agency.competitorContract?.vendor || 'Stryker'}
+                          {hasAgencyContractEvidence(agency) ? agency.competitorContract?.vendor || 'Not reported' : 'Not reported'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400 block">Est. ZOLL deal size</span>
+                        <span className="text-xs font-normal text-[#6B7280] dark:text-slate-400 block">Documented planning model</span>
                         <span className="font-semibold text-[#047857] dark:text-emerald-400 tabular-nums block mt-0.5">
-                          {formatCurrency(agency.zollOpportunity?.projectedPipelineValue || 120000)}
+                          {formatCurrency(documentedPlanningEstimate(agency),{fallback:'Not reported'})}
                         </span>
                       </div>
 

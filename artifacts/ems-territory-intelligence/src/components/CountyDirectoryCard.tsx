@@ -1,8 +1,9 @@
 import React from 'react';
 import {
   ArrowRight, ExternalLink, Users, Ambulance, HeartPulse, Timer, Hospital, Wallet, UserRound,
-  HandCoins, Shield, MapPinned, Navigation, Hash, Database,
+  HandCoins, Shield, MapPinned, Navigation, Hash, Database, Landmark, ClipboardList,
 } from 'lucide-react';
+import type { Coverage } from '../services/departmentCoverage';
 import type { LucideIcon } from 'lucide-react';
 import type { CountyFigureSourceKey, CountyHealthRecord } from '../types';
 import type { CountySourceListingCounts } from '../services/nationalSourceDirectory';
@@ -10,6 +11,11 @@ import { CountyFigureSourceDetails } from './CountyFigureSourceDetails';
 import { FEMA_NRI_RATING_COLORS } from '../utils/femaNriRisk';
 import { formatCoordinates } from '../utils/countyPresentation';
 import { ACS_COUNTY_SOURCE } from '../data/acsCountyData';
+import {
+  COUNTY_OPERATIONAL_FIGURES,
+  UNPUBLISHED_COUNTY_OPERATIONS,
+  hasFigureSource,
+} from '../services/countyReferenceFigures';
 import './countyGeoTokens.css';
 import './CountyFigures.css';
 import './CountyDirectoryCard.css';
@@ -30,24 +36,20 @@ interface CountyDirectoryCardProps {
   nriError: boolean;
   registryListings?: CountySourceListingCounts;
   registryStatus?: 'idle' | 'loading' | 'ready' | 'unavailable';
+  departmentCoverage?: Coverage;
   onInspectCounty: () => void;
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-const ALL_FIGURE_KEYS: CountyFigureSourceKey[] = [
-  'population', 'averageTransportMinutes', 'annualCardiacArrestIncidents', 'annualEmergencyTransports',
-  'seniorPopPct', 'medianIncome', 'povertyRatePct', 'primaryCathLabDistanceMiles',
-];
-
 /**
  * County brief. Reading order:
- * blue name bar -> three lead figures (population, average EMS transport time, cardiac arrests)
- * -> context ledger (care access + community, label left / value right, never wrapping)
+ * blue name bar -> three lead figures (population, age 65+, median income)
+ * -> poverty, plus any operational figure that already has a source
  * -> FEMA natural-hazard line -> geography -> citations.
  */
 export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
-  county: c, nri, nriSourceUrl, nriLoading, nriError, registryListings, registryStatus = 'idle', onInspectCounty,
+  county: c, nri, nriSourceUrl, nriLoading, nriError, registryListings, registryStatus = 'idle', departmentCoverage, onInspectCounty,
 }) => {
   const values = c as unknown as Record<string, unknown>;
   const riskColor = nri?.riskRating ? FEMA_NRI_RATING_COLORS[nri.riskRating] : undefined;
@@ -63,6 +65,10 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
     ? (acs.populationBelowPoverty / acs.povertyUniverse) * 100
     : null;
   const countyTableUrl = (baseUrl: string) => `${baseUrl}?g=0500000US${c.countyFips}`;
+  const operationalKeys = COUNTY_OPERATIONAL_FIGURES.filter((key) => hasFigureSource(c.figureSources?.[key]));
+  const shownFigureKeys: CountyFigureSourceKey[] = [
+    'population', 'seniorPopPct', 'medianIncome', 'povertyRatePct', ...operationalKeys,
+  ];
 
   const fig = (
     key: CountyFigureSourceKey, Icon: LucideIcon, tone: string, label: string, title: string,
@@ -101,17 +107,20 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
       <div className="cb-body cfs-brief" data-testid={`details-county-context-${c.countyFips}`}>
         <dl className="cfs-lead" aria-label={`Primary figures for ${c.countyName}`}>
           {fig('population', Users, 'community', 'Population', 'Resident population', v => v.toLocaleString(), `text-county-population-${c.countyFips}`)}
-          {fig('averageTransportMinutes', Timer, 'ops', 'Avg transport', 'Average EMS transport time', v => <>{v.toLocaleString()}<small>min</small></>, `text-county-transport-${c.countyFips}`)}
-          {fig('annualCardiacArrestIncidents', HeartPulse, 'cardiac', 'Cardiac arrests', 'Out-of-hospital cardiac arrest (OHCA) incidents per year', v => <>{v.toLocaleString()}<small>/yr</small></>, `text-county-ohca-${c.countyFips}`)}
-        </dl>
-
-        <dl className="cfs-ledger" aria-label={`Care access and community context for ${c.countyName}`}>
-          {fig('annualEmergencyTransports', Ambulance, 'ops', 'EMS transports', 'Emergency EMS transports per year', v => <>{v.toLocaleString()}<small>/yr</small></>, `text-county-transports-${c.countyFips}`)}
-          {fig('primaryCathLabDistanceMiles', Hospital, 'access', 'Cath lab distance', 'Distance to primary cath lab', v => <>{v.toFixed(1)}<small>mi</small></>, `text-county-cathlab-${c.countyFips}`)}
           {fig('seniorPopPct', UserRound, 'community', 'Age 65+', 'Residents age 65 and older', v => <>{v.toFixed(1)}<small>%</small></>)}
-          {fig('povertyRatePct', HandCoins, 'community', 'Poverty rate', 'Poverty rate', v => <>{v.toFixed(1)}<small>%</small></>)}
           {fig('medianIncome', Wallet, 'community', 'Median income', 'Median household income', v => `$${v.toLocaleString()}`)}
         </dl>
+
+        <dl className="cfs-ledger" aria-label={`Community context for ${c.countyName}`}>
+          {fig('povertyRatePct', HandCoins, 'community', 'Poverty rate', 'Poverty rate', v => <>{v.toFixed(1)}<small>%</small></>)}
+          {operationalKeys.includes('annualEmergencyTransports') && fig('annualEmergencyTransports', Ambulance, 'ops', 'EMS transports', 'Emergency EMS transports per year', v => <>{v.toLocaleString()}<small>/yr</small></>, `text-county-transports-${c.countyFips}`)}
+          {operationalKeys.includes('annualCardiacArrestIncidents') && fig('annualCardiacArrestIncidents', HeartPulse, 'cardiac', 'Cardiac arrests', 'Out-of-hospital cardiac arrest (OHCA) incidents per year', v => <>{v.toLocaleString()}<small>/yr</small></>, `text-county-ohca-${c.countyFips}`)}
+          {operationalKeys.includes('averageTransportMinutes') && fig('averageTransportMinutes', Timer, 'ops', 'Avg transport', 'Average EMS transport time', v => <>{v.toLocaleString()}<small>min</small></>, `text-county-transport-${c.countyFips}`)}
+          {operationalKeys.includes('primaryCathLabDistanceMiles') && fig('primaryCathLabDistanceMiles', Hospital, 'access', 'Cath lab distance', 'Distance to primary cath lab', v => <>{v.toFixed(1)}<small>mi</small></>, `text-county-cathlab-${c.countyFips}`)}
+        </dl>
+        {operationalKeys.length === 0 && (
+          <p className="cfs-unpublished">{UNPUBLISHED_COUNTY_OPERATIONS}</p>
+        )}
 
         <p className="cb-risk" style={{ '--cb-risk': riskColor ?? '#b6c1cf' } as React.CSSProperties}>
           <span className="cb-risk-label" title="FEMA National Risk Index: natural hazard category, not agency performance">
@@ -139,6 +148,21 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
           )}
         </p>
 
+        {departmentCoverage && (
+          <section className="cb-provider-coverage" aria-label="Department evidence by topic">
+            <strong>{departmentCoverage.profiles.toLocaleString()} department profiles</strong>
+            <ul>
+              <li><ClipboardList size={13} aria-hidden="true" />{departmentCoverage.aed ?? 0} with AED records</li>
+              <li><Landmark size={13} aria-hidden="true" />{departmentCoverage.funding} with funding</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.agencyOutcomes ?? 'Not loaded'} with agency clinical outcomes</li>
+              <li><UserRound size={13} aria-hidden="true" />{departmentCoverage.directorNpi ?? 'Not loaded'} with resolved medical director NPI</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.physicianAnnual ?? 'Not loaded'} with director Medicare utilization</li>
+              <li><HeartPulse size={13} aria-hidden="true" />{departmentCoverage.physicianQuality ?? 'Not loaded'} with physician or group MIPS evidence</li>
+              <li><Wallet size={13} aria-hidden="true" />{departmentCoverage.officialEnrollment ?? 'Not loaded'} with matched CMS enrollment</li>
+              {(departmentCoverage.waRates??0)>0&&<li><Wallet size={13} aria-hidden="true" />{departmentCoverage.waRates} with published local ambulance rates</li>}
+            </ul>
+          </section>
+        )}
         <p className="cb-registry" data-testid={`text-registry-listings-${c.countyFips}`}>
           <Database className="cfs-ico" aria-hidden="true" />
           <span className="cb-registry-label">Public registry listings</span>
@@ -178,7 +202,7 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
                 <a className="text-blue-800 underline underline-offset-2 dark:text-blue-300" href={countyTableUrl(ACS_COUNTY_SOURCE.tables.poverty)} target="_blank" rel="noopener noreferrer" data-testid={`link-acs-poverty-${c.countyFips}`}>Poverty table</a>
                 <a className="text-blue-800 underline underline-offset-2 dark:text-blue-300" href={countyTableUrl(ACS_COUNTY_SOURCE.tables.householdIncome)} target="_blank" rel="noopener noreferrer" data-testid={`link-acs-income-${c.countyFips}`}>Income table</a>
               </nav>
-              <p className="mt-1 text-[10px] text-slate-600 dark:text-slate-300">{ACS_COUNTY_SOURCE.name}; these source-backed estimates are separate from the app’s working-reference figures.</p>
+              <p className="mt-1 text-[10px] text-slate-600 dark:text-slate-300">{ACS_COUNTY_SOURCE.name}. These Census estimates are the published county population, age, poverty, and income figures.</p>
             </div>
           </details>
         )}
@@ -199,7 +223,7 @@ export const CountyDirectoryCard: React.FC<CountyDirectoryCardProps> = ({
           sources={c.figureSources}
           record={c}
           showValues={false}
-          omitValuesFor={ALL_FIGURE_KEYS}
+          omitValuesFor={shownFigureKeys}
           showGeneralNotes={false}
           variant="brief"
           className="cb-sources"

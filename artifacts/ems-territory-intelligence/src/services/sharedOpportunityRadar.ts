@@ -12,7 +12,7 @@ export type ReviewedEvidenceRow = {
 export type ReviewedSignal = {
  kind:OpportunityKind; evidence:SharedEvidence; approval:EvidenceDecision; date?:string; nextAction:string;
 };
-export type ReviewedEquipmentObservation = { evidence:SharedEvidence; approval:EvidenceDecision; family:'monitors'|'cpr'|'ventilators'|'software'; vendorId:string; vendorName:string };
+export type ReviewedEquipmentObservation = { evidence:SharedEvidence; approval:EvidenceDecision; family:'aed'|'monitors'|'cpr'|'ventilators'|'software'; vendorId:string; vendorName:string };
 export type ReviewedRadarResult = {
  complete:boolean; reason?:string; checked:number; approved:number; withheld:number; signals:ReviewedSignal[]; equipment:ReviewedEquipmentObservation[];
 };

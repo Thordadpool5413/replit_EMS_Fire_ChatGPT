@@ -22,6 +22,16 @@ function snapshotScope(agencyId: string, binding: string, kind: ProviderSourceKi
 function cleanLabel(value: unknown) {
   return typeof value === 'string' && value.length <= 160 && !/[\u0000-\u001f\u007f]/.test(value) ? value.trim() : '';
 }
+function cleanSourceUrl(value: unknown): string | undefined | null {
+  if (value === undefined || value === '') return undefined;
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 function present(row?: typeof snapshots.$inferSelect) {
   return row ? { ...row.report, revision: row.revision, savedAt: row.createdAt.toISOString() } : null;
 }
@@ -29,6 +39,10 @@ function present(row?: typeof snapshots.$inferSelect) {
 router.get(path, requireAgencyWorkspace, async (req, res) => {
   const params = scope(req.params.agencyId, req.params.kind);
   if (!params) { res.status(400).json({ error: 'Invalid provider source scope.' }); return; }
+  const expectedRegistryKey=req.query.registryKey;
+  if(expectedRegistryKey!==undefined&&(typeof expectedRegistryKey!=='string'||expectedRegistryKey.length>120||!/^[A-Za-z0-9:.-]+$/.test(expectedRegistryKey))){
+    res.status(400).json({error:'Invalid expected registry key.'});return;
+  }
   const requested = req.query.revision;
   if (requested !== undefined && (typeof requested !== 'string' || !/^[1-9]\d{0,9}$/.test(requested) || Number(requested) >= 2147483647)) {
     res.status(400).json({ error: 'Invalid source revision.' }); return;
@@ -39,12 +53,14 @@ router.get(path, requireAgencyWorkspace, async (req, res) => {
       const [agency] = await tx.select().from(agencies).where(eq(agencies.id, params.agencyId)).for('share');
       const identity = agency && pipelineIdentity(agency.payload);
       if (!identity) return null;
+      if(expectedRegistryKey!==undefined&&identity.key!==expectedRegistryKey)return {identityChanged:true as const};
       const match = snapshotScope(params.agencyId, identity.binding, params.kind);
       const [row] = await tx.select().from(snapshots)
         .where(requested ? and(match, eq(snapshots.revision, Number(requested))) : match)
         .orderBy(desc(snapshots.revision)).limit(1);
       return { registryKey: identity.key, binding: identity.binding, snapshot: present(row), canWrite: agencyWorkspaceRole(uid) === 'editor' };
     });
+    if(result&&'identityChanged' in result){res.status(409).json({error:'Account identity changed. Refresh the profile.'});return;}
     if (requested && result && !result.snapshot) {
       res.status(404).json({ error: 'Source revision not found on the current account.' }); return;
     }
@@ -62,6 +78,11 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
   const definition = params?.kind === 'billing' ? cleanLabel(body.denialDefinition) : '';
   const { binding, expectedRevision, csv } = body;
   if (!params || !source || typeof binding !== 'string' || !/^[a-f0-9]{64}$/.test(binding) ||
+  const sourceUrl = cleanSourceUrl(body.sourceUrl);
+  const cohort = params?.kind === 'billing' ? cleanLabel(body.cohort) : '';
+  const definition = params?.kind === 'billing' ? cleanLabel(body.denialDefinition) : '';
+  const { binding, expectedRevision, csv } = body;
+  if (!params || !source || sourceUrl === null || typeof binding !== 'string' || !/^[a-f0-9]{64}$/.test(binding) ||
     typeof expectedRevision !== 'number' || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2147483647 ||
     typeof csv !== 'string' || body.attested !== true ||
     (params.kind === 'billing' && (!cohort || !billingDenialDefinitions.some(item => item === definition)))) {
@@ -81,6 +102,7 @@ router.post(path, requireAgencyWorkspace, async (req, res) => {
         return { status: 400, error: 'Select the reported denial definition when providing denied counts.' };
       }
       const report = { source, cohort, definition, rows };
+      const report = { source, sourceUrl, cohort, definition, rows };
       const digest = createHash('sha256').update(JSON.stringify(report)).digest('hex');
       const [latest] = await tx.select().from(snapshots).where(snapshotScope(params.agencyId, binding, params.kind))
         .orderBy(desc(snapshots.revision)).limit(1);

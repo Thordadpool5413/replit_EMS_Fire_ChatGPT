@@ -17,10 +17,12 @@ export function getPlanningValueExplanation(agency: Agency): PlanningValueExplan
 
   if (
     !model ||
+    !Number.isSafeInteger(value) || value < 0 ||
+    model.populationInput < 0 ||
     !Number.isFinite(model.populationInput) ||
     !Number.isFinite(model.populationPerModeledUnit) ||
     model.populationPerModeledUnit <= 0 ||
-    !Number.isFinite(model.minimumModeledUnits) ||
+    !Number.isSafeInteger(model.minimumModeledUnits) || model.minimumModeledUnits < 0 ||
     !Number.isFinite(model.dollarsPerModeledUnit) ||
     model.dollarsPerModeledUnit < 0
   ) {
@@ -53,6 +55,6 @@ export function getPlanningValueExplanation(agency: Agency): PlanningValueExplan
     populationPerModeledUnit: model.populationPerModeledUnit,
     dollarsPerModeledUnit: model.dollarsPerModeledUnit,
     period: model.period,
-    status: reproducedValue === value ? 'documented_method' : 'value_mismatch',
+    status: Number.isSafeInteger(modeledUnits) && reproducedValue === value ? 'documented_method' : 'value_mismatch',
   };
 }

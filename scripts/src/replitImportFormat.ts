@@ -90,7 +90,7 @@ function validEvidencePayload(value: unknown, agencyKey: string, factId: string)
     }
   };
   const kinds = new Set([
-    "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
+    "installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing",
     "contract-expiration", "procurement-open", "procurement-awarded", "procurement-closed", "grant-awarded", "capital-approved",
   ]);
   if (r.agencyKey !== agencyKey || r.factId !== factId || typeof r.stateCode !== "string" || !/^[A-Z]{2}$/.test(r.stateCode) ||
@@ -101,7 +101,7 @@ function validEvidencePayload(value: unknown, agencyKey: string, factId: string)
       Date.parse(r.enteredAt) > Date.now() || r.documentDate > new Date().toISOString().slice(0, 10) ||
       r.documentDate > r.enteredAt.slice(0, 10)) return false;
   if ((agencyKey.startsWith("FDID:") || agencyKey.startsWith("STATE-EMS:")) && agencyKey.split(":")[1] !== r.stateCode) return false;
-  if (["installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(r.kind) &&
+  if (["installed-aed", "installed-monitor", "installed-cpr", "installed-ventilator", "installed-epcr", "installed-cad", "installed-billing"].includes(r.kind) &&
       /\b(?:unknown|no|without|not|proposed|recommended|considering|planned|requested|bid solicitation|previously used|formerly|retired|removed|out of service|decommissioned|discontinued|replaced|disposed|sold|surplus|trade.in|demonstration|demo|loaner)\b/i.test(String(r.value))) return false;
   if (r.kind === "contract-expiration" && (!day(r.value) || r.value < r.documentDate)) return false;
   if (r.kind === "procurement-open" && (!day(r.dueDate) || r.dueDate < r.documentDate)) return false;

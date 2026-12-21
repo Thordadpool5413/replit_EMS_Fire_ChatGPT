@@ -52,19 +52,22 @@ import { PulseIqScoreExplainerHub } from './PulseIqScoreExplainerHub';
 import { InteractiveSparkline } from './InteractiveSparkline';
 import { UnderstandingPulseIqModal } from './UnderstandingPulseIqModal';
 import { formatCurrency, formatEquipmentDisplay, formatInteger, formatPercent } from '../utils/formatters';
-import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
-import { getActivePulseIqScore, isHighPriorityPulseIqAgency, rankAgenciesByPulseIqScore } from '../utils/pulseIqRanking';
+import { hasAgencyFactEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
+import { availableTerritoryScore, documentedPlanningEstimate, nonnegativeNumber, reportedMonitorFleet, selectedTerritoryAccounts, summarizeKnownNumbers } from '../utils/territoryCommercialValues';
+import { hasMappedFactSource } from '../data/agencyFactEvidence';
 import { PulseIqEstimateLabel } from './PulseIqEstimateLabel';
 import { PulseIqLeadFactorBars } from './PulseIqLeadFactorBars';
 import { PlanningValueDisclosure } from './PlanningValueDisclosure';
 
-const hasVerifiedModelInputs = (agency: Agency) =>
-  hasAgencyFactEvidence(agency, 'frontlineApparatusStations') &&
-  hasAgencyFactEvidence(agency, 'annualEmergencyVolume') &&
-  hasAgencyFactEvidence(agency, 'clinicalOutcomes') &&
-  hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') &&
-  hasAgencyFactEvidence(agency, 'maintenanceContracts') &&
-  hasAgencyFactEvidence(agency, 'federalGrant');
+const mappedCallVolume = (agency: Agency) => {
+  const e = agency.factEvidence?.annualCallsReceived ?? agency.factEvidence?.annualEmergencyVolume;
+  return e?.sourceKind !== 'logic' && hasMappedFactSource(e) ? nonnegativeNumber(agency.annualCallVolume) : null;
+};
+const fleetText = (agency: Agency) => {
+  const f = reportedMonitorFleet(agency);
+  return f.units === null && f.brand === null && f.age === null
+    ? 'Not reported' : `${f.units ?? 'Unknown count'} · ${f.brand ?? 'Unknown brand'} · ${f.age === null ? 'Age unknown' : f.age+' yrs'}`;
+};
 
 interface PredictiveLeadQueueProps {
   agencies: Agency[];
@@ -330,8 +333,8 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         if (!agency.agencyType.toLowerCase().includes('fire')) return false;
       }
 
-      if (quickSegment === 'high_priority' && !isHighPriorityPulseIqAgency(agency, weights)) return false;
-      if (quickSegment === 'afg' && !agency.grantStatus.afgAwarded) return false;
+      if (quickSegment === 'high_priority' && (availableTerritoryScore(agency, weights) ?? -1) < 80) return false;
+      if (quickSegment === 'afg' && !hasMappedAfgAward(agency)) return false;
       if (quickSegment === 'bookmarked' && !agency.isBookmarked) return false;
 
       return true;
@@ -340,13 +343,13 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
     if (debouncedSearchTerm.trim()) return [...result].sort((a,b)=>agencySearchScore(b,debouncedSearchTerm)-agencySearchScore(a,debouncedSearchTerm));
 
     if (sortBy === 'pulseIq') {
-      return rankAgenciesByPulseIqScore(result, weights);
+      return [...result].sort((a,b)=>(availableTerritoryScore(b,weights) ?? -1)-(availableTerritoryScore(a,weights) ?? -1));
     }
 
     return [...result].sort((a, b) => {
-      if (sortBy === 'fleetAge') return b.installedFleet.defibAgeYears - a.installedFleet.defibAgeYears;
-      if (sortBy === 'calls') return (b.annualCallVolume || b.annual911Transports) - (a.annualCallVolume || a.annual911Transports);
-      if (sortBy === 'value') return b.zollOpportunity.projectedPipelineValue - a.zollOpportunity.projectedPipelineValue;
+      if (sortBy === 'fleetAge') return (reportedMonitorFleet(b).age ?? -1) - (reportedMonitorFleet(a).age ?? -1);
+      if (sortBy === 'calls') return (mappedCallVolume(b) ?? -1) - (mappedCallVolume(a) ?? -1);
+      if (sortBy === 'value') return (documentedPlanningEstimate(b) ?? -1) - (documentedPlanningEstimate(a) ?? -1);
       if (sortBy === 'claimEvidence') {
         const aHasSummary = getAgencyMedicareDenialMetricForDisplay(a) != null;
         const bHasSummary = getAgencyMedicareDenialMetricForDisplay(b) != null;
@@ -598,7 +601,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               <option value="pulseIq">Sort: PulseIQ Score</option>
               <option value="fleetAge">Sort: Oldest Fleet</option>
               <option value="calls">Sort: 911 Call Volume</option>
-              <option value="value">Sort: Est. Project Value</option>
+              <option value="value">Sort: Documented Model Value</option>
               <option value="claimEvidence">Sort: Claim summary available</option>
             </select>
 
@@ -856,10 +859,10 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         /* 3-Zone Scannable Summary Card Layout with Progressive Disclosure */
         <div className="workspace-cards-grid agency-lead-cards-grid">
           {paginatedAgencies.map((agency) => {
-            const activePulseIqScore = getActivePulseIqScore(agency, weights);
+            const activePulseIqScore = availableTerritoryScore(agency, weights);
             const isFire = agency.agencyType.toLowerCase().includes('fire');
             const isExpanded = Boolean(expandedAgencyIds[agency.id]);
-            const hasVerifiedModel = hasVerifiedModelInputs(agency);
+            const planningEstimate = documentedPlanningEstimate(agency);
 
             const fireChiefContact = agency.keyContacts.find(c => c.role === 'Fire Chief' || c.title.toLowerCase().includes('fire')) || agency.keyContacts[0];
             const emsDirectorContact = agency.keyContacts.find(c => c.role === 'EMS Chief' || c.title.toLowerCase().includes('ems')) || agency.keyContacts[1] || agency.keyContacts[0];
@@ -918,7 +921,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                               <span>NPI <span className="font-mono text-[11px]">{agency.npiNumber}</span></span>
                             </>
                           )}
-                          {hasAgencyFactEvidence(agency, 'federalGrant') && agency.grantStatus.afgAwarded && (
+                          {hasMappedAfgAward(agency) && (
                             <>
                               <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
                               <span className="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">
@@ -950,7 +953,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                     >
                       <div className="flex items-baseline justify-end gap-0.5">
                         <span className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums leading-none">
-                          {activePulseIqScore}
+                          {activePulseIqScore ?? '—'}
                         </span>
                         <span className="text-xs text-slate-400 tabular-nums">/100</span>
                       </div>
@@ -959,7 +962,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                           <div className="w-full h-[2px] bg-slate-200 dark:bg-slate-800 mt-1.5 overflow-hidden">
                             <div
                                className="h-full bg-[var(--pi-action)]"
-                              style={{ width: `${Math.min(100, activePulseIqScore)}%` }}
+                              style={{ width: `${Math.min(100, activePulseIqScore ?? 0)}%` }}
                             />
                           </div>
                         )}
@@ -977,16 +980,10 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         Frontline fleet
                       </div>
                       <div className="font-semibold text-sm text-[var(--pi-text-primary)] tabular-nums whitespace-normal break-words">
-                        {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet')
-                          ? `${agency.installedFleet.defibUnitsCount} ${agency.installedFleet.defibBrand} devices`
-                          : hasAgencyFactEvidence(agency, 'monitorModelTransition')
-                            ? 'LIFEPAK-15; LIFEPAK-35 replacement reported'
-                            : '—'}
+                        {fleetText(agency)}
                       </div>
                       <div className="text-xs text-[var(--pi-text-muted)] tabular-nums whitespace-normal break-words">
-                        {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet')
-                          ? `Reported age: ${agency.installedFleet.defibAgeYears} yrs`
-                          : '—'}
+                        {reportedMonitorFleet(agency).age === null ? 'Age unknown' : `Reported age: ${reportedMonitorFleet(agency).age} yrs`}
                         {hasAgencyFactEvidence(agency, 'maintenanceContracts') ? ` · Ends ${agency.competitorContract.contractEndDate}` : ''}
                       </div>
                     </div>
@@ -1004,7 +1001,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                           : <span className="text-xs font-medium text-[var(--pi-text-muted)]">{MISSING_INPUT_COPY.claimsRecovery}</span>}
                       </div>
                       <div className="text-xs text-[var(--pi-text-muted)] tabular-nums whitespace-normal break-words">
-                          {hasVerifiedModel ? `${formatCurrency(agency.zollOpportunity.projectedPipelineValue)} pipeline estimate` : 'Model inputs incomplete'}
+                          {planningEstimate === null ? 'Model inputs incomplete' : `${formatCurrency(planningEstimate)} planning model (not pipeline)`}
                       </div>
                     </div>
                   </div>
@@ -1213,21 +1210,17 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         /* Interactive 6-Stage Kanban Deal Pipeline Board */
         <div className="space-y-3">
           <p className="lead-pipeline-hint text-xs font-medium text-slate-600 dark:text-slate-300 md:hidden">
-            {stages.length} pipeline stages · swipe sideways to move between stages
+            {stages.length} lead stages · planning models are not qualified pipeline · swipe to move between stages
           </p>
           <div
             className="lead-pipeline-board flex overflow-x-auto gap-3.5 items-start pb-4 max-w-full snap-x snap-proximity"
             role="region"
-            aria-label="Deal pipeline stages, scrolls horizontally"
+            aria-label="Lead stages, scrolls horizontally"
             tabIndex={0}
           >
             {stages.map((stage, stageIdx) => {
-              const stageAgencies = filteredAgencies.filter(a => a.zollOpportunity.salesStage === stage);
-              const totalStagePipeline = stageAgencies.reduce((sum, a) => sum + (a.zollOpportunity.projectedPipelineValue || 0), 0);
-              const weightedStagePipeline = stageAgencies.reduce(
-                (sum, a) => sum + ((a.zollOpportunity.projectedPipelineValue || 0) * (a.zollOpportunity.probabilityPct || 25)) / 100,
-                0
-              );
+              const stageAgencies = selectedTerritoryAccounts(filteredAgencies).filter(a => a.zollOpportunity.salesStage === stage);
+              const stageModel = summarizeKnownNumbers(stageAgencies.map(documentedPlanningEstimate));
               const nextStage = stageIdx < stages.length - 1 ? stages[stageIdx + 1] : null;
               const visibleDeals = stageAgencies.slice(0, 18);
 
@@ -1246,10 +1239,10 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                     </div>
                     <div className="mt-1.5 flex items-center justify-between text-[11px] pi-data-inline">
                       <span className="text-slate-600 dark:text-slate-300">
-                        Total: <strong className="text-slate-900 dark:text-white pi-data-number">{formatCurrency(totalStagePipeline)}</strong>
+                        Model: <strong className="text-slate-900 dark:text-white pi-data-number">{formatCurrency(stageModel.value, {fallback:'Unknown'})}</strong>
                       </span>
                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold pi-data-number">
-                        Wtd: {formatCurrency(weightedStagePipeline)}
+                        {stageModel.knownCount}/{stageModel.totalCount} modeled
                       </span>
                     </div>
                   </div>
@@ -1257,7 +1250,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   {/* Column Deal Cards */}
                   <div className="space-y-2 max-h-[680px] overflow-y-auto pr-0.5">
                     {visibleDeals.map((agency) => {
-                      const activePulseIqScore = getActivePulseIqScore(agency, weights);
+                      const activePulseIqScore = availableTerritoryScore(agency, weights);
                       const isFire = agency.agencyType.toLowerCase().includes('fire');
                       return (
                         <div
@@ -1280,12 +1273,12 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                             </div>
                             <div className="shrink-0 text-right">
                               <div className="text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
-                                {activePulseIqScore}<span className="text-[10px] text-slate-400 font-normal">/100</span>
+                                {activePulseIqScore ?? '—'}<span className="text-[10px] text-slate-400 font-normal">/100</span>
                               </div>
                               <div className="w-10 h-[2px] bg-slate-200 dark:bg-slate-700 overflow-hidden mt-0.5 ml-auto rounded-full">
                                 <div
                                   className="h-full bg-[#1E3A8A] dark:bg-blue-400"
-                                  style={{ width: `${activePulseIqScore}%` }}
+                                  style={{ width: `${activePulseIqScore ?? 0}%` }}
                                 />
                               </div>
                               <PulseIqEstimateLabel className="mt-1 block text-[9px] text-slate-500 dark:text-slate-400" />
@@ -1294,15 +1287,15 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
 
                           <div className="grid grid-cols-2 gap-px bg-slate-200 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] tabular-nums rounded-md overflow-hidden">
                             <div className="bg-white dark:bg-slate-800 p-1.5">
-                              <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-medium">Pipeline</span>
+                              <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-medium">Planning model</span>
                               <strong className="text-slate-900 dark:text-white tabular-nums">
-                                ${(agency.zollOpportunity.projectedPipelineValue / 1000).toFixed(0)}K
+                                {formatCurrency(documentedPlanningEstimate(agency), {fallback:'Unknown'})}
                               </strong>
                             </div>
                             <div className="bg-white dark:bg-slate-800 p-1.5 text-right">
                               <span className="text-slate-500 dark:text-slate-400 block text-[10px] font-medium">Rival fleet</span>
                               <span className="text-amber-700 dark:text-amber-400 font-semibold tabular-nums">
-                                {agency.installedFleet.defibAgeYears} yrs · {agency.installedFleet.defibUnitsCount} units
+                                {fleetText(agency)}
                               </span>
                             </div>
                           </div>
@@ -1388,7 +1381,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                     className="py-2.5 px-3 text-right hidden sm:table-cell cursor-pointer hover:text-[#1E3A8A]"
                     title="Sort by Projected Pipeline Value"
                   >
-                    CapEx value {sortBy === 'value' ? '↓' : ''}
+                    Planning model {sortBy === 'value' ? '↓' : ''}
                   </th>
                   <th className="py-2.5 px-3 hidden md:table-cell">Pipeline stage</th>
                   <th className="py-2.5 px-4 text-right">Actions</th>
@@ -1396,19 +1389,12 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
                 {paginatedAgencies.map((agency) => {
-                  const activePulseIqScore = getActivePulseIqScore(agency, weights);
-                  const hasVerifiedModel = hasVerifiedModelInputs(agency);
+                  const activePulseIqScore = availableTerritoryScore(agency, weights);
+                  const planningEstimate = documentedPlanningEstimate(agency);
                   const fireChiefContact = agency.keyContacts.find(c => c.role === 'Fire Chief' || c.title.toLowerCase().includes('fire')) || agency.keyContacts[0];
                   const emsDirectorContact = agency.keyContacts.find(c => c.role === 'EMS Chief' || c.title.toLowerCase().includes('ems')) || agency.keyContacts[1];
 
-                  const pClinical = Math.min(100, Math.round((agency.annualCardiacArrestCalls || 200) / 8));
-                  const pFleet = Math.min(100, Math.round((agency.installedFleet.defibAgeYears / 10) * 100));
                   const medicareDenialMetric = getAgencyMedicareDenialMetricForDisplay(agency);
-                  const hasZollSoftware =
-                    agency.installedFleet.billingSoftware.includes('ZOLL') ||
-                    agency.installedFleet.epcrCadSoftware.includes('ZOLL');
-                  const pSoftware = hasZollSoftware ? 35 : 95;
-                  const pGrant = agency.grantStatus.afgAwarded ? 100 : agency.grantStatus.saferGrantActive ? 70 : 45;
 
                   return (
                     <tr 
@@ -1421,31 +1407,20 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         <div className="space-y-1 w-20">
                           <div className="flex items-baseline justify-between">
                             <span className="text-xs font-semibold text-slate-900 dark:text-white tabular-nums">
-                              <>{activePulseIqScore}<span className="text-xs text-slate-400 font-normal">/100</span></>
+                              <>{activePulseIqScore ?? '—'}<span className="text-xs text-slate-400 font-normal">/100</span></>
                             </span>
                             <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                              {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet') ? `${agency.installedFleet.defibAgeYears}y` : '—'}
+                              {reportedMonitorFleet(agency).age === null ? '—' : `${reportedMonitorFleet(agency).age}y`}
                             </span>
                           </div>
                           <div className="w-full h-[2px] bg-slate-200 dark:bg-slate-700 overflow-hidden">
                             <div
                               className="h-full bg-[#1E3A8A] dark:bg-blue-400"
-                              style={{ width: `${activePulseIqScore}%` }}
+                              style={{ width: `${activePulseIqScore ?? 0}%` }}
                             />
                           </div>
                           <PulseIqEstimateLabel className="block text-[9px] text-slate-500 dark:text-slate-400" />
-                          <div className="grid grid-cols-5 gap-0.5 pt-0.5">
-                            {[
-                              { val: pClinical, color: 'bg-rose-500' },
-                              { val: pFleet, color: 'bg-amber-500' },
-                              { val: pSoftware, color: 'bg-sky-500' },
-                              { val: pGrant, color: 'bg-indigo-500' },
-                            ].map((seg, idx) => (
-                              <div key={idx} className="h-1 bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                <div className={`h-full ${seg.color}`} style={{ width: `${seg.val}%` }} />
-                              </div>
-                            ))}
-                          </div>
+
                         </div>
                       </td>
 
@@ -1494,11 +1469,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       {/* Installed Fleet, ePCR & CAD */}
                       <td className="py-2.5 px-3 hidden md:table-cell">
                         <div className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">
-                          {hasAgencyFactEvidence(agency, 'defibrillatorBiomedicalFleet')
-                            ? `${agency.installedFleet.defibUnitsCount} ${agency.installedFleet.defibBrand} devices (${agency.installedFleet.defibAgeYears}y)`
-                            : hasAgencyFactEvidence(agency, 'monitorModelTransition')
-                              ? 'LIFEPAK-15; LIFEPAK-35 replacement reported'
-                              : '—'}
+                          {fleetText(agency)}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-normal break-words max-w-[210px]">
                             ePCR: {hasAgencyFactEvidence(agency, 'epcrSystem') ? agency.installedFleet.epcrCadSoftware : '—'}
@@ -1517,7 +1488,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
 
                       {/* AFG Grant */}
                       <td className="py-2.5 px-3 text-right hidden lg:table-cell">
-                        {hasAgencyFactEvidence(agency, 'federalGrant') && agency.grantStatus.afgAwarded ? (
+                        {hasMappedAfgAward(agency) ? (
                           <>
                             <div className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                               {formatCurrency(agency.grantStatus.afgAwardAmount)}
@@ -1534,10 +1505,10 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       {/* Target Pipeline Value */}
                       <td className="py-2.5 px-3 text-right hidden sm:table-cell">
                         <div className="font-semibold text-slate-900 dark:text-white tabular-nums">
-                          {hasVerifiedModel ? formatCurrency(agency.zollOpportunity.projectedPipelineValue) : 'Inputs incomplete'}
+                          {formatCurrency(planningEstimate, {fallback:'Inputs incomplete'})}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {hasVerifiedModel ? `${agency.zollOpportunity.probabilityPct}% model probability` : '—'}
+                          Not qualified pipeline
                         </div>
                       </td>
 

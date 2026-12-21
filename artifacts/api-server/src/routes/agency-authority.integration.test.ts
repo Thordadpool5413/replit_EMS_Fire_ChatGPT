@@ -1,3 +1,4 @@
+import {assertEvidenceCiDatabase} from '../../../../lib/db/scripts/evidence-ci-target.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -12,8 +13,7 @@ test('authority requires dated explicit scope, never inferred titles',()=>{
  assert.equal(authorityIdentity({...agency,dataProvenanceTier:'generated_prospect'}),undefined);
 });
 test('private authority claims are immutable, independently reviewed and identity scoped',async()=>{
- assert.equal(process.env.ATLAS_EVIDENCE_CI,'1');
- assert.equal(process.env.DATABASE_URL,'postgresql://atlas_ci:atlas_ci_local_only@127.0.0.1:5432/atlas_ci');
+ assertEvidenceCiDatabase();
  process.env.ATLAS_AGENCY_EDITOR_IDS='authority-author,authority-reviewer';process.env.ATLAS_AGENCY_VIEWER_IDS='authority-viewer';
  const {db,pool,sessionsTable,agencyRecordsTable}=await import('@workspace/db');
  const {eq}=await import('drizzle-orm');
@@ -28,6 +28,10 @@ test('private authority claims are immutable, independently reviewed and identit
   async function req(path:string,uid?:string,payload?:unknown){const r=await fetch(base+path,{method:payload?'POST':'GET',headers:{'Content-Type':'application/json',...(uid?{Authorization:'Bearer ci-'+uid}:{})},...(payload?{body:JSON.stringify(payload)}:{})});assert.match(r.headers.get('cache-control')??'',/no-store/);return {status:r.status,body:await r.json()};}
   assert.equal((await req(root)).status,401);assert.equal((await req(root,'authority-outsider')).status,403);assert.equal((await req(root,'authority-viewer',body)).status,403);
   assert.equal((await req(root,'authority-author')).body.identity,identity);
+  assert.equal((await req(root+'?identity='+identity,'authority-viewer')).status,200);
+  assert.equal((await req(root+'?identity='+'b'.repeat(64),'authority-viewer')).status,409);
+  assert.equal((await req(root+'?identity=bad','authority-viewer')).status,400);
+  assert.equal((await req(root+'?identity='+identity+'&identity='+identity,'authority-viewer')).status,400);
   assert.equal((await req(root,'authority-author',{...body,identity:'wrong'})).status,409);
   assert.equal((await req(root,'authority-author',body)).status,200);
   assert.equal((await req(root,'authority-author',body)).status,200);
@@ -41,9 +45,11 @@ test('private authority claims are immutable, independently reviewed and identit
   assert.equal((await req(review,'authority-reviewer',{...decision,decision:'rejected'})).status,409);
   assert.equal((await req(root+'-coverage')).status,401);
   assert.equal((await req(root+'-coverage','authority-outsider')).status,403);
-  const coverage=await req(root+'-coverage','authority-viewer');assert.equal(coverage.status,200);assert.equal(coverage.body.complete,true);assert.equal(coverage.body.recentReviewed,0);assert.deepEqual(coverage.body.roles,[]);assert.equal(coverage.body.rows,undefined);
+  const coverage=await req(root+'-coverage?identity='+identity,'authority-viewer');assert.equal(coverage.body.identity,identity);assert.equal(coverage.status,200);assert.equal(coverage.body.complete,true);assert.equal(coverage.body.recentReviewed,0);assert.deepEqual(coverage.body.roles,[]);assert.equal(coverage.body.rows,undefined);
   const list=await req(root,'authority-viewer');assert.equal(list.body.rows.length,1);assert.equal(list.body.rows[0].decision,'accepted');assert.equal(list.body.canWrite,false);
   await db.update(agencyRecordsTable).set({payload:{...agency,name:'Changed fixture'}}).where(eq(agencyRecordsTable.id,agency.id));
+  assert.equal((await req(root+'?identity='+identity,'authority-viewer')).status,409);
+  assert.equal((await req(root+'-coverage?identity='+identity,'authority-viewer')).status,409);
   const changed=await req(root,'authority-viewer');assert.equal(changed.body.rows.length,0);assert.equal(changed.body.withheld,1);
   assert.equal((await req(review,'authority-reviewer',decision)).status,409);
  }finally{await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()));await pool.end();}

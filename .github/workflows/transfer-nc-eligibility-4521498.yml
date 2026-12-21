@@ -1,0 +1,68 @@
+name: Transfer verified North Carolina eligibility report
+on:
+  push:
+    branches: ['repair/nc-eligibility-transfer-4521498']
+    paths: ['.github/workflows/transfer-nc-eligibility-4521498.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/repair/nc-eligibility-transfer-4521498'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    env:
+      BASE_REVISION: '4521498b5e3de031afa71095ef5f8cf70cfb971e'
+      TARGET_BRANCH: 'repair/nc-eligibility-verified-4521498'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '4521498b5e3de031afa71095ef5f8cf70cfb971e'
+          fetch-depth: 0
+      - name: Restore exact reviewed build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$BASE_REVISION"
+          test "$(git rev-parse HEAD^{tree})" = '995adaefa3270d7f11818ba9aba93c0c79a62c02'
+          test "$(git hash-object INTELLIGENCE_ELIGIBILITY_REPORT.json)" = '781676cafab6c3d1bc36753dd63429e8dfd7bead'
+          gh api repos/Thordadpool5413/replit_EMS_Fire_ChatGPT/actions/artifacts/16701971255/zip > "$RUNNER_TEMP/nc.zip"
+          echo "93ae996a976d5007676a81ab80cc78180cbd1e8af5c61d673110a6bc0d2e0bd8  $RUNNER_TEMP/nc.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile, os
+          path = pathlib.Path("INTELLIGENCE_ELIGIBILITY_REPORT.json")
+          old = path.read_bytes()
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "nc.zip") as archive:
+              new = archive.read("INTELLIGENCE_ELIGIBILITY_REPORT.json")
+              assert archive.read("before.json") == old
+              delta = json.loads(archive.read("delta.json"))
+          assert hashlib.sha256(new).hexdigest() == "77210eccf20fa2467735c1ad4a31f6f184ff4531eb6bbdbc0999b70074f0fd3d"
+          assert hashlib.sha1(b"blob " + str(len(new)).encode() + bytes([0]) + new).hexdigest() == "77acabdfdb8d99ce27266415b0667e05cdf4214c"
+          assert delta["sourceRevision"] == "37bef72de5b2e95e2199fb6b094338bd16ccc410"
+          before, after = json.loads(old), json.loads(new)
+          assert before.keys() == after.keys()
+          assert [k for k in before if before[k] != after[k]] == ["inputHashes"]
+          assert before["inputHashes"].keys() == after["inputHashes"].keys()
+          assert [k for k in before["inputHashes"] if before["inputHashes"][k] != after["inputHashes"][k]] == ["NC"]
+          assert after["coverageSha256"] == hashlib.sha256(pathlib.Path("DATA_COVERAGE_REPORT.json").read_bytes()).hexdigest()
+          assert after["national"]["profiles"] == 45580
+          path.write_bytes(new)
+          PY
+          test "$(git hash-object INTELLIGENCE_ELIGIBILITY_REPORT.json)" = '77acabdfdb8d99ce27266415b0667e05cdf4214c'
+      - name: Publish report-only candidate
+        run: |
+          set -euo pipefail
+          git add -- INTELLIGENCE_ELIGIBILITY_REPORT.json
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = INTELLIGENCE_ELIGIBILITY_REPORT.json
+          test -z "$(git ls-remote origin "refs/heads/$TARGET_BRANCH")"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Synchronize exact verified North Carolina source fingerprints'
+          test "$(git rev-parse HEAD^)" = "$BASE_REVISION"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = INTELLIGENCE_ELIGIBILITY_REPORT.json
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          echo "Report-only candidate $(git rev-parse HEAD)"
+          echo "Candidate is pinned to its reviewed base; compare with current main before opening PR."

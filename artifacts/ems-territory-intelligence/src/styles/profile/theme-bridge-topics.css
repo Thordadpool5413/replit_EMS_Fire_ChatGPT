@@ -230,6 +230,11 @@
 }
 .agency-command-profile .aib-tech .aib-eqlist .aib-eq:last-child { border-bottom: 0 !important; }
 .agency-command-profile .aib-tech .aib-eq:hover { background: var(--tp-wash) !important; }
+/* Keep long model names readable instead of squeezing them beside quantities. */
+@container (max-width: 360px) {
+  .agency-command-profile .aib-tech .aib-eq { grid-template-columns: minmax(0, 1fr); }
+  .agency-command-profile .aib-tech .aib-eq-qty { grid-column: 1; justify-self: start; white-space: normal; overflow-wrap: anywhere; text-align: left; max-width: 100%; }
+}
 .agency-command-profile .aib-tech .aib-eq:has([data-category="cpr"]) { --c: var(--tp-risk); }
 .agency-command-profile .aib-tech .aib-eq:has([data-category="ventilator"]) { --c: var(--tp-ops); }
 .agency-command-profile .aib-tech .aib-eq:has([data-category="software"]) { --c: var(--tp-model); }

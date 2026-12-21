@@ -1,3 +1,4 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import {WorkspaceIcon} from './design/WorkspaceIcon';
 /**
  * @license
@@ -10,6 +11,7 @@ import { Agency } from '../types';
 import { hasAgencyFactEvidence } from '../data/agencyFactEvidence';
 import { getStateZipDenialProfileSummary } from '../services/countyDenialProfileService';
 import { MedicareDenialImportPanel } from './MedicareDenialImportPanel';
+import { NationalAmbulanceReference } from './NationalAmbulanceReference';
 import { MEDICARE_DENIAL_IMPORT_EVENT } from '../services/medicareDenialImportService';
 import { getAgencyMedicareDenialMetricForDisplay } from '../services/agencyMedicareDenialService';
 import { 
@@ -60,6 +62,9 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
     () => activeAccount ? getAgencyMedicareDenialMetricForDisplay(activeAccount) : null,
     [activeAccount, denialImportRevision],
   );
+  const opportunityValue = activeAccount
+    ? activeAccount.zollOpportunity.estimatedDealValue ?? documentedPlanningEstimate(activeAccount)
+    : null;
   const hasDecisionGradeInputs = activeAccount &&
     hasAgencyFactEvidence(activeAccount, 'frontlineApparatusStations') &&
     hasAgencyFactEvidence(activeAccount, 'annualEmergencyVolume') &&
@@ -144,8 +149,8 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
             <div className="bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/80 px-3 py-1.5 rounded-lg">
                 <span className="text-emerald-700 dark:text-emerald-300 block text-[11px] font-medium"><DataLabel kind="score">Opportunity model</DataLabel></span>
                 <span className="text-emerald-800 dark:text-emerald-400 font-semibold tabular-nums text-sm">
-                  {hasDecisionGradeInputs
-                    ? `$${(activeAccount.zollOpportunity.estimatedDealValue ?? activeAccount.zollOpportunity.projectedPipelineValue).toLocaleString()}`
+                  {hasDecisionGradeInputs && opportunityValue != null && Number.isFinite(opportunityValue) && opportunityValue >= 0
+                    ? `${opportunityValue.toLocaleString()}`
                     : 'Not calculated'}
                 </span>
             </div>
@@ -154,6 +159,8 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
       )}
 
       <MedicareDenialImportPanel agencies={agencies} />
+
+      <NationalAmbulanceReference />
 
       {/* Strategic Consultant Executive Briefing */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
@@ -199,7 +206,7 @@ export const PublicHealthcareExplorer: React.FC<PublicHealthcareExplorerProps> =
             <div className="text-xl font-[650] text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
               {NATIONAL_BENCHMARKS.averageUtsteinSurvivalRate}%
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Agencies &lt;25% need AutoPulse + Real BVM</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Population benchmark only; review local protocols and reported outcomes before evaluating equipment.</div>
           </div>
 
           <div className="bg-slate-50/70 dark:bg-slate-900 p-4">

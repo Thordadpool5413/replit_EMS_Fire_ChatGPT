@@ -5,7 +5,7 @@ import {sharedAgencyKey} from './sharedEvidence';
 import {registryClaimIndex,canCreateRegistryAccount} from './registryAccountLink';
 import {productMentions} from './nationalCompetitiveResearch';
 
-export const INVENTORY_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing'] as const;
+export const INVENTORY_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing','installed-aed'] as const;
 export type InventoryKind=typeof INVENTORY_KINDS[number];
 export type InventoryStatus='documented'|'manufacturer-review'|'review-required'|'historical'|'not-documented';
 export const INVENTORY_STATUS:Record<InventoryStatus,string>={documented:'Dated manufacturer observation','manufacturer-review':'Manufacturer needs review','review-required':'Evidence needs reconciliation',historical:'Historical evidence only','not-documented':'No local document'};

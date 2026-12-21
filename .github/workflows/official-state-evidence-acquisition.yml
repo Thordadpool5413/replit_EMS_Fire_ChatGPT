@@ -1,0 +1,37 @@
+name: Official state evidence acquisition
+on:
+  push:
+    branches: [intelligence/official-state-evidence-recovery-20261214]
+    paths:
+      - '.github/workflows/official-state-evidence-acquisition.yml'
+      - 'scripts/data/recover_official_state_evidence.py'
+      - 'scripts/data/test_recover_official_state_evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        state: [MN, WV, ID]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Test acquisition and conflict contracts
+        run: python3 -m unittest discover -s scripts/data -p 'test_recover_official_state_evidence.py'
+      - name: Ensure PDF text extractor
+        run: |
+          if ! command -v pdftotext >/dev/null; then sudo apt-get update && sudo apt-get install -y poppler-utils; fi
+      - name: Acquire official original and reconcile native source records
+        run: python3 scripts/data/recover_official_state_evidence.py --state ${{ matrix.state }} --output generated-artifacts/official-state-evidence/${{ matrix.state }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-state-evidence-${{ matrix.state }}
+          path: generated-artifacts/official-state-evidence/${{ matrix.state }}/
+          if-no-files-found: warn
+          retention-days: 30

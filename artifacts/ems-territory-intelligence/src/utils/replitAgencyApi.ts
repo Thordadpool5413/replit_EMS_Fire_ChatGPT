@@ -71,6 +71,31 @@ export async function fetchAgenciesFromReplit(stateCode?: string, county?: strin
     : agencies;
 }
 
+/** State-scoped public directory read, deliberately omitting the signed-in session. */
+export async function fetchPublicAgenciesFromReplit(stateCode: string): Promise<Agency[]> {
+  const state = stateCode.toUpperCase();
+  if (!/^[A-Z]{2}$/.test(state)) throw new Error("A valid state code is required.");
+  const agencies: Agency[] = [];
+  let cursor: string | undefined;
+  do {
+    const params = new URLSearchParams({ limit: "500", stateCode: state });
+    if (cursor) params.set("after", cursor);
+    const response = await fetch("/api/agencies?" + params, {
+      credentials: "omit",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error("Public saved provider records are unavailable (HTTP " + response.status + ").");
+    const page = await response.json() as { records?: AgencyResponse[]; nextCursor?: string | null };
+    if (!Array.isArray(page.records) || (page.nextCursor !== undefined && page.nextCursor !== null && typeof page.nextCursor !== "string")) {
+      throw new Error("The public provider directory response is invalid.");
+    }
+    agencies.push(...page.records.map(row => row.agency));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return agencies;
+}
+
 export function subscribeToReplitAgencies(
   onAgenciesUpdate: (agencies: Agency[]) => void,
   stateCode?: string,

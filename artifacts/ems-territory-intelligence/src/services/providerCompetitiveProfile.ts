@@ -5,9 +5,10 @@ import {reconcileSharedEvidence,type EvidenceReviewItem} from './sharedEvidenceR
 import {INTELLIGENCE_DEFINITIONS,definitionFor,normalizedValue,utcDay,type IntelligenceKind} from './documentedIntelligence';
 import {productMentions,assessNationalCandidates,type ResearchScope,type StateResearch} from './nationalCompetitiveResearch';
 
-export const PROVIDER_EQUIPMENT_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing'] as const;
+export const PROVIDER_EQUIPMENT_KINDS=['installed-monitor','installed-cpr','installed-ventilator','installed-epcr','installed-cad','installed-billing','installed-aed'] as const;
 export type ProviderEquipmentKind=typeof PROVIDER_EQUIPMENT_KINDS[number];
 const questions:Record<ProviderEquipmentKind,string>={
+ 'installed-aed':'Which AED models and quantities are deployed across stations, response vehicles and public access programs, and who owns and maintains them?',
  'installed-monitor':'Which monitor models are currently in service, how many, and when is replacement planned?',
  'installed-cpr':'Which mechanical CPR devices are deployed, and what is the replacement or evaluation process?',
  'installed-ventilator':'Which transport ventilators are in service, and what are the clinical and service requirements?',

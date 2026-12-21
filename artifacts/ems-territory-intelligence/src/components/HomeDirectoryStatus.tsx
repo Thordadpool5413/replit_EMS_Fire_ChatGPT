@@ -47,10 +47,10 @@ export function resolveHomeDirectoryNotice(
         }
       : {
           kind: 'empty',
-          title: 'No saved agency profiles are available yet',
+          title: 'Explore public provider profiles',
           description: publicListingCount
-            ? `${publicListingCount.toLocaleString()} public USFA and NPPES registry listings are available to browse by state. These source listings are separate from saved agency profiles and do not confirm current operations.`
-            : 'The saved agency-profile directory finished loading and returned zero records. Browse public registry listings separately; they are not saved profiles.',
+            ? `${publicListingCount.toLocaleString()} public USFA and NPPES registry listings are available. Choose a state and county to open public provider profiles and their available evidence. Saving an account is optional for public browsing.`
+            : 'Choose a state and county to open public provider profiles and their available evidence. Public browsing does not require a saved agency account.',
           loaded: 0,
         };
   }

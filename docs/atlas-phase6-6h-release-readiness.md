@@ -11,6 +11,15 @@
 - Review Drizzle's proposed changes against a restored/staging database first. Only after backup and explicit approval, run `pnpm --filter @workspace/db run push` against the intended database. Do not use push-force in production. Stop on any destructive change or unexpected schema diff.
 - Deploy reviewed code. Check `/api/healthz` (liveness) and `/api/readyz` (database connectivity and required saved-agency, session, pipeline and provider source schema columns). Readiness returns only ready/unavailable, with a bounded response and no record contents; it is not an all-feature audit.
 
+
+## Six missing workspace tables: reviewed restoration candidate
+
+Read-only production and development metadata inspection identified six missing tables: `facility_notes`, `facility_equipment_observations`, `agency_authority_observations`, `working_pipeline`, `working_pipeline_history`, and `provider_source_snapshots`.
+
+The candidate at `lib/db/migrations/reviewed/restore-six-workspace-tables.sql` is additive, follows the canonical Drizzle definitions and is not automatically applied. CI compares its columns, nullability, defaults, key constraints and indexes with the existing Drizzle-provisioned disposable service using a rolled-back fixture schema. This does not verify a production backup or restore rehearsal.
+
+Before any production action, the operator must confirm the exact existing database target, verify a restorable backup and staging restoration, compare the live metadata and proposed diff against all declared schema objects, establish a rollback and recovery record, and separately approve the migration. Do not apply this candidate if any of the six tables already exists or another unexpected difference remains. Apply only the reviewed changes in a transaction that fails on the first error. Never invoke force push or automatic schema mutation on the deployed database. Verify database permissions and actual application readiness after migration, and verify the published build revision and authorized APIs after deployment.
+
 ## Live acceptance, operator sign-off required
 
 - Signed-out public registry browsing; denied private API; exact editor/viewer grants; real Replit OIDC sign-in and sign-out.

@@ -128,8 +128,9 @@ export interface CountyHealthRecord {
   averageTransportMinutes: number | null;
   /** Per-figure provenance; absent metadata must be shown as unavailable, not inferred. */
   figureSources?: Partial<Record<CountyFigureSourceKey, CountyFigureSourceMetadata>>;
-  /** Separate official ACS estimates; these do not overwrite working-reference county figures. */
+  /** Census ACS demographics are the published county figures. Unsourced operational counts stay null. */
   acsCountyContext?: {
+    countyFips?: string;
     population: number | null;
     population65Plus: number | null;
     povertyUniverse: number | null;
@@ -254,9 +255,12 @@ export interface DocumentedTradeInOffer {
 export interface Agency {
   /** Public, source-native identity stored with the account; separate from browser-local reviews. */
   registryIdentity?: import('../services/registryAccountLink').RegistryIdentity;
+  /** Read-only transport projection; the API always derives this, never a review history. */
+  publicRegistryLinks?: import('../../../../shared/registryIdentity.mjs').PublicRegistryLinks;
   sourceCountyName?: string;
   sourceCountyFips?: string;
-  countyLocationBasis?: 'canonical-name' | 'town-crosswalk';
+  countyLocationBasis?: 'canonical-name' | 'town-crosswalk' | 'user-confirmed';
+  countyAssignmentReviewedAt?: string;
   /** Derived UI overlay metadata; imported data remains unchanged. */
   _factReviews?: import('../services/factReviewStore').FactReviewEntry[];
   _reviewOriginalValues?: Record<string, string>;
@@ -353,6 +357,9 @@ export interface Agency {
 
   // Installed Equipment Fleet (Competitive Intel)
   installedFleet: {
+    /** Independent AED inventory; optional until sourced, never copied from the monitor fleet. */
+    aedBrand?: string;
+    aedUnitsCount?: number;
     defibBrand: string; // 'Stryker LIFEPAK 15', 'Philips MRx', 'ZOLL X Series', etc.
     defibUnitsCount: number;
     defibAgeYears: number;
@@ -553,6 +560,7 @@ export type AgencyFactEvidenceKey =
   | 'annualEmergencyVolume'
   | 'apparatusBreakdown'
   | 'receivingHospitalStemi'
+  | 'aedFleet'
   | 'defibrillatorBiomedicalFleet'
   | 'maintenanceContracts'
   | 'communicationsSystems'

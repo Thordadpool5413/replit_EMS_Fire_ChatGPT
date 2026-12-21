@@ -66,7 +66,7 @@ function StationCompetitiveMap({agencies,onOpenAgency}:{agencies:Agency[];onOpen
     <p>{current.rows.length} of {chosen.length} departments returned a sample. {current.errors.length} unavailable. {result.ambiguous} duplicate station identities withheld; {result.withheldEvidence} evidence rows withheld. Sample expires after five minutes.</p>
     {current.errors.map((error,i)=><p key={i} className="text-xs break-words">{error}</p>)}
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-     <label>Equipment<select className={control} value={family} onChange={e=>setFamily(e.target.value)}><option value="all">All categories</option><option value="monitors">Monitor / defibrillator</option><option value="cpr">Mechanical CPR</option><option value="ventilators">Ventilator</option><option value="software">Software</option></select></label>
+     <label>Equipment<select className={control} value={family} onChange={e=>setFamily(e.target.value)}><option value="all">All categories</option><option value="aed">AED</option><option value="monitors">Monitor / defibrillator</option><option value="cpr">Mechanical CPR</option><option value="ventilators">Ventilator</option><option value="software">Software</option></select></label>
      <label>Observation age<select className={control} value={days} onChange={e=>setDays(Number(e.target.value))}><option value={90}>90 days</option><option value={365}>1 year</option><option value={730}>2 years</option></select></label>
      <label>Evidence<select className={control} value={presence} onChange={e=>setPresence(e.target.value)}><option value="all">All sampled stations</option>{Object.entries(STATION_STYLES).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select></label>
     </div>

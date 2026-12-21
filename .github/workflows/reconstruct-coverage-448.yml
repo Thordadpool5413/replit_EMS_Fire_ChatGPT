@@ -1,0 +1,53 @@
+name: Coverage report reconstruction
+on:
+  push:
+    branches: ['fix/coverage-reconciliation-448']
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Reconstruct and compare exact report
+        run: |
+          cp DATA_COVERAGE_REPORT.json /tmp/coverage-before.json
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          before=json.loads(Path('/tmp/coverage-before.json').read_text())
+          path=Path('DATA_COVERAGE_REPORT.json')
+          after=json.loads(path.read_text())
+          patch={}
+          for k,v in after.items():
+              if before.get(k)==v:
+                  continue
+              if k in ('states','counties'):
+                  patch[k]={key:value for key,value in v.items() if before[k].get(key)!=value}
+                  assert set(before[k])==set(v)
+              else:
+                  patch[k]=v
+          print('COVERAGE_PATCH_BEGIN')
+          print(json.dumps(patch,separators=(',',':')))
+          print('COVERAGE_PATCH_END')
+          print('COVERAGE_SHA256='+hashlib.sha256(path.read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reconstructed-public-coverage
+          path: DATA_COVERAGE_REPORT.json

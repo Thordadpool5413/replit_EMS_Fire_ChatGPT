@@ -1,8 +1,26 @@
+import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
+import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
+import {FunctionalFieldEvidence,ProviderFieldLineage} from './profile/ProviderFieldLineage';
+import {ProviderOverviewPreparation} from './profile/ProviderOverviewPreparation';
+import { NationalReconciliationPanel } from './NationalReconciliationPanel';
+import {ProviderRetainedOrganizationBilling} from './RetainedOrganizationBilling';
+import { DepartmentAwardLedger } from './profile/DepartmentAwardLedger';
+import { savedDepartmentRef, matchedWorkspaceAgency } from '../services/matchedWorkspaceFacts';
+import { departmentAliases, profileSourceKey } from '../services/departmentIdentity';
+import { ServiceBrief, DepartmentSourceFields, useDepartmentBrief } from './profile/ServiceBrief';
+import { DepartmentContacts } from './profile/DepartmentContacts';
+import { StationContactHistory } from './profile/StationContactHistory';
+import { ProviderChanges } from './profile/ProviderChanges';
+import { profileCmsLookupNpi } from '../services/cmsAmbulanceEvidence';
+import { DiscoveryCoach } from './profile/DiscoveryCoach';
+import { ProviderStory } from './profile/ProviderStory';
+import { InlineAgencyRecords } from './profile/InlineAgencyRecords';
+import { ProviderEvidenceStatus } from './PublicProviderEvidenceCoverage';
 import { ProviderSourceWorkspace } from './profile/ProviderSourceWorkspace';
 import { RegionalAedSources } from './RegionalAedSources';
 import { useAuth } from '@workspace/replit-auth-web';
 import { agencyIdentifierLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
-import { hasAgencyContractEvidence } from '../data/agencyFactEvidence';
+import { hasAgencyContractEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ProfileContactDisclosure } from './profile/ProfileContactDisclosure';
 import { AgencyIdentityStrip } from './profile/AgencyIdentityStrip';
 import { DealDiscoveryWorkspace } from './profile/DealDiscoveryWorkspace';
@@ -95,12 +113,17 @@ import { ProviderAddressLine } from './profile/ProviderAddressLine';
 import { DepartmentFacilities } from './profile/DepartmentFacilities';
 import { ProviderIntelligenceCoverage } from './profile/ProviderIntelligenceCoverage';
 import { displayedProviderLocation,useLocationRevision,locationDirections,providerAddressReview } from '../services/providerLocation';
-import { findProviderEvidence, findProviderEvidenceByConfirmedKeys, providerEvidenceFloridaLicense, providerEvidenceNpi } from '../data/providerProfileEvidence';
+import { providerEvidenceNerisId, findProviderEvidence, findProviderEvidenceByConfirmedKeys, providerEvidenceFloridaLicense, linkedBillingOrganization } from '../data/providerProfileEvidence';
 import { registryIdentityKey, registryClaims } from '../services/registryAccountLink';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import { ProviderGrants, ProviderPeople, ProviderStations, FloridaProviderContacts } from './profile/ProviderPublicSources';
-import { ProviderEquipmentFunding } from './profile/ProviderEquipmentFunding';
+import {ProviderCapitalPlanning} from './profile/ProviderCapitalPlanning';
+import { ProviderEquipmentFunding, ProviderProcurementEvidence } from './profile/ProviderEquipmentFunding';
 import { ProviderMetrics } from './profile/ProviderMetrics';
+import { ProviderCapabilities } from './profile/ProviderCapabilities';
+import { ProviderServiceClassificationView } from './profile/ProviderServiceClassificationView';
+import { classifyProviderServices } from '../services/providerServiceClassification';
+import { privateProviderSourceKindsForSection } from '../services/privateProviderSourceDisplay';
 import { ProviderCompetitiveProfile } from './profile/ProviderCompetitiveProfile';
 import { ProfileCommandOverview } from './profile/ProfileCommandOverview';
 import { ProfileAttentionSummary } from './profile/ProfileAttentionSummary';
@@ -110,6 +133,9 @@ import { AgencyAuthorityEvidence } from './profile/AgencyAuthorityEvidence';
 import { FieldNotesPanel } from './profile/FieldNotesPanel';
 import { StationEquipmentSummary } from './profile/StationEquipmentSummary';
 import { ProviderPublishedBilling } from './profile/ProviderPublishedBilling';
+import { ProviderOfficialEligibility } from './profile/ProviderOfficialEligibility';
+import { ProviderClinicalRelationship } from './profile/ProviderClinicalRelationship';
+import {PhysicianProviderNetwork} from './ClinicalEvidenceDirectory';
 import { MedicareDenialImportPanel } from './MedicareDenialImportPanel';
 import { ProviderPurchasing } from './profile/ProviderPurchasing';
 import { ProcurementTimeline } from './profile/ProcurementTimeline';
@@ -119,7 +145,7 @@ import {CmsAmbulanceEvidencePanel} from './profile/CmsAmbulanceEvidencePanel';
 import {NppesPracticeLocationsPanel} from './profile/NppesPracticeLocationsPanel';
 import {NerisProfileStations} from './profile/NerisDepartmentStations';
 import {UsfaProfileStations} from './profile/UsfaLegacyStations';
-import { FactReviewPanel } from './profile/FactReviewPanel';
+import { SavedFactReviewPanel } from './profile/FactReviewPanel';
 import { ADDRESS_CANDIDATE_FIELD } from '../services/addressCandidateValidation';
 import type { AgencySourceRecordData } from '../services/agencySourceRecordStore';
 import {
@@ -182,6 +208,7 @@ const hasReportedValue = (value: number | null | undefined): value is number =>
   value != null && Number.isFinite(value);
 
 type ProfileSection =
+  | 'discovery_coach'
   | 'activity'
   | 'overview'
   | 'equipment'
@@ -193,8 +220,9 @@ type ProfileSection =
   | 'deal_story'
   | 'evidence';
 
-const PRIMARY_PROFILE_IDS = ['overview','deal_story','equipment','decision_makers','purchasing','activity','evidence'];
+const PRIMARY_PROFILE_IDS = ['overview','discovery_coach','deal_story','equipment','decision_makers','purchasing','operations','medicare','activity','evidence'];
 const PROFILE_SECTIONS: Array<{ id: ProfileSection; label: string; short: string; purpose: string; icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }> }> = [
+  { id: 'discovery_coach', label: 'Discovery', short: 'Discovery', purpose: 'Prepare questions and practice real conversations.', icon: Sparkles },
   { id: 'activity', label: 'Activity & follow-up', short: 'Activity', purpose: 'Visit history, next actions, and notes. Unfinished notes are saved on this device.', icon: FileText },
   { id: 'overview', label: 'Overview', short: 'Overview', purpose: 'Start with recorded equipment, operating scale, key contacts and your next action.', icon: Layers },
       { id: 'equipment', label: 'Equipment & Technology', short: 'Equipment', purpose: 'Recorded devices, software, lifecycle, buy-back research and head-to-head comparison.', icon: Cpu },
@@ -294,7 +322,7 @@ function ensureCompleteAgencyData(raw: Agency): Agency {
         status: 'Award recorded — disbursement not reported' as const,
         applicationRound: a.awardNumber || 'Not reported'
       }))
-    : (raw.grantStatus?.afgAwarded && hasReportedValue(raw.grantStatus.afgFiscalYear) && hasReportedValue(raw.grantStatus.afgAwardAmount)
+    : (hasMappedAfgAward(raw) && hasReportedValue(raw.grantStatus.afgFiscalYear) && hasReportedValue(raw.grantStatus.afgAwardAmount)
         ? [
             {
               fiscalYear: raw.grantStatus.afgFiscalYear,
@@ -459,13 +487,22 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
   // Default to Overview; every topic shares one accessible content region.
   const [requestedReviewField, setRequestedReviewField] = useState<string | undefined>();
+  const department = savedDepartmentRef(rawAgency);
+  const departmentId = department && profileSourceKey(department);
+  const linkedKeys = departmentId ? [departmentId,...departmentAliases(rawAgency.stateCode,departmentId)] : [];
   const publicIdentity = rawAgency.registryIdentity;
   const identityClaims = registryClaims(rawAgency);
-  const publicEvidence = (publicIdentity && findProviderEvidence(registryIdentityKey(publicIdentity), publicIdentity.name))
+  const departmentBrief = useDepartmentBrief(department);
+  const publicEvidence = departmentBrief.data?.evidence ?? findProviderEvidenceByConfirmedKeys(linkedKeys) ?? (publicIdentity && findProviderEvidence(registryIdentityKey(publicIdentity), publicIdentity.name))
     ?? findProviderEvidenceByConfirmedKeys(identityClaims.keys.filter(key => key !== (publicIdentity && registryIdentityKey(publicIdentity))));
   const floridaLicense = publicIdentity?.sourceName === 'State EMS' && publicIdentity.stateCode === 'FL'
-    ? publicIdentity.identifier : providerEvidenceFloridaLicense(publicEvidence);
-  const linkedBillingNpi = providerEvidenceNpi(publicEvidence);
+    ? publicIdentity.identifier : providerEvidenceFloridaLicense(publicEvidence) ?? linkedKeys.find(key => key.startsWith('STATE-EMS:FL:license:'))?.split(':').pop();
+  const linkedBillingNpi = linkedBillingOrganization(departmentId ?? (publicIdentity && registryIdentityKey(publicIdentity)), publicEvidence) ??
+    linkedKeys.find(key=>key.startsWith('NPI:'))?.slice(4);
+  const savedBillingAgency = rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi };
+  const savedBillingNpi = profileCmsLookupNpi(savedBillingAgency).npi;
+  const supplementalBillingNpis = departmentBrief.data?.payments.map(({ npi }) => npi)
+    .filter(npi => npi !== savedBillingNpi) ?? [];
   const [activeSection, setActiveSection] = useState<ProfileSection>('overview');
   // Measure the sticky profile header so the topic navigation docks directly beneath it
   // on every phone width and text size instead of relying on a fixed pixel guess.
@@ -880,11 +917,11 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     {
       id: 'intel-purchasing',
       category: 'Purchasing & grant liquidity',
-      primaryFact: agency.grantStatus.afgAwarded
+      primaryFact: hasMappedAfgAward(agency)
         ? `${reportCurrency(agency.grantStatus.afgAwardAmount)} FEMA AFG award (FY${reportMetric(agency.grantStatus.afgFiscalYear)})`
         : 'Public-sector cooperative purchasing contracts are listed; verify local eligibility and terms.',
       secondaryFact: actuarialForecast.hasTcoInputs
-        ? `${formatCurrency(actuarialForecast.fiveYrTcoBase, { showSign: true })} illustrative 5-year estimate; reported unit count × benchmark service, battery, and consumables savings plus selected trade-in credit.`
+        ? `${formatCurrency(actuarialForecast.fiveYrTcoBase, { showSign: true })} illustrative 5-year estimate; reported unit count × benchmark service, battery, and consumables differences, excluding trade-in.`
         : '5-year fleet estimate not calculated: positive reported defibrillator count is unavailable.',
       whyItMatters: `Illustrative trade-in assumption: ${formatCurrency(customTradeInCredit)} per unit.`,
       nextActionLabel: 'Review purchasing',
@@ -909,7 +946,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
   // Comprehensive Evidence-Backed Account Assessment
   const accountAssessment = useMemo(() => {
-    const hasGrant = Boolean(agency.grantStatus?.afgAwarded);
+    const hasGrant = hasMappedAfgAward(agency);
     const grantAmt = agency.grantStatus?.afgAwardAmount ?? 0;
     const defibBrand = agency.installedFleet?.defibBrand || 'Not reported';
     const defibAge = agency.installedFleet?.defibAgeYears;
@@ -1101,10 +1138,6 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               {agency.agencyType && <span className="acp-type-sub">· {agency.agencyType}</span>}
             </p>
             <h1 id="acp-agency-name" className="acp-name" data-testid="text-agency-name">{agency.name}</h1>
-            <NerisProfileStations key={rawAgency.id+':neris-stations'} agency={rawAgency} directory={directoryAgencies}/>
-            <UsfaProfileStations key={rawAgency.id+':usfa-stations'} agency={rawAgency} directory={directoryAgencies}/>
-            <TexasProfileLocationEvidence key={rawAgency.id+':texas-location-review'} agency={rawAgency} directory={directoryAgencies}/>
-            <NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice'} agency={rawAgency}/>
             <ProviderAddressLine key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={()=>{setRequestedReviewField('identity.address');navigateProfileSection('evidence');}} onReviewCandidate={()=>{setRequestedReviewField(ADDRESS_CANDIDATE_FIELD);navigateProfileSection('evidence');}}/>
             {(()=>{const c=providerAddressReview(rawAgency,directoryAgencies);return c&&c.countyVerified&&!c.sharedSourcePoint?<PrivateCoordinateMap key={rawAgency.id+':'+c.sourceIdentityKey+':'+c.snapshotGeneratedAt} agencyId={rawAgency.id} candidate={c}/>:null;})()}
             <div className="acp-contact-row" aria-label="Agency contact actions">
@@ -1654,6 +1687,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             aria-label={PROFILE_SECTIONS.find(tab=>tab.id===activeSection)?.label}
             tabIndex={0}
           >
+          {activeSection === 'discovery_coach' && <DiscoveryCoach providerRef={department} billingNpi={profileCmsLookupNpi(rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : {...rawAgency,npiNumber:linkedBillingNpi}).npi} identity={publicIdentity} evidence={publicEvidence} key={rawAgency.id} agency={agency.name} />}
           {activeSection === 'overview' && (
             <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>Review individual facts and sources</button></div>
           )}
@@ -1663,7 +1697,21 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </ProfileCommandOverview>
           )}
 
+          {activeSection === 'overview' && department && <ServiceBrief record={department} name={agency.name} overview linkToPublicProfile/>}
+          {department && (activeSection==='purchasing' || activeSection==='evidence') && <DepartmentAwardLedger record={department} coverage={activeSection==='evidence'}/>}
+          {activeSection === 'decision_makers' && department && <DepartmentContacts record={department}/>}
+          {activeSection === 'operations' && department && <StationContactHistory record={department}/>}
+          {activeSection === 'medicare' && department && <ProviderRetainedOrganizationBilling key={rawAgency.id} record={department}/>}
+          {activeSection === 'evidence' && department && <><DepartmentSourceFields record={department}/><NationalReconciliationPanel record={department}/><ProviderFieldLineage record={department}/></>}
           {activeSection === 'overview' && <ProviderIntelligenceCoverage key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={openProfileSources}/>}
+          {activeSection === 'overview' && <ProviderChanges evidence={publicEvidence} />}
+          {activeSection === 'overview' && <ProviderStory key={rawAgency.id} evidence={publicEvidence} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : providerEvidenceNerisId(publicEvidence)} stationDevices={<StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />} />}
+          {activeSection === 'evidence' && <InlineAgencyRecords state={agency.stateCode} registryKey={departmentId ?? (publicIdentity && registryIdentityKey(publicIdentity))} evidence={publicEvidence} />}
+          {activeSection === 'evidence' && <ProviderCapabilities evidence={publicEvidence} />}
+          {activeSection === 'evidence' && !!publicEvidence?.medicalOversight?.length && <ProviderPeople evidence={publicEvidence} />}
+          {activeSection === 'overview' && <ProviderEvidenceStatus evidence={publicEvidence} />}
+          {activeSection === 'overview' && <ProviderCapitalPlanning evidence={publicEvidence}/>}
+          {activeSection === 'overview' && department && <ProviderOverviewPreparation key={rawAgency.id} record={department}/>}
           {activeSection === 'overview' && <ProviderCardIntelligence agency={agency} />}
           {activeSection === 'overview' && <DepartmentFacilities key={rawAgency.id} agency={rawAgency} onReview={openProfileSources}/>}
 
@@ -1688,6 +1736,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'equipment' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="inventory" />}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length) ?
             <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} /></div> : null}
+          {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
+          {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
+          {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
+            <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} equipmentContext={<ProviderStory evidence={publicEvidence} topic="Equipment" />} /></div> : null}
           {activeSection === 'equipment' && <><RegionalAedSources state={agency.stateCode} county={publicIdentity?.countyFips ?? geographicLinks.find(link => link.relationship === 'located-at' && link.level === 'county' && link.matchBasis === 'source-id')?.sourceGeographyId} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : undefined} profile /><StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />
             <ReviewedLifecycleTimeline agency={rawAgency} directory={directoryAgencies} /></>}
           {activeSection === 'equipment' && <ProviderCompetitiveProfile agency={rawAgency} directory={directoryAgencies} view="equipment" onOpenSources={openProfileSources}/>}
@@ -1701,17 +1753,31 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <div className="profile-deal-workspace" data-testid="profile-deal-story">
               <PreCallPlanner key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onOpenSources={openProfileSources}/>
               <ReviewedPreCallPlanner key={'reviewed:'+rawAgency.id} agency={rawAgency} directory={directoryAgencies} onOpenSources={openProfileSources} onCreateTask={onCreateFollowUp}/>
-              <DealDiscoveryWorkspace agency={agency} onCreateTask={onCreateFollowUp}/>
+              <DealDiscoveryWorkspace key={rawAgency.id} agency={agency} sourceRecord={department&&matchedWorkspaceAgency(department,directoryAgencies)?.id===rawAgency.id?department:undefined} onCreateTask={onCreateFollowUp}/>
               <DealStoryBriefingView key={agency.id} agency={agency} variant="full" onOpenDossier={() => setShowDossierModal(true)} />
             </div>
           )}
           {activeSection === 'purchasing' && <ProviderSourceWorkspace agencyId={rawAgency.id} kind="purchases" />}
+          {activeSection === 'purchasing' && <ProviderStory evidence={publicEvidence} topic="Funding" />}
+          {activeSection === 'purchasing' && <ProviderProcurementEvidence evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderPurchasing registryKey={publicEvidence?.registryKey ?? (publicIdentity && registryIdentityKey(publicIdentity))} />}
           {activeSection === 'purchasing' && <ProviderGrants state={agency.stateCode} name={publicIdentity?.name ?? agency.name} evidence={publicEvidence} />}
           {activeSection === 'purchasing' && <ProviderCompetitiveProfile agency={rawAgency} directory={directoryAgencies} view="purchasing" onOpenSources={openProfileSources}/>}
           {activeSection === 'purchasing' && (
             <AgencyIntelligenceBrief view="purchasing" agency={agency} renderFactTag={(field) => <FactVerificationTag agency={agency} field={field} />} onOpenSources={openProfileSources} />
           )}
+          {activeSection === 'operations' && <>
+            <NerisProfileStations key={rawAgency.id+':neris-stations'} agency={rawAgency} directory={directoryAgencies}/>
+            <UsfaProfileStations key={rawAgency.id+':usfa-stations'} agency={rawAgency} directory={directoryAgencies}/>
+            <TexasProfileLocationEvidence key={rawAgency.id+':texas-location-review'} agency={rawAgency} directory={directoryAgencies}/>
+            <NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice'} agency={savedBillingAgency}/>
+            {supplementalBillingNpis.map(npi=><NppesPracticeLocationsPanel key={rawAgency.id+':nppes-practice:'+npi} sourceNpi={npi} state={rawAgency.stateCode}/>)}
+          </>}
+          {activeSection === 'operations' && !!publicEvidence?.operations?.length && <section className="pr-panel">
+            <h2 className="pr-icon-heading"><Activity size={20} aria-hidden="true" /> Published department operations</h2>
+            <ProviderMetrics metrics={publicEvidence.operations} />
+          </section>}
+          {activeSection === 'operations' && <>{(department||publicEvidence?.serviceCapabilities?.length) ? <ProviderServiceClassificationView record={department} service={classifyProviderServices(departmentBrief.data?.records??[],publicEvidence)}/> : null}<ProviderCapabilities evidence={publicEvidence}/><UsfaOperationsEvidence data={departmentBrief.data?.ops}/></>}
           {activeSection === 'operations' && publicIdentity && <ProviderStations
             profile={{ identity: publicIdentity, registryKey: registryIdentityKey(publicIdentity) }} evidence={publicEvidence}
           />}
@@ -1720,8 +1786,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
 
           {/* TOPIC 4: DECISION MAKERS & AUTHORIZED COMMAND ROSTER */}
-          {showSection('leadership') && publicEvidence?.contacts?.length ? <ProviderPeople evidence={publicEvidence} /> : null}
-          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agencyId={rawAgency.id} autoLoad/></>}
+          {showSection('leadership') && (publicEvidence?.contacts?.length || publicEvidence?.medicalOversight?.length) ? <ProviderPeople evidence={publicEvidence} /> : null}
+          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agency={rawAgency} autoLoad/></>}
 
           {showSection('battlecard') && (<ProfileDetail testId="detail-battlecard" icon={Scale} tone="navy" kind="reference" title="Head-to-head comparison" summary={`Recorded incumbent ${agency.installedFleet.defibBrand} vs. benchmark alternative · manufacturer claims, not agency outcomes`}>
           {/* 2. Competitive Battlecard & Head-to-Head Spec Matrix Section */}
@@ -1828,11 +1894,12 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           )}
           </ProfileDetail>)}
 
+                {showSection('clinical') && <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>}
                 {showSection('clinical') && publicEvidence?.quality?.length ? (
                   <section className="pr-panel"><h3 className="pr-icon-heading"><HeartPulse size={19} aria-hidden="true" /> Published department quality &amp; outcomes</h3>
                     <ProviderMetrics metrics={publicEvidence.quality} /></section>
                 ) : null}
-                {showSection('clinical') && (<ProfileDetail testId="detail-clinical" icon={HeartPulse} tone="red" kind="reported" title="Clinical performance & quality measures" summary="Survival funnel, quality measures and protocol alignment. Modeled uplift is labeled and never an achieved outcome.">
+                {showSection('clinical') && (<ProfileDetail testId="detail-clinical" icon={HeartPulse} tone="red" kind="reported" defaultOpen title="Clinical performance & quality measures" summary="Survival funnel, quality measures and protocol alignment. Modeled uplift is labeled and never an achieved outcome.">
         {/* SECTION: CLINICAL EMERGENCY PERFORMANCE, QUALITY & PATIENT OUTCOMES */}
         {showSection('clinical') &&
           !(
@@ -2037,6 +2104,15 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : { ...rawAgency, npiNumber: linkedBillingNpi }} autoLoad/>}
                 {activeSection === 'medicare' && <>
                   <ProviderPublishedBilling evidence={publicEvidence} />
+                  <ProviderBillingImport agency={agency} />
+                {activeSection === 'medicare' && <CmsAmbulanceEvidencePanel key={rawAgency.id+':'+(rawAgency.npiNumber??'')+':'+(rawAgency.registryIdentity?.identifier??'')} agency={savedBillingAgency} autoLoad/>}
+                {activeSection === 'medicare' && <>
+                  <><ProviderClinicalRelationship evidence={publicEvidence} loading={departmentBrief.isPending && Boolean(department)}/><PhysicianProviderNetwork evidence={publicEvidence} record={department}/></>
+                  <ProviderOfficialEligibility record={department} kind="enrollment"/>
+                  <ProviderPublishedBilling evidence={publicEvidence} />
+                  {supplementalBillingNpis.map(npi => <CmsAmbulanceEvidencePanel key={npi} sourceNpi={npi} autoLoad
+                    matchSourceUrl={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.corroborationUrl : undefined}
+                    matchBasis={departmentBrief.data?.billingLink?.npi === npi ? departmentBrief.data.billingLink.matchBasis : undefined} />)}
                   <ProviderBillingImport agency={rawAgency} />
                 </>}
                 {activeSection === 'medicare' && (
@@ -2087,7 +2163,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-[#0F172A]">
-                    <DataLabel kind="claims">Procedure-Level HCPCS Ambulance Fee Schedule &amp; CMS GADCS 10% Penalty Exposure</DataLabel>
+                    <DataLabel kind="claims">Illustrative HCPCS and GADCS Scenario (not observed billing)</DataLabel>
                   </h3>
                   <p className="text-xs text-slate-500">
                     {hcpcsModel ? <>{hcpcsModel.gadcs.cohortWave} · Readiness: <strong className="text-[#0F172A]">{hcpcsModel.gadcs.reportingReadinessStatus}</strong> · {hcpcsModel.gadcs.keyComplianceGap}</> : <span data-testid="text-gadcs-missing-reason">Cohort, readiness and penalty exposure: {MISSING_INPUT_COPY.medicareInputs.toLowerCase()}.</span>}
@@ -2099,7 +2175,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">
-                  GADCS 10% Medicare Penalty Risk: {hcpcsModel ? `-$${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr` : 'Pending inputs'}
+                  Illustrative 10% of modeled Medicare amount (not assessed): {hcpcsModel ? `$${hcpcsModel.gadcs.gadcs10PctPenaltyExposure.toLocaleString()}/yr` : 'Pending inputs'}
                 </span>
               </div>
 
@@ -2649,7 +2725,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                     FEMA Assistance to Firefighters Grant (AFG)
                   </div>
                   <div className="text-base font-bold text-slate-900 dark:text-white">
-                    {agency.grantStatus.afgAwarded ? (
+                    {hasMappedAfgAward(agency) ? (
                       <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-mono tabular-nums">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Awarded: {reportCurrency(agency.grantStatus.afgAwardAmount)} (FY {reportMetric(agency.grantStatus.afgFiscalYear)})</span>
@@ -2892,7 +2968,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
                 {activeSection === 'evidence' && (
           <section className="acp-fact-review" aria-label="Fact review" data-testid="section-fact-review">
-            <FactReviewPanel key={agency.id+':'+(requestedReviewField??'default')} agency={agency} requestedFieldId={requestedReviewField} addressCandidate={providerAddressReview(rawAgency,directoryAgencies)} />
+            <SavedFactReviewPanel record={department} key={agency.id+':'+(requestedReviewField??'default')} agency={agency} requestedFieldId={requestedReviewField} addressCandidate={providerAddressReview(rawAgency,directoryAgencies)} />
           </section>
         )}
 
@@ -3102,7 +3178,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   <tr>
                     <td className="font-semibold text-[#14283F] dark:text-white">FEMA AFG &amp; SAFER Grants</td>
                     <td className="pi-data-table font-semibold">
-                      {agency.grantStatus.afgAwarded
+                      {hasMappedAfgAward(agency)
                         ? `${formatCurrency(agency.grantStatus.afgAwardAmount, { compact: false })} (FY${agency.grantStatus.afgFiscalYear})`
                         : 'No award listed in the agency record'}
                     </td>
@@ -3213,6 +3289,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           </details>
         )}
 
+        {activeSection === 'evidence' && <ProviderOfficialEligibility record={department} kind="credential"/>}
         {(activeSection === 'medicare' || activeSection === 'evidence') && (
         <section
           aria-label="Additional profile details"
@@ -3252,7 +3329,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 {agency.name}
               </div>
               <div className="text-[11px] text-[#53657B] dark:text-slate-400 truncate">
-                {agency.city}, {agency.stateCode} · <span className="tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{formatCurrency(agency.zollOpportunity.projectedPipelineValue)} pipeline</span>
+                {agency.city}, {agency.stateCode} · <span className="tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">{documentedPlanningEstimate(agency) !== null ? `${formatCurrency(agency.zollOpportunity.projectedPipelineValue)} planning estimate` : 'Planning estimate unavailable'}</span>
               </div>
             </div>
 
@@ -3538,6 +3615,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 function ProviderBillingImport({ agency }: { agency: Agency }) {
   const { user } = useAuth();
   if (!user) return null;
+  return <details className="pr-panel">
+    <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>
+    <MedicareDenialImportPanel agencies={[agency]} />
+  </details>;
   return <>
     <details className="pr-panel">
       <summary className="font-semibold">Import authorized aggregate Medicare denial records</summary>

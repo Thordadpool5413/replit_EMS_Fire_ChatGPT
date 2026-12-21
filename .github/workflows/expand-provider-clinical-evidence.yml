@@ -1,0 +1,109 @@
+name: Expand provider clinical intelligence
+on:
+  push:
+    branches: [clinical-intelligence/provider-enrichment-20261202]
+    paths:
+      - '.github/workflows/expand-provider-clinical-evidence.yml'
+      - 'scripts/data/expand_provider_clinical_evidence.py'
+      - 'research/clinical-intelligence/mo-medical-direction-2026-12-02.json'
+      - 'research/clinical-intelligence/ohiohealth-medical-direction-2026-12-02.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: provider-clinical-enrichment
+  cancel-in-progress: false
+jobs:
+  enrich:
+    if: github.ref == 'refs/heads/clinical-intelligence/provider-enrichment-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Assemble existing canonical provider directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/enrichment-baseline"
+          pnpm --filter @workspace/scripts exec tsx ../artifacts/ems-territory-intelligence/build/assembleProviders.ts "$RUNNER_TEMP/enrichment-baseline"
+      - name: Reconcile actual source records and generate supplemental provider evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/enrichment-result"
+          cp DATA_COVERAGE_REPORT.json "$RUNNER_TEMP/enrichment-result/coverage-before.json"
+          python3 scripts/data/expand_provider_clinical_evidence.py --directory "$RUNNER_TEMP/enrichment-baseline" --audit "$RUNNER_TEMP/enrichment-result/mapping-audit.json"
+          cp "$RUNNER_TEMP/enrichment-result/mapping-audit.json" docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json
+      - name: Test existing application and type safety
+        run: |
+          node scripts/test-ems-unit.mjs
+          pnpm run typecheck
+      - name: Build application with new evidence
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Validate exact provider presence and regenerate coverage report
+        run: |
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-project-coverage.py --check
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          python3 - <<'PY'
+          import json,pathlib,os
+          root=pathlib.Path('artifacts/ems-territory-intelligence')
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'enrichment-result'
+          base=read=lambda p:json.loads(p.read_text())
+          old=base(out/'coverage-before.json')
+          new=base(pathlib.Path('DATA_COVERAGE_REPORT.json'))
+          audit=base(out/'mapping-audit.json')
+          evidence=base(root/'src/data/providerSupplementalClinicalEvidence.json')
+          p=root/'dist/public/data/providers'
+          actual={}
+          for f in sorted(p.glob('??.json')):
+              presence=base(p/('evidence-presence-'+f.stem+'.json'))
+              for r in base(f):
+                  ref=r['ref'];s=ref['source'];i=ref['id'];st=ref['state']
+                  k=i.replace('usfa:','FDID:',1).replace('nppes:','NPI:',1) if s=='registry' else 'NERIS:'+i if s=='neris' else 'STATE-EMS:'+st+':'+('license' if st in ('FL','MA') else 'agency-code')+':'+i if s=='state-ems' else i
+                  assert k not in actual
+                  actual[k]=presence[s+'/'+i]
+          assert len(actual)==45580
+          for e in evidence:
+              flags=actual[e['registryKey']]
+              if e.get('medicalOversight'):assert 'medicalOversight' in flags and 'resolvedOversightPhysician' not in flags,(e['registryKey'],flags)
+              if e.get('quality'):assert 'providerClinicalObservation' in flags,(e['registryKey'],flags)
+          for k in ['FDID:CA:43060','FDID:FL:16072','FDID:NC:00102']:assert 'providerClinicalObservation' in actual[k]
+          assert old['geography']==new['geography'] and old['countyColumns']==new['countyColumns']
+          delta={k:v-old['national'][k] for k,v in new['national'].items() if v!=old['national'][k]}
+          assert delta['medicalOversight']==audit['newMedicalOversightProfiles'],delta
+          assert delta['providerClinicalObservation']==3,delta
+          assert all(v>=0 and k in ('brief.people','brief.quality','medicalOversight','providerClinicalObservation') for k,v in delta.items()),delta
+          for st,v in new['states'].items():
+              for k,n in v.items():assert n>=old['states'][st][k],(st,k)
+          for fips,v in new['counties'].items():
+              assert all(a>=b for a,b in zip(v,old['counties'][fips])),fips
+          result={'nationalDelta':delta,'national':new['national'],'mappedProviderKeys':len(evidence),'stateDeltas':{st:{k:v-old['states'][st][k] for k,v in vals.items() if v!=old['states'][st][k]} for st,vals in new['states'].items()}}
+          (out/'built-coverage-audit.json').write_text(json.dumps(result,indent=2)+'\n')
+          pathlib.Path('docs/clinical-intelligence/2026-12-02-provider-enrichment-built-audit.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(delta,indent=2))
+          PY
+      - name: Commit only validated source and coverage changes
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DATA_COVERAGE_REPORT.json artifacts/ems-territory-intelligence/src/data/providerSupplementalClinicalEvidence.json artifacts/ems-territory-intelligence/src/data/providerProfileEvidence.ts artifacts/ems-territory-intelligence/src/data/departmentPublishedReports.ts docs/clinical-intelligence/2026-12-02-provider-enrichment-audit.json docs/clinical-intelligence/2026-12-02-provider-enrichment-built-audit.json
+          git diff --cached --check
+          git commit -m 'Integrate additional state-specific medical direction and clinical evidence'
+          git push origin HEAD:refs/heads/clinical-intelligence/provider-enrichment-20261202
+          git rev-parse HEAD > "$RUNNER_TEMP/enrichment-result/commit.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provider-clinical-enrichment-audit
+          path: ${{ runner.temp }}/enrichment-result
+          if-no-files-found: warn
+          retention-days: 30

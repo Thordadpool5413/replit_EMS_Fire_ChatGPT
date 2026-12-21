@@ -1,0 +1,115 @@
+{
+  "source": "USAspending",
+  "checkpointRun": 47891050895,
+  "artifactId": 16091979591,
+  "checkpointZipSha256": "59df6680598fa6f0bd995c7afffe697ee9e3428ee1a584cb4a3819ba06fc50d0",
+  "observedOn": "2026-12-08",
+  "scope": "Terminal source responses recovered independently by exact original download ID; no new requests, no CSV records, no provider closures.",
+  "jobs": [
+    {
+      "label": "contracts-1",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeTransactionsAndSubawards_2026-12-07_H18M17S10367151.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeTransactionsAndSubawards_2026-12-07_H18M17S10367151.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeTransactionsAndSubawards_2026-12-07_H18M17S10367151.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "6715.612437"
+      }
+    },
+    {
+      "label": "contracts-2",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeTransactionsAndSubawards_2026-12-07_H18M18S18218631.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeTransactionsAndSubawards_2026-12-07_H18M18S18218631.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeTransactionsAndSubawards_2026-12-07_H18M18S18218631.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "6929.695744"
+      }
+    },
+    {
+      "label": "contracts-3",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeTransactionsAndSubawards_2026-12-07_H18M19S29913815.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeTransactionsAndSubawards_2026-12-07_H18M19S29913815.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeTransactionsAndSubawards_2026-12-07_H18M19S29913815.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "8916.932251"
+      }
+    },
+    {
+      "label": "contracts-4",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeTransactionsAndSubawards_2026-12-07_H18M20S37415467.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeTransactionsAndSubawards_2026-12-07_H18M20S37415467.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeTransactionsAndSubawards_2026-12-07_H18M20S37415467.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "6531.310824"
+      }
+    },
+    {
+      "label": "grants-1",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeAwardSummariesAndSubawards_2026-12-07_H18M21S43818757.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeAwardSummariesAndSubawards_2026-12-07_H18M21S43818757.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeAwardSummariesAndSubawards_2026-12-07_H18M21S43818757.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "6609.652023"
+      }
+    },
+    {
+      "label": "grants-2",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeAwardSummariesAndSubawards_2026-12-07_H18M22S50001592.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeAwardSummariesAndSubawards_2026-12-07_H18M22S50001592.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeAwardSummariesAndSubawards_2026-12-07_H18M22S50001592.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "9139.480094"
+      }
+    },
+    {
+      "label": "grants-3",
+      "statusUrl": "https://api.usaspending.gov/api/v2/download/status?file_name=PrimeAwardSummariesAndSubawards_2026-12-07_H18M23S55739708.zip",
+      "httpStatus": 200,
+      "response": {
+        "status": "failed",
+        "message": "An error occurred.",
+        "file_name": "PrimeAwardSummariesAndSubawards_2026-12-07_H18M23S55739708.zip",
+        "file_url": "https://files.usaspending.gov/generated_downloads/PrimeAwardSummariesAndSubawards_2026-12-07_H18M23S55739708.zip",
+        "total_size": null,
+        "total_columns": 0,
+        "total_rows": 0,
+        "seconds_elapsed": "6467.647129"
+      }
+    }
+  ]
+}

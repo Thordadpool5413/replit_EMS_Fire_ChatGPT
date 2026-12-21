@@ -1,5 +1,6 @@
-import { activeProviderRecords } from '../utils/providerRecordTrust';
+import { matchesAgencyScope, activeProviderRecords } from '../utils/providerRecordTrust';
 import { normalizeCountyName } from '../utils/countyIdentity';
+import { getZipCodesForState, searchLocations } from '../data/nationalZipCityRegistry';
 import { filterSavedAgencyRecordsForJurisdiction } from '../utils/countyAgencySelection';
 /**
  * @license
@@ -66,6 +67,8 @@ class TerritoryIntelligenceService {
    */
   public getCountyRecord(stateCode: string, countyName: string): ComprehensiveCountyRecord | undefined {
     const counties = this.getCountiesForState(stateCode);
+    const fips = countyName.trim();
+    if (/^\d{5}$/.test(fips)) return counties.find(c => c.countyFips === fips);
     const clean = normalizeCountyName(countyName);
     const matches = counties.filter(c => [c.countyName, c.rawName, ...(c.aliases ?? [])].some(name => normalizeCountyName(name) === clean));
     return matches.length === 1 ? matches[0] : undefined;
@@ -279,13 +282,7 @@ class TerritoryIntelligenceService {
   public filterByCategory(list: Agency[], categoryFilter: 'all' | 'ems' | 'fire'): Agency[] {
     list = activeProviderRecords(list);
     if (categoryFilter === 'all') return list;
-    if (categoryFilter === 'ems') {
-      return list.filter(a => (a.providerCategory ? a.providerCategory.toLowerCase() === 'ems' : !a.agencyType.toLowerCase().includes('fire')));
-    }
-    if (categoryFilter === 'fire') {
-      return list.filter(a => (a.providerCategory ? a.providerCategory.toLowerCase() === 'fire' : a.agencyType.toLowerCase().includes('fire')));
-    }
-    return list;
+    return list.filter(a => matchesAgencyScope(a, categoryFilter));
   }
 
   /**
@@ -346,22 +343,11 @@ class TerritoryIntelligenceService {
   }
 
   public getZipCodesForLocation(stateCode: string, countyName?: string): string[] {
-    const sc = stateCode.toUpperCase().trim();
-    if (!sc || sc === 'all') return ['90210', '10001', '60601', '75001', '30303', '33101', '44114', '98101'];
-
-    if (countyName && countyName !== 'all') {
-      const county = this.getCountyRecord(sc, countyName);
-      if (county && county.primaryZipCodes) {
-        return county.primaryZipCodes;
-      }
-    }
-
-    const stSummary = ALL_50_STATES_SUMMARIES[sc];
-    if (stSummary && stSummary.primaryZipPrefixes) {
-      return stSummary.primaryZipPrefixes.map(p => `${p}01`);
-    }
-
-    return [];
+    const sc = stateCode.trim().toUpperCase() || 'ALL';
+    const county = countyName && countyName.toLowerCase() !== 'all' ? this.getCountyRecord(sc, countyName) : undefined;
+    if (countyName && countyName.toLowerCase() !== 'all' && !county) return [];
+    return [...new Set(getZipCodesForState(sc)
+      .filter(row => !county || row.fipsCounty === county.countyFips).map(row => row.zipCode))];
   }
 
   /**
@@ -389,62 +375,17 @@ class TerritoryIntelligenceService {
     sublabel: string;
     stateCode: string;
     countyName: string;
+    countyFips: string;
     cityName: string;
     zipCode?: string;
   }> {
-    const q = query.toLowerCase().trim();
-    if (!q) return [];
-
-    const results: Array<{
-      type: 'county' | 'city' | 'zip';
-      label: string;
-      sublabel: string;
-      stateCode: string;
-      countyName: string;
-      cityName: string;
-      zipCode?: string;
-    }> = [];
-
-    for (const county of ALL_NATIONWIDE_COUNTIES) {
-      if (results.length >= limit) break;
-      if (
-        county.countyName.toLowerCase().includes(q) ||
-        county.rawName.toLowerCase().includes(q) ||
-        county.countySeat.toLowerCase().includes(q) ||
-        county.countyFips.includes(q)
-      ) {
-        results.push({
-          type: 'county',
-          label: `${county.countyName}, ${county.stateCode}`,
-          sublabel: `Pop: ${(county.population == null ? 'not available' : county.population.toLocaleString())} • Seat: ${county.countySeat} • Cities: ${county.cities.length}`,
-          stateCode: county.stateCode,
-          countyName: county.countyName,
-          cityName: county.countySeat
-        });
-      }
-    }
-
-    if (results.length < limit) {
-      for (const [st, cities] of Object.entries(ALL_CITIES_BY_STATE)) {
-        if (results.length >= limit) break;
-        for (const city of cities) {
-          if (city.toLowerCase().includes(q)) {
-            const county = this.countyIndex.get(st)?.find(c => c.cities && c.cities.includes(city));
-            results.push({
-              type: 'city',
-              label: `${city}, ${st}`,
-              sublabel: `${county ? county.countyName : 'County Jurisdiction'} • Official US Census & District Roster`,
-              stateCode: st,
-              countyName: county ? county.countyName : `${city} County`,
-              cityName: city
-            });
-            if (results.length >= limit) break;
-          }
-        }
-      }
-    }
-
-    return results;
+    return searchLocations(query, limit).map(row => ({
+      type: row.kind,
+      label: (row.kind === 'zip' ? row.zipCode + ' · ' + row.county : row.kind === 'city' ? row.city : row.county) + ', ' + row.stateCode,
+      sublabel: row.county + ' · FIPS ' + row.fipsCounty + ' · ' + row.basis,
+      stateCode: row.stateCode, countyName: row.county, countyFips: row.fipsCounty,
+      cityName: row.city, ...(row.zipCode ? {zipCode: row.zipCode} : {}),
+    }));
   }
 }
 

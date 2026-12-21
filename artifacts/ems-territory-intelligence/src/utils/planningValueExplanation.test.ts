@@ -79,3 +79,24 @@ test('flags estimates that do not reproduce from their attached model inputs', (
 
   assert.equal(explanation.status, 'value_mismatch');
 });
+
+test('rounds at half a unit and rejects invalid models even when the dollar amount agrees', () => {
+  const check = (populationInput: number, minimumModeledUnits: number, projectedPipelineValue: number) =>
+    getPlanningValueExplanation(agency({
+      zollOpportunity: { projectedPipelineValue },
+      planningValueModel: {
+        modelId: 'national_provider_population_proxy_v1',
+        populationBasis: 'provider_population_proxy',
+        populationInput, minimumModeledUnits, populationPerModeledUnit: 13000,
+        dollarsPerModeledUnit: 42000, period: null,
+      },
+    }));
+  assert.equal(check(32499, 2, 84000).status, 'documented_method');
+  assert.equal(check(32500, 2, 126000).status, 'documented_method');
+  assert.equal(check(32500, 2, 84000).status, 'value_mismatch');
+  assert.equal(check(0, 0, 0).status, 'documented_method');
+  assert.equal(check(-1, 2, 84000).status, 'method_missing');
+  assert.equal(check(39000, -1, 126000).status, 'method_missing');
+  assert.equal(check(39000, 1.5, 126000).status, 'method_missing');
+  assert.equal(check(39000, 2, Infinity).status, 'method_missing');
+});

@@ -1,5 +1,5 @@
 import { requiresAgencyFieldEvidence } from './providerRecordTrust';
-import { hasMappedFactSource } from '../data/agencyFactEvidence';
+import { hasMappedAfgAward, hasMappedFederalGrantStatus, hasMappedFactSource } from '../data/agencyFactEvidence';
 import type { Agency, AgencyFactEvidenceKey, PredictiveWeights } from '../types';
 
 export const DEFAULT_WEIGHTS: PredictiveWeights = {
@@ -46,15 +46,16 @@ export interface PulseIqWeightDetail {
 export const PULSE_IQ_FACTOR_RULES: Record<PulseIqFactorEvaluation['key'], string> = {
   fleet: 'Competitor monitor: 100 at 9+ years, 85 at 7–8, 65 at 5–6, otherwise 40. ZOLL monitor: 75 at 7+ years, otherwise 30.',
   clinical: 'Annual cardiac arrests: 100 at 1,800+, 85 at 1,000–1,799, 70 at 500–999, otherwise 50.',
-  grant: 'AFG award: 100. Otherwise active SAFER grant: 60. Neither recorded: 25.',
+  grant: 'AFG award: 100. Otherwise active SAFER grant: 60. Both explicitly negative: 25. Missing status earns no points.',
   software: 'Any listed ZOLL billing or ePCR software: 35. Otherwise: 95. Missing software names earn no points.'
 };
 
+const validWeight=(value:number|undefined,fallback:number)=>typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.min(value,100):fallback;
 const getActiveWeights = (weights: PredictiveWeights = DEFAULT_WEIGHTS) => [
-  { key: 'fleet' as const, label: 'Fleet replacement pressure', weight: typeof weights?.fleetAgeWeight === 'number' ? weights.fleetAgeWeight : DEFAULT_WEIGHTS.fleetAgeWeight },
-  { key: 'clinical' as const, label: 'Clinical call volume', weight: typeof weights?.cardiacVolumeWeight === 'number' ? weights.cardiacVolumeWeight : DEFAULT_WEIGHTS.cardiacVolumeWeight },
-  { key: 'grant' as const, label: 'Grant readiness', weight: typeof weights?.grantAwardWeight === 'number' ? weights.grantAwardWeight : DEFAULT_WEIGHTS.grantAwardWeight },
-  { key: 'software' as const, label: 'Software whitespace', weight: typeof weights?.softwareWhitespaceWeight === 'number' ? weights.softwareWhitespaceWeight : DEFAULT_WEIGHTS.softwareWhitespaceWeight }
+  { key: 'fleet' as const, label: 'Fleet replacement pressure', weight: validWeight(weights?.fleetAgeWeight, DEFAULT_WEIGHTS.fleetAgeWeight) },
+  { key: 'clinical' as const, label: 'Clinical call volume', weight: validWeight(weights?.cardiacVolumeWeight, DEFAULT_WEIGHTS.cardiacVolumeWeight) },
+  { key: 'grant' as const, label: 'Grant readiness', weight: validWeight(weights?.grantAwardWeight, DEFAULT_WEIGHTS.grantAwardWeight) },
+  { key: 'software' as const, label: 'Software whitespace', weight: validWeight(weights?.softwareWhitespaceWeight, DEFAULT_WEIGHTS.softwareWhitespaceWeight) }
 ];
 
 export function getPulseIqWeightDetails(weights: PredictiveWeights = DEFAULT_WEIGHTS): {
@@ -91,22 +92,28 @@ export function evaluatePulseIqFactors(
 
   const age = agency.installedFleet?.defibAgeYears ?? 0;
   const brand = agency.installedFleet?.defibBrand || '';
-  const isCompetitor = !brand.includes('ZOLL');
+  const isCompetitor = !/\bzoll\b/i.test(brand);
   const fleetScore = isCompetitor
     ? age >= 9 ? 100 : age >= 7 ? 85 : age >= 5 ? 65 : 40
     : age >= 7 ? 75 : 30;
 
   const cardiac = agency.annualCardiacArrestCalls ?? 0;
   const cardiacScore = cardiac >= 1800 ? 100 : cardiac >= 1000 ? 85 : cardiac >= 500 ? 70 : 50;
-  const grantScore = agency.grantStatus?.afgAwarded
+  const grantStatusMapped = hasMappedFederalGrantStatus(agency);
+  const grantAwarded = hasMappedAfgAward(agency);
+  // A linked grant document alone says nothing about either status flag.
+  const afg = agency.grantStatus?.afgAwarded;
+  const safer = agency.grantStatus?.saferGrantActive;
+  const grantReported = grantStatusMapped && (grantAwarded || safer === true || (afg === false && safer === false));
+  const grantScore = grantAwarded
     ? 100
-    : agency.grantStatus?.saferGrantActive
+    : grantStatusMapped && agency.grantStatus?.saferGrantActive === true
       ? 60
       : 25;
 
   const billingSoftware = agency.installedFleet?.billingSoftware || '';
   const epcrSoftware = agency.installedFleet?.epcrCadSoftware || '';
-  const softwareScore = billingSoftware.includes('ZOLL') || epcrSoftware.includes('ZOLL') ? 35 : 95;
+  const softwareScore = /\bzoll\b/i.test(billingSoftware) || /\bzoll\b/i.test(epcrSoftware) ? 35 : 95;
 
   const factors: Array<{
     key: PulseIqFactorEvaluation['key'];
@@ -129,13 +136,13 @@ export function evaluatePulseIqFactors(
           label: 'Defibrillator age',
           valueUsed: agency.installedFleet?.defibAgeYears == null ? 'Not reported' : `${age} years`,
           sourceKey: 'defibrillatorBiomedicalFleet',
-          usedDefault: agency.installedFleet?.defibAgeYears == null
+          usedDefault: agency.installedFleet?.defibAgeYears == null || !Number.isFinite(age) || age < 0
         },
         {
           label: 'Monitor vendor',
           valueUsed: brand || 'Not reported',
           sourceKey: 'monitorModelTransition',
-          usedDefault: !agency.installedFleet?.defibBrand
+          usedDefault: !brand.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(brand.trim())
         }
       ]
     },
@@ -150,7 +157,7 @@ export function evaluatePulseIqFactors(
         label: 'Annual cardiac arrests',
         valueUsed: agency.annualCardiacArrestCalls == null ? 'Not reported' : `${cardiac.toLocaleString()} calls/year`,
         sourceKey: 'clinicalOutcomes',
-        usedDefault: agency.annualCardiacArrestCalls == null
+        usedDefault: agency.annualCardiacArrestCalls == null || !Number.isSafeInteger(cardiac) || cardiac < 0
       }]
     },
     {
@@ -162,9 +169,11 @@ export function evaluatePulseIqFactors(
       method: PULSE_IQ_FACTOR_RULES.grant,
       inputs: [{
         label: 'Grant status used',
-        valueUsed: `${agency.grantStatus?.afgAwarded ? 'AFG awarded' : 'No AFG award recorded'} · ${agency.grantStatus?.saferGrantActive ? 'SAFER active' : 'No active SAFER grant recorded'}`,
+        valueUsed: !grantStatusMapped
+          ? 'Grant status not source-linked'
+          : `${afg === true ? 'AFG awarded' : afg === false ? 'No AFG award recorded' : 'AFG not reported'} · ${safer === true ? 'SAFER active' : safer === false ? 'No active SAFER grant recorded' : 'SAFER not reported'}`,
         sourceKey: 'federalGrant',
-        usedDefault: !agency.grantStatus
+        usedDefault: !grantReported
       }]
     },
     {
@@ -179,13 +188,13 @@ export function evaluatePulseIqFactors(
           label: 'Billing software',
           valueUsed: billingSoftware || 'Not listed',
           sourceKey: 'billingSoftware',
-          usedDefault: !billingSoftware
+          usedDefault: !billingSoftware.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(billingSoftware.trim())
         },
         {
           label: 'ePCR software',
           valueUsed: epcrSoftware || 'Not listed',
           sourceKey: 'epcrSystem',
-          usedDefault: !epcrSoftware
+          usedDefault: !epcrSoftware.trim() || /^(unknown|not reported|not recorded|n\/?a|none)$/i.test(epcrSoftware.trim())
         }
       ]
     }
@@ -243,13 +252,28 @@ export function calculateScore(
 ): number {
   if (!agency) return 0;
 
-  const contributions = calculatePulseIqContributions(agency, weights);
-  const raw = (
-    contributions.fleetObsolescencePts +
-    contributions.clinicalAcuityPts +
-    contributions.budgetGrantReadinessPts +
-    contributions.softwareWhitespacePts
-  );
+  // Sum before dividing to preserve half-point ties for integer calibration weights.
+  const factors = evaluatePulseIqFactors(agency, weights);
+  const totalWeight = factors.reduce((sum,f)=>sum+f.weight,0);
+  if (!totalWeight) return 0;
+  // Keep the common integer-weight path fast. Decimal settings can otherwise
+  // turn a true half point into 67.49999999999999 and change account order.
+  if (factors.some(f=>!Number.isInteger(f.weight))) {
+    const terms=factors.map(f=>{
+      const [mantissa,power='0']=String(f.weight).split('e');
+      const [whole,fraction='']=mantissa.split('.');
+      return {points:BigInt(f.baseScore),digits:BigInt(whole+fraction),exponent:Number(power)-fraction.length};
+    });
+    const scale=Math.min(...terms.map(t=>t.exponent));
+    let numerator=0n,denominator=0n;
+    for (const term of terms) {
+      const weight=term.digits*10n**BigInt(term.exponent-scale);
+      numerator+=term.points*weight;
+      denominator+=weight;
+    }
+    return Math.min(99,Number((2n*numerator+denominator)/(2n*denominator)));
+  }
+  const raw = factors.reduce((sum,f)=>sum+f.baseScore*f.weight,0) / totalWeight;
 
   return Math.min(99, Math.max(0, Math.round(raw)));
 }

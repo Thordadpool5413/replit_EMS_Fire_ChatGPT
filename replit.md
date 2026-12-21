@@ -1,6 +1,6 @@
-# [Project name]
+# Nick’s EMS & Fire Territory Intelligence
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Evidence-linked EMS and fire provider discovery and territory research. Read MASTER_DEVELOPMENT_DIRECTIVE.md and AGENTS.md before implementation; EXECUTION_ROADMAP.md tracks bounded cycles.
 
 ## Run & Operate
 
@@ -22,23 +22,23 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+See ARCHITECTURE_MAP.md for authoritative public evidence, profile, API and PostgreSQL paths. DATA_DISPLAY_MAPPING.json controls shared fact section routing.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+Replit is the backend. Keep public source evidence separate from authorized private workspace data. Do not infer equipment ownership, supplier, clinical scope or service territory from geographic proximity.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+National/state/county discovery, distinct agency and station views, public provider profiles, saved workspace profiles, equipment/procurement research and user-confirmed field planning.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Preserve the existing branding, compact readable county cards, desktop/mobile/PWA parity and legitimate user records.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+Run the frontend production build before `python3 scripts/report-project-coverage.py` and `--check`. Run `python3 scripts/check-project-continuity.py`. GitHub sync does not migrate database records; publication is separately authorized. See DEPLOYMENT_RUNBOOK.md.
 
 ## Pointers
 

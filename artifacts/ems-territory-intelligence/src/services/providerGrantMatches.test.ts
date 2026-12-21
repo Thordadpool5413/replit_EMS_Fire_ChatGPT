@@ -31,7 +31,7 @@ test('a public purchase approval is shown on the card without claiming a complet
   const evidence = findProviderEvidence('FDID:FL:10082', 'Pembroke Pines Fire Rescue');
   const approval = buildProviderCardFacts(evidence).equipment.find(fact => fact.status === 'Purchase approved');
   assert.ok(approval);
-  assert.match(approval.value, /21 units.*Stryker LIFEPAK 35/);
+  assert.match(approval.value, /21 · Authorized quantity.*Stryker LIFEPAK 35/);
   assert.match(approval.detail ?? '', /Supplier Stryker Sales, LLC.*Approved 2026-08-05/i);
   assert.doesNotMatch(approval.detail ?? '', /Purchased 2026/);
 });
@@ -82,4 +82,19 @@ test('public billing uses exact department identity and keeps pilot denials sepa
   assert.equal(alameda?.payerMix?.find(row => row.label === 'Medicare')?.value, 55);
   assert.equal(alameda?.billingDenials, undefined);
   assert.equal(findProviderEvidence('NERIS:FD17043548', 'Other Fire Department'), undefined);
+});
+
+test('department reports preserve purchase timing, public AED scope and targeted denial counts', () => {
+  const chicago = findProviderEvidence('FDID:IL:CS931', 'Chicago Fire Department');
+  assert.equal(chicago?.funding?.find(row => row.amount === 8666476.35)?.status, 'Reported expenditure');
+  const rome = findProviderEvidence('FDID:GA:05702', 'Rome Fire Department');
+  assert.equal(rome?.equipment?.[0].lastPurchasedOn, '2024');
+  assert.equal(rome?.equipment?.[0].quantity, 10);
+  const cambridge = findProviderEvidence('FDID:MA:17049', 'Cambridge Fire Department');
+  assert.equal(cambridge?.equipment?.[0].owner, 'City of Cambridge');
+  assert.equal(cambridge?.equipment?.[0].lastPurchasedOn, undefined);
+  const medicTransit = findProviderEvidence('NPI:1346361698', 'MEDIC TRANSIT EMS, INC.');
+  assert.equal(medicTransit?.billingDenials?.[0].denialPayer, 'Medicare');
+  assert.equal(medicTransit?.billingDenials?.[0].value, 39);
+  assert.equal(findProviderEvidence('NPI:1346361698', 'Another EMS Provider'), undefined);
 });

@@ -32,12 +32,12 @@ export function RecurringDiscoveryInbox(){
   <div className="flex items-start gap-2"><Radar size={20} className="shrink-0" aria-hidden="true"/><div className="min-w-0"><h2 className="font-semibold">Intelligence inbox</h2><p className="text-sm">Recurring public-source research · Florida federal awards, NYC purchasing notices and Chicago contract revisions.</p></div></div>
   <button type="button" className="workspace-button" disabled={busy} onClick={()=>void refresh()}>{busy?'Checking feed…':'Check discovery inbox'}</button>
   <p className="text-xs">New means new to the monitored sample, not newly awarded or published. Source changes are research leads, not verified opportunities. No record disappearance is treated as closure.</p>
-  {busy&&<p role="status" className="text-sm">Checking the latest published discovery snapshot.</p>}
+  {busy&&<p role="status" className="text-sm">Checking the discovery snapshot or its public sources. This can take up to 30 seconds.</p>}
   {error&&<p role="alert" className="text-sm break-words">{error}</p>}
   {feed&&health&&<>
-   <p className="text-xs">Published snapshot {date(feed.runAt)} · bounded first pages; not a statewide or nationwide census.</p>
+   <p className="text-xs">Discovery snapshot {date(feed.runAt)} · bounded first pages; not a statewide or nationwide census.</p>
    <p className="text-xs">Latest usable source retrieval: {health.lastUsable?date(health.lastUsable):'None'} · {health.recent}/{feed.scopes.length} scopes retrieved within 48 hours.</p>
-   {health.unavailable>0&&<p role="status" className="text-sm">{health.unavailable} source scope(s) unavailable in the published run. Retained observations are historical; do not infer closure or current status.</p>}
+   {health.unavailable>0&&<p role="status" className="text-sm">{health.unavailable} source scope(s) unavailable in this run. Retained observations are historical; do not infer closure or current status.</p>}
    {(health.stale>0||health.neverChecked>0)&&<p className="text-xs">{health.stale} stale scope(s) · {health.neverChecked} without a usable baseline.</p>}
    {feedIsStale(feed,clock)&&<p role="alert" className="text-sm font-medium">Feed is older than 48 hours. All results are historical research only.</p>}
    <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">{[['Seen in latest run',feed.items.filter(latest).length],['New / changed',feed.items.filter(changed).length],['Retained history',feed.items.filter(i=>!latest(i)).length],['Unavailable scopes',feed.scopes.filter(s=>s.status==='unavailable').length]].map(([label,value])=><div key={label}><dt>{label}</dt><dd className="font-semibold text-lg tabular-nums">{value}</dd></div>)}</dl>

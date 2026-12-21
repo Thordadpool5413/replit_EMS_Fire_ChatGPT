@@ -5,9 +5,13 @@
     "tsBuildInfoFile": ".tsbuildinfo",
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src"],
+  "include": [
+    "src"
+  ],
   "references": [
     {
       "path": "../../lib/db"
@@ -18,5 +22,8 @@
     {
       "path": "../../lib/integrations-gemini-ai"
     }
+  ],
+  "exclude": [
+    "src/routes/shared-evidence.integration.test.ts"
   ]
 }

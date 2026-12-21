@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checkedAwardRows,awardMatches,checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
+import type {DirectoryProvider} from './providerCatalog';
+import {classifyProviderServices} from './providerServiceClassification';
+
+const p:DirectoryProvider={name:'Example',city:'Example',county:'12009',zip:'32937',kind:'fire',
+ ref:{state:'FL',source:'registry',id:'usfa:FL:1'},address:'1 Example Rd',serviceClassification:classifyProviderServices([]),
+ otherPlaces:[{county:'12095',city:'Other',basis:'Station'}],countyConflict:{registry:'12001',streetMatch:'12003'}};
+const key=reviewKey(p);
+const record={billingNpis:['1023182417'],medicareTransportNpis:['1023182417'],namedLeadership:true,sourcedCurrentDeviceRows:0,datedInventoryObservationRows:0};
+const facts={[key]:record};
+const presence={[key]:['brief.identity','brief.equipment','brief.funding','brief.stations']};
+
+test('review uses one provider per scope and excludes disputed-only counties',()=>{
+ const rows=(county?:string)=>fieldReviewRows('FL',county,[p],facts,presence);
+ assert.equal(rows('12009').length,1);
+ assert.equal(rows('12095').length,1);
+ assert.equal(rows('12001').length,0);
+ assert.equal(rows('01001').length,0);
+ const flags=rows()[0].flags;
+ assert.ok(flags.billing&&flags.transport&&flags.stations&&flags.lifecycle&&flags.funding&&flags.leaders&&flags.location);
+ assert.deepEqual(p.serviceClassification?.transport,[]);
+ assert.equal(fieldReviewRows('FL',undefined,[{...p,county:'',otherPlaces:[]}])[0].flags.unassigned,true);
+});
+test('absent inputs stay unavailable and independent categories continue',()=>{
+ const unavailable=fieldReviewRows('FL',undefined,[{...p,serviceClassification:undefined}],facts,presence)[0].flags;
+ assert.equal(unavailable.billing,undefined);
+ assert.equal(unavailable.transport,undefined);
+ assert.equal(unavailable.equipment,true);
+ const partial=fieldReviewRows('FL',undefined,[p],facts)[0].flags;
+ assert.equal(partial.lifecycle,undefined);
+ assert.ok(partial.billing);
+ const dated=fieldReviewRows('FL',undefined,[p],undefined,{[key]:[...presence[key],'lifecycleDate']})[0].flags;
+ assert.equal(dated.lifecycle,false);
+ assert.equal(dated.billing,undefined);
+});
+test('retained evidence must cover the exact state directory and billing identities',()=>{
+ assert.equal(checkedReviewRows('FL',[p],'eligibility',facts),facts);
+ assert.equal(checkedReviewRows('FL',[p],'presence',presence),presence);
+ for(const raw of [{},{other:record},{[key]:{...record,billingNpis:[]}},{[key]:{...record,datedInventoryObservationRows:1}}]){
+  assert.throws(()=>checkedReviewRows('FL',[p],'eligibility',raw));
+ }
+ assert.throws(()=>checkedReviewRows('GA',[p],'presence',presence));
+ assert.throws(()=>checkedReviewRows('FL',[p,p],'presence',presence));
+ assert.throws(()=>checkedReviewRows('FL',[p],'presence',{[key]:['brief.equipment']}));
+});
+test('department type and clinical/transport filters preserve the reported pairing',()=>{
+ const source={source:'Roster',url:'https://example.org',date:null,basis:'state-roster' as const};
+ const row:DirectoryProvider={...p,serviceClassification:{...classifyProviderServices([]),
+  clinical:['ALS','BLS'],transport:['Transport','Nontransport'],observations:[
+   {...source,original:'ALS nontransport',clinical:['ALS'],transport:['Nontransport']},
+   {...source,original:'BLS transport',clinical:['BLS'],transport:['Transport']},
+  ]}};
+ assert.ok(matchesReviewScope(row,'fire','BLS','Transport'));
+ assert.ok(matchesReviewScope(row,'fire-medical','BLS','Transport'));
+ assert.ok(matchesReviewScope(row,'ems-scope','ALS','Nontransport'));
+ assert.ok(!matchesReviewScope(row,'fire-medical','ALS','Transport'));
+ assert.ok(!matchesReviewScope(p,'ems-scope','all','all'));
+ assert.ok(matchesReviewScope({...p,kind:'combined'},'ems-scope','all','all'));
+ assert.ok(!matchesReviewScope({...p,kind:'combined'},'fire-medical','all','all'));
+ assert.ok(matchesReviewScope(row,'all','ALS','Nontransport'));
+ assert.ok(!matchesReviewScope(row,'all','ALS','Transport'));
+ assert.ok(!matchesReviewScope(row,'ems','BLS','Transport'));
+ assert.ok(matchesReviewScope(p,'fire','unknown','unknown'));
+ assert.ok(!matchesReviewScope({...p,serviceClassification:undefined},'fire','unknown','unknown'));
+});
+
+test('historical billing filters are scoped by NPI and never grant operational designations',()=>{
+ const row={npi:record.billingNpis[0],year:2024,place:'O',units:4,code:'A0427'};
+ const checked=(transportBilling:unknown[])=>checkedReviewRows('FL',[p],'eligibility',{[key]:{...record,transportBilling}});
+ for(const invalid of [{...row,npi:'1234567890'},{...row,units:0},{...row,code:'A0425'},{...row,year:2022},{...row,place:'X'}]){
+  assert.throws(()=>checked([invalid]));
+ }
+ assert.throws(()=>checked([row,row]));
+ const result=fieldReviewRows('FL','12009',[p],checked([row,{...row,code:'A0429'}]))[0];
+ assert.ok(result.flags.billedALS&&result.flags.billedBLS&&result.flags.transport);
+ assert.deepEqual(result.provider.serviceClassification?.transport,[]);
+ const other=fieldReviewRows('FL','12009',[p],checked([{...row,code:'A0434'}]))[0];
+ assert.equal(other.flags.billedALS,false);assert.equal(other.flags.billedBLS,false);
+});
+
+test('historical rescue reports are a subset and never confer a designation',()=>{
+ const department={...p,ref:{...p.ref,id:'usfa:FL:00015'}};
+ const k=reviewKey(department),coverage={[k]:['brief.identity','nfirs']};
+ const parse=(pair:unknown)=>checkedActivityRows('FL',[department],coverage,{'00015':pair});
+ for(const bad of [[0,0],[1,2],[4,-1],[5,2.5],['2',1],[3],null])assert.throws(()=>parse(bad));
+ assert.throws(()=>checkedActivityRows('FL',[department,department],coverage,{}));
+ assert.throws(()=>checkedActivityRows('FL',[department],coverage,{'15':[3,2]}));
+ assert.deepEqual(checkedActivityRows('FL',[department],{[k]:['brief.identity']},{'00015':[3,2]}),{});
+ const rows=(county:string,pair:number[])=>fieldReviewRows('FL',county,[department],undefined,coverage,parse(pair));
+ const row=rows('12095',[3,2])[0];
+ assert.ok(row.flags.rescueWithoutDesignation&&row.flags.rescue&&row.flags.clinical&&row.flags.transport);
+ assert.equal(rows('12001',[3,2]).length,0);
+ assert.equal(rows('12009',[3,0])[0].activity?.rescueEms,0);
+ assert.equal(rows('12009',[3,0])[0].flags.rescue,false);
+ assert.equal(fieldReviewRows('FL',undefined,[department])[0].flags.rescue,undefined);
+});
+
+test('funding scope keeps zero and negative transactions, descriptions and inventory distinct',()=>{
+ const item={title:'Project',status:'De-obligation',amount:-56.12,basis:'Agency transaction',
+  equipmentSource:{text:'Rescue equipment',role:'grant-recipient'},source:{label:'Record',date:'FY 2023',url:'https://example.org'}};
+ const parse=(row:unknown,id='FDID:FL:1')=>checkedAwardRows('FL',[p],presence,{byProvider:{[id]:[row,{...item,amount:0,status:'Awarded'}]}});
+ for(const amount of [null,NaN,'1'])assert.throws(()=>parse({...item,amount}));
+ assert.throws(()=>parse(item,'FDID:GA:1'));
+ assert.throws(()=>parse({...item,source:{...item.source,url:'javascript:void(0)'}}));
+ const index=parse(item);
+ const rows=(county:string)=>fieldReviewRows('FL',county,[p],facts,presence,undefined,index);
+ assert.equal(rows('12001').length,0);
+ const row=rows('12095')[0];
+ assert.ok(row.flags.adjustments&&row.flags.awards&&row.flags.descriptions&&!row.flags.inventory);
+ assert.ok(awardMatches(row.awards[0],'rescue'));
+ assert.deepEqual(row.awards.map(a=>a.amount),[-56.12,0]);
+ assert.equal(fieldReviewRows('FL',undefined,[p],facts,presence)[0].flags.awards,undefined);
+});

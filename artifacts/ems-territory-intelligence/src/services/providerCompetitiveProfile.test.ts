@@ -8,8 +8,8 @@ const now=Date.parse('2026-11-24T12:00:00Z');
 const a={id:'registry-FDID-FL-12345',name:'Example Fire Department',stateCode:'FL',registryIdentity:{sourceName:'USFA NFDR',identifier:'12345',stateCode:'FL',name:'Example Fire Department',sourceUrl:'https://apps.usfa.fema.gov/registry/search',retrievedAt:'2026-11-20'}} as Agency;
 const fact=(id:string,kind:IntelligenceKind,value:string,documentDate='2026-11-01',record='inventory',source='Example City',dueDate?:string)=>createIntelligenceFact(a,{kind,value,documentDate,sourceName:source,sourceRecordId:record,sourceUrl:'https://example.gov/'+record,dueDate},id,now);
 const profile=(sourceFacts:Agency['sourceFacts']=[])=>{const agency={...a,sourceFacts};return buildProviderCompetitiveProfile(agency,[agency],now);};
-test('six distinct equipment categories; no seeded inventory or guessed manufacturer or quantity',()=>{
- const empty=profile();assert.equal(empty.equipment.length,6);assert.equal(empty.documentedCategories,0);
+test('seven distinct equipment categories; no seeded inventory or guessed manufacturer or quantity',()=>{
+ const empty=profile();assert.equal(empty.equipment.length,7);assert.equal(empty.documentedCategories,0);
  const model=profile([fact('f1','installed-monitor','ZOLL X Series')]);
  assert.equal(model.documentedCategories,1);assert.equal(model.equipment[0].status,'document-observation');
  assert.deepEqual(model.equipment[0].observations[0].mentions,['ZOLL (ZOLL X Series)']);

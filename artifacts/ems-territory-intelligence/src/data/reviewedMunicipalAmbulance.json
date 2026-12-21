@@ -1,0 +1,45 @@
+{
+  "CO": {
+    "1457336489": {
+      "legalName": "COUNTY OF OURAY",
+      "serviceName": "Ouray County Emergency Medical Services",
+      "sourceUrl": "https://ouraycountyco.gov/DocumentCenter/View/9032/C-4------Ouray-County-EMS-Ambulance-Agreement?bidId="
+    }
+  },
+  "NC": {
+    "1437159613": {
+      "legalName": "COUNTY OF DURHAM FINANCE DEPT",
+      "serviceName": "Durham County EMS",
+      "sourceUrl": "https://dconc.gov/Emergency-Services/Administration/About-Us/About-EMS"
+    }
+  },
+  "MN": {
+    "1023178845": { "legalName": "CITY OF ADRIAN", "serviceName": "Adrian Ambulance Service" },
+    "1750133013": {
+      "legalName": "CITY OF JACKSON",
+      "serviceName": "Jackson Ambulance Service",
+      "canonical": "NPI:1811915648",
+      "sourceUrl": "https://www.cityofjacksonmn.com/vertical/sites/%7BF3D1701B-7B85-48F8-8964-A7A738030D91%7D/uploads/November_2_2021_Jackson_City_Council_Minutes.pdf"
+    },
+    "1811915648": {
+      "legalName": "JACKSON VOLUNTEER AMBULANCE",
+      "serviceName": "Jackson Ambulance Service",
+      "sourceUrl": "https://www.cityofjacksonmn.com/index.asp?SEC=C61578A0-E2CD-4462-B104-2E45FA1E0061"
+    },
+    "1629169982": { "legalName": "CITY OF FULDA", "serviceName": "Fulda Community Ambulance Service" },
+    "1326108150": { "legalName": "CITY OF MONTGOMERY", "serviceName": "Montgomery Area Emergency Medical Services" },
+    "1144380973": { "legalName": "CITY OF NEW LONDON", "serviceName": "New London Ambulance Service" },
+    "1386704674": {
+      "legalName": "CITY OF INTERNATIONAL FALLS",
+      "serviceName": "International Falls Ambulance Service",
+      "canonical": "FDID:MN:36302",
+      "sourceUrl": "https://www.ci.international-falls.mn.us/services/ems-fire-housing/"
+    },
+    "1295951309": { "legalName": "CITY OF TOWER", "serviceName": "Tower Ambulance" },
+    "1457366239": { "legalName": "CITY OF BUHL", "serviceName": "Buhl Ambulance" },
+    "1376688234": { "legalName": "CITY OF MELROSE", "serviceName": "Melrose Area Ambulance" },
+    "1629114566": { "legalName": "CITY OF LAKEFIELD", "serviceName": "Lakefield Ambulance Service" },
+    "1134166077": { "legalName": "CITY OF RUSHFORD", "serviceName": "Rushford Community Ambulance" },
+    "1689672628": { "legalName": "CITY OF CHATFIELD", "serviceName": "Chatfield Ambulance Service" }
+  }
+}

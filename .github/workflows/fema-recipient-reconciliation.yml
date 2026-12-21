@@ -1,0 +1,69 @@
+name: FEMA recipient identity review and measured coverage
+on:
+  push:
+    branches: [fema-recipient-reconciliation-20261207]
+    paths:
+      - '.github/workflows/fema-recipient-reconciliation.yml'
+      - 'scripts/data/report_fema_recipient_identity.py'
+      - 'artifacts/ems-territory-intelligence/build/data/reviewed-fema-recipient-links.json'
+      - 'artifacts/ems-territory-intelligence/build/reviewedFemaRecipients.ts'
+      - 'artifacts/ems-territory-intelligence/build/departmentAwards.ts'
+      - 'artifacts/ems-territory-intelligence/src/services/openFemaAfgAwards.ts'
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node scripts/test-ems-unit.mjs
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Reconstruct all recipient worklists and verify national reconciliation
+        run: |
+          python3 scripts/report-project-coverage.py
+          python3 scripts/report-intelligence-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger
+          python3 scripts/data/validate_national_reconciliation.py
+          python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_integration_verification.py
+          python3 scripts/data/validate_source_value_delivery.py
+          python3 scripts/data/report_fema_recipient_identity.py --output generated-artifacts/fema-recipient-reconciliation
+          node --test scripts/full-stack-dependency-trace.test.mjs
+          node scripts/full-stack-inventory.mjs
+          node scripts/check-full-stack-inventory.mjs
+          python3 scripts/data/report_source_destination_exceptions.py
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fema-recipient-reconciliation
+          path: |
+            DATA_COVERAGE_REPORT.json
+            INTELLIGENCE_ELIGIBILITY_REPORT.json
+            generated-artifacts/fema-recipient-reconciliation/
+            generated-artifacts/provider-intelligence/
+          if-no-files-found: warn
+      - name: Commit regenerated reports only after independent source verification
+        run: |
+          git diff --check
+          git add DATA_COVERAGE_REPORT.json INTELLIGENCE_ELIGIBILITY_REPORT.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain independently measured recipient reconciliation coverage'
+          git push origin HEAD:refs/heads/fema-recipient-reconciliation-20261207

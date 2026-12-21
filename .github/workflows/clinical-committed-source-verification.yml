@@ -1,0 +1,84 @@
+name: Clinical integration committed-source verification
+on:
+  push:
+    branches: [clinical-intelligence/national-acquisition-20261202]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clinical-committed-verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/clinical-intelligence/national-acquisition-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate committed integration snapshot hashes and source identity
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('artifacts/ems-territory-intelligence/src/data')
+          a=json.loads(pathlib.Path('docs/clinical-intelligence/2026-12-02-app-integration-audit.json').read_text())
+          for file, field in [('providerNationalClinicalEvidence.json','evidenceSha256'),('providerPhysicianCmsSnapshot.json','cmsSha256')]:
+              assert hashlib.sha256((root/file).read_bytes()).hexdigest()==a[field],file
+          evidence=json.loads((root/'providerNationalClinicalEvidence.json').read_text())
+          cms=json.loads((root/'providerPhysicianCmsSnapshot.json').read_text())
+          assert len(evidence)==len({r['registryKey'] for r in evidence})==a['newProfiles']
+          assert len(cms['physicians'])==a['publishedPhysicianNpis']
+          print('Verified committed snapshots:',len(evidence),'provider profiles;',len(cms['physicians']),'physician NPIs')
+          PY
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the existing EMS unit and regression test suite
+        run: node scripts/test-ems-unit.mjs
+      - name: Typecheck application and dependencies
+        run: pnpm run typecheck
+      - name: Build from committed source
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Verify all integrated provider keys in the actual production build
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,re
+          base=pathlib.Path('artifacts/ems-territory-intelligence')
+          p=base/'dist/public/data/providers'
+          evidence=json.loads((base/'src/data/providerNationalClinicalEvidence.json').read_text())
+          expected=json.loads(pathlib.Path('docs/clinical-intelligence/2026-12-02-built-mapping-audit.json').read_text())
+          actual={}; states=set()
+          for f in sorted(p.glob('*.json')):
+              if not re.fullmatch(r'[A-Z]{2}\.json',f.name):continue
+              st=f.stem;states.add(st)
+              presence=json.loads((p/('evidence-presence-'+st+'.json')).read_text())
+              for r in json.loads(f.read_text()):
+                  ref=r['ref'];s=ref['source'];id=ref['id']
+                  if s=='registry':k=id.replace('usfa:','FDID:',1).replace('nppes:','NPI:',1)
+                  elif s=='neris':k='NERIS:'+id
+                  elif s=='state-ems':k='STATE-EMS:'+st+':'+('license' if st in ('FL','MA') else 'agency-code')+':'+id
+                  elif s=='regional-ems':k=id
+                  else:raise ValueError(ref)
+                  assert k not in actual
+                  actual[k]=presence.get(s+'/'+id,[])
+          assert len(states)==51
+          for r in evidence:
+              flags=actual[r['registryKey']]
+              assert 'medicalOversight' in flags,(r['registryKey'],flags)
+              if any(m['person'].get('npi') for m in r['medicalOversight']):assert 'resolvedOversightPhysician' in flags,(r['registryKey'],flags)
+              if r.get('quality'):assert 'providerClinicalObservation' in flags,(r['registryKey'],flags)
+          actual_report={'profiles':len(actual),'integrated_profiles_verified':len(evidence),'profiles_with_medical_oversight':sum('medicalOversight' in f for f in actual.values()),'profiles_with_resolved_oversight_npi':sum('resolvedOversightPhysician' in f for f in actual.values()),'profiles_with_clinical_observations':sum('providerClinicalObservation' in f for f in actual.values())}
+          assert actual_report==expected,(actual_report,expected)
+          print(json.dumps(actual_report,indent=2))
+          PY
+      - name: Verify build did not change tracked source
+        run: git diff --exit-code

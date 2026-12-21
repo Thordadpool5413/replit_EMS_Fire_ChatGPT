@@ -1,3 +1,4 @@
+import {loadAuthorityWorkspace} from '../../services/authorityWorkspace';
 import React,{useEffect,useRef,useState} from 'react';
 import {useAuth} from '@workspace/replit-auth-web';
 import type {Agency} from '../../types';
@@ -41,7 +42,7 @@ function Coverage({agency,directory,onReview}:{agency:Agency;directory:Agency[];
    if(parent){setMessage('Checking station equipment evidence…');try{const s=await get('/api/agencies/'+encodeURIComponent(agency.id)+'/facilities/'+encodeURIComponent(parent.identifier)+'/equipment-conversion') as LifecycleSample;
     if(s.agencyId!==agency.id||s.parentId!==parent.identifier||!Array.isArray(s.stations)||!Array.isArray(s.observations)||s.acceptedRowsChecked!==s.observations.length)throw Error('Incomplete station review');data.station=s;data.stationStatus='checked';}catch{data.stationStatus='unavailable';}}
    if(c.signal.aborted)return;
-   setMessage('Checking reviewed decision authority…');try{const a=await get('/api/agencies/'+encodeURIComponent(agency.id)+'/authority-coverage');if(a.agencyId!==agency.id||a.name!==agency.name||a.stateCode!==agency.stateCode||a.complete!==true||!Number.isSafeInteger(a.recentReviewed)||a.recentReviewed<0)throw Error('Incomplete authority review');data.authority=a;data.authorityStatus='checked';}catch{data.authorityStatus='unavailable';}
+   setMessage('Checking reviewed decision authority…');try{const a=await loadAuthorityWorkspace(agency,true,c.signal);if(a.agencyId!==agency.id||a.name!==agency.name||a.stateCode!==agency.stateCode||a.complete!==true||!Number.isSafeInteger(a.recentReviewed)||a.recentReviewed<0)throw Error('Incomplete authority review');data.authority=a;data.authorityStatus='checked';}catch{data.authorityStatus='unavailable';}
    if(request.current!==c||c.signal.aborted)return;
    if(!navigator.onLine||Date.now()-started>=300000)throw Error('Sample expired or connection lost.');
    setSnapshot({data,started,identity});setMessage('');

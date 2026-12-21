@@ -1,0 +1,68 @@
+name: Establish national intelligence eligibility
+on:
+  push:
+    branches: [clinical-intelligence/eligibility-completeness-20261202]
+    paths:
+      - '.github/workflows/establish-intelligence-eligibility.yml'
+      - 'scripts/report-intelligence-coverage.py'
+      - 'scripts/data/test_intelligence_eligibility.py'
+      - 'INTELLIGENCE_ELIGIBILITY_POLICY.json'
+      - 'artifacts/ems-territory-intelligence/build/intelligenceScopeFacts.ts'
+      - 'artifacts/ems-territory-intelligence/build/assembleProviders.ts'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: national-intelligence-eligibility
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/clinical-intelligence/eligibility-completeness-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Verify eligibility classifications and denominator gates
+        run: python3 -m unittest discover -s scripts/data -p 'test_intelligence_eligibility.py'
+      - run: pnpm install --frozen-lockfile
+      - name: Full application regression and type safety
+        run: |
+          node scripts/test-ems-unit.mjs
+          pnpm run typecheck
+      - name: Build all canonical provider routes and native eligibility facts
+        run: pnpm --dir artifacts/ems-territory-intelligence run build
+      - name: Validate old coverage, derive eligibility and exact gap to target
+        run: |
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --ledger-dir "$RUNNER_TEMP/intelligence-eligibility/provider-ledger"
+          python3 scripts/report-intelligence-coverage.py --check
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+          cp INTELLIGENCE_ELIGIBILITY_REPORT.json "$RUNNER_TEMP/intelligence-eligibility/"
+      - name: Commit measured eligibility report
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add INTELLIGENCE_ELIGIBILITY_REPORT.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record measured provider eligibility and completeness gaps for every state and county'
+            git push origin HEAD:refs/heads/clinical-intelligence/eligibility-completeness-20261202
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: national-intelligence-eligibility
+          path: ${{ runner.temp }}/intelligence-eligibility
+          if-no-files-found: warn
+          retention-days: 30

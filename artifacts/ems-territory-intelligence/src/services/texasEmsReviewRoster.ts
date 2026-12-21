@@ -1,3 +1,4 @@
+import { hasProviderServiceName, unrelatedProviderName } from './providerServiceName';
 /** Review-only DSHS evidence. Never produces a saved Agency or map location. */
 export type TexasRosterKind='provider'|'first-responder';
 export interface TexasReviewRecord {
@@ -7,6 +8,15 @@ export interface TexasReviewRecord {
  addressAsReported:string|null; mailingAddress2:string|null; city:string|null; state:string; zip:string; mailingCounty:string|null;
  stationCountAsReported:number; endUserValidationRequired:true;
  nationalReviewCandidates:{sourceKey:string;name:string;source:'USFA'|'NPPES';city:string;postalCode:string;basis:string[]}[];
+}
+export function texasServiceName(row:TexasReviewRecord) {
+ // The hospital operates Cuero EMS. Its EMS department names the service in its published EMT role.
+ // https://www.cueroregionalhospital.org/jobs/job-categories/ems/emt-ft/
+ if(row.sourceKey==='TX-DSHS:license:062007' && row.city==='CUERO' && row.dbaName==='CUERO REGIONAL HOSPITAL') return 'Cuero EMS';
+ if(hasProviderServiceName(row.dbaName ?? '')) return row.dbaName!;
+ if(hasProviderServiceName(row.name)) return row.name;
+ if(row.rosterKind==='provider' && !unrelatedProviderName(row.name) && !unrelatedProviderName(row.dbaName ?? '')) return row.dbaName || row.name;
+ return undefined;
 }
 export interface TexasReviewCatalog {
  schemaVersion:1; publication:'review-only'; jurisdiction:'TX'; retrievedAt:string; referenceUrl:string;
@@ -34,7 +44,7 @@ export function validateTexasReviewCatalog(value:unknown):TexasReviewCatalog {
  return a;
 }
 let pending:Promise<TexasReviewCatalog>|undefined;
-export function loadTexasReviewRoster():Promise<TexasReviewCatalog>{
+export function loadRawTexasReviewRoster():Promise<TexasReviewCatalog>{
  if(!pending)pending=(async()=>{
   const base=(import.meta.env?.BASE_URL??'/')+'registry/state-ems-review/';
   const idx=await fetch(base+'TX-index.json',{cache:'no-cache',signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error('Texas source index unavailable');return r.json()});
@@ -45,4 +55,9 @@ export function loadTexasReviewRoster():Promise<TexasReviewCatalog>{
   return validateTexasReviewCatalog(JSON.parse(data));
  })().catch(e=>{pending=undefined;throw e});
  return pending;
+}
+
+export async function loadTexasReviewRoster(): Promise<TexasReviewCatalog> {
+ const roster = await loadRawTexasReviewRoster();
+ return { ...roster, records: roster.records.filter((row) => !!texasServiceName(row)) };
 }

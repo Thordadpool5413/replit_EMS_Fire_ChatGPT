@@ -1,0 +1,46 @@
+name: Promote original DHS grant archive evidence
+on:
+  push:
+    branches: [verified-fema-archive-delivery-20261207]
+    paths: ['scripts/data/promote_federal_afg_archive.py','.github/workflows/federal-afg-archive-promotion.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/verified-fema-archive-delivery-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: federal-bulk-evidence-receipts
+          run-id: 47973926478
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/federal-archive
+      - uses: actions/download-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          run-id: 47874764129
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-ledger
+      - uses: actions/download-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          run-id: 47889480088
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/current-ledger
+      - name: Independently verify original archive rows and retained source identities
+        run: python3 scripts/data/promote_federal_afg_archive.py --artifact "${RUNNER_TEMP}/federal-archive" --old-ledger "${RUNNER_TEMP}/prior-ledger/source-destination-record-exceptions.jsonl" --current-ledger "${RUNNER_TEMP}/current-ledger/source-destination-record-exceptions.jsonl" --apply
+      - name: Commit exact verified source pack to dedicated branch
+        run: |
+          git diff --check
+          git add artifacts/ems-territory-intelligence/build/data/federal-afg-archive-source.json docs/federal-afg-archive-promotion-20261207.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Retain 1376 verified FY2025 original federal grant archive transactions'
+          git push origin HEAD:refs/heads/verified-fema-archive-delivery-20261207

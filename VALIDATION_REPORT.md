@@ -6,6 +6,10 @@ Compared with fca01bd, the production build links 1,189 of the 10,317 single-can
 
 The local production build, both regenerated coverage checks, type checking, 1,267 JavaScript tests and 390 Python tests passed. The before-and-after comparison covered all held records. Independent arithmetic checks passed for 25,000 score and finance scenarios, 1,000 pipelines, 752 deadline cases and 12,784 market geography and category combinations. Local workspace persistence checks passed. Commercial certification and live verification of this revision remain open. No production changes were made.
 
+The first run of `python3 scripts/data/report_source_destination_exceptions.py` flagged 14 stale input counts. Regenerated the aggregate index with `python3 scripts/data/provider_field_dispositions.py`. All 319 unpopulated field paths and their dispositions were unchanged. The changes reflect additional identity sources, archived rows and grant awards.
+
+The independent national reconciliation, source-value delivery and full-stack inventory checks passed. The run of `(cd scripts && node --import tsx check-department-workflows.mts)` covered all 45,581 profiles and found 17,070 service follow-ups. Local browser checks at 1366 × 768 and 390 × 844 exercised all 30 new awards on 19 profiles, three station ID groups, the separate billing prompt and six station examples through Stations and Discovery.
+
 ## Service follow-up and address review
 
 Baseline b5587c6. The audited frontend production build passed. Both coverage reports were regenerated and checked with `scripts/report-project-coverage.py` and `scripts/report-intelligence-coverage.py` against the combined build. County coverage is 45,329 of 45,581. The Connecticut and West Virginia directory notes preserve address spellings and leave coordinates unset.

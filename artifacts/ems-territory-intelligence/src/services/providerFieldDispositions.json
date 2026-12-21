@@ -183,7 +183,7 @@
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "evidence-identity:identitySources[].excerpt": {
-    "checked": 1433,
+    "checked": 1450,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:federalAwardDetail.annualObservations[].agencyCode": {
@@ -575,31 +575,31 @@
     "status": "independent_federal_evidence_without_provider_value"
   },
   "funding:previousReports[].source.excerpt": {
-    "checked": 18118,
+    "checked": 18178,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:publishedOn": {
-    "checked": 18118,
+    "checked": 18178,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:spendBy": {
-    "checked": 18118,
+    "checked": 18178,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:supersededBy[]": {
-    "checked": 18118,
+    "checked": 18178,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:supersedes": {
-    "checked": 18118,
+    "checked": 18178,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "historical-station-details:figures.Trucks": {
-    "checked": 14790,
+    "checked": 15867,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "historical-station-identity-only:missingMeasurements[]": {
-    "checked": 1029,
+    "checked": 1111,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "medical-oversight:corroboration[].excerpt": {
@@ -1171,27 +1171,27 @@
     "status": "independent_federal_evidence_without_provider_value"
   },
   "retained-awards:previousReports[].source.excerpt": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:publishedOn": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:purchasingVehicle": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:spendBy": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:supersededBy[]": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:supersedes": {
-    "checked": 17948,
+    "checked": 17978,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "service-areas:source.excerpt": {

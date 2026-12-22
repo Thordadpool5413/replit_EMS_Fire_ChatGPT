@@ -114,3 +114,16 @@ test('Reviewed reports preserve cohorts and distinguish counts from percentages'
     if (obs.measureId.startsWith('streator-')) assert.match(obs.cohort,/Streator/);
   }
 });
+
+test('Historical pediatric templates cannot supply current profile results',async()=>{
+  const {ALL_50_STATES_ADDITIONAL_AGENCIES} = await import('../../data/allStatesAgenciesData');
+  const {COMPREHENSIVE_NATIONWIDE_AGENCIES} = await import('../../data/nationalAgenciesData');
+  const {generateNationwideAgenciesList} = await import('../../data/nationalGeographicData');
+  const rows = [...ALL_50_STATES_ADDITIONAL_AGENCIES,...COMPREHENSIVE_NATIONWIDE_AGENCIES,...generateNationwideAgenciesList()]
+    .filter(a=>a.qualityMetrics?.nemsqaPediatricRespiratorySupportPct!=null);
+  assert.equal(rows.length,62);
+  for(const agency of rows) {
+    assert.match(render(<PediatricEvidence agency={agency}/>),/No pediatric process measure/,agency.id);
+    assert.match(render(<ProviderPerformance agency={agency}/>),/No pediatric measure reported/,agency.id);
+  }
+});

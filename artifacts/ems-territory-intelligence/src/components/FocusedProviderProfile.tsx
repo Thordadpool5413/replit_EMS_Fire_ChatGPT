@@ -1726,7 +1726,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'evidence' && <ProviderCapabilities evidence={publicEvidence} />}
           {activeSection === 'evidence' && !!publicEvidence?.medicalOversight?.length && <ProviderPeople evidence={publicEvidence} />}
           {activeSection === 'overview' && <ProviderEvidenceStatus evidence={publicEvidence} />}
-          {activeSection === 'overview' && <ProviderCapitalPlanning evidence={publicEvidence}/>}
+          {activeSection === 'overview' && <ProviderCapitalPlanning evidence={publicEvidence} onNavigate={section=>navigateProfileSection(section)}/>}
           {activeSection === 'overview' && department && <ProviderOverviewPreparation key={rawAgency.id} record={department}/>}
           {activeSection === 'overview' && <ProviderCardIntelligence agency={agency} />}
           {activeSection === 'overview' && <DepartmentFacilities key={rawAgency.id} agency={rawAgency} onReview={openProfileSources}/>}

@@ -195,3 +195,15 @@ test('Overview preserves agency contact roles, identifiers and credential contex
  assert.match(html,/License.*0013.*State 2024/);
  assert.match(html,/Registry identifier.*0042/);
 });
+
+test('Overview separates documentary mentions and billing contacts from installed inventory and department contacts',()=>{
+ const html=render(<ProviderPerformance evidence={{registryKey:key,registryName:'Department',funding:[{
+  title:'Monitor proposal',status:'Requested',source,basis:'Proposal',
+  equipmentSource:{recordId:'grant-17',role:'grant-recipient',field:'purpose',text:'Request for LIFEPAK 15 monitors'}
+ }]}} brief={{medicare:[],payments:[],unavailable:[],billingContacts:[{
+  key:'NPI:0000000001',agency:'Municipal billing office',label:'Directory',date:'2024',state:'FL',phone:'555-0100',billingOnly:true,sourceUrl:source.url
+ }]}}/>);
+ assert.match(html,/Equipment mentioned.*LIFEPAK 15.*Requested.*grant-recipient.*grant-17/);
+ assert.match(html,/Billing organization contacts.*Municipal billing office.*NPI:0000000001/);
+ assert.doesNotMatch(html,/Equipment &amp; manufacturers|Headquarters phone/);
+});

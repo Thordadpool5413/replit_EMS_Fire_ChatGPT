@@ -504,6 +504,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   const savedBillingNpi = profileCmsLookupNpi(savedBillingAgency).npi;
   const supplementalBillingNpis = departmentBrief.data?.payments.map(({ npi }) => npi)
     .filter(npi => npi !== savedBillingNpi) ?? [];
+  const { user: sourceViewer } = useAuth();
   const [activeSection, setActiveSection] = useState<ProfileSection>('overview');
   // Measure the sticky profile header so the topic navigation docks directly beneath it
   // on every phone width and text size instead of relying on a fixed pixel guess.
@@ -1692,7 +1693,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && (
             <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>Review individual facts and sources</button></div>
           )}
-          {activeSection === 'overview' && user && <SavedSourceReview key={JSON.stringify([user.id,rawAgency.id,registryIdentityKey(rawAgency.registryIdentity)])} agencyId={rawAgency.id} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)}/>}
+          {activeSection === 'overview' && sourceViewer && <SavedSourceReview key={JSON.stringify([sourceViewer.id,rawAgency.id,registryIdentityKey(rawAgency.registryIdentity)])} agencyId={rawAgency.id} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)}/>}
           {activeSection === 'overview' && <ProviderPerformance agency={rawAgency} evidence={publicEvidence}
             brief={departmentBrief.data} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}
             openSection={topic=>topic==='quality' ? navigateProfileSection('operations','saved-quality') : navigateProfileSection('medicare','saved-payers')}/>}

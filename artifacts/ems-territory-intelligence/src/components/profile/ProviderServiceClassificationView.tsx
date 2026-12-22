@@ -1,3 +1,4 @@
+import {directoryChecks,type DirectoryChecks} from '../../services/providerVerification';
 import {rosterIdentity} from '../../services/rosterOperatingNames';
 import React from 'react';
 import {safeSourceUrl} from '../../services/factReviewStore';
@@ -32,8 +33,12 @@ function CanonicalClassification({service,compact,record}:{service:ProviderServi
   if(rows.some(row=>!row.serviceClassification))throw Error('Canonical service classification unavailable');
   return rows;
  }});
- const effective=exactDirectoryProvider(query.data,record)?.serviceClassification;
- if(effective)return <PublishedClassification record={record} service={effective} compact={compact}/>;
+ const provider=exactDirectoryProvider(query.data,record);
+ const effective=provider?.serviceClassification;
+ if(provider&&effective)return <>
+  <PublishedClassification record={record} service={effective} compact={compact}/>
+  <ProviderServiceQuestions checks={directoryChecks(provider)}/>
+ </>;
  const credentialState=query.isPending?'Loading canonical service classification…':'Canonical service classification unavailable; only independently loaded source designations are shown.';
  const retry=query.isPending?undefined:()=>void query.refetch();
  return record.state==='MO'?<MissouriCredentialClassification service={service} compact={compact} record={record} canonicalState={credentialState} retry={retry}/>:<ClassificationContent service={service} compact={compact} credentialState={credentialState} partial retry={retry}/>;
@@ -69,4 +74,19 @@ function ClassificationContent({service,compact,credentialState,partial=false,re
       {service.observations.some(o=>o.basis==='tx-first-responder-registration')&&<p>Texas first-responder registration supports nontransport scope for that registration only; it does not rule out separate transport operations or establish an ALS/BLS level.</p>}
     </details>
   </Container>;
+}
+
+export function ProviderServiceQuestions({checks}:{checks:DirectoryChecks}){
+ const lead=checks.review?.followUp;
+ if(!lead&&!checks.items.length)return null;
+ return <details className="min-w-0 break-words rounded-lg border border-current/20 px-3 py-1 text-sm" data-testid="service-account-questions">
+  <summary className="cursor-pointer min-h-11 py-3 font-semibold">{lead?.title??'Service and location questions'}</summary>
+  {lead&&<div className="pb-2"><p>{lead.question}</p><p>{lead.planning}</p></div>}
+  {checks.items.map(item=><div key={item.id} className="border-t py-2">
+   <strong>{item.label}</strong><p>{item.question}</p><p className="text-xs">{item.request}</p>
+  </div>)}
+  {!!checks.review?.basis.length&&<details><summary className="cursor-pointer min-h-11 py-2">Source records behind these questions</summary>
+   {checks.review.basis.map((line,i)=><p key={i} className="pb-2">{line}</p>)}
+  </details>}
+ </details>;
 }

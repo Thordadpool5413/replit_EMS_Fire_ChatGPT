@@ -171,3 +171,14 @@ test('Overview shows linked service and purchasing facts with NPI-specific conse
   assert.match(html,/Payments vs. 2023 · \+20%/);
   assert.equal(html.split('Payments vs.').length,2);
 });
+
+test('Medicare tier subtotals exclude mileage, intercept and another NPI',()=>{
+ const npi='0000000001';
+ const rows=['A0426','A0427','A0428','A0425','A0432','A0434'].map((hcpcs,i)=>({npi,hcpcs,services:i+1}));
+ rows.push({npi:'0000000002',hcpcs:'A0427',services:90});
+ const edition={npi,reportingYear:2024,rows} as CmsServiceEvidence;
+ const html=render(<ProviderPerformance brief={{medicare:[edition],payments:[],unavailable:[]}}/>);
+ assert.match(html,/ALS billing · 3 service units/);
+ assert.match(html,/BLS billing · 3 service units/);
+ assert.match(html,/12 transport service units/);
+});

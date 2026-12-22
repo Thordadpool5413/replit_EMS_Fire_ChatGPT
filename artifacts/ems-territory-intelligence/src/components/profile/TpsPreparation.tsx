@@ -33,6 +33,12 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
      <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',o.draft)}>Add service question to working opportunity</button>
     </div>)}
   </details>
+  <label>Product to prepare
+   <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
+    <option value="">Choose a product</option>
+    {plans.map(p=><option key={p.family} value={p.family}>{p.label}</option>)}
+   </select>
+  </label>
   {!!events.length&&<details data-testid="tps-account-events" className="min-w-0 border-b py-2 [overflow-wrap:anywhere]">
    <summary>Provider evidence for account planning ({events.length})</summary>
    <p>Check the reporting period and organization. Billing records can cover a different operator. Events can overlap. An award is not an available balance, and a proposal does not confirm installation.</p>
@@ -46,12 +52,7 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
    </article>)}
    {visible.length>limit&&<button type="button" className="workspace-button min-h-11" onClick={()=>setLimit(n=>n+8)}>Show more records</button>}
   </details>}
-  <label>Product to prepare
-   <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
-    <option value="">Choose a product</option>
-    {plans.map(p=><option key={p.family} value={p.family}>{p.label}</option>)}
-   </select>
-  </label>
+
   {plan&&<div className="space-y-2" key={plan.family}>
    <p>{plan.why}</p><p>{plan.roles}</p>
    <button type="button" className="workspace-button" onClick={()=>add('stakeholders',plan.roles)}>Add roles to verify</button>

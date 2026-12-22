@@ -73,3 +73,13 @@ export function stationReview(row:Pick<LedgerRecord,'stationObservation'|'status
  const target=row.candidates[0];
  return target.state===site.state&&target.route==='registry/usfa:'+site.state+':'+fdid?'sameId':'differentId';
 }
+
+/** A candidate is a review lead only. Never feed this list into verified counts. */
+export function singleProfileCandidates<T extends Pick<Evidence,'status'|'routes'|'candidates'>>(rows:readonly T[],state:string,route:string){
+ return rows.filter(row=>{
+  const candidate=row.candidates?.[0];
+  return !row.routes?.length && row.candidates?.length===1 && candidate?.state===state &&
+    candidate.route===route && (row.status==='identity_conflict'||row.status==='identity_unresolved'||
+      row.status==='ambiguous'||row.status==='review_required'||row.status==='geography_unresolved');
+ });
+}

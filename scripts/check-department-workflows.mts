@@ -62,6 +62,7 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
 }
 const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pediatricObservation:0,equipment:0,claims:0,funding:0,contacts:0,completeBriefLoads:0};
 const factDelivery:Record<string,number>={};
+const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
 const totals={overviewProfiles:0,overviewClinical:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
  historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
  stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
@@ -247,6 +248,17 @@ for(const state of Object.keys(stateFips)){
   const overview=renderToStaticMarkup(createElement(ProviderPerformance,{brief:loadedBrief,evidence:loadedBrief.evidence}));
   assert.ok(overview.includes('data-testid="provider-performance"'),route);
   totals.overviewProfiles++;
+  if(documents){
+   assert.ok(overview.includes('Equipment mentioned in funding and purchasing records'),route+' documentary equipment');
+   additionalEvidence.documentProfiles++;
+   additionalEvidence.documentMentions+=documents;
+   if(!equipment)additionalEvidence.documentOnlyProfiles++;
+  }
+  if(loadedBrief.billingContacts.length)additionalEvidence.billingContactProfiles++;
+  for(const contact of loadedBrief.billingContacts){
+   assert.ok(overview.includes(escaped(contact.key)) && overview.includes(escaped(contact.agency)),route+' billing contact');
+   additionalEvidence.billingContacts++;
+  }
   coverage.service+=Number(!!reports.length);
   coverage.clinicalLevel+=Number(!!s!.clinical.length);
   coverage.transport+=Number(!!s!.transport.length);
@@ -469,4 +481,4 @@ const providerCoverage=Object.fromEntries(Object.entries(coverage).map(([key,cou
  count,profiles:totals.profiles,percent:Number((100*count/totals.profiles).toFixed(2)),
  gapTo90:Math.max(0,Math.ceil(totals.profiles*0.9)-count)
 }]));
-console.log(JSON.stringify({...totals,providerCoverage,factDelivery}));
+console.log(JSON.stringify({...totals,providerCoverage,factDelivery,additionalEvidence}));

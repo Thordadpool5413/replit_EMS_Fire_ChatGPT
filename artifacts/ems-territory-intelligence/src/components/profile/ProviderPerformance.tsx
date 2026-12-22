@@ -1,3 +1,5 @@
+import { providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
+import { safeSourceUrl } from '../../services/factReviewStore';
 import React from 'react';
 import { ArrowRight, HeartPulse, Baby, Receipt } from 'lucide-react';
 import type { DepartmentMetric, ProviderEvidence } from '../../data/providerProfileEvidence';
@@ -8,7 +10,7 @@ import { billedTier, transportBillingRows, publishedCmsTransportUnits } from '..
 import { retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
 
 type Loaded = Awaited<ReturnType<typeof loadDepartmentBrief>>;
-type Brief = Pick<Loaded,'medicare'|'payments'|'unavailable'> & Partial<Pick<Loaded,'facts'>>;
+type Brief = Pick<Loaded,'medicare'|'payments'|'unavailable'> & Partial<Pick<Loaded,'facts'|'billingContacts'>>;
 type Topic = 'quality'|'claims';
 type Props = {
   brief?: Brief;
@@ -108,6 +110,7 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
     ['Payer mix', evidence?.payerMix],
     ['Denials', evidence?.billingDenials],
   ] as const;
+  const documents=providerEquipmentTextReferences(evidence);
   const groups = (['workflow','service','operations','equipment','funding','procurement','license','identity'] as const).map(kind=>{
     const rows = (brief?.facts??[]).filter(f=>f.kind===kind || (kind==='workflow'&&f.kind==='people') || (kind==='operations' && (f.kind==='staff'||f.kind==='stations')))
       .map(f=>({label:f.label,value:f.value,detail:f.note,source:f.source}));
@@ -139,8 +142,37 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
         <h4 className="font-semibold">{label}</h4>
         {metrics.map((metric,i) => <Result key={i} metric={metric}/>)}
       </div> : null)}
+      {!!brief?.billingContacts?.length&&<details className="border-t">
+        <summary className="cursor-pointer min-h-11 py-2 font-semibold">Billing organization contacts ({brief.billingContacts.length})</summary>
+        <p>These archived contacts identify the billing organization. Confirm who operates the units and approves purchases separately.</p>
+        {brief.billingContacts.map(contact=><div key={contact.key} className="border-t py-2">
+          <strong>{contact.agency}</strong> · {contact.key}
+          {contact.phone&&<p>Office · {contact.phone}</p>}
+          {contact.fax&&<p>Fax · {contact.fax}</p>}
+          <p className="text-xs">{contact.label} · {contact.date}</p>
+        </div>)}
+      </details>}
       {jump('claims','Review billing')}
     </div>
+    {documents.length>0&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm">
+      <summary className="cursor-pointer min-h-11 py-3 font-semibold">Equipment mentioned in funding and purchasing records ({documents.length})</summary>
+      <p>Each entry is a document excerpt. Repeated descriptions can refer to the same transaction. Verify the recipient, delivery date and current inventory before estimating replacement needs.</p>
+      {documents.map((doc,index)=>{
+        const url=safeSourceUrl(doc.source.url);
+        const products=[...new Set(doc.reference.mentions.map(m=>[m.manufacturer,m.model??m.matchedText,m.context].filter(Boolean).join(' · ')))];
+        return <article className="py-3 border-t space-y-1" key={doc.key+index}>
+          <strong>{products.join(' / ')}</strong>
+          <p>{doc.title} · {doc.status} · {doc.role}</p>
+          {doc.contractStartsOn&&<p>Contract start · {doc.contractStartsOn}</p>}
+          {doc.contractEndsOn&&<p>Contract end · {doc.contractEndsOn}</p>}
+          <details><summary className="cursor-pointer min-h-11 py-2">Original wording and reference</summary>
+            <p>{doc.originalText}</p>
+            <p className="text-xs">{doc.recordId} · {doc.reference.sourceField}</p>
+          </details>
+          {url?<a className="pr-source-link inline-flex min-h-11 items-center" href={url} target="_blank" rel="noreferrer">{doc.source.label} · {doc.source.date}</a>:<p>{doc.source.label} · {doc.source.date}</p>}
+        </article>;
+      })}
+    </details>}
     {groups.length>0&&<div className="lg:col-span-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-w-0 border-t pt-3">
       {groups.map(({kind,rows})=><details key={kind} className={cell}>
         <summary className="min-h-11 cursor-pointer font-semibold py-2">{titles[kind]} ({rows.length})</summary>

@@ -7,7 +7,8 @@ import { buildProviderCardFacts, formatProviderMetric, providerCurrency } from '
 import { publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
 import { retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
 
-type Brief = Pick<Awaited<ReturnType<typeof loadDepartmentBrief>>, 'medicare'|'payments'|'unavailable'>;
+type Loaded = Awaited<ReturnType<typeof loadDepartmentBrief>>;
+type Brief = Pick<Loaded,'medicare'|'payments'|'unavailable'> & Partial<Pick<Loaded,'facts'>>;
 type Topic = 'quality'|'claims';
 type Props = {
   brief?: Brief;
@@ -43,6 +44,7 @@ function Result({metric}: {metric: DepartmentMetric}) {
   </p>;
 }
 
+const percentChange = new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
 export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed'|'loading'>) {
   const medicare = (brief?.medicare ?? []).flatMap(edition => {
     if (!edition?.rows.length) return [];
@@ -59,6 +61,8 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
     if (!latest) return [];
     return [<p key={npi} className="break-words">
       <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(latest.paidCents/100)} paid
+      {latest.lineChange!==undefined&&<span className="block text-xs">Claim lines vs. {Number(latest.year)-1} · {percentChange.format(latest.lineChange)}</span>}
+      {latest.paymentChange!==undefined&&<span className="block text-xs">Payments vs. {Number(latest.year)-1} · {percentChange.format(latest.paymentChange)}</span>}
       <span className="block text-xs opacity-80">HHS · NPI {npi}</span>
     </p>];
   });
@@ -74,9 +78,10 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
 
 export function ProviderPerformance({brief,evidence,loading,failed,agency,openSection}:Props) {
   const {outcomes,processes,other,childProcesses,childOutcomes} = qualityGroups(evidence?.quality);
-  const saved = agency ? buildProviderCardFacts(undefined,agency).quality : [];
+  const account = agency ? buildProviderCardFacts(undefined,agency) : undefined;
+  const saved = account?.quality ?? [];
   const pediatric = saved.find(f => f.label === 'Pediatric respiratory support');
-  const savedLead = saved.find(f => f !== pediatric);
+  const savedGeneral = saved.filter(f => f !== pediatric);
   const missing = failed ? 'Could not load the provider report.' : loading ? 'Checking provider reports…' : undefined;
   const jump = (topic: Topic, label: string) => {
     const content = <>{label}<ArrowRight size={15} aria-hidden="true"/></>;
@@ -91,19 +96,27 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
     ['Payer mix', evidence?.payerMix],
     ['Denials', evidence?.billingDenials],
   ] as const;
+  const groups = (['service','operations','equipment','funding','procurement','workflow'] as const).map(kind=>{
+    const rows = (brief?.facts??[]).filter(f=>f.kind===kind || (kind==='operations' && (f.kind==='staff'||f.kind==='stations')))
+      .map(f=>({label:f.label,value:f.value,detail:f.note,source:f.source}));
+    if(account && kind!=='service' && kind!=='procurement') {
+      for(const f of account[kind]) rows.push({label:f.label,value:f.value,detail:f.detail,source:['Saved account',f.source.label,f.source.date].filter(Boolean).join(' · ')});
+    }
+    return {kind,rows};
+  }).filter(group=>group.rows.length);
+  const titles={service:'Reported service',operations:'Operations & staffing',equipment:'Equipment & manufacturers',funding:'Funding & contracts',procurement:'Purchasing & replacement',workflow:'Contacts & systems'};
   return <section className="pr-panel grid min-w-0 gap-4 lg:grid-cols-3" data-testid="provider-performance" aria-label="Provider quality and billing summary">
     <div className={cell}>
       <h3 className={heading}><HeartPulse size={18} aria-hidden="true"/>Quality &amp; outcomes</h3>
       {[...outcomes, ...processes, ...other].map((metric,i) => <Result key={i} metric={metric}/>)}
-      {!outcomes.length && !processes.length && !other.length && (savedLead ? <p>{savedLead.label} · {savedLead.value} · {savedLead.source.label} {savedLead.source.date}</p>
-        : <p>{missing ?? 'No general quality measure in the linked reports.'}</p>)}
+      {savedGeneral.map((f,i)=><p key={i}><strong>{f.value}</strong> · {f.label}<span className="block text-xs">Saved account · {f.source.label} {f.source.date}</span></p>)}
+      {!outcomes.length && !processes.length && !other.length && !savedGeneral.length && <p>{missing ?? 'No general quality measure in the linked reports.'}</p>}
       {jump('quality','Review measures')}
     </div>
     <div className={cell}>
       <h3 className={heading}><Baby size={18} aria-hidden="true"/>Pediatric care</h3>
-      {childProcesses.length ? childProcesses.map((metric,i) => <Result key={i} metric={metric}/>) : pediatric
-        ? <p>Respiratory support · {pediatric.value} · {pediatric.source.label} {pediatric.source.date}</p>
-        : <p>{missing ?? 'Care process · No pediatric measure reported.'}</p>}
+      {childProcesses.length ? childProcesses.map((metric,i) => <Result key={i} metric={metric}/>) : !pediatric && <p>{missing ?? 'Care process · No pediatric measure reported.'}</p>}
+      {pediatric && <p>Saved account · Respiratory support · {pediatric.value} · {pediatric.source.label} {pediatric.source.date}</p>}
       {childOutcomes.length ? childOutcomes.map((metric,i) => <Result key={i} metric={metric}/>) : !missing && <p>No pediatric outcome reported separately.</p>}
       {jump('quality','Review pediatric data')}
     </div>
@@ -116,6 +129,16 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       </div> : null)}
       {jump('claims','Review billing')}
     </div>
+    {groups.length>0&&<div className="lg:col-span-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 min-w-0 border-t pt-3">
+      {groups.map(({kind,rows})=><details key={kind} className={cell}>
+        <summary className="min-h-11 cursor-pointer font-semibold py-2">{titles[kind]} ({rows.length})</summary>
+        {rows.map((f,i)=><div className="border-t py-2" key={i}>
+          <strong>{f.label}</strong> · {f.value}
+          {f.detail&&<p>{f.detail}</p>}
+          <p className="text-xs opacity-80">{f.source}</p>
+        </div>)}
+      </details>)}
+    </div>}
   </section>;
 }
 

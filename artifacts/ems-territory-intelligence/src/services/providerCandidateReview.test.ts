@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {singleProfileCandidates} from './relationshipResolution';
+import {profileReviewRows,singleProfileCandidates} from './relationshipResolution';
 test('held candidates require an exact state and route, one candidate and no verified assignments',()=>{
  const candidate={state:'FL',route:'registry/usfa:FL:00123'};
  const held={status:'identity_conflict' as const,candidates:[candidate]};
@@ -9,4 +9,13 @@ test('held candidates require an exact state and route, one candidate and no ver
   {...held,candidates:[{...candidate,state:'GA'}]},{...held,candidates:[{...candidate,route:'registry/usfa:FL:123'}]}];
  assert.deepEqual(singleProfileCandidates(rows,'FL',candidate.route),[held]);
  assert.deepEqual(singleProfileCandidates(rows,'FL','registry/usfa:FL:99999'),[]);
+});
+
+test('shared candidates remain isolated from assigned and unrelated records',()=>{
+ const a={state:'IL',route:'registry/usfa:IL:001'};
+ const b={state:'IL',route:'registry/usfa:IL:002'};
+ const held={status:'ambiguous' as const,candidates:[a,b]};
+ const rows=[held,{...held,routes:[b]},{...held,status:'excluded' as const}];
+ assert.deepEqual(profileReviewRows(rows,'IL',b.route),[held]);
+ assert.deepEqual(profileReviewRows(rows,'IA',a.route),[]);
 });

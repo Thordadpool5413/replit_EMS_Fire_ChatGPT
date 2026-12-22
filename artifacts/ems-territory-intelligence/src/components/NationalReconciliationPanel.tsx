@@ -1,6 +1,6 @@
 import {stationGapLabels,type StationReviewGap} from '../services/stationHistory';
 import {SourceAccountComparison} from './SourceAccountComparison';
-import {singleProfileCandidates,stationReview,stationReviewLabels,type StationReview,candidateGroup,candidateLabels,type CandidateGroup,equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
+import {profileReviewRows,singleProfileCandidates,stationReview,stationReviewLabels,type StationReview,candidateGroup,candidateLabels,type CandidateGroup,equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
 import {texasGrantAwardedOn} from '../services/retainedFundingSource';
 import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
 import {FederalGrantArchiveFields} from './RetainedFederalGrantArchive';
@@ -278,6 +278,36 @@ function ResolutionStep({dataset,row}:{dataset:string;row:Row}){
   <SourceAccountComparison row={row}/>
  </details>;
 }
+function OtherProfileLeads({region,route,datasets}:{region:string;route:string;datasets:National['datasets']}){
+ const [selected,setSelected]=useState('');
+ const [limit,setLimit]=useState(20);
+ const query=useQuery({
+  queryKey:['national-reconciliation-source',region,selected],
+  queryFn:({signal})=>loadReconciliationSourceLedger<Row>(selected,{cache:'no-cache',signal},region),
+  enabled:!!selected,staleTime:Infinity
+ });
+ const rows=useMemo(()=>profileReviewRows(query.data??[],region,route),[query.data,region,route]);
+ return <div className="min-w-0 break-words">
+  <label className="block font-semibold">Compare possible matches across sources
+   <select className="block w-full min-h-11 max-w-full" value={selected} onChange={event=>{setSelected(event.target.value);setLimit(20);}}>
+    <option value="">Choose a source to check</option>
+    {Object.entries(datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}
+   </select>
+  </label>
+  {selected&&(query.isError?<p role="alert">Records unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>
+    :query.isPending?<p role="status">Checking source records…</p>
+    :<><p role="status">{rows.length} unassigned records listing this department. Shared candidates may appear on several profiles.</p>
+     {rows.slice(0,limit).map(row=><details key={selected+row.id} className="border-t py-2">
+      <summary className="cursor-pointer min-h-11">{row.label||row.id} · {row.candidates?.length} possible providers</summary>
+      <p>{row.id} · {labels[row.status]} · {row.reason}</p>
+      <ResolutionStep dataset={selected} row={row}/>
+      <RetainedSourceRowFields row={row}/>
+     </details>)}
+     {rows.length>limit&&<button type="button" className="min-h-11" onClick={()=>setLimit(limit+20)}>Show more records</button>}
+    </>)}
+ </div>;
+}
+
 function ProfileCandidateReview({region,route,dataset}:{region:string;route:string;dataset:'historical-stations'|'organization-billing'}){
  const [expanded,setExpanded]=useState(false);
  const query=useQuery({
@@ -357,9 +387,10 @@ export function NationalReconciliationPanel({state='all',county,record}:{state?:
       <p>{fmt(data.profiles)} canonical directory profiles · {fmt(data.countyCount)} county equivalents · {Object.keys(data.datasets).length} retained data adapters nationally</p>
       {record&&route&&<section className="my-3 min-w-0" aria-label="Unverified account leads">
        <h3 className="font-semibold">Questions for the department</h3>
-       <p>These records name one possible match. Verify the operator and dates before using them in account planning. They do not count toward station totals or billing.</p>
+       <p>The first two lists show records with one possible match. Verify the operator and dates before using them in account planning. They do not count toward station totals or billing.</p>
        <ProfileCandidateReview key={region+route+'stations'} region={region} route={route} dataset="historical-stations"/>
        <ProfileCandidateReview key={region+route+'billing'} region={region} route={route} dataset="organization-billing"/>
+       <OtherProfileLeads key={region+route} region={region} route={route} datasets={data.datasets}/>
       </section>}
       {record?<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Source</th><th>Records with verified provider routes</th></tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=><tr key={id}><th scope="row">{m.label}{m.destination&&<small className="block font-normal">{m.destination.scope}</small>}</th><td>{fmt(profileCounts?.[id]??0)}{!!profileCounts?.[id]&&m.destination&&<p><a href={providerProfileHref(record)+'#'+m.destination.section}>Open {m.destination.label}</a></p>}</td></tr>)}</tbody></table></div>:<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Dataset / grain</th><th>Accounted</th>{statusKeys.map(k=><th key={k}>{labels[k]}</th>)}</tr></thead><tbody>{Object.entries(data.datasets).map(([id,m])=>{const c=counts?.[id];return <tr key={id}><th scope="row">{m.label}<br/><small>{m.grain}</small>{m.destination&&<p className="font-normal text-xs">{m.destination.label} · {m.destination.scope}</p>}</th><td>{fmt(c?.records??0)}</td>{statusKeys.map(k=><td key={k}>{fmt(c?.[k]??0)}</td>)}</tr>})}</tbody></table></div>}
       {!record&& (geographicCounts?<IndependentGeographyCounts datasets={data.datasets} counts={geographicCounts}/>:<p className="pr-muted">Independent geographic evidence breakdown is not available in this data edition.</p>)}

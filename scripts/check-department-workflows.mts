@@ -23,6 +23,7 @@ import {loadDepartmentBrief} from '../artifacts/ems-territory-intelligence/src/s
 import {loadMedicareSnapshot} from '../artifacts/ems-territory-intelligence/src/services/cmsAmbulanceEvidence';
 import {buildProviderSourceContext} from '../artifacts/ems-territory-intelligence/src/services/providerSourceContext';
 import {mergeDiscoverySourceContext} from '../artifacts/ems-territory-intelligence/src/services/discoverySourceContextCore';
+import {accountEvidenceReview} from '../artifacts/ems-territory-intelligence/src/services/accountEvidenceReview';
 import {coachingWorkflowOptions} from '../artifacts/ems-territory-intelligence/src/services/fieldCoaching';
 import {tpsPreparation,tpsServicePreparation} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {stateFips} from '../artifacts/ems-territory-intelligence/src/services/retainedGeographicScope';
@@ -30,7 +31,6 @@ import {operatingName,rosterIdentity} from '../artifacts/ems-territory-intellige
 import {profileSourceKey} from '../artifacts/ems-territory-intelligence/src/services/departmentIdentity';
 import {checkedAwardRows,checkedActivityRows,checkedReviewRows,fieldReviewRows,matchesReviewScope} from '../artifacts/ems-territory-intelligence/src/services/fieldReview';
 import {attachDirectoryServiceEdition,filterProviders} from '../artifacts/ems-territory-intelligence/src/services/providerCatalog';
-import type {PublicBrief} from '../artifacts/ems-territory-intelligence/src/services/publicFieldLineage';
 
 const root=process.argv[2]??join(import.meta.dirname,'../artifacts/ems-territory-intelligence/dist/public/data/providers');
 const read=(name:string)=>JSON.parse(readFileSync(join(root,name+'.json'),'utf8'));
@@ -61,6 +61,8 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
 const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pediatricObservation:0,equipment:0,claims:0,funding:0,contacts:0,completeBriefLoads:0};
+const workflowDelivery:Record<string,number>={};
+let reviewProfiles=0;
 const factDelivery:Record<string,number>={};
 const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
 const totals={overviewProfiles:0,overviewClinical:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
@@ -97,7 +99,7 @@ for(const state of Object.keys(stateFips)){
   const rows=receipts[ref.source+'/'+ref.id].groupRows;
   const equipment=rows.equipment??0,documents=rows['equipment-document-references']??0;
   const loadedBrief=await loadDepartmentBrief(ref);
-  const brief=equipment||documents?loadedBrief:{medicare} as PublicBrief;
+  const brief=loadedBrief;
   if(equipment||documents)assert.deepEqual(brief.unavailable,[],ref.id);
   const c={...buildProviderSourceContext(ref,brief,undefined),serviceClassification:s,directoryChecks:directoryChecks(p)};
   const billing=c.billingReview??[];
@@ -231,6 +233,20 @@ for(const state of Object.keys(stateFips)){
   }
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
+  const reviewRows=accountEvidenceReview(c,ref);
+  assert.equal(accountEvidenceReview(c,{...ref,id:'unrelated'}).length,0,route);
+  const discovered=new Set(discovery.map(d=>d.sourceContext?.observationId));
+  const coached=new Map(coaching.map(item=>[item.id,item]));
+  if(reviewRows.length)reviewProfiles++;
+  for(const item of reviewRows){
+   const o=item.observation;
+   assert.ok(discovered.has(o.observationId),route+' missing Discovery '+o.groupId);
+   const option=coached.get('account-event/'+o.observationId);
+   assert.ok(option&&option.action===item.action&&option.sources.some(source=>source===o),route+' missing coaching '+o.groupId);
+   assert.ok(item.draft.includes(o.detail)&&item.draft.includes(o.limitation)&&item.draft.includes(item.reference),route+' TPS context');
+   assert.ok(['billing-organization','provider'].includes(o.scope),route);
+   workflowDelivery[o.groupId]=(workflowDelivery[o.groupId]??0)+1;
+  }
   assert.equal(p.serviceTrace?.route,route);
   const prompts=c.directoryChecks.items;
   const reviewFields=directoryReviewFacts(c,ref);
@@ -481,4 +497,5 @@ const providerCoverage=Object.fromEntries(Object.entries(coverage).map(([key,cou
  count,profiles:totals.profiles,percent:Number((100*count/totals.profiles).toFixed(2)),
  gapTo90:Math.max(0,Math.ceil(totals.profiles*0.9)-count)
 }]));
-console.log(JSON.stringify({...totals,providerCoverage,factDelivery,additionalEvidence}));
+assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
+console.log(JSON.stringify({...totals,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

@@ -4,7 +4,7 @@ import type { DepartmentMetric, ProviderEvidence } from '../../data/providerProf
 import type { Agency } from '../../types';
 import type { loadDepartmentBrief } from '../../services/departmentBrief';
 import { buildProviderCardFacts, formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
-import { publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
+import { billedTier, transportBillingRows, publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
 import { retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
 
 type Loaded = Awaited<ReturnType<typeof loadDepartmentBrief>>;
@@ -39,6 +39,12 @@ export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
 function Result({metric}: {metric: DepartmentMetric}) {
   return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
+    {metric.clinicalObservation && <span className="block text-xs">
+      Reported by {metric.clinicalObservation.reporter}
+      {metric.clinicalObservation.numerator!=null && metric.clinicalObservation.denominator!=null
+        ? ' · '+metric.clinicalObservation.numerator+' of '+metric.clinicalObservation.denominator
+        : ' · Complete numerator and denominator unavailable'}
+    </span>}
     {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
   </p>;
@@ -48,12 +54,18 @@ const percentChange = new Intl.NumberFormat('en-US',{style:'percent',maximumFrac
 export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed'|'loading'>) {
   const medicare = (brief?.medicare ?? []).flatMap(edition => {
     if (!edition?.rows.length) return [];
-    const units = publishedCmsTransportUnits(edition.rows);
+    const units = publishedCmsTransportUnits(edition.rows.filter(row=>!row.npi||row.npi===edition.npi));
+    const lines=transportBillingRows(edition);
+    const tiers=(['ALS','BLS'] as const).map(level=>({
+      level,units:lines.filter(row=>billedTier(row.code)===level).reduce((sum,row)=>sum+row.units,0)
+    })).filter(t=>t.units>0);
     return [<p key={edition.npi} className="break-words">
       <strong>Medicare {edition.reportingYear}</strong> · {units === undefined
         ? 'Service codes published, transport units unreported'
         : units.toLocaleString('en-US')+' transport service units'}
       <span className="block text-xs opacity-80">CMS Part B · NPI {edition.npi}</span>
+      {tiers.map(({level,units})=><span className="block text-xs" key={level}>{level} billing · {units.toLocaleString('en-US')} service units</span>)}
+      {!!tiers.length&&<span className="block text-xs">Who operated the billed units? Confirm current crews and transport roles separately.</span>}
     </p>];
   });
   const medicaid = (brief?.payments ?? []).flatMap(({npi,years}) => {

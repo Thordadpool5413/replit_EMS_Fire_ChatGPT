@@ -83,3 +83,8 @@ export function singleProfileCandidates<T extends Pick<Evidence,'status'|'routes
       row.status==='ambiguous'||row.status==='review_required'||row.status==='geography_unresolved');
  });
 }
+
+export function profileReviewRows<T extends Evidence>(rows:readonly T[],state:string,route:string){
+ return rows.filter(row=>!row.routes?.length && !!resolutionFor(row) &&
+   row.candidates?.some(c=>c.state===state && c.route===route));
+}

@@ -158,3 +158,16 @@ test('All retained Overview rows render once, including multiple periods for one
   assert.ok(quality>=70,'quality rows: '+quality);
   assert.ok(billing>=104,'billing rows: '+billing);
 });
+
+test('Overview shows linked service and purchasing facts with NPI-specific consecutive year changes',()=>{
+  const html=render(<ProviderPerformance brief={{facts:[
+    {kind:'service',label:'Reported service',value:'BLS',source:'Roster 2024'},
+    {kind:'procurement',label:'Monitor authorization',value:'Pending',source:'Council 2025'},
+  ],medicare:[],payments:[{npi:'0000000001',years:{2023:[8,10000],2024:[6,12000]}},
+    {npi:'0000000002',years:{2023:[0,0],2024:[3,456]}}],unavailable:[]}}/>);
+  assert.match(html,/BLS.*Roster 2024/);
+  assert.match(html,/Monitor authorization.*Pending.*Council 2025/);
+  assert.match(html,/Claim lines vs. 2023 · -25%/);
+  assert.match(html,/Payments vs. 2023 · \+20%/);
+  assert.equal(html.split('Payments vs.').length,2);
+});

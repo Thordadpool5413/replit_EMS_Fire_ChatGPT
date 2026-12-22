@@ -268,7 +268,8 @@ export const departmentPublishedReports: ProviderEvidence[] = [
   {
     registryKey: 'FDID:FL:16072', registryName: 'Sarasota County Fire Department', combinedServices: true,
     quality: [
-      { label: 'Bystander CPR', value: 46.5, format: 'percent', reportingPeriod: 'FY2024', source: sarasota },
+      { label: 'Bystander CPR', value: 46.5, format: 'percent', reportingPeriod: 'FY2024',
+        clinicalObservation: {measureId: "sarasota-fy2024-cpr", scope: "provider", kind: "process", reporter: "Sarasota County Fire Department", cohort: "Bystander CPR in the cardiac care report, eligibility unspecified", numerator: null, denominator: null}, source: sarasota },
       { label: 'Sustained heart rhythm restored', value: 32.6, format: 'percent', reportingPeriod: 'FY2024',
         clinicalObservation: { measureId: 'sarasota-fy2024-sustained-rhythm', scope: 'provider', kind: 'outcome', reporter: 'Sarasota County Fire Department', cohort: 'Patients experiencing non-traumatic cardiac arrest', numerator: null, denominator: null },
         context: 'Non-traumatic cardiac arrest patients. The release does not report the cohort size.', source: sarasota },
@@ -281,6 +282,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:FL:10202', registryName: 'Tamarac Fire Rescue', combinedServices: true,
     quality: [{
       label: 'Out-of-hospital return of spontaneous circulation (ROSC)', value: 31, format: 'percent',
+        clinicalObservation: {measureId: "tamarac-2024-rosc", scope: "provider", kind: "outcome", reporter: "Tamarac Fire Rescue", cohort: "Out-of-hospital cardiac arrest, ROSC denominator unspecified", numerator: null, denominator: null},
       reportingPeriod: 'CY2024', context: 'The annual report presents 31% ROSC alongside 62 Utstein cardiac arrests. It does not give the ROSC numerator.',
       source: tamarac,
     }],
@@ -321,11 +323,13 @@ export const departmentPublishedReports: ProviderEvidence[] = [
   {
     registryKey: 'FDID:DC:11001', registryName: 'Washington, DC Fire & EMS Department', combinedServices: true,
     quality: [{
-      label: 'Utstein 1 survival to hospital discharge', value: 38.25, format: 'percent', reportingPeriod: 'FY2025',
+      label: 'Utstein 1 survival to hospital discharge',
+        clinicalObservation: {measureId: "dc-fy2025-utstein-1", scope: "provider", kind: "outcome", reporter: "Washington, DC Fire & EMS Department", cohort: "Utstein 1 · Initial ventricular fibrillation", numerator: null, denominator: null}, value: 38.25, format: 'percent', reportingPeriod: 'FY2025',
       context: 'The department measure covers sudden cardiac arrest with an initial rhythm of ventricular fibrillation.',
       source: district,
     }, {
-      label: 'Utstein 2 survival to hospital discharge', value: 48.25, format: 'percent', reportingPeriod: 'FY2025',
+      label: 'Utstein 2 survival to hospital discharge',
+        clinicalObservation: {measureId: "dc-fy2025-utstein-2", scope: "provider", kind: "outcome", reporter: "Washington, DC Fire & EMS Department", cohort: "Utstein 2 · Suspected cardiac cause, initial ventricular fibrillation, non-911 bystander witness and layperson CPR", numerator: null, denominator: null}, value: 48.25, format: 'percent', reportingPeriod: 'FY2025',
       context: 'The department tracks suspected cardiac etiology with initial ventricular fibrillation, witnessed by a bystander other than 911 personnel, and layperson CPR.',
       source: district,
     }, {

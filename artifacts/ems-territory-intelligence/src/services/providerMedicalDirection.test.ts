@@ -90,11 +90,14 @@ test('the Florida MQA batch binds every qualified service credential to one exis
   assert.equal(findProviderEvidenceByConfirmedKeys(['STATE-EMS:FL:license:5220'])?.medicalOversight, undefined);
 });
 
-test('DC clinical measures retain provider scope and actual values without importing targets or other cohorts', () => {
+test('DC clinical measures separate both Utstein cohorts from overall survival and layperson CPR', () => {
   const evidence = findProviderEvidenceByConfirmedKeys(['FDID:DC:11001']);
   const observations = evidence?.quality?.filter(row => row.clinicalObservation) ?? [];
-  assert.deepEqual(observations.map(row => row.value), [8.73, 36.5]);
-  assert.deepEqual(observations.map(row => row.clinicalObservation?.kind), ['outcome', 'process']);
+  assert.deepEqual(observations.map(row => row.value), [38.25, 48.25, 8.73, 36.5]);
+  assert.deepEqual(observations.map(row => row.clinicalObservation?.kind), ['outcome', 'outcome', 'outcome', 'process']);
+  assert.match(observations[0]!.clinicalObservation!.cohort, /^Utstein 1/);
+  assert.match(observations[1]!.clinicalObservation!.cohort, /^Utstein 2/);
+  assert.match(observations[2]!.clinicalObservation!.cohort, /overall/);
   for (const row of observations) {
     assert.equal(row.reportingPeriod, 'FY2025');
     assert.equal(row.clinicalObservation?.scope, 'provider');

@@ -639,3 +639,11 @@ Three focused Node checks passed with extracted source helpers for scope, retain
 ### Historical station headquarters reconciliation
 
 Focused Node tests for historical phone matching and unique headquarters passed. A preflight using the retained national USFA registry and HIFLD archive identified 135 possible links before competing NERIS and USFA child-site checks. The authoritative count is historicalHeadquartersLines in the built department workflow report. Validate every new association independently from the original records in validate_national_reconciliation.py. No production inspection or database writes.
+
+## Deployment build diagnosis · 2026-12-22
+
+The latest failed publish was build `715058d0-cf63-4547-a653-c96322b2fa89`, created at 00:27:05 UTC and failed at 00:27:42 UTC on source commit `fecac557b34a6083f78e9456a841113bfd90b82f`. Its first reported error was Vite/esbuild rejecting a second `rows` declaration at `src/components/profile/ProviderRecord.tsx:170:8`. This stopped the frontend build before Vite completed, so the later `pnpm store prune` post-build hook was not reached and is not the cause shown by that log.
+
+The workspace was on `main` at `e98a0b0788582754066bfda621f91492a17496e0`, three commits ahead of `origin/main`, with eight local source-file edits. The configured web production build exited 0. Its remaining JSON import-attribute and over-500-kB chunk messages were warnings, not failures. Root typecheck passed, all 1,269 EMS unit tests passed, both coverage reports reconciled and passed `--check`, and project continuity passed. The public provider profile layout check passed at 320, 390, 844 and 1366 pixels. The broader `PROFILE_LAYOUT_ONLY` check timed out before opening a profile because the directory screen did not show an “Open agency profile” control; that separate directory check remained unresolved.
+
+No publish, database write or provider-data fetch was performed for this diagnosis. This historical entry records the state at that time; the current Git synchronization is reported separately.

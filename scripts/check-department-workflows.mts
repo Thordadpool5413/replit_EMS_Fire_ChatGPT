@@ -60,6 +60,8 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
  assert.ok(!incidents.has(state+'/'+route));
  incidents.set(state+'/'+route,record.operationalObservation.row);
 }
+const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pediatricObservation:0,equipment:0,claims:0,funding:0,contacts:0,completeBriefLoads:0};
+const factDelivery:Record<string,number>={};
 const totals={overviewProfiles:0,overviewClinical:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
  historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
  stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
@@ -245,6 +247,24 @@ for(const state of Object.keys(stateFips)){
   const overview=renderToStaticMarkup(createElement(ProviderPerformance,{brief:loadedBrief,evidence:loadedBrief.evidence}));
   assert.ok(overview.includes('data-testid="provider-performance"'),route);
   totals.overviewProfiles++;
+  coverage.service+=Number(!!reports.length);
+  coverage.clinicalLevel+=Number(!!s!.clinical.length);
+  coverage.transport+=Number(!!s!.transport.length);
+  coverage.clinicalObservation+=Number(!!loadedBrief.evidence?.quality?.some(m=>m.clinicalObservation));
+  coverage.pediatricObservation+=Number(!!loadedBrief.evidence?.quality?.some(m=>m.clinicalObservation&&/^(?:pa?ediatric|children|infants|neonates)\b/i.test(m.clinicalObservation.cohort.trim())&&!/\b(?:adults?|mixed|all ages)\b/i.test(m.clinicalObservation.cohort)));
+  coverage.completeBriefLoads+=Number(!loadedBrief.unavailable.length);
+  const kinds=new Set(loadedBrief.facts.map(f=>f.kind));
+  coverage.equipment+=Number(kinds.has('equipment'));
+  coverage.claims+=Number(kinds.has('claims'));
+  coverage.funding+=Number(kinds.has('funding'));
+  coverage.contacts+=Number(kinds.has('people'));
+  for(const fact of loadedBrief.facts){
+   if(fact.kind==='claims'||fact.kind==='quality')continue;
+   for(const part of [fact.label,fact.value,fact.note,fact.source]){
+    if(part)assert.ok(overview.includes(escaped(part)),route+' missing '+fact.kind+' detail');
+   }
+   factDelivery[fact.kind]=(factDelivery[fact.kind]??0)+1;
+  }
   for(const metric of loadedBrief.evidence?.quality??[]){
    assert.ok(overview.includes(escaped(metric.label)),route+' quality');
    if(metric.clinicalObservation){
@@ -445,4 +465,8 @@ for(const category of ['all','aed','monitor','cpr','ventilator']){
  }
  assert.equal(expected.size,0);
 }
-console.log(JSON.stringify(totals));
+const providerCoverage=Object.fromEntries(Object.entries(coverage).map(([key,count])=>[key,{
+ count,profiles:totals.profiles,percent:Number((100*count/totals.profiles).toFixed(2)),
+ gapTo90:Math.max(0,Math.ceil(totals.profiles*0.9)-count)
+}]));
+console.log(JSON.stringify({...totals,providerCoverage,factDelivery}));

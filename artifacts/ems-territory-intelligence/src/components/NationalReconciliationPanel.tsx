@@ -1,6 +1,6 @@
 import {stationGapLabels,type StationReviewGap} from '../services/stationHistory';
 import {SourceAccountComparison} from './SourceAccountComparison';
-import {profileReviewRows,singleProfileCandidates,stationReview,stationReviewLabels,type StationReview,candidateGroup,candidateLabels,type CandidateGroup,equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
+import {unmatchedResearch,profileReviewRows,singleProfileCandidates,stationReview,stationReviewLabels,type StationReview,candidateGroup,candidateLabels,type CandidateGroup,equipmentFollowUp,resolutionLabels,resolutionFor,resolutionQuestion,type Resolution} from '../services/relationshipResolution';
 import {texasGrantAwardedOn} from '../services/retainedFundingSource';
 import {RetainedFederalAwardById} from './RetainedFederalAwardDetail';
 import {FederalGrantArchiveFields} from './RetainedFederalGrantArchive';
@@ -286,19 +286,28 @@ function OtherProfileLeads({region,route,datasets}:{region:string;route:string;d
   queryFn:({signal})=>loadReconciliationSourceLedger<Row>(selected,{cache:'no-cache',signal},region),
   enabled:!!selected,staleTime:Infinity
  });
- const rows=useMemo(()=>profileReviewRows(query.data??[],region,route),[query.data,region,route]);
+ const [research,setResearch]=useState('');
+ const searching=research.trim().length>0;
+ const rows=useMemo(()=>searching?unmatchedResearch(query.data??[],region,research,row=>[
+  row.stationObservation?.reportedFdid??'',
+  ...equipmentGapMentions(row).flatMap(m=>[m.matchedText??'',m.model??'',m.manufacturer??''])
+ ]):profileReviewRows(query.data??[],region,route),[query.data,region,route,searching,research]);
  return <div className="min-w-0 break-words">
   <label className="block font-semibold">Compare possible matches across sources
-   <select className="block w-full min-h-11 max-w-full" value={selected} onChange={event=>{setSelected(event.target.value);setLimit(20);}}>
+   <select className="block w-full min-h-11 max-w-full" value={selected} onChange={event=>{setSelected(event.target.value);setResearch("");setLimit(20);}}>
     <option value="">Choose a source to check</option>
     {Object.entries(datasets).map(([id,m])=><option key={id} value={id}>{m.label}</option>)}
    </select>
   </label>
+  {selected&&<label className="block py-2">Search unassigned records in {region}
+   <input type="search" className="block min-h-11 w-full rounded border px-2" value={research} placeholder="Agency, county code, identifier or equipment model" onChange={e=>{setResearch(e.target.value);setLimit(20);}}/>
+   <span className="text-xs">Enter at least three characters. Clear to return to this department’s candidates.</span>
+  </label>}
   {selected&&(query.isError?<p role="alert">Records unavailable. <button type="button" onClick={()=>void query.refetch()}>Retry</button></p>
     :query.isPending?<p role="status">Checking source records…</p>
-    :<><p role="status">{rows.length} unassigned records listing this department. Shared candidates may appear on several profiles.</p>
+    :<><p role="status">{searching?research.trim().length<3?'Keep typing to search.':rows.length+' state records with no candidate. No relationship to this department has been established.':rows.length+' unassigned records listing this department. Shared candidates may appear on several profiles.'}</p>
      {rows.slice(0,limit).map(row=><details key={selected+row.id} className="border-t py-2">
-      <summary className="cursor-pointer min-h-11">{row.label||row.id} · {row.candidates?.length} possible providers</summary>
+      <summary className="cursor-pointer min-h-11">{row.label||row.id} · {searching?'Unassigned state record':row.candidates?.length+' possible providers'}</summary>
       <p>{row.id} · {labels[row.status]} · {row.reason}</p>
       <ResolutionStep dataset={selected} row={row}/>
       <RetainedSourceRowFields row={row}/>

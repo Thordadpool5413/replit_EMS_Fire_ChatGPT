@@ -17,7 +17,7 @@ import { DiscoveryCoach } from './profile/DiscoveryCoach';
 import { ProviderStory } from './profile/ProviderStory';
 import { InlineAgencyRecords } from './profile/InlineAgencyRecords';
 import { ProviderEvidenceStatus } from './PublicProviderEvidenceCoverage';
-import { ProviderSourceWorkspace } from './profile/ProviderSourceWorkspace';
+import { ProviderSourceWorkspace, SavedSourceReview } from './profile/ProviderSourceWorkspace';
 import { RegionalAedSources } from './RegionalAedSources';
 import { useAuth } from '@workspace/replit-auth-web';
 import { agencyIdentifierLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
@@ -1692,6 +1692,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {activeSection === 'overview' && (
             <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>Review individual facts and sources</button></div>
           )}
+          {activeSection === 'overview' && user && <SavedSourceReview key={JSON.stringify([user.id,rawAgency.id,registryIdentityKey(rawAgency.registryIdentity)])} agencyId={rawAgency.id} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)}/>}
           {activeSection === 'overview' && <ProviderPerformance agency={rawAgency} evidence={publicEvidence}
             brief={departmentBrief.data} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}
             openSection={topic=>topic==='quality' ? navigateProfileSection('operations','saved-quality') : navigateProfileSection('medicare','saved-payers')}/>}

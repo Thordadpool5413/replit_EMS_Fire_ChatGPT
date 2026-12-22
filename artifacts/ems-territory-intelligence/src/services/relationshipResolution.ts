@@ -88,3 +88,13 @@ export function profileReviewRows<T extends Evidence>(rows:readonly T[],state:st
  return rows.filter(row=>!row.routes?.length && !!resolutionFor(row) &&
    row.candidates?.some(c=>c.state===state && c.route===route));
 }
+
+export function unmatchedResearch<T extends Evidence & {id:string;label?:string;sourceState?:string;sourceCounty?:string;sourceCountyReported?:string}>(rows:readonly T[],state:string,search:string,extra:(r:T)=>string[] = ()=>[]){
+ const terms=search.trim().toLowerCase().split(/\s+/);
+ if(search.trim().length<3||!state||state==='all')return [];
+ return rows.filter(row=>{
+  if(row.sourceState!==state||row.routes?.length||row.candidates?.length||!resolutionFor(row))return false;
+  const text=[row.id,row.label,row.sourceCounty,row.sourceCountyReported,...extra(row)].join(' ').toLowerCase();
+  return terms.every(term=>text.includes(term));
+ });
+}

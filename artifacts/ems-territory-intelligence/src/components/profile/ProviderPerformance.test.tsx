@@ -182,3 +182,16 @@ test('Medicare tier subtotals exclude mileage, intercept and another NPI',()=>{
  assert.match(html,/BLS billing · 3 service units/);
  assert.match(html,/12 transport service units/);
 });
+
+test('Overview preserves agency contact roles, identifiers and credential context',()=>{
+ const html=render(<ProviderPerformance brief={{medicare:[],payments:[],unavailable:[],facts:[
+  {kind:'people',label:'Headquarters phone',value:'(555) 010-2000',source:'Directory 2025'},
+  {kind:'people',label:'Medical oversight candidate',value:'Review only',note:'Unconfirmed',source:'Roster'},
+  {kind:'license',label:'License',value:'0013',source:'State 2024'},
+  {kind:'identity',label:'Registry identifier',value:'0042',source:'Directory'},
+ ]}}/>);
+ assert.match(html,/href="tel:5550102000"/);
+ assert.match(html,/Medical oversight candidate.*Review only.*Unconfirmed/);
+ assert.match(html,/License.*0013.*State 2024/);
+ assert.match(html,/Registry identifier.*0042/);
+});

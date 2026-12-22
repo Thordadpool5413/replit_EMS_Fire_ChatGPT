@@ -108,15 +108,15 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
     ['Payer mix', evidence?.payerMix],
     ['Denials', evidence?.billingDenials],
   ] as const;
-  const groups = (['service','operations','equipment','funding','procurement','workflow'] as const).map(kind=>{
-    const rows = (brief?.facts??[]).filter(f=>f.kind===kind || (kind==='operations' && (f.kind==='staff'||f.kind==='stations')))
+  const groups = (['workflow','service','operations','equipment','funding','procurement','license','identity'] as const).map(kind=>{
+    const rows = (brief?.facts??[]).filter(f=>f.kind===kind || (kind==='workflow'&&f.kind==='people') || (kind==='operations' && (f.kind==='staff'||f.kind==='stations')))
       .map(f=>({label:f.label,value:f.value,detail:f.note,source:f.source}));
-    if(account && kind!=='service' && kind!=='procurement') {
+    if(account && kind!=='service' && kind!=='procurement' && kind!=='license' && kind!=='identity') {
       for(const f of account[kind]) rows.push({label:f.label,value:f.value,detail:f.detail,source:['Saved account',f.source.label,f.source.date].filter(Boolean).join(' · ')});
     }
     return {kind,rows};
   }).filter(group=>group.rows.length);
-  const titles={service:'Reported service',operations:'Operations & staffing',equipment:'Equipment & manufacturers',funding:'Funding & contracts',procurement:'Purchasing & replacement',workflow:'Contacts & systems'};
+  const titles={license:'Licenses & credentials',identity:'Registry identifiers',service:'Reported service',operations:'Operations & staffing',equipment:'Equipment & manufacturers',funding:'Funding & contracts',procurement:'Purchasing & replacement',workflow:'Contacts & systems'};
   return <section className="pr-panel grid min-w-0 gap-4 lg:grid-cols-3" data-testid="provider-performance" aria-label="Provider quality and billing summary">
     <div className={cell}>
       <h3 className={heading}><HeartPulse size={18} aria-hidden="true"/>Quality &amp; outcomes</h3>
@@ -145,7 +145,9 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       {groups.map(({kind,rows})=><details key={kind} className={cell}>
         <summary className="min-h-11 cursor-pointer font-semibold py-2">{titles[kind]} ({rows.length})</summary>
         {rows.map((f,i)=><div className="border-t py-2" key={i}>
-          <strong>{f.label}</strong> · {f.value}
+          <strong>{f.label}</strong> · {/phone/i.test(f.label)&&/^\+?[\d ()-]{7,24}$/.test(f.value)
+            ? <a className="pr-source-link inline-flex items-center min-h-11" href={'tel:'+f.value.replace(/[^+\d]/g,'')}>{f.value}</a>
+            : f.value}
           {f.detail&&<p>{f.detail}</p>}
           <p className="text-xs opacity-80">{f.source}</p>
         </div>)}

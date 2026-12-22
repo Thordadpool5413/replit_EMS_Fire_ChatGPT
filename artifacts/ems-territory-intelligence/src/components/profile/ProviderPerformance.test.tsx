@@ -118,8 +118,17 @@ test('Reviewed reports preserve cohorts and distinguish counts from percentages'
 test('Historical pediatric templates cannot supply current profile results',async()=>{
   const {ALL_50_STATES_ADDITIONAL_AGENCIES} = await import('../../data/allStatesAgenciesData');
   const {COMPREHENSIVE_NATIONWIDE_AGENCIES} = await import('../../data/nationalAgenciesData');
-  const {generateNationwideAgenciesList} = await import('../../data/nationalGeographicData');
-  const rows = [...ALL_50_STATES_ADDITIONAL_AGENCIES,...COMPREHENSIVE_NATIONWIDE_AGENCIES,...generateNationwideAgenciesList()]
+  // The geographic module also imports a Vite-only compressed county asset.
+  // Read its nine template inputs without loading the unrelated county bundle.
+  const {readFileSync} = await import('node:fs');
+  const sourceText = readFileSync(new URL('../../data/nationalGeographicData.ts',import.meta.url),'utf8');
+  const templates = sourceText.slice(sourceText.indexOf('const baseAgencies:'));
+  assert.doesNotMatch(templates, /factEvidence\s*:/);
+  const geography = [...templates.matchAll(/id: '(zoll-agency-[^']+)'[\s\S]*?nemsqaPediatricRespiratorySupportPct:\s*([\d.]+)/g)]
+    .map(([,id,value])=>({id,
+      qualityMetrics:{nemsqaPediatricRespiratorySupportPct:Number(value)}} as import('../../types').Agency));
+  assert.equal(geography.length,9);
+  const rows = [...ALL_50_STATES_ADDITIONAL_AGENCIES,...COMPREHENSIVE_NATIONWIDE_AGENCIES,...geography]
     .filter(a=>a.qualityMetrics?.nemsqaPediatricRespiratorySupportPct!=null);
   assert.equal(rows.length,62);
   for(const agency of rows) {

@@ -29,6 +29,7 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
  if(o.groupId==='equipment')return ['Equipment','Confirm installed quantities, service dates, warranty and replacement plans.'];
  if(o.category==='funding')return ['Funding','Confirm the recipient, eligible uses, remaining balance and spending deadline.'];
  if(o.category==='procurement')return ['Purchasing','Confirm the buyer, approval stage, delivery and actual end user.'];
+ return undefined;
 }
 
 /** Review only. No product assignment, score, balance or automatic TPS write. */

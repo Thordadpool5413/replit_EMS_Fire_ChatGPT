@@ -66,6 +66,7 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
     registryName: 'Lauderhill Fire-Rescue',
     quality: [{
       label: 'Return of spontaneous circulation (ROSC)', value: 23, format: 'percent',
+        clinicalObservation: {measureId: "lauderhill-2021-22-rosc", scope: "provider", kind: "outcome", reporter: "Lauderhill Fire-Rescue", cohort: "City report, fire department cardiac arrests, ROSC eligibility unspecified", numerator: null, denominator: null},
       reportingPeriod: '2021–2022 annual report',
       context: 'The city reports 107 cardiac arrests and a 23% ROSC measure in its Fire Department section.',
       source: {

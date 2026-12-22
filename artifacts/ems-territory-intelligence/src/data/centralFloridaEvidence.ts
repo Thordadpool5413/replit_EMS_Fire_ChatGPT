@@ -102,12 +102,14 @@ export const centralFloridaEvidence: ProviderEvidence[] = [
     quality: [
       {
         label: 'Cardiac arrest patients achieving return of spontaneous circulation (ROSC)',
-        value: 173, reportingPeriod: 'FY2024–25', source: brevardPerformance,
+        value: 173, reportingPeriod: 'FY2024–25',
+        clinicalObservation: {measureId: "brevard-rosc-2024", scope: "provider", kind: "outcome", reporter: "Brevard County Fire Rescue", cohort: "Cardiac arrest patients achieving ROSC, count only", numerator: 173, denominator: null}, source: brevardPerformance,
         context: 'Department-reported count. The budget table gives no denominator or survival-to-discharge outcome.',
       },
       {
         label: 'Cardiac arrest patients achieving return of spontaneous circulation (ROSC)',
-        value: 285, reportingPeriod: 'FY2023–24', source: brevardPriorPerformance,
+        value: 285, reportingPeriod: 'FY2023–24',
+        clinicalObservation: {measureId: "brevard-rosc-2023", scope: "provider", kind: "outcome", reporter: "Brevard County Fire Rescue", cohort: "Cardiac arrest patients achieving ROSC, count only", numerator: 285, denominator: null}, source: brevardPriorPerformance,
         context: 'Department-reported count. The budget table gives no denominator or survival-to-discharge outcome.',
       },
     ],

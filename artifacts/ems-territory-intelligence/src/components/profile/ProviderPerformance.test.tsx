@@ -83,3 +83,34 @@ test('workspace denial rates use adjudicated claims and amounts use cents',()=>{
   assert.match(html,/Paid · \$0.00/);
   assert.equal(render(<WorkspaceMeasureSummary kind="inventory" rows={rows}/>),'');
 });
+
+test('Overview keeps every linked metric across repeated periods and billing groups',()=>{
+  const metric = (label:string) => ({label, value:0, source});
+  const evidence = {registryKey:key,registryName:'Example',
+    quality:[observation('Adults'),observation('Second group'),metric('General measure'),observation('Children 1'),observation('Children 2')],
+    billing:[metric('First charge'),metric('Second charge')],
+    payerMix:[metric('First payer'),metric('Second payer')],
+    billingDenials:[metric('First denial'),metric('Second denial')]};
+  const html=render(<ProviderPerformance evidence={evidence}/>);
+  for (const label of ['Adults','Second group','General measure','Children 1','Children 2','First charge','Second charge','First payer','Second payer','First denial','Second denial'])
+    assert.ok(html.includes(label),label);
+});
+
+test('Reviewed reports preserve cohorts and distinguish counts from percentages',async()=>{
+  const {providerEvidenceObservations} = await import('../../data/providerProfileEvidence');
+  const ids = new Set(["wpb-2025-discharge","wpb-2025-utstein","wpb-2025-intervention","wpb-2025-aed","wpb-2025-cpr","streator-2023-city-rosc","streator-2023-city-neurologic","sarasota-fy2024-cpr","tamarac-2024-rosc","dc-fy2025-utstein-1","dc-fy2025-utstein-2","brevard-rosc-2024","brevard-rosc-2023","lauderhill-2021-22-rosc","fairfax-2023-discharge","fairfax-2023-sustained-rosc","lafayette-2025-discharge"]);
+  const reviewed = providerEvidenceObservations.flatMap(e=>e.quality ?? []).filter(m=>ids.has(m.clinicalObservation?.measureId ?? ''));
+  assert.equal(new Set(reviewed.map(m=>m.clinicalObservation?.measureId)).size,17);
+  assert.equal(reviewed.filter(m=>m.clinicalObservation?.kind==='outcome').length,14);
+  assert.equal(reviewed.filter(m=>m.clinicalObservation?.kind==='process').length,3);
+  for (const metric of reviewed) {
+    const obs = metric.clinicalObservation!;
+    assert.ok(metric.reportingPeriod && obs.cohort && obs.reporter);
+    if (obs.measureId.startsWith('brevard-')) {
+      assert.equal(obs.denominator,null);
+      assert.equal(metric.value,obs.numerator);
+      assert.notEqual(metric.format,'percent');
+    }
+    if (obs.measureId.startsWith('streator-')) assert.match(obs.cohort,/Streator/);
+  }
+});

@@ -38,6 +38,7 @@ export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
 function Result({metric}: {metric: DepartmentMetric}) {
   return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
+    {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
   </p>;
 }
@@ -85,29 +86,34 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
   };
   const cell='min-w-0 break-words space-y-1 text-sm';
   const heading='flex items-center gap-2 font-semibold';
-  const reported = evidence?.billing?.[0] ?? evidence?.payerMix?.[0] ?? evidence?.billingDenials?.[0];
+  const billingGroups = [
+    ['Transport billing', evidence?.billing],
+    ['Payer mix', evidence?.payerMix],
+    ['Denials', evidence?.billingDenials],
+  ] as const;
   return <section className="pr-panel grid min-w-0 gap-4 lg:grid-cols-3" data-testid="provider-performance" aria-label="Provider quality and billing summary">
     <div className={cell}>
       <h3 className={heading}><HeartPulse size={18} aria-hidden="true"/>Quality &amp; outcomes</h3>
-      {outcomes[0] && <Result metric={outcomes[0]}/>}
-      {processes[0] && <Result metric={processes[0]}/>}
-      {!outcomes.length && !processes.length && (other[0] ? <Result metric={other[0]}/>
-        : savedLead ? <p>{savedLead.label} · {savedLead.value} · {savedLead.source.label} {savedLead.source.date}</p>
+      {[...outcomes, ...processes, ...other].map((metric,i) => <Result key={i} metric={metric}/>)}
+      {!outcomes.length && !processes.length && !other.length && (savedLead ? <p>{savedLead.label} · {savedLead.value} · {savedLead.source.label} {savedLead.source.date}</p>
         : <p>{missing ?? 'No general quality measure in the linked reports.'}</p>)}
       {jump('quality','Review measures')}
     </div>
     <div className={cell}>
       <h3 className={heading}><Baby size={18} aria-hidden="true"/>Pediatric care</h3>
-      {childProcesses[0] ? <Result metric={childProcesses[0]}/> : pediatric
+      {childProcesses.length ? childProcesses.map((metric,i) => <Result key={i} metric={metric}/>) : pediatric
         ? <p>Respiratory support · {pediatric.value} · {pediatric.source.label} {pediatric.source.date}</p>
         : <p>{missing ?? 'Care process · No pediatric measure reported.'}</p>}
-      {childOutcomes[0] ? <Result metric={childOutcomes[0]}/> : !missing && <p>No pediatric outcome reported separately.</p>}
+      {childOutcomes.length ? childOutcomes.map((metric,i) => <Result key={i} metric={metric}/>) : !missing && <p>No pediatric outcome reported separately.</p>}
       {jump('quality','Review pediatric data')}
     </div>
     <div className={cell}>
       <h3 className={heading}><Receipt size={18} aria-hidden="true"/>Billing &amp; payments</h3>
       <PayerSnapshot brief={brief} failed={failed} loading={loading}/>
-      {reported && <Result metric={reported}/>}
+      {billingGroups.map(([label, metrics]) => metrics?.length ? <div key={label} className="space-y-1">
+        <h4 className="font-semibold">{label}</h4>
+        {metrics.map((metric,i) => <Result key={i} metric={metric}/>)}
+      </div> : null)}
       {jump('claims','Review billing')}
     </div>
   </section>;

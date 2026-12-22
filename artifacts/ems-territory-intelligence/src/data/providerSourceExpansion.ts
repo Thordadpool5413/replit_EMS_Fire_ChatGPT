@@ -149,9 +149,11 @@ export const expandedProviderRecords: ProviderEvidence[] = [
     registryKey: 'FDID:VA:05900', registryName: 'Fairfax County Fire and Rescue Department', combinedServices: true,
     quality: [
       { label: 'Cardiac arrest resuscitation attempts', value: 605, reportingPeriod: 'CY2023', source: fairfaxQuality },
-      { label: 'Utstein survival to hospital discharge', value: 45.9, format: 'percent', reportingPeriod: 'CY2023',
+      { label: 'Utstein survival to hospital discharge',
+        clinicalObservation: {measureId: "fairfax-2023-discharge", scope: "provider", kind: "outcome", reporter: "Fairfax County Fire and Rescue Department", cohort: "Reported Utstein cohort", numerator: 28, denominator: 61}, value: 45.9, format: 'percent', reportingPeriod: 'CY2023',
         context: '28 of 61 patients in the reported Utstein cohort. All 28 survivors had CPC 1 or 2 at discharge.', source: fairfaxQuality },
-      { label: 'Sustained return of spontaneous circulation', value: 35, reportingPeriod: 'CY2023',
+      { label: 'Sustained return of spontaneous circulation',
+        clinicalObservation: {measureId: "fairfax-2023-sustained-rosc", scope: "provider", kind: "outcome", reporter: "Fairfax County Fire and Rescue Department", cohort: "Reported Utstein cohort, count with sustained ROSC", numerator: 35, denominator: 61}, value: 35, reportingPeriod: 'CY2023',
         context: 'Count among the 61 patients in the reported Utstein cohort.', source: fairfaxQuality },
     ],
     billing: [
@@ -170,7 +172,8 @@ export const expandedProviderRecords: ProviderEvidence[] = [
   {
     registryKey: 'FDID:CO:01354', registryName: 'Lafayette Fire Department', combinedServices: true,
     quality: [{
-      label: 'Cardiac arrest survival to hospital discharge', value: 31, format: 'percent', reportingPeriod: 'CY2025',
+      label: 'Cardiac arrest survival to hospital discharge',
+        clinicalObservation: {measureId: "lafayette-2025-discharge", scope: "provider", kind: "outcome", reporter: "Lafayette Fire Department", cohort: "Cardiac arrest patients treated and transported by Lafayette Fire", numerator: null, denominator: null}, value: 31, format: 'percent', reportingPeriod: 'CY2025',
       context: 'Reported for cardiac arrest patients treated and transported by Lafayette Fire. The report gives the rate without a case count.', source: lafayette,
     }],
     operations: [{

@@ -161,6 +161,16 @@ function qualification(g:FieldGroup,s:Scope,fields:FieldValue[]){
  return g.subject+'. Verify reporting period, subject and current applicability before use.';
 }
 function question(g:FieldGroup,s:Scope,fields:FieldValue[]){
+ if(g.id==='quality'&&s==='provider'){
+  const measure=get(fields,'label')||'this measure';
+  const period=get(fields,'reportingPeriod');
+  const prompt=measure+(period?' ('+period+')':'');
+  if(get(fields,'clinicalObservation.kind')==='outcome')return 'For '+prompt+', which patients were eligible, how was the outcome defined and what changed in the latest review?';
+  if(get(fields,'clinicalObservation.kind')==='process')return 'For '+prompt+', how many cases qualified, how often did crews complete the intervention and what prevented completion?';
+  return 'How does the department define '+prompt+', and what does the latest quality review show?';
+ }
+ if(s==='billing-organization'&&g.id==='billingDenials')return 'Which payer, adjudicated claims and reporting period are included? How many denials remained after appeal?';
+ if(s==='billing-organization'&&g.id==='payerMix')return 'Does the reported share represent transports, patients, charges or receipts, and has that mix changed?';
  if(isArchivedContactGroup(g.id))return s==='billing-organization'?'Confirm the legal billing organization and the current business contact for billing questions; who is separately responsible for operating agency decisions?':s==='provider'?'Confirm the current organization contact and ask who owns the relevant clinical, operational or purchasing decision; directory contact does not establish authority.':'Verify the source and organization relationship before using this contact.';
  if(get(fields,'federalGrantDetail.reviewedPurchase.opportunityDisposition')==='exclude-grant-from-medical-pipeline')return 'Do not pursue this communications grant as a medical-device opportunity. Research a separate documented medical equipment requirement and purchasing authority.';
  if(get(fields,'federalGrantArchive.awardNumber'))return 'Confirm the legal recipient and authorized project, subsequent modifications, actual purchase and delivery, and a separately documented current medical purchasing need before qualifying an opportunity.';

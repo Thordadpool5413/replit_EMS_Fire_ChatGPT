@@ -11,7 +11,9 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  const {now}=useOpportunityClock(query.data?.commercialQualification?.map(q=>q.noticeEvidence?.deadlineAt)??[]);
  const [term,setTerm]=useState(''),[limit,setLimit]=useState(8);
  const events=accountEvidenceReview(query.data,record);
- const visible=events.filter(e=>e.draft.toLowerCase().includes(term.trim().toLowerCase()));
+ const [topic,setTopic]=useState('');
+ const topics=[...new Set(events.map(e=>e.label))].sort();
+ const visible=events.filter(e=>(!topic||e.label===topic)&&e.draft.toLowerCase().includes(term.trim().toLowerCase()));
  const services=tpsServicePreparation(query.data,record);
  const plans=tpsPreparation(query.data,record,now);
  const [family,setFamily]=useState('');
@@ -32,16 +34,17 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
     </div>)}
   </details>
   {!!events.length&&<details data-testid="tps-account-events" className="min-w-0 border-b py-2 [overflow-wrap:anywhere]">
-   <summary>Account funding, purchasing and equipment ({events.length})</summary>
-   <p>These are account records across products. Events can overlap. An award is not an available balance, and a proposal does not confirm installation.</p>
-   <label>Find an event<input type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(8)}} placeholder="Amount, model, date or record ID"/></label>
+   <summary>Provider evidence for account planning ({events.length})</summary>
+   <p>Check the reporting period and organization. Billing records can cover a different operator. Events can overlap. An award is not an available balance, and a proposal does not confirm installation.</p>
+   <label className="block">Review by topic<select className="block w-full min-h-11 border rounded bg-transparent" value={topic} onChange={e=>{setTopic(e.target.value);setLimit(8)}}><option value="">All topics ({events.length})</option>{topics.map(t=><option key={t} value={t}>{t} ({events.filter(e=>e.label===t).length})</option>)}</select></label>
+   <label>Find a record<input className="block w-full min-h-11 border rounded bg-transparent" type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(8)}} placeholder="Measure, payer, model, date or record ID"/></label>
    <p role="status">{visible.length} matching records</p>
    {visible.slice(0,limit).map(({observation:o,label,action,reference,draft})=><article key={o.observationId} className="space-y-2 py-2 border-t">
     <strong>{label} · {o.source.date}</strong><p>{o.detail}</p><p>{o.limitation}</p>
     <p>{reference}</p><p>{action}</p><p>{o.question}</p>
     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',draft)}>Add account evidence to working opportunity</button>
    </article>)}
-   {visible.length>limit&&<button type="button" className="workspace-button min-h-11" onClick={()=>setLimit(n=>n+8)}>Show more events</button>}
+   {visible.length>limit&&<button type="button" className="workspace-button min-h-11" onClick={()=>setLimit(n=>n+8)}>Show more records</button>}
   </details>}
   <label>Product to prepare
    <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>

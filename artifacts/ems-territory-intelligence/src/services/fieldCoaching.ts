@@ -75,7 +75,7 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
  const events=accountEvidenceReview(context,expected).map(({observation:o,label,action})=>({
   id:'account-event/'+o.observationId,label:label+' · '+o.source.date+' · '+o.detail.slice(0,110),
   question:o.question,limitations:o.limitation,sources:[o],action,
-  measure:'Record the confirmed status, responsible party and next review date. Reference '+o.sourceRecordId+'.'
+  measure:'Record the confirmed status, responsible party and next review date.'+(o.sourceRecordId.length<=150?' Reference '+o.sourceRecordId+'.':' Include the complete source identifier in the review notes.')
  }));
  const gaps=checksFor(context,expected).map(item=>({
   id:'verification/'+item.id,label:'Field check · '+item.label,question:item.question,limitations:item.request,sources:[],

@@ -216,3 +216,22 @@ function SourceTable({ kind, rows, label }: { kind: ProviderSourceKind; rows: Pr
     </table>
   </ScrollableTableRegion>;
 }
+
+/** Fetch only the explicitly selected private source. Closing removes the data from the view. */
+export function SavedSourceReview({agencyId,expectedRegistryKey}:{agencyId:string;expectedRegistryKey?:string}){
+ const {user}=useAuth();
+ const [selected,setSelected]=useState<ProviderSourceKind>();
+ if(!user||!expectedRegistryKey)return null;
+ return <section className="pr-panel min-w-0 break-words" aria-label="Private saved account evidence">
+  <h2>Saved account records</h2>
+  <p className="pr-muted">Select a source to review its reporting period and original figures. These records are private.</p>
+  <div className="flex flex-wrap gap-2 py-2">
+   {(Object.keys(headings) as ProviderSourceKind[]).map(kind=><button key={kind} type="button"
+    className="min-h-11 max-w-full rounded-lg border px-3 text-left text-sm aria-pressed:font-bold aria-pressed:underline"
+    aria-pressed={selected===kind} onClick={()=>setSelected(selected===kind?undefined:kind)}>
+     {headings[kind].title}
+   </button>)}
+  </div>
+  {selected&&<ProviderSourceWorkspace readOnly agencyId={agencyId} expectedRegistryKey={expectedRegistryKey} kind={selected}/>}
+ </section>;
+}

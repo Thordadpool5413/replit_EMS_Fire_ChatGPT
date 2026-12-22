@@ -127,3 +127,25 @@ test('Historical pediatric templates cannot supply current profile results',asyn
     assert.match(render(<ProviderPerformance agency={agency}/>),/No pediatric measure reported/,agency.id);
   }
 });
+
+test('All retained Overview rows render once, including multiple periods for one measure',async()=>{
+  const {providerProfileEvidence} = await import('../../data/providerProfileEvidence');
+  let quality = 0, billing = 0;
+  for(const provider of providerProfileEvidence) {
+    const markers:string[] = [];
+    const mark = (rows:DepartmentMetric[] = []) => rows.map(row=>{
+      const label = 'ATLAS-row-' + markers.length + '-end';
+      markers.push(label);
+      return {...row,label};
+    });
+    const evidence = {...provider,quality:mark(provider.quality),billing:mark(provider.billing),
+      payerMix:mark(provider.payerMix),billingDenials:mark(provider.billingDenials)};
+    if(!markers.length) continue;
+    quality += evidence.quality.length;
+    billing += markers.length - evidence.quality.length;
+    const html = render(<ProviderPerformance evidence={evidence}/>);
+    for(const label of markers) assert.equal(html.split(label).length,2,provider.registryKey+' '+label);
+  }
+  assert.ok(quality>=70,'quality rows: '+quality);
+  assert.ok(billing>=104,'billing rows: '+billing);
+});

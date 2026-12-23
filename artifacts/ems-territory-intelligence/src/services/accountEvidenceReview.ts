@@ -42,6 +42,15 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
  if(o.groupId==='service-capabilities')return ['Service capability','Verify staffing, crew level, transport agreements and equipment assignments independently.'];
  if(o.groupId==='equipment-document-references')return ['Equipment reference','Identify the buyer and end user. Verify receipt and deployment separately from the document wording.'];
  if(o.groupId==='equipment')return ['Equipment','Confirm installed quantities, service dates, warranty and replacement plans.'];
+ if(o.category==='funding'&&['funding','retained-awards'].includes(o.groupId)){
+  const field=(key:string)=>o.fields.find(f=>f.field===key)?.value;
+  const purpose=field('equipmentSource.text');
+  if(field('equipmentSource.role')==='grant-recipient'&&typeof purpose==='string'){
+   if(/\bstryker\b/i.test(purpose))return ['Stryker grant reference','The award names Stryker. Ask for the final specification, order, delivery site and in-service date. Keep the award separate from installed inventory and competitor share.'];
+   if(/\b(?:ambulances?|gurney|stretchers?|cot)\b/i.test(purpose))return ['Vehicle and transport equipment funding','Confirm which vehicles or transport equipment the award covered, what was delivered and who operates it. Check monitor and CPR equipment separately.'];
+   if(/\bCPR\b.*\bkits?\b/i.test(purpose))return ['CPR training funding','Ask who received the training kits and how participation was tracked. Training supplies do not establish clinical outcomes or mechanical CPR ownership.'];
+  }
+ }
  if(o.category==='funding')return ['Funding','Confirm the recipient, eligible uses, remaining balance and spending deadline.'];
  if(o.category==='procurement')return ['Purchasing','Confirm the buyer, approval stage, delivery and actual end user.'];
  return undefined;

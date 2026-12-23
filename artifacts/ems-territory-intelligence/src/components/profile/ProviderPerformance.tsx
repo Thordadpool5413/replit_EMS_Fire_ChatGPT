@@ -1,3 +1,4 @@
+import {clinicalCounts} from '../../services/clinicalCounts';
 import { providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
 import { safeSourceUrl } from '../../services/factReviewStore';
 import React from 'react';
@@ -43,9 +44,7 @@ function Result({metric}: {metric: DepartmentMetric}) {
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
     {metric.clinicalObservation && <span className="block text-xs">
       Reported by {metric.clinicalObservation.reporter}
-      {metric.clinicalObservation.numerator!=null && metric.clinicalObservation.denominator!=null
-        ? ' · '+metric.clinicalObservation.numerator+' of '+metric.clinicalObservation.denominator
-        : ' · Complete numerator and denominator unavailable'}
+      {' · '+clinicalCounts(metric.clinicalObservation)}
     </span>}
     {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}

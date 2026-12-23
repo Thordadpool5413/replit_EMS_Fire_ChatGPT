@@ -41,3 +41,12 @@ test('currency and duration preserve reported bounds',()=>{
  assert.match(formatProviderMetric(metric(200,{format:'currency',reportedComparison:'>'})),/^>/);
  assert.equal(formatProviderMetric(metric(120,{format:'duration',reportedComparison:'<='})),'<=2m 0s');
 });
+
+test('clinical rows preserve incomplete counts without calculating a missing rate',()=>{
+ const clinicalObservation={measureId:'arrests',scope:'provider' as const,kind:'outcome' as const,reporter:'Agency',cohort:'Treated arrests',numerator:0,denominator:null};
+ const display=(n:number|null,d:number|null)=>renderToStaticMarkup(<ProviderMetrics metrics={[metric(0,{clinicalObservation:{...clinicalObservation,numerator:n,denominator:d}})]}/>);
+ assert.match(display(0,null),/Reported count 0 · Denominator unavailable/);
+ assert.match(display(null,18),/Denominator 18 · Numerator unavailable/);
+ assert.match(display(0,0),/Denominator 0 · Rate unavailable/);
+ assert.match(display(0,18),/0 of 18/);
+});

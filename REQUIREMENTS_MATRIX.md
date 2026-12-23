@@ -314,3 +314,7 @@ Partially implemented in accountEvidenceReview.ts and TpsPreparation.tsx. Clinic
 ### Historical station headquarters reconciliation
 
 Partial historical identity recovery through build/stationHistory.ts. The archive_hq_line basis preserves original FDID and archive measurements in the existing station display, Discovery and coaching. It supplies no present service classification, asset ownership, current staffing or clinical outcomes.
+
+### State EMS award reconciliation and clinical counts
+
+Partial. The reviewed state EMS funding path now supports individually pinned printed names, pages, purposes and amounts. TPS and coaching distinguish grant references, vehicle funding and CPR training. Profile summaries and metric details preserve one-sided clinical counts. Production verification remains open.

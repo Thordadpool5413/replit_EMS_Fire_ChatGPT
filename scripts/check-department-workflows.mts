@@ -78,6 +78,8 @@ const expectedStreets = new Map([
  ['OH/registry/nppes:1679624480', '39065'], ['SD/registry/nppes:1518473529', '46127'],
 ]);
 const now=Date.now();
+const printedAwards=new Map<string,string>();
+let printedCents=0;
 const reviewed=new Map<string,string>();
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
@@ -109,7 +111,7 @@ for(const state of Object.keys(stateFips)){
   assert.deepEqual(awards,snapshot.byProvider[profileSourceKey(ref)]??[],route);
   routes.add(route);
   for(const award of awards){
-   if(award.identityReview?.reviewedOn!=='2026-12-21')continue;
+   if(!award.identityReview||!['2026-12-21','2026-12-23'].includes(award.identityReview.reviewedOn))continue;
    const review=award.identityReview;
    assert.ok(award.evidenceId&&!reviewed.has(award.evidenceId));
    assert.equal(review.recordId,award.evidenceId);
@@ -118,6 +120,10 @@ for(const state of Object.keys(stateFips)){
    assert.equal(award.equipmentSource?.role,'grant-recipient');
    assert.equal(award.source.url,review.evidenceUrls[0]);
    assert.ok(Number.isFinite(award.amount));
+   if(review.reviewedOn==='2026-12-23'){
+    printedAwards.set(award.evidenceId,route);
+    printedCents+=Math.round(award.amount!*100);
+   }
    totals.reviewedAmountCents+=Math.round(award.amount!*100);
    reviewed.set(award.evidenceId,route);
   }
@@ -369,7 +375,8 @@ for(const state of Object.keys(stateFips)){
 }
 totals.reviewedRows=reviewed.size;
 totals.reviewedRecipients=new Set(reviewed.values()).size;
-assert.deepEqual([totals.reviewedRows,totals.reviewedRecipients,totals.reviewedAmountCents],[30,19,154206326]);
+assert.deepEqual([printedAwards.size,new Set(printedAwards.values()).size,printedCents],[16,10,89139193]);
+assert.deepEqual([totals.reviewedRows,totals.reviewedRecipients,totals.reviewedAmountCents],[46,29,243345519]);
 for(const row of read('reconciliation-source-funding-state-ems').records){
  const id=row.stateEmsObservation?.recordId;
  if(!reviewed.has(id))continue;

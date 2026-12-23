@@ -631,3 +631,7 @@ Local checks passed for pnpm run typecheck, 1,232 application tests, 387 Python 
 With a loopback-only unavailable PostgreSQL fixture, the original production API returned 500 at /api and /api/healthz when a session cookie or bearer token was supplied. The revised API passed 36 GET and HEAD combinations across six paths and three credential cases. Public liveness returned 200, readiness returned 503 and an anonymous private pipeline request returned 401. The compiled API accepted connections after 0.106 seconds median across three local cold starts. All eight simultaneous probes on each run returned 200 after application initialization. Missing database configuration terminated startup. These are local measurements.
 
 The failed build log ended after Vite completion, with no visible exit code. A local copy of the dependency cache completed the configured prune. The cause of the failed publish remains unverified. No publish, restart or production database change was performed.
+
+### Provider account review · supplemental evidence
+
+Three focused Node checks passed with extracted source helpers for scope, retained zero, case counts and purchase timing. The national check now loads supplemental evidence and requires station, enrollment, staffing and incident delivery through Discovery, coaching and TPS preparation. Full build and live delivery require separate verification.

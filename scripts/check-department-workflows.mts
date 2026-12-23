@@ -1,3 +1,4 @@
+import {loadSupplementalPublicEvidence} from '../artifacts/ems-territory-intelligence/src/services/supplementalPublicEvidence';
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
  * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
 import assert from 'node:assert/strict';
@@ -98,10 +99,10 @@ for(const state of Object.keys(stateFips)){
   const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
   const rows=receipts[ref.source+'/'+ref.id].groupRows;
   const equipment=rows.equipment??0,documents=rows['equipment-document-references']??0;
-  const loadedBrief=await loadDepartmentBrief(ref);
+  const [loadedBrief,supplemental]=await Promise.all([loadDepartmentBrief(ref),loadSupplementalPublicEvidence(ref)]);
   const brief=loadedBrief;
   if(equipment||documents)assert.deepEqual(brief.unavailable,[],ref.id);
-  const c={...buildProviderSourceContext(ref,brief,undefined),serviceClassification:s,directoryChecks:directoryChecks(p)};
+  const c={...buildProviderSourceContext(ref,brief,supplemental),serviceClassification:s,directoryChecks:directoryChecks(p)};
   const billing=c.billingReview??[];
   const reports=s!.observations;
   const route=[state,ref.source,ref.id].join('/');
@@ -244,7 +245,11 @@ for(const state of Object.keys(stateFips)){
    const option=coached.get('account-event/'+o.observationId);
    assert.ok(option&&option.action===item.action&&option.sources.some(source=>source===o),route+' missing coaching '+o.groupId);
    assert.ok(item.draft.includes(o.detail)&&item.draft.includes(o.limitation)&&item.draft.includes(item.reference),route+' TPS context');
-   assert.ok(['billing-organization','provider'].includes(o.scope),route);
+   if(o.scope==='station'){
+    assert.equal(o.groupId,'historical-station-details',route);
+    assert.equal(o.identityBasis,'native',route);
+    assert.equal(item.label,'Historical station',route);
+   }else assert.ok(['billing-organization','provider'].includes(o.scope),route);
    workflowDelivery[o.groupId]=(workflowDelivery[o.groupId]??0)+1;
   }
   assert.equal(p.serviceTrace?.route,route);
@@ -497,5 +502,8 @@ const providerCoverage=Object.fromEntries(Object.entries(coverage).map(([key,cou
  count,profiles:totals.profiles,percent:Number((100*count/totals.profiles).toFixed(2)),
  gapTo90:Math.max(0,Math.ceil(totals.profiles*0.9)-count)
 }]));
+for(const group of ['historical-station-details','operations','official-enrollments','usfa-native-metrics']){
+ assert.ok(workflowDelivery[group]>0,'Missing account review delivery for '+group);
+}
 assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
 console.log(JSON.stringify({...totals,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

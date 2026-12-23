@@ -257,3 +257,25 @@ test('reviewed single-candidate funding rows stay pinned to document, page, amou
  }
  assert.deepEqual(sums,{FL:47718781,ID:51152084,VA:55335461});
 });
+
+test('printed recipient variants stay restricted to their original grant item and target',()=>{
+ const links=allReviewedStateAwardLinks.filter(link=>link.reviewedOn==='2026-12-23');
+ assert.equal(new Set(links.map(l=>l.recordId)).size,16);
+ assert.equal(new Set(links.map(l=>l.providerKey)).size,10);
+ let cents=0;
+ for(const l of links){
+  const row=stateEmsAwardRecords.find(r=>r.recordId===l.recordId)!;
+  const identity={key:l.providerKey,name:l.providerName};
+  const resolve=(r:StateEmsAward)=>resolveStateEmsAwards(row.state,[identity],[r],[l]).byProvider;
+  const funding=resolve(row)[l.providerKey][0];
+  cents+=Math.round(funding.amount!*100);
+  assert.equal(funding.equipmentSource?.text,row.purpose);
+  assert.equal(funding.recipient,row.recipient);
+  assert.equal(funding.equipmentSource?.role,'grant-recipient');
+  for(const patch of [{purpose:row.purpose+' changed'},{recipient:l.providerName},{reportedAward:row.reportedAward+1},
+   {page:row.page+1},{sourceUrl:'https://example.org/other'},{rowId:'different'}]){
+   assert.deepEqual(resolve({...row,...patch}),{});
+  }
+ }
+ assert.equal(cents,89139193);
+});

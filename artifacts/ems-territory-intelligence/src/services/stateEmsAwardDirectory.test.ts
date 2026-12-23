@@ -43,7 +43,7 @@ async function archivedOperators(state:string){
  return Response.json(ids);
 }
 
-for(const [date,count] of [['2026-12-09',18],['2026-12-21',30]] as const)
+for(const [date,count] of [['2026-12-09',18],['2026-12-21',30],['2026-12-23',16]] as const)
 test(date+' award reviews resolve against the actual retained canonical directory',async()=>{
  const original=globalThis.fetch,root=new URL('../../public/',import.meta.url);
  globalThis.fetch=async input=>{

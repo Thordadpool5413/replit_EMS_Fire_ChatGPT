@@ -296,3 +296,7 @@ No new acquisition. The previous 101,211 held relationships require independent 
 ### Historical station headquarters reconciliation
 
 The previous 7,163 single-candidate same-ID station exceptions include different suffixes. Require exact jurisdiction stem, distinct operator, physical headquarters, direct unique line, county, city and postal match before historical attribution. Retain conflicting addresses, company names, missing identifiers and shared dispatch lines for review.
+
+### State EMS award reconciliation and clinical counts
+
+Florida, Idaho and Virginia grant descriptions establish the funded purpose. Delivery, manufacturer in service, deployment date, available balances and replacement timing remain open. Keep missing clinical denominators unresolved.

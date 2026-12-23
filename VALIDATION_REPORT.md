@@ -647,3 +647,7 @@ The latest failed publish was build `715058d0-cf63-4547-a653-c96322b2fa89`, crea
 The workspace was on `main` at `e98a0b0788582754066bfda621f91492a17496e0`, three commits ahead of `origin/main`, with eight local source-file edits. The configured web production build exited 0. Its remaining JSON import-attribute and over-500-kB chunk messages were warnings, not failures. Root typecheck passed, all 1,269 EMS unit tests passed, both coverage reports reconciled and passed `--check`, and project continuity passed. The public provider profile layout check passed at 320, 390, 844 and 1366 pixels. The broader `PROFILE_LAYOUT_ONLY` check timed out before opening a profile because the directory screen did not show an “Open agency profile” control; that separate directory check remained unresolved.
 
 No publish, database write or provider-data fetch was performed for this diagnosis. This historical entry records the state at that time; the current Git synchronization is reported separately.
+
+### State EMS award reconciliation and clinical counts
+
+The retained grant build regenerated both reports for FL, ID and VA. Brief funding coverage rose from 8,629 to 8,639. The directory check identified the Manatee legal and operating name distinction. Verify both through retained NPPES row 140993. Local checks preserved zeros and rejected changed recipient, purpose, page, source, amount or row ID. The national check requires 16 additional grant rows across ten provider routes totaling 89,139,193 cents.

@@ -350,3 +350,7 @@ Check archived station, staffing, incident and billing relationships through the
 ### Historical station headquarters reconciliation
 
 Run national reconciliation for historical operators with different service suffixes. Keep current operator, station number, clinical level and installed inventory separate. Continue with remaining same-ID operator conflicts.
+
+### State EMS award reconciliation and clinical counts
+
+Sixteen state award items are linked to ten providers. Remaining awards with ambiguous legal entities, missing provider routes or competing candidates need separate identity evidence. Keep historical awards separate from current inventory.

@@ -575,23 +575,23 @@
     "status": "independent_federal_evidence_without_provider_value"
   },
   "funding:previousReports[].source.excerpt": {
-    "checked": 18178,
+    "checked": 18210,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:publishedOn": {
-    "checked": 18178,
+    "checked": 18210,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:spendBy": {
-    "checked": 18178,
+    "checked": 18210,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:supersededBy[]": {
-    "checked": 18178,
+    "checked": 18210,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "funding:supersedes": {
-    "checked": 18178,
+    "checked": 18210,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "historical-station-details:figures.Trucks": {
@@ -1171,27 +1171,27 @@
     "status": "independent_federal_evidence_without_provider_value"
   },
   "retained-awards:previousReports[].source.excerpt": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:publishedOn": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:purchasingVehicle": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:spendBy": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:supersededBy[]": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:supersedes": {
-    "checked": 17978,
+    "checked": 17994,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "service-areas:source.excerpt": {

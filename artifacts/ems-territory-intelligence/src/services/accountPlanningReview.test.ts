@@ -62,3 +62,17 @@ test('row checks preserve zero, distinguish approval from purchase and keep coho
  assert.deepEqual(reviewGaps(make('equipment',fields)),['purchase or acquisition date']);
  assert.deepEqual(reviewGaps(make('equipment-document-references',fields)),[]);
 });
+
+test('grant descriptions inform discovery without assigning installed devices',()=>{
+ const ref:ProviderRef={state:'VA',source:'neris',id:'FD51001020'};
+ const grant=(text:string,role='grant-recipient')=>({
+  groupId:'retained-awards',category:'funding',scope:'provider',kind:'observation',
+  observationId:text,sourceRecordId:text,detail:text,question:'Who received it?',limitation:'Award only',
+  source:{label:'Schedule',url:'https://example.org',date:'2026'},
+  fields:[{field:'equipmentSource.text',value:text,path:'purpose'},{field:'equipmentSource.role',value:role,path:'role'}]
+ } as SourceObservation);
+ const observations=[grant('Stryker Power Load'),grant('Type III Ambulance'),grant('CPR Anytime Kits'),grant('Stryker stretchers','contract-recipient')];
+ const items=accountEvidenceReview({provider:{ref},observations} as SourceContext,ref);
+ assert.deepEqual(items.map(i=>i.label),['Stryker grant reference','Vehicle and transport equipment funding','CPR training funding','Funding']);
+ assert.match(items[0].draft,/installed inventory/);
+});

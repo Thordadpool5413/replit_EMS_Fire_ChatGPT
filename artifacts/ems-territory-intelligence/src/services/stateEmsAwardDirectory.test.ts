@@ -1,3 +1,4 @@
+import {reviewedMunicipalAmbulance} from './reviewedMunicipalAmbulance';
 import test from 'node:test';
 import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
@@ -43,7 +44,7 @@ async function archivedOperators(state:string){
  return Response.json(ids);
 }
 
-for(const [date,count] of [['2026-12-09',18],['2026-12-21',30]] as const)
+for(const [date,count] of [['2026-12-09',18],['2026-12-21',30],['2026-12-23',16]] as const)
 test(date+' award reviews resolve against the actual retained canonical directory',async()=>{
  const original=globalThis.fetch,root=new URL('../../public/',import.meta.url);
  globalThis.fetch=async input=>{
@@ -79,7 +80,13 @@ test(date+' award reviews resolve against the actual retained canonical director
      const directory=await loadSourceDirectoryState(state);
      assert.equal(directory.filter(row=>row[0]===ref.id).length,1,'Missing or duplicate operating route: '+link.providerKey);
      const detail=(await loadNpiDetails(state)).get(link.providerKey.slice(4));
-     assert.equal(detail?.legalName,link.providerName);
+     if(link.providerKey==='NPI:1639271885'){
+      assert.equal(state,'FL');
+      assert.equal(detail?.legalName,'COUNTY OF MANATEE');
+      const municipal=reviewedMunicipalAmbulance(state,'1639271885',detail!.legalName);
+      assert.equal(municipal?.serviceName,link.providerName);
+      assert.equal(municipal?.federalDba?.sourceRow,140993);
+     }else assert.equal(detail?.legalName,link.providerName);
      assert.ok(detail?.taxonomies.some(code=>code.startsWith('3416')));
      assert.ok(!detail.deactivationDate||(detail.reactivationDate&&Date.parse(detail.reactivationDate)>Date.parse(detail.deactivationDate)));
     }

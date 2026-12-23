@@ -1,3 +1,4 @@
+import {clinicalCounts} from '../../services/clinicalCounts';
 import React from 'react';
 import { Activity, Building2, ClipboardCheck, HeartPulse, Timer, Truck, Users } from 'lucide-react';
 import type { DepartmentMetric } from '../../data/providerProfileEvidence';
@@ -19,7 +20,7 @@ function MetricContext({ metric }: { metric: DepartmentMetric }) {
   return <>
     {observation && <small>
       {observation.reporter} · {observation.kind === 'process' ? 'Care process' : 'Clinical outcome'} · {observation.cohort}
-      {observation.denominator != null && (' · ' + (observation.numerator == null ? 'Denominator ' : observation.numerator + ' of ') + observation.denominator)}
+      {' · '+clinicalCounts(observation)}
     </small>}
     {metric.context && <small>{metric.context}</small>}
   </>;

@@ -664,7 +664,8 @@ def validate(d):
     def historical_operator_form(value, historic=False):
         name=hq_name(value)
         if historic:
-            name=re.sub(r" (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$","",name)
+            compound=re.fullmatch(r"(.+?) (?:fire )?station (?:(?:no|number) )?[0-9]+[a-z]? (?:headquarters|main station)",name)
+            name=compound[1] if compound else re.sub(r" (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$","",name)
         name=re.sub(r" (?:inc|incorporated)$","",name)
         name=re.sub(r"\bemergency medical services\b","ems",name)
         name=re.sub(r"\bvolunteer fire\b","fire",name)

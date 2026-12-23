@@ -186,7 +186,10 @@ function exactOperatorFormStationLabel(historical:string,parent:string,current:s
 // is not an assertion that this is the current station with that ordinal.
 function historicOperator(value:string, removeStation=false){
  const label=exactHeadquartersOperator(value);
- const operator=removeStation?label.replace(/ (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$/,''):label;
+ // Some archive labels include both an ordinal and a headquarters marker.
+ // Strip one combined suffix only. Never remove a second operating name.
+ const site=removeStation?label.replace(/ (?:fire )?station (?:(?:no|number) )?[0-9]+[a-z]? (?:headquarters|main station)$/,''):label;
+ const operator=removeStation&&site===label?label.replace(/ (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$/,''):site;
  return operator.replace(/ (inc|incorporated)$/,'')
    .replace(/\bemergency medical services\b/g,'ems')
    .replace(/\bvolunteer fire\b/g,'fire')

@@ -67,7 +67,7 @@ let reviewProfiles=0;
 const factDelivery:Record<string,number>={};
 const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
 const totals={overviewProfiles:0,overviewClinical:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
- historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
+ historicalHeadquartersLines:0,historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
  stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
  heldCandidates:{none:0,one:0,many:0},equipmentCandidates:{none:0,one:0,many:0},reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
 const sharedCounties = new Map([['09130',1],['17197',1],['17063',1],['21173',1],['36117',1],['39071',1],['47031',1],['48295',1]]);
@@ -401,7 +401,7 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  if(!expected)continue;
  let checked=0;
  for(const row of read('reconciliation-source-'+dataset).records){
-  if(row.stationIdentity?.basis==='archive_operator_line'){
+  if(row.stationIdentity?.basis==='archive_operator_line'||row.stationIdentity?.basis==='archive_hq_line'){
    assert.equal(dataset,'historical-stations');
    const site=row.stationObservation;
    const route='registry/usfa:'+site.state+':'+site.reportedFdid.trim();
@@ -415,9 +415,10 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
    assert.match(markup,/Historical operator only/);
    const facts=historicalStationDiscoveryFacts([row],site.state,route);
    assert.equal(facts.length,1);
-   assert.ok(facts[0].detail.includes(row.id)&&facts[0].detail.includes('archive_operator_line'));
+   assert.ok(facts[0].detail.includes(row.id)&&facts[0].detail.includes(row.stationIdentity.basis));
    assert.ok(facts[0].detail.includes('Current station location and ownership remain unconfirmed'));
-   totals.historicalOperatorLines++;
+   if(row.stationIdentity.basis==='archive_hq_line')totals.historicalHeadquartersLines++;
+   else totals.historicalOperatorLines++;
   }
   const question=resolutionQuestion(dataset,row);
   assert.equal(!!question,heldStatuses.includes(row.status),dataset);

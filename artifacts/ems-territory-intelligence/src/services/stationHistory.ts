@@ -17,6 +17,7 @@ export const stationGapQuestions:Record<StationReviewGap,string>={
  line:'Was this a direct station line or a shared dispatch number? Confirm which department held it on the archive date.',
 };
 const identityReasons:Record<string,string>={
+ archive_hq_line:'Historical operator only. The suffix differs. The department ID, jurisdiction name, county, full headquarters address and unique site phone agree. Current station location and ownership remain unconfirmed.',
  archive_operator_line:'Historical operator only. The FDID, name, county, city, ZIP and site phone agree with a unique USFA headquarters line. Current station location and ownership remain unconfirmed.',
  native_fdid_and_name:'Exact fire department ID and reported name',
  native_fdid_and_confirmed_alias:'Exact fire department ID and verified operating name',

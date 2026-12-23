@@ -626,6 +626,11 @@ def validate(d):
         digits=re.sub(r"[^0-9]","",raw)
         if not re.fullmatch(r"1?[2-9]\d{2}[2-9]\d{6}",digits) or len(set(digits[-7:]))==1:return None
         return digits[-10:]
+    def headquarters_stem(name):
+        match=re.fullmatch(r"(.+) fire (?:department(?: rescue| ems)?|rescue(?: department| services?)?|protection district|district|services?|ems|emergency services?)",name)
+        if not match or not re.search("[a-z]{3}",match[1]):return None
+        if set(match[1].split()) & {"district","department","fire","company","station","rescue","authority","ems"}:return None
+        return match[1]
     def operator_family(name):
         return re.sub(r" fire (?:department(?: rescue)?|rescue(?: department)?)$"," fire department",name)
     native_phone_counts=Counter(operator_phone(r["native"]["HQ phone"]) for r in fire["rows"])
@@ -811,6 +816,7 @@ def validate(d):
         native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
         catalog_names={row["ref"]["source"]+"/"+row["ref"]["id"]:historical_operator_form(row["name"]) for row in rows}
         unique_operators=Counter(catalog_names.values())
+        headquarters_stems=Counter(headquarters_stem(label) for label in catalog_names.values())
         operator_families=Counter(operator_family(label) for label in catalog_names.values())
         registry_sites=site_index(st,"usfa-stations")
         current_sites=site_index(st,"neris-stations")
@@ -856,7 +862,7 @@ def validate(d):
                 assert entry["claimedKey"]==provider
                 assert provider in entry["candidateKeys"]
                 assert set(entry["candidateKeys"])=={provider}
-            if entry["basis"] in {"fdid_operator_usfa_site","fdid_operator_usfa_station","operator_neris_site","archive_operator_line"}:
+            if entry["basis"] in {"fdid_operator_usfa_site","fdid_operator_usfa_station","operator_neris_site","archive_operator_line","archive_hq_line"}:
                 # Reconstruct the full address independently of the candidate list.
                 basis=entry["basis"]
                 assert original["STATE"]==st and not (original.get("ADDRESS2") or "").strip()
@@ -875,10 +881,16 @@ def validate(d):
                 current=current_sites[address]
                 assert all(p["key"]==provider for p,c in usfa)
                 assert all(p["state"]==st and native_routes.get("NERIS:"+p["id"])==native_routes[provider] for p,c in current)
-                if basis=="archive_operator_line":
+                if basis in {"archive_operator_line","archive_hq_line"}:
                     contact=operator_sources[provider]
                     assert historical_operator_form(contact["Fire dept name"])==owner
-                    assert operator_family(owner)==operator_family(label)
+                    if basis=="archive_hq_line":
+                        stem=headquarters_stem(owner)
+                        assert stem and stem==headquarters_stem(label) and headquarters_stems[stem]==1
+                        assert operator_family(owner)!=operator_family(label)
+                        assert hq_native_address(hq_accepted[provider])==address
+                    else:
+                        assert operator_family(owner)==operator_family(label)
                     assert operator_families[operator_family(owner)]==1
                     assert hq_words(original["COUNTY"]) and hq_words(original["COUNTY"])==hq_words(contact["County"])
                     assert address[2]==hq_words(contact["HQ city"]) and address[3]==contact["HQ zip"][:5]

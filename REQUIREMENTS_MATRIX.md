@@ -310,3 +310,7 @@ Public GET and HEAD health checks must ignore incidental session credentials. Li
 ### Provider account review · supplemental evidence
 
 Partially implemented in accountEvidenceReview.ts and TpsPreparation.tsx. Clinical and equipment follow-ups inspect one source row. Historical station details require native station identity. Existing source fields and section routing are unchanged. Current deployment and clinical coverage remain open.
+
+### Historical station headquarters reconciliation
+
+Partial historical identity recovery through build/stationHistory.ts. The archive_hq_line basis preserves original FDID and archive measurements in the existing station display, Discovery and coaching. It supplies no present service classification, asset ownership, current staffing or clinical outcomes.

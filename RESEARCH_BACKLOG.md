@@ -292,3 +292,7 @@ The failed Replit build 103cf9b4 returned a truncated log ending at Vite complet
 ### Provider account review · supplemental evidence
 
 No new acquisition. The previous 101,211 held relationships require independent identity evidence. For the 8,370 single candidates, compare archived operators and sites against dated identifiers. Unlinked records remain outside provider review.
+
+### Historical station headquarters reconciliation
+
+The previous 7,163 single-candidate same-ID station exceptions include different suffixes. Require exact jurisdiction stem, distinct operator, physical headquarters, direct unique line, county, city and postal match before historical attribution. Retain conflicting addresses, company names, missing identifiers and shared dispatch lines for review.

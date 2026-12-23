@@ -235,3 +235,18 @@ test('state grant items keep amounts separate and reject duplicate, superseded a
  assert.deepEqual(stateGrantReview({...evidence,funding:[entry,entry]}),[]);
  assert.deepEqual(stateGrantReview({...evidence,funding:[{...entry,supersededBy:['revision']}]}),[]);
 });
+
+test('history uses weighted line payments and separates purchases from spending',()=>{
+ const source={date:'2023',url:'https://example.org',label:'Council minutes'};
+ const html=render(<ProviderPerformance brief={{medicare:[],payments:[
+  {npi:'0000000001',years:{2020:[1,500],2022:[9,1500]}}
+ ],unavailable:[]}} evidence={{registryKey:'test',registryName:'Test',
+ equipment:[{category:'monitor',status:'Purchase approved',details:'LIFEPAK 15',approvedOn:'2023-01-01',quantity:2,source}],
+ procurement:[{status:'Approved',evidenceId:'a',transactionId:'b',eventDate:'2023-01-01',retrievedOn:'2023-01-02',
+ title:'Monitors',amountBasis:'Contract ceiling',amount:15000,details:'Authorization only',source}]}}/>);
+ assert.match(html,/10 lines · \$20 paid · \$2 weighted average per line/);
+ assert.doesNotMatch(html,/vs\. 2021|Purchased · 2023/);
+ assert.match(html,/Approved · 2023-01-01/);
+ assert.match(html,/Contract ceiling · \$15,000/);
+ assert.match(html,/LIFEPAK 15 \(equipment reference\)/);
+});

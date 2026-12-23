@@ -595,11 +595,11 @@
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "historical-station-details:figures.Trucks": {
-    "checked": 16817,
+    "checked": 16846,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "historical-station-identity-only:missingMeasurements[]": {
-    "checked": 1111,
+    "checked": 1112,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "medical-oversight:corroboration[].excerpt": {

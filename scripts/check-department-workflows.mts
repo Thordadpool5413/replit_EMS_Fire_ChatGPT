@@ -18,7 +18,7 @@ const {createElement}=appRequire('react');
 const {renderToStaticMarkup}=appRequire('react-dom/server');
 const escapes:Record<string,string>={'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#x27;','"':'&quot;'};
 const escaped=(s:string)=>s.replace(/[&<>'"]/g,c=>escapes[c]);
-import {readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {join,resolve,sep} from 'node:path';
 import {loadDepartmentBrief} from '../artifacts/ems-territory-intelligence/src/services/departmentBrief';
 import {loadMedicareSnapshot} from '../artifacts/ems-territory-intelligence/src/services/cmsAmbulanceEvidence';
@@ -81,6 +81,8 @@ const now=Date.now();
 const printedAwards=new Map<string,string>();
 let printedCents=0;
 const reviewed=new Map<string,string>();
+const auditDir=resolve(import.meta.dirname,'../generated-artifacts/provider-intelligence');
+const reviewCounts={documented:0,provisional:0,unknown:0,sourceReportedOutside:0,conflict:0,withCohort:0,withPediatric:0,deviceHistory:0,procurementDecisions:0};
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -89,6 +91,14 @@ for(const state of Object.keys(stateFips)){
   const filtered=filterProviders(providers,{category:'all',serviceFilter:{review,context:'all',clinical:'all',transport:'all'}});
   assert.equal(filtered.length,reviewTotal[review],state+' directory '+review);
  }
+ const ledgerFile=join(auditDir,'ledger',state+'.json');
+ const ledger=existsSync(ledgerFile)?JSON.parse(readFileSync(ledgerFile,'utf8')):undefined;
+ const byRoute=new Map<string,{scope:{medical:string};presentMetrics:string[]}>();
+ if(ledger){
+  for(const value of Object.values(ledger) as {route:string;scope:{medical:string};presentMetrics:string[]}[])byRoute.set(value.route,value);
+  assert.equal(byRoute.size,providers.length,state);
+ }
+ const reviews:unknown[]=[];
  const eligibility=checkedReviewRows(state,providers,'eligibility',read('eligibility-facts-'+state));
  const presence=checkedReviewRows(state,providers,'presence',read('evidence-presence-'+state));
  const activities=checkedActivityRows(state,providers,presence,read('nfirs-'+state));
@@ -96,7 +106,7 @@ for(const state of Object.keys(stateFips)){
  const receipts=read('source-delivery-public-'+state).providers;
  const indexed=checkedAwardRows(state,providers,presence,snapshot);
  let delivered=0;
- for(const {provider:p,facts,flags,activity,awards} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
+ for(const {provider:p,facts,flags,activity,awards,assessment} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
   const {ref,serviceClassification:s}=p;
   const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
   const rows=receipts[ref.source+'/'+ref.id].groupRows;
@@ -110,6 +120,21 @@ for(const state of Object.keys(stateFips)){
   const route=[state,ref.source,ref.id].join('/');
   assert.deepEqual(awards,snapshot.byProvider[profileSourceKey(ref)]??[],route);
   routes.add(route);
+  assert.ok(assessment&&assessment.questions.length===5,route);
+  const identity=ref.source+'/'+ref.id;
+  if(ledger){
+   const expected=byRoute.get(identity);
+   assert.equal(assessment.status,expected?.scope.medical,route);
+   assert.equal(assessment.denominator,expected?.presentMetrics.includes('clinicalCohortDenominator'),route);
+   assert.equal(assessment.clinical,expected?.presentMetrics.includes('providerClinicalObservation'),route);
+  }
+  reviewCounts[assessment.status]++;
+  reviewCounts.withCohort+=Number(assessment.denominator);
+  reviewCounts.withPediatric+=Number(assessment.pediatric);
+  reviews.push({route,medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
+   pediatricCohort:assessment.pediatric?'reported':'unknown',missingDesignation:flags.designation,missingClinicalLevel:flags.clinical,
+   missingTransport:flags.transport,deviceRecords:equipment,documentMentions:documents,hasClaims:!!loadedBrief.facts.some(f=>f.kind==='claims'),
+   hasFunding:flags.funding,hasPurchasing:flags.purchasing,questions:assessment.questions,production:'unverified'});
   for(const award of awards){
    if(!award.identityReview||!['2026-12-21','2026-12-23'].includes(award.identityReview.reviewedOn))continue;
    const review=award.identityReview;
@@ -287,6 +312,14 @@ for(const state of Object.keys(stateFips)){
    additionalEvidence.documentMentions+=documents;
    if(!equipment)additionalEvidence.documentOnlyProfiles++;
   }
+  if(loadedBrief.evidence?.equipment?.length){
+   assert.ok(overview.includes('Device history and purchasing evidence'),route);
+   reviewCounts.deviceHistory++;
+  }
+  if(loadedBrief.evidence?.procurement?.length){
+   assert.ok(overview.includes('Purchasing decisions and contract limits'),route);
+   reviewCounts.procurementDecisions++;
+  }
   if(loadedBrief.billingContacts.length)additionalEvidence.billingContactProfiles++;
   for(const contact of loadedBrief.billingContacts){
    assert.ok(overview.includes(escaped(contact.key)) && overview.includes(escaped(contact.agency)),route+' billing contact');
@@ -386,6 +419,11 @@ for(const state of Object.keys(stateFips)){
   totals.profiles++; totals.plans+=plans.length; totals.designations+=reports.length;
   totals.billing+=units.length; totals.rateSchedules+=billing.length-units.length;
   totals.alsTransport+=Number(pair); totals.billingWithoutTransport+=Number(flags.billing);
+ }
+ if(ledger){
+  assert.equal(reviews.length,providers.length,state);
+  mkdirSync(join(auditDir,'provider-review'),{recursive:true});
+  writeFileSync(join(auditDir,'provider-review',state+'.jsonl'),reviews.map(row=>JSON.stringify(row)).join('\n')+'\n');
  }
  assert.equal(delivered,Object.values(snapshot.byProvider).flat().length,state);
  totals.awardRows+=delivered;
@@ -548,4 +586,4 @@ for(const group of ['historical-station-details','operations','official-enrollme
  assert.ok(workflowDelivery[group]>0,'Missing account review delivery for '+group);
 }
 assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
-console.log(JSON.stringify({...totals,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));
+console.log(JSON.stringify({...totals,reviewCounts,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

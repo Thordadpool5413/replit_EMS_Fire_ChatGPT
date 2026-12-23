@@ -659,3 +659,7 @@ Rebuilt the retained input index with ATLAS_BUILD_LOADER_RECEIPT. The only chang
 ### Historical service labels and annual billing history
 
 Local Node checks exercised the compound station label and competing identities. Running the extracted historicStationObservation and archivedServiceText functions against all 53,087 original rows preserved every nonblank EMS, LEVEL_, EMSLICENSE and SPECIALTY value. 48,371 rows contained at least one such field before routing. National verification in scripts/check-department-workflows.mts counts distinct linked providers separately and checks prior Medicaid years within the selected NPI. No production writes.
+
+### Provider scope, clinical denominators and evidence review
+
+The retained baseline is cbd959e55619417a65cd7207db779a2172ff2e55. Local node --test scripts/compare-saved-claims.test.mjs passed on isolated fixtures for moved keys, matching claim sets, unresolved records, duplicates and missing files. Compare authorized identity-claim arrays offline with node scripts/compare-saved-claims.mjs development.json production.json. Exit 1 indicates differences or unresolved identity, exit 2 invalid input. Results only describe supplied claims. No production connection, user records or deployment changes. The national department workflow compares every route to the independent Python medical ledger and emits provider-review state files in the CI artifact.

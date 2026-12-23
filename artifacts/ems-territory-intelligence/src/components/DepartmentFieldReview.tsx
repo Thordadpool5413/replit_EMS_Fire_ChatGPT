@@ -1,3 +1,4 @@
+import {scopeText} from '../services/providerCompletion';
 import {traceSearchTerms} from '../services/serviceReviewEvidence';
 import {directoryChecks} from '../services/providerVerification';
 import {FieldCheckList,ReviewBasis} from './profile/ProviderFieldChecks';
@@ -83,10 +84,16 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
   <p role="status">{missing?(loading?'Loading selected evidence…':'The selected evidence is unavailable.'):filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
-  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity,awards})=><li key={key}>
+  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity,awards,assessment})=><li key={key}>
    <a href={providerProfileHref(p.ref)}>{p.name}</a>
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
+   {assessment&&<details className="min-w-0 break-words my-2 rounded-md border border-current/20 px-3">
+    <summary className="cursor-pointer py-3 text-sm font-semibold">{scopeText[assessment.status]} · Review questions</summary>
+    <p>{assessment.basis||'No specific medical evidence identified'}</p>
+    <p>{assessment.clinical?'Structured measures available':'No structured provider measure linked'} · {assessment.pediatric?'Pediatric cohort reported':'Pediatric scope requires separate review'}</p>
+    <ul className="space-y-2 pb-3 text-sm">{assessment.questions.map(q=><li key={q}>{q}</li>)}</ul>
+   </details>}
    {activity&&<p data-testid="incident-activity"><strong>2024 NFIRS · FDID {activity.fdid}</strong> · {activity.rescueEms.toLocaleString('en-US')} rescue and EMS reports out of {activity.primary.toLocaleString('en-US')} primary reports. Department-wide reporting may be incomplete and cannot establish current clinical level or transport status.</p>}
    <ReviewBasis review={directoryChecks(p).review}/>
    <FieldCheckList items={directoryChecks(p).items}/>

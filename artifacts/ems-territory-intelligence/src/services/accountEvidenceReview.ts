@@ -1,8 +1,12 @@
-import {sameProvider,type SourceContext,type ProviderRef,type SourceObservation} from './providerSourceContextCore';
+import {operationalDimension,sameProvider,type SourceContext,type ProviderRef,type SourceObservation} from './providerSourceContextCore';
 
 function reviewTopic(o:SourceObservation):[string,string]|undefined{
+ if(o.scope==='station'&&o.groupId==='historical-station-details'&&o.identityBasis==='native'){
+  return ['Historical station','Confirm the operator on the archive date, then check the current station roster, apparatus and device assignments separately.'];
+ }
  if(o.scope==='billing-organization'){
   switch(o.groupId){
+   case 'billing-link':return ['Billing relationship','Verify the named billing entity, operating agency and dates of the agreement before attributing any claims.'];
    case 'billingDenials':return ['Denials','Check the payer, adjudicated denominator, initial denials and final appeal outcomes before estimating any recoverable amount.'];
    case 'payerMix':return ['Payer mix','Confirm whether the shares describe patients, transports, charges or payments and which period they cover.'];
    case 'billing':return ['Billing','Separate charges, allowances, receipts and outstanding balances by payer and period.'];
@@ -15,6 +19,17 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
   return;
  }
  if(o.scope!=='provider')return;
+ // Prefer the shared operations projection over parallel native incident rows.
+ if(o.groupId==='operations'||o.groupId==='usfa-native-metrics'){
+  switch(operationalDimension(o)){
+   case 'activity':return ['Incident activity','Confirm reporting participation and the incident period. Separate rescue responses, patient contacts and transports.'];
+   case 'fleet':return ['Registered units','Which units are staffed, in reserve or shared? Check device assignments against the active roster.'];
+   case 'stations':return ['Station count','Confirm active locations and shared sites before planning visits or estimating equipment needs.'];
+   case 'staffing':return ['Staffing','Check shift coverage and current staffing. Personnel counts do not establish crew certification.'];
+  }
+  return;
+ }
+ if(o.groupId==='official-credentials'&&o.identityBasis==='native')return ['Credential','Check the credential holder, jurisdiction, effective dates and authorized services. Confirm transport authority separately.'];
  if(o.groupId==='quality'){
   const field=(name:string)=>o.fields.find(f=>f.field===name)?.value;
   const kind=field('clinicalObservation.kind');
@@ -32,6 +47,39 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
  return undefined;
 }
 
+/** Check one row without borrowing values from another asset or period. */
+export function reviewGaps(o:SourceObservation){
+ if(o.kind!=='observation'||o.scope!=='provider')return [];
+ const fields=new Map(o.fields.map(f=>[f.field,f.value]));
+ const present=(key:string)=>String(fields.get(key)??'').trim().length>0;
+ const count=(key:string,min:number)=>{
+  const n=fields.get(key);
+  return typeof n==='number'&&Number.isSafeInteger(n)&&n>=min?n:undefined;
+ };
+ const gaps:string[]=[];
+ if(o.groupId==='quality'){
+  if(!present('reportingPeriod'))gaps.push('reporting period');
+  const kind=fields.get('clinicalObservation.kind');
+  if(kind==='process'||kind==='outcome'){
+   if(!present('clinicalObservation.cohort'))gaps.push('eligible population');
+   if(fields.get('format')==='percent'||present('clinicalObservation.denominator')){
+    const n=count('clinicalObservation.numerator',0),d=count('clinicalObservation.denominator',1);
+    if(n===undefined)gaps.push('qualifying case count');
+    if(d===undefined)gaps.push('positive denominator');
+    if(n!==undefined&&d!==undefined&&n>d)gaps.push('case counts and denominator do not agree');
+   }
+  }
+ }
+ if(o.groupId==='equipment'){
+  if(!present('model'))gaps.push('model');
+  if(count('quantity',0)===undefined)gaps.push('quantity');
+  if(!present('lastPurchasedOn')&&!present('acquiredOn'))gaps.push('purchase or acquisition date');
+  if(!present('deployment'))gaps.push('deployment');
+  if(!present('serviceEnds')&&!present('warrantyEnds'))gaps.push('service or warranty end date');
+ }
+ return gaps;
+}
+
 /** Review only. No product assignment, score, balance or automatic TPS write. */
 export function accountEvidenceReview(context:SourceContext|undefined,expected:ProviderRef){
  if(!context||!sameProvider(context.provider.ref,expected))return [];
@@ -40,7 +88,9 @@ export function accountEvidenceReview(context:SourceContext|undefined,expected:P
   if(o.kind!=='observation'||seen.has(o.observationId))return [];
   const topic=reviewTopic(o);
   if(!topic)return [];
-  const [label,action]=topic;
+  const [label,prompt]=topic;
+  const gaps=reviewGaps(o);
+  const action=gaps.length?prompt+' Check these fields for this record — '+gaps.join(', ')+'.':prompt;
   seen.add(o.observationId);
   const reference=[o.source.label,o.source.date,o.source.url,o.sourceRecordId].join(' · ');
   return [{observation:o,label,action,reference,draft:[label,o.detail,o.limitation,action,o.question,reference].join(' · ')}];

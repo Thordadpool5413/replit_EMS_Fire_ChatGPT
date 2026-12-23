@@ -20,7 +20,6 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  const plan=plans.find(p=>p.family===family);
  if(query.isPending)return <p role="status">Loading product research…</p>;
  if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
- if(!plans.length)return <p>No matched product preparation available.</p>;
  return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
   <ProviderFieldChecks context={query.data} record={record} add={text=>add('hypothesis',text)}/>
   <details className="border-b py-2" data-testid="tps-service-review">
@@ -33,20 +32,24 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
      <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',o.draft)}>Add service question to working opportunity</button>
     </div>)}
   </details>
-  <label>Product to prepare
+  {plans.length?<label>Product to prepare
    <select className="block w-full p-2 border rounded bg-transparent" value={plan?.family??''} onChange={e=>setFamily(e.target.value)}>
     <option value="">Choose a product</option>
     {plans.map(p=><option key={p.family} value={p.family}>{p.label}</option>)}
    </select>
-  </label>
+  </label>:<p>No matched product preparation available.</p>}
   {!!events.length&&<details data-testid="tps-account-events" className="min-w-0 border-b py-2 [overflow-wrap:anywhere]">
    <summary>Provider evidence for account planning ({events.length})</summary>
    <p>Check the reporting period and organization. Billing records can cover a different operator. Events can overlap. An award is not an available balance, and a proposal does not confirm installation.</p>
    <label className="block">Review by topic<select className="block w-full min-h-11 border rounded bg-transparent" value={topic} onChange={e=>{setTopic(e.target.value);setLimit(8)}}><option value="">All topics ({events.length})</option>{topics.map(t=><option key={t} value={t}>{t} ({events.filter(e=>e.label===t).length})</option>)}</select></label>
    <label>Find a record<input className="block w-full min-h-11 border rounded bg-transparent" type="search" value={term} onChange={e=>{setTerm(e.target.value);setLimit(8)}} placeholder="Measure, payer, model, date or record ID"/></label>
-   <p role="status">{visible.length} matching records</p>
+   <div className="flex flex-wrap items-center justify-between gap-2">
+    <p role="status">{visible.length} matching records</p>
+    {(term||topic)&&<button type="button" className="workspace-button min-h-11" onClick={()=>{setTerm('');setTopic('');setLimit(8)}}>Clear filters</button>}
+   </div>
    {visible.slice(0,limit).map(({observation:o,label,action,reference,draft})=><article key={o.observationId} className="space-y-2 py-2 border-t">
-    <strong>{label} · {o.source.date}</strong><p>{o.detail}</p><p>{o.limitation}</p>
+    <strong>{label} · {o.source.date}</strong>
+    {o.scope==='station'&&<p>Archived site record. Current operator and equipment assignments require confirmation.</p>}<p>{o.detail}</p><p>{o.limitation}</p>
     <p>{reference}</p><p>{action}</p><p>{o.question}</p>
     <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',draft)}>Add account evidence to working opportunity</button>
    </article>)}

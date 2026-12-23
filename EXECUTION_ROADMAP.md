@@ -342,3 +342,7 @@ Bind the API port before loading application dependencies and route probes throu
 The six additional roster links, product questions, PulseIQ grant correction and authorized currency subtotals build on the county and startup corrections in #528 and #529. Run the department workflow check against the generated national directory to exercise each product family and compare the cited TPS prompts with rendered provider panels. Recalculate service segmentation and dated vendor penetration independently from the exported population. Keep ambiguous records in the existing review queues.
 
 The open work includes provider-level resolution of unsupported service and equipment facts, remaining source exceptions, interactive checks beyond the tested profiles and production checks of a matching revision. Preserve the current Replit deployment and user records.
+
+### Provider account review · supplemental evidence
+
+Check archived station, staffing, incident and billing relationships through the shared account review. Next, reconcile held operators without promoting candidates to current assignments.

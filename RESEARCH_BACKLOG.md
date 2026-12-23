@@ -288,3 +288,7 @@ Territory managers should confirm the operating addresses. The retained street a
 ## API startup and deployment diagnostics · 2026-12-20
 
 The failed Replit build 103cf9b4 returned a truncated log ending at Vite completion. Request the first failed stage and exit code from the full build history if available. Earlier pre-listen errors on c082f0f7 do not identify the failed command. Preserve the prior deployment while investigating.
+
+### Provider account review · supplemental evidence
+
+No new acquisition. The previous 101,211 held relationships require independent identity evidence. For the 8,370 single candidates, compare archived operators and sites against dated identifiers. Unlinked records remain outside provider review.

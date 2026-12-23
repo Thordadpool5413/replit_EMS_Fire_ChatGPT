@@ -318,3 +318,7 @@ Partial historical identity recovery through build/stationHistory.ts. The archiv
 ### State EMS award reconciliation and clinical counts
 
 Partial. The reviewed state EMS funding path now supports individually pinned printed names, pages, purposes and amounts. TPS and coaching distinguish grant references, vehicle funding and CPR training. Profile summaries and metric details preserve one-sided clinical counts. Production verification remains open.
+
+### Provider grant detail and field availability
+
+Partial. ProviderPerformance renders distinct reviewed EMS award items with the source recipient, local match, project total and original purpose. Account preparation distinguishes alert counts, arrest volumes and timing from clinical outcomes. Existing field routing and permissions are unchanged.

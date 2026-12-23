@@ -1,3 +1,4 @@
+import {grantQuestion} from './stateGrantReview';
 import {operationalDimension,sameProvider,type SourceContext,type ProviderRef,type SourceObservation} from './providerSourceContextCore';
 
 function reviewTopic(o:SourceObservation):[string,string]|undefined{
@@ -33,6 +34,12 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
  if(o.groupId==='quality'){
   const field=(name:string)=>o.fields.find(f=>f.field===name)?.value;
   const kind=field('clinicalObservation.kind');
+  const measure=field('label');
+  if(kind==null&&typeof measure==='string'){
+   if(/^(Stroke|STEMI|Trauma) alerts$/i.test(measure))return ['Clinical alerts','Ask how many alerts met destination criteria, which facilities received patients and how many cases reached the appropriate destination. Keep alert volume separate from performance rates.'];
+   if(/^(Monthly reported cardiac arrests|Cardiac arrests|Cardiac arrest resuscitation attempts)$/i.test(measure))return ['Cardiac arrest volume','Confirm treated arrests, exclusions and outcome follow-up. Do not use all arrests as the denominator for ROSC or survival.'];
+   if(/\b(response|turnout)\b/i.test(measure))return ['Response timing','Verify the start and stop events, service area and reporting period. Compare means and percentiles separately.'];
+  }
   if(kind==='outcome')return ['Patient outcome','Ask clinical leadership for the cohort, eligible case count and reporting interval. Separate ROSC, discharge survival and neurological outcomes.'];
   if(kind==='process')return ['Care process','Verify eligible cases, completed interventions and exclusions. Ask how exceptions are reviewed.'];
   return ['Quality measure','Confirm the reported definition, population and period before comparing performance.'];
@@ -46,7 +53,8 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
   const field=(key:string)=>o.fields.find(f=>f.field===key)?.value;
   const purpose=field('equipmentSource.text');
   if(field('equipmentSource.role')==='grant-recipient'&&typeof purpose==='string'){
-   if(/\bstryker\b/i.test(purpose))return ['Stryker grant reference','The award names Stryker. Ask for the final specification, order, delivery site and in-service date. Keep the award separate from installed inventory and competitor share.'];
+   if(/\bstryker\b/i.test(purpose))return ['Stryker grant reference',grantQuestion(purpose)+' The award names Stryker. Keep it separate from installed inventory and competitor share.'];
+   if(/\bzoll\b/i.test(purpose))return ['ZOLL grant reference',grantQuestion(purpose)+' Confirm whether the final order followed the grant description.'];
    if(/\b(?:ambulances?|gurney|stretchers?|cot)\b/i.test(purpose))return ['Vehicle and transport equipment funding','Confirm which vehicles or transport equipment the award covered, what was delivered and who operates it. Check monitor and CPR equipment separately.'];
    if(/\bCPR\b.*\bkits?\b/i.test(purpose))return ['CPR training funding','Ask who received the training kits and how participation was tracked. Training supplies do not establish clinical outcomes or mechanical CPR ownership.'];
   }

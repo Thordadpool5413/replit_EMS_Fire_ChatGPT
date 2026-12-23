@@ -354,3 +354,7 @@ Run national reconciliation for historical operators with different service suff
 ### State EMS award reconciliation and clinical counts
 
 Sixteen state award items are linked to ten providers. Remaining awards with ambiguous legal entities, missing provider routes or competing candidates need separate identity evidence. Keep historical awards separate from current inventory.
+
+### Provider grant detail and field availability
+
+Check state award details on the provider overview alongside operational and clinical review questions. Payment, delivery and present equipment inventory remain separate evidence needs.

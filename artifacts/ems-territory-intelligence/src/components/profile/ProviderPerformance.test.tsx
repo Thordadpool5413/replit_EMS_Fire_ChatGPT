@@ -207,3 +207,20 @@ test('Overview separates documentary mentions and billing contacts from installe
  assert.match(html,/Billing organization contacts.*Municipal billing office.*NPI:0000000001/);
  assert.doesNotMatch(html,/Equipment &amp; manufacturers|Headquarters phone/);
 });
+
+test('state grant items keep amounts separate and reject duplicate, superseded and cross-provider evidence',async()=>{
+ const {reviewedStateAwardEvidence}=await import('../../services/stateEmsAwards');
+ const {stateGrantReview}=await import('../../services/stateGrantReview');
+ const provider=reviewedStateAwardEvidence.find(r=>r.registryKey==='STATE-EMS:FL:license:2301')!;
+ const item=stateGrantReview(provider).find(i=>i.purpose==='Stryker Stretchers')!;
+ assert.equal(item.row.amount,81603.31);
+ const entry={...item.row,localMatch:0,projectTotal:90000};
+ const evidence={...provider,funding:[entry]};
+ const html=render(<ProviderPerformance evidence={evidence}/>);
+ assert.match(html,/State EMS grant items \(1\)/);
+ assert.ok(html.includes('Reported award $81,603.31')&&html.includes('Local match $0')&&html.includes('Project total $90,000'));
+ assert.match(html,/mounting system/);
+ assert.deepEqual(stateGrantReview({...evidence,registryKey:'unrelated'}),[]);
+ assert.deepEqual(stateGrantReview({...evidence,funding:[entry,entry]}),[]);
+ assert.deepEqual(stateGrantReview({...evidence,funding:[{...entry,supersededBy:['revision']}]}),[]);
+});

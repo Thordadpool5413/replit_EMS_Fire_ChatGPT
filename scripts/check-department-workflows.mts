@@ -274,6 +274,12 @@ for(const state of Object.keys(stateFips)){
   for(const check of c.directoryChecks.items)assert.ok(promptHtml.includes(escaped(check.question)),route+' question '+check.id);
   const overview=renderToStaticMarkup(createElement(ProviderPerformance,{brief:loadedBrief,evidence:loadedBrief.evidence}));
   assert.ok(overview.includes('data-testid="provider-performance"'),route);
+  for(const award of awards){
+   if(award.identityReview?.reviewedOn!=='2026-12-23')continue;
+   assert.ok(overview.includes('data-testid="provider-grant-items"'),route+' missing reviewed grant section');
+   assert.ok(award.rowId&&overview.includes(award.rowId),route+' missing grant item');
+   assert.ok(reviewRows.some(item=>item.observation.fields.some(f=>f.field==='evidenceId'&&f.value===award.evidenceId)),route+' missing grant review');
+  }
   totals.overviewProfiles++;
   if(documents){
    assert.ok(overview.includes('Equipment mentioned in funding and purchasing records'),route+' documentary equipment');

@@ -1,3 +1,4 @@
+import {stateGrantReview} from '../../services/stateGrantReview';
 import {clinicalCounts} from '../../services/clinicalCounts';
 import { providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
 import { safeSourceUrl } from '../../services/factReviewStore';
@@ -109,6 +110,7 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
     ['Payer mix', evidence?.payerMix],
     ['Denials', evidence?.billingDenials],
   ] as const;
+  const grantItems=stateGrantReview(evidence);
   const documents=providerEquipmentTextReferences(evidence);
   const groups = (['workflow','service','operations','equipment','funding','procurement','license','identity'] as const).map(kind=>{
     const rows = (brief?.facts??[]).filter(f=>f.kind===kind || (kind==='workflow'&&f.kind==='people') || (kind==='operations' && (f.kind==='staff'||f.kind==='stations')))
@@ -153,6 +155,23 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       </details>}
       {jump('claims','Review billing')}
     </div>
+    {grantItems.length>0&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm" data-testid="provider-grant-items">
+      <summary className="cursor-pointer min-h-11 py-3 font-semibold">State EMS grant items ({grantItems.length})</summary>
+      <p>These awards may also appear in equipment references. Confirm payment and delivery before using them in a replacement plan.</p>
+      {grantItems.map(({id,row,purpose,question})=>{
+        const url=safeSourceUrl(row.source.url);
+        return <article key={id} className="space-y-1 border-t py-3">
+          <strong>{purpose}</strong>
+          <p>{row.recipient} · {row.awardCycle} · {row.rowId}</p>
+          <p>Reported award {row.amount==null?'unavailable':providerCurrency.format(row.amount)}
+            {row.localMatch!=null&&<> · Local match {providerCurrency.format(row.localMatch)}</>}
+            {row.projectTotal!=null&&<> · Project total {providerCurrency.format(row.projectTotal)}</>}</p>
+          <p className="text-xs">{row.amountBasis}</p>
+          <p>{question}</p>
+          {url?<a href={url} className="pr-source-link inline-flex items-center min-h-11" target="_blank" rel="noreferrer">{row.source.label}</a>:<span>{row.source.label}</span>}
+        </article>;
+      })}
+    </details>}
     {documents.length>0&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm">
       <summary className="cursor-pointer min-h-11 py-3 font-semibold">Equipment mentioned in funding and purchasing records ({documents.length})</summary>
       <p>Each entry is a document excerpt. Repeated descriptions can refer to the same transaction. Verify the recipient, delivery date and current inventory before estimating replacement needs.</p>

@@ -651,3 +651,7 @@ No publish, database write or provider-data fetch was performed for this diagnos
 ### State EMS award reconciliation and clinical counts
 
 The retained grant build regenerated both reports for FL, ID and VA. Brief funding coverage rose from 8,629 to 8,639. The directory check identified the Manatee legal and operating name distinction. Verify both through retained NPPES row 140993. Local checks preserved zeros and rejected changed recipient, purpose, page, source, amount or row ID. The national check requires 16 additional grant rows across ten provider routes totaling 89,139,193 cents.
+
+### Provider grant detail and field availability
+
+Rebuilt the retained input index with ATLAS_BUILD_LOADER_RECEIPT. The only changed entry was evidence-identity:identitySources[].excerpt, with 1,458 checked inputs instead of 1,450. Missing excerpts remain missing. Changes to aggregate dispositions now print in failing checks. Focused row tests, typechecking and application unit tests passed on the measurement branch. No deployment or live database operation.

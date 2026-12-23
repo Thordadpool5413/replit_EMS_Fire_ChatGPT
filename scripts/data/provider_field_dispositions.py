@@ -24,7 +24,13 @@ def dispositions(paths):
     return result
 
 def validate(paths):
-    if json.loads(DEST.read_bytes()) != dispositions(paths):
+    previous = json.loads(DEST.read_bytes())
+    measured = dispositions(paths)
+    if previous != measured:
+        # Only aggregate field counts are public. Never print source records.
+        for key in sorted(previous.keys() | measured.keys()):
+            if previous.get(key) != measured.get(key):
+                print("Field disposition", key, previous.get(key), "->", measured.get(key))
         raise ValueError('Field availability changed. Run python3 scripts/data/provider_field_dispositions.py after the audit, then rebuild.')
 
 if __name__=='__main__':

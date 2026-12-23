@@ -76,3 +76,16 @@ test('grant descriptions inform discovery without assigning installed devices',(
  assert.deepEqual(items.map(i=>i.label),['Stryker grant reference','Vehicle and transport equipment funding','CPR training funding','Funding']);
  assert.match(items[0].draft,/installed inventory/);
 });
+
+test('agency alerts, case counts and response times retain their individual review questions',()=>{
+ const ref:ProviderRef={state:'FL',source:'registry',id:'usfa:FL:12345'};
+ const metric=(label:string,scope:SourceObservation['scope']='provider')=>({
+  groupId:'quality',category:'quality',scope,kind:'observation',observationId:label,sourceRecordId:label,
+  source:{label:'Annual report',date:'2025',url:'https://example.org'},detail:label,
+  limitation:'As reported',question:'Which period?',fields:[{field:'label',path:'label',value:label}]
+ } as SourceObservation);
+ const observations=[metric('Stroke alerts'),metric('Cardiac arrests'),metric('Urban first-unit response'),metric('STEMI alerts','geography')];
+ const reviews=accountEvidenceReview({provider:{ref},observations} as SourceContext,ref);
+ assert.deepEqual(reviews.map(r=>r.label),['Clinical alerts','Cardiac arrest volume','Response timing']);
+ assert.match(reviews[1].draft,/denominator/);
+});

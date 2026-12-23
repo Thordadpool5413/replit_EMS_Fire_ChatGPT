@@ -300,3 +300,7 @@ The previous 7,163 single-candidate same-ID station exceptions include different
 ### State EMS award reconciliation and clinical counts
 
 Florida, Idaho and Virginia grant descriptions establish the funded purpose. Delivery, manufacturer in service, deployment date, available balances and replacement timing remain open. Keep missing clinical denominators unresolved.
+
+### Provider grant detail and field availability
+
+The 16 recently linked state award items establish funded purposes only. Continue investigating unassigned records and source-linked dates without inferring purchase, transport authority, destination performance or survival.

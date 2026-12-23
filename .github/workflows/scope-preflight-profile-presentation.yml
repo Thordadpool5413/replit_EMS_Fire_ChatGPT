@@ -1,0 +1,259 @@
+name: Profile presentation
+on:
+  push:
+    branches: [atlas/verify-scope-1223-a]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PORT: '5173'
+      BASE_PATH: '/'
+      PROFILE_TEST_URL: 'http://127.0.0.1:5173/'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Visual-only parity
+        if: github.event_name == 'pull_request' && github.head_ref == 'design/agency-profile-warm-redesign'
+        env:
+          PROFILE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-profile-presentation-scope.mjs
+      - run: node scripts/check-national-registry-integrity.mjs
+      - run: node scripts/check-ems-source-coverage.mjs
+      - run: node --test scripts/refresh-ohio-state-ems.test.mjs
+      - run: pnpm --filter @workspace/scripts run test:replit-migration
+      - name: Set up Python data tests
+        uses: ./.github/actions/setup-data-tests
+      - run: python3 -m unittest discover -s scripts/data -p 'test_*.py'
+      - name: Verify bundled public location snapshot if present
+        run: |
+          if test -f artifacts/ems-territory-intelligence/public/registry/locations/index.json; then
+            python3 scripts/data/backfill_provider_locations.py --verify
+          else
+            echo 'No generated location snapshot in this revision.'
+          fi
+      - name: Generate nationwide mapping gap report
+        run: |
+          if test -f artifacts/ems-territory-intelligence/public/registry/locations/index.json; then
+            python3 scripts/data/audit_location_gaps.py --json generated-artifacts/location-recovery/gaps.json --markdown generated-artifacts/location-recovery/gaps.md
+            cat generated-artifacts/location-recovery/gaps.md >> "$GITHUB_STEP_SUMMARY"
+            python3 scripts/data/audit_facility_reconciliation.py --output generated-artifacts/location-recovery/facility-review.json
+            python3 scripts/data/audit_national_quality.py --output generated-artifacts/location-recovery
+            cat generated-artifacts/location-recovery/national-quality.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep mapping coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-location-gaps
+          path: generated-artifacts/location-recovery/
+          if-no-files-found: ignore
+      - run: node scripts/test-ems-unit.mjs
+      - name: Verify PWA cache and offline safety
+        run: node --test scripts/pwa-worker.test.mjs
+      - name: Verify release configuration checks
+        run: node --test scripts/check-release-config.test.mjs
+      - name: Verify published commit check
+        run: |
+          node --test scripts/check-published-commit.test.mjs
+          node --experimental-strip-types --test artifacts/ems-territory-intelligence/build/sourceRevision.test.ts
+      - run: pnpm run typecheck
+      - run: pnpm --dir artifacts/api-server run build
+      - run: node scripts/check-style-ownership.mjs
+      - run: pnpm --dir artifacts/ems-territory-intelligence run build
+        env:
+          ATLAS_COMMERCIAL_AUDIT: ${{ github.workspace }}/generated-artifacts/provider-intelligence
+          ATLAS_BUILD_LOADER_RECEIPT: ${{ github.workspace }}/generated-artifacts/provider-intelligence/build-loader-reads.json
+      - name: Reconcile the bounded procurement cycle against built public coverage
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('generated-artifacts/provider-intelligence')
+          public, supplemental = [json.loads((root / f'commercial-{family}.json').read_text()) for family in ('public','supplemental')]
+          assert public['routes'] == supplemental['routes']
+          assert len(set(public['routes'])) == public['profiles'] == supplemental['profiles'] == 45581
+          PY
+          python3 scripts/report-project-coverage.py --check
+          python3 scripts/report-intelligence-coverage.py --check --ledger-dir generated-artifacts/provider-intelligence/ledger
+          python3 scripts/report-provider-gap-coverage.py --ledger-dir generated-artifacts/provider-intelligence/ledger --output generated-artifacts/provider-intelligence/gaps
+          python3 scripts/data/validate_clinical_linkage.py --output generated-artifacts/provider-intelligence/clinical-linkage-validation.json
+          python3 scripts/data/validate_national_reconciliation.py --output generated-artifacts/provider-intelligence/national-reconciliation-validation.json
+          python3 scripts/data/validate_field_lineage.py
+          python3 scripts/data/validate_integration_verification.py
+          python3 -m unittest discover -s scripts/data -p 'test_source_value_delivery.py'
+          python3 scripts/data/validate_source_value_delivery.py
+          node --test scripts/full-stack-dependency-trace.test.mjs
+          node scripts/full-stack-inventory.mjs --require-build-loader-receipt
+          node scripts/check-full-stack-inventory.mjs
+          python3 scripts/data/verify_documentary_lineage.py
+          pnpm --dir scripts exec tsx ../artifacts/ems-territory-intelligence/build/verifyFederalGeography.ts
+          python3 scripts/data/report_source_destination_exceptions.py
+          python3 scripts/data/verify_runtime_matrix.py generated-artifacts/provider-intelligence > generated-artifacts/provider-intelligence/independent-matrix-arithmetic.json
+          cat generated-artifacts/provider-intelligence/independent-matrix-arithmetic.json >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/data/verify_service_segmentation.py
+          (cd scripts && node --import tsx check-department-workflows.mts) > generated-artifacts/provider-intelligence/department-workflows.json
+          cat generated-artifacts/provider-intelligence/department-workflows.json
+          (cd scripts && node --import tsx check-address-recovery.mts ../generated-artifacts/location-recovery/gaps.json) > generated-artifacts/provider-intelligence/address-recovery.json
+          cat generated-artifacts/provider-intelligence/address-recovery.json
+          python3 scripts/data/validate_wa_contractor_linkage.py --output generated-artifacts/provider-intelligence/wa-contractor-validation.json
+          pnpm --dir scripts exec tsx report-evidence-cycle.mts --check
+      - name: Retain verified state, county and individual provider intelligence gaps
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-intelligence-gaps
+          path: generated-artifacts/provider-intelligence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Install browser for responsive profile checks
+        run: |
+          npx --yes --package=@playwright/test playwright install --with-deps chromium
+          CHROME_BIN=$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux*/chrome' -type f | head -n 1)
+          test -n "$CHROME_BIN"
+          mkdir -p "$RUNNER_TEMP/profile-bin"
+          ln -s "$CHROME_BIN" "$RUNNER_TEMP/profile-bin/chromium"
+          echo "$RUNNER_TEMP/profile-bin" >> "$GITHUB_PATH"
+      - name: Start production preview
+        id: preview
+        run: |
+          pnpm --dir artifacts/ems-territory-intelligence exec vite preview --host 127.0.0.1 > "$RUNNER_TEMP/profile-preview.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/profile-preview.log"
+          exit 1
+      - name: Responsive mobile map and control checks
+        run: node scripts/check-mobile-field-polish.mjs
+      - name: Responsive read-only profile checks
+        if: always() && steps.preview.outcome == 'success'
+        run: node scripts/check-profile-redesign.mjs
+      - name: Public and isolated saved procurement parity with external requests and writes blocked
+        if: always() && steps.preview.outcome == 'success'
+        run: node scripts/check-evidence-cycle.mjs
+      - name: Keep layout measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-presentation
+          path: |
+            generated-artifacts/evidence-cycle/
+            generated-artifacts/profile-redesign/
+            generated-artifacts/mobile-field-polish/
+          if-no-files-found: ignore
+
+  evidence-security:
+    # Keep PostgreSQL 17 and the disposable localhost contract. Installing the
+    # signed PGDG package avoids the hosted runner's Docker Hub pull-auth failure.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ATLAS_EVIDENCE_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start isolated PostgreSQL 17 on the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg_bin=/usr/lib/postgresql/17/bin
+          if [[ ! -x "$pg_bin/initdb" ]]; then
+            # https://www.postgresql.org/download/linux/ubuntu/
+            key="$RUNNER_TEMP/atlas-pgdg.asc"
+            curl --fail --silent --show-error --location --retry 3 --output "$key" https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            fingerprint=$(gpg --batch --show-keys --with-colons "$key" | awk -F: '$1=="fpr" && !seen++ {print $10}')
+            [[ "$fingerprint" == B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ]]
+            sudo install -m 0644 "$key" /usr/share/keyrings/atlas-pgdg.asc
+            printf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/atlas-pgdg.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/atlas-pgdg.list >/dev/null
+            sudo apt-get update -o APT::Update::Error-Mode=any
+            sudo apt-get install --no-install-recommends -y postgresql-17
+          fi
+          # A package-managed cluster must not occupy the test-only port.
+          sudo systemctl stop postgresql.service
+          pg_data="$RUNNER_TEMP/atlas-evidence-pg17"
+          pg_socket="$RUNNER_TEMP/atlas-evidence-pg17-socket"
+          install -d -m 700 "$pg_data" "$pg_socket"
+          # This password exists only for the disposable CI job. Never read a
+          # repository or production database secret.
+          password=$(openssl rand -hex 32)
+          [[ "$password" =~ ^[0-9a-f]{64}$ ]]
+          database_url="postgresql://atlas_ci:${password}@127.0.0.1:5432/atlas_ci"
+          printf '::add-mask::%s\n' "$password" "$database_url"
+          pwfile=$(mktemp)
+          trap 'rm -f "$pwfile"' EXIT
+          printf '%s\n' "$password" > "$pwfile"
+          "$pg_bin/initdb" -D "$pg_data" -U atlas_ci --pwfile="$pwfile" --auth-host=scram-sha-256 --auth-local=trust
+          "$pg_bin/pg_ctl" -D "$pg_data" -l "$RUNNER_TEMP/atlas-evidence-pg17.log" -o "-h 127.0.0.1 -p 5432 -k $pg_socket" -w start
+          export PGPASSWORD="$password"
+          "$pg_bin/createdb" -h 127.0.0.1 -p 5432 -U atlas_ci atlas_ci
+          version=$("$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -XAt -v ON_ERROR_STOP=1 -c "SHOW server_version_num")
+          [[ "$version" -ge 170000 && "$version" -lt 180000 ]]
+          identity=$("$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -XAt -v ON_ERROR_STOP=1 -c "SELECT current_database() || ':' || current_user")
+          [[ "$identity" == atlas_ci:atlas_ci ]]
+          printf 'DATABASE_URL=%s\nATLAS_EVIDENCE_CI_PASSWORD=%s\n' "$database_url" "$password" >> "$GITHUB_ENV"
+      - name: Verify disposable CI credential and target guards
+        run: node --test lib/db/scripts/evidence-ci-target.test.mjs
+      - name: Provision disposable test schema
+        run: |
+          node --input-type=module -e 'import { assertEvidenceCiDatabase } from "./lib/db/scripts/evidence-ci-target.mjs"; assertEvidenceCiDatabase()'
+          pnpm --filter @workspace/db run push-force
+      - name: Compare reviewed six-table restoration with canonical schema (disposable CI only)
+        run: node lib/db/scripts/verify-reviewed-workspace-migration.mjs
+      - name: Verify Replit evidence authorization and immutability
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/shared-evidence.integration.test.ts
+      - name: Verify authenticated GIS review reconciliation
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/addressReviewReconciliation.test.ts
+      - name: Verify private coordinate decision journal
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/coordinateDecision.test.ts
+      - name: Verify saved agency access and revision protection
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/agency-records.integration.test.ts
+
+      - name: Verify private station observations
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/facility-notes.integration.test.ts
+
+      - name: Verify station equipment evidence and independent review
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/facility-equipment.integration.test.ts
+      - name: Verify private decision authority evidence
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/agency-authority.integration.test.ts
+
+      - name: Verify shared working pipeline persistence and permissions
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/working-pipeline.integration.test.ts
+      - name: Verify private provider source snapshots and import permissions
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/routes/provider-sources.integration.test.ts
+
+      - name: Verify cookie-authenticated application and shared client integration
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/tests/shared-client.integration.test.ts
+
+      - name: Verify private database relationship conservation (disposable test database)
+        run: pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/verifyPrivateProviderRelationships.ts
+
+      - name: Verify readiness probe failure and timeout handling
+        run: pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/releaseReadiness.test.ts
+
+
+      - name: Stop disposable PostgreSQL
+        if: always()
+        shell: bash
+        run: |
+          pg_data="$RUNNER_TEMP/atlas-evidence-pg17"
+          if [[ -f "$pg_data/postmaster.pid" ]]; then
+            /usr/lib/postgresql/17/bin/pg_ctl -D "$pg_data" -m fast -w stop
+          fi

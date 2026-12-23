@@ -322,3 +322,7 @@ Partial. The reviewed state EMS funding path now supports individually pinned pr
 ### Provider grant detail and field availability
 
 Partial. ProviderPerformance renders distinct reviewed EMS award items with the source recipient, local match, project total and original purpose. Account preparation distinguishes alert counts, arrest volumes and timing from clinical outcomes. Existing field routing and permissions are unchanged.
+
+### Historical service labels and annual billing history
+
+Historical operating context is partial. Original HIFLD service labels belong to the archived listing only. Provider delivery requires one linked route. Annual Medicaid history remains scoped to each billing NPI. Average paid per claim line divides reported cents by 100 and the positive annual line count. Missing history, failed retrieval and reported zeros remain distinct.

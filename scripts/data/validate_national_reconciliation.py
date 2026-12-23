@@ -664,7 +664,8 @@ def validate(d):
     def historical_operator_form(value, historic=False):
         name=hq_name(value)
         if historic:
-            name=re.sub(r" (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$","",name)
+            compound=re.fullmatch(r"(.+?) (?:fire )?station (?:(?:no|number) )?[0-9]+[a-z]? (?:headquarters|main station)",name)
+            name=compound[1] if compound else re.sub(r" (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$","",name)
         name=re.sub(r" (?:inc|incorporated)$","",name)
         name=re.sub(r"\bemergency medical services\b","ems",name)
         name=re.sub(r"\bvolunteer fire\b","fire",name)
@@ -1793,6 +1794,7 @@ def validate(d):
                 assert row["sourceState"]==original["STATE"]
                 assert row["stationObservation"]=={
                     "name":original["NAME"],"street":original["ADDRESS"],"city":original["CITY"],"state":original["STATE"],"zip":original["ZIP"],
+                    **{key:original[field] for key,field in (("emsFlag","EMS"),("serviceLevel","LEVEL_"),("emsLicense","EMSLICENSE"),("specialty","SPECIALTY")) if (original.get(field) or "").strip()},
                     "reportedFdid":original["FDID"],"contactDateAsReported":original.get("CONTDATE"),
                     "measurements":{field:original.get(field) for field in ("NUMTRKS","NUMABUL","TOTAL_VEHI","FRST_MBRS","EMS_MBRS","TOTALPERS")},
                     "sourceUrl":station_manifest["sourceUrl"]+"/"+str(original["OBJECTID"]),

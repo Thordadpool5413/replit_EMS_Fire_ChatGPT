@@ -304,3 +304,7 @@ Florida, Idaho and Virginia grant descriptions establish the funded purpose. Del
 ### Provider grant detail and field availability
 
 The 16 recently linked state award items establish funded purposes only. Continue investigating unassigned records and source-linked dates without inferring purchase, transport authority, destination performance or survival.
+
+### Historical service labels and annual billing history
+
+The retained archive contains 3,016 station rows with a level across 53,087 source rows. Preserve ambiguous labels, negative flags and conflicting records for field review. No archive label supplies current agency outcomes, installed equipment, ownership or current transport authority. Continue tracing direct clinical cohorts, named assets and dated purchase records. Production parity remains unverified while Replit is unchanged.

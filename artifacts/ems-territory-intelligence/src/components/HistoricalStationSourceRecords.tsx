@@ -1,12 +1,13 @@
 import React,{useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {stationGapLabels,stationGapQuestions,stationIdentityLabel,filterProviderStationSourceRecords,filterStationSourceRecords,loadStationSourceRecords,stationHistorySource,stationSourceMeasurementLabels,type StationSourceRecord} from '../services/stationHistory';
+import {archivedServiceText,stationGapLabels,stationGapQuestions,stationIdentityLabel,filterProviderStationSourceRecords,filterStationSourceRecords,loadStationSourceRecords,stationHistorySource,stationSourceMeasurementLabels,type StationSourceRecord} from '../services/stationHistory';
 import {departmentProfile} from '../services/departmentIdentity';
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 
 export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
  const o=row.stationObservation;
  if(!o)return null;
+ const service=archivedServiceText(o);
  const date=o.contactDateAsReported===null?undefined:new Date(o.contactDateAsReported);
  const validDate=date&&o.contactDateAsReported!==null&&o.contactDateAsReported>0&&Number.isFinite(date.getTime());
  const url=o.sourceUrl.startsWith(stationHistorySource+'/')?o.sourceUrl:undefined;
@@ -19,6 +20,7 @@ export function HistoricalStationSourceFields({row}:{row:StationSourceRecord}){
   {row.stationIdentity&&<p>{stationIdentityLabel(row.stationIdentity.basis)} <span className="pr-muted" data-testid="historical-site-identity-basis">{row.stationIdentity.basis}</span></p>}
   {row.sourceCountyReported&&<p>Original HIFLD county FIPS as reported: {row.sourceCountyReported}. {row.sourceCounty&&row.sourceCounty!==row.sourceCountyReported?'Retained county sources differ; verify original geography.':''}</p>}
   {row.sourceCounty&&<p>Approximate source-address county: {row.sourceCounty} · {row.sourceCountyBasis}. Not a verified current site or service territory.</p>}
+  {service&&<p className="my-2 rounded-md border border-current/20 p-3 text-sm leading-relaxed" data-testid="archived-service">{service}</p>}
   <dl className="pr-metrics">{Object.entries(stationSourceMeasurementLabels).map(([key,label])=>{
    const n=o.measurements[key as keyof typeof o.measurements];
    return <div key={key}><dt>{label} as reported</dt><dd data-source-field={key}>{n===null?'Not reported':n<0?String(n)+' (negative source value; not a count)':String(n)}</dd></div>;

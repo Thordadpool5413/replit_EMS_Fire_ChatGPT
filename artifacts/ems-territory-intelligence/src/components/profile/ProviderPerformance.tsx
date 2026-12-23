@@ -71,14 +71,27 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
     </p>];
   });
   const medicaid = (brief?.payments ?? []).flatMap(({npi,years}) => {
-    const latest = years && retainedMedicaidRows(years)[0];
-    if (!latest) return [];
-    return [<p key={npi} className="break-words">
-      <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(latest.paidCents/100)} paid
+    const [latest,...older] = retainedMedicaidRows(years ?? {});
+    if (!latest) return [<p key={npi} className="break-words text-xs">
+      <strong>Linked NPI {npi}</strong> · {years ? 'No annual Medicaid figures retained' : 'Medicaid history unavailable'}
+      <span className="block">Which organization billed for this department, and during which years?</span>
+    </p>];
+    const perLine = (row: typeof latest) => row.claimLines > 0
+      ? ' · '+providerCurrency.format(row.paidCents/(100*row.claimLines))+' per claim line' : '';
+    return [<div key={npi} className="min-w-0 break-words">
+      <strong>Medicaid &amp; CHIP {latest.year}</strong> · {latest.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(latest.paidCents/100)} paid{perLine(latest)}
       {latest.lineChange!==undefined&&<span className="block text-xs">Claim lines vs. {Number(latest.year)-1} · {percentChange.format(latest.lineChange)}</span>}
       {latest.paymentChange!==undefined&&<span className="block text-xs">Payments vs. {Number(latest.year)-1} · {percentChange.format(latest.paymentChange)}</span>}
       <span className="block text-xs opacity-80">HHS · NPI {npi}</span>
-    </p>];
+      {older.length>0 && <details className="mt-1 text-xs">
+        <summary className="cursor-pointer py-2 font-medium">Earlier Medicaid &amp; CHIP years for NPI {npi}</summary>
+        <ul className="divide-y divide-current/10">
+          {older.map(row=><li key={row.year} className="py-2 tabular-nums">
+            <strong>{row.year}</strong> · {row.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(row.paidCents/100)} paid{perLine(row)}
+          </li>)}
+        </ul>
+      </details>}
+    </div>];
   });
   const partial = failed || brief?.unavailable.some(s => ['NPPES identity links','Original Medicare billing','Medicaid payments'].includes(s));
   return <>
@@ -86,7 +99,7 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
     {partial ? <p role="status">Some payer records could not be loaded.</p>
       : loading ? <p role="status">Checking payer records…</p>
       : !medicare.length && !medicaid.length && <p>No public payer figures in this brief.</p>}
-    {(medicare.length>0 || medicaid.length>0) && <p className="text-xs opacity-80">Published billing records can omit small counts. Service units and claim lines do not count unique patients or trips.</p>}
+    {(medicare.length>0 || medicaid.length>0) && <p className="text-xs opacity-80">Figures belong to the billing organization. Published billing records can omit small counts. Service units and claim lines do not count unique patients or trips.</p>}
   </>;
 }
 

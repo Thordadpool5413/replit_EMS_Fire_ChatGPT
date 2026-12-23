@@ -358,3 +358,7 @@ Sixteen state award items are linked to ten providers. Remaining awards with amb
 ### Provider grant detail and field availability
 
 Check state award details on the provider overview alongside operational and clinical review questions. Payment, delivery and present equipment inventory remain separate evidence needs.
+
+### Historical service labels and annual billing history
+
+Connect the original HIFLD EMS flag, level, license and specialty to station history and provider Discovery. Compare compound station labels under existing corroboration gates. Show annual Medicaid history and linked identities without payment years in the overview. Continue provider outcome, asset and production parity work separately.

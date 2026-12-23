@@ -66,7 +66,7 @@ const workflowDelivery:Record<string,number>={};
 let reviewProfiles=0;
 const factDelivery:Record<string,number>={};
 const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
-const totals={overviewProfiles:0,overviewClinical:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
+const totals={overviewProfiles:0,overviewClinical:0,overviewBillingLinksWithoutYears:0,overviewEarlierPaymentYears:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
  historicalHeadquartersLines:0,historicalOperatorLines:0,stationGaps:{registry:0,operator:0,locality:0,site:0,line:0},
  stationChecks:{sameId:0,differentId:0,noId:0},reviewedRecipients:0,reviewedRows:0,reviewedAmountCents:0,
  heldCandidates:{none:0,one:0,many:0},equipmentCandidates:{none:0,one:0,many:0},reviewPrompts:0,heldRecords:0,unlinkedReferences:0,commercialScopes:0,renderedProductPanels:0,renderedQuestions:0,equipmentRows:0,documentRows:0,accessoryRows:0,operatingNames:0,awardProfiles:0,awardRows:0,negativeAmounts:0,zeroAmounts:0,adjustments:0,descriptions:0,inventoryProfiles:0,heldIncidentRows:held,linkedActivity:0,rescue:0,rescueWithoutDesignation:0,states:0,profiles:0,plans:0,designations:0,billing:0,rateSchedules:0,alsTransport:0,billingWithoutTransport:0,billedALS:0,billedBLS:0,missingClinicalWithTier:0,txLicenses:0,addressCounties:0};
@@ -318,7 +318,19 @@ for(const state of Object.keys(stateFips)){
    }
   }
   for(const payment of loadedBrief.payments??[]){
-   if(!payment.years||!Object.keys(payment.years).length)continue;
+   const years=Object.keys(payment.years??{}).sort().reverse();
+   if(!years.length){
+    assert.ok(overview.includes('Linked NPI '+payment.npi),route+' billing identity');
+    if(payment.years)totals.overviewBillingLinksWithoutYears++;
+    continue;
+   }
+   if(years.length>1){
+    const history=overview.split('Earlier Medicaid &amp; CHIP years for NPI '+payment.npi+'</summary>')[1]?.split('</details>')[0];
+    for(const year of years.slice(1)){
+     assert.ok(history?.includes('<strong>'+year+'</strong>'),route+' billing history '+payment.npi+' '+year);
+     totals.overviewEarlierPaymentYears++;
+    }
+   }
    assert.ok(overview.includes('HHS · NPI '+payment.npi),route+' Medicaid');
    totals.overviewPayments++;
   }
@@ -408,12 +420,28 @@ assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
 // Compare the complete held population with the source ledger, independently
 // of the UI filtering. A review question cannot authorize an account link.
 const reconciliation=read('reconciliation-national');
+const archivedServiceRoutes=new Set<string>(),archivedLevelRoutes=new Set<string>(),archivedSpecialtyRoutes=new Set<string>();
 const heldStatuses=['identity_unresolved','identity_conflict','geography_unresolved','review_required','ambiguous'];
 for(const [dataset,summary] of Object.entries(reconciliation.national) as [string,Record<string,number>][]){
  const expected=heldStatuses.reduce((n,status)=>n+summary[status],0);
  if(!expected)continue;
  let checked=0;
  for(const row of read('reconciliation-source-'+dataset).records){
+  if(dataset==='historical-stations'&&row.status==='linked'&&row.stationIdentity&&row.routes?.length===1){
+   const site=row.stationObservation,target=row.routes[0],key=target.state+'/'+target.route;
+   const fields=[site.emsFlag,site.serviceLevel,site.emsLicense,site.specialty].filter(Boolean);
+   if(fields.length){
+    const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
+    const facts=historicalStationDiscoveryFacts([row],target.state,target.route);
+    assert.ok(routes.has(key)&&markup.includes('Historical station listing only.')&&facts.length===1,row.id);
+    for(const value of fields){
+     assert.ok(markup.includes(escaped(value.trim()))&&facts[0].detail.includes(value.trim()),row.id);
+    }
+    archivedServiceRoutes.add(key);
+    if(site.serviceLevel)archivedLevelRoutes.add(key);
+    if(site.specialty)archivedSpecialtyRoutes.add(key);
+   }
+  }
   if(row.stationIdentity?.basis==='archive_operator_line'||row.stationIdentity?.basis==='archive_hq_line'){
    assert.equal(dataset,'historical-stations');
    const site=row.stationObservation;
@@ -520,4 +548,4 @@ for(const group of ['historical-station-details','operations','official-enrollme
  assert.ok(workflowDelivery[group]>0,'Missing account review delivery for '+group);
 }
 assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
-console.log(JSON.stringify({...totals,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));
+console.log(JSON.stringify({...totals,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

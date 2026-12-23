@@ -53,3 +53,12 @@ test('provider station consumer selects only exact verified canonical routes, in
  assert.equal(historicalStationDiscoveryFacts(records,'GA',route).length,1);
  assert.equal(historicalStationDiscoveryFacts([{...linked,stationObservation:{...linked.stationObservation!,sourceUrl:'https://example.com/unrelated'}}],'FL',route).length,0);
 });
+
+test('archived EMS values keep source wording and stay out of unrelated provider discovery',()=>{
+ const source={...row,stationObservation:{...row.stationObservation!,emsFlag:'N',serviceLevel:'BLS, ALS',emsLicense:'0012',specialty:'AID VEHICLE'}};
+ const html=renderToStaticMarkup(<HistoricalStationSourceFields row={source}/>);
+ assert.match(html,/Historical station listing only. EMS flag · N · Level · BLS, ALS · EMS license · 0012 · Specialty · AID VEHICLE/);
+ assert.match(html,/Confirm current service level/);
+ assert.deepEqual(historicalStationDiscoveryFacts([source],'FL','registry/usfa:FL:123'),[]);
+ assert.doesNotMatch(renderToStaticMarkup(<HistoricalStationSourceFields row={row}/>),/archived-service/);
+});

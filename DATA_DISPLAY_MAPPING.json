@@ -4953,12 +4953,16 @@
     "historicalStationIdentityDelivery": {
       "dataset": "historical-stations",
       "source": "Pinned HIFLD station archive, USFA native headquarters and station rows, retained NERIS station and parent catalog, canonical provider routes",
-      "scope": "Historical site association only. Identity-only rows remain outside operational station-history measures. Additional explicit station-label recovery requires a unique physical site, meaningful exact parent name, identical station ordinal and no known conflicting FDID. The historical operator comparison also supports an exact state FDID and corroborated USFA physical site, or a unique NERIS site and matching operator. A historical operator can also be supported by the exact state FDID, distinctive operator, county, city, ZIP and a site-reported phone unique to one native USFA headquarters. The stationReviewGap field directs held matching IDs to their first unresolved check. Conflicting parents remain held. These additional relationships never assign a current station number or establish operating scope.",
+      "scope": "Archived EMS, LEVEL_, EMSLICENSE and SPECIALTY preserve original station labels for Discovery and field review. A station ordinal followed by Headquarters or Main Station is a single location suffix for historical operator comparison. Historical site association only. Identity-only rows remain outside operational station-history measures. Additional explicit station-label recovery requires a unique physical site, meaningful exact parent name, identical station ordinal and no known conflicting FDID. The historical operator comparison also supports an exact state FDID and corroborated USFA physical site, or a unique NERIS site and matching operator. A historical operator can also be supported by the exact state FDID, distinctive operator, county, city, ZIP and a site-reported phone unique to one native USFA headquarters. The stationReviewGap field directs held matching IDs to their first unresolved check. Conflicting parents remain held. These additional relationships never assign a current station number or establish operating scope.",
       "fields": [
         "stationIdentity.providerKey",
         "stationIdentity.basis",
         "stationIdentity.stationId",
-        "stationIdentity.scope"
+        "stationIdentity.scope",
+        "stationObservation.emsFlag",
+        "stationObservation.serviceLevel",
+        "stationObservation.emsLicense",
+        "stationObservation.specialty"
       ],
       "consumer": "NationalReconciliationPanel / HistoricalStationSourceFields; shared StationContactHistory on public and saved provider profiles; useDiscoverySources / DiscoveryCoach via exact canonical route",
       "verification": "validate_national_reconciliation.py independently checks original HIFLD rows, original county FIPS, corroborated historical point county fallback, identity-only disposition and exact NERIS site, parent and station label; focused route, renderer and Discovery tests; check-evidence-cycle.mjs verifies retained identity-only source values on the public provider route"
@@ -5115,7 +5119,7 @@
     },
     "providerQualityAndPayers": {
       "consumer": "src/components/profile/ProviderPerformance.tsx on public, partial registry and saved provider screens. Quality and Claims map to Operations & Clinical and Financial Intelligence on saved accounts.",
-      "scope": "Department brief metrics plus mapped agency facts. Explicit pediatric cohort required for pediatric results. Preserve Medicare transport service units and latest Medicaid claim lines and paid amounts by NPI and year.",
+      "scope": "Department brief metrics plus mapped agency facts. Explicit pediatric cohort required for pediatric results. Preserve Medicare transport service units and all retained Medicaid claim lines and paid amounts by billing NPI and year. Display paid dollars per positive claim line as an annual average. Distinguish linked identities without annual rows from unavailable histories.",
       "private": "ProviderSourceWorkspace renders WorkspaceMeasureSummary for the current authorized clinical or billing snapshot only. Separate regional rows and use adjudicated claims for denial percentages.",
       "validation": "src/components/profile/ProviderPerformance.test.tsx"
     },

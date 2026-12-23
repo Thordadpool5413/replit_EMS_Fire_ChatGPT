@@ -59,7 +59,14 @@ export async function loadStationHistory(state: string) {
 
 // Historical source fields are observations about the listed site, not
 // current inventory or proof that its claimed FDID belongs to an operator.
+export function archivedServiceText(o:StationSourceObservation){
+ const fields=[
+  ['EMS flag',o.emsFlag],['Level',o.serviceLevel],['EMS license',o.emsLicense],['Specialty',o.specialty]
+ ].flatMap(([label,value])=>value?.trim()?[label+' · '+value.trim()]:[]);
+ return fields.length?'Historical station listing only. '+fields.join(' · ')+'. Confirm current service level, license and transport role.':'';
+}
 export type StationSourceObservation={
+ emsFlag?:string; serviceLevel?:string; emsLicense?:string; specialty?:string;
  name:string; street:string; city:string; state:string; zip:string; reportedFdid:string;
  contactDateAsReported:number|null;
  measurements:Record<'NUMTRKS'|'NUMABUL'|'TOTAL_VEHI'|'FRST_MBRS'|'EMS_MBRS'|'TOTALPERS',number|null>;
@@ -102,6 +109,7 @@ export function historicalStationDiscoveryFacts(rows:readonly StationSourceRecor
    'Reported historical FDID: '+(o.reportedFdid||'Not reported')+' (not reassigned)',
    'Source contact date: '+date,'Archive collected: '+o.archiveCollectionDate,
    row.sourceCounty?'Source-address county: '+row.sourceCounty+' (not a service area)':'',
+   archivedServiceText(o),
    ...values
   ].filter(Boolean).join(' · '),source:{label:'Original HIFLD historical station observation',date:o.archiveCollectionDate,url:o.sourceUrl}}];
  });

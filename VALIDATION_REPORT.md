@@ -655,3 +655,7 @@ The retained grant build regenerated both reports for FL, ID and VA. Brief fundi
 ### Provider grant detail and field availability
 
 Rebuilt the retained input index with ATLAS_BUILD_LOADER_RECEIPT. The only changed entry was evidence-identity:identitySources[].excerpt, with 1,458 checked inputs instead of 1,450. Missing excerpts remain missing. Changes to aggregate dispositions now print in failing checks. Focused row tests, typechecking and application unit tests passed on the measurement branch. No deployment or live database operation.
+
+### Historical service labels and annual billing history
+
+Local Node checks exercised the compound station label and competing identities. Running the extracted historicStationObservation and archivedServiceText functions against all 53,087 original rows preserved every nonblank EMS, LEVEL_, EMSLICENSE and SPECIALTY value. 48,371 rows contained at least one such field before routing. National verification in scripts/check-department-workflows.mts counts distinct linked providers separately and checks prior Medicaid years within the selected NPI. No production writes.

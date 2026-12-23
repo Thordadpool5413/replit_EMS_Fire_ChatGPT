@@ -58,7 +58,18 @@ test('shows transport units without mileage and newest Medicaid cents including 
   assert.match(html,/0 claim lines · \$0 paid/);
   assert.match(html,/NPI 0000000002/);
   assert.match(html,/Some payer records could not be loaded/);
-  assert.doesNotMatch(html,/779|999.99/);
+  assert.doesNotMatch(html,/779|Infinity|NaN|vs\. 2022/);
+  assert.match(html,/2022<\/strong> · 14 claim lines · \$999\.99 paid · \$71\.43 per claim line/);
+  assert.doesNotMatch(html,/\$0 paid ·/);
+});
+
+test('billing links distinguish missing history and failed retrieval from zero payments',()=>{
+  const html=render(<ProviderPerformance brief={{medicare:[],payments:[
+    {npi:'0000000001',years:{}},{npi:'0000000002',years:undefined},
+  ],unavailable:['Medicaid payments']}}/>);
+  assert.match(html,/Linked NPI 0000000001<\/strong> · No annual Medicaid figures retained/);
+  assert.match(html,/Linked NPI 0000000002<\/strong> · Medicaid history unavailable/);
+  assert.doesNotMatch(html,/\$0|No public payer figures|HHS ·/);
 });
 
 test('workspace accepts pediatric outcomes and keeps county data out of agency results',()=>{

@@ -21,6 +21,10 @@ export type HistoricStationSite = {
   COUNTY?: string;
   FIPS?: string | null;
   GEOPREC?: string | null;
+  EMS?: string;
+  LEVEL_?: string;
+  EMSLICENSE?: string;
+  SPECIALTY?: string;
   NUMTRKS: number;
   NUMABUL: number;
   TOTAL_VEHI: number;
@@ -186,7 +190,10 @@ function exactOperatorFormStationLabel(historical:string,parent:string,current:s
 // is not an assertion that this is the current station with that ordinal.
 function historicOperator(value:string, removeStation=false){
  const label=exactHeadquartersOperator(value);
- const operator=removeStation?label.replace(/ (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$/,''):label;
+ // Some archive labels include both an ordinal and a headquarters marker.
+ // Strip one combined suffix only. Never remove a second operating name.
+ const site=removeStation?label.replace(/ (?:fire )?station (?:(?:no|number) )?[0-9]+[a-z]? (?:headquarters|main station)$/,''):label;
+ const operator=removeStation&&site===label?label.replace(/ (?:fire )?(?:station|house|headquarters)(?: (?:no|number))?(?: [0-9]+[a-z]?)?$/,''):site;
  return operator.replace(/ (inc|incorporated)$/,'')
    .replace(/\bemergency medical services\b/g,'ems')
    .replace(/\bvolunteer fire\b/g,'fire')
@@ -439,6 +446,10 @@ export function matchHistoricStations(
 export function historicStationObservation(row:HistoricStationSite):StationSourceObservation{
  return {name:row.NAME,street:row.ADDRESS,city:row.CITY,state:row.STATE,zip:row.ZIP,reportedFdid:row.FDID,
   contactDateAsReported:row.CONTDATE??null,
+  ...(row.EMS?.trim()?{emsFlag:row.EMS}:{}),
+  ...(row.LEVEL_?.trim()?{serviceLevel:row.LEVEL_}:{}),
+  ...(row.EMSLICENSE?.trim()?{emsLicense:row.EMSLICENSE}:{}),
+  ...(row.SPECIALTY?.trim()?{specialty:row.SPECIALTY}:{}),
   measurements:{NUMTRKS:row.NUMTRKS??null,NUMABUL:row.NUMABUL??null,TOTAL_VEHI:row.TOTAL_VEHI??null,FRST_MBRS:row.FRST_MBRS??null,EMS_MBRS:row.EMS_MBRS??null,TOTALPERS:row.TOTALPERS??null},
   sourceUrl:stationHistorySource+'/'+row.OBJECTID,archiveCollectionDate:'2026-11-26'};
 }

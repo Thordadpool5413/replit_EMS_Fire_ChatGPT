@@ -176,7 +176,7 @@ test('exact native FDID, distinctive normalized operator and unique USFA HQ addr
 test('archive wording can vary with exact FDID and unique physical headquarters but not locality alone',()=>{
  const native=new Map([[canonical,{name:'Alpine Volunteer Fire Department',state:'FL',street:'10 Main St',city:'Town',zip:'32901'}]]);
  const providers=new Map([[canonical,'Alpine Volunteer Fire Department']]);
- for(const NAME of ['Alpine Fire Department Station 2','Alpine Fire Rescue']){
+ for(const NAME of ['Alpine Fire Department Station 2','Alpine Fire Rescue','Alpine Fire Department Station 2 - Headquarters','Alpine Fire Department Station No. 2 - Main Station']){
   const d:HistoricStationDisposition[]=[];
   const archive=row({NAME});
   const history=matchHistoricStations('FL',[archive],[],providers,d,new Map(),native);
@@ -184,7 +184,7 @@ test('archive wording can vary with exact FDID and unique physical headquarters 
   assert.equal(d[0].claimedKey,canonical);
   assert.equal(d[0].stationId,undefined);
   for(const change of [{CITY:'Other'},{ADDRESS:'12 Main St'},{ADDRESS2:'B'},{ZIP:'12345'},
-   {NAME:'Alpine Fire District'},{NAME:'Alpine Valley Fire Department'},{FDID:'01234'},{FDID:' '}])
+   {NAME:'Alpine Fire District'},{NAME:'Alpine Valley Fire Department'},{NAME:'Alpine Fire Department Station 2 - Valley Headquarters'},{NAME:'Alpine Fire Department Station 2 - Other Fire Department'},{FDID:'01234'},{FDID:' '}])
    assert.deepEqual(matchHistoricStations('FL',[{...archive,...change}],[],providers,[],new Map(),native),{});
   const collision=new Map([...providers,['FDID:FL:00100','Alpine Fire Department'] as [string,string]]);
   assert.deepEqual(matchHistoricStations('FL',[archive],[],collision,[],new Map(),native),{});

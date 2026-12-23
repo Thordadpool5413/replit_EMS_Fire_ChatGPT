@@ -129,3 +129,16 @@ export async function loadProviderBillingSourceRecords(state:string,route:string
  if(rows.some(r=>!r?.billingReference||r.id!==r.billingReference.npi))throw Error('Invalid retained billing source ledger');
  return providerBillingSourceRecords(rows,state,route);
 }
+
+/** Use only rows from one NPI. Never average yearly averages or fill missing years. */
+export function retainedPaymentSummary(rows:ReturnType<typeof retainedMedicaidRows>){
+ if(rows.length<2||new Set(rows.map(r=>r.year)).size!==rows.length)return;
+ let cents=0,lines=0;
+ for(const row of rows){
+  if(row.claimLines<0||!Number.isSafeInteger(row.claimLines)||!Number.isSafeInteger(row.paidCents))return;
+  cents+=row.paidCents;
+  lines+=row.claimLines;
+  if(!Number.isSafeInteger(cents)||!Number.isSafeInteger(lines))return;
+ }
+ return {cents,lines,perLine:lines>0?cents/lines/100:undefined};
+}

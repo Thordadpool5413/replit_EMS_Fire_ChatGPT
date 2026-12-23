@@ -326,3 +326,7 @@ Partial. ProviderPerformance renders distinct reviewed EMS award items with the 
 ### Historical service labels and annual billing history
 
 Historical operating context is partial. Original HIFLD service labels belong to the archived listing only. Provider delivery requires one linked route. Annual Medicaid history remains scoped to each billing NPI. Average paid per claim line divides reported cents by 100 and the positive annual line count. Missing history, failed retrieval and reported zeros remain distinct.
+
+### Provider scope, clinical denominators and evidence review
+
+Partial. providerCompletion.ts applies the medical review criteria to canonical directory rows. Pediatric evidence requires its own cohort. The device history preserves status, allocation and lifecycle dates. Procurement authorizations and ceilings stay outside actual payments. The weighted payment calculation uses integer cents and positive total lines for one NPI. Completion, deployment and clinical results remain distinct.

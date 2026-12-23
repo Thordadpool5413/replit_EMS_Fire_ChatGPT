@@ -27,6 +27,21 @@ def write(path, data):
     path.write_text(json.dumps(data, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
+def scope_progress(metrics, scopes, present):
+    """Screen source presence only. Neither applicability nor clinical completeness is certified."""
+    result = {}
+    for scope, status in scopes.items():
+        fields = {field for field, group in metrics.items() if group == scope}
+        if not fields:
+            continue
+        observed = fields & present
+        target = (9 * len(fields) + 9) // 10
+        result[scope] = dict(status=status, observed=len(observed), tracked=len(fields),
+                             missing=sorted(fields - present),
+                             additionalTo90=max(0, target - len(observed)) if status == "documented" else None)
+    return result
+
+
 def reconcile(report, ledger_dir, output_dir):
     definitions = report["metricDefinitions"]
     metrics = {m["id"]: m["scope"] for m in definitions}
@@ -47,6 +62,7 @@ def reconcile(report, ledger_dir, output_dir):
     for st in sorted(states):
         ledger = load(ledger_dir / (st + ".json"))
         rows = {}
+        progress = {}
         for key, entry in sorted(ledger.items()):
             require(key not in seen, "Duplicate provider: " + key)
             seen.add(key)
@@ -59,6 +75,7 @@ def reconcile(report, ledger_dir, output_dir):
             require(set(scopes) == set(SCOPES) and all(s in STATUSES for s in scopes.values()), "Invalid scope: " + key)
             present = set(entry["presentMetrics"])
             require(len(present) == len(entry["presentMetrics"]) and present <= set(metrics), "Invalid evidence fields: " + key)
+            progress[key] = scope_progress(metrics, scopes, present)
             pending = []
             outside = []
             for metric, scope in metrics.items():
@@ -79,6 +96,9 @@ def reconcile(report, ledger_dir, output_dir):
                          "nativeSourceKeys": native, "presentMetrics": sorted(present),
                          "missingPotentialMetrics": sorted(pending), "missingOutsideReportedScope": sorted(outside),
                          "countyAssignmentRequired": not places}
+        write(output_dir / "scope-progress" / (st + ".json"), {
+            "scope": "Tracked field presence only. Unknown or disputed applicability cannot qualify as complete.",
+            "providers": progress})
         write(output_dir / "providers" / (st + ".json"), rows)
         summaries[st] = {"profiles": len(rows), "profilesWithPotentialGaps": sum(bool(r["missingPotentialMetrics"]) for r in rows.values()),
                          "unassignedCounty": sum(r["countyAssignmentRequired"] for r in rows.values())}

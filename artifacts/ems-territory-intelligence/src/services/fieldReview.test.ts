@@ -113,3 +113,19 @@ test('funding scope keeps zero and negative transactions, descriptions and inven
  assert.deepEqual(row.awards.map(a=>a.amount),[-56.12,0]);
  assert.equal(fieldReviewRows('FL',undefined,[p],facts,presence)[0].flags.awards,undefined);
 });
+
+test('medical review distinguishes conflicts, mixed cohorts, missing evidence and zero outcomes',()=>{
+ const evaluate=(value:string,cohort:string,denominator:number)=>{
+  const input={...record,medicareTransportNpis:[],billingNpis:[],sources:[{key:'FDID:FL:1'}],
+   medicalCapabilities:[{value}],structuredClinicalMeasures:cohort?[{kind:'outcome',cohort,numerator:0,denominator,reportingPeriod:'2024',sourceUrl:'source'}]:[]};
+  return fieldReviewRows('FL',undefined,[p],{[key]:input},{[key]:cohort?['providerClinicalObservation']:[]})[0];
+ };
+ assert.equal(evaluate('NO MEDICAL','',0).assessment?.status,'sourceReportedOutside');
+ assert.equal(evaluate('NO MEDICAL','Children',10).assessment?.status,'conflict');
+ assert.equal(evaluate('ALS TRANSPORT','Children',10).assessment?.denominator,true);
+ assert.equal(evaluate('ALS TRANSPORT','Children',10).assessment?.pediatric,true);
+ assert.equal(evaluate('ALS TRANSPORT','Children and adults',0).assessment?.pediatric,false);
+ assert.equal(evaluate('ALS TRANSPORT','Children',0).flags.needsDenominator,true);
+ assert.equal(evaluate('BLS NO TRANSPORT','',0).flags.needsClinical,true);
+ assert.equal(evaluate('','',0).assessment?.status,'unknown');
+});

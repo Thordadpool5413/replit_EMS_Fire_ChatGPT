@@ -1,3 +1,4 @@
+import {providerReview,type ScopeInputs} from './providerCompletion';
 import {serviceReview,reviewLabels,followUpLabels} from './serviceReviewEvidence';
 import type {ProviderFundingEvidence} from '../data/providerProfileEvidence';
 import {profileSourceKey} from './departmentIdentity';
@@ -6,7 +7,7 @@ import {matchesProviderService} from './providerServiceClassification';
 import {matchesDirectoryServiceFilter,matchesOrganization,type DirectoryProvider} from './providerCatalog';
 import {countyInState,stateFips} from './retainedGeographicScope';
 
-export type ReviewSignals={
+export type ReviewSignals=ScopeInputs & {
  transportBilling?:BillingRow[];billingNpis:string[];medicareTransportNpis:string[];namedLeadership:boolean;
  sourcedCurrentDeviceRows:number;datedInventoryObservationRows:number;
 };
@@ -104,6 +105,9 @@ export function awardMatches(row:ProviderFundingEvidence,query:string){
   .some(v=>v?.toLowerCase().includes(query));
 }
 export const checks={
+ medicalUnknown:'Medical role unknown',medicalOutside:'Source reports no medical service',medicalProvisional:'Possible medical role',
+ medicalConflict:'Medical evidence disagrees',needsClinical:'Medical evidence without structured measures',
+ needsDenominator:'Clinical measures without a cohort denominator',
  pending:reviewLabels.pending,...followUpLabels,
  pendingCounty:'EMS follow-up · county needed',pendingPoint:'EMS follow-up · no map point',
  pendingFunding:'EMS follow-up · funding records',pendingEquipment:'EMS follow-up · equipment records',
@@ -154,7 +158,12 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
   const transport=s?s.transport.length===0:undefined;
   const equipment=categories?.includes('brief.equipment');
   const review=s&&p.serviceTrace?serviceReview(s,p.serviceTrace):undefined;
+  const assessment=facts&&categories?providerReview(p.kind,facts,categories):undefined;
   const flags:Record<Check,boolean|undefined>={
+   medicalUnknown:assessment&&assessment.status==='unknown',medicalOutside:assessment&&assessment.status==='sourceReportedOutside',
+   medicalProvisional:assessment&&assessment.status==='provisional',medicalConflict:assessment&&assessment.status==='conflict',
+   needsClinical:assessment&&assessment.status==='documented'&&!assessment.clinical,
+   needsDenominator:assessment&&assessment.clinical&&!assessment.denominator,
    pendingCounty:review&&review.pending&&!counties.length,pendingPoint:review&&review.pending&&!p.point,
    pendingFunding:review&&review.pending&&categories?.includes('brief.funding'),
    pendingEquipment:review&&review.pending&&equipment,
@@ -182,7 +191,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
    inventory:facts?facts.sourcedCurrentDeviceRows>0:undefined,
    leaders:facts?.namedLeadership,all:true,
   };
-  return [{provider,key,flags,facts,categories,activity,awards}];
+  return [{provider,key,flags,facts,categories,activity,awards,assessment}];
  }).sort((a,b)=>a.provider.name.localeCompare(b.provider.name));
 }
 

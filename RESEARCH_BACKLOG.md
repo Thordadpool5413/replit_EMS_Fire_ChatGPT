@@ -308,3 +308,7 @@ The 16 recently linked state award items establish funded purposes only. Continu
 ### Historical service labels and annual billing history
 
 The retained archive contains 3,016 station rows with a level across 53,087 source rows. Preserve ambiguous labels, negative flags and conflicting records for field review. No archive label supplies current agency outcomes, installed equipment, ownership or current transport authority. Continue tracing direct clinical cohorts, named assets and dated purchase records. Production parity remains unverified while Replit is unchanged.
+
+### Provider scope, clinical denominators and evidence review
+
+The baseline has 245 quality-category projections, including 228 with medical oversight but no brief quality metric. Seventeen profiles carry brief quality and 15 carry structured clinical observations. No provider-specific pediatric cohort is demonstrated by that baseline. Resolve the reporting agency and cohort from retained records. A single station candidate or a billing relationship cannot supply those results. No paired live database snapshots are available in the verified public build.

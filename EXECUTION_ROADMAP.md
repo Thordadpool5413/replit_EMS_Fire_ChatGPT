@@ -362,3 +362,7 @@ Check state award details on the provider overview alongside operational and cli
 ### Historical service labels and annual billing history
 
 Connect the original HIFLD EMS flag, level, license and specialty to station history and provider Discovery. Compare compound station labels under existing corroboration gates. Show annual Medicaid history and linked identities without payment years in the overview. Continue provider outcome, asset and production parity work separately.
+
+### Provider scope, clinical denominators and evidence review
+
+Use Department field review to isolate medical conflicts, provisional roles and missing clinical counts. Inspect device evidence and purchasing decisions alongside the annual payer history. Recheck archived main and central station labels under existing operator constraints. Review production claim differences only from authorized snapshots.

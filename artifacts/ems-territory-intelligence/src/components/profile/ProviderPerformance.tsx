@@ -1,6 +1,6 @@
 import {stateGrantReview} from '../../services/stateGrantReview';
 import {clinicalCounts} from '../../services/clinicalCounts';
-import { providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
+import { equipmentTextMentions, providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
 import { safeSourceUrl } from '../../services/factReviewStore';
 import React from 'react';
 import { ArrowRight, HeartPulse, Baby, Receipt } from 'lucide-react';
@@ -9,7 +9,7 @@ import type { Agency } from '../../types';
 import type { loadDepartmentBrief } from '../../services/departmentBrief';
 import { buildProviderCardFacts, formatProviderMetric, providerCurrency } from '../../services/providerCardIntelligence';
 import { billedTier, transportBillingRows, publishedCmsTransportUnits } from '../../services/cmsAmbulanceEvidence';
-import { retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
+import { retainedPaymentSummary, retainedMedicaidRows } from '../../services/retainedOrganizationBilling';
 
 type Loaded = Awaited<ReturnType<typeof loadDepartmentBrief>>;
 type Brief = Pick<Loaded,'medicare'|'payments'|'unavailable'> & Partial<Pick<Loaded,'facts'|'billingContacts'>>;
@@ -76,6 +76,7 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
       <strong>Linked NPI {npi}</strong> · {years ? 'No annual Medicaid figures retained' : 'Medicaid history unavailable'}
       <span className="block">Which organization billed for this department, and during which years?</span>
     </p>];
+    const history=retainedPaymentSummary([latest,...older]);
     const perLine = (row: typeof latest) => row.claimLines > 0
       ? ' · '+providerCurrency.format(row.paidCents/(100*row.claimLines))+' per claim line' : '';
     return [<div key={npi} className="min-w-0 break-words">
@@ -85,6 +86,8 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
       <span className="block text-xs opacity-80">HHS · NPI {npi}</span>
       {older.length>0 && <details className="mt-1 text-xs">
         <summary className="cursor-pointer py-2 font-medium">Earlier Medicaid &amp; CHIP years for NPI {npi}</summary>
+        {history&&<p className="mb-2 font-medium">Across {older.length+1} reported years · {history.lines.toLocaleString('en-US')} lines · {providerCurrency.format(history.cents/100)} paid
+          {history.perLine!==undefined?' · '+providerCurrency.format(history.perLine)+' weighted average per line':''}</p>}
         <ul className="divide-y divide-current/10">
           {older.map(row=><li key={row.year} className="py-2 tabular-nums">
             <strong>{row.year}</strong> · {row.claimLines.toLocaleString('en-US')} claim lines · {providerCurrency.format(row.paidCents/100)} paid{perLine(row)}
@@ -147,6 +150,9 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       {childProcesses.length ? childProcesses.map((metric,i) => <Result key={i} metric={metric}/>) : !pediatric && <p>{missing ?? 'Care process · No pediatric measure reported.'}</p>}
       {pediatric && <p>Saved account · Respiratory support · {pediatric.value} · {pediatric.source.label} {pediatric.source.date}</p>}
       {childOutcomes.length ? childOutcomes.map((metric,i) => <Result key={i} metric={metric}/>) : !missing && <p>No pediatric outcome reported separately.</p>}
+      {!missing&&!childOutcomes.length&&<p className="text-xs opacity-80">{childProcesses.length||pediatric
+        ? 'A care process is reported. Ask for the pediatric outcome cohort and follow-up period.'
+        : 'Does this team treat children? Ask which ages it covers and whether it reported any eligible cases.'}</p>}
       {jump('quality','Review pediatric data')}
     </div>
     <div className={cell}>
@@ -168,6 +174,35 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       </details>}
       {jump('claims','Review billing')}
     </div>
+    {!!evidence?.equipment?.length&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm">
+      <summary className="cursor-pointer min-h-11 py-3 font-semibold">Device history and purchasing evidence ({evidence.equipment.length})</summary>
+      {evidence.equipment.map((row,i)=>{
+        const dates=[['Approved',row.approvedOn],['Purchased',row.lastPurchasedOn],['Acquired',row.acquiredOn],['Paid',row.paidOn],
+          ['Warranty ends',row.warrantyEnds],['Service ends',row.serviceEnds],['Pads expire',row.padsExpireOn],['Batteries expire',row.batteriesExpireOn]];
+        const mentions=equipmentTextMentions(row.details);
+        const url=safeSourceUrl(row.source.url);
+        return <article key={i} className="space-y-1 border-t py-3">
+          <strong>{[row.manufacturer??row.brand,row.model??row.category,row.status].filter(Boolean).join(' · ')}</strong>
+          {row.quantity!==undefined&&<p>Reported quantity · {row.quantity} · {row.assetContext?.quantityBasis??'Confirm allocation'}</p>}
+          {row.owner&&<p>Owner · {row.owner}</p>}{row.supplier&&<p>Supplier · {row.supplier}</p>}
+          {dates.map(([label,value])=>value&&<p key={label}>{label} · {value}</p>)}
+          {row.assetContext?.events?.map((event,j)=><p key={j}>{event.date} · {event.kind.replaceAll('-',' ')} · {event.note}</p>)}
+          <p>{row.details}</p>
+          {!!mentions.length&&<p className="text-xs">Wording in this record · {mentions.map(m=>m.matchedText+' ('+m.context+')').join(' · ')}</p>}
+          {url?<a className="pr-source-link inline-flex min-h-11 items-center" href={url} target="_blank" rel="noreferrer">{row.source.label} · {row.source.date}</a>:<p>{row.source.label} · {row.source.date}</p>}
+        </article>;
+      })}
+      <p>Confirm delivery and current assignment before estimating replacement needs.</p>
+    </details>}
+    {!!evidence?.procurement?.length&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm">
+      <summary className="cursor-pointer min-h-11 py-3 font-semibold">Purchasing decisions and contract limits</summary>
+      {evidence.procurement.map(row=><article key={row.evidenceId} className="border-t py-3">
+        <strong>{row.title} · {row.status} · {row.eventDate}</strong>
+        <p>{row.amountBasis} · {providerCurrency.format(row.amount)}{row.supplier?' · '+row.supplier:''}</p>
+        <p>{row.details}</p><p>{row.source.label} · {row.source.date} · {row.transactionId}</p>
+      </article>)}
+      <p>These decisions alone do not establish actual spending or delivery.</p>
+    </details>}
     {grantItems.length>0&&<details className="lg:col-span-3 min-w-0 break-words border-t text-sm" data-testid="provider-grant-items">
       <summary className="cursor-pointer min-h-11 py-3 font-semibold">State EMS grant items ({grantItems.length})</summary>
       <p>These awards may also appear in equipment references. Confirm payment and delivery before using them in a replacement plan.</p>

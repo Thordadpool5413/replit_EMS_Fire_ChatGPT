@@ -260,3 +260,29 @@ test('a unique public line supports only a historical operator with matching jur
  for(const invalid of ['800-000-0000','9999999999','911','000','321-555-1212/3','3215551212 ext 19'])
   assert.equal(publicLine(invalid),undefined);
 });
+
+test('a different fire service suffix requires a unique jurisdiction, exact HQ site and exclusive phone',()=>{
+ const name='Alpine Fire Protection District';
+ const contact={'HQ phone':'3215551212','HQ city':'Town','HQ zip':'32901','HQ state':'FL',
+  FDID:'12345','HQ addr1':'10 Main St',County:'Test','Fire dept name':name};
+ const run=(patch:Partial<HistoricStationSite>={},competing=false,shared=false,accepted=true)=>{
+  const proof=new OperatorIndex();
+  proof.observe(contact);
+  proof.accept(canonical,contact);
+  if(shared)proof.observe({...contact,FDID:'34567','HQ addr1':'22 Other Rd'});
+  const providers=new Map([[canonical,name]]);
+  if(competing)providers.set('FDID:FL:99999','Alpine Fire Rescue');
+  const hq=new Map([[canonical,{name,state:'FL',city:'Town',zip:'32901',street:'10 Main St'}]]);
+  const source=row({NAME:'Alpine Volunteer Fire Department Station 7',COUNTY:'TEST',...patch});
+  return matchHistoricStations('FL',[source],[],providers,[],new Map(),accepted?hq:new Map(),[],proof)[canonical]?.[0];
+ };
+ assert.equal(run()?.identityBasis,'archive_hq_line');
+ assert.equal(run()?.stationId,undefined);
+ assert.equal(run()?.figures.Trucks,1);
+ for(const patch of [{NAME:'South Alpine Fire Department'},{NAME:'Alpine Fire Company'},{FDID:'99999'},
+  {ZIP:'32902'},{COUNTY:'Elsewhere'},{ADDRESS:'12 Main St'},{ADDRESS2:'Unit A'},{PHONELOC:'NO'},{TELEPHONE:'3215559999'}])
+  assert.equal(run(patch),undefined);
+ assert.equal(run({},true),undefined);
+ assert.equal(run({},false,true),undefined);
+ assert.equal(run({},false,false,false),undefined);
+});

@@ -635,3 +635,7 @@ The failed build log ended after Vite completion, with no visible exit code. A l
 ### Provider account review · supplemental evidence
 
 Three focused Node checks passed with extracted source helpers for scope, retained zero, case counts and purchase timing. The national check now loads supplemental evidence and requires station, enrollment, staffing and incident delivery through Discovery, coaching and TPS preparation. Full build and live delivery require separate verification.
+
+### Historical station headquarters reconciliation
+
+Focused Node tests for historical phone matching and unique headquarters passed. A preflight using the retained national USFA registry and HIFLD archive identified 135 possible links before competing NERIS and USFA child-site checks. The authoritative count is historicalHeadquartersLines in the built department workflow report. Validate every new association independently from the original records in validate_national_reconciliation.py. No production inspection or database writes.

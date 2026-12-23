@@ -346,3 +346,7 @@ The open work includes provider-level resolution of unsupported service and equi
 ### Provider account review · supplemental evidence
 
 Check archived station, staffing, incident and billing relationships through the shared account review. Next, reconcile held operators without promoting candidates to current assignments.
+
+### Historical station headquarters reconciliation
+
+Run national reconciliation for historical operators with different service suffixes. Keep current operator, station number, clinical level and installed inventory separate. Continue with remaining same-ID operator conflicts.

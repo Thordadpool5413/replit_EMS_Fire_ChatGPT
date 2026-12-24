@@ -316,3 +316,7 @@ The baseline has 245 quality-category projections, including 228 with medical ov
 ### Provider evidence and account preparation, December 24
 
 Review held relationships against independent identifiers. Obtain age-specific cohorts and denominators where applicable. Verify device delivery, program allocation, purchasing authority and reporting years. Keep unknown eligibility open. No production write or publication is part of this pass.
+
+### Provider evidence follow-up and payer periods
+
+Baseline dd6d5527 has 8,049 single candidates, 15 profiles with structured clinical observations and none with a separate pediatric cohort. Seek retained age definitions and eligible counts. Missing saved production and development snapshots prevent live parity certification.

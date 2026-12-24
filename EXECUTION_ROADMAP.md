@@ -370,3 +370,7 @@ Use Department field review to isolate medical conflicts, provisional roles and 
 ### Provider evidence and account preparation, December 24
 
 Reconcile retained station history with exclusive operator evidence. Review the unique candidate queue by provider. Keep clinical outcomes, payer identities and equipment project allocations separate during account preparation. Verify the release independently of the workspace build.
+
+### Provider evidence follow-up and payer periods
+
+Reconcile leading Saint and Mount abbreviations with exclusive operator evidence. Review missing counts and pediatric applicability for each agency, then service tiers, asset evidence and payer periods. Compare authorized saved identity exports separately.

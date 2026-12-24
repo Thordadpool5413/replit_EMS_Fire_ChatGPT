@@ -667,3 +667,7 @@ The retained baseline is cbd959e55619417a65cd7207db779a2172ff2e55. Local node --
 ### Provider evidence and account preparation, December 24
 
 The baseline a803e25c ledger covers 45,581 public profiles. Applying jurisdiction restrictions to the tracked indicators yielded zero directory and zero billing profiles at 90% and two medical profiles at 90% among 18,564 with documented scope. These counts measure indicator presence only. The local station and scoring fixtures passed. Release checks and live verification are independent.
+
+### Provider evidence follow-up and payer periods
+
+Local replay identified 13 potential operator matches from leading St or Mt normalization. Run the national reconciliation before accepting that count. The targeted Node tests for identity comparison, period overlap, clinical zero counts, device replacement and station identity passed. The comparison covers exported claims only. No deployment or private records included.

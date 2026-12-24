@@ -248,6 +248,9 @@ function headquartersStem(name:string){
 function companyStem(name:string){
  return headquartersStem(name.replace(/ fire company$/,' fire department'));
 }
+function expandPlace(value:string){
+ return value.replace(/^st /,'saint ').replace(/^mt /,'mount ');
+}
 function fireFamily(name:string){
  return name.replace(/ fire (?:rescue(?: department)?|department(?: rescue)?)$/,' fire department');
 }
@@ -292,12 +295,15 @@ export function matchHistoricStations(
     ids.add(row.FDID.trim());
     lineClaims.set(line,ids);
   }
+  const placeStems=new Map<string,number>();
   const companyStems=new Map<string,number>();
   const stems=new Map<string,number>();
   const families=new Map<string,number>();
   const operators=new Map<string,number>();
   for(const name of agencyNames.values()){
     const norm=historicOperator(name);
+    const place=companyStem(expandPlace(norm));
+    if(place)placeStems.set(place,(placeStems.get(place)??0)+1);
     const candidate=companyStem(norm);
     if(candidate)companyStems.set(candidate,(companyStems.get(candidate)??0)+1);
     const stem=headquartersStem(norm);
@@ -391,7 +397,10 @@ export function matchHistoricStations(
     const companyPair=company&&companyStems.get(company)===1&&companyStem(operator)===company&&
       ((owner.endsWith(' fire company')&&operator.endsWith(' fire department'))||
        (operator.endsWith(' fire company')&&owner.endsWith(' fire department')));
-    const corroboratedVariant=variant&&sameHq&&(companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
+    // Expand only a leading place abbreviation. Keep the exact service suffix.
+    const place=headquartersStem(expandPlace(owner));
+    const samePlace=place&&placeStems.get(place)===1&&owner!==operator&&expandPlace(owner)===expandPlace(operator);
+    const corroboratedVariant=variant&&sameHq&&(samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';

@@ -334,3 +334,7 @@ Partial. providerCompletion.ts applies the medical review criteria to canonical 
 ### Provider evidence and account preparation, December 24
 
 Partial. Directory results show match reasons. Review filters identify incomplete outcome context, pediatric scope questions and process-only evidence. TPS distinguishes identity-only billing links. PulseIQ displays supported weight separately from rank. The inventory pairs endpoints with schema operations and shared clients.
+
+### Provider evidence follow-up and payer periods
+
+Partial. Historical operators require corroboration by FDID, place, unique headquarters and phone. Provider follow-up uses exact payer identifiers and published periods. Service billing, replacement plans and age eligibility remain independent of current capabilities.

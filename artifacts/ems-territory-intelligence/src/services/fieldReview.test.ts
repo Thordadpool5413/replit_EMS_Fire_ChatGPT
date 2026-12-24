@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkedAwardRows,awardMatches,checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
+import {tierReview,checkedAwardRows,awardMatches,checkedActivityRows,matchesReviewScope,checkedReviewRows,fieldReviewRows,reviewKey} from './fieldReview';
 import type {DirectoryProvider} from './providerCatalog';
 import {classifyProviderServices} from './providerServiceClassification';
 
@@ -159,4 +159,21 @@ test('preserve zero outcomes and keep service expiry distinct from replacement',
  assert.deepEqual(outcomeGaps({...m,clinicalObservation:{...clinicalObservation,denominator:null}}),['positive eligible case count']);
  const item=deviceReview({category:'aed',status:'Service agreement',serviceEnds:'2025',details:'Agreement',source});
  assert.ok(item.requests.includes('replacement plan'));
+});
+
+test('billing follow-up preserves different operators, separates gaps and gives conflicts precedence',()=>{
+ const s=classifyProviderServices([]);
+ const row={npi:'1023182417',year:2024 as const,code:'A0427',place:'O' as const,units:7};
+ const rows=[row,{...row,npi:'1234567890',code:'A0429',units:5},{...row,code:'A0434'}];
+ const result=tierReview(s,rows)!;
+ assert.equal(result.issue,'both');
+ assert.deepEqual(result.evidence.map(r=>[r.ALS,r.BLS]),[[7,0],[0,5]]);
+ assert.equal(tierReview({...s,clinical:['ALS']},rows)?.issue,'transport');
+ assert.equal(tierReview({...s,transport:['Transport']},rows)?.issue,'level');
+ assert.equal(tierReview({...s,noMedicalReported:true},rows)?.issue,'conflict');
+ assert.equal(tierReview(s,rows,true)?.issue,'conflict');
+ assert.equal(tierReview({...s,clinical:['BLS'],transport:['Transport']},rows),undefined);
+ assert.equal(tierReview(s,[rows[2]]),undefined);
+ assert.deepEqual(s.clinical,[]);
+ assert.deepEqual(s.transport,[]);
 });

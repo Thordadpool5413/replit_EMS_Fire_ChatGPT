@@ -671,3 +671,7 @@ The baseline a803e25c ledger covers 45,581 public profiles. Applying jurisdictio
 ### Provider evidence follow-up and payer periods
 
 Local replay identified 13 potential operator matches from leading St or Mt normalization. Run the national reconciliation before accepting that count. The targeted Node tests for identity comparison, period overlap, clinical zero counts, device replacement and station identity passed. The comparison covers exported claims only. No deployment or private records included.
+
+### Historical transport billing review
+
+The retained provider review baseline contains 4,313 historical billing leads. The department workflow checks disjoint review groups and compares units by NPI, year and HCPCS against the original retained Medicare rows. Live provider status remains unverified.

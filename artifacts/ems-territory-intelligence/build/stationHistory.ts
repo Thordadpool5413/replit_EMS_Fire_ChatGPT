@@ -243,6 +243,11 @@ function headquartersStem(name:string){
  const stem=name.match(/^(.+) fire (?:department(?: rescue)?|rescue(?: department| services?)?|protection district|district|services?|ems|emergency services?|department ems)$/)?.[1];
  return stem&&/[a-z]{3}/.test(stem)&&!/\b(?:district|department|fire|company|station|rescue|authority|ems)\b/.test(stem)?stem:undefined;
 }
+// A company may be a subordinate station. Only pair its unnumbered
+// label with a department under the exclusive HQ + phone checks below.
+function companyStem(name:string){
+ return headquartersStem(name.replace(/ fire company$/,' fire department'));
+}
 function fireFamily(name:string){
  return name.replace(/ fire (?:rescue(?: department)?|department(?: rescue)?)$/,' fire department');
 }
@@ -287,11 +292,14 @@ export function matchHistoricStations(
     ids.add(row.FDID.trim());
     lineClaims.set(line,ids);
   }
+  const companyStems=new Map<string,number>();
   const stems=new Map<string,number>();
   const families=new Map<string,number>();
   const operators=new Map<string,number>();
   for(const name of agencyNames.values()){
     const norm=historicOperator(name);
+    const candidate=companyStem(norm);
+    if(candidate)companyStems.set(candidate,(companyStems.get(candidate)??0)+1);
     const stem=headquartersStem(norm);
     if(stem)stems.set(stem,(stems.get(stem)??0)+1);
     const family=fireFamily(norm);
@@ -379,7 +387,11 @@ export function matchHistoricStations(
     // phone corroborates identity but cannot locate a present-day station.
     const stem=headquartersStem(owner);
     const variant=fireFamily(operator)!==fireFamily(owner);
-    const corroboratedVariant=variant&&sameHq&&stem&&headquartersStem(operator)===stem&&stems.get(stem)===1;
+    const company=companyStem(owner);
+    const companyPair=company&&companyStems.get(company)===1&&companyStem(operator)===company&&
+      ((owner.endsWith(' fire company')&&operator.endsWith(' fire department'))||
+       (operator.endsWith(' fire company')&&owner.endsWith(' fire department')));
+    const corroboratedVariant=variant&&sameHq&&(companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';

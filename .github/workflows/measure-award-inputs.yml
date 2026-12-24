@@ -1,7 +1,7 @@
 name: Measure retained field availability
 on:
   push:
-    branches: [atlas/measure-grants-with-receipt-1223]
+    branches: [atlas/measure-company-1224]
 permissions:
   contents: read
 jobs:

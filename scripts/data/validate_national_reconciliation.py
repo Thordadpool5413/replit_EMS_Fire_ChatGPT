@@ -626,6 +626,8 @@ def validate(d):
         digits=re.sub(r"[^0-9]","",raw)
         if not re.fullmatch(r"1?[2-9]\d{2}[2-9]\d{6}",digits) or len(set(digits[-7:]))==1:return None
         return digits[-10:]
+    def company_stem(name):
+        return headquarters_stem(re.sub(r" fire company$"," fire department",name))
     def headquarters_stem(name):
         match=re.fullmatch(r"(.+) fire (?:department(?: rescue| ems)?|rescue(?: department| services?)?|protection district|district|services?|ems|emergency services?)",name)
         if not match or not re.search("[a-z]{3}",match[1]):return None
@@ -817,6 +819,7 @@ def validate(d):
         native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
         catalog_names={row["ref"]["source"]+"/"+row["ref"]["id"]:historical_operator_form(row["name"]) for row in rows}
         unique_operators=Counter(catalog_names.values())
+        company_stems=Counter(company_stem(label) for label in catalog_names.values())
         headquarters_stems=Counter(headquarters_stem(label) for label in catalog_names.values())
         operator_families=Counter(operator_family(label) for label in catalog_names.values())
         registry_sites=site_index(st,"usfa-stations")
@@ -887,7 +890,12 @@ def validate(d):
                     assert historical_operator_form(contact["Fire dept name"])==owner
                     if basis=="archive_hq_line":
                         stem=headquarters_stem(owner)
-                        assert stem and stem==headquarters_stem(label) and headquarters_stems[stem]==1
+                        if owner.endswith(" fire company") or label.endswith(" fire company"):
+                            shared=company_stem(owner)
+                            assert shared and company_stem(label)==shared and company_stems[shared]==1
+                            assert {owner,label}=={shared+" fire company",shared+" fire department"}
+                        else:
+                            assert stem and stem==headquarters_stem(label) and headquarters_stems[stem]==1
                         assert operator_family(owner)!=operator_family(label)
                         assert hq_native_address(hq_accepted[provider])==address
                     else:

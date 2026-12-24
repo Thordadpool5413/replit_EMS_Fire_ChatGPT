@@ -108,7 +108,7 @@ for(const state of Object.keys(stateFips)){
  const receipts=read('source-delivery-public-'+state).providers;
  const indexed=checkedAwardRows(state,providers,presence,snapshot);
  let delivered=0;
- for(const {provider:p,facts,flags,activity,awards,assessment} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
+ for(const {provider:p,facts,flags,tier,activity,awards,assessment} of fieldReviewRows(state,undefined,providers,eligibility,presence,activities,indexed)){
   const {ref,serviceClassification:s}=p;
   const medicare=await Promise.all(facts!.billingNpis.map(npi=>loadMedicareSnapshot(npi)));
   const rows=receipts[ref.source+'/'+ref.id].groupRows;
@@ -144,7 +144,21 @@ for(const state of Object.keys(stateFips)){
    for(const year of period.medicare)assert.ok(loadedBrief.medicare.some(e=>e?.npi===period.npi&&String(e.reportingYear)===year&&e.rows.some(r=>r.npi===period.npi)),route);
   }
   assert.equal(!!flags.tierFollowUp,!!((flags.clinical||flags.transport)&&(flags.billedALS||flags.billedBLS)),route);
-  reviews.push({route,periods,tierFollowUp:!!flags.tierFollowUp,
+  assert.equal(!!tier,!!flags.tierFollowUp,route);
+  assert.equal([flags.tierLevel,flags.tierTransport,flags.tierBoth,flags.tierConflict].filter(Boolean).length,Number(!!tier),route);
+  if(tier){
+   const expected=assessment.status==='conflict'||s!.noMedicalReported||s!.conflictingMedicalScope?'conflict':
+    flags.transport?(flags.clinical?'both':'transport'):'level';
+   assert.equal(tier.issue,expected,route);
+   for(const g of tier.evidence){
+    const rows=loadedBrief.medicare.flatMap(e=>e?.npi===g.npi&&e.reportingYear===g.year?e.rows:[]).filter(r=>r.npi===g.npi);
+    const total=(codes:string[])=>rows.reduce((sum,r)=>sum+(codes.includes(r.hcpcs)&&r.services&&r.services>0?r.services:0),0);
+    assert.equal(g.ALS,total(['A0426','A0427','A0433']),route);
+    assert.equal(g.BLS,total(['A0428','A0429']),route);
+   }
+  }
+  reviews.push({route,periods,tier:tier&&{...tier,name:p.name,city:p.city,county:p.county,kind:p.kind,
+    reportedClinical:s!.clinical,reportedTransport:s!.transport,observations:s!.observations},tierFollowUp:!!flags.tierFollowUp,
    outcomeReview:(loadedBrief.evidence?.quality??[]).filter(m=>m.clinicalObservation?.kind==='outcome').map(m=>({
     measure:m.clinicalObservation!.measureId,period:m.reportingPeriod,missing:outcomeGaps(m)})),
    deviceReview:(loadedBrief.evidence?.equipment??[]).map(row=>({category:row.category,status:row.status,sourceDate:row.source.date,

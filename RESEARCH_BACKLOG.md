@@ -320,3 +320,7 @@ Review held relationships against independent identifiers. Obtain age-specific c
 ### Provider evidence follow-up and payer periods
 
 Baseline dd6d5527 has 8,049 single candidates, 15 profiles with structured clinical observations and none with a separate pediatric cohort. Seek retained age definitions and eligible counts. Missing saved production and development snapshots prevent live parity certification.
+
+### Historical transport billing review
+
+At e8f25be6, 4,313 historical billing leads included 4,149 missing both dimensions, 105 missing care level only and 59 missing transport only. Reconcile conflicts first within each profile. Seek operating agreements, dated rosters and transport authority.

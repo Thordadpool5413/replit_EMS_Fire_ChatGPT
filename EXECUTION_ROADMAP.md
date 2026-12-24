@@ -374,3 +374,7 @@ Reconcile retained station history with exclusive operator evidence. Review the 
 ### Provider evidence follow-up and payer periods
 
 Reconcile leading Saint and Mount abbreviations with exclusive operator evidence. Review missing counts and pediatric applicability for each agency, then service tiers, asset evidence and payer periods. Compare authorized saved identity exports separately.
+
+### Historical transport billing review
+
+Start with providers missing only one dimension. Keep conflicts in a separate queue. Verify the operating agency before assigning a current capability.

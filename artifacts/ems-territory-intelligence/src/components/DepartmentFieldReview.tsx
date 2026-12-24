@@ -48,6 +48,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
  const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...traceSearchTerms(r.provider.serviceTrace),...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
+ if(check.startsWith('tier'))filtered.sort((a,b)=>(a.tier?.priority??3)-(b.tier?.priority??3));
  const missing=rows.some(r=>r.flags[check]===undefined);
  const loading=(check==='rescue'||check==='rescueWithoutDesignation')?activity.isFetching||categories.isFetching:
   (check==='awards'||check==='descriptions'||check==='adjustments')?awards.isFetching||categories.isFetching:
@@ -84,13 +85,20 @@ function ReviewList({state,county}:{state:string;county?:string}){
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
   <p role="status">{missing?(loading?'Loading selected evidence…':'The selected evidence is unavailable.'):filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
-  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,facts,categories,activity,awards,assessment})=><li key={key}>
+  {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,tier,facts,categories,activity,awards,assessment})=><li key={key}>
    <a href={providerProfileHref(p.ref)}>{p.name}</a>
    <p>{[p.kind.toUpperCase(),p.address||p.city,p.pointBasis].filter(Boolean).join(' · ')}</p>
    <DirectoryDesignation row={p}/>
+   {tier&&assessment&&check.startsWith('tier')&&<section className="my-2 space-y-2 rounded-md border border-current/25 p-3 text-sm break-words">
+    <strong>{tier.title}</strong>
+    <p>{tier.question}</p>
+    <p>Request · {tier.request}</p>
+    {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units</p>)}
+    <p className="text-xs">Billing identifies the payer record. Confirm the operator before assigning services or equipment.</p>
+   </section>}
    {assessment&&<details className="min-w-0 break-words my-2 rounded-md border border-current/20 px-3">
     <summary className="cursor-pointer py-3 text-sm font-semibold">{scopeText[assessment.status]} · Review questions</summary>
-    {flags.tierFollowUp&&<p className="py-2 font-medium">Historical {[flags.billedALS&&'ALS',flags.billedBLS&&'BLS'].filter(Boolean).join(' and ')} billing · Ask which agency staffed those calls and confirm {[flags.clinical&&'current care level',flags.transport&&'transport responsibility'].filter(Boolean).join(' and ')}.</p>}
+    {tier&&!check.startsWith('tier')&&<p>{tier.question}</p>}
     <p>{assessment.basis||'No specific medical evidence identified'}</p>
     <p>{assessment.clinical?'Structured measures available':'No structured provider measure linked'} · {assessment.pediatric?'Pediatric cohort reported':'Pediatric scope requires separate review'}</p>
     {assessment.clinical&&<p>Outcomes · {assessment.outcomes} · Care processes · {assessment.processes} · Outcomes needing counts or context · {assessment.incompleteOutcomes}</p>}

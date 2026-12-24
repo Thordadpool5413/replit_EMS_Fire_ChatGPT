@@ -338,3 +338,7 @@ Partial. Directory results show match reasons. Review filters identify incomplet
 ### Provider evidence follow-up and payer periods
 
 Partial. Historical operators require corroboration by FDID, place, unique headquarters and phone. Provider follow-up uses exact payer identifiers and published periods. Service billing, replacement plans and age eligibility remain independent of current capabilities.
+
+### Historical transport billing review
+
+Partial. Department review separates missing level, missing transport, missing both and conflicting evidence. Preserve CMS service units by NPI and reporting year. A billing record never confers a clinical or transport designation.

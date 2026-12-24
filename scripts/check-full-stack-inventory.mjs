@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 
 const report=JSON.parse(readFileSync('generated-artifacts/provider-intelligence/full-stack-inventory.json','utf8'));
 assert.equal(report.provenance.gitHead,execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());
@@ -111,3 +111,15 @@ assert.equal(report.countyComparison.matched+report.countyComparison.unmatched.l
 
 assert.equal(report.legacyAgencyReview.length,report.legacySources.slice(1).reduce((n,s)=>n+s.rows,0));
 assert.ok(report.legacyAgencyReview.every(row=>row.line>0&&row.status!=='missing_registry'));
+
+// Preserve shared clients and application references, even for dynamically assembled URLs.
+const operationKey=(method,path)=>method.toUpperCase()+' '+path.replace(/:([A-Za-z_]\w*)/g,'{$1}');
+const operations=new Map(report.schemaFields.filter(f=>f.kind==='operation').map(f=>[operationKey(f.method,f.route),f.id]));
+const contracts=report.endpoints.map(e=>({
+ route:operationKey(e.method,e.route),operation:operations.get(operationKey(e.method,e.route))??null,
+ purpose:e.classification.purpose,tablesReferencedByRouteModule:e.routeModuleTables,
+ frontend:[...new Set(e.frontendReferences.map(r=>r.path))],shared:[...new Set(e.sharedClientReferences.map(r=>r.path))],
+ runtime:'not assessed by static analysis'
+}));
+for(const key of operations.keys())assert.ok(contracts.some(c=>c.route===key),'Unmatched OpenAPI operation '+key);
+writeFileSync('generated-artifacts/provider-intelligence/api-contracts.json',JSON.stringify({revision:report.provenance.gitHead,contracts})+'\n');

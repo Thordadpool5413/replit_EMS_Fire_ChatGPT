@@ -330,3 +330,7 @@ Historical operating context is partial. Original HIFLD service labels belong to
 ### Provider scope, clinical denominators and evidence review
 
 Partial. providerCompletion.ts applies the medical review criteria to canonical directory rows. Pediatric evidence requires its own cohort. The device history preserves status, allocation and lifecycle dates. Procurement authorizations and ceilings stay outside actual payments. The weighted payment calculation uses integer cents and positive total lines for one NPI. Completion, deployment and clinical results remain distinct.
+
+### Provider evidence and account preparation, December 24
+
+Partial. Directory results show match reasons. Review filters identify incomplete outcome context, pediatric scope questions and process-only evidence. TPS distinguishes identity-only billing links. PulseIQ displays supported weight separately from rank. The inventory pairs endpoints with schema operations and shared clients.

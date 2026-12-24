@@ -33,16 +33,20 @@ export function providerReview(kind:string,f:ScopeInputs,fields:string[]){
  const has=(k:string)=>fields.includes(k);
  const measures=f.structuredClinicalMeasures??[];
  const clinical=has('providerClinicalObservation');
- const denominator=measures.some(m=>m.kind==='outcome'&&typeof m.denominator==='number'&&Number.isFinite(m.denominator)&&m.denominator>0&&
-  typeof m.numerator==='number'&&m.numerator>=0&&m.numerator<=m.denominator&&!!m.reportingPeriod&&!!m.cohort&&!!m.sourceUrl);
  const pediatric=measures.some(m=>/^(?:pa?ediatric|children|infants|neonates)\b/i.test(m.cohort?.trim()??'')&&!/\b(?:adults?|mixed|all ages)\b/i.test(m.cohort??''));
+ const outcomes=measures.filter(m=>m.kind==='outcome');
+ const processes=measures.filter(m=>m.kind==='process');
+ const incompleteOutcomes=outcomes.filter(m=>!(typeof m.denominator==='number'&&Number.isSafeInteger(m.denominator)&&m.denominator>0&&
+   typeof m.numerator==='number'&&Number.isSafeInteger(m.numerator)&&m.numerator>=0&&m.numerator<=m.denominator&&m.reportingPeriod?.trim()&&m.cohort?.trim()&&m.sourceUrl?.trim()));
+ const denominator=outcomes.length>incompleteOutcomes.length;
  const outside=status==='sourceReportedOutside';
  const questions=[
   status==='conflict'?'Which service report reflects current response responsibilities?':
   outside?'Who handles medical calls in this area?':
   status!=='documented'?'Does this department provide patient care, support another crew or only dispatch?':
   !clinical?'Which agency reports outcomes, and where is the latest quality report?':
-  !denominator?'How many eligible cases were included in each result?':'Which outcomes changed in the latest reporting period?',
+  !outcomes.length?'Which outcomes are tracked separately from care processes?':
+  incompleteOutcomes.length?'How many eligible cases were included in each result?':'Which outcomes changed in the latest reporting period?',
   pediatric?'What age range and case count underlie the reported pediatric measure?':outside?'Which agency responds to pediatric calls?':'Does this team treat children? Confirm age range, eligible cases and reporting period.',
   !!f.sourcedCurrentDeviceRows?'Which deployed units have replacement dates?':
    has('brief.equipment')?'Which listed models were delivered and remain in service?':'Who maintains the device inventory and service contracts?',
@@ -51,5 +55,5 @@ export function providerReview(kind:string,f:ScopeInputs,fields:string[]){
   has('brief.claims')?'Which organization operated the billed units?':
    f.billingNpis.length?'Which years and payers does the linked billing entity cover?':'Who bills for patient transport, if provided?'
  ];
- return {status,basis,clinical,denominator,pediatric,questions};
+ return {status,basis,clinical,denominator,pediatric,outcomes:outcomes.length,processes:processes.length,incompleteOutcomes:incompleteOutcomes.length,questions};
 }

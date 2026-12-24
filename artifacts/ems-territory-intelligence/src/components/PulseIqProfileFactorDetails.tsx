@@ -1,6 +1,6 @@
 import React from 'react';
 import type { PredictiveWeights } from '../types';
-import type { PulseIqScoreExplanation } from '../utils/pulseIqExplanation';
+import { supportedWeight, type PulseIqScoreExplanation } from '../utils/pulseIqExplanation';
 import { getPulseIqFormula } from '../utils/pulseIqScoring';
 
 export const PulseIqProfileFactorDetails: React.FC<{
@@ -8,6 +8,7 @@ export const PulseIqProfileFactorDetails: React.FC<{
   weights: PredictiveWeights;
   variant: 'compact' | 'full';
 }> = ({ explanation, weights, variant }) => {
+  const support=supportedWeight(explanation.factors);
   const getUrgencyBadge = (level: string) => {
     switch (level) {
       case 'Critical':
@@ -27,6 +28,11 @@ export const PulseIqProfileFactorDetails: React.FC<{
         ? 'mb-3 rounded-lg border border-indigo-100 dark:border-slate-700 bg-white/70 dark:bg-slate-800/60 px-3 py-2 font-mono text-[10px] text-indigo-800 dark:text-indigo-300'
         : 'mb-4 rounded-lg border border-indigo-100 dark:border-slate-700 bg-indigo-50/50 dark:bg-slate-800/60 px-3 py-2 font-mono text-xs text-indigo-800 dark:text-indigo-300'}>
         PulseIQ estimate = {getPulseIqFormula(weights)}
+      </div>
+      <div className="mb-3 space-y-1 text-xs leading-relaxed break-words">
+        <p>{support.percent===null?'No active weights':('Complete inputs cover '+support.percent.toFixed(1)+'% of active weight.')}</p>
+        {support.observedAverage!==null&&<p>Average across supported factors · {support.observedAverage.toFixed(1)} / 100</p>}
+        {!!support.missing.length&&<p>Ask about {support.missing.join(', ')}. Missing factors contribute zero to the ranking. The estimate is capped at 99.</p>}
       </div>
       <div className={variant === 'compact' ? 'space-y-2 my-2.5' : 'my-5 space-y-3'}>
         {explanation.factors.map((factor, index) => (

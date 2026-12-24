@@ -129,3 +129,15 @@ test('medical review distinguishes conflicts, mixed cohorts, missing evidence an
  assert.equal(evaluate('BLS NO TRANSPORT','',0).flags.needsClinical,true);
  assert.equal(evaluate('','',0).assessment?.status,'unknown');
 });
+
+test('one valid outcome cannot conceal a second incomplete outcome or prove pediatric service',()=>{
+ const outcome={kind:'outcome',cohort:'All ages',numerator:0,denominator:10,reportingPeriod:'2024',sourceUrl:'record'};
+ const review=(structuredClinicalMeasures:typeof outcome[])=>fieldReviewRows('FL',undefined,[p],{[key]:{
+  ...record,sources:[{key:'FDID:FL:1'}],medicalCapabilities:[],structuredClinicalMeasures
+ }},{[key]:['providerClinicalObservation']})[0];
+ const mixed=review([outcome,{...outcome,denominator:0}]);
+ assert.equal(mixed.assessment?.denominator,true);
+ assert.equal(mixed.flags.needsDenominator,true);
+ assert.equal(mixed.flags.pediatricReview,true);
+ assert.equal(review([{...outcome,kind:'process'}]).flags.processOnly,true);
+});

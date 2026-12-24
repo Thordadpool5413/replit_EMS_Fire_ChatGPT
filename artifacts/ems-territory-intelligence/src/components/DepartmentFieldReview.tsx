@@ -90,6 +90,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
    <DirectoryDesignation row={p}/>
    {assessment&&<details className="min-w-0 break-words my-2 rounded-md border border-current/20 px-3">
     <summary className="cursor-pointer py-3 text-sm font-semibold">{scopeText[assessment.status]} · Review questions</summary>
+    {flags.tierFollowUp&&<p className="py-2 font-medium">Historical {[flags.billedALS&&'ALS',flags.billedBLS&&'BLS'].filter(Boolean).join(' and ')} billing · Ask which agency staffed those calls and confirm {[flags.clinical&&'current care level',flags.transport&&'transport responsibility'].filter(Boolean).join(' and ')}.</p>}
     <p>{assessment.basis||'No specific medical evidence identified'}</p>
     <p>{assessment.clinical?'Structured measures available':'No structured provider measure linked'} · {assessment.pediatric?'Pediatric cohort reported':'Pediatric scope requires separate review'}</p>
     {assessment.clinical&&<p>Outcomes · {assessment.outcomes} · Care processes · {assessment.processes} · Outcomes needing counts or context · {assessment.incompleteOutcomes}</p>}

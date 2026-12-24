@@ -16,3 +16,13 @@ test('same counts can hide different owners, unresolved identities and duplicate
  assert.throws(()=>compareClaims([],b));
  assert.equal(compareClaims([entry('x',['a','b'])],[entry('x',['b','a'])]).sameClaims,1);
 });
+test('equal totals cannot conceal state reassignment and matching exports do not certify a live database',()=>{
+ const row=entry('private-id',['private-key']);
+ const result=compareClaims([row],[{...row,stateCode:'OH'}]);
+ assert.equal(result.identityMatch,false);
+ assert.deepEqual(result.byState.FL,{development:1,production:0,matched:0});
+ assert.deepEqual(result.byState.OH,{development:0,production:1,matched:0});
+ assert.doesNotMatch(JSON.stringify(result),/private-/);
+ assert.equal(compareClaims([row],[row]).identityMatch,true);
+ assert.throws(()=>compareClaims([row],[entry('x',['a','a'])]));
+});

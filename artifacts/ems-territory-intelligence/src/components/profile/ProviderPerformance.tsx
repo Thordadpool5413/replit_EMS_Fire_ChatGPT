@@ -1,3 +1,4 @@
+import {outcomeGaps,deviceReview,payerPeriods} from '../../services/providerFollowUp';
 import {stateGrantReview} from '../../services/stateGrantReview';
 import {clinicalCounts} from '../../services/clinicalCounts';
 import { equipmentTextMentions, providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
@@ -41,12 +42,14 @@ export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
 }
 
 function Result({metric}: {metric: DepartmentMetric}) {
+  const gaps=outcomeGaps(metric);
   return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
     {metric.clinicalObservation && <span className="block text-xs">
       Reported by {metric.clinicalObservation.reporter}
       {' · '+clinicalCounts(metric.clinicalObservation)}
     </span>}
+    {!!gaps.length&&<span className="block text-xs font-medium">Ask for the {gaps.join(' and ')} before comparing outcomes.</span>}
     {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
   </p>;
@@ -98,6 +101,14 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
   });
   const partial = failed || brief?.unavailable.some(s => ['NPPES identity links','Original Medicare billing','Medicaid payments'].includes(s));
   return <>
+    {!partial&&!loading&&payerPeriods(brief?.medicare??[],brief?.payments??[]).map(period=>
+      <details key={period.npi} className="min-w-0 break-words text-sm">
+       <summary className="cursor-pointer py-3">Reporting years · NPI {period.npi}</summary>
+       <p>Medicare · {period.medicare.join(', ')||'No linked year'}</p>
+       <p>Medicaid &amp; CHIP · {period.medicaid.join(', ')||'No linked year'}</p>
+       <p>Years in both reports · {period.overlap.join(', ')||'None identified'}</p>
+       <p>Confirm who operated the units during these years. Each payer counts services differently.</p>
+      </details>)}
     {medicare}{medicaid}
     {partial ? <p role="status">Some payer records could not be loaded.</p>
       : loading ? <p role="status">Checking payer records…</p>
@@ -179,12 +190,16 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
       {evidence.equipment.map((row,i)=>{
         const dates=[['Approved',row.approvedOn],['Purchased',row.lastPurchasedOn],['Acquired',row.acquiredOn],['Paid',row.paidOn],
           ['Warranty ends',row.warrantyEnds],['Service ends',row.serviceEnds],['Pads expire',row.padsExpireOn],['Batteries expire',row.batteriesExpireOn]];
+        const review=deviceReview(row);
         const mentions=equipmentTextMentions(row.details);
         const project=row.assetContext?.capitalProject;
         const url=safeSourceUrl(row.source.url);
         return <article key={i} className="space-y-1 border-t py-3">
           <strong>{[row.manufacturer??row.brand,row.model??row.category,row.status].filter(Boolean).join(' · ')}</strong>
           {row.quantity!==undefined&&<p>Reported quantity · {row.quantity} · {row.assetContext?.quantityBasis??'Confirm allocation'}</p>}
+          {row.maintainedBy&&<p>Maintained by · {row.maintainedBy}</p>}
+          {row.deployment&&<p>Reported use · {row.deployment}</p>}
+          {!!review.requests.length&&<p>Confirm with the department · {review.requests.join(', ')}</p>}
           {row.owner&&<p>Owner · {row.owner}</p>}{row.supplier&&<p>Supplier · {row.supplier}</p>}
           {project&&<section className="rounded-md border p-3 space-y-1">
             <strong>{project.relationship==='exact-project'?'Purchasing project':'Wider program'} · {project.eventOn} · {project.stage.replaceAll('-',' ')}</strong>

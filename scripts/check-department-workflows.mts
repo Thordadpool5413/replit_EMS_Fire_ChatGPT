@@ -1,3 +1,4 @@
+import {outcomeGaps,deviceReview,payerPeriods} from '../artifacts/ems-territory-intelligence/src/services/providerFollowUp';
 import {missingPaymentHistory} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {loadSupplementalPublicEvidence} from '../artifacts/ems-territory-intelligence/src/services/supplementalPublicEvidence';
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
@@ -137,7 +138,17 @@ for(const state of Object.keys(stateFips)){
   reviewCounts[assessment.status]++;
   reviewCounts.withCohort+=Number(assessment.denominator);
   reviewCounts.withPediatric+=Number(assessment.pediatric);
-  reviews.push({route,medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
+  const periods=payerPeriods(loadedBrief.medicare,loadedBrief.payments);
+  for(const period of periods){
+   assert.deepEqual(period.medicaid,Object.keys(loadedBrief.payments.find(p=>p.npi===period.npi)?.years??{}).sort(),route);
+   for(const year of period.medicare)assert.ok(loadedBrief.medicare.some(e=>e?.npi===period.npi&&String(e.reportingYear)===year&&e.rows.some(r=>r.npi===period.npi)),route);
+  }
+  assert.equal(!!flags.tierFollowUp,!!((flags.clinical||flags.transport)&&(flags.billedALS||flags.billedBLS)),route);
+  reviews.push({route,periods,tierFollowUp:!!flags.tierFollowUp,
+   outcomeReview:(loadedBrief.evidence?.quality??[]).filter(m=>m.clinicalObservation?.kind==='outcome').map(m=>({
+    measure:m.clinicalObservation!.measureId,period:m.reportingPeriod,missing:outcomeGaps(m)})),
+   deviceReview:(loadedBrief.evidence?.equipment??[]).map(row=>({category:row.category,status:row.status,sourceDate:row.source.date,
+    purchase:row.lastPurchasedOn,owner:row.owner,...deviceReview(row)})),medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
    incompleteOutcomes:assessment.incompleteOutcomes,processes:assessment.processes,outcomes:assessment.outcomes,billingQuestions:missingYears.map(r=>r.question),
    pediatricCohort:assessment.pediatric?'reported':'unknown',missingDesignation:flags.designation,missingClinicalLevel:flags.clinical,
    missingTransport:flags.transport,deviceRecords:equipment,documentMentions:documents,hasClaims:!!loadedBrief.facts.some(f=>f.kind==='claims'),
@@ -322,6 +333,7 @@ for(const state of Object.keys(stateFips)){
   if(loadedBrief.evidence?.equipment?.length){
    assert.ok(overview.includes('Device history and purchasing evidence'),route);
    for(const row of loadedBrief.evidence.equipment){
+    for(const field of deviceReview(row).requests)assert.ok(overview.includes(field),route+' device follow-up');
     const project=row.assetContext?.capitalProject;
     if(!project)continue;
     assert.ok(overview.includes(escaped(project.projectId)),route+' equipment project');
@@ -357,6 +369,7 @@ for(const state of Object.keys(stateFips)){
    factDelivery[fact.kind]=(factDelivery[fact.kind]??0)+1;
   }
   for(const metric of loadedBrief.evidence?.quality??[]){
+   for(const gap of outcomeGaps(metric))assert.ok(overview.includes(gap),route+' outcome follow-up');
    assert.ok(overview.includes(escaped(metric.label)),route+' quality');
    if(metric.clinicalObservation){
     assert.ok(overview.includes(escaped(metric.clinicalObservation.cohort)),route+' cohort');

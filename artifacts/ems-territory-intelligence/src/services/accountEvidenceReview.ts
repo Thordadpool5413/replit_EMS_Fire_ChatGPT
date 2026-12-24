@@ -40,6 +40,9 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
    if(/^(Monthly reported cardiac arrests|Cardiac arrests|Cardiac arrest resuscitation attempts)$/i.test(measure))return ['Cardiac arrest volume','Confirm treated arrests, exclusions and outcome follow-up. Do not use all arrests as the denominator for ROSC or survival.'];
    if(/\b(response|turnout)\b/i.test(measure))return ['Response timing','Verify the start and stop events, service area and reporting period. Compare means and percentiles separately.'];
   }
+  const cohort=String(field('clinicalObservation.cohort')??'').trim();
+  if((kind==='outcome'||kind==='process')&&/^(?:pa?ediatric|children|infants|neonates)\b/i.test(cohort)&&! /\b(?:adults?|mixed|all ages)\b/i.test(cohort))
+    return [kind==='outcome'?'Pediatric outcome':'Pediatric process','Confirm age limits, eligible cases and reporting dates. Ask which children received the intervention and which outcomes were followed separately.'];
   if(kind==='outcome')return ['Patient outcome','Ask clinical leadership for the cohort, eligible case count and reporting interval. Separate ROSC, discharge survival and neurological outcomes.'];
   if(kind==='process')return ['Care process','Verify eligible cases, completed interventions and exclusions. Ask how exceptions are reviewed.'];
   return ['Quality measure','Confirm the reported definition, population and period before comparing performance.'];
@@ -48,6 +51,9 @@ function reviewTopic(o:SourceObservation):[string,string]|undefined{
  if(o.groupId==='operating-contacts')return ['Agency contact','Confirm who manages clinical review, fleet operations and purchasing for this location.'];
  if(o.groupId==='service-capabilities')return ['Service capability','Verify staffing, crew level, transport agreements and equipment assignments independently.'];
  if(o.groupId==='equipment-document-references')return ['Equipment reference','Identify the buyer and end user. Verify receipt and deployment separately from the document wording.'];
+ if(o.groupId==='equipment'&&o.fields.some(f=>f.field==='assetContext.capitalProject.projectId')){
+  return ['Equipment project','Which units were delivered to this department? Verify the incumbent, approval stage, funded share and receiving record before counting this project.'];
+ }
  if(o.groupId==='equipment')return ['Equipment','Confirm installed quantities, service dates, warranty and replacement plans.'];
  if(o.category==='funding'&&['funding','retained-awards'].includes(o.groupId)){
   const field=(key:string)=>o.fields.find(f=>f.field===key)?.value;

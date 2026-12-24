@@ -92,6 +92,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
     <summary className="cursor-pointer py-3 text-sm font-semibold">{scopeText[assessment.status]} · Review questions</summary>
     <p>{assessment.basis||'No specific medical evidence identified'}</p>
     <p>{assessment.clinical?'Structured measures available':'No structured provider measure linked'} · {assessment.pediatric?'Pediatric cohort reported':'Pediatric scope requires separate review'}</p>
+    {assessment.clinical&&<p>Outcomes · {assessment.outcomes} · Care processes · {assessment.processes} · Outcomes needing counts or context · {assessment.incompleteOutcomes}</p>}
     <ul className="space-y-2 pb-3 text-sm">{assessment.questions.map(q=><li key={q}>{q}</li>)}</ul>
    </details>}
    {activity&&<p data-testid="incident-activity"><strong>2024 NFIRS · FDID {activity.fdid}</strong> · {activity.rescueEms.toLocaleString('en-US')} rescue and EMS reports out of {activity.primary.toLocaleString('en-US')} primary reports. Department-wide reporting may be incomplete and cannot establish current clinical level or transport status.</p>}

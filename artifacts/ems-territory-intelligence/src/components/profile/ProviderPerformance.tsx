@@ -180,11 +180,24 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
         const dates=[['Approved',row.approvedOn],['Purchased',row.lastPurchasedOn],['Acquired',row.acquiredOn],['Paid',row.paidOn],
           ['Warranty ends',row.warrantyEnds],['Service ends',row.serviceEnds],['Pads expire',row.padsExpireOn],['Batteries expire',row.batteriesExpireOn]];
         const mentions=equipmentTextMentions(row.details);
+        const project=row.assetContext?.capitalProject;
         const url=safeSourceUrl(row.source.url);
         return <article key={i} className="space-y-1 border-t py-3">
           <strong>{[row.manufacturer??row.brand,row.model??row.category,row.status].filter(Boolean).join(' · ')}</strong>
           {row.quantity!==undefined&&<p>Reported quantity · {row.quantity} · {row.assetContext?.quantityBasis??'Confirm allocation'}</p>}
           {row.owner&&<p>Owner · {row.owner}</p>}{row.supplier&&<p>Supplier · {row.supplier}</p>}
+          {project&&<section className="rounded-md border p-3 space-y-1">
+            <strong>{project.relationship==='exact-project'?'Purchasing project':'Wider program'} · {project.eventOn} · {project.stage.replaceAll('-',' ')}</strong>
+            {project.authority&&<p>Decision authority · {project.authority}</p>}
+            {project.projectContact&&<p>Project contact · {project.projectContact}</p>}
+            {(project.incumbentManufacturer||project.incumbentModel)&&<p>Incumbent named in record · {[project.incumbentManufacturer,project.incumbentModel].filter(Boolean).join(' ')}</p>}
+            {project.intendedApparatus&&<p>Intended apparatus · {project.intendedApparatus}</p>}
+            {project.fundingStatus&&<p>Funding · {project.fundingStatus}</p>}
+            {project.packageAmount!=null&&<p>Project package · {providerCurrency.format(project.packageAmount)} · {project.fundingBasis||'Confirm cost breakdown'}</p>}
+            {project.purchasingWindow&&<p>Reported window · {project.purchasingWindow}</p>}
+            <p>{project.limitation}</p>
+            <p className="text-xs">Project {project.projectId} · Shared amounts may repeat across devices. Confirm the department allocation before estimating revenue.</p>
+          </section>}
           {dates.map(([label,value])=>value&&<p key={label}>{label} · {value}</p>)}
           {row.assetContext?.events?.map((event,j)=><p key={j}>{event.date} · {event.kind.replaceAll('-',' ')} · {event.note}</p>)}
           <p>{row.details}</p>

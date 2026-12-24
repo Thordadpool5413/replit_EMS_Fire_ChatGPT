@@ -18,7 +18,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { useNationalSourceDirectory } from '../hooks/useNationalSourceDirectory';
-import { activeDirectoryServiceFilter, filterProviders, loadClassifiedProviderCatalog, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
+import { activeDirectoryServiceFilter, directoryMatch, filterProviders, loadClassifiedProviderCatalog, loadProviderCatalog, type DirectoryProvider,type DirectoryServiceFilter } from '../services/providerCatalog';
 import {DirectoryServiceFilters} from './DirectoryServiceFilters';
 import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
@@ -106,6 +106,7 @@ export function DepartmentResults({
     () =>
       filterProviders(query.data?.records ?? [], {...scope,documentedCountyOnly:Boolean(evidenceCategory||scope.serviceFilter?.review)}).filter(row=>!evidenceCategory||(!unavailableEvidence.includes(row.ref.state)&&Boolean(evidenceIndex.data?.byState[row.ref.state]?.[row.ref.source+'/'+row.ref.id]?.includes(evidenceCategory)))).sort(
         (a, b) =>
+          directoryMatch(a,scope.query).rank-directoryMatch(b,scope.query).rank ||
           a.name.localeCompare(b.name) ||
           a.ref.state.localeCompare(b.ref.state) ||
           a.ref.id.localeCompare(b.ref.id),
@@ -147,7 +148,7 @@ export function DepartmentResults({
       </details>}
       <div className="dd-count" role="status" data-testid="public-provider-count">
         <Building2 size={16} />
-        <strong>{matches.length.toLocaleString()}</strong>{' '}
+        Public registry · <strong>{matches.length.toLocaleString()}</strong>{' '}
         {matches.length === 1 ? 'department' : 'departments'}
         {query.data?.failed.length||unavailableEvidence.length ? ' in loaded states with available matching evidence' : ''}
       </div>
@@ -156,10 +157,12 @@ export function DepartmentResults({
       <ul className={compact?'space-y-2':('dd-cards' + (scope.countyFips ? ' county-provider-cards' : ''))}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
           const key = [row.ref.state, row.ref.source, row.ref.id].join('/');
+          const reason=directoryMatch(row,scope.query).label;
+          const matchLabel=reason&&<p className="text-xs font-medium break-words">{reason}</p>;
           if(compact)return <li key={key} className="pr-source-tile" data-testid="public-provider-result">
             <a href={providerProfileHref(row.ref)+(evidenceCategory?'#'+evidenceCategorySections[evidenceCategory]:'')}>{row.name}</a>
             <p>{scope.countyFips?row.ref.state+' · County association '+scope.countyFips:[row.city,row.ref.state].filter(Boolean).join(', ')} · {row.kind}</p>
-            <DirectoryDesignation row={row}/>
+            {matchLabel}<DirectoryDesignation row={row}/>
           </li>;
           const local =
             scope.countyFips &&
@@ -184,6 +187,7 @@ export function DepartmentResults({
           );
           return (
             <li key={key} data-testid="public-provider-result">
+              {matchLabel}
               <ServiceBrief
                 workspaceFacts={workspaceFactsFor(row.ref, actions.agencies)}
                 record={row.ref}

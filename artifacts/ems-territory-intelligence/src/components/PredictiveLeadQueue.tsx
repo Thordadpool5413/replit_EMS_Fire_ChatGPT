@@ -498,7 +498,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                 }`}
               >
                 <span>All</span>
-                <span className="pi-data-number text-[11px] opacity-75">({geographicScopePool.length.toLocaleString()})</span>
+                <span className="pi-data-number text-[11px] opacity-75">({geographicScopePool.length.toLocaleString()} saved)</span>
               </button>
               <button
                 type="button"
@@ -512,7 +512,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               >
                 <Siren className="w-3.5 h-3.5 shrink-0" />
                 <span>EMS</span>
-                <span className="pi-data-number text-[11px] opacity-80">({emsCount.toLocaleString()})</span>
+                <span className="pi-data-number text-[11px] opacity-80">({emsCount.toLocaleString()} saved)</span>
               </button>
               <button
                 type="button"
@@ -526,7 +526,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               >
                 <Flame className="w-3.5 h-3.5 shrink-0" />
                 <span>Fire</span>
-                <span className="pi-data-number text-[11px] opacity-80">({fireCount.toLocaleString()})</span>
+                <span className="pi-data-number text-[11px] opacity-80">({fireCount.toLocaleString()} saved)</span>
               </button>
             </div>
 
@@ -542,7 +542,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               aria-label="Filter by State"
               className="h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
             >
-              <option value="all">All 50 States ({agencies.length.toLocaleString()})</option>
+              <option value="all">All states and DC ({agencies.length.toLocaleString()} saved)</option>
               {all50StatesList.map((st) => (
                 <option key={st.code} value={st.code}>
                   {st.state} ({st.code})
@@ -582,7 +582,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
               <span className="pi-data-number font-bold text-slate-900 dark:text-white">
                 {filteredAgencies.length.toLocaleString()}
               </span>
-              <span>results</span>
+              <span>saved results</span>
             </div>
           </div>
 
@@ -705,7 +705,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  All ({geographicScopePool.length.toLocaleString()})
+                  All ({geographicScopePool.length.toLocaleString()} saved)
                 </button>
                 <button
                   onClick={() => { setSelectedCategory('ems'); setCurrentPage(1); }}
@@ -715,7 +715,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  EMS ({emsCount.toLocaleString()})
+                  EMS ({emsCount.toLocaleString()} saved)
                 </button>
                 <button
                   onClick={() => { setSelectedCategory('fire'); setCurrentPage(1); }}
@@ -725,7 +725,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Fire ({fireCount.toLocaleString()})
+                  Fire ({fireCount.toLocaleString()} saved)
                 </button>
               </div>
 
@@ -1664,7 +1664,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
           </h3>
           <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
             {searchTerm.trim()
-              ? 'The query returned no matches within the selected geography and filters. Clear the query or broaden the search.'
+              ? 'Public department matches appear separately above. These filters found no saved accounts.'
               : selectedState !== 'all' || selectedCounty !== 'all' || selectedCity !== 'all'
                 ? 'The selected geography has no matching local records. Search all agencies or clear the geographic filters.'
                 : 'Results reflect your active category and account filters. Clear filters to search the available agency records again.'}

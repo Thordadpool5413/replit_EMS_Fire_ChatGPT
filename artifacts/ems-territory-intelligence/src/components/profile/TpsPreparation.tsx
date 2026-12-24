@@ -4,7 +4,7 @@ import React,{useState} from 'react';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
 import {useOpportunityClock} from '../../hooks/useOpportunityDay';
 import {useProviderSourceContext} from './useProviderSourceContext';
-import {tpsPreparation,tpsServicePreparation,type TpsField} from '../../services/tpsPreparation';
+import {missingPaymentHistory,tpsPreparation,tpsServicePreparation,type TpsField} from '../../services/tpsPreparation';
 
 export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef;add:(field:TpsField,text:string)=>void;hasAction:boolean}){
  const query=useProviderSourceContext(record);
@@ -21,6 +21,10 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  if(query.isPending)return <p role="status">Loading product research…</p>;
  if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
  return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
+  {missingPaymentHistory(query.data,record).map(item=><div key={item.npi} className="border-b py-2">
+   <p>{item.question}</p>
+   <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',item.question)}>Add billing question to TPS</button>
+  </div>)}
   <ProviderFieldChecks context={query.data} record={record} add={text=>add('hypothesis',text)}/>
   <details className="border-b py-2" data-testid="tps-service-review">
    <summary>Verify service scope {services?'('+services.length+')':''}</summary>

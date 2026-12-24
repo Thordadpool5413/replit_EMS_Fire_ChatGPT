@@ -312,3 +312,7 @@ The retained archive contains 3,016 station rows with a level across 53,087 sour
 ### Provider scope, clinical denominators and evidence review
 
 The baseline has 245 quality-category projections, including 228 with medical oversight but no brief quality metric. Seventeen profiles carry brief quality and 15 carry structured clinical observations. No provider-specific pediatric cohort is demonstrated by that baseline. Resolve the reporting agency and cohort from retained records. A single station candidate or a billing relationship cannot supply those results. No paired live database snapshots are available in the verified public build.
+
+### Provider evidence and account preparation, December 24
+
+Review held relationships against independent identifiers. Obtain age-specific cohorts and denominators where applicable. Verify device delivery, program allocation, purchasing authority and reporting years. Keep unknown eligibility open. No production write or publication is part of this pass.

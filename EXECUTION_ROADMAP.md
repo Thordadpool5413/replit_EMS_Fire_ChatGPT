@@ -366,3 +366,7 @@ Connect the original HIFLD EMS flag, level, license and specialty to station his
 ### Provider scope, clinical denominators and evidence review
 
 Use Department field review to isolate medical conflicts, provisional roles and missing clinical counts. Inspect device evidence and purchasing decisions alongside the annual payer history. Recheck archived main and central station labels under existing operator constraints. Review production claim differences only from authorized snapshots.
+
+### Provider evidence and account preparation, December 24
+
+Reconcile retained station history with exclusive operator evidence. Review the unique candidate queue by provider. Keep clinical outcomes, payer identities and equipment project allocations separate during account preparation. Verify the release independently of the workspace build.

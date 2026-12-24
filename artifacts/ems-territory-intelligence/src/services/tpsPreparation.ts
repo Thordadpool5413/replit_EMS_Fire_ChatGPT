@@ -52,3 +52,17 @@ export function tpsServicePreparation(context:SourceContext|undefined,expected:P
    draft:[o.question,o.detail,o.limitation,reference].join(' · ')};
  });
 }
+
+/** Identity-only records support questions, never claim amounts or commercial scoring. */
+export function missingPaymentHistory(context:SourceContext|undefined,expected:ProviderRef){
+ if(!context||!sameProvider(context.provider.ref,expected)||context.unavailable?.length)return [];
+ const ids=new Set<string>(),reported=new Set<string>();
+ for(const o of context.observations){
+  if(o.scope!=='billing-organization')continue;
+  const npi=o.fields.find(f=>f.field==='npi')?.value;
+  if(typeof npi!=='string'||!/^\d{10}$/.test(npi))continue;
+  if(o.groupId==='medicaid'||(o.groupId==='payment-identity'&&o.fields.some(f=>f.field==='hasRetainedYears'&&f.value===true)))reported.add(npi);
+  if(o.kind==='metadata'&&o.groupId==='payment-identity'&&o.fields.some(f=>f.field==='hasRetainedYears'&&f.value===false))ids.add(npi);
+ }
+ return [...ids].filter(npi=>!reported.has(npi)).sort().map(npi=>({npi,question:'Which payer and reporting years does billing NPI '+npi+' cover for this department? No retained annual Medicaid figures. Confirm the operating agency separately.'}));
+}

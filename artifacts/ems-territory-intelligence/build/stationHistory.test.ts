@@ -304,7 +304,7 @@ test('a historical company and department pair requires a unique jurisdiction, e
  assert.equal(run()?.identityBasis,'archive_hq_line');
  assert.equal(run()?.stationId,undefined);
  assert.equal(run()?.figures.Trucks,1);
- for(const patch of [{NAME:'South Alpine Fire Department'},{NAME:'Alpine Fire Protection District'},{NAME:'Alpine Fire Company 4'},{FDID:'99999'},
+ for(const patch of [{NAME:'South Alpine Fire Department'},{NAME:'Alpine Fire Protection District'},{NAME:'Alpine Fire Department 4'},{FDID:'99999'},
   {ZIP:'32902'},{COUNTY:'Elsewhere'},{ADDRESS:'12 Main St'},{ADDRESS2:'Unit A'},{PHONELOC:'NO'},{TELEPHONE:'3215559999'}])
   assert.equal(run(patch),undefined);
  assert.equal(run({},true),undefined);

@@ -1,3 +1,4 @@
+import {missingPaymentHistory} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {loadSupplementalPublicEvidence} from '../artifacts/ems-territory-intelligence/src/services/supplementalPublicEvidence';
 /** Run with (cd scripts && node --import tsx check-department-workflows.mts) after the national build.
  * Checks public service, activity, award, equipment and billing evidence. Never opens a production workspace. */
@@ -82,7 +83,7 @@ const printedAwards=new Map<string,string>();
 let printedCents=0;
 const reviewed=new Map<string,string>();
 const auditDir=resolve(import.meta.dirname,'../generated-artifacts/provider-intelligence');
-const reviewCounts={documented:0,provisional:0,unknown:0,sourceReportedOutside:0,conflict:0,withCohort:0,withPediatric:0,deviceHistory:0,procurementDecisions:0};
+const reviewCounts={billingQuestions:0,partialOutcomeProfiles:0,projectRows:0,documented:0,provisional:0,unknown:0,sourceReportedOutside:0,conflict:0,withCohort:0,withPediatric:0,deviceHistory:0,procurementDecisions:0};
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -128,10 +129,16 @@ for(const state of Object.keys(stateFips)){
    assert.equal(assessment.denominator,expected?.presentMetrics.includes('clinicalCohortDenominator'),route);
    assert.equal(assessment.clinical,expected?.presentMetrics.includes('providerClinicalObservation'),route);
   }
+  const missingYears=missingPaymentHistory(c,ref);
+  assert.deepEqual(missingPaymentHistory(c,{...ref,id:'unrelated'}),[],route);
+  for(const item of missingYears)assert.ok(loadedBrief.payments.some(pay=>pay.npi===item.npi&&pay.years&&!Object.keys(pay.years).length),route);
+  reviewCounts.billingQuestions+=missingYears.length;
+  reviewCounts.partialOutcomeProfiles+=Number(assessment.incompleteOutcomes>0);
   reviewCounts[assessment.status]++;
   reviewCounts.withCohort+=Number(assessment.denominator);
   reviewCounts.withPediatric+=Number(assessment.pediatric);
   reviews.push({route,medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
+   incompleteOutcomes:assessment.incompleteOutcomes,processes:assessment.processes,outcomes:assessment.outcomes,billingQuestions:missingYears.map(r=>r.question),
    pediatricCohort:assessment.pediatric?'reported':'unknown',missingDesignation:flags.designation,missingClinicalLevel:flags.clinical,
    missingTransport:flags.transport,deviceRecords:equipment,documentMentions:documents,hasClaims:!!loadedBrief.facts.some(f=>f.kind==='claims'),
    hasFunding:flags.funding,hasPurchasing:flags.purchasing,questions:assessment.questions,production:'unverified'});
@@ -314,6 +321,12 @@ for(const state of Object.keys(stateFips)){
   }
   if(loadedBrief.evidence?.equipment?.length){
    assert.ok(overview.includes('Device history and purchasing evidence'),route);
+   for(const row of loadedBrief.evidence.equipment){
+    const project=row.assetContext?.capitalProject;
+    if(!project)continue;
+    assert.ok(overview.includes(escaped(project.projectId)),route+' equipment project');
+    reviewCounts.projectRows++;
+   }
    reviewCounts.deviceHistory++;
   }
   if(loadedBrief.evidence?.procurement?.length){
@@ -459,6 +472,7 @@ assert.equal(totals.alsTransport,national.pairs['ALS/Transport']);
 // of the UI filtering. A review question cannot authorize an account link.
 const reconciliation=read('reconciliation-national');
 const archivedServiceRoutes=new Set<string>(),archivedLevelRoutes=new Set<string>(),archivedSpecialtyRoutes=new Set<string>();
+const identityQueue=new Map<string,{dataset:string;id:string;reason:string}[]>();
 const heldStatuses=['identity_unresolved','identity_conflict','geography_unresolved','review_required','ambiguous'];
 for(const [dataset,summary] of Object.entries(reconciliation.national) as [string,Record<string,number>][]){
  const expected=heldStatuses.reduce((n,status)=>n+summary[status],0);
@@ -506,7 +520,11 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
   totals.heldCandidates[candidateGroup(row)]++;
   if(row.candidates?.length===1){
    const target=row.candidates[0];
-   assert.ok(routes.has(target.state+'/'+target.route),dataset+' '+row.id);
+   const destination=target.state+'/'+target.route;
+   assert.ok(routes.has(destination),dataset+' '+row.id);
+   const queue=identityQueue.get(destination)??[];
+   queue.push({dataset,id:row.id,reason:row.stationReviewGap??row.status});
+   identityQueue.set(destination,queue);
    if(dataset==='historical-stations'){
     const reported=row.stationObservation.reportedFdid.trim();
     const key=stationReview(row);
@@ -537,6 +555,11 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  assert.equal(checked,expected,dataset);
  totals.heldRecords+=checked;
 }
+assert.equal([...identityQueue.values()].reduce((n,rows)=>n+rows.length,0),totals.heldCandidates.one);
+if(existsSync(auditDir))writeFileSync(join(auditDir,'unconfirmed-candidates.json'),JSON.stringify({
+ scope:'One candidate only. No accepted assignments, claims, equipment or score inputs.',
+ byCandidateRoute:Object.fromEntries(identityQueue)
+})+'\n');
 assert.equal(Object.values(totals.heldCandidates).reduce((n,c)=>n+c),totals.heldRecords);
 assert.equal(Object.values(totals.equipmentCandidates).reduce((n,c)=>n+c),totals.unlinkedReferences);
 // Rebuild commercial denominators from individual source records without

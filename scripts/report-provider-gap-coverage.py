@@ -27,18 +27,21 @@ def write(path, data):
     path.write_text(json.dumps(data, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def scope_progress(metrics, scopes, present):
+def scope_progress(metrics, scopes, present, state=None):
     """Screen source presence only. Neither applicability nor clinical completeness is certified."""
     result = {}
     for scope, status in scopes.items():
         fields = {field for field, group in metrics.items() if group == scope}
         if not fields:
             continue
+        restricted = {"officialMoCredential": "MO", "waLocallySetAmbulanceRates": "WA"}
+        outside = {f for f in fields if f in restricted and state and restricted[f] != state and f not in present}
+        fields -= outside
         observed = fields & present
         target = (9 * len(fields) + 9) // 10
-        result[scope] = dict(status=status, observed=len(observed), tracked=len(fields),
+        result[scope] = dict(status=status, observed=len(observed), tracked=len(fields), outsideJurisdiction=sorted(outside),
                              missing=sorted(fields - present),
-                             additionalTo90=max(0, target - len(observed)) if status == "documented" else None)
+                             additionalTo90=max(0, target - len(observed)) if fields and status == "documented" else None)
     return result
 
 
@@ -75,7 +78,7 @@ def reconcile(report, ledger_dir, output_dir):
             require(set(scopes) == set(SCOPES) and all(s in STATUSES for s in scopes.values()), "Invalid scope: " + key)
             present = set(entry["presentMetrics"])
             require(len(present) == len(entry["presentMetrics"]) and present <= set(metrics), "Invalid evidence fields: " + key)
-            progress[key] = scope_progress(metrics, scopes, present)
+            progress[key] = scope_progress(metrics, scopes, present, st)
             pending = []
             outside = []
             for metric, scope in metrics.items():

@@ -5,6 +5,7 @@ import { hasMappedAfgAward, hasMappedFederalGrantStatus } from '../data/agencyFa
 export interface PulseIqFactorBreakdown {
   id: string;
   name: string;
+  supported?: boolean;
   weightPct: number;
   componentScore: number;
   pointsContributed: number;
@@ -93,6 +94,7 @@ export function explainAgencyScore(
     }
     return {
       id: factor.key,
+      supported: factor.inputs.length>0&&factor.inputs.every(input=>!input.usedDefault),
       name: factor.label,
       weightPct: factor.weightPct,
       componentScore: factor.baseScore,
@@ -109,4 +111,17 @@ export function explainAgencyScore(
     priorityTier: finalScore >= 88 ? 'Tier 1 Prime Target' : finalScore >= 78 ? 'Tier 2 Active Target' : 'Tier 3 Standard',
     factors
   };
+}
+
+/** Diagnostic only. Keep the calibrated score and ranking unchanged. */
+export function supportedWeight(factors:Pick<PulseIqFactorBreakdown,'weightPct'|'supported'|'componentScore'|'name'>[]){
+ const active=factors.filter(f=>Number.isFinite(f.weightPct)&&f.weightPct>0);
+ const known=active.filter(f=>f.supported===true&&Number.isFinite(f.componentScore));
+ const sum=(rows:typeof active)=>rows.reduce((n,r)=>n+r.weightPct,0);
+ const weight=sum(known),total=sum(active);
+ return {
+  percent:total?100*weight/total:null,
+  observedAverage:weight?known.reduce((n,r)=>n+r.componentScore*r.weightPct,0)/weight:null,
+  missing:active.filter(r=>!known.includes(r)).sort((a,b)=>b.weightPct-a.weightPct).map(r=>r.name)
+ };
 }

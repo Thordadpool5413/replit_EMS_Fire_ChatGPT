@@ -18,7 +18,7 @@ import { PulseIqTooltipFactorDetails } from '../components/PulseIqScoreTooltip';
 import { PulseIqRegionalTooltipFactors } from '../components/PulseIqRegionalTooltipFactors';
 import { PulseIqMethodologyFactors } from '../components/UnderstandingPulseIqModal';
 import { PulseIqLeadFactorBars } from '../components/PulseIqLeadFactorBars';
-import { explainAgencyScore } from './pulseIqExplanation';
+import { explainAgencyScore, supportedWeight } from './pulseIqExplanation';
 import {
   calculatePulseIqContributions,
   calculateScore,
@@ -1025,4 +1025,13 @@ test('PulseIQ rounds once across fleet, clinical, grant and software thresholds'
   }
  }
  assert.equal(cases,1008);
+});
+
+test('supported weight preserves known zero and separates unknowns from rank',()=>{
+ const a={name:'Fleet',weightPct:40,supported:false,componentScore:0};
+ const b={name:'Clinical',weightPct:60,supported:true,componentScore:80};
+ assert.deepEqual(supportedWeight([a,b]),{percent:60,observedAverage:80,missing:['Fleet']});
+ assert.equal(supportedWeight([a]).observedAverage,null);
+ assert.equal(supportedWeight([{...a,weightPct:0}]).percent,null);
+ assert.equal(supportedWeight([{...a,supported:true}]).observedAverage,0);
 });

@@ -663,3 +663,7 @@ Local Node checks exercised the compound station label and competing identities.
 ### Provider scope, clinical denominators and evidence review
 
 The retained baseline is cbd959e55619417a65cd7207db779a2172ff2e55. Local node --test scripts/compare-saved-claims.test.mjs passed on isolated fixtures for moved keys, matching claim sets, unresolved records, duplicates and missing files. Compare authorized identity-claim arrays offline with node scripts/compare-saved-claims.mjs development.json production.json. Exit 1 indicates differences or unresolved identity, exit 2 invalid input. Results only describe supplied claims. No production connection, user records or deployment changes. The national department workflow compares every route to the independent Python medical ledger and emits provider-review state files in the CI artifact.
+
+### Provider evidence and account preparation, December 24
+
+The baseline a803e25c ledger covers 45,581 public profiles. Applying jurisdiction restrictions to the tracked indicators yielded zero directory and zero billing profiles at 90% and two medical profiles at 90% among 18,564 with documented scope. These counts measure indicator presence only. The local station and scoring fixtures passed. Release checks and live verification are independent.

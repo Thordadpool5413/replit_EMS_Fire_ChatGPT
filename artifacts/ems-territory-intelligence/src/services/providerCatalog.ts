@@ -130,6 +130,20 @@ export function loadProviderCatalog(state: string, refresh = false) {
   return task;
 }
 
+/** Rank only after filtering. Preserve secondary station and source matches, with their basis. */
+export function directoryMatch(row: DirectoryProvider, query?: string) {
+  const q=query?.trim().toLowerCase().replace(/\s+/g,' ');
+  if (!q) return {rank:0,label:''};
+  const name=row.name.toLowerCase(), city=row.city.toLowerCase();
+  if (row.ref.id.toLowerCase()===q||row.zip===q||name===q) return {rank:0,label:'Exact name, ZIP or ID'};
+  if (city===q) return {rank:1,label:'City match'};
+  if (name.includes(q)) return {rank:2,label:'Department name'};
+  if (row.aliases?.some(a=>a.toLowerCase().includes(q))) return {rank:3,label:'Alternate name'};
+  if (city.includes(q)||row.address?.toLowerCase().includes(q)) return {rank:4,label:'Location match'};
+  if (row.otherPlaces?.some(place=>place.city.toLowerCase().includes(q))) return {rank:5,label:'Additional location'};
+  return {rank:6,label:'Other matching terms in directory or service records'};
+}
+
 export function filterProviders(
   rows: DirectoryProvider[],
   scope: {
@@ -177,7 +191,7 @@ export function filterProviders(
       .toLowerCase();
     return words.every((word) => searchable.includes(word));
   });
-  return matches.filter((row) => {
+  const unique = matches.filter((row) => {
     if (row.ref.state !== 'MA' || row.ref.source !== 'state-ems') return true;
     const canonicalKey = profileSourceKey(departmentProfile(row.ref));
     const sourceKey = profileSourceKey(row.ref);
@@ -185,6 +199,9 @@ export function filterProviders(
       (other) => other !== row && profileSourceKey(departmentProfile(other.ref)) === canonicalKey,
     );
   });
+  if(!words.length)return unique;
+  return unique.map(row=>({row,rank:directoryMatch(row,scope.query).rank}))
+    .sort((a,b)=>a.rank-b.rank).map(item=>item.row);
 }
 
 // A failed detail lookup does not invalidate a separately loaded canonical

@@ -270,3 +270,10 @@ test('EMS service search includes reported Fire capabilities without relabeling 
   assert.deepEqual(filterProviders(rows,{...scope,serviceFilter:{...serviceFilter,context:'ems-only'}}),[]);
   assert.equal(fire.kind,'fire');
 });
+
+test('city matches precede additional locations and scattered terms without changing inputs',()=>{
+ const row=(id:string,name:string,city:string):DirectoryProvider=>({ref:{source:'registry',state:'FL',id},name,city,zip:'33401',county:'12099',kind:'fire'});
+ const rows=[row('1','West Fire','Palm Beach'),{...row('2','A Fire','Elsewhere'),otherPlaces:[{city:'West Palm Beach',county:'12099',basis:'Station'}]},row('3','Z Fire','West Palm Beach')];
+ assert.deepEqual(filterProviders(rows,{category:'all',query:'west  palm beach'}).map(r=>r.ref.id),['3','2','1']);
+ assert.deepEqual(rows.map(r=>r.ref.id),['1','2','3']);
+});

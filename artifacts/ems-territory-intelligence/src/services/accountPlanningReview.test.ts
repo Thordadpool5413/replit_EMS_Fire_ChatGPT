@@ -1,3 +1,4 @@
+import {missingPaymentHistory} from './tpsPreparation';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {accountEvidenceReview,reviewGaps} from './accountEvidenceReview';
@@ -88,4 +89,16 @@ test('agency alerts, case counts and response times retain their individual revi
  const reviews=accountEvidenceReview({provider:{ref},observations} as SourceContext,ref);
  assert.deepEqual(reviews.map(r=>r.label),['Clinical alerts','Cardiac arrest volume','Response timing']);
  assert.match(reviews[1].draft,/denominator/);
+});
+
+test('question-only billing links require a matching provider and successful data load',()=>{
+ const ref:ProviderRef={source:'registry',state:'FL',id:'usfa:FL:12345'};
+ const link={scope:'billing-organization',kind:'metadata',groupId:'payment-identity',fields:[
+  {field:'npi',value:'1234567890'},{field:'hasRetainedYears',value:false}
+ ]} as unknown as SourceObservation;
+ const c={provider:{ref},observations:[link,link],unavailable:[]} as unknown as SourceContext;
+ assert.equal(missingPaymentHistory(c,ref).length,1);
+ assert.deepEqual(missingPaymentHistory(c,{...ref,state:'OH'}),[]);
+ assert.deepEqual(missingPaymentHistory({...c,unavailable:['Medicaid payments']},ref),[]);
+ assert.deepEqual(missingPaymentHistory({...c,observations:[link,{...link,groupId:'medicaid',kind:'observation'}]},ref),[]);
 });

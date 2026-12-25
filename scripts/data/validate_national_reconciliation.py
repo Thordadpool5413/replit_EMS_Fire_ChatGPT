@@ -884,7 +884,16 @@ def validate(d):
                     assert claimed and provider==entry["claimedKey"]=="FDID:"+st+":"+claimed
                 label=historical_operator_form(original["NAME"],True)
                 owner=catalog_names[native_routes[provider]]
-                assert unique_operators[owner]==1 and "fire" in label.split()
+                # A raw fire-station suffix can leave only a place after stripping.
+                # Rebuild this special case from the source, never from a proposed route.
+                station_form=re.fullmatch(r"(.+?) (?:volunteer )?fire station(?: (?:no |number )?[0-9]+[a-z]?)?",hq_name(original["NAME"]))
+                station_pair=bool(station_form and station_form[1]==hq_words(original["CITY"]) and
+                                  owner==station_form[1]+" fire department" and headquarters_stem(owner)==station_form[1])
+                assert unique_operators[owner]==1
+                if station_pair:
+                    assert basis=="archive_hq_line"
+                else:
+                    assert "fire" in label.split()
                 assert not set(label.split()).intersection({"engine","ladder","station","headquarters"})
                 assert re.search("[a-z]",re.sub(r"\b(city|town|township|village|county|fire|protection|department|rescue|district|volunteer|station|ems|emergency|service|services|company|association|inc|of|the|no|number)\b","",label))
                 usfa=registry_sites[address]
@@ -897,7 +906,13 @@ def validate(d):
                     if basis=="archive_hq_line":
                         stem=headquarters_stem(owner)
                         city=hq_words(original["CITY"])
-                        if label==city+" city fire department" and owner==city+" fire department":
+                        if station_pair:
+                            qualifiers=("city","municipal","township","town","village","community","rural","area")
+                            assert place_stems[expand_place(city)]+sum(place_stems[expand_place(city+" "+q)] for q in qualifiers)==1
+                        elif stem and ((label==stem+" fire ems department" and owner==stem+" fire department") or
+                                       (label==stem+" fire rescue district" and owner==stem+" fire district")):
+                            assert headquarters_stems[stem]==1 and place_stems[expand_place(stem)]==1
+                        elif label==city+" city fire department" and owner==city+" fire department":
                             assert len(city)>=3 and place_stems[expand_place(city)]==1
                             assert not place_stems[expand_place(city+" city")]
                         elif (city+" fire department" in {label,owner} and

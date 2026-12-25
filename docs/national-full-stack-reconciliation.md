@@ -232,3 +232,9 @@ See the national coverage and eligibility reports. The comparisons apply to loca
 ### Operator identity, federal recipients and account evidence
 
 Local Node checks passed for the restricted station form, exact project authority and owner separation, the retained case counts and the federal field and UEI filters. The national preview reports aggregate historical candidates per state. Keep supplier, project, owner, recipient and operating department distinct. Dated coverage and warranty facts support discovery questions only. Verify the full national build and the rendered workflow before releasing an updated operator rule.
+
+### National preview and validation
+
+The retained build on 842aad9d measured 18 additional historical operator rows across Arkansas (7), Iowa (3), Kentucky (1), Michigan (1) and Ohio (6). The source FDID, native headquarters street, department phone, county, city and ZIP must agree without competing site evidence. Reconstruct those checks in the independent national validator. The expected historical detail input rises from 17,020 to 17,038. No truck counts, active station IDs, equipment ownership or clinical designations are inferred.
+
+The typecheck correction passed. The next gate detected a changed Virginia clinical input checksum. National counts, county entries and all other eligibility report data were unchanged. The retained equipment review records award references separately from provider-associated inventory. Keep all pending source links outside the provider score. The 28 of 28 Fairfax survivors appear as a separate contextual count under the same reporting period, preserving a single scored discharge population. The Lauderhill total remains independent of the unknown ROSC denominator. The existing eligibility baseline remains in place.

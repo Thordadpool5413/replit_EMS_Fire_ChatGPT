@@ -269,8 +269,6 @@ export function matchHistoricStations(
   usfaHeadquarters:ReadonlyMap<string,NativeUsfaHeadquarters>=new Map(),
   legacy:readonly LegacyParent[]=[],
   index?:OperatorIndex,
-  // Keep recovered rows out of delivery until the nationwide preview is reconciled.
-  includeStationAliases=false,
 ) {
   const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string; unit:string|null }[]>();
   for (const parent of parents) {
@@ -319,7 +317,6 @@ export function matchHistoricStations(
     operators.set(norm,(operators.get(norm)??0)+1);
   }
   const results: Record<string, ArchivedStation[]> = {};
-  let previewCount=0;
   for (const r of sites) {
     const k = siteKey(r.ADDRESS, r.CITY, r.ZIP);
     const matched = k ? sourceSites.get(k) : undefined;
@@ -449,11 +446,7 @@ export function matchHistoricStations(
       return undefined;
     };
     const sameId=!!claimed&&claimed===sole&&!!own;
-    const review=sameId?gap():undefined;
-    const preview=!includeStationAliases&&sameId&&(stationPair||servicePair);
-    if(preview&&review===undefined&&!exact&&!paired&&!additional&&!retiredSite&&!sharedRecovery&&
-      !stationLabelRecovery&&!operatorFormRecovery&&!hqRecovery&&!siteBasis)previewCount++;
-    const stationReviewGap=preview?'operator':review;
+    const stationReviewGap=sameId?gap():undefined;
     const phoneBasis=sameId&&!stationReviewGap?(variant?'archive_hq_line':'archive_operator_line'):undefined;
     const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':siteBasis??phoneBasis;
     if (!basis || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
@@ -497,7 +490,6 @@ export function matchHistoricStations(
       identityBasis:basis,
     });
   }
-  if(previewCount)console.info('Historical operator preview',state,previewCount);
   return results;
 }
 

@@ -429,7 +429,7 @@ test('a station or restricted service label requires a unique jurisdiction, exac
   if(competing)providers.set('FDID:FL:99999','Alpine Township Fire Department');
   const hq=new Map([[canonical,{name,state:'FL',city:'Alpine',zip:'32901',street:'10 Main St'}]]);
   const source=row({NAME:'Alpine Volunteer Fire Station 7',CITY:'Alpine',COUNTY:'TEST',...patch});
-  return matchHistoricStations('FL',[source],[],providers,[],new Map(),accepted?hq:new Map(),[],proof,true)[canonical]?.[0];
+  return matchHistoricStations('FL',[source],[],providers,[],new Map(),accepted?hq:new Map(),[],proof)[canonical]?.[0];
  };
  assert.equal(run()?.identityBasis,'archive_hq_line');
  assert.equal(run()?.stationId,undefined);

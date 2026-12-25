@@ -86,6 +86,7 @@ const reviewed=new Map<string,string>();
 const auditDir=resolve(import.meta.dirname,'../generated-artifacts/provider-intelligence');
 const reviewCounts={billingQuestions:0,partialOutcomeProfiles:0,projectRows:0,documented:0,provisional:0,unknown:0,sourceReportedOutside:0,conflict:0,withCohort:0,withPediatric:0,deviceHistory:0,procurementDecisions:0};
 const stationEvidence:Record<string,unknown[]>={};
+const unlinkedEquipment:{dataset:string;id:string;state:string;status:string;kind:string;families:string[];questions:string[]}[]=[];
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -163,14 +164,14 @@ for(const state of Object.keys(stateFips)){
    identityNpis:facts!.sources?.filter(src=>src.key.startsWith('NPI:')).map(src=>src.key.slice(4)),
    linkedGroups:rows,
    clinicalMeasures:loadedBrief.evidence?.quality?.map(m=>({label:m.label,value:m.value,format:m.format,comparison:m.reportedComparison,
-    period:m.reportingPeriod,observation:m.clinicalObservation,missing:measureGaps(m),source:m.source.label,date:m.source.date})),
+    period:m.reportingPeriod,observation:m.clinicalObservation,missing:measureGaps(m),source:m.source.label,date:m.source.date,context:m.context,url:m.source.url})),
    tier:tier&&{...tier,name:p.name,city:p.city,county:p.county,kind:p.kind,
     reportedClinical:s!.clinical,reportedTransport:s!.transport,observations:s!.observations},tierFollowUp:!!flags.tierFollowUp,
    outcomeReview:(loadedBrief.evidence?.quality??[]).filter(m=>m.clinicalObservation?.kind==='outcome').map(m=>({
     measure:m.clinicalObservation!.measureId,period:m.reportingPeriod,missing:outcomeGaps(m)})),
    deviceReview:(loadedBrief.evidence?.equipment??[]).map(row=>({category:row.category,status:row.status,sourceDate:row.source.date,
     model:row.model,manufacturer:row.manufacturer??row.brand,serviceTerm:row.assetContext?.serviceTerm,allocations:row.assetContext?.allocations?.length,
-    events:row.assetContext?.events,sourceLabel:row.source.label,quantityBasis:row.assetContext?.quantityBasis,reportedQuantity:row.quantity,
+    events:row.assetContext?.events,sourceLabel:row.source.label,sourceUrl:row.source.url,quantityBasis:row.assetContext?.quantityBasis,reportedQuantity:row.quantity,
     purchase:row.lastPurchasedOn,owner:row.owner,serviceEnds:row.serviceEnds,warrantyEnds:row.warrantyEnds,
     projectRelationship:row.assetContext?.capitalProject?.relationship,projectAuthority:row.assetContext?.capitalProject?.authority,
     projectStage:row.assetContext?.capitalProject?.stage,projectDate:row.assetContext?.capitalProject?.eventOn,...deviceReview(row)})),medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
@@ -607,6 +608,7 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
    const kind=row.otherFundingObservation?.kind==='federal-contract'?'contract-recipient':'identity-review';
    assert.equal(equipmentFollowUp(kind,families).length,1+families.length,dataset);
    if(kind==='contract-recipient'&&row.status==='identity_unresolved')assert.equal(question.step,'recipient');
+   unlinkedEquipment.push({dataset,id:row.id,state:row.sourceState,status:row.status,kind,families,questions:equipmentFollowUp(kind,families)});
    totals.equipmentCandidates[candidateGroup(row)]++;
    totals.unlinkedReferences++;
   }
@@ -618,7 +620,8 @@ assert.equal([...identityQueue.values()].reduce((n,rows)=>n+rows.length,0),total
 if(existsSync(auditDir))writeFileSync(join(auditDir,'station-operator-history.json'),JSON.stringify(stationEvidence));
 if(existsSync(auditDir))writeFileSync(join(auditDir,'unconfirmed-candidates.json'),JSON.stringify({
  scope:'One candidate only. No accepted assignments, claims, equipment or score inputs.',
- byCandidateRoute:Object.fromEntries(identityQueue)
+ byCandidateRoute:Object.fromEntries(identityQueue),
+ unlinkedEquipment
 })+'\n');
 assert.equal(Object.values(totals.heldCandidates).reduce((n,c)=>n+c),totals.heldRecords);
 assert.equal(Object.values(totals.equipmentCandidates).reduce((n,c)=>n+c),totals.unlinkedReferences);

@@ -1,3 +1,5 @@
+import {ProviderCallPrep} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderCallPrep';
+import {providerCallPrep} from '../artifacts/ems-territory-intelligence/src/services/providerCallPrep';
 import {measureGaps,outcomeGaps,deviceReview,payerPeriods} from '../artifacts/ems-territory-intelligence/src/services/providerFollowUp';
 import {missingPaymentHistory} from '../artifacts/ems-territory-intelligence/src/services/tpsPreparation';
 import {loadSupplementalPublicEvidence} from '../artifacts/ems-territory-intelligence/src/services/supplementalPublicEvidence';
@@ -66,6 +68,7 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
 const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pediatricObservation:0,equipment:0,claims:0,funding:0,contacts:0,completeBriefLoads:0};
 const workflowDelivery:Record<string,number>={};
 let reviewProfiles=0;
+const callCounts={profiles:0,phones:0,oversight:0,billing:0,priority:0,priorityPhones:0,priorityPayments:0,prioritySpecialtyUnits:0,priorityAwards:0,priorityRescue:0,clinical:0,assets:0,documents:0,documentProfiles:0,awards:0,rescue:0};
 const factDelivery:Record<string,number>={};
 const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
 const totals={overviewProfiles:0,overviewClinical:0,overviewBillingLinksWithoutYears:0,overviewEarlierPaymentYears:0,overviewPayments:0,overviewQuestions:0,followUps:0,followUpsWithoutPoint:0,followUpsWithoutCounty:0,followUpsWithFunding:0,followUpsWithEquipment:0,
@@ -160,7 +163,54 @@ for(const state of Object.keys(stateFips)){
     assert.equal(g.BLS,total(['A0428','A0429']),route);
    }
   }
+  const callPrep=providerCallPrep(ref,s,loadedBrief);
+  const priority=!!(tier?.single||tier?.issue==='conflict');
+  assert.equal(callPrep?.issue,tier?.issue,route+' call issue');
+  if(equipment||documents||tier)assert.ok(callPrep,route+' missing call plan');
+  if(callPrep){
+   const html=renderToStaticMarkup(createElement(ProviderCallPrep,{plan:callPrep}));
+   for(const value of [callPrep.title,callPrep.reason,callPrep.ask,callPrep.request,callPrep.contact?.phone,callPrep.oversight?.name])
+    if(value)assert.ok(html.includes(escaped(value.trim())),route+' missing call detail');
+   for(const r of callPrep.reports){
+    assert.ok(html.includes(escaped(r.original)),route+' missing designation record');
+    if(r.credentialId)assert.ok(html.includes(escaped(r.credentialId)),route+' missing credential');
+   }
+   assert.equal(callPrep.billing.length,tier?.evidence.length??0,route);
+   for(const g of callPrep.billing){
+    const t=tier!.evidence.find(b=>b.npi===g.npi&&b.year===g.year)!;
+    assert.deepEqual([g.ALS,g.BLS,[...g.codes].sort()],[t.ALS,t.BLS,[...t.codes].sort()],route);
+    for(const row of g.other)assert.ok(html.includes(row.code),route+' other transport');
+    assert.ok(html.includes(escaped(g.name))&&html.includes(g.npi),route+' missing billing organization');
+    assert.deepEqual(g.medicaid,periods.find(x=>x.npi===g.npi)?.medicaid,route);
+    const published=loadedBrief.payments.find(p=>p.npi===g.npi)?.years?.[String(g.year)];
+    assert.deepEqual(g.paid&&[g.paid.lines,g.paid.cents],published,route);
+   }
+   if(documents&&!equipment)assert.ok(callPrep.documents.length,route+' missing purchasing prompts');
+   if(equipment)assert.equal(callPrep.documents.length,0,route);
+   assert.equal(new Set(callPrep.documents.map(d=>d.key)).size,callPrep.documents.length,route);
+   for(const d of callPrep.documents)for(const detail of [d.title,d.status,d.question,d.request,d.amountBasis])
+    if(detail)assert.ok(html.includes(escaped(detail)),route+' missing purchase evidence');
+   callCounts.profiles++;
+   callCounts.phones+=Number(!!callPrep.contact?.phone);
+   callCounts.oversight+=Number(!!callPrep.oversight);
+   callCounts.billing+=Number(!!tier);
+   callCounts.clinical+=Number(!!callPrep.clinical);
+   callCounts.assets+=Number(!!callPrep.assetSource);
+   callCounts.documentProfiles+=Number(!!callPrep.documents.length);
+   callCounts.documents+=callPrep.documents.length;
+   callCounts.awards+=Number(!!callPrep.award);
+   callCounts.rescue+=Number(!!callPrep.rescue);
+   if(priority){
+    callCounts.priority++;
+    for(const g of callPrep.billing)for(const r of g.other)if(r.code==='A0434')callCounts.prioritySpecialtyUnits+=r.units;
+    callCounts.priorityPhones+=Number(!!callPrep.contact?.phone);
+    callCounts.priorityPayments+=Number(callPrep.billing.some(g=>!!g.paid));
+    callCounts.priorityAwards+=Number(!!callPrep.award);
+    callCounts.priorityRescue+=Number(!!callPrep.rescue);
+   }
+  }
   reviews.push({route,name:p.name,city:p.city,periods,
+   callPrep:priority||equipment||documents||callPrep?.clinical?callPrep:undefined,
    identityNpis:facts!.sources?.filter(src=>src.key.startsWith('NPI:')).map(src=>src.key.slice(4)),
    linkedGroups:rows,
    clinicalMeasures:loadedBrief.evidence?.quality?.map(m=>({label:m.label,value:m.value,format:m.format,comparison:m.reportedComparison,
@@ -672,4 +722,4 @@ for(const group of ['historical-station-details','operations','official-enrollme
  assert.ok(workflowDelivery[group]>0,'Missing account review delivery for '+group);
 }
 assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
-console.log(JSON.stringify({...totals,reviewCounts,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));
+console.log(JSON.stringify({...totals,callCounts,reviewCounts,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

@@ -21,6 +21,7 @@ function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
   label:c.label,date:c.date,url:c.sourceUrl};
  const person=b.evidence?.contacts?.find(p=>p.name&&p.phone);
  if(person)return {name:person.name!,role:person.role,phone:person.phone,label:person.source.label,date:person.source.date,url:person.source.url};
+ return undefined;
 }
 
 /** Called only after canonical route and brief binding. No matching by name,

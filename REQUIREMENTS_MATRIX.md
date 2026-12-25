@@ -346,3 +346,7 @@ Partial. Department review separates missing level, missing transport, missing b
 ### Single designation review
 
 Partial. Department review groups single designation gaps, shows dated source labels and billing codes, and separates operator questions from current designations.
+
+### Operator history and provider evidence
+
+Partial. Identity resolution requires exclusive operator corroboration. Separate earlier transport billing from later no-medical reports. Preserve clinical cohort scope, device allocation status and payer-specific service units.

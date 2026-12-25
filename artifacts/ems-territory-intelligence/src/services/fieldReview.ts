@@ -33,6 +33,10 @@ export function tierReview(s:ProviderServiceClassification|undefined,rows:Billin
  const latestYear=Math.max(...evidence.map(e=>e.year));
  const latestUnits=evidence.reduce((sum,e)=>sum+(e.year===latestYear?e.ALS+e.BLS:0),0);
  const questions=[prompt[1]];
+ const noMedicalDates=s.observations.filter(o=>o.noMedical).map(o=>o.date);
+ const earlierBilling=issue==='conflict'&&s.noMedicalReported&&!s.conflictingMedicalScope&&
+  noMedicalDates.length>0&&noMedicalDates.every(date=>date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number(date.slice(0,4))>latestYear);
+ if(earlierBilling)questions[0]='The no-medical listing postdates the billing. Which organization staffed the earlier transports, and did the operating agreement change?';
  if(issue==='transport'&&evidence.some(e=>e.ALS>0)&&
     s.clinical.every(level=>level==='BLS'||level==='EMT'||level==='EMR')){
   questions.push('Who supplied ALS support on the billed calls, your crew or a partner agency?');
@@ -40,7 +44,7 @@ export function tierReview(s:ProviderServiceClassification|undefined,rows:Billin
  if(single&&s.observations.some(o=>o.date&&Number(o.date.slice(0,4))<latestYear)){
   questions.push('Has the operating agency changed since the earlier listing?');
  }
- return {issue,single,latestYear,latestUnits,title:prompt[0],question:questions.join(' '),request:prompt[2],evidence,
+ return {issue,earlierBilling,single,latestYear,latestUnits,title:prompt[0],question:questions.join(' '),request:prompt[2],evidence,
   priority:issue==='conflict'?2:issue==='both'?1:0};
 }
 

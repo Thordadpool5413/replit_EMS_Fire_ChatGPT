@@ -382,3 +382,7 @@ Start with providers missing only one dimension. Keep conflicts in a separate qu
 ### Single designation review
 
 Use the single designation filter within state and county review. Verify operating authority before changing classifications.
+
+### Operator history and provider evidence
+
+Reconcile historical operator abbreviations only at a corroborated headquarters. Trace conflicting service reports by year and organization. Compare dated clinical, equipment and payer fields in each provider overview.

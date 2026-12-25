@@ -192,3 +192,14 @@ test('single designation review preserves source scope and ranks only the latest
  assert.equal(tierReview({...s,clinical:['BLS']},rows,true)?.single,false);
  assert.equal(tierReview({...s,clinical:['BLS'],transport:['Transport']},rows),undefined);
 });
+
+test('a later no-medical listing separates reporting years without resolving an operator',()=>{
+ const row={npi:'1023182417',year:2024 as const,code:'A0427',place:'O' as const,units:7};
+ const service={...classifyProviderServices([]),noMedicalReported:true};
+ const check=(date:string|null)=>tierReview({...service,observations:[{noMedical:true,date,original:'NO MEDICAL',basis:'neris-reported',source:'NERIS',url:''}]},[row])!;
+ assert.equal(check('2026-11-29').issue,'conflict');
+ assert.equal(check('2026-11-29').earlierBilling,true);
+ assert.equal(check('2024-11-29').earlierBilling,false);
+ assert.equal(check(null).earlierBilling,false);
+ assert.equal(check('2026-11-29').single,false);
+});

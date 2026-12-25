@@ -627,7 +627,10 @@ def validate(d):
         if not re.fullmatch(r"1?[2-9]\d{2}[2-9]\d{6}",digits) or len(set(digits[-7:]))==1:return None
         return digits[-10:]
     def expand_place(name):
-        return re.sub(r"^mt ","mount ",re.sub(r"^st ","saint ",name))
+        name=re.sub(r"^the ","",name)
+        name=re.sub(r"^ft ","fort ",re.sub(r"^mt ","mount ",re.sub(r"^st ","saint ",name)))
+        name=re.sub(r"\btwp (?=fire )","township ",name,count=1)
+        return re.sub(r" fire dist$"," fire district",re.sub(r" fire prot dist$"," fire protection district",name))
     def company_stem(name):
         return headquarters_stem(re.sub(r" fire company$"," fire department",name))
     def headquarters_stem(name):
@@ -893,7 +896,11 @@ def validate(d):
                     assert historical_operator_form(contact["Fire dept name"])==owner
                     if basis=="archive_hq_line":
                         stem=headquarters_stem(owner)
-                        if expand_place(owner)==expand_place(label):
+                        city=hq_words(original["CITY"])
+                        if label==city+" city fire department" and owner==city+" fire department":
+                            assert len(city)>=3 and place_stems[expand_place(city)]==1
+                            assert not place_stems[expand_place(city+" city")]
+                        elif expand_place(owner)==expand_place(label):
                             place=headquarters_stem(expand_place(owner))
                             assert place and place_stems[place]==1 and owner!=label
                         elif owner.endswith(" fire company") or label.endswith(" fire company"):

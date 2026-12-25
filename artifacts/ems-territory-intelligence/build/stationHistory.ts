@@ -410,7 +410,15 @@ export function matchHistoricStations(
     const cityPair=city.length>=3&&operator===city+' city fire department'&&
       owner===city+' fire department'&&placeStems.get(expandPlace(city))===1&&
       !placeStems.has(expandPlace(city+' city'));
-    const corroboratedVariant=variant&&sameHq&&(cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
+    // Locality-qualified department aliases only. Neither station numbers
+    // nor company/district designations may be discarded. A second catalog
+    // operator with any allowed locality qualifier blocks this recovery.
+    const qualifiers=['city','municipal','township','town','village','community','rural','area'];
+    const localityPair=city.length>=3&&/^[a-z]/.test(city)&&!!headquartersStem(city+' fire department')&&
+      qualifiers.some(q=>(operator===city+' '+q+' fire department'&&owner===city+' fire department')||
+       (owner===city+' '+q+' fire department'&&operator===city+' fire department'))&&
+      [city,...qualifiers.map(q=>city+' '+q)].reduce((n,v)=>n+(placeStems.get(expandPlace(v))??0),0)===1;
+    const corroboratedVariant=variant&&sameHq&&(localityPair||cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';

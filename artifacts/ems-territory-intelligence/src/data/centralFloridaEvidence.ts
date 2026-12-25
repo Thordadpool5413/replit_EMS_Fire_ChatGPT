@@ -73,6 +73,9 @@ export const centralFloridaEvidence: ProviderEvidence[] = [
     registryKey: 'FDID:FL:19182', registryName: 'Brevard County Fire Rescue', combinedServices: true,
     equipment: [
       { category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15', status: 'Documented historically',
+        deployment: 'Transport units as described in the April 2022 Malabar staff report',
+        assetContext:{scope:'response-fleet',quantityBasis:'unresolved',allocations:[{kind:'apparatus-group',label:'County transport units'}],
+          events:[{kind:'in-service',date:'2016',note:'Start of use reported retrospectively by Malabar in 2022. Purchase date and continued use are unknown.'}]},
         details: 'Malabar Fire’s April 2022 staff report identifies LIFEPAK 15 as the preferred monitor used by Brevard County Fire Rescue transport units and reports county use since 2016. Current counts and ownership are not stated.', source: malabarQuote },
       { category: 'monitor', manufacturer: 'Stryker', supplier: 'Stryker Sales Corporation', approvedOn: '2020-09-15',
         serviceEnds: '2020-12-31', status: 'Service agreement',

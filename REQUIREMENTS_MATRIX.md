@@ -350,3 +350,7 @@ Partial. Department review groups single designation gaps, shows dated source la
 ### Operator history and provider evidence
 
 Partial. Identity resolution requires exclusive operator corroboration. Separate earlier transport billing from later no-medical reports. Preserve clinical cohort scope, device allocation status and payer-specific service units.
+
+### Historical equipment and care process evidence
+
+Partial. Exact locality, retained fire ID, exclusive headquarters, county, ZIP and phone checks constrain historical department aliases. Provider performance reports care process evidence gaps, dated equipment use and unresolved exchange confirmation.

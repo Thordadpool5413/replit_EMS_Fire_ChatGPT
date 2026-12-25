@@ -386,3 +386,7 @@ Use the single designation filter within state and county review. Verify operati
 ### Operator history and provider evidence
 
 Reconcile historical operator abbreviations only at a corroborated headquarters. Trace conflicting service reports by year and organization. Compare dated clinical, equipment and payer fields in each provider overview.
+
+### Historical equipment and care process evidence
+
+Compare locality-qualified aliases against exclusive native contact evidence. Preserve historical equipment use and distinguish authorized exchanges from completed purchases. Audit process and outcome denominators separately.

@@ -332,3 +332,7 @@ The retained review export has 105 missing levels and 59 missing transport statu
 ### Operator history and provider evidence
 
 Baseline 1360a1dc has 8,036 single-candidate relationships including seven unresolved billing entities. Seven separate billing conflicts involve 2024 services and 2026 no-medical reports. Neither an archived station nor a billing link proves current staffing. No separately identified pediatric outcome cohort in the public review export.
+
+### Historical equipment and care process evidence
+
+At 5ffa0dfb, 8,006 single-candidate relationships remained. Review matching locality names with independent registry evidence. Five of seven clinical processes lacked a denominator. Leave unknown replacement dates and private environment differences open pending evidence.

@@ -900,6 +900,12 @@ def validate(d):
                         if label==city+" city fire department" and owner==city+" fire department":
                             assert len(city)>=3 and place_stems[expand_place(city)]==1
                             assert not place_stems[expand_place(city+" city")]
+                        elif (city+" fire department" in {label,owner} and
+                              any(city+" "+q+" fire department" in {label,owner} for q in ("city","municipal","township","town","village","community","rural","area"))):
+                            qualifiers=("city","municipal","township","town","village","community","rural","area")
+                            assert label!=owner and len(city)>=3 and re.match("[a-z]",city)
+                            assert headquarters_stem(city+" fire department")
+                            assert place_stems[expand_place(city)]+sum(place_stems[expand_place(city+" "+q)] for q in qualifiers)==1
                         elif expand_place(owner)==expand_place(label):
                             place=headquarters_stem(expand_place(owner))
                             assert place and place_stems[place]==1 and owner!=label

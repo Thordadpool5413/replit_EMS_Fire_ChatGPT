@@ -412,6 +412,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'FDID:IL:AA211', registryName: 'Quincy Fire Department',
     equipment: [{
       category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      assetContext:{scope:'unresolved',quantityBasis:'unresolved',events:[{kind:'in-service',date:'2022-09',note:'Quincy use reported in council minutes. This is the observation month only.'}]},
       details: 'The council minutes state that Quincy Fire and Adams County Ambulance were using this model in September 2022.',
       source: quincy,
     }],
@@ -420,6 +421,7 @@ export const departmentPublishedReports: ProviderEvidence[] = [
     registryKey: 'NPI:1730186271', registryName: 'ADAMS COUNTY AMBULANCE & E M S',
     equipment: [{
       category: 'aed', model: 'LIFEPAK 1000', status: 'Documented historically',
+      assetContext:{scope:'unresolved',quantityBasis:'unresolved',events:[{kind:'in-service',date:'2022-09',note:'Adams County Ambulance use reported in Quincy minutes. No acquisition date supplied.'}]},
       details: 'The council minutes identify Adams County Ambulance as a user of this model in September 2022.',
       source: quincy,
     }],

@@ -142,7 +142,7 @@ test('one valid outcome cannot conceal a second incomplete outcome or prove pedi
  assert.equal(review([{...outcome,kind:'process'}]).flags.processOnly,true);
 });
 
-import {payerPeriods,outcomeGaps,deviceReview} from './providerFollowUp';
+import {payerPeriods,measureGaps,outcomeGaps,deviceReview} from './providerFollowUp';
 test('same billing organization and exact reported years only',()=>{
  const npi='1023182417',other='1234567890';
  const payments=[{npi,years:{2022:[1,10],2024:[0,0]}},{npi:other,years:{2023:[1,10]}}];
@@ -156,6 +156,11 @@ test('preserve zero outcomes and keep service expiry distinct from replacement',
  const clinicalObservation={scope:'provider' as const,kind:'outcome' as const,reporter:'Agency',measureId:'example',cohort:'Children',numerator:0,denominator:4};
  const m={source,label:'Outcome',value:0,reportingPeriod:'2024',clinicalObservation};
  assert.deepEqual(outcomeGaps(m),[]);
+ const process={...m,clinicalObservation:{...clinicalObservation,kind:'process' as const,numerator:null,denominator:null}};
+ assert.deepEqual(measureGaps(process),['process count','positive eligible case count']);
+ assert.deepEqual(outcomeGaps(process),[]);
+ assert.deepEqual(measureGaps({...process,clinicalObservation:{...process.clinicalObservation,numerator:0,denominator:4}}),[]);
+ assert.ok(deviceReview({category:'monitor',status:'Documented historically',details:'Older report',source}).requests.includes('units still in use and their locations'));
  assert.deepEqual(outcomeGaps({...m,clinicalObservation:{...clinicalObservation,denominator:null}}),['positive eligible case count']);
  const item=deviceReview({category:'aed',status:'Service agreement',serviceEnds:'2025',details:'Agreement',source});
  assert.ok(item.requests.includes('replacement plan'));

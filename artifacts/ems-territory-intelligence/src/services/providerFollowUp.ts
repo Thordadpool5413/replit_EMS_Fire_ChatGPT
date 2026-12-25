@@ -2,11 +2,14 @@ import type {DepartmentMetric,ProviderEquipmentEvidence} from '../data/providerP
 
 // Preserve the original measure and period. Never back-calculate cases from a percentage.
 export function outcomeGaps(metric:DepartmentMetric){
+ return metric.clinicalObservation?.kind==='outcome'?measureGaps(metric):[];
+}
+export function measureGaps(metric:DepartmentMetric){
  const o=metric.clinicalObservation;
- if(!o||o.scope!=='provider'||o.kind!=='outcome')return [];
+ if(!o||o.scope!=='provider')return [];
  const n=o.numerator,d=o.denominator;
  const gaps:string[]=[];
- if(n==null||!Number.isSafeInteger(n)||n<0)gaps.push('outcome count');
+ if(n==null||!Number.isSafeInteger(n)||n<0)gaps.push(o.kind==='process'?'process count':'outcome count');
  if(d==null||!Number.isSafeInteger(d)||d<=0)gaps.push('positive eligible case count');
  if(n!=null&&d!=null&&d>0&&n>d)gaps.push('counts in agreement');
  if(!metric.reportingPeriod?.trim())gaps.push('reporting period');
@@ -18,6 +21,10 @@ export function outcomeGaps(metric:DepartmentMetric){
 export function deviceReview(row:ProviderEquipmentEvidence){
  const project=row.assetContext?.capitalProject;
  const requests:string[]=[];
+ if(row.status==='Documented historically')requests.push('units still in use and their locations');
+ if(project?.stage==='authorization'||row.assetContext?.events?.some(e=>e.kind==='replacement-authorized')){
+  if(!row.acquiredOn&&!row.assetContext?.events?.some(e=>e.kind==='received'||e.kind==='installed'||e.kind==='replacement-reported'))requests.push('delivery or exchange confirmation');
+ }
  if(!row.owner?.trim())requests.push('asset owner');
  if(!(row.manufacturer||row.brand)||!row.model)requests.push('installed make and model');
  if(!row.lastPurchasedOn)requests.push('dated purchase record');

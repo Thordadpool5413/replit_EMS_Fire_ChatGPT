@@ -664,6 +664,8 @@ export const providerEvidenceObservations: ProviderEvidence[] = [
       {
         category: 'monitor', manufacturer: 'Stryker', model: 'LIFEPAK 15 V1',
         quantity: 16, status: 'Documented historically',
+        assetContext:{scope:'department-allocation',quantityBasis:'replacement',events:[{kind:'replacement-authorized',date:'2026-08-05',
+          note:'Existing monitors in the same 26-2757 trade-in package. Confirm exchange and receiving records. No completed replacement established.'}]},
         details: 'The approved package included a $24,000 trade-in credit for 16 existing units. Completion was not reported.',
         source: pembrokePurchase,
       },

@@ -1,4 +1,4 @@
-import {outcomeGaps,deviceReview,payerPeriods} from '../../services/providerFollowUp';
+import {measureGaps,deviceReview,payerPeriods} from '../../services/providerFollowUp';
 import {stateGrantReview} from '../../services/stateGrantReview';
 import {clinicalCounts} from '../../services/clinicalCounts';
 import { equipmentTextMentions, providerEquipmentTextReferences } from '../../services/equipmentSourceRecovery';
@@ -42,7 +42,7 @@ export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
 }
 
 function Result({metric}: {metric: DepartmentMetric}) {
-  const gaps=outcomeGaps(metric);
+  const gaps=measureGaps(metric);
   const url=safeSourceUrl(metric.source.url);
   return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
@@ -50,7 +50,7 @@ function Result({metric}: {metric: DepartmentMetric}) {
       Reported by {metric.clinicalObservation.reporter}
       {' · '+clinicalCounts(metric.clinicalObservation)}
     </span>}
-    {!!gaps.length&&<span className="block text-xs font-medium">Ask for the {gaps.join(' and ')} before comparing outcomes.</span>}
+    {!!gaps.length&&<span className="block text-xs font-medium">Ask for the {gaps.join(' and ')} before comparing {metric.clinicalObservation?.kind==='process'?'care processes':'outcomes'}.</span>}
     {metric.denialPayer&&<span className="block text-xs">Denial payer · {metric.denialPayer}</span>}
     {metric.clinicalObservation&&<span className="block text-xs">Measure · {metric.clinicalObservation.measureId}</span>}
     {url&&<a className="pr-source-link inline-flex items-center min-h-11 text-xs" href={url} rel="noreferrer" target="_blank">Open report · {metric.source.date}</a>}
@@ -203,6 +203,7 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
         const url=safeSourceUrl(row.source.url);
         return <article key={i} className="space-y-1 border-t py-3">
           <strong>{[row.manufacturer??row.brand,row.model??row.category,row.status].filter(Boolean).join(' · ')}</strong>
+          {row.status==='Documented historically'&&<p className="text-xs font-semibold">Historical equipment · {row.source.date} · Check current placement before counting units.</p>}
           {row.quantity!==undefined&&<p>Reported quantity · {row.quantity} · {row.assetContext?.quantityBasis??'Confirm allocation'}</p>}
           {row.assetContext?.serviceTerm&&<p>Service term · {row.assetContext.serviceTerm}</p>}
           {!!row.assetContext?.allocations?.length&&<details>

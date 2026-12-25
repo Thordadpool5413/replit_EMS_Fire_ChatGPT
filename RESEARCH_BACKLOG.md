@@ -340,3 +340,7 @@ At 5ffa0dfb, 8,006 single-candidate relationships remained. Review matching loca
 ### Operator identity, federal recipients and account evidence
 
 Review 5,593 historical operator holds using the full locality or service label, registry identity, exclusive physical headquarters and public line. The 178 unobserved federal paths represent 89 distinct geographic fields. A verified end user or provider identifier is still needed. Review the nine providers with incomplete clinical counts for exact eligible cohorts and separately reported pediatric observations. Maintain separate checks for the runtime database binding and recovery rehearsal.
+
+### Staffing and equipment responsibility
+
+Ask the operations chief which units the listed personnel staff, which agency responds, which transports and who supplies equipment. Compare the current roster with dated response agreements by site. Keep differently identified departments separate even if they share a canonical profile. Never infer an individual agency's patient volume from combined rescue reports or shared billing records.

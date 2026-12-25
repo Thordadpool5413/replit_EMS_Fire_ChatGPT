@@ -25,7 +25,9 @@ type Detail={group:string;label:string;value:string;source:Source};
 const line=(...parts:(string|undefined|false|null)[])=>parts.filter(Boolean).join(' · ');
 const count=(v:number)=>v.toLocaleString('en-US');
 const cash=(v:number)=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
-const reported=(n:number|undefined)=>typeof n==='number'&&n>0;
+const reported=(n:number|undefined)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
+const staffingAsk='Who staffs each unit today? Which agency handles medical response, transport and equipment for each unit?';
+const staffingRequest='Current unit roster and response agreement with effective dates';
 
 // Candidates never enter the list of accepted account evidence.
 function otherChecks(p:DirectoryProvider,records:readonly ResearchCandidate[]){
@@ -75,6 +77,7 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
  const operators=stationOperatorReview(p,research);
  const pending=otherChecks(p,research);
  const details:Detail[]=[];
+ const staffingChecks:{source:Source;reason:string;ask:string;request:string}[]=[];
  function add(group:string,label:string,value:string,source:Source){
   if(value.trim())details.push({group,label,value,source});
  }
@@ -105,8 +108,16 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
   if(d.jurisdiction!==ref.state||!keys.has(d.nativeKey))continue;
   const n=d.counts;
   const staff=[['full-time',n.ems_only_career_ft],['part-time',n.ems_only_career_pt],['volunteer',n.ems_only_volunteer]] as const;
-  if(staff.some(([,v])=>reported(v)))add('emsStaff','EMS-only personnel',
-   staff.flatMap(([label,v])=>v!==undefined?[count(v)+' '+label]:[]).join(' · '),d.source);
+  if(staff.some(([,v])=>reported(v))){
+   const personnel=staff.flatMap(([label,v])=>v!==undefined?[count(v)+' '+label]:[]).join(' · ');
+   add('emsStaff','EMS-only personnel',personnel,d.source);
+   // One profile can have multiple NERIS IDs. Both fields must belong to this exact row.
+   const capabilities=d.capabilities.ems_services;
+   if(capabilities?.split(',').some(token=>/^no\s+medical$/i.test(token.trim()))){
+    staffingChecks.push({source:d.source,ask:staffingAsk,request:staffingRequest,
+     reason:line(d.source.label,d.source.date,'Reported services · '+capabilities,'EMS-only personnel · '+personnel)});
+   }
+  }
   const stations=line(n.station_count!=null&&count(n.station_count)+' reported stations',
    n.unit_count!=null&&count(n.unit_count)+' registered units of all types');
   if(stations)add('department','Department footprint',stations,d.source);
@@ -128,8 +139,10 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
  }
  for(const m of b.publicActivity){
   const o=m.nativeOperationalSource;
-  if(o?.kind!=='nfirs-2024'||o.nativeKey!==key||o.jurisdiction!==ref.state||o.primaryReports==null)continue;
-  add('activity','NFIRS primary reports',line(count(o.primaryReports)+' submitted reports',m.reportingPeriod,'Reporting participation varies.'),m.source);
+  if(o?.kind!=='nfirs-2024'||o.nativeKey!==key||o.jurisdiction!==ref.state||o.reportingYear!==2024)continue;
+  if(o.primaryReports!=null)add('activity','NFIRS primary reports',line(count(o.primaryReports)+' submitted reports',m.reportingPeriod,'Reporting participation varies.'),m.source);
+  if(o.rescueEmsReports!=null)add('rescueReports','NFIRS rescue and EMS reports',
+   line(count(o.rescueEmsReports)+' combined reports',m.reportingPeriod,'Includes rescue. Medical calls and transport are not separately counted.'),m.source);
  }
  for(const y of b.payments){
   if(!y.years)continue;
@@ -193,14 +206,17 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
   return {group,title,role,reason,ask,request};
  }
  function select(){
+  const check=staffingChecks[0];
+  if(check)return question('staffing','Confirm unit staffing','Operations chief',check.reason,check.ask,check.request);
   if(review)return question('operator',review.title,review.role,review.reason,review.ask,review.request);
   if(inactive)return question('inactive','Check the registered organization','Registry or contracting office',subject,
    'Which organization succeeded this NPI, if any, and who holds the current service agreement?','Current enrollment and dated transfer record');
   const service=first('designation');
   if(service&&(s?.conflictingMedicalScope||s?.noMedicalReported)){
-   const staff=first('emsStaff');
+   const scope=details.find(d=>d.group==='designation'&&/^no\s+medical(?:$| · )/i.test(d.value))??service;
+   const rescue=first('rescueReports');
    return question('scope','Confirm response responsibilities','Operations chief',
-    line(evidence(service),staff&&'Separate EMS-only staffing entry · '+evidence(staff)),
+    line(evidence(scope),rescue&&rescue.label+' · '+rescue.value),
     'Who responds to medical incidents in this area? Which organization supplies crews and equipment?',
     'Current response agreement and the effective date for each station');
   }
@@ -235,9 +251,9 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
   if(registration)return question(registration.group,'Check the operating identity','Agency administrator',evidence(registration),
    'Is this an operating agency, a billing office or a related organization? Where are response units based?',
    'Current operating license and service locations');
-  const activity=first('activity');
+  const activity=first('rescueReports')??first('activity');
   if(activity)return question('activity','Clarify incident coverage','Incident reporting lead',evidence(activity),
-   'Which incident types involved patient care, and which crews brought the equipment?','Separate EMS response totals and the reporting period');
+   'Were any medical responses included in this report? Which agency covers those calls today?','Separate EMS response totals and the reporting period');
   const history=first('history');
   if(history)return question('history','Check the historical site','Operations lead',evidence(history),
    'What changed at this location since the archived record? Which agency supplies the units today?','Current station list and apparatus assignments');
@@ -248,5 +264,5 @@ export function retainedAccountReview(ref:ProviderProfileRef,b:CallBrief,input:C
    'Does this listing identify the operating organization? Who provides emergency response here and manages equipment purchases?',
    'Current operating name, service area and direct contact');
  }
- return {route:[ref.state,ref.source,ref.id].join('/'),operators,pending,details,lead:select()};
+ return {route:[ref.state,ref.source,ref.id].join('/'),operators,pending,details,staffingChecks,lead:select()};
 }

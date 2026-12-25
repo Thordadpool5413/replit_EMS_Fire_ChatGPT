@@ -373,7 +373,12 @@ export function candidateResearchObservation(ref:ProviderRef,candidate:ResearchC
 export function reportedServiceResearchObservations(c:SourceContext|undefined):SourceObservation[]{
  if(!c?.serviceClassification)return [];
  const ref=c.provider.ref;
+ const review=c.callPrep?.review;
+ const checks=review?.route===routeKey(ref)?review.staffingChecks:undefined;
  return c.serviceClassification.observations.map(o=>{
+  // Change only the follow-up on the matching NERIS observation, never its identity or service tier.
+  const check=o.basis==='neris-reported'&&o.noMedical&&checks?.find(({source})=>
+   source.label===o.source&&source.url===o.url&&source.date===o.date);
   const fields:FieldValue[]=[{field:'original',path:'original',value:o.original},
    ...([['clinical',o.clinical?.join(' / ')],['transport',o.transport?.join(' / ')],['credentialId',o.credentialId],['issued',o.issued],['expires',o.expires],['credentialStatus',o.credentialStatus],['credentialScope',o.credentialScope]] as const).flatMap(([field,value])=>value?[{field,path:field,value}]:[]),
    ...(o.noMedical?[{field:'noMedical',path:'noMedical',value:true}]:[]),...(o.communityParamedicine?[{field:'communityParamedicine',path:'communityParamedicine',value:true}]:[])];
@@ -383,7 +388,7 @@ export function reportedServiceResearchObservations(c:SourceContext|undefined):S
   const revisionId='rev:'+sha256(JSON.stringify(identity?[sourceRecordId,o,identity]:[sourceRecordId,o]));
   const associationId='assoc:'+sha256(JSON.stringify([sourceRecordId,routeKey(ref),'reported-service-classification']));
   const detail='Source-reported service designation: '+o.original+' · '+fields.filter(f=>f.field!=='original').map(f=>f.field+': '+String(f.value)).join(' · ');
-  return {groupId:'reported-service-classification',category:'service',subject:o.original,scope:'provider',kind:'observation',sourceRecordId,revisionId,associationId,observationId:'obs:'+sha256(JSON.stringify([associationId,revisionId])),identityBasis:'content',source:{label:o.source,date:o.date??'Date not reported',url:o.url},fields,detail,limitation:'Reported designation only; not proof of current operating authority, county-wide service, device inventory or clinical protocol. Keep each original clinical/transport pairing separate.',question:'Which of the reported service designations is current, and which crews, operating locations and clinical protocols apply to it?'};
+  return {groupId:'reported-service-classification',category:'service',subject:o.original,scope:'provider',kind:'observation',sourceRecordId,revisionId,associationId,observationId:'obs:'+sha256(JSON.stringify([associationId,revisionId])),identityBasis:'content',source:{label:o.source,date:o.date??'Date not reported',url:o.url},fields,detail,limitation:'Reported designation only; not proof of current operating authority, county-wide service, device inventory or clinical protocol. Keep each original clinical/transport pairing separate.',question:(check&&check.ask)||'Which of the reported service designations is current, and which crews, operating locations and clinical protocols apply to it?'};
  });
 }
 

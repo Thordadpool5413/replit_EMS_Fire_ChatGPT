@@ -394,3 +394,7 @@ Compare locality-qualified aliases against exclusive native contact evidence. Pr
 ### Operator identity, federal recipients and account evidence
 
 Measure restricted station labels and service wording against all retained department records before enabling delivery. Keep the published application unchanged. Recheck the federal geography filter and clinical cohort counts during the national build.
+
+### Unit staffing and contact review
+
+In Next call, check the operating unit and the agency supplying its crew. Keep any historical station review available under Unconfirmed relationships. Compare shared billing identifiers across profiles before using service volume in a territory plan. Follow up with the operating agency for dated unit rosters.

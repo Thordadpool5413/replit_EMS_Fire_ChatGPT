@@ -72,7 +72,7 @@ const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pedi
 const workflowDelivery:Record<string,number>={};
 let reviewProfiles=0;
 const reviewedIdentity=new Map<string,string>();
-const expansion={prior:0,added:0,addedPhones:0,addedOversight:0,operatorRows:0,operatorProfiles:0,otherRows:0,
+const expansion={staffingNew:0,staffingPrior:0,rescueReports:0,rescueZeros:0,licensePhones:0,prior:0,added:0,addedPhones:0,addedOversight:0,operatorRows:0,operatorProfiles:0,otherRows:0,
  addedOperatorProfiles:0,addedOperatorRows:0,addedGroups:{} as Record<string,number>,addedReasons:{} as Record<string,number>};
 const callCounts={profiles:0,phones:0,oversight:0,billing:0,priority:0,priorityPhones:0,priorityPayments:0,prioritySpecialtyUnits:0,priorityAwards:0,priorityRescue:0,clinical:0,assets:0,documents:0,documentProfiles:0,awards:0,rescue:0};
 const factDelivery:Record<string,number>={};
@@ -180,6 +180,28 @@ for(const state of Object.keys(stateFips)){
    awards.some(a=>a.evidenceType==='fema-afg'&&!a.supersededBy?.length&&a.status==='Awarded')||
    (loadedBrief.publicActivity.some(m=>m.label==='NFIRS rescue and EMS incident reports'&&m.value>0)&&!s!.noMedicalReported));
   assert.equal(callPrep.existing,legacy,route+' previous call scope');
+  // Reconstruct the staffing review independently from the classified source and the
+  // per-department trace. Profile-level flags can combine different departments.
+  const staffing=reports.filter(o=>o.basis==='neris-reported'&&o.noMedical&&p.serviceTrace?.neris.some(n=>
+   o.source==='NERIS department directory · '+n.id&&n.date===o.date&&Object.values(n.staff).some(v=>v>0)));
+  assert.deepEqual(checked.staffingChecks.map(x=>x.source.url).sort(),staffing.map(o=>o.url).sort(),route+' staff binding');
+  if(staffing.length){
+   if(legacy)expansion.staffingPrior++;
+   else{
+    expansion.staffingNew++;
+    assert.equal(checked.lead.group,'staffing',route);
+    assert.equal(callPrep.ask,checked.staffingChecks[0].ask,route);
+   }
+  }
+  const nfirs=incidents.get(route);
+  const rescueRecords=checked.details.filter(x=>x.group==='rescueReports');
+  assert.equal(rescueRecords.length,Number(!!nfirs),route+' combined rescue/EMS count');
+  if(nfirs){
+   assert.ok(rescueRecords[0].value.startsWith(nfirs[1].toLocaleString('en-US')+' combined reports · 2024'),route);
+   expansion.rescueReports++;
+   if(nfirs[1]===0)expansion.rescueZeros++;
+  }
+  if(callPrep.contact?.role.toLowerCase().includes('license'))expansion.licensePhones++;
   expansion.operatorRows+=checked.operators.length;
   expansion.operatorProfiles+=Number(checked.operators.length>0);
   expansion.otherRows+=checked.pending.length;
@@ -203,6 +225,9 @@ for(const state of Object.keys(stateFips)){
    const html=renderToStaticMarkup(createElement(ProviderCallPrep,{plan:callPrep}));
    for(const value of [callPrep.title,callPrep.reason,callPrep.ask,callPrep.request,callPrep.contact?.phone,callPrep.oversight?.name])
     if(value)assert.ok(html.includes(escaped(value.trim())),route+' missing call detail');
+   for(const check of checked.staffingChecks){
+    assert.ok(html.includes(escaped(check.reason))&&html.includes(escaped(check.ask))&&html.includes(escaped(check.request)),route+' staffing markup');
+   }
    for(const item of checked.details){
     assert.ok(html.includes(escaped(item.value))&&html.includes(escaped(item.label)),route+' omitted '+item.group);
    }
@@ -408,6 +433,14 @@ for(const state of Object.keys(stateFips)){
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
   assert.ok(coaching.some(o=>o.id==='call-review/'+route&&o.question===callPrep.ask),route+' coaching question');
+  for(const check of checked.staffingChecks){
+   const {url,date}=check.source;
+   const fact=discovery.find(d=>d.source.url===url&&d.source.date===date&&d.sourceContext?.groupId==='reported-service-classification'&&d.sourceContext.fields.some(f=>f.field==='noMedical'));
+   assert.ok(fact?.detail.includes(check.ask),route+' staffing Discovery');
+   const id=fact.sourceContext!.observationId;
+   assert.ok(tps.some(t=>t.id===id&&t.draft.includes(check.ask)),route+' staffing TPS');
+   assert.ok(coaching.some(o=>o.id==='reported-service/'+id&&o.question===check.ask),route+' staffing coaching');
+  }
   for(const op of checked.operators){
    assert.ok(discovery.some(d=>d.sourceContext?.scope==='unresolved'&&d.detail.includes(op.ask)),route+' Discovery operator');
    assert.ok(coaching.some(o=>o.id.startsWith('research-candidate/')&&o.question.includes(op.ask)),route+' coaching operator');

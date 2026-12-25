@@ -58,10 +58,16 @@ export function ProviderCallPrep({plan}:{plan:ProviderCallPlan}){
     <a className={link} href={'tel:'+dial}>{raw}</a>:raw} <span className="pr-muted">Listed {contact.date}</span></p>}
    {!plan.existing&&plan.review?.lead.group==='directory'&&<p className="pr-muted">Directory check only. Service and equipment remain unconfirmed.</p>}
    <p>{plan.reason}</p>
-   {!!billing.length&&<p className="pr-muted">Billing units do not establish patient counts, current staffing or which agency transported patients.</p>}
+   {!!billing.length&&<p className="pr-muted">Billing units do not establish patient counts, current staffing or which agency transported patients. Count each billing NPI’s service units only once across accounts.</p>}
    {!!documents.length&&<p className="pr-muted">A funding or contract reference alone cannot establish delivery, ownership or installed equipment.</p>}
    <p className="font-semibold">{plan.ask}</p>
    <p><strong>Request</strong> · {plan.request}</p>
+   {plan.review?.staffingChecks.map((check,i)=>!plan.existing&&i===0?null:
+    <section className="space-y-1 border-l-2 pl-3" key={check.source.url} data-testid="staffing-follow-up">
+     <h4 className="font-semibold">Also ask the operations chief</h4>
+     <p>{check.reason}</p><p className="font-semibold">{check.ask}</p>
+     <p>Request · {check.request}</p>
+    </section>)}
    <AccountReview plan={plan}/>
    {(contact||oversight||reports.length>0||billing.length>0||rescue||award||clinical||assetSource||documents.length>0)&&<details className="min-w-0">
     <summary className="min-h-11 cursor-pointer py-2 font-semibold">Contact and supporting sources</summary>

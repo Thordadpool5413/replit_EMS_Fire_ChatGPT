@@ -324,3 +324,7 @@ Baseline dd6d5527 has 8,049 single candidates, 15 profiles with structured clini
 ### Historical transport billing review
 
 At e8f25be6, 4,313 historical billing leads included 4,149 missing both dimensions, 105 missing care level only and 59 missing transport only. Reconcile conflicts first within each profile. Seek operating agreements, dated rosters and transport authority.
+
+### Single designation review
+
+The retained review export has 105 missing levels and 59 missing transport statuses. Obtain care rosters or transport agreements through field review. Check ALS support arrangements on 18 profiles and operator continuity on 50 older listings.

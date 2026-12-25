@@ -342,3 +342,7 @@ Partial. Historical operators require corroboration by FDID, place, unique headq
 ### Historical transport billing review
 
 Partial. Department review separates missing level, missing transport, missing both and conflicting evidence. Preserve CMS service units by NPI and reporting year. A billing record never confers a clinical or transport designation.
+
+### Single designation review
+
+Partial. Department review groups single designation gaps, shows dated source labels and billing codes, and separates operator questions from current designations.

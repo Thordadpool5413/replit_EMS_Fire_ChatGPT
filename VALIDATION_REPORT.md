@@ -675,3 +675,7 @@ Local replay identified 13 potential operator matches from leading St or Mt norm
 ### Historical transport billing review
 
 The retained provider review baseline contains 4,313 historical billing leads. The department workflow checks disjoint review groups and compares units by NPI, year and HCPCS against the original retained Medicare rows. Live provider status remains unverified.
+
+### Single designation review
+
+Local Node replay of tierReview against 4,313 retained review groups using reconstructed tier totals preserved the issue split. The single designation filter matched MO 55, OH 33, IN 27, CT 26 and VT 23. The replay does not verify raw claim counts, rendering or deployment. Repository build and coverage checks are separate.

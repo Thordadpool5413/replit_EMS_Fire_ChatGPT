@@ -29,7 +29,18 @@ export function tierReview(s:ProviderServiceClassification|undefined,rows:Billin
   transport:['Confirm transport','Does this department transport patients itself or transfer care to another agency?','Transport license or response agreement'],
   both:['Identify the operating agency','Who staffed the billed units, what care level do they provide today, and who transports patients?','Billing agreement, current license and staffing roster']
  }[issue];
- return {issue,title:prompt[0],question:prompt[1],request:prompt[2],evidence,
+ const single=issue==='level'||issue==='transport';
+ const latestYear=Math.max(...evidence.map(e=>e.year));
+ const latestUnits=evidence.reduce((sum,e)=>sum+(e.year===latestYear?e.ALS+e.BLS:0),0);
+ const questions=[prompt[1]];
+ if(issue==='transport'&&evidence.some(e=>e.ALS>0)&&
+    s.clinical.every(level=>level==='BLS'||level==='EMT'||level==='EMR')){
+  questions.push('Who supplied ALS support on the billed calls, your crew or a partner agency?');
+ }
+ if(single&&s.observations.some(o=>o.date&&Number(o.date.slice(0,4))<latestYear)){
+  questions.push('Has the operating agency changed since the earlier listing?');
+ }
+ return {issue,single,latestYear,latestUnits,title:prompt[0],question:questions.join(' '),request:prompt[2],evidence,
   priority:issue==='conflict'?2:issue==='both'?1:0};
 }
 
@@ -144,6 +155,7 @@ export const checks={
  rescue:'2024 rescue and EMS activity',
  rescueWithoutDesignation:'Rescue and EMS activity, service designation missing',
  billing:'Medicare transport billing, transport designation missing',
+ tierSingle:'Billing review · One designation missing',
  tierLevel:'Billing review · Confirm care level only',
  tierTransport:'Billing review · Confirm transport only',
  tierBoth:'Billing review · Identify operator and both services',
@@ -209,6 +221,7 @@ export function fieldReviewRows(state:string,county:string|undefined,providers:D
    rescue,rescueWithoutDesignation:rescue&&s?s.observations.length===0:rescue===false?false:undefined,
    designation:s?s.observations.length===0:undefined,
    billing:facts&&transport!==undefined?transport&&facts.medicareTransportNpis.length>0:undefined,
+   tierSingle:available?!!tier?.single:undefined,
    tierLevel:available?tier?.issue==='level':undefined,tierTransport:available?tier?.issue==='transport':undefined,
    tierBoth:available?tier?.issue==='both':undefined,tierConflict:available?tier?.issue==='conflict':undefined,
    tierFollowUp:s&&facts?.transportBilling?(!s.clinical.length||!s.transport.length)&&facts.transportBilling.some(r=>!!billedTier(r.code)):undefined,

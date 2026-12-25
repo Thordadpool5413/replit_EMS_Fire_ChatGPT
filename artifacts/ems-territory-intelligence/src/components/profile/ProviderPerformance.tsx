@@ -53,7 +53,7 @@ function Result({metric}: {metric: DepartmentMetric}) {
     {!!gaps.length&&<span className="block text-xs font-medium">Ask for the {gaps.join(' and ')} before comparing outcomes.</span>}
     {metric.denialPayer&&<span className="block text-xs">Denial payer · {metric.denialPayer}</span>}
     {metric.clinicalObservation&&<span className="block text-xs">Measure · {metric.clinicalObservation.measureId}</span>}
-    {url&&<a className="pr-source-link inline-flex items-center min-h-11 text-xs" href={url} rel="noreferrer" target="_blank">Source for {metric.label} · {metric.source.date}</a>}
+    {url&&<a className="pr-source-link inline-flex items-center min-h-11 text-xs" href={url} rel="noreferrer" target="_blank">Open report · {metric.source.date}</a>}
     {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
   </p>;

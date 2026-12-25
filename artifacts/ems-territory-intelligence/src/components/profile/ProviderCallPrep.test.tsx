@@ -1,3 +1,6 @@
+import {callReviewQuestions} from '../../services/retainedAccountReview';
+import {researchCandidateSummary,type ResearchCandidate} from '../../services/providerResearchCandidates';
+import {stationHistorySource} from '../../services/stationHistory';
 import React from 'react';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,4 +71,61 @@ test('an aggregate outcome with no case counts keeps its cohort, bound and missi
  assert.deepEqual(plan.clinical?.missing,['outcome count','positive eligible case count']);
  assert.match(plan.ask,/children separately/);
  assert.match(render(<ProviderCallPrep plan={plan}/>),/All ages/);
+});
+
+const directory={ref,name:'Lake Fire Department',city:'Lake',county:'',zip:'',kind:'fire' as const};
+const listing={state:'Connecticut',stateCode:'CT',identifier:'FDID 99999',name:directory.name,kind:'Fire department' as const,
+ registryKey:'FDID:CT:99999',city:'Lake',source:{name:'Fire registry',date:'2026-11-02',url:source.url}};
+
+test('thin records use the exact directory entry without assuming equipment or service',()=>{
+ const brief={...empty,records:[listing]};
+ const plan=providerCallPrep(ref,undefined,brief,{provider:directory})!;
+ assert.equal(plan.existing,false);
+ assert.equal(plan.review?.lead.group,'directory');
+ const markup=render(<ProviderCallPrep plan={plan}/>);
+ assert.match(markup,/Directory check only/);
+ assert.match(markup,/FDID 99999/);
+ assert.doesNotMatch(markup,/tel:|BLS|ALS|reported stations/);
+ assert.equal(providerCallPrep(ref,undefined,brief,{provider:{...directory,ref:{...ref,id:'other'}}}),undefined);
+});
+
+test('unresolved operators remain separate, even when the same provider has a prior call',()=>{
+ const candidate:ResearchCandidate={dataset:'historical-stations',section:'stations',label:'Station archive',row:{
+  id:'CT/8',status:'identity_conflict',reason:'Operator differs',stationReviewGap:'operator',sourceState:'CT',
+  candidates:[{state:'CT',route:'registry/'+ref.id}],stationObservation:{
+   name:'Lake Fire Company',street:'25 Lake St',city:'Lake',state:'CT',zip:'06000',reportedFdid:'99999',
+   archiveCollectionDate:'2026-11-26',contactDateAsReported:Date.UTC(2008,2,12),
+   sourceUrl:stationHistorySource+'/8',serviceLevel:'ALS',
+   measurements:{NUMTRKS:44,NUMABUL:66,TOTAL_VEHI:null,FRST_MBRS:null,EMS_MBRS:null,TOTALPERS:null}}}};
+ const input={provider:directory,research:[candidate]};
+ const plan=providerCallPrep(ref,undefined,{...empty,records:[listing]},input)!;
+ const view=render(<ProviderCallPrep plan={plan}/>);
+ assert.equal(plan.review!.lead.group,'operator');
+ assert.match(view,/Unconfirmed operator/);
+ assert.match(view,/2008-03-12/);
+ assert.match(view,/Archived station CT\/8 · collected/);
+ assert.ok(!plan.review!.details.some(d=>d.value.includes('Lake Fire Company')));
+ assert.ok(!view.includes('Ambulances 66'));
+ const prompts=callReviewQuestions(ref,[candidate],plan.review);
+ assert.ok(researchCandidateSummary(prompts[0]).question.includes(plan.ask));
+ assert.equal(prompts[0].row,candidate.row);
+ assert.equal(candidate.reviewQuestion,undefined);
+ const previous=providerCallPrep(ref,service,b,input)!;
+ assert.equal(previous.existing,true);
+ assert.equal(previous.issue,'transport');
+ assert.equal(previous.review?.operators.length,1);
+});
+
+test('Medicaid-only years and source-reported nonmedical scope get different questions',()=>{
+ const brief={...empty,records:[listing],payments:[b.payments[0]]};
+ const plan=providerCallPrep(ref,undefined,brief,{provider:directory})!;
+ assert.equal(plan.review?.lead.group,'medicaid');
+ assert.match(plan.reason,/1,034\.50/);
+ assert.match(plan.reason,/2024, 2021/);
+ assert.doesNotMatch(plan.reason,/2022/);
+ const nonmedical={...service,clinical:[],noMedicalReported:true,observations:[{...service.observations[0],original:'NO MEDICAL',noMedical:true}]};
+ const special=providerCallPrep(ref,nonmedical,brief,{provider:{...directory,serviceClassification:nonmedical}})!;
+ assert.equal(special.review?.lead.group,'scope');
+ assert.match(special.reason,/NO MEDICAL/);
+ assert.equal(special.review?.details.filter(d=>d.group==='medicaid').length,1);
 });

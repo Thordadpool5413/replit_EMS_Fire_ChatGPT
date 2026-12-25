@@ -1,3 +1,4 @@
+import {callReviewQuestions} from './retainedAccountReview';
 import {providerCallPrep} from './providerCallPrep';
 import {directoryChecks} from './providerVerification';
 import {providerAuthorityLinks} from './procurementAuthorityInventory';
@@ -69,6 +70,9 @@ export async function loadProviderSourceContext(input:ProviderProfileRef){
  const failures=[...(brief.status==='rejected'?['Canonical public brief']:[]),...(extra.status==='rejected'?['Supplemental public evidence']:extra.value.unavailable.map(k=>supplementalSourceLabels[k]))];
  if(research.status==='rejected')failures.push('Account research candidates');
  const context=buildProviderSourceContext(ref,brief.status==='fulfilled'?brief.value:undefined,extra.status==='fulfilled'?extra.value.evidence:undefined,failures);
- const callPrep=brief.status==='fulfilled'?providerCallPrep(ref,serviceClassification,brief.value):undefined;
- return {...context,callPrep,serviceClassification,directoryChecks:provider?directoryChecks(provider):undefined,researchCandidates:research.status==='fulfilled'?research.value:[],unavailable:serviceClassification?context.unavailable:[...new Set([...context.unavailable,'Shared provider service classification'])].sort()};
+ const callPrep=brief.status==='fulfilled'?providerCallPrep(ref,serviceClassification,brief.value,provider?{
+  provider,supplemental:extra.status==='fulfilled'?extra.value.evidence:undefined,
+  research:research.status==='fulfilled'?research.value:[],
+ }:undefined):undefined;
+ return {...context,callPrep,serviceClassification,directoryChecks:provider?directoryChecks(provider):undefined,researchCandidates:callReviewQuestions(ref,research.status==='fulfilled'?research.value:[],callPrep?.review),unavailable:serviceClassification?context.unavailable:[...new Set([...context.unavailable,'Shared provider service classification'])].sort()};
 }

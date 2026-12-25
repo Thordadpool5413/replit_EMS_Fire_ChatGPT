@@ -1,3 +1,4 @@
+import {exactRecipientHistory} from '../services/federalEvidenceSearch';
 import React,{useState} from 'react';
 import {FederalOriginalValues} from './FederalOriginalValues';
 import {FederalEquipmentNarratives} from './FederalEquipmentNarratives';
@@ -29,12 +30,21 @@ export function RetainedFederalAwardById({id}:{id:string}){
  const q=useEdition(),record=q.data?.records.find(r=>r.id===id);const conflict=q.data?.heldCountyConflicts?.find(r=>r.id===id);return record?<RetainedFederalAwardFields record={record}/>:conflict?<FederalCountyConflictFields record={conflict}/>:null;
 }
 export function RetainedFederalGeography({state,county}:{state:string;county?:string}){
- const q=useEdition(),rows=q.data?federalGeographicDetails(q.data,state,county):[],conflicts=q.data?federalCountyConflicts(q.data,state,county):[];
- const [limit,setLimit]=useState(25);
+ const q=useEdition(),all=q.data?federalGeographicDetails(q.data,state,county):[],conflicts=q.data?federalCountyConflicts(q.data,state,county):[];
+ const [limit,setLimit]=useState(25),[search,setSearch]=useState(''),[uei,setUei]=useState('');
+ const history=exactRecipientHistory(all.map(x=>x.record),r=>({award:r.id,ueis:[r.fields.recipientUei]}));
+ const needle=search.trim().toUpperCase();
+ const rows=all.filter(({record:r})=>uei?history(r)?.uei===uei:!needle||
+  [r.id,r.fields.recipientName,r.fields.recipientUei,r.fields.description,r.fields.awardingOffice,r.fields.solicitationId]
+   .some(v=>String(v??'').toUpperCase().includes(needle)));
  return <details><summary>Retained federal award evidence · {rows.length} matching records</summary>
  {q.isPending&&<p role="status">Loading retained federal evidence…</p>}{q.isError&&<p role="alert">Retained federal detail source unavailable. <button onClick={()=>void q.refetch()}>Retry</button></p>}
  {q.data&&<><p>{q.data.records.length} exact award details retained from {q.data.retainedContractRows} prior contract search records nationally. Partial source coverage; no local spending total inferred.</p>
- {!rows.length&&!conflicts.length&&<p>No retained detailed awards for this source geography. This is not evidence of no federal spending.</p>}
- {rows.slice(0,limit).map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><RetainedFederalAwardFields record={record}/></article>)}{conflicts.map(({record,original,reported,performance})=><article key={record.id}><p>{original?'Prior recipient address observation in this geography. ':''}{reported?'Latest reported recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><FederalCountyConflictFields record={record}/></article>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show 25 more retained awards</button>}</>}
+ <label>Filter contracts by award, recipient, UEI, description, office or solicitation <input type="search" value={search} onChange={e=>{setUei('');setSearch(e.target.value);setLimit(25)}}/></label>
+ {uei&&<button type="button" onClick={()=>{setUei('');setLimit(25)}}>Clear exact recipient filter · {uei}</button>}
+ <p>Repeat recipients share a legal recipient UEI within this geography. The contractor can differ from the end user. {conflicts.length>0&&'Held county conflicts are shown separately outside the filter.'}</p>
+ {!rows.length&&all.length>0&&<p>No contracts match this filter.</p>}
+ {!all.length&&!conflicts.length&&<p>No retained detailed awards for this source geography. This is not evidence of no federal spending.</p>}
+ {rows.slice(0,limit).map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p>{!uei&&history(record)&&<button type="button" onClick={()=>{setUei(history(record)!.uei);setSearch('');setLimit(25)}}>Show {history(record)?.count} contracts for recipient {history(record)?.uei}</button>}<RetainedFederalAwardFields record={record}/></article>)}{conflicts.map(({record,original,reported,performance})=><article key={record.id}><p>{original?'Prior recipient address observation in this geography. ':''}{reported?'Latest reported recipient address in this geography. ':''}{performance?'Reported place of performance in this geography.':''}</p><FederalCountyConflictFields record={record}/></article>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show 25 more retained awards</button>}</>}
  </details>;
 }

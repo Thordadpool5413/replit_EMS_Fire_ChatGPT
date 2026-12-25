@@ -29,8 +29,36 @@ export function deviceReview(row:ProviderEquipmentEvidence){
  if(!(row.manufacturer||row.brand)||!row.model)requests.push('installed make and model');
  if(!row.lastPurchasedOn)requests.push('dated purchase record');
  if(!row.assetContext?.events?.some(e=>e.kind.startsWith('replacement-')))requests.push('replacement plan');
- return {requests,reportedIncumbent:project?.relationship==='exact-project'?
-  [project.incumbentManufacturer,project.incumbentModel].filter(Boolean).join(' '):''};
+ const exact=project?.relationship==='exact-project'?project:undefined;
+ const reportedIncumbent=[exact?.incumbentManufacturer,exact?.incumbentModel].filter(Boolean).join(' ');
+ const events=row.assetContext?.events??[];
+ const delivery=row.acquiredOn||events.some(e=>['received','installed','in-service','replacement-reported'].includes(e.kind));
+ const replacement=events.find(e=>e.kind==='replacement-reported');
+ const due=exact?.nextMilestoneOn||exact?.purchasingWindow||(exact?.plannedFiscalYear?'FY '+exact.plannedFiscalYear:'');
+ // A service or purchase date can anchor a question, never a derived replacement deadline.
+ const timing=exact?.stage==='cancelled'?'Was a successor project funded after the cancellation?':
+  exact?.stage==='proposal'||row.status==='Proposed purchase'?
+   'What was approved after the '+(exact?.eventOn||row.source.date)+' proposal, and when will specifications be set?':
+  !delivery&&(exact?.stage==='authorization'||row.status==='Purchase approved'||events.some(e=>e.kind==='replacement-authorized'))?
+   'Which units were delivered or exchanged after the '+(exact?.eventOn||row.approvedOn||row.source.date)+' approval?':
+  due?'What changed since the reported '+due+' purchasing milestone?':
+  row.serviceEnds?'Was service renewed beyond '+row.serviceEnds+', or did the department plan a replacement?':
+  row.warrantyEnds?'What coverage or replacement plan applies after the '+row.warrantyEnds+' warranty date?':
+  replacement?'Which units from the '+replacement.date+' replacement are still in use, and when is the next review?':
+  row.lastPurchasedOn?'Which units from the '+row.lastPurchasedOn+' purchase remain in use, and when is the next budget review?':
+  row.status==='Documented historically'?'What is still in use from the '+row.source.date+' report, and when is the next fleet review?':
+  'When will the department next review service costs and replacement funding?';
+ const authority=exact?.authority?'The '+exact.eventOn+' record lists '+exact.authority+'. Who can approve the next purchase?':
+  row.owner?'Does the reported owner, '+row.owner+', also control the replacement budget?':
+  'Who owns the equipment, and who signs the purchase order?';
+ const comparison=reportedIncumbent?'Is '+reportedIncumbent+' still the standard, and what would qualify an alternative?':
+  exact?.procurementMethod==='sole-source'?'What would trigger a review of the sole-source specification?':
+  ({monitor:'Which monitor is standard today, and how are service costs and data transfer evaluated?',
+    cpr:'Which device is used during transport, and how does the crew evaluate deployment time?',
+    aed:'Which AED models are deployed, and who tracks pad and battery replacement?',
+    ventilator:'Which ventilator is in use, and what training would a change require?',
+    supplies:'Which devices must these supplies fit, and when is the supply agreement reviewed?'})[row.category];
+ return {requests,reportedIncumbent,timing,authority,comparison};
 }
 
 type Edition={npi:string;reportingYear:string|number;rows:readonly {npi?:string|null}[]};

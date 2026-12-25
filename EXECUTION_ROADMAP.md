@@ -390,3 +390,7 @@ Reconcile historical operator abbreviations only at a corroborated headquarters.
 ### Historical equipment and care process evidence
 
 Compare locality-qualified aliases against exclusive native contact evidence. Preserve historical equipment use and distinguish authorized exchanges from completed purchases. Audit process and outcome denominators separately.
+
+### Operator identity, federal recipients and account evidence
+
+Measure restricted station labels and service wording against all retained department records before enabling delivery. Keep the published application unchanged. Recheck the federal geography filter and clinical cohort counts during the national build.

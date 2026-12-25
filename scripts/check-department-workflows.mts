@@ -171,7 +171,9 @@ for(const state of Object.keys(stateFips)){
    deviceReview:(loadedBrief.evidence?.equipment??[]).map(row=>({category:row.category,status:row.status,sourceDate:row.source.date,
     model:row.model,manufacturer:row.manufacturer??row.brand,serviceTerm:row.assetContext?.serviceTerm,allocations:row.assetContext?.allocations?.length,
     events:row.assetContext?.events,sourceLabel:row.source.label,quantityBasis:row.assetContext?.quantityBasis,reportedQuantity:row.quantity,
-    purchase:row.lastPurchasedOn,owner:row.owner,...deviceReview(row)})),medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
+    purchase:row.lastPurchasedOn,owner:row.owner,serviceEnds:row.serviceEnds,warrantyEnds:row.warrantyEnds,
+    projectRelationship:row.assetContext?.capitalProject?.relationship,projectAuthority:row.assetContext?.capitalProject?.authority,
+    projectStage:row.assetContext?.capitalProject?.stage,projectDate:row.assetContext?.capitalProject?.eventOn,...deviceReview(row)})),medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
    incompleteOutcomes:assessment.incompleteOutcomes,processes:assessment.processes,outcomes:assessment.outcomes,billingQuestions:missingYears.map(r=>r.question),
    pediatricCohort:assessment.pediatric?'reported':'unknown',missingDesignation:flags.designation,missingClinicalLevel:flags.clinical,
    missingTransport:flags.transport,deviceRecords:equipment,documentMentions:documents,hasClaims:!!loadedBrief.facts.some(f=>f.kind==='claims'),
@@ -363,7 +365,9 @@ for(const state of Object.keys(stateFips)){
   if(loadedBrief.evidence?.equipment?.length){
    assert.ok(overview.includes('Device history and purchasing evidence'),route);
    for(const row of loadedBrief.evidence.equipment){
-    for(const field of deviceReview(row).requests)assert.ok(overview.includes(field),route+' device follow-up');
+    const prompts=deviceReview(row);
+    for(const prompt of [prompts.timing,prompts.authority,prompts.comparison])assert.ok(overview.includes(escaped(prompt)),route+' equipment question');
+    for(const field of prompts.requests)assert.ok(overview.includes(field),route+' device follow-up');
     const project=row.assetContext?.capitalProject;
     for(const event of row.assetContext?.events??[])assert.ok(overview.includes(escaped(event.note)),route+' reported asset event');
     if(row.status==='Documented historically')assert.ok(overview.includes('Historical equipment · '+escaped(row.source.date)),route+' historical date');

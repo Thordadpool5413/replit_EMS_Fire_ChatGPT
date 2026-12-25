@@ -1,5 +1,9 @@
 import type { ProviderEvidence } from './providerProfileEvidence';
 
+const lauderhillAnnual = {
+  label: 'City of Lauderhill Accomplishments & Goals Annual Report, Fire Department', date: '2021–2022',
+  url: 'https://www.lauderhill-fl.gov/home/showpublisheddocument/30929/638217268528200000',
+};
 const lauderhill = {
   label: 'Lauderhill City Commission · adopted resolution 24R-12-298',
   date: '2024-12-09',
@@ -69,10 +73,11 @@ export const departmentCouncilRecords: ProviderEvidence[] = [
         clinicalObservation: {measureId: "lauderhill-2021-22-rosc", scope: "provider", kind: "outcome", reporter: "Lauderhill Fire-Rescue", cohort: "City report, fire department cardiac arrests, ROSC eligibility unspecified", numerator: null, denominator: null},
       reportingPeriod: '2021–2022 annual report',
       context: 'The city reports 107 cardiac arrests and a 23% ROSC measure in its Fire Department section.',
-      source: {
-        label: 'City of Lauderhill Accomplishments & Goals Annual Report, Fire Department', date: '2021–2022',
-        url: 'https://www.lauderhill-fl.gov/home/showpublisheddocument/30929/638217268528200000',
-      },
+      source: lauderhillAnnual,
+    }, {
+      label: 'Reported cardiac arrests', value: 107, reportingPeriod: '2021–2022 annual report',
+      source: lauderhillAnnual,
+      context: 'The report lists the arrest volume alongside the ROSC rate. Ask which cases were eligible for ROSC reporting before using a denominator.',
     }],
     equipment: [
       {

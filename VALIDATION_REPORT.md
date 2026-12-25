@@ -683,3 +683,5 @@ Local Node replay of tierReview against 4,313 retained review groups using recon
 ### Operator history and provider evidence
 
 Baseline 1360a1dc includes 45,581 profiles. Local isolated Node fixtures passed for township alias, temporal conflict and single designation handling. The independent Python validator compiled. CI compares source labels, allocations, service terms and Medicare units by code against provider markup. Separate current operating, saved database and live release verification remain open.
+
+The national build on b72f2c9e counted 16,988 historical station detail rows, up 30. The disposition check correctly rejected the previous 16,958-row denominator for the unpopulated Trucks field. Refreshed the measured denominator only. No truck counts are inferred. Recheck historical relationships independently in the next build.

@@ -404,7 +404,13 @@ export function matchHistoricStations(
     // Expand only a leading place abbreviation. Keep the exact service suffix.
     const place=headquartersStem(expandPlace(owner));
     const samePlace=place&&placeStems.get(place)===1&&owner!==operator&&expandPlace(owner)===expandPlace(operator);
-    const corroboratedVariant=variant&&sameHq&&(samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
+    // An inserted CITY must describe the complete source locality. Keep
+    // the fire department suffix and exclude competing registry stems.
+    const city=words(r.CITY);
+    const cityPair=city.length>=3&&operator===city+' city fire department'&&
+      owner===city+' fire department'&&placeStems.get(expandPlace(city))===1&&
+      !placeStems.has(expandPlace(city+' city'));
+    const corroboratedVariant=variant&&sameHq&&(cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';

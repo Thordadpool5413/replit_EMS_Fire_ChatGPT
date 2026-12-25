@@ -896,7 +896,11 @@ def validate(d):
                     assert historical_operator_form(contact["Fire dept name"])==owner
                     if basis=="archive_hq_line":
                         stem=headquarters_stem(owner)
-                        if expand_place(owner)==expand_place(label):
+                        city=hq_words(original["CITY"])
+                        if label==city+" city fire department" and owner==city+" fire department":
+                            assert len(city)>=3 and place_stems[expand_place(city)]==1
+                            assert not place_stems[expand_place(city+" city")]
+                        elif expand_place(owner)==expand_place(label):
                             place=headquarters_stem(expand_place(owner))
                             assert place and place_stems[place]==1 and owner!=label
                         elif owner.endswith(" fire company") or label.endswith(" fire company"):

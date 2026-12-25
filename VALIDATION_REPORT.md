@@ -679,3 +679,7 @@ The retained provider review baseline contains 4,313 historical billing leads. T
 ### Single designation review
 
 Local Node replay of tierReview against 4,313 retained review groups using reconstructed tier totals preserved the issue split. The single designation filter matched MO 55, OH 33, IN 27, CT 26 and VT 23. The replay does not verify raw claim counts, rendering or deployment. Repository build and coverage checks are separate.
+
+### Operator history and provider evidence
+
+Baseline 1360a1dc includes 45,581 profiles. Local isolated Node fixtures passed for township alias, temporal conflict and single designation handling. The independent Python validator compiled. CI compares source labels, allocations, service terms and Medicare units by code against provider markup. Separate current operating, saved database and live release verification remain open.

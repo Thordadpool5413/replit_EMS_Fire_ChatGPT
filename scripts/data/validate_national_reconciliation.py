@@ -627,7 +627,10 @@ def validate(d):
         if not re.fullmatch(r"1?[2-9]\d{2}[2-9]\d{6}",digits) or len(set(digits[-7:]))==1:return None
         return digits[-10:]
     def expand_place(name):
-        return re.sub(r"^mt ","mount ",re.sub(r"^st ","saint ",name))
+        name=re.sub(r"^the ","",name)
+        name=re.sub(r"^ft ","fort ",re.sub(r"^mt ","mount ",re.sub(r"^st ","saint ",name)))
+        name=re.sub(r"\btwp (?=fire )","township ",name,count=1)
+        return re.sub(r" fire dist$"," fire district",re.sub(r" fire prot dist$"," fire protection district",name))
     def company_stem(name):
         return headquarters_stem(re.sub(r" fire company$"," fire department",name))
     def headquarters_stem(name):

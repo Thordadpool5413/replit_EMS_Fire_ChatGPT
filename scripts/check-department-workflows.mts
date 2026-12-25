@@ -85,6 +85,7 @@ let printedCents=0;
 const reviewed=new Map<string,string>();
 const auditDir=resolve(import.meta.dirname,'../generated-artifacts/provider-intelligence');
 const reviewCounts={billingQuestions:0,partialOutcomeProfiles:0,projectRows:0,documented:0,provisional:0,unknown:0,sourceReportedOutside:0,conflict:0,withCohort:0,withPediatric:0,deviceHistory:0,procurementDecisions:0};
+const stationEvidence:Record<string,unknown[]>={};
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
@@ -158,11 +159,17 @@ for(const state of Object.keys(stateFips)){
     assert.equal(g.BLS,total(['A0428','A0429']),route);
    }
   }
-  reviews.push({route,periods,tier:tier&&{...tier,name:p.name,city:p.city,county:p.county,kind:p.kind,
+  reviews.push({route,name:p.name,city:p.city,periods,
+   identityNpis:facts!.sources?.filter(src=>src.key.startsWith('NPI:')).map(src=>src.key.slice(4)),
+   linkedGroups:rows,
+   clinicalMeasures:loadedBrief.evidence?.quality?.map(m=>({label:m.label,value:m.value,format:m.format,comparison:m.reportedComparison,
+    period:m.reportingPeriod,observation:m.clinicalObservation,source:m.source.label,date:m.source.date})),
+   tier:tier&&{...tier,name:p.name,city:p.city,county:p.county,kind:p.kind,
     reportedClinical:s!.clinical,reportedTransport:s!.transport,observations:s!.observations},tierFollowUp:!!flags.tierFollowUp,
    outcomeReview:(loadedBrief.evidence?.quality??[]).filter(m=>m.clinicalObservation?.kind==='outcome').map(m=>({
     measure:m.clinicalObservation!.measureId,period:m.reportingPeriod,missing:outcomeGaps(m)})),
    deviceReview:(loadedBrief.evidence?.equipment??[]).map(row=>({category:row.category,status:row.status,sourceDate:row.source.date,
+    model:row.model,manufacturer:row.manufacturer??row.brand,serviceTerm:row.assetContext?.serviceTerm,allocations:row.assetContext?.allocations?.length,
     purchase:row.lastPurchasedOn,owner:row.owner,...deviceReview(row)})),medical:assessment.status,basis:assessment.basis,clinical:assessment.clinical,validOutcomeCounts:assessment.denominator,
    incompleteOutcomes:assessment.incompleteOutcomes,processes:assessment.processes,outcomes:assessment.outcomes,billingQuestions:missingYears.map(r=>r.question),
    pediatricCohort:assessment.pediatric?'reported':'unknown',missingDesignation:flags.designation,missingClinicalLevel:flags.clinical,
@@ -338,6 +345,13 @@ for(const state of Object.keys(stateFips)){
    assert.ok(award.rowId&&overview.includes(award.rowId),route+' missing grant item');
    assert.ok(reviewRows.some(item=>item.observation.fields.some(f=>f.field==='evidenceId'&&f.value===award.evidenceId)),route+' missing grant review');
   }
+  for(const m of loadedBrief.evidence?.quality??[]){
+   if(m.clinicalObservation)assert.ok(overview.includes(escaped(m.clinicalObservation.measureId)),route+' measure identity');
+  }
+  for(const m of loadedBrief.evidence?.billingDenials??[]){
+   if(m.denialPayer)assert.ok(overview.includes(escaped(m.denialPayer)),route+' payer');
+  }
+  if(tier)for(const g of tier.evidence)for(const code of g.codes)assert.ok(overview.includes('HCPCS '+code),route+' billing code');
   totals.overviewProfiles++;
   if(documents){
    assert.ok(overview.includes('Equipment mentioned in funding and purchasing records'),route+' documentary equipment');
@@ -350,6 +364,8 @@ for(const state of Object.keys(stateFips)){
    for(const row of loadedBrief.evidence.equipment){
     for(const field of deviceReview(row).requests)assert.ok(overview.includes(field),route+' device follow-up');
     const project=row.assetContext?.capitalProject;
+    for(const a of row.assetContext?.allocations??[])assert.ok(overview.includes(escaped(a.label)),route+' device allocation');
+    if(row.assetContext?.serviceTerm)assert.ok(overview.includes(escaped(row.assetContext.serviceTerm)),route+' service term');
     if(!project)continue;
     assert.ok(overview.includes(escaped(project.projectId)),route+' equipment project');
     reviewCounts.projectRows++;
@@ -411,6 +427,12 @@ for(const state of Object.keys(stateFips)){
   for(const edition of loadedBrief.medicare??[]){
    if(!edition?.rows.length)continue;
    assert.ok(overview.includes('CMS Part B · NPI '+edition.npi),route+' CMS');
+   const byCode=new Map<string,number>();
+   for(const r of edition.rows){
+    if(r.npi!==edition.npi||!r.services||r.services<=0||!['A0426','A0427','A0428','A0429','A0430','A0431','A0433','A0434'].includes(r.hcpcs))continue;
+    byCode.set(r.hcpcs,(byCode.get(r.hcpcs)??0)+r.services);
+   }
+   for(const [code,total] of byCode)assert.ok(overview.includes('HCPCS '+code+' · '+total.toLocaleString('en-US')+' billed service units'),route+' '+code);
    for(const [tier,codes] of [['ALS',['A0426','A0427','A0433']],['BLS',['A0428','A0429']]] as const){
     const subtotal=edition.rows.reduce((sum,r)=>sum+(r.npi===edition.npi&&codes.some(code=>code===r.hcpcs)&&r.services&&r.services>0?r.services:0),0);
     if(subtotal)assert.ok(overview.includes(tier+' billing · '+subtotal.toLocaleString('en-US')+' service units'),route+' '+tier);
@@ -509,6 +531,8 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  for(const row of read('reconciliation-source-'+dataset).records){
   if(dataset==='historical-stations'&&row.status==='linked'&&row.stationIdentity&&row.routes?.length===1){
    const site=row.stationObservation,target=row.routes[0],key=target.state+'/'+target.route;
+   (stationEvidence[key]??=[]).push({id:row.id,basis:row.stationIdentity.basis,reportedFdid:site.reportedFdid,
+    contact:site.contactDateAsReported,ems:site.emsFlag,level:site.serviceLevel,license:site.emsLicense,specialty:site.specialty});
    const fields=[site.emsFlag,site.serviceLevel,site.emsLicense,site.specialty].filter(Boolean);
    if(fields.length){
     const markup=renderToStaticMarkup(createElement(HistoricalStationSourceFields,{row}));
@@ -584,6 +608,7 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  totals.heldRecords+=checked;
 }
 assert.equal([...identityQueue.values()].reduce((n,rows)=>n+rows.length,0),totals.heldCandidates.one);
+if(existsSync(auditDir))writeFileSync(join(auditDir,'station-operator-history.json'),JSON.stringify(stationEvidence));
 if(existsSync(auditDir))writeFileSync(join(auditDir,'unconfirmed-candidates.json'),JSON.stringify({
  scope:'One candidate only. No accepted assignments, claims, equipment or score inputs.',
  byCandidateRoute:Object.fromEntries(identityQueue)

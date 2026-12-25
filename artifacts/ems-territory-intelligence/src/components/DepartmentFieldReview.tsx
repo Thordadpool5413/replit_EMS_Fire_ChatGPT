@@ -95,13 +95,13 @@ function ReviewList({state,county}:{state:string;county?:string}){
    <DirectoryDesignation row={p}/>
    {tier&&assessment&&check.startsWith('tier')&&<section className="my-2 space-y-2 rounded-md border border-current/25 p-3 text-sm break-words">
     <strong>{tier.title}</strong>
-    {tier.single&&p.serviceClassification&&<>
-     <p>Reported · {[...p.serviceClassification.clinical,...p.serviceClassification.transport].join(' / ')}</p>
+    {(tier.single||tier.issue==='conflict')&&p.serviceClassification&&<>
+     <p>Reported · {[...p.serviceClassification.clinical,...p.serviceClassification.transport,...(p.serviceClassification.noMedicalReported?['No medical service']:[])].join(' / ')||'Review sources'}</p>
      {p.serviceClassification.observations.map((o,i)=><p className="text-xs" key={i}>{[o.original,o.source,o.credentialId,o.date||'Date unavailable'].filter(Boolean).join(' · ')}</p>)}
     </>}
     <p>{tier.question}</p>
     <p>Request · {tier.request}</p>
-    {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units · {e.codes.join(', ')}</p>)}
+    {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units · {e.codes.join(', ')}{tier.issue==='conflict'&&<span className="block">{facts?.sources?.some(source=>source.key==='NPI:'+e.npi)?'NPI appears in the provider identity sources. Verify the service dates.':'Check the billing agreement first. This NPI is absent from the provider identity sources.'}</span>}</p>)}
     <p className="text-xs">Billing identifies the payer record. Confirm the operator before assigning services or equipment.</p>
    </section>}
    {assessment&&<details className="min-w-0 break-words my-2 rounded-md border border-current/20 px-3">

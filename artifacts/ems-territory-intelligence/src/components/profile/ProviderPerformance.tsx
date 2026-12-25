@@ -43,6 +43,7 @@ export function qualityGroups(metrics: readonly DepartmentMetric[] = []) {
 
 function Result({metric}: {metric: DepartmentMetric}) {
   const gaps=outcomeGaps(metric);
+  const url=safeSourceUrl(metric.source.url);
   return <p><strong>{formatProviderMetric(metric)}</strong> · {metric.label}
     <span className="block text-xs opacity-80">{metric.reportingPeriod ?? metric.source.date} · {metric.source.label}</span>
     {metric.clinicalObservation && <span className="block text-xs">
@@ -50,6 +51,9 @@ function Result({metric}: {metric: DepartmentMetric}) {
       {' · '+clinicalCounts(metric.clinicalObservation)}
     </span>}
     {!!gaps.length&&<span className="block text-xs font-medium">Ask for the {gaps.join(' and ')} before comparing outcomes.</span>}
+    {metric.denialPayer&&<span className="block text-xs">Denial payer · {metric.denialPayer}</span>}
+    {metric.clinicalObservation&&<span className="block text-xs">Measure · {metric.clinicalObservation.measureId}</span>}
+    {url&&<a className="pr-source-link inline-flex items-center min-h-11 text-xs" href={url} rel="noreferrer" target="_blank">Source for {metric.label} · {metric.source.date}</a>}
     {metric.context && <span className="block text-xs opacity-80">{metric.context}</span>}
     {metric.clinicalObservation && <span className="block text-xs">{metric.clinicalObservation.kind === 'outcome' ? 'Patient outcome' : 'Care process'} · {metric.clinicalObservation.cohort}</span>}
   </p>;
@@ -64,12 +68,15 @@ export function PayerSnapshot({brief,failed,loading}: Pick<Props,'brief'|'failed
     const tiers=(['ALS','BLS'] as const).map(level=>({
       level,units:lines.filter(row=>billedTier(row.code)===level).reduce((sum,row)=>sum+row.units,0)
     })).filter(t=>t.units>0);
-    return [<p key={edition.npi} className="break-words">
+    const byCode=new Map<string,number>();
+    for(const line of lines)byCode.set(line.code,(byCode.get(line.code)??0)+line.units);
+    return [<p key={edition.npi+'/'+edition.reportingYear} className="break-words">
       <strong>Medicare {edition.reportingYear}</strong> · {units === undefined
         ? 'Service codes published, transport units unreported'
         : units.toLocaleString('en-US')+' transport service units'}
       <span className="block text-xs opacity-80">CMS Part B · NPI {edition.npi}</span>
       {tiers.map(({level,units})=><span className="block text-xs" key={level}>{level} billing · {units.toLocaleString('en-US')} service units</span>)}
+      {[...byCode].map(([code,count])=><span key={code} className="block text-xs tabular-nums">HCPCS {code} · {count.toLocaleString('en-US')} billed service units</span>)}
       {!!tiers.length&&<span className="block text-xs">Who operated the billed units? Confirm current crews and transport roles separately.</span>}
     </p>];
   });
@@ -197,12 +204,22 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
         return <article key={i} className="space-y-1 border-t py-3">
           <strong>{[row.manufacturer??row.brand,row.model??row.category,row.status].filter(Boolean).join(' · ')}</strong>
           {row.quantity!==undefined&&<p>Reported quantity · {row.quantity} · {row.assetContext?.quantityBasis??'Confirm allocation'}</p>}
+          {row.assetContext?.serviceTerm&&<p>Service term · {row.assetContext.serviceTerm}</p>}
+          {!!row.assetContext?.allocations?.length&&<details>
+            <summary className="cursor-pointer py-3">Reported allocations · {row.assetContext.scope}</summary>
+            <p>These are parts of the reported record. Confirm current placement before counting installed units.</p>
+            {row.assetContext.allocations.map((a,j)=><p key={j}>{[a.kind,a.label,a.quantity!=null?'Quantity '+a.quantity:null,a.stationNumber?'Station '+a.stationNumber:null,a.stationAddress].filter(Boolean).join(' · ')}</p>)}
+          </details>}
           {row.maintainedBy&&<p>Maintained by · {row.maintainedBy}</p>}
           {row.deployment&&<p>Reported use · {row.deployment}</p>}
           {!!review.requests.length&&<p>Confirm with the department · {review.requests.join(', ')}</p>}
           {row.owner&&<p>Owner · {row.owner}</p>}{row.supplier&&<p>Supplier · {row.supplier}</p>}
           {project&&<section className="rounded-md border p-3 space-y-1">
             <strong>{project.relationship==='exact-project'?'Purchasing project':'Wider program'} · {project.eventOn} · {project.stage.replaceAll('-',' ')}</strong>
+            <p>Source record · {project.sourceRecordId}</p>
+            {project.procurementMethod&&<p>Purchasing method · {project.procurementMethod.replaceAll('-',' ')}</p>}
+            {project.purpose&&<p>Purpose · {project.purpose}</p>}
+            {project.reason&&<p>Reported reason · {project.reason}</p>}
             {project.authority&&<p>Decision authority · {project.authority}</p>}
             {project.projectContact&&<p>Project contact · {project.projectContact}</p>}
             {(project.incumbentManufacturer||project.incumbentModel)&&<p>Incumbent named in record · {[project.incumbentManufacturer,project.incumbentModel].filter(Boolean).join(' ')}</p>}

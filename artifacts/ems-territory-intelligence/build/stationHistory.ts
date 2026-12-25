@@ -249,7 +249,11 @@ function companyStem(name:string){
  return headquartersStem(name.replace(/ fire company$/,' fire department'));
 }
 function expandPlace(value:string){
- return value.replace(/^st /,'saint ').replace(/^mt /,'mount ');
+ // Only used under the exclusive HQ, FDID, locality and phone gates.
+ return value.replace(/^the /,'').replace(/^st /,'saint ').replace(/^mt /,'mount ')
+  .replace(/^ft /,'fort ').replace(/\btwp (?=fire )/,'township ')
+  .replace(/ fire prot dist$/,' fire protection district')
+  .replace(/ fire dist$/,' fire district');
 }
 function fireFamily(name:string){
  return name.replace(/ fire (?:rescue(?: department)?|department(?: rescue)?)$/,' fire department');

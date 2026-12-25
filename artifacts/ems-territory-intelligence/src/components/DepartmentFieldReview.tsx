@@ -98,7 +98,7 @@ function ReviewList({state,county}:{state:string;county?:string}){
     {tier.single&&p.serviceClassification&&<>
      <p>Reported · {[...p.serviceClassification.clinical,...p.serviceClassification.transport].join(' / ')}</p>
      {p.serviceClassification.observations.map((o,i)=><p className="text-xs" key={i}>{[o.original,o.source,o.credentialId,o.date||'Date unavailable'].filter(Boolean).join(' · ')}</p>)}
-    </>
+    </>}
     <p>{tier.question}</p>
     <p>Request · {tier.request}</p>
     {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units · {e.codes.join(', ')}</p>)}

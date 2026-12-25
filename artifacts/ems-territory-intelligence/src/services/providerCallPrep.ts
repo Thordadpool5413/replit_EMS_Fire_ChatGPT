@@ -8,11 +8,42 @@ import {billedTier,transportBillingRows} from './cmsAmbulanceEvidence';
 import {deviceReview,measureGaps,payerPeriods} from './providerFollowUp';
 import {formatProviderMetric} from './providerCardIntelligence';
 import {providerDocumentPurchaseReview} from './documentaryPurchaseReview';
+import {FLORIDA_EMS_ROSTER_URL,isIsoDate} from './floridaEmsRoster';
+import {MASSACHUSETTS_EMS_SOURCE_URL} from './massachusettsEmsRoster';
 
 type Brief=CallBrief;
 type Lead={title:string;role:string;reason:string;ask:string;request:string};
 const units=(n:number)=>n.toLocaleString('en-US');
 const join=(parts:(string|undefined|false)[])=>parts.filter(Boolean).join(' · ');
+
+// A roster line is a way to reach the licensee, with no inferred authority.
+// The Florida contact fact is produced by loadDepartmentBrief for the exact
+// license in the same edition. It has no standalone ID, so require a direct
+// single-license route and exactly one matching contact. Never use aliases.
+function licensePhone(ref:ProviderProfileRef,b:Brief){
+ const {state}=ref;
+ if(ref.source!=='state-ems'||(state!=='FL'&&state!=='MA')||b.records?.length!==1)return;
+ const r=b.records[0],id=r.identity,source=r.source,fl=state==='FL';
+ if(!id||id.sourceName!=='State EMS'||id.identifierKind!=='license'||id.stateCode!==state||
+    id.headquartersState!==state||r.stateCode!==state||r.name!==id.name||id.deactivatedAt||
+    r.registryKey!==profileSourceKey(ref)||id.identifier!==ref.id||
+    !(fl?/^\d{1,12}$/:/^AMB-\d{4}$/).test(id.identifier)||source.name!==id.sourceAuthority||
+    source.url!==id.sourceUrl||source.url!==(fl?FLORIDA_EMS_ROSTER_URL:MASSACHUSETTS_EMS_SOURCE_URL)||
+    !isIsoDate(source.date)||source.date!==id.sourceDate)return;
+ let phone:string|undefined;
+ if(fl){
+  const facts=b.facts?.filter(f=>f.kind==='people'&&f.label==='EMS license contact');
+  if(facts?.length!==1||facts[0].source!==source.name+' · '+source.date)return;
+  phone=facts[0].note?.split(' · ')[0];
+ }else{
+  const fields=r.registryFields?.filter(f=>f.label==='Service contact phone');
+  if(fields?.length===1)phone=fields[0].value;
+ }
+ if(!phone||!/^[2-9]\d{2}[2-9]\d{6}$/.test(phone))return;
+ const expiry=isIsoDate(id.licenseExpiresAt)?' · Listed expiry '+id.licenseExpiresAt:'';
+ return {name:r.name,role:'License roster contact only · '+id.identifier+expiry,phone,
+  label:source.name,date:source.date,url:source.url};
+}
 
 function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
  const c=b.contacts.find(row=>!row.billingOnly&&row.state===ref.state&&keys.has(row.key)&&row.phone?.trim());
@@ -20,7 +51,7 @@ function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
   label:c.label,date:c.date,url:c.sourceUrl};
  const person=b.evidence?.contacts?.find(p=>p.name&&p.phone);
  if(person)return {name:person.name!,role:person.role,phone:person.phone,label:person.source.label,date:person.source.date,url:person.source.url};
- return undefined;
+ return licensePhone(ref,b);
 }
 
 /** Called only after canonical route and brief binding. No matching by name,

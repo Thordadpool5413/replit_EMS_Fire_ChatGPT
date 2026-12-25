@@ -689,3 +689,9 @@ The national build on b72f2c9e counted 16,988 historical station detail rows, up
 ### Historical equipment and care process evidence
 
 Isolated Node tests passed for locality, city and township operator variants, absent process counts, zero numerators and device history. The independent Python validator compiled. National source and rendered tests compare each loaded event note and clinical follow-up with its profile. Live database comparison remains separate.
+
+### Department staffing and call preparation
+
+Main 64c864db passed the independent station count but failed the field availability check in run 51791566692. The Trucks input increased from 17,038 to 17,048 checked records. All remained unpopulated. The index correction changes one digit.
+
+Local Python data tests and the call preparation fixtures passed. The national department workflow compares staffing by source ID and date, combined NFIRS counts by FDID, rendered call questions, Discovery, TPS and coaching. It also checks Medicare units by payer identifier and reporting year. Require final national, browser and integration checks on the candidate revision. Production and private database parity are separate.

@@ -129,3 +129,50 @@ test('Medicaid-only years and source-reported nonmedical scope get different que
  assert.match(special.reason,/NO MEDICAL/);
  assert.equal(special.review?.details.filter(d=>d.group==='medicaid').length,1);
 });
+
+test('unit staffing is a question only when the same department reports both fields',()=>{
+ const nativeRef={source:'neris' as const,state:'CT',id:'FD00000001'};
+ const noMedical={original:'NO MEDICAL',source:source.label,url:source.url,date:source.date,basis:'neris-reported' as const,noMedical:true};
+ const mixed={...service,noMedicalReported:true,conflictingMedicalScope:true,observations:[service.observations[0],noMedical]};
+ const provider={...directory,ref:nativeRef,serviceClassification:mixed};
+ type Native=NonNullable<Brief['nerisDepartmentNative']>[number];
+ const native={nativeKey:'NERIS:'+nativeRef.id,jurisdiction:'CT',source,
+  capabilities:{ems_services:'BLS NO TRANSPORT, NO MEDICAL'},counts:{ems_only_career_ft:0,ems_only_volunteer:2}} as Native;
+ const run=(rows:Native[],base=empty)=>providerCallPrep(nativeRef,mixed,{...base,nerisDepartmentNative:rows},{provider})!;
+ const plan=run([native]);
+ assert.equal(plan.review?.lead.group,'staffing');
+ assert.match(plan.reason,/BLS NO TRANSPORT, NO MEDICAL/);
+ assert.match(plan.reason,/0 full-time · 2 volunteer/);
+ assert.doesNotMatch(plan.reason,/part-time/);
+ assert.match(plan.ask,/Who staffs each unit/);
+ assert.equal(plan.role,'Operations chief');
+ assert.equal(render(<ProviderCallPrep plan={plan}/>).split(plan.ask).length,2);
+ const prior=run([native],b);
+ assert.equal(prior.issue,'conflict');
+ assert.equal(prior.billing[0].ALS,40);
+ assert.match(render(<ProviderCallPrep plan={prior}/>),/Also ask the operations chief/);
+ assert.ok(render(<ProviderCallPrep plan={prior}/>).includes(plan.ask));
+ for(const rows of [
+  [{...native,jurisdiction:'MA'}],[{...native,nativeKey:'NERIS:FD00000002'}],
+  [{...native,counts:{}}],[{...native,counts:{ems_only_career_ft:0,firefighters_volunteer:6}}],
+  [{...native,capabilities:{ems_services:'NO MEDICAL TRANSPORT'}}],
+  [{...native,counts:{}},{...native,capabilities:{ems_services:'BLS NO TRANSPORT'}}],
+ ]){
+  const separate=run(rows);
+  assert.equal(separate.review!.staffingChecks.length,0);
+  assert.doesNotMatch(separate.reason,/EMS-only personnel/);
+  assert.match(separate.reason,/NO MEDICAL/);
+ }
+ assert.equal(mixed.observations[1],noMedical);
+});
+
+test('combined NFIRS counts preserve zero, identity and reporting scope',()=>{
+ const report={label:'NFIRS rescue and EMS incident reports',value:0,reportingPeriod:'2024',source,
+  nativeOperationalSource:{kind:'nfirs-2024',reportingYear:2024,jurisdiction:'CT',nativeKey:'FDID:CT:99999',rescueEmsReports:0}} as Brief['publicActivity'][number];
+ const plan=providerCallPrep(ref,undefined,{...empty,publicActivity:[report]},{provider:directory})!;
+ assert.equal(plan.rescue,undefined);
+ assert.match(plan.reason,/0 combined reports/);
+ assert.match(plan.reason,/Includes rescue/);
+ assert.ok(!plan.review!.details.some(d=>d.label==='NFIRS primary reports'));
+ assert.equal(providerCallPrep(ref,undefined,empty,{provider:directory})?.review?.details.length,0);
+});

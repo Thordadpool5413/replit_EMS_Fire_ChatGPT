@@ -358,3 +358,7 @@ Partial. Exact locality, retained fire ID, exclusive headquarters, county, ZIP a
 ### Operator identity, federal recipients and account evidence
 
 Partial. Retain geographic federal fields under their original record and apply exact recipient UEI history within the selected geography. Present project-specific budget questions separately from the reported owner and supplier. Preserve the Fairfax discharge cohort and keep the Lauderhill arrest volume distinct from eligible ROSC cases.
+
+### Response responsibility
+
+Partial. The shared call plan checks staffing on one NERIS department record. Discovery, TPS and coaching use the question tied to the corresponding dated service report. NFIRS reports cover combined rescue and EMS activity. Roster contact numbers identify a service office only. Current crews, clinical authority, transport roles and purchasing responsibility require independent evidence.

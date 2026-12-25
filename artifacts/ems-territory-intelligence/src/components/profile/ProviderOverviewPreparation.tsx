@@ -1,3 +1,4 @@
+import {ProviderCallPrep} from './ProviderCallPrep';
 import {ReviewBasis} from "./ProviderFieldChecks";
 import {AdditionalSourceObservations} from './AdditionalSourceObservations';
 import {PublishedClassification} from './ProviderServiceClassificationView';
@@ -45,6 +46,7 @@ export function ProviderOverviewPreparationView({context,loading,error,onRetry}:
    {error&&<p role="alert">Account evidence could not be loaded. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
    {context&&<div data-testid="overview-preparation-ready">
      {!!context.unavailable.length&&<p role="status">Some sources could not be loaded: {context.unavailable.join('; ')}. Other available evidence is shown independently. {onRetry&&<button type="button" onClick={onRetry}>Retry</button>}</p>}
+     {context.callPrep&&<ProviderCallPrep key={context.provider.key} plan={context.callPrep}/>}
      {commercial&&commercial.actions.length>0&&<div data-testid="overview-commercial-preparation" className="min-w-0">
        <p>Showing {Math.min(3,commercial.actions.length)} prioritized purchasing classifications from {commercial.total.actions} linked qualifications. Review full evidence for other projects.</p>
        <CommercialOpportunitySummary items={commercial.actions.slice(0,3).map(a=>a.q)} showEmpty={false}/>

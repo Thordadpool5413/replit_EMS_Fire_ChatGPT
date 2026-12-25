@@ -18,7 +18,7 @@ export function exactRecipientHistory<T>(rows:readonly T[],identity:(row:T)=>{aw
   const uei=keys.get(row);
   if(!uei)return;
   const count=awards.get(uei)!.size;
-  if(count>1)return {uei,count};
+  return count>1?{uei,count}:undefined;
  };
 }
 

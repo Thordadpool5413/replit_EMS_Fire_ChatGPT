@@ -145,6 +145,7 @@ for(const state of Object.keys(stateFips)){
   }
   assert.equal(!!flags.tierFollowUp,!!((flags.clinical||flags.transport)&&(flags.billedALS||flags.billedBLS)),route);
   assert.equal(!!tier,!!flags.tierFollowUp,route);
+  assert.equal(flags.tierSingle,!!(flags.tierLevel||flags.tierTransport),route);
   assert.equal([flags.tierLevel,flags.tierTransport,flags.tierBoth,flags.tierConflict].filter(Boolean).length,Number(!!tier),route);
   if(tier){
    const expected=assessment.status==='conflict'||s!.noMedicalReported||s!.conflictingMedicalScope?'conflict':

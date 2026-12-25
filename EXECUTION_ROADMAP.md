@@ -378,3 +378,7 @@ Reconcile leading Saint and Mount abbreviations with exclusive operator evidence
 ### Historical transport billing review
 
 Start with providers missing only one dimension. Keep conflicts in a separate queue. Verify the operating agency before assigning a current capability.
+
+### Single designation review
+
+Use the single designation filter within state and county review. Verify operating authority before changing classifications.

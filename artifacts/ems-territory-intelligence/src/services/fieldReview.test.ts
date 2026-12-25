@@ -177,3 +177,18 @@ test('billing follow-up preserves different operators, separates gaps and gives 
  assert.deepEqual(s.clinical,[]);
  assert.deepEqual(s.transport,[]);
 });
+
+test('single designation review preserves source scope and ranks only the latest year',()=>{
+ const s=classifyProviderServices([]);
+ const row={npi:'1023182417',year:2024 as const,code:'A0427',place:'O' as const,units:7};
+ const rows=[row,{...row,year:2023 as const,units:100},{...row,code:'A0429',units:4}];
+ const review=tierReview({...s,clinical:['BLS']},rows)!;
+ assert.equal(review.single,true);
+ assert.equal(review.latestYear,2024);
+ assert.equal(review.latestUnits,11);
+ assert.match(review.question,/partner agency/);
+ assert.equal(tierReview({...s,transport:['Transport']},rows)?.single,true);
+ assert.equal(tierReview(s,rows)?.single,false);
+ assert.equal(tierReview({...s,clinical:['BLS']},rows,true)?.single,false);
+ assert.equal(tierReview({...s,clinical:['BLS'],transport:['Transport']},rows),undefined);
+});

@@ -47,8 +47,10 @@ function ReviewList({state,county}:{state:string;county?:string}){
  if(directory.isPending)return <p role="status">Loading the directory…</p>;
  if(directory.isError)return <button type="button" onClick={()=>void directory.refetch()}>Retry directory</button>;
  const query=term.trim().toLowerCase();
- const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...traceSearchTerms(r.provider.serviceTrace),...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
- if(check.startsWith('tier'))filtered.sort((a,b)=>(a.tier?.priority??3)-(b.tier?.priority??3));
+ const filtered=rows.filter(r=>r.flags[check]&&(!query||r.awards.some(a=>awardMatches(a,query))||[r.provider.name,r.provider.city,r.provider.address,r.key,...(r.tier?.evidence.flatMap(e=>[e.npi,...e.codes])??[]),...(r.provider.serviceClassification?.observations.map(o=>o.credentialId)??[]),...traceSearchTerms(r.provider.serviceTrace),...(r.provider.aliases??[]),...(r.facts?.medicareTransportNpis??[])].some(v=>v?.toLowerCase().includes(query))));
+ if(check==='tierSingle')filtered.sort((a,b)=>(b.tier?.latestYear??0)-(a.tier?.latestYear??0)||
+  (b.tier?.latestUnits??0)-(a.tier?.latestUnits??0)||a.key.localeCompare(b.key));
+ else if(check.startsWith('tier'))filtered.sort((a,b)=>(a.tier?.priority??3)-(b.tier?.priority??3));
  const missing=rows.some(r=>r.flags[check]===undefined);
  const loading=(check==='rescue'||check==='rescueWithoutDesignation')?activity.isFetching||categories.isFetching:
   (check==='awards'||check==='descriptions'||check==='adjustments')?awards.isFetching||categories.isFetching:
@@ -83,6 +85,8 @@ function ReviewList({state,county}:{state:string;county?:string}){
   </div>
   {kind==='ems-scope'&&<p>Includes EMS and combined organizations plus fire departments reporting clinical, transport or community paramedicine services. Confirm the current service level with the operator.</p>}
   {clinical!=='all'&&clinical!=='unknown'&&transport!=='all'&&transport!=='unknown'&&<p>Both selections must appear together in the same service report.</p>}
+  {rows.some(r=>r.flags.tierSingle)&&check!=='tierSingle'&&<button type="button" className="workspace-button" onClick={()=>{setCheck('tierSingle');setLimit(12);setTerm('')}}>Review one missing designation · {rows.filter(r=>r.flags.tierSingle).length}</button>}
+  {check==='tierSingle'&&!missing&&<p className="text-sm">Care level · {filtered.filter(r=>r.flags.tierLevel).length} · Transport · {filtered.filter(r=>r.flags.tierTransport).length}. Sorted by latest billing year, then service units that year. Units are not unique calls or patients.</p>}
   <p role="status">{missing?(loading?'Loading selected evidence…':'The selected evidence is unavailable.'):filtered.length+' matches in '+state+(county?' · County '+county:'')+' across '+rows.length+' department profiles.'}</p>
   <p>Medicare service units belong to a billing NPI. They cannot establish the operator, its transport status or call volume. A funding record does not confirm available funds.</p>
   {!missing&&<ul>{filtered.slice(0,limit).map(({provider:p,key,flags,tier,facts,categories,activity,awards,assessment})=><li key={key}>
@@ -91,9 +95,13 @@ function ReviewList({state,county}:{state:string;county?:string}){
    <DirectoryDesignation row={p}/>
    {tier&&assessment&&check.startsWith('tier')&&<section className="my-2 space-y-2 rounded-md border border-current/25 p-3 text-sm break-words">
     <strong>{tier.title}</strong>
+    {tier.single&&p.serviceClassification&&<>
+     <p>Reported · {[...p.serviceClassification.clinical,...p.serviceClassification.transport].join(' / ')}</p>
+     {p.serviceClassification.observations.map((o,i)=><p className="text-xs" key={i}>{[o.original,o.source,o.credentialId,o.date||'Date unavailable'].filter(Boolean).join(' · ')}</p>)}
+    </>}
     <p>{tier.question}</p>
     <p>Request · {tier.request}</p>
-    {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units</p>)}
+    {tier.evidence.map(e=><p key={e.npi+'/'+e.year} className="text-xs tabular-nums">{e.year} · NPI {e.npi} · {[e.ALS&&e.ALS.toLocaleString('en-US')+' ALS',e.BLS&&e.BLS.toLocaleString('en-US')+' BLS'].filter(Boolean).join(' / ')} billed service units · {e.codes.join(', ')}</p>)}
     <p className="text-xs">Billing identifies the payer record. Confirm the operator before assigning services or equipment.</p>
    </section>}
    {assessment&&<details className="min-w-0 break-words my-2 rounded-md border border-current/20 px-3">

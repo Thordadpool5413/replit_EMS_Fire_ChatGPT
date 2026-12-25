@@ -447,3 +447,44 @@ test('a station or restricted service label requires a unique jurisdiction, exac
  assert.equal(run({},false,true),undefined);
  assert.equal(run({},false,false,false),undefined);
 });
+
+test('explicit paired EMS wording and numbered operator labels retain the original operator scope',()=>{
+ const run=(name:string,archive:string,patch:Partial<HistoricStationSite>={},other?:string,shared?:'archive'|'phone'|'headquarters')=>{
+  const contact={'HQ phone':'3215551212','HQ city':'Alpine','HQ zip':'32901','HQ state':'FL',
+   FDID:'12345','HQ addr1':'10 Main St',County:'Test','Fire dept name':name};
+  const proof=new OperatorIndex();
+  proof.observe(contact);
+  proof.accept(canonical,contact);
+  if(shared==='phone')proof.observe({...contact,FDID:'34567','HQ addr1':'22 Other Rd'});
+  const providers=new Map([[canonical,name]]);
+  if(other)providers.set('FDID:FL:99999',other);
+  const hq=new Map([[canonical,{name,state:'FL',city:'Alpine',zip:'32901',street:'10 Main St'}]]);
+  const source=row({NAME:archive,CITY:'Alpine',COUNTY:'TEST',...patch});
+  const sites=[source];
+  if(shared==='archive')sites.push({...source,NAME:'Unrelated Fire Company',OBJECTID:2,FDID:'',TELEPHONE:''});
+  const result:HistoricStationDisposition[]=[];
+  matchHistoricStations('FL',sites,[],providers,result,new Map(),shared==='headquarters'?new Map():hq,[],proof);
+  return result[0];
+ };
+ for(const [name,archive] of [
+  ['Alpine Fire/EMS Department','Alpine Fire and Emergency Medical Services Station 2'],
+  ['Alpine Fire/EMS Department','Alpine Fire Department and Emergency Medical Services'],
+  ['Alpine Fire and EMS','Alpine Fire and Emergency Medical Services Department Station 4'],
+  ['Alpine Fire Company Number One','Alpine Volunteer Fire Company 1 Station 40'],
+  ['Alpine Fire Rescue Company Number 1','Alpine Fire and Rescue Company 1'],
+  ['Alpine Fire Department No. 1','Alpine Fire Department 1 Station 145'],
+ ]){
+  const match=run(name,archive);
+  assert.equal(match.basis,'archive_hq_line');
+  assert.equal(match.sourceName,archive);
+  assert.equal(match.stationId,undefined);
+  assert.equal(match.providerKey,canonical);
+  for(const patch of [{COUNTY:'Other'},{ZIP:'32902'},{ADDRESS:'20 Main Street'},{ADDRESS2:'A'},{PHONELOC:'NO'},{TELEPHONE:'3215558888'}])
+   assert.equal(run(name,archive,patch).stationReviewGap,'operator');
+  for(const reason of ['archive','phone','headquarters'] as const)
+   assert.equal(run(name,archive,{},undefined,reason).stationReviewGap,'operator');
+  assert.equal(run(name,archive,{},'Alpine Fire Rescue District').stationReviewGap,'operator');
+ }
+ for(const archive of ['Alpine Fire Company 2','Alpine Fire Department 1','Alpine Fire Company Station 1','East Alpine Fire Company 1','Alpine Fire Company 10'])
+  assert.equal(run('Alpine Fire Company Number One',archive).stationReviewGap,'operator');
+});

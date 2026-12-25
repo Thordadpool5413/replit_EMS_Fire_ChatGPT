@@ -258,6 +258,18 @@ function expandPlace(value:string){
 function fireFamily(name:string){
  return name.replace(/ fire (?:rescue(?: department)?|department(?: rescue)?)$/,' fire department');
 }
+// Additional forms must preserve both fire and EMS, or the exact numbered
+// organization and its type. A station number cannot supply a missing ordinal.
+function explicitOperatorForm(value:string){
+ const ems=value.match(/^(.+) fire (?:ems(?: department)?|department ems)$/);
+ const numbered=value.match(/^(.+) (fire(?: rescue)? (?:department|company)) (?:(?:no|number) )?([1-9][0-9]*|one)$/);
+ const place=ems?.[1]??numbered?.[1];
+ if(!place||headquartersStem(place+' fire department')!==place)return;
+ return numbered?place+' '+numbered[2]+' '+(numbered[3]==='one'?'1':numbered[3]):place+' fire ems';
+}
+function firePlace(value:string){
+ return expandPlace(value).match(/^(.+?) fire(?: |$)/)?.[1];
+}
 export type HistoricStationDisposition={sourceId:number;status:'linked'|'identity_conflict'|'unmatched'|'no_historical_measure';providerKey?:string;stationId?:string;basis?:'native_fdid_and_name'|'native_station_address_and_parent'|'native_fdid_and_confirmed_alias'|'native_fdid_and_station_name_address'|'native_station_name_address_parent_retired_key'|'native_shared_address_unique_station_name'|'native_station_label_address_parent_unresolved_fdid'|'native_station_operator_form_ordinal_address'|'native_fdid_name_verified_usfa_hq_address'|'fdid_operator_usfa_site'|'fdid_operator_usfa_station'|'operator_neris_site'|'archive_operator_line'|'archive_hq_line';stationReviewGap?:import('../src/services/stationHistory').StationReviewGap;claimedKey?:string;candidateKeys?:string[];sourceName?:string;sourceAddress?:string};
 export function matchHistoricStations(
   state: string,
@@ -291,14 +303,18 @@ export function matchHistoricStations(
       if(k)legacyAtSite.set(k,[...(legacyAtSite.get(k)??[]),parent]);
     }
   }
+  const archiveSites=new Map<string,number>();
   const lineClaims=new Map<string,Set<string>>();
   for(const row of sites){
+    const archiveSite=siteKey(row.ADDRESS,row.CITY,row.ZIP);
+    if(archiveSite)archiveSites.set(archiveSite,(archiveSites.get(archiveSite)??0)+1);
     const line=publicLine(row.TELEPHONE);
     if(row.PHONELOC!=='YES'||!line)continue;
     const ids=lineClaims.get(line)??new Set<string>();
     ids.add(row.FDID.trim());
     lineClaims.set(line,ids);
   }
+  const firePlaces=new Map<string,number>();
   const placeStems=new Map<string,number>();
   const companyStems=new Map<string,number>();
   const stems=new Map<string,number>();
@@ -306,6 +322,8 @@ export function matchHistoricStations(
   const operators=new Map<string,number>();
   for(const name of agencyNames.values()){
     const norm=historicOperator(name);
+    const fireName=firePlace(norm);
+    if(fireName)firePlaces.set(fireName,(firePlaces.get(fireName)??0)+1);
     const place=companyStem(expandPlace(norm));
     if(place)placeStems.set(place,(placeStems.get(place)??0)+1);
     const candidate=companyStem(norm);
@@ -430,19 +448,23 @@ export function matchHistoricStations(
       ((operator===stem+' fire ems department'&&owner===stem+' fire department')||
        (operator===stem+' fire rescue district'&&owner===stem+' fire district'));
     const corroboratedVariant=variant&&sameHq&&(stationPair||servicePair||localityPair||cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
+    // Extra spelling forms require a unique historical site in addition to
+    // the native address, exclusive public line and all physical parent checks.
+    const form=variant&&!corroboratedVariant&&sameHq&&k&&archiveSites.get(k)===1?explicitOperatorForm(owner):undefined;
+    const spellingPair=!!form&&form===explicitOperatorForm(operator)&&firePlaces.get(firePlace(owner)!)===1;
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';
       if((!distinctiveFireOperator(operator)&&!stationPair)||!distinctiveFireOperator(owner)||
-         historicOperator(contact.name)!==owner||(variant&&!corroboratedVariant)||
+         historicOperator(contact.name)!==owner||(variant&&!corroboratedVariant&&!spellingPair)||
          families.get(fireFamily(owner))!==1)return 'operator';
       if(!words(r.CITY)||!words(r.COUNTY)||words(r.CITY)!==words(contact.city)||
          words(r.COUNTY)!==words(contact.county)||!/^\d{5}(?:-\d{4})?$/.test(contact.zip)||
-         !/^\d{5}(?:-\d{4})?$/.test(r.ZIP)||r.ZIP.slice(0,5)!==contact.zip.slice(0,5))return 'locality';
-      if(!clean||!k||[...(index?.addresses.get(state+'/'+k)??[])].some(key=>key!==claimed))return 'site';
+         !/^\d{5}(?:-\d{4})?$/.test(r.ZIP)||r.ZIP.slice(0,5)!==contact.zip.slice(0,5))return spellingPair?'operator':'locality';
+      if(!clean||!k||[...(index?.addresses.get(state+'/'+k)??[])].some(key=>key!==claimed))return spellingPair?'operator':'site';
       const line=publicLine(r.TELEPHONE);
       if(!line||r.PHONELOC!=='YES'||contact.line!==line||index?.phones.get(line)!==1||
-         lineClaims.get(line)?.size!==1)return 'line';
+         lineClaims.get(line)?.size!==1)return spellingPair?'operator':'line';
       return undefined;
     };
     const sameId=!!claimed&&claimed===sole&&!!own;

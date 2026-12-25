@@ -1,3 +1,6 @@
+import {gunzipSync} from 'node:zlib';
+import {callReviewQuestions} from '../artifacts/ems-territory-intelligence/src/services/retainedAccountReview';
+import {researchCandidatesFor} from '../artifacts/ems-territory-intelligence/src/services/providerResearchCandidates';
 import {ProviderCallPrep} from '../artifacts/ems-territory-intelligence/src/components/profile/ProviderCallPrep';
 import {providerCallPrep} from '../artifacts/ems-territory-intelligence/src/services/providerCallPrep';
 import {measureGaps,outcomeGaps,deviceReview,payerPeriods} from '../artifacts/ems-territory-intelligence/src/services/providerFollowUp';
@@ -68,6 +71,9 @@ for(const record of read('reconciliation-source-nfirs-incidents').records){
 const coverage={service:0,clinicalLevel:0,transport:0,clinicalObservation:0,pediatricObservation:0,equipment:0,claims:0,funding:0,contacts:0,completeBriefLoads:0};
 const workflowDelivery:Record<string,number>={};
 let reviewProfiles=0;
+const reviewedIdentity=new Map<string,string>();
+const expansion={prior:0,added:0,addedPhones:0,addedOversight:0,operatorRows:0,operatorProfiles:0,otherRows:0,
+ addedOperatorProfiles:0,addedOperatorRows:0,addedGroups:{} as Record<string,number>,addedReasons:{} as Record<string,number>};
 const callCounts={profiles:0,phones:0,oversight:0,billing:0,priority:0,priorityPhones:0,priorityPayments:0,prioritySpecialtyUnits:0,priorityAwards:0,priorityRescue:0,clinical:0,assets:0,documents:0,documentProfiles:0,awards:0,rescue:0};
 const factDelivery:Record<string,number>={};
 const additionalEvidence={documentProfiles:0,documentOnlyProfiles:0,documentMentions:0,billingContacts:0,billingContactProfiles:0};
@@ -92,6 +98,7 @@ const stationEvidence:Record<string,unknown[]>={};
 const unlinkedEquipment:{dataset:string;id:string;state:string;status:string;kind:string;families:string[];questions:string[]}[]=[];
 const routes=new Set<string>();
 for(const state of Object.keys(stateFips)){
+ const researchEdition=JSON.parse(gunzipSync(readFileSync(join(root,'reconciliation-research-'+state+'.json.gz'))).toString('utf8'));
  const providers=attachDirectoryServiceEdition(read(state),state,read('service-classification-'+state));
  const reviewTotal=read('service-segmentation-'+state).review.total;
  for(const review of reviewKeys){
@@ -121,7 +128,11 @@ for(const state of Object.keys(stateFips)){
   const [loadedBrief,supplemental]=await Promise.all([loadDepartmentBrief(ref),loadSupplementalPublicEvidence(ref)]);
   const brief=loadedBrief;
   if(equipment||documents)assert.deepEqual(brief.unavailable,[],ref.id);
-  const c={...buildProviderSourceContext(ref,brief,supplemental),serviceClassification:s,directoryChecks:directoryChecks(p)};
+  const research=researchCandidatesFor(researchEdition,ref);
+  const baseContext=buildProviderSourceContext(ref,brief,supplemental);
+  const callPrep=providerCallPrep(ref,s,loadedBrief,{provider:p,supplemental,research});
+  const c={...baseContext,serviceClassification:s,directoryChecks:directoryChecks(p),callPrep,
+   researchCandidates:callReviewQuestions(ref,research,callPrep?.review)};
   const billing=c.billingReview??[];
   const reports=s!.observations;
   const route=[state,ref.source,ref.id].join('/');
@@ -163,7 +174,28 @@ for(const state of Object.keys(stateFips)){
     assert.equal(g.BLS,total(['A0428','A0429']),route);
    }
   }
-  const callPrep=providerCallPrep(ref,s,loadedBrief);
+  assert.ok(callPrep?.review,route+' missing retained call review');
+  const checked=callPrep.review;
+  const legacy=!!(tier||equipment||documents||loadedBrief.evidence?.quality?.some(m=>m.clinicalObservation)||
+   awards.some(a=>a.evidenceType==='fema-afg'&&!a.supersededBy?.length&&a.status==='Awarded')||
+   (loadedBrief.publicActivity.some(m=>m.label==='NFIRS rescue and EMS incident reports'&&m.value>0)&&!s!.noMedicalReported));
+  assert.equal(callPrep.existing,legacy,route+' previous call scope');
+  expansion.operatorRows+=checked.operators.length;
+  expansion.operatorProfiles+=Number(checked.operators.length>0);
+  expansion.otherRows+=checked.pending.length;
+  if(legacy)expansion.prior++;
+  else{
+   expansion.added++;
+   expansion.addedPhones+=Number(!!callPrep.contact?.phone);
+   expansion.addedOversight+=Number(!!callPrep.oversight);
+   expansion.addedOperatorProfiles+=Number(checked.operators.length>0);
+   expansion.addedOperatorRows+=checked.operators.length;
+   const group=checked.lead.group;
+   expansion.addedReasons[group]=(expansion.addedReasons[group]??0)+1;
+   for(const k of new Set(checked.details.map(d=>d.group)))expansion.addedGroups[k]=(expansion.addedGroups[k]??0)+1;
+   assert.ok(checked.details.length||checked.operators.length,route+' no source behind question');
+   if(group==='directory')assert.ok(checked.details.some(d=>d.group==='directory'),route+' missing registry record');
+  }
   const priority=!!(tier?.single||tier?.issue==='conflict');
   assert.equal(callPrep?.issue,tier?.issue,route+' call issue');
   if(equipment||documents||tier)assert.ok(callPrep,route+' missing call plan');
@@ -171,6 +203,22 @@ for(const state of Object.keys(stateFips)){
    const html=renderToStaticMarkup(createElement(ProviderCallPrep,{plan:callPrep}));
    for(const value of [callPrep.title,callPrep.reason,callPrep.ask,callPrep.request,callPrep.contact?.phone,callPrep.oversight?.name])
     if(value)assert.ok(html.includes(escaped(value.trim())),route+' missing call detail');
+   for(const item of checked.details){
+    assert.ok(html.includes(escaped(item.value))&&html.includes(escaped(item.label)),route+' omitted '+item.group);
+   }
+   for(const item of [...checked.operators,...checked.pending]){
+    const kind='dataset' in item?item.dataset:'historical-stations';
+    const id=kind+'/'+item.id;
+    assert.ok(!reviewedIdentity.has(id),id+' repeated');
+    reviewedIdentity.set(id,route);
+    assert.ok(html.includes(escaped(item.id))&&html.includes(escaped(item.ask))&&html.includes(escaped(item.reason)),route+' held '+id);
+    if('scope' in item){
+     assert.equal(item.scope,'unresolved');
+     assert.ok(html.includes('data-operator-review="'+item.id+'"'),route+' operator '+id);
+     assert.ok(!supplemental.stations.some(x=>state+'/'+x.sourceId===item.id),id+' assigned as well as held');
+     assert.ok(!supplemental.stationIdentities.some(x=>x.sourceId===item.id),id+' historical identity leak');
+    }
+   }
    for(const r of callPrep.reports){
     assert.ok(html.includes(escaped(r.original)),route+' missing designation record');
     if(r.credentialId)assert.ok(html.includes(escaped(r.credentialId)),route+' missing credential');
@@ -210,7 +258,7 @@ for(const state of Object.keys(stateFips)){
    }
   }
   reviews.push({route,name:p.name,city:p.city,periods,
-   callPrep:priority||equipment||documents||callPrep?.clinical?callPrep:undefined,
+   callPrep,
    identityNpis:facts!.sources?.filter(src=>src.key.startsWith('NPI:')).map(src=>src.key.slice(4)),
    linkedGroups:rows,
    clinicalMeasures:loadedBrief.evidence?.quality?.map(m=>({label:m.label,value:m.value,format:m.format,comparison:m.reportedComparison,
@@ -359,6 +407,11 @@ for(const state of Object.keys(stateFips)){
   }
   const discovery=mergeDiscoverySourceContext([],ref,c,now);
   const coaching=coachingWorkflowOptions(ref,c,now);
+  assert.ok(coaching.some(o=>o.id==='call-review/'+route&&o.question===callPrep.ask),route+' coaching question');
+  for(const op of checked.operators){
+   assert.ok(discovery.some(d=>d.sourceContext?.scope==='unresolved'&&d.detail.includes(op.ask)),route+' Discovery operator');
+   assert.ok(coaching.some(o=>o.id.startsWith('research-candidate/')&&o.question.includes(op.ask)),route+' coaching operator');
+  }
   const reviewRows=accountEvidenceReview(c,ref);
   assert.equal(accountEvidenceReview(c,{...ref,id:'unrelated'}).length,0,route);
   const discovered=new Set(discovery.map(d=>d.sourceContext?.observationId));
@@ -632,6 +685,9 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
    const target=row.candidates[0];
    const destination=target.state+'/'+target.route;
    assert.ok(routes.has(destination),dataset+' '+row.id);
+   const checkKey=dataset+'/'+row.id;
+   assert.equal(reviewedIdentity.get(checkKey),destination,'Missing or wrong review target for '+checkKey);
+   reviewedIdentity.delete(checkKey);
    const queue=identityQueue.get(destination)??[];
    queue.push({dataset,id:row.id,reason:row.stationReviewGap??row.status});
    identityQueue.set(destination,queue);
@@ -666,6 +722,11 @@ for(const [dataset,summary] of Object.entries(reconciliation.national) as [strin
  assert.equal(checked,expected,dataset);
  totals.heldRecords+=checked;
 }
+assert.equal(reviewedIdentity.size,0,'Unexpected candidate in call preparation');
+assert.equal(expansion.operatorRows,totals.stationGaps.operator);
+assert.equal(expansion.operatorRows+expansion.otherRows,totals.heldCandidates.one);
+assert.equal(expansion.prior+expansion.added,totals.profiles);
+assert.equal(callCounts.profiles,totals.profiles);
 assert.equal([...identityQueue.values()].reduce((n,rows)=>n+rows.length,0),totals.heldCandidates.one);
 if(existsSync(auditDir))writeFileSync(join(auditDir,'station-operator-history.json'),JSON.stringify(stationEvidence));
 if(existsSync(auditDir))writeFileSync(join(auditDir,'unconfirmed-candidates.json'),JSON.stringify({
@@ -722,4 +783,4 @@ for(const group of ['historical-station-details','operations','official-enrollme
  assert.ok(workflowDelivery[group]>0,'Missing account review delivery for '+group);
 }
 assert.ok(workflowDelivery.quality>=44 && workflowDelivery.medicaid>0 && workflowDelivery.equipment>0);
-console.log(JSON.stringify({...totals,callCounts,reviewCounts,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));
+console.log(JSON.stringify({...totals,callCounts,expansion,reviewCounts,archivedServiceProfiles:archivedServiceRoutes.size,archivedLevelProfiles:archivedLevelRoutes.size,archivedSpecialtyProfiles:archivedSpecialtyRoutes.size,providerCoverage,factDelivery,additionalEvidence,reviewProfiles,workflowDelivery}));

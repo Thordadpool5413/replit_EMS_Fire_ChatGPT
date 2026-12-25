@@ -1,3 +1,4 @@
+import {sameProvider} from '../../services/providerSourceContextCore';
 import {ProviderFieldChecks} from './ProviderFieldChecks';
 import {accountEvidenceReview} from '../../services/accountEvidenceReview';
 import React,{useState} from 'react';
@@ -14,6 +15,7 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  const [topic,setTopic]=useState('');
  const topics=[...new Set(events.map(e=>e.label))].sort();
  const visible=events.filter(e=>(!topic||e.label===topic)&&e.draft.toLowerCase().includes(term.trim().toLowerCase()));
+ const call=query.data&&sameProvider(query.data.provider.ref,record)?query.data.callPrep:undefined;
  const services=tpsServicePreparation(query.data,record);
  const plans=tpsPreparation(query.data,record,now);
  const [family,setFamily]=useState('');
@@ -21,6 +23,15 @@ export function TpsPreparation({record,add,hasAction}:{record:ProviderProfileRef
  if(query.isPending)return <p role="status">Loading product research…</p>;
  if(query.isError)return <button type="button" onClick={()=>void query.refetch()}>Retry product research</button>;
  return <div className="space-y-2 min-w-0 break-words" data-testid="tps-working-plan">
+  {call&&<section data-testid="tps-call-review" className="min-w-0 space-y-2 border-b py-2">
+   <h3 className="font-semibold">Next call · {call.title}</h3>
+   <p>{call.reason}</p>
+   <p>Ask for · {call.role}</p>
+   <p>{call.ask}</p>
+   <p>Request · {call.request}</p>
+   <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',
+    ['Unconfirmed question for '+call.role,call.ask,'Request '+call.request].join(' · '))}>Add call question to TPS</button>
+  </section>}
   {missingPaymentHistory(query.data,record).map(item=><div key={item.npi} className="border-b py-2">
    <p>{item.question}</p>
    <button type="button" className="workspace-button min-h-11" onClick={()=>add('hypothesis',item.question)}>Add billing question to TPS</button>

@@ -247,6 +247,11 @@ export function applyOperationalCallContext(plan:CallPlan,context:SourceContext|
   const party=parties.find(r=>r.role==='historically-reported-end-user')??parties.find(r=>r.role==='named-intended-beneficiary')??parties.find(r=>r.role==='reported-owner')??parties.find(r=>r.role==='reported-allocation-destination')??parties[0];
   if(party){notes.push('Documented purchasing party: '+commercialPartyText(party)+' Source: '+party.source.label+' · '+party.source.date+'.');questions[2]='Who actually received or operates the equipment for this documented project, what milestone remains, and which authorized role can verify the current purchasing process?';checks.push('Confirm end-user identity, completion and authority separately; a named supplier or intended beneficiary is not proof of delivery.');}
  }
+ const call=context.callPrep;
+ if(call&&call.review&&call.review.route===[expected.state,expected.source,expected.id].join('/')){
+  notes.push('Next call · '+call.title+' · '+call.reason);
+  checks.push('Ask '+call.role+' · '+call.ask+' Request · '+call.request);
+ }
  // Keep unresolved research separate from qualified questions and pipeline priority.
  const route=expected.source+'/'+expected.id;
  const prompts=new Map<string,Set<string>>();

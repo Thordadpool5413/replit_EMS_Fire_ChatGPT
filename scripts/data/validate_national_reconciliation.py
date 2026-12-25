@@ -677,6 +677,20 @@ def validate(d):
         name=re.sub(r"\bemergency medical services\b","ems",name)
         name=re.sub(r"\bvolunteer fire\b","fire",name)
         return re.sub(r"\b(fire company|fire district|fire protection district) (?:no|number) (\d+)$",r"\1 \2",name)
+    # Independently reconstruct only explicit fire/EMS wording variants and
+    # numbered organizations. Do not translate a station number into a company.
+    def explicit_operator_form(value):
+        plain=re.fullmatch(r"(.+) fire (?:ems|ems department|department ems)",value)
+        numbered=re.fullmatch(r"(.+) (fire(?: rescue)? (?:company|department)) (?:(?:number|no) )?(one|[1-9][0-9]*)",value)
+        if not (plain or numbered):return None
+        place=(plain or numbered)[1]
+        if headquarters_stem(place+" fire department")!=place:return None
+        if numbered:return (place,numbered[2],"1" if numbered[3]=="one" else numbered[3])
+        return (place,"fire ems")
+    def fire_place(label):
+        match=re.match(r"(.+?) fire(?: |$)",expand_place(label))
+        return match[1] if match else None
+    historical_site_counts=Counter(hq_address(r["ADDRESS"],r["CITY"],r["STATE"],(r["ZIP"] or "")[:5]) for r in station_original.values())
     def site_index(state,folder):
         by_address=defaultdict(list)
         base=app_root/"public/registry"/folder
@@ -824,6 +838,7 @@ def validate(d):
         native_routes={key:route for route,entry in links.items() for key in entry["sourceKeys"]}
         catalog_names={row["ref"]["source"]+"/"+row["ref"]["id"]:historical_operator_form(row["name"]) for row in rows}
         unique_operators=Counter(catalog_names.values())
+        fire_places=Counter(fire_place(label) for label in catalog_names.values())
         place_stems=Counter(company_stem(expand_place(label)) for label in catalog_names.values())
         company_stems=Counter(company_stem(label) for label in catalog_names.values())
         headquarters_stems=Counter(headquarters_stem(label) for label in catalog_names.values())
@@ -906,7 +921,11 @@ def validate(d):
                     if basis=="archive_hq_line":
                         stem=headquarters_stem(owner)
                         city=hq_words(original["CITY"])
-                        if station_pair:
+                        if (explicit_operator_form(owner) and explicit_operator_form(owner)==explicit_operator_form(label)
+                            and (owner.endswith(" fire ems department") or label.endswith(" fire ems department") or len(explicit_operator_form(owner))==3)):
+                            assert owner!=label and fire_places[fire_place(owner)]==1
+                            assert historical_site_counts[address]==1
+                        elif station_pair:
                             qualifiers=("city","municipal","township","town","village","community","rural","area")
                             assert place_stems[expand_place(city)]+sum(place_stems[expand_place(city+" "+q)] for q in qualifiers)==1
                         elif stem and ((label==stem+" fire ems department" and owner==stem+" fire department") or

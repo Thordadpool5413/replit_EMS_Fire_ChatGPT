@@ -81,7 +81,14 @@ export function coachingWorkflowOptions(expected:ProviderRef|undefined,context:S
   id:'verification/'+item.id,label:'Field check · '+item.label,question:item.question,limitations:item.request,sources:[],
   action:item.question,measure:'Document the answer, responsible role, effective date and source, or schedule follow-up for the open question.'
  }));
- return [...gaps,...product,...service,...billing,...events,...sites,...candidates];
+ const call=context.callPrep;
+ const next=call&&call.review&&call.review.route===[expected.state,expected.source,expected.id].join('/')?[{
+  id:'call-review/'+call.review.route,label:'Next call · '+call.title,question:call.ask,
+  limitations:'For verification only. Separate historical and billing evidence from current operating responsibility.',
+  sources:[],action:'Ask '+call.role+' · '+call.ask,
+  measure:'Record the response, source and effective date. Request · '+call.request,
+ }]:[];
+ return [...next,...gaps,...product,...service,...billing,...events,...sites,...candidates];
 }
 export type CoachingDraft={agencyId:string;identityKey:string;topic:CoachingTopic;action:string;measure:string;owner:string;dueDate:string};
 export function coachingDraftError(d:CoachingDraft,today:string):string|undefined{

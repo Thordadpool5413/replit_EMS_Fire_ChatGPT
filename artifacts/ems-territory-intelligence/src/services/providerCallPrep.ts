@@ -1,6 +1,6 @@
 import type {ProviderProfileRef} from '../navigation/providerProfileUrl';
 import type {ProviderServiceClassification} from './providerServiceClassification';
-import type {loadDepartmentBrief} from './departmentBrief';
+import {retainedAccountReview,type CallInputs,type CallBrief} from './retainedAccountReview';
 import {departmentAliases,profileSourceKey} from './departmentIdentity';
 import {retainedMedicaidRows} from './retainedOrganizationBilling';
 import {tierReview} from './fieldReview';
@@ -9,8 +9,7 @@ import {deviceReview,measureGaps,payerPeriods} from './providerFollowUp';
 import {formatProviderMetric} from './providerCardIntelligence';
 import {providerDocumentPurchaseReview} from './documentaryPurchaseReview';
 
-type Loaded=Awaited<ReturnType<typeof loadDepartmentBrief>>;
-type Brief=Pick<Loaded,'medicare'|'payments'|'contacts'|'billingContacts'|'publicActivity'|'awards'|'evidence'>;
+type Brief=CallBrief;
 type Lead={title:string;role:string;reason:string;ask:string;request:string};
 const units=(n:number)=>n.toLocaleString('en-US');
 const join=(parts:(string|undefined|false)[])=>parts.filter(Boolean).join(' · ');
@@ -26,7 +25,7 @@ function directoryEntry(ref:ProviderProfileRef,b:Brief,keys:Set<string>){
 
 /** Called only after canonical route and brief binding. No matching by name,
  * aggregation across organizations, additional network reads or write-back. */
-export function providerCallPrep(ref:ProviderProfileRef,s:ProviderServiceClassification|undefined,b:Brief){
+export function providerCallPrep(ref:ProviderProfileRef,s:ProviderServiceClassification|undefined,b:Brief,input?:CallInputs){
  const key=profileSourceKey(ref);
  const keys=new Set([key,...departmentAliases(ref.state,key)]);
  const e=b.evidence;
@@ -59,7 +58,7 @@ export function providerCallPrep(ref:ProviderProfileRef,s:ProviderServiceClassif
  const award=a?{title:a.title,status:a.status,recipient:a.recipient,id:a.awardCode??a.evidenceId,amount:a.amount,
   date:a.awardedOn||(a.fiscalYear?'FY '+a.fiscalYear:a.source.date),basis:a.amountBasis||a.basis,source:a.source}:undefined;
  const report=s?.observations.find(o=>o.noMedical)??s?.observations[0];
- let lead:Lead;
+ let lead:Lead|undefined;
  if(tier){
   const g=billing[0];
   const billed=[g.ALS&&units(g.ALS)+' ALS',g.BLS&&units(g.BLS)+' BLS'].filter(Boolean).join(' and ');
@@ -97,10 +96,14 @@ export function providerCallPrep(ref:ProviderProfileRef,s:ProviderServiceClassif
    reason:units(rescue.count)+' NFIRS rescue and EMS reports in '+rescue.period+'. Participation varies.',
    ask:'Which of those responses involved medical care, and who handled patient transport?',
    request:'Current response agreement and separate EMS incident totals'};
- }else return;
+ }
+ const review=input?retainedAccountReview(ref,b,input):undefined;
+ const existing=!!lead;
+ const selected=lead??review?.lead;
+ if(!selected)return undefined;
  const physician=e?.medicalOversight?.[0];
  const oversight=physician?{name:physician.person.name,role:physician.role,date:physician.observedOn,url:physician.source.url}:undefined;
- return {...lead,contact:directoryEntry(ref,b,keys),oversight,billing,documents,award,rescue,clinical,
+ return {...selected,existing,review,contact:directoryEntry(ref,b,keys),oversight,billing,documents,award,rescue,clinical,
   issue:tier?.issue,reports:tier?s?.observations??[]:[],assetSource:asset?.source};
 }
 export type ProviderCallPlan=NonNullable<ReturnType<typeof providerCallPrep>>;

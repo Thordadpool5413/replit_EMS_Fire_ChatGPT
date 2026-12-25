@@ -12,6 +12,41 @@ function Source({label,date,url}:{label:string;date?:string|null;url:string}){
  return href?<a className={link} href={href} target="_blank" rel="noreferrer">{text}</a>:<span>{text}</span>;
 }
 
+function AccountReview({plan}:{plan:ProviderCallPlan}){
+ const review=plan.review;
+ if(!review)return null;
+ const {operators,pending,details}=review;
+ const directoryOnly=!plan.existing&&review.lead.group==='directory';
+ const counts=operators.length+pending.length;
+ return <>
+   {counts>0&&<details className="min-w-0" data-testid="unresolved-call-records">
+     <summary className="min-h-11 cursor-pointer py-2 font-semibold">Unconfirmed relationships ({counts}){operators.length>0?' · Check the station operator':''}</summary>
+     <p className="pr-muted">The original records below are possible matches. Confirm the relationship before using any site, service or billing detail for this account.</p>
+     {operators.map(row=><section key={row.id} data-operator-review={row.id} className="mt-3 space-y-1 break-words">
+       <h4 className="font-semibold">{row.topic} · {row.name}</h4>
+       <p>{row.reason}</p>
+       {row.archiveService&&<p>Historical listing only · {row.archiveService}</p>}
+       <p className="font-semibold">{row.ask}</p><p>Request · {row.request}</p>
+       <Source {...row.source} label={row.source.label+' · collected'}/>
+     </section>)}
+     {pending.map(row=><section key={row.dataset+'/'+row.id} data-other-review={row.id} className="mt-3 space-y-1 break-words">
+       <h4 className="font-semibold">{row.label} · {row.id}</h4>
+       <p>{row.reason}</p><p className="font-semibold">{row.ask}</p>
+       <Source {...row.source} label={row.source.label+(row.dataset==='historical-stations'?' · collected':'')}/>
+     </section>)}
+   </details>}
+   {details.length>0&&<details className="min-w-0" data-testid="retained-call-records">
+     <summary className="min-h-11 cursor-pointer py-2 font-semibold">{directoryOnly?'Directory source':'Account records'} ({details.length})</summary>
+     {details.some(d=>['transportBilling','otherBilling','medicaid','enrollment'].includes(d.group))&&
+       <p className="pr-muted">Each payer record belongs to its billing identity and year. Service units and claim lines can include multiple entries per patient. Small cells may be suppressed.</p>}
+     {details.map((d,i)=><div key={i} className="mt-3 break-words" data-call-fact={d.group}>
+       <h4 className="font-semibold">{d.label}</h4>
+       <p>{d.value}</p><Source {...d.source}/>
+     </div>)}
+   </details>}
+ </>;
+}
+
 export function ProviderCallPrep({plan}:{plan:ProviderCallPlan}){
  const {contact,oversight,billing,reports,rescue,award,clinical,documents,assetSource}=plan;
  const raw=contact?.phone?.trim();
@@ -21,13 +56,15 @@ export function ProviderCallPrep({plan}:{plan:ProviderCallPlan}){
    <p><strong>Ask for</strong> · {plan.role}</p>
    {contact&&<p>{contact.name} · {contact.role} · {/^(?:\+?1)?\d{10}$/.test(dial)?
     <a className={link} href={'tel:'+dial}>{raw}</a>:raw} <span className="pr-muted">Listed {contact.date}</span></p>}
+   {!plan.existing&&plan.review?.lead.group==='directory'&&<p className="pr-muted">Directory check only. Service and equipment remain unconfirmed.</p>}
    <p>{plan.reason}</p>
    {!!billing.length&&<p className="pr-muted">Billing units do not establish patient counts, current staffing or which agency transported patients.</p>}
    {!!documents.length&&<p className="pr-muted">A funding or contract reference alone cannot establish delivery, ownership or installed equipment.</p>}
    <p className="font-semibold">{plan.ask}</p>
    <p><strong>Request</strong> · {plan.request}</p>
-   <details className="min-w-0">
-    <summary className="min-h-11 cursor-pointer py-2 font-semibold">Review supporting records and dates</summary>
+   <AccountReview plan={plan}/>
+   {(contact||oversight||reports.length>0||billing.length>0||rescue||award||clinical||assetSource||documents.length>0)&&<details className="min-w-0">
+    <summary className="min-h-11 cursor-pointer py-2 font-semibold">Contact and supporting sources</summary>
     <div className="space-y-3">
      {contact&&<p>Directory entry · <Source {...contact}/> · Confirm the role and purchasing authority separately.</p>}
      {oversight&&<p>{oversight.role} · {oversight.name} · <Source label="Oversight record" {...oversight}/></p>}
@@ -61,6 +98,6 @@ export function ProviderCallPrep({plan}:{plan:ProviderCallPlan}){
       <Source {...d.source}/>
      </div>)}
     </div>
-   </details>
+   </details>}
  </article>;
 }

@@ -1,3 +1,4 @@
+import {exactRecipientHistory} from '../services/federalEvidenceSearch';
 import React,{useState} from 'react';
 import {FederalOriginalValues} from './FederalOriginalValues';
 import {MunicipalBeneficiaryEvidence} from './MunicipalBeneficiaryEvidence';
@@ -12,6 +13,14 @@ export function FederalGrantArchiveFields({record:r}:{record:FederalGrantArchive
 }
 export function FederalGrantArchiveGeography({state,county}:{state:string;county?:string}){
  const q=useQuery({queryKey:['retained-fema-archive'],queryFn:({signal})=>loadFederalGrantArchive(signal),staleTime:Infinity,retry:false});
- const [limit,setLimit]=useState(25),[filter,setFilter]=useState(''),all=q.data?selectFederalGrantArchive(q.data,state,county):[],needle=filter.trim().toUpperCase(),rows=all.filter(r=>!needle||[r.awardNumber,r.recipient,...r.rows.map(x=>x.values.recipient_uei),...municipalBeneficiaryReviews(r.rows).flatMap(x=>[x.purpose,...x.reportedBeneficiaries.map(b=>b.name)])].some(x=>x.toUpperCase().includes(needle)));
- return <details className="min-w-0" data-testid="fema-archive-geography"><summary>Official FEMA archive evidence · {q.data?rows.length:'coverage not loaded'} original award records</summary>{q.isError?<p role="alert">Archive evidence unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>:q.isPending?<p role="status">Loading original archived evidence…</p>:<><label>Filter by award, recipient, UEI or reported beneficiary <input value={filter} onChange={e=>{setFilter(e.target.value);setLimit(25)}}/></label><p>{rows.reduce((n,r)=>n+r.rows.length,0)} dated transactions. {rows.reduce((n,r)=>n+municipalBeneficiaryReviews(r.rows).length,0)} corroborated municipal beneficiary reviews. County selection uses separate original recipient and performance FIPS. Neither establishes operating-provider attribution. No unreported values are treated as zero.</p>{rows.slice(0,limit).map(r=><FederalGrantArchiveFields record={r} key={r.femaSourceUrl}/>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show 25 more</button>}</>}</details>;
+ const [limit,setLimit]=useState(25),[filter,setFilter]=useState(''),all=q.data?selectFederalGrantArchive(q.data,state,county):[];
+ const [uei,setUei]=useState('');
+ const history=exactRecipientHistory(all,r=>({award:r.awardNumber,ueis:r.rows.map(x=>x.values.recipient_uei)}));
+ const needle=filter.trim().toUpperCase(),rows=all.filter(r=>uei?history(r)?.uei===uei:!needle||[r.awardNumber,r.recipient,...r.rows.map(x=>x.values.recipient_uei),...municipalBeneficiaryReviews(r.rows).flatMap(x=>[x.purpose,...x.reportedBeneficiaries.map(b=>b.name)])].some(x=>x.toUpperCase().includes(needle)));
+ return <details className="min-w-0" data-testid="fema-archive-geography"><summary>Official FEMA archive evidence · {q.data?rows.length:'coverage not loaded'} original award records</summary>{q.isError?<p role="alert">Archive evidence unavailable. <button type="button" onClick={()=>void q.refetch()}>Retry</button></p>:q.isPending?<p role="status">Loading original archived evidence…</p>:<><label>Filter by award, recipient, UEI or reported beneficiary <input value={filter} onChange={e=>{setUei('');setFilter(e.target.value);setLimit(25)}}/></label>
+ {uei&&<button type="button" onClick={()=>{setUei('');setLimit(25)}}>Clear exact recipient filter · {uei}</button>}
+ <p>Repeat recipients share one UEI across every transaction in each listed award within this geography. Beneficiaries can differ by award.</p>
+ <p>{rows.reduce((n,r)=>n+r.rows.length,0)} dated transactions. {rows.reduce((n,r)=>n+municipalBeneficiaryReviews(r.rows).length,0)} corroborated municipal beneficiary reviews. County selection uses separate original recipient and performance FIPS. Neither establishes operating-provider attribution. No unreported values are treated as zero.</p>{rows.slice(0,limit).map(r=><article key={r.femaSourceUrl}>
+ {!uei&&history(r)&&<button type="button" onClick={()=>{setUei(history(r)!.uei);setFilter('');setLimit(25)}}>Show {history(r)?.count} awards for recipient {history(r)?.uei}</button>}
+ <FederalGrantArchiveFields record={r}/></article>)}{rows.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show 25 more</button>}</>}</details>;
 }

@@ -228,3 +228,7 @@ The Kansas location replay uses two already retained records with the same norma
 The service roster comparison preserves legal suffixes, requires a unique match on both sides, and checks the reported county where available. The FEMA award fallback requires a unique expanded operating name in the state, keeps aliases in the collision check, rejects contradictory recipient counties and preserves the native recipient, fiscal year and amount. Confirm recipient identity before relying on a linkage. Neither a historical grant nor a named party establishes available funding, installed equipment or current delegated authority.
 
 See the national coverage and eligibility reports. The comparisons apply to local retained data. Production release and live end-to-end verification remain open.
+
+### Operator identity, federal recipients and account evidence
+
+Local Node checks passed for the restricted station form, exact project authority and owner separation, the retained case counts and the federal field and UEI filters. The national preview reports aggregate historical candidates per state. Keep supplier, project, owner, recipient and operating department distinct. Dated coverage and warranty facts support discovery questions only. Verify the full national build and the rendered workflow before releasing an updated operator rule.

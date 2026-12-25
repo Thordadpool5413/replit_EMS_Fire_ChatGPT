@@ -269,6 +269,8 @@ export function matchHistoricStations(
   usfaHeadquarters:ReadonlyMap<string,NativeUsfaHeadquarters>=new Map(),
   legacy:readonly LegacyParent[]=[],
   index?:OperatorIndex,
+  // Keep recovered rows out of delivery until the nationwide preview is reconciled.
+  includeStationAliases=false,
 ) {
   const sourceSites = new Map<string, { key: string; id: string; parent: string; name:string|null; postal:string|null; parentState:string; unit:string|null }[]>();
   for (const parent of parents) {
@@ -317,6 +319,7 @@ export function matchHistoricStations(
     operators.set(norm,(operators.get(norm)??0)+1);
   }
   const results: Record<string, ArchivedStation[]> = {};
+  let previewCount=0;
   for (const r of sites) {
     const k = siteKey(r.ADDRESS, r.CITY, r.ZIP);
     const matched = k ? sourceSites.get(k) : undefined;
@@ -373,11 +376,19 @@ export function matchHistoricStations(
     const operator=historicOperator(r.NAME,true);
     const sole=candidateKeys.length===1?candidateKeys[0]:undefined;
     const legacyParents=k?legacyAtSite.get(k):undefined;
+    // A station ordinal alone cannot identify an operator. Test only the
+    // complete locality followed by a defined fire station or service suffix.
+    const city=words(r.CITY);
+    const owner=sole?historicOperator(agencyNames.get(sole)!):'';
+    const qualifiers=['city','municipal','township','town','village','community','rural','area'];
+    const singlePlace=()=>[city,...qualifiers.map(q=>city+' '+q)].reduce((n,v)=>n+(placeStems.get(expandPlace(v))??0),0)===1;
+    const stationStem=exactHeadquartersOperator(r.NAME).match(/^(.+?) (?:volunteer )?fire station(?: (?:no |number )?[0-9]+[a-z]?)?$/)?.[1];
+    const stationPair=!!city&&stationStem===city&&owner===city+' fire department'&&
+      headquartersStem(owner)===city&&singlePlace();
     const clean=!!sole&&!!k&&r.STATE===state&&!r.ADDRESS2?.trim()&&
       /^\d{5}(?:-\d{4})?$/.test(r.ZIP)&&/[a-z]/i.test(r.ADDRESS)&&
       (!claimed||claimed===sole)&&(!matched||matched.every(m=>m.key===sole&&m.parentState===state))&&
-      !legacyParents?.some(parent=>parent.key!==sole)&&distinctiveFireOperator(operator);
-    const owner=sole?historicOperator(agencyNames.get(sole)!):'';
+      !legacyParents?.some(parent=>parent.key!==sole)&&(distinctiveFireOperator(operator)||stationPair);
     const native=clean&&hq&&own&&claimed===sole&&hq.state===state&&
       historicOperator(hq.name)===owner&&distinctiveFireOperator(owner)&&
       words(hq.city)===words(r.CITY)&&hq.zip.slice(0,5)===r.ZIP.slice(0,5);
@@ -406,23 +417,26 @@ export function matchHistoricStations(
     const samePlace=place&&placeStems.get(place)===1&&owner!==operator&&expandPlace(owner)===expandPlace(operator);
     // An inserted CITY must describe the complete source locality. Keep
     // the fire department suffix and exclude competing registry stems.
-    const city=words(r.CITY);
     const cityPair=city.length>=3&&operator===city+' city fire department'&&
       owner===city+' fire department'&&placeStems.get(expandPlace(city))===1&&
       !placeStems.has(expandPlace(city+' city'));
     // Locality-qualified department aliases only. Neither station numbers
     // nor company/district designations may be discarded. A second catalog
     // operator with any allowed locality qualifier blocks this recovery.
-    const qualifiers=['city','municipal','township','town','village','community','rural','area'];
     const localityPair=city.length>=3&&/^[a-z]/.test(city)&&!!headquartersStem(city+' fire department')&&
       qualifiers.some(q=>(operator===city+' '+q+' fire department'&&owner===city+' fire department')||
        (owner===city+' '+q+' fire department'&&operator===city+' fire department'))&&
-      [city,...qualifiers.map(q=>city+' '+q)].reduce((n,v)=>n+(placeStems.get(expandPlace(v))??0),0)===1;
-    const corroboratedVariant=variant&&sameHq&&(localityPair||cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
+      singlePlace();
+    // Keep a district distinct from a department. Added service words are
+    // historical names only and convey no present-day EMS capability.
+    const servicePair=!!stem&&stems.get(stem)===1&&placeStems.get(expandPlace(stem))===1&&
+      ((operator===stem+' fire ems department'&&owner===stem+' fire department')||
+       (operator===stem+' fire rescue district'&&owner===stem+' fire district'));
+    const corroboratedVariant=variant&&sameHq&&(stationPair||servicePair||localityPair||cityPair||samePlace||companyPair||(stem&&headquartersStem(operator)===stem&&stems.get(stem)===1));
     const gap=()=>{
       const contact=claimed&&index?.departments.get(claimed);
       if(!contact)return 'registry';
-      if(!distinctiveFireOperator(operator)||!distinctiveFireOperator(owner)||
+      if((!distinctiveFireOperator(operator)&&!stationPair)||!distinctiveFireOperator(owner)||
          historicOperator(contact.name)!==owner||(variant&&!corroboratedVariant)||
          families.get(fireFamily(owner))!==1)return 'operator';
       if(!words(r.CITY)||!words(r.COUNTY)||words(r.CITY)!==words(contact.city)||
@@ -435,7 +449,11 @@ export function matchHistoricStations(
       return undefined;
     };
     const sameId=!!claimed&&claimed===sole&&!!own;
-    const stationReviewGap=sameId?gap():undefined;
+    const review=sameId?gap():undefined;
+    const preview=!includeStationAliases&&sameId&&(stationPair||servicePair);
+    if(preview&&review===undefined&&!exact&&!paired&&!additional&&!retiredSite&&!sharedRecovery&&
+      !stationLabelRecovery&&!operatorFormRecovery&&!hqRecovery&&!siteBasis)previewCount++;
+    const stationReviewGap=preview?'operator':review;
     const phoneBasis=sameId&&!stationReviewGap?(variant?'archive_hq_line':'archive_operator_line'):undefined;
     const basis=exact?'native_fdid_and_name':paired?'native_station_address_and_parent':additional?(alias?'native_fdid_and_confirmed_alias':'native_fdid_and_station_name_address'):retiredSite?'native_station_name_address_parent_retired_key':sharedRecovery?'native_shared_address_unique_station_name':stationLabelRecovery?'native_station_label_address_parent_unresolved_fdid':operatorFormRecovery?'native_station_operator_form_ordinal_address':hqRecovery?'native_fdid_name_verified_usfa_hq_address':siteBasis??phoneBasis;
     if (!basis || ((exact||additional||hqRecovery) && site && site.key !== claimed)) {
@@ -479,6 +497,7 @@ export function matchHistoricStations(
       identityBasis:basis,
     });
   }
+  if(previewCount)console.info('Historical operator preview',state,previewCount);
   return results;
 }
 

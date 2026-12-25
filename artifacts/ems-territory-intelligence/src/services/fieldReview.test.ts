@@ -208,3 +208,22 @@ test('a later no-medical listing separates reporting years without resolving an 
  assert.equal(check(null).earlierBilling,false);
  assert.equal(check('2026-11-29').single,false);
 });
+
+test('equipment decisions retain authority and incumbent only for the exact project',()=>{
+ const project={projectId:'Demo',sourceRecordId:'1',relationship:'exact-project' as const,stage:'authorization' as const,
+  eventOn:'2025-06',authority:'City Council',incumbentManufacturer:'Example',incumbentModel:'Alpha'};
+ const row={category:'monitor' as const,status:'Purchase approved' as const,source:{label:'Demo',date:'2025',url:'https://example.org'},details:'Report',
+  assetContext:{quantityBasis:'authorized' as const,scope:'department-allocation' as const,capitalProject:project}};
+ const exact=deviceReview(row);
+ assert.match(exact.timing,/delivered or exchanged after the 2025-06 approval/);
+ assert.match(exact.authority,/City Council/);
+ assert.match(exact.comparison,/Example Alpha/);
+ const wider=deviceReview({...row,status:'Service agreement',owner:'District',serviceEnds:'2026-07',
+  assetContext:{...row.assetContext,capitalProject:{...project,relationship:'program-context'}}});
+ assert.match(wider.timing,/service renewed beyond 2026-07/);
+ assert.match(wider.authority,/District/);
+ assert.equal(wider.reportedIncumbent,'');
+ assert.doesNotMatch(wider.comparison+wider.authority,/Example Alpha|City Council/);
+ assert.match(deviceReview({...row,assetContext:undefined,status:'Proposed purchase'}).timing,/proposal/);
+ assert.match(deviceReview({...row,assetContext:undefined,status:'Documented historically'}).timing,/2025 report/);
+});

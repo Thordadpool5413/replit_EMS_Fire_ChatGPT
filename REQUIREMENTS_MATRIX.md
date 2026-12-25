@@ -354,3 +354,7 @@ Partial. Identity resolution requires exclusive operator corroboration. Separate
 ### Historical equipment and care process evidence
 
 Partial. Exact locality, retained fire ID, exclusive headquarters, county, ZIP and phone checks constrain historical department aliases. Provider performance reports care process evidence gaps, dated equipment use and unresolved exchange confirmation.
+
+### Operator identity, federal recipients and account evidence
+
+Partial. Retain geographic federal fields under their original record and apply exact recipient UEI history within the selected geography. Present project-specific budget questions separately from the reported owner and supplier. Preserve the Fairfax discharge cohort and keep the Lauderhill arrest volume distinct from eligible ROSC cases.

@@ -1,3 +1,4 @@
+import {exactRecipientHistory} from '../services/federalEvidenceSearch';
 import React from 'react';
 import {FederalOriginalValues} from './FederalOriginalValues';
 import {FederalEquipmentNarratives} from './FederalEquipmentNarratives';
@@ -12,5 +13,6 @@ export function FederalGrantDetailFields({record:r}:{record:FederalGrantDetail})
 const useEdition=()=>useQuery({queryKey:['retained-federal-grant-detail'],queryFn:({signal})=>loadFederalGrantDetails(signal),retry:false,staleTime:Infinity});
 export function RetainedFederalGrantGeography({state,county}:{state:string;county?:string}){
  const q=useEdition(),records=q.data?selectFederalGrantGeography(q.data,state,county):[];
- return <details><summary>Retained federal grant detail · {q.data?records.length:'coverage not loaded'}</summary>{q.isError?<p>Federal grant source unavailable.</p>:q.isPending?<p>Loading federal grant evidence…</p>:<><p>Partial retained source coverage only. Geography is independent of operating-provider reconciliation.</p>{records.map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address matches this geography. ':''}{performance?'Reported performance location matches this geography.':''}</p><FederalGrantDetailFields record={record}/></article>)}</>}</details>;
+ const history=exactRecipientHistory(records.map(x=>x.record),r=>({award:r.id,ueis:[r.recipientUei]}));
+ return <details><summary>Retained federal grant detail · {q.data?records.length:'coverage not loaded'}</summary>{q.isError?<p>Federal grant source unavailable.</p>:q.isPending?<p>Loading federal grant evidence…</p>:<><p>Partial retained source coverage only. Geography is independent of operating-provider reconciliation.</p>{records.map(({record,recipient,performance})=><article key={record.id}><p>{recipient?'Recipient address matches this geography. ':''}{performance?'Reported performance location matches this geography.':''}</p>{history(record)&&<p>Recipient {history(record)?.uei} appears on {history(record)?.count} distinct retained grant details in this geography. Confirm each award’s end user separately.</p>}<FederalGrantDetailFields record={record}/></article>)}</>}</details>;
 }

@@ -336,3 +336,7 @@ Baseline 1360a1dc has 8,036 single-candidate relationships including seven unres
 ### Historical equipment and care process evidence
 
 At 5ffa0dfb, 8,006 single-candidate relationships remained. Review matching locality names with independent registry evidence. Five of seven clinical processes lacked a denominator. Leave unknown replacement dates and private environment differences open pending evidence.
+
+### Operator identity, federal recipients and account evidence
+
+Review 5,593 historical operator holds using the full locality or service label, registry identity, exclusive physical headquarters and public line. The 178 unobserved federal paths represent 89 distinct geographic fields. A verified end user or provider identifier is still needed. Review the nine providers with incomplete clinical counts for exact eligible cohorts and separately reported pediatric observations. Maintain separate checks for the runtime database binding and recovery rehearsal.

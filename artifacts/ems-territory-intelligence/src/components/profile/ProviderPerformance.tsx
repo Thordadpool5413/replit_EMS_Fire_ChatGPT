@@ -213,6 +213,12 @@ export function ProviderPerformance({brief,evidence,loading,failed,agency,openSe
           </details>}
           {row.maintainedBy&&<p>Maintained by · {row.maintainedBy}</p>}
           {row.deployment&&<p>Reported use · {row.deployment}</p>}
+          <div className="space-y-1 rounded-md border p-3 text-sm">
+            <strong>Ask on the next call</strong>
+            <p>{review.timing}</p>
+            <p>{review.authority}</p>
+            <p>{review.comparison}</p>
+          </div>
           {!!review.requests.length&&<p>Confirm with the department · {review.requests.join(', ')}</p>}
           {row.owner&&<p>Owner · {row.owner}</p>}{row.supplier&&<p>Supplier · {row.supplier}</p>}
           {project&&<section className="rounded-md border p-3 space-y-1">

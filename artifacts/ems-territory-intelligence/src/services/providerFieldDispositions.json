@@ -775,11 +775,11 @@
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "quality:comparison": {
-    "checked": 70,
+    "checked": 72,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "quality:denialPayer": {
-    "checked": 70,
+    "checked": 72,
     "status": "unpopulated_in_checked_adapter_inputs"
   },
   "retained-awards:federalAwardDetail.annualObservations[].agencyCode": {

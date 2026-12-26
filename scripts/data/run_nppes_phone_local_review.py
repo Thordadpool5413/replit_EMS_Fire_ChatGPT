@@ -359,6 +359,57 @@ def app_check_step(code):
         raise AppCheckFailure(code) from exc
 
 
+def verify_map_delivery(parsed, after, entries):
+    """Independently reconcile the immutable source index and the map after license review."""
+    from build_primary_mapping_release import usable
+    public = ROOT/'artifacts/ems-territory-intelligence/public/registry'
+    records = json.loads((public/'state-ems/FL.json').read_bytes())['records']
+    census = json.loads((ROOT/'scripts/fixtures/census-2026-county-identities.json').read_bytes())['counties']
+    return compare_delivery(parsed, after, [e for e in entries if usable(e)], records, census)
+
+
+def compare_delivery(parsed, after, indexed, records, census):
+    def county_key(value):
+        return re.sub('[^a-z0-9]', '', re.sub(r'\s+county$', '', value.strip().lower()))
+
+    counties = {}
+    for row in census:
+        if re.fullmatch(r'12\d{3}', row['GEOID']):
+            counties.setdefault(county_key(row['NAME']), []).append(row['GEOID'])
+    licenses = collections.defaultdict(list)
+    for row in records:
+        licenses['STATE-EMS:FL:license:'+row['identifier']].append(row)
+    visible = []
+    holds = 0
+    for entry in indexed:
+        if entry['source'] == 'State EMS':
+            license_row, = licenses[entry['key']]
+            roster_county, = counties[county_key(license_row['county'])]
+            if (license_row['headquartersState'] != 'FL' or license_row['name'] != entry['name']
+                    or entry['state'] != 'FL' or not entry['countyFips']):
+                raise ValueError('License binding lost')
+            if roster_county != entry['countyFips']:
+                holds += 1
+                continue
+        visible.append(entry)
+    n = len(visible)
+    parity = parsed['parity']
+    expected = {
+        'usableMapped': n, 'remainingToTarget': max(0, REQUIRED-n),
+        'targetMet': n >= REQUIRED,
+        'bySource': dict(collections.Counter(e['source'] for e in visible)),
+        'byMethod': dict(collections.Counter(e['match']['method'] for e in visible)),
+    }
+    if (any(parsed.get(k) != after[k] for k in ('totalPrimarySourceRecords', 'rawMapped', 'requiredMapped'))
+            or after['usableMapped'] != len(indexed) or parity['indexEligible'] != len(indexed)
+            or parity['withheldForLicenseCounty'] != holds
+            or parity['stateEms'] != {'checked': after['bySource']['State EMS'],
+                                      'mapped': after['bySource']['State EMS']-holds,
+                                      'review': holds, 'directions': after['bySource']['State EMS']-holds}
+            or any(parsed.get(k) != v for k, v in expected.items())):
+        raise ValueError('Source and delivered map metrics do not reconcile')
+
+
 def run_app_checks(directory, private, label, include_phone, session):
     with app_check_step('input-binding'):
         before, backend, _ = review_binding(directory, include_phone)
@@ -377,9 +428,7 @@ def run_app_checks(directory, private, label, include_phone, session):
         if parsed.get('frontendContract') != 'passed':
             raise ValueError('Actual application location consumption did not pass')
     with app_check_step('frontend-metrics'):
-        for field in ('totalPrimarySourceRecords', 'usableMapped', 'rawMapped', 'requiredMapped', 'targetMet'):
-            if parsed.get(field) != backend['after'].get(field):
-                raise ValueError('Actual application and backend metrics differ')
+        verify_map_delivery(parsed, backend['after'], entries)
     with app_check_step('typecheck'):
         types = run_command(PNPM+['run', 'typecheck'], private/(label+'-typecheck.log'))
     with app_check_step('post-check-binding'):

@@ -699,3 +699,7 @@ Local Python data tests and the call preparation fixtures passed. The national d
 ### Phase 3 provider directory review
 
 Use pnpm run typecheck, pnpm run test:ems:unit, the web and API production builds, python3 scripts/check-project-continuity.py and python3 scripts/report-project-coverage.py --check. The unit test command includes the saved directory index tests. Use synthetic agencies and public registry files in automated checks. Verify database operations separately in isolation before release.
+
+### Private location comparison
+
+The baseline is 31,460 delivered points across 46,791 original identities. Eight tests in test_retained_candidate_release.py passed locally. The national reconciliation workflow must also validate the isolated comparison with the actual frontend and verify unchanged public shards. Counts from that comparison are review evidence only.

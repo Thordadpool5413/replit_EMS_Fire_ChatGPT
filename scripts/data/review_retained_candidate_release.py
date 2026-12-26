@@ -201,6 +201,172 @@ def existing_location_review(current, proposed, backend):
     return result
 
 
+def license_holds(rows, records, counties):
+    """Identify the additional county exclusions made by the actual map."""
+    def normalized(name):
+        return re.sub('[^a-z0-9]', '', re.sub(r'\s+county$', '', name.strip().lower()))
+
+    lookup = collections.defaultdict(list)
+    licenses = collections.defaultdict(list)
+    for county in counties:
+        if re.fullmatch(r'12\d{3}', county['GEOID']):
+            lookup[normalized(county['NAME'])].append(county['GEOID'])
+    for record in records:
+        licenses['STATE-EMS:FL:license:'+record['identifier']].append(record)
+    held = set()
+    for key, entry in rows.items():
+        if not usable(entry) or entry['source'] != 'State EMS':
+            continue
+        license_row, = licenses[key]
+        fips, = lookup[normalized(license_row['county'])]
+        require(license_row['headquartersState'] == entry['state'] == 'FL'
+                and license_row['name'] == entry['name'] and entry['countyFips'],
+                'Florida identity mismatch')
+        if entry['countyFips'] != fips:
+            held.add(key)
+    return held
+
+
+def selective_additions(current, proposed, backend, positive_keys, holds):
+    """Layer new directly supported matches only. Never restore a rejected point.
+
+    The base stays frozen, including rows needing a withdrawal decision. The
+    resulting comparison map is only a test fixture. Prior points under review
+    do not enter the count of matches supported by both the replay and this view.
+    """
+    require(current.keys() == proposed.keys(), 'Selective comparison membership changed')
+    selected = {r['key']:r for r in backend['selected']}
+    require(len(selected) == len(backend['selected']) and selected.keys() <= current.keys(),
+            'Invalid selected identity')
+    conflicts = {r['key'] for r in backend['qualifiedSourceConflicts']}
+    stale = {r['key'] for r in backend['stalePhoneDonorsWithheld']}
+    withdrawn = {r['key'] for r in backend['legacyNerisAudit'] if not r['accepted']}
+    require((conflicts | stale | withdrawn | holds | positive_keys) <= current.keys(),
+            'Unrecognized review identity')
+    additions, excluded, residual = {}, collections.Counter(), collections.Counter()
+    for key, new in proposed.items():
+        old = current[key]
+        if key in holds:
+            residual['licenseCounty'] += 1
+        elif not usable(new):
+            if new['status'] == 'mapped':
+                reason = 'sourceCounty'
+            elif key in conflicts:
+                reason = 'qualifiedConflict'
+            elif key in stale:
+                reason = 'staleParent'
+            elif key in withdrawn:
+                reason = 'withdrawnLegacyPoint'
+            elif new['status'] in ('historical', 'review'):
+                reason = 'inactiveOrReview'
+            elif key not in positive_keys:
+                reason = 'noPositiveCandidate'
+            else:
+                reason = 'otherReleaseRule'
+            residual[reason] += 1
+        elif not usable(old):
+            proof = new.get('primaryAddressEvidence')
+            if key in conflicts or key in stale or key in withdrawn:
+                reason = 'retainedHold'
+            elif old['status'] not in ('no-match','not-eligible','source-missing','unavailable','pending'):
+                reason = 'protectedExistingRow'
+            elif key not in positive_keys or key not in selected:
+                reason = 'outsideSelectedEvidence'
+            elif proof and proof.get('association') != 'source-native':
+                reason = 'inferredOrUnclassified'
+            elif new['address'] != old['address'] and (
+                    not proof or proof.get('originalAddress') != old['address']):
+                reason = 'addressBinding'
+            else:
+                choice = selected[key]
+                require(choice['method'] == new['match']['method'] in METHODS
+                        and choice['nativeWitnessCount'] > 0 and new['address']
+                        and new['key'] == key == old['key']
+                        and all(new[field] == old[field] for field in
+                                ('name','state','source','sourceDate','sourceCounty')),
+                        'Selected match differs from replay')
+                additions[key] = new
+                continue
+            excluded[reason] += 1
+    return additions, dict(excluded), dict(residual)
+
+
+def matched_review(directory, current, proposed, backend, positive, hashes,
+                   current_hash, proposed_hash, originals):
+    """Build a private comparison snapshot and run the real map filters on it."""
+    import contextlib
+    import io
+    from backfill_provider_locations import publish
+    from run_nppes_phone_local_review import PNPM, run_command, verify_map_delivery
+
+    proof_path = directory.parent/'private/final-checks.json'
+    parsed_path = directory/'candidate-frontend-report.json'
+    require(digest_file(proof_path) == hashes['finalChecksSha256']
+            and read(proof_path)['frontendReportSha256'] == digest_file(parsed_path),
+            'Unbound frontend report')
+    parsed = read(parsed_path)
+    verify_map_delivery(parsed, backend['after'], list(proposed.values()))
+    roster = read(PUBLIC/'state-ems/FL.json')['records']
+    census = read(ROOT/'scripts/fixtures/census-2026-county-identities.json')['counties']
+    current_holds = license_holds(current, roster, census)
+    proposed_holds = license_holds(proposed, roster, census)
+    additions, excluded, residual = selective_additions(
+        current, proposed, backend, set().union(*positive.values()), proposed_holds)
+    require(sum(residual.values()) + parsed['usableMapped'] == TOTAL,
+            'Unexplained replay delivery gap')
+    comparison = {**current, **additions}
+    before = {k for k, row in current.items() if usable(row)} - current_holds
+    overlap = {k for k in before if usable(proposed[k]) and k not in proposed_holds
+               and point(current[k]) == point(proposed[k])}
+    require(len(overlap)+len(additions)+sum(excluded.values())+
+            sum(1 for k in before-overlap if usable(proposed[k]) and k not in proposed_holds)
+            == parsed['usableMapped'], 'Selective comparison does not reconcile')
+
+    # Never write to the registry. Build only beneath this fresh private run.
+    folder = directory/'matched-comparison'
+    folder.mkdir(mode=0o700)
+    index = read(PUBLIC/'locations/index.json')
+    after = aggregate_metric(metric(list(comparison.values())))
+    metadata = {
+        'nppesArchive': index['nppesArchive'], 'primaryCoverageTarget': after,
+        'comparisonOnly': True, 'publicationEligible': False,
+        'currentIndexSha256': current_hash, 'replayedIndexSha256': proposed_hash,
+        'sourceReplaySha256': hashes['finalSourceReplaySha256'],
+    }
+    with contextlib.redirect_stdout(io.StringIO()):
+        publish(folder, read(PUBLIC/'national/index.json'), list(comparison.values()), metadata)
+    run_command(PNPM+['--filter','@workspace/scripts','exec','node','--import','tsx',
+                      '../scripts/check-primary-map-consumption.mjs', str(folder),
+                      '--closed-diagnostic'], directory/'matched-comparison.log')
+    staged, index_hash = load_snapshot(folder, originals)
+    require(staged == comparison and all(staged[k] == current[k] for k in current.keys()-additions.keys()),
+            'Frozen comparison changed an existing entry')
+    report = read(directory/'matched-comparison-frontend-report.json')
+    verify_map_delivery(report, after, list(staged.values()))
+    require(report['frontendContract'] == 'passed'
+            and report['usableMapped'] == len(before)+len(additions)
+            and license_holds(staged, roster, census) == current_holds,
+            'Unexpected map change')
+    require(digest_file(PUBLIC/'locations/index.json') == current_hash
+            and digest_file(directory/'candidate/index.json') == proposed_hash,
+            'Input index changed')
+    supported = len(overlap)+len(additions)
+    return {
+        'scope':'private-additions-only-comparison', 'publicationEligible':False,
+        'comparisonIndexSha256':index_hash, 'frontendContract':'passed',
+        'currentDelivered':len(before), 'replayDelivered':parsed['usableMapped'],
+        'replayGapTo95':parsed['remainingToTarget'], 'replayUnmappedByReason':residual,
+        'existingPointsRequiringReview':len(before-overlap),
+        'existingPointsRetainedOnlyForComparison':len(before-overlap),
+        'existingPointsMovedOrRemoved':0, 'directAdditions':len(additions),
+        'additionsByMethod':dict(collections.Counter(row['match']['method'] for row in additions.values())),
+        'additionsByState':dict(collections.Counter(row['state'] for row in additions.values())),
+        'otherGainsExcluded':excluded, 'comparisonDelivered':report['usableMapped'],
+        'stableExistingPlusDirectAdditions':supported,
+        'stablePlusDirectGapTo95':max(0, after['requiredMapped']-supported),
+    }
+
+
 def summarize(directory, aggregate_path, output):
     aggregate = validate_aggregate(read(aggregate_path))
     require(aggregate['status'] in ('passed', 'target-not-met'),
@@ -270,6 +436,8 @@ def summarize(directory, aggregate_path, output):
         'vetoOnlyProfileCandidateObservations': excluded,
         'counts': counts,
         'existingLocationReview': existing,
+        'matchedReview': matched_review(directory, current, proposed, backend, positive,
+                                        hashes, current_hash, proposed_hash, originals),
         'actualCandidateFrontendAndTypecheckPassed': True,
         'productionCertified': False,
         'containsProviderRecords': False,

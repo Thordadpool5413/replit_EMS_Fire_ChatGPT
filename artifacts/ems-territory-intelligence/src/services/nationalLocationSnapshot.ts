@@ -1,6 +1,7 @@
 import {compatibleSourceAddress,parseStreetAddress,isPhysicalStreet,validateAddressMatch,type StreetAddress,type AddressMatch} from './providerLocationContract';
 import {loadSourceDirectoryManifest,type SourceDirectoryRecord} from './nationalSourceDirectory';
 import {registryIdentityKey,snapshotRegistryIdentity,type RegistryIdentity} from './registryAccountLink';
+import {floridaRegistryIdentity,floridaPinDelivery,loadFloridaRoster} from './floridaEmsRoster';
 import officialAddressResearch from '../data/officialProviderAddressResearch.json';
 import {validatePrimaryAddressEvidence,primaryAssociationLocality,type PrimaryAddressEvidence} from './primaryAddressEvidence';
 import {NERIS_GRID_PROFILE,validateNerisGridAddressMatch} from './nerisGridAddressContract';
@@ -13,7 +14,7 @@ export type LocationStatus='mapped'|'no-match'|'not-eligible'|'source-missing'|'
 export type SnapshotLocation={key:string;name:string;state:string;source:'USFA'|'NPPES'|'State EMS';sourceDate:string|null;address:StreetAddress|null;status:LocationStatus;match:AddressMatch|null;sourceCounty:string;countyFips:string;countyName?:string;officialAddressEvidence?:OfficialAddressEvidence;primaryAddressEvidence?:PrimaryAddressEvidence};
 type Chunk={state:string;file:string;count:number;sha256:string;registrySha256:string};
 type LocationManifest={schemaVersion:1;generatedAt:string;benchmark:'Public_AR_Current';vintage:'Current_Current';chunks:Chunk[];nppesArchive:{status:'processed'|'unavailable'}};
-export type LocationState={generatedAt:string;entries:ReadonlyMap<string,SnapshotLocation>;nppesProcessed:boolean};
+export type LocationState={generatedAt:string;entries:ReadonlyMap<string,SnapshotLocation>;nppesProcessed:boolean;floridaPins?:ReadonlyMap<string,RegistryIdentity>};
 const statuses=new Set<LocationStatus>(['mapped','no-match','not-eligible','source-missing','unavailable','review','historical','pending']);
 const statePattern=/^[A-Z]{2}$/;
 const hashPattern=/^[a-f0-9]{64}$/;
@@ -81,6 +82,18 @@ async function manifest(){
  return manifestPromise;
 }
 export function loadedLocationState(state:string){return loaded.get(state);}
+/** Use the identical license and county binding for runtime and offline replay.
+ * Absence of the roster must never release unmatched state pins. */
+export function bindFloridaPins(entries:LocationState['entries'],roster:Awaited<ReturnType<typeof loadFloridaRoster>>,counties:ReadonlyMap<string,string>){
+ const pins=new Map<string,RegistryIdentity>();
+ for(const row of roster.records){
+  const entry=entries.get('STATE-EMS:FL:license:'+row.identifier);
+  if(!entry?.match||entry.name!==row.name)continue;
+  const identity=floridaRegistryIdentity(roster,row,counties);
+  if(identity&&floridaPinDelivery(row,identity.countyFips,entry)?.kind==='mapped')pins.set(entry.key,identity);
+ }
+ return pins;
+}
 export async function loadNationalLocationState(state:string):Promise<LocationState|undefined>{
  if(!statePattern.test(state))return undefined;
  const existing=loaded.get(state);if(existing)return existing;
@@ -100,15 +113,26 @@ export async function loadNationalLocationState(state:string):Promise<LocationSt
   const entries=new Map<string,SnapshotLocation>();
   for(const value of rows){const entry=parseSnapshotEntry(value,state,registry.countyNames);if(entries.has(entry.key))throw Error('Duplicate location identity.');entries.set(entry.key,applyOfficialAddressEvidence(entry));}
   validatePrimaryParentBindings(rows);
-  const result={generatedAt:index.generatedAt,entries,nppesProcessed:index.nppesArchive.status==='processed'};
+  const roster=state==='FL'?await loadFloridaRoster().catch(()=>undefined):undefined;
+  const floridaPins=roster?bindFloridaPins(entries,roster,new Map(Object.entries(registry.countyNames).filter(([code])=>code.startsWith('12')))):undefined;
+  const result={generatedAt:index.generatedAt,entries,nppesProcessed:index.nppesArchive.status==='processed',floridaPins};
   loaded.set(state,result);return result;
  })().catch(()=>undefined).finally(()=>pending.delete(state));
  pending.set(state,task);return task;
 }
 export function matchingSnapshotLocation(id:RegistryIdentity,known?:StreetAddress):SnapshotLocation|undefined{
  const key=registryIdentityKey(id);if(!key)return undefined;
- const e=loaded.get(id.stateCode)?.entries.get(key);
- if(!e||!e.address||e.status==='historical'||e.status==='review'||nameKey(e.name)!==nameKey(id.name))return undefined;
+ const state=loaded.get(id.stateCode),e=state?.entries.get(key);
+ if(!e||!e.address||e.status==='historical'||e.status==='review')return undefined;
+ if(e.source==='State EMS'&&e.match){
+  const license=state?.floridaPins?.get(key);
+  if(!license||id.countyFips&&id.countyFips!==license.countyFips||
+    ![e.name,license.name].some(name=>nameKey(name)===nameKey(id.name)))return undefined;
+ }else if(nameKey(e.name)!==nameKey(id.name))return undefined;
+ if(e.officialAddressEvidence&&(
+    id.city&&nameKey(e.address.city)!==nameKey(id.city)||
+    id.postalCode&&e.address.zip!==id.postalCode.slice(0,5)||
+    id.countyFips&&id.countyFips!==e.officialAddressEvidence.countyFips))return undefined;
  if(e.primaryAddressEvidence){
   const p=e.primaryAddressEvidence;
   const locality=primaryAssociationLocality(p);
@@ -196,8 +220,9 @@ export function snapshotSourceUrl(e:SnapshotLocation){
 export function snapshotMapRows(state:LocationState|undefined,scope:{county:string;city:string;category:string;query?:string}){
  const terms=(scope.query??'').toLowerCase().trim().split(/\s+/).filter(Boolean);
  const matches=(row:SnapshotLocation)=>{
+  if(row.source==='State EMS'&&!state?.floridaPins?.has(row.key))return false;
   if(!terms.length)return true;
-  const text=[row.name,row.key,row.source,row.state,row.countyName,row.countyFips,row.address?.street,row.address?.city,row.address?.zip].join(' ').toLowerCase();
+  const text=[row.name,state?.floridaPins?.get(row.key)?.name,row.key,row.source,row.state,row.countyName,row.countyFips,row.address?.street,row.address?.city,row.address?.zip].join(' ').toLowerCase();
   return terms.every(term=>text.includes(term));
  };
  const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+(county|parish|borough|planning region|census area|municipality)$/,'');

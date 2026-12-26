@@ -1,3 +1,4 @@
+import { matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import { useLocalDraft } from '../hooks/useLocalDraft';
 /**
@@ -35,9 +36,11 @@ import type { AgencySourceRecordData } from '../services/agencySourceRecordStore
 import { getAgencyMedicareDenialMetricForDisplay } from '../services/agencyMedicareDenialService';
 import { ProviderDenialDetails } from './ProviderDenialDetails';
 import { DataLabel } from './DataLabel';
+import { displayedProviderLocation, loadProviderLocationState, providerDirections, locationStatus, useLocationRevision } from '../services/providerLocation';
 
 interface AgencyQuickPreviewDrawerProps {
   agency: Agency | null;
+  directory: Agency[];
   weights?: PredictiveWeights;
   onClose: () => void;
   onOpenFullDossier: (agency: Agency) => void;
@@ -64,6 +67,7 @@ const STAGES: LeadStage[] = [
 
 export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> = ({
   agency,
+  directory,
   weights,
   onClose,
   onOpenFullDossier,
@@ -92,16 +96,17 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [agency, onClose]);
 
+  useLocationRevision();
+  useEffect(()=>{if(agency?.stateCode)void loadProviderLocationState(agency.stateCode);},[agency?.stateCode]);
   if (!agency) return null;
 
-  const isFire = agency.agencyType.toLowerCase().includes('fire') || agency.providerCategory === 'FIRE';
+  const isFire = matchesAgencyScope(agency, 'fire');
   const primaryContact = agency.keyContacts?.[0];
   const npiNumber = agency.npiNumber;
   const nppesUrl = agency.nppesRegistryUrl || (npiNumber ? `https://npiregistry.cms.hhs.gov/provider-view/${npiNumber}` : 'https://npiregistry.cms.hhs.gov/');
   const usfaUrl = agency.usfaRegistryUrl || 'https://apps.usfa.fema.gov/registry/';
-  const mapsUrl =
-    agency.googleMapsUri ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agency.name}, ${agency.address}`)}`;
+  const location=displayedProviderLocation(agency,directory);
+  const mapsUrl=providerDirections(agency,directory,location);
 
   const mappedEvidenceSources = AGENCY_FACT_EVIDENCE_FIELDS
     .filter(({ key }) => hasMappedAgencyFactEvidence(agency, key))
@@ -146,7 +151,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  {isFire ? 'Fire Department' : 'EMS Provider'}
+                  {savedDirectoryLabel(agency)}
                 </span>
                 <span>·</span>
                   <span>
@@ -166,10 +171,10 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
               </h2>
 
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                {agency.city}, {agency.stateCode} · {agency.county} · ZIP {agency.zipCode}
+                {agency.city}, {agency.stateCode} · {agency.county} · ZIP {location?.reportedPostal||agency.zipCode||location?.address.zip||'not reported'}
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                {hasAgencyFactEvidence(agency, 'providerAddress') ? agency.address : 'Address not reported'}
+                {location?<>{location.address.street||'Street not reported'} · <a href={location.sourceUrl} target="_blank" rel="noreferrer">{location.sourceName}</a> · {locationStatus(agency,directory)}</>:'Address not reported'}
               </p>
             </div>
 
@@ -297,7 +302,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
                   <span>USFA</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
-                <a
+                {mapsUrl&&<a
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -305,7 +310,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
                 >
                   <span>Maps</span>
                   <ExternalLink className="w-3 h-3" />
-                </a>
+                </a>}
               </div>
             </div>
           </div>
@@ -352,7 +357,7 @@ export const AgencyQuickPreviewDrawer: React.FC<AgencyQuickPreviewDrawerProps> =
               }
             />
           )}
-          {!isFire && (
+          {matchesAgencyScope(agency, 'ems') && (
             <EmsRegistryLookup
               agencyName={agency.name}
               city={agency.city}

@@ -47,6 +47,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { WorkspaceLoadingState } from './components/WorkspaceLoadingState';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeMapFailureFallback } from './components/HomeMapFallbacks';
+import { useDevelopmentAgencyScopes } from './hooks/useDevelopmentAgencyScopes';
 import { useAgencyRecords } from './hooks/useAgencyRecords';
 import { ALL_50_STATES_SUMMARIES } from './data/nationalGeographicData';
 import { TerritoryContextBreadcrumb } from './components/TerritoryContextBreadcrumb';
@@ -161,7 +162,7 @@ export default function App() {
 
   // Agency synchronization uses the Replit API with local recovery for offline edits.
   const {
-    agencies,
+    agencies: loadedAgencies,
     savedIdentityClaims,
     savedDirectoryIdentityClaimCount,
     savedDirectoryIdentityClaimsComplete,
@@ -192,6 +193,7 @@ export default function App() {
     onToast: showToast
   });
 
+  const { agencies, scopeStatus, retryScopes } = useDevelopmentAgencyScopes(loadedAgencies);
   const [outbox, setOutbox] = useState<SyncOutboxItem[]>(() => loadStoredOutbox().filter(i => (i.status === 'PENDING' || i.status === 'FAILED')));
   const [weights, setWeights] = useState<PredictiveWeights>(loadStoredWeights);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -1104,6 +1106,13 @@ export default function App() {
       {/* Main Workspace Body with a synchronized desktop sidebar offset */}
       <div className="pi-workspace-body md:pl-[216px] flex-1 flex flex-col min-w-0">
       <PwaStatusBanner />
+      {scopeStatus !== 'ready' && (
+        <div className="workspace-data-status pi-status-info" role={scopeStatus === 'error' ? 'alert' : 'status'}>
+          {scopeStatus === 'loading'
+            ? 'Updating EMS and fire filters. Saved agency categories and counts are provisional.'
+            : <>Directory categories unavailable. Saved agency counts use registry and account details only. <button type="button" className="underline" onClick={retryScopes}>Retry</button></>}
+        </div>
+      )}
       <main data-laptop-density={activeTab === 'home' ? undefined : 'compact'} className="workspace-grid-shell flex-1 w-full max-w-[1640px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 pb-24 md:pb-6 min-w-0">
 
         {!currentActive && activeTab === 'settings' && <div className="pwa-settings-panel"><PwaControls /></div>}
@@ -1790,6 +1799,7 @@ export default function App() {
       <React.Suspense fallback={null}>
       {previewAgency && <AgencyQuickPreviewDrawer
         agency={previewAgency}
+        directory={agencies}
         weights={weights}
         onClose={() => setPreviewAgency(null)}
         onOpenFullDossier={handleOpenAgencyProfile}

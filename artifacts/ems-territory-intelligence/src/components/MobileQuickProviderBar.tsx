@@ -1,3 +1,4 @@
+import { agencyScopeCounts } from '../utils/providerRecordTrust';
 import React from 'react';
 import { Search, Siren, Flame, MapPin, SlidersHorizontal, ChevronDown, Check } from 'lucide-react';
 import { Agency } from '../types';
@@ -30,9 +31,7 @@ export const MobileQuickProviderBar: React.FC<MobileQuickProviderBarProps> = ({
     if (globalCounty && globalCounty !== 'all') {
       base = base.filter(a => (a.county || '').trim().toLowerCase().includes(globalCounty.trim().toLowerCase()));
     }
-    const ems = base.filter(a => !(a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire'))).length;
-    const fire = base.filter(a => a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire')).length;
-    return { all: base.length, ems, fire };
+    return agencyScopeCounts(base);
   }, [agencies, globalState, globalCounty]);
 
   const hasGeography = globalState !== 'all' || globalCounty !== 'all';

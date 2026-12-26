@@ -695,3 +695,7 @@ Isolated Node tests passed for locality, city and township operator variants, ab
 Main 64c864db passed the independent station count but failed the field availability check in run 51791566692. The Trucks input increased from 17,038 to 17,048 checked records. All remained unpopulated. The index correction changes one digit.
 
 Local Python data tests and the call preparation fixtures passed. The national department workflow compares staffing by source ID and date, combined NFIRS counts by FDID, rendered call questions, Discovery, TPS and coaching. It also checks Medicare units by payer identifier and reporting year. Require final national, browser and integration checks on the candidate revision. Production and private database parity are separate.
+
+### Phase 3 provider directory review
+
+Use pnpm run typecheck, pnpm run test:ems:unit, the web and API production builds, python3 scripts/check-project-continuity.py and python3 scripts/report-project-coverage.py --check. The unit test command includes the saved directory index tests. Use synthetic agencies and public registry files in automated checks. Verify database operations separately in isolation before release.

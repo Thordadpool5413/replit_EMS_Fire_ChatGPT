@@ -1,3 +1,4 @@
+import { agencyScopeCounts, matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Agency, PriorityTier } from '../types';
 import { 
@@ -191,10 +192,7 @@ export const MobileProviderSelectorDrawer: React.FC<MobileProviderSelectorDrawer
 
     // Category filter
     if (localCategory !== 'all') {
-      pool = pool.filter(a => {
-        const isFire = a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire');
-        return localCategory === 'fire' ? isFire : !isFire;
-      });
+      pool = pool.filter(a => matchesAgencyScope(a, localCategory));
     }
 
     // State filter
@@ -248,9 +246,7 @@ export const MobileProviderSelectorDrawer: React.FC<MobileProviderSelectorDrawer
       const targetState = localState.trim().toUpperCase();
       base = base.filter(a => (a.stateCode || '').trim().toUpperCase() === targetState);
     }
-    const ems = base.filter(a => !(a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire'))).length;
-    const fire = base.filter(a => a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire')).length;
-    return { all: base.length, ems, fire };
+    return agencyScopeCounts(base);
   }, [agencies, localState, nearbyMode, nearbyMatches]);
 
   if (!isOpen) return null;
@@ -588,7 +584,7 @@ export const MobileProviderSelectorDrawer: React.FC<MobileProviderSelectorDrawer
             </div>
           ) : (
             filteredAgencies.slice(0, 100).map((agency) => {
-              const isFire = agency.providerCategory === 'FIRE' || agency.agencyType.toLowerCase().includes('fire');
+              const isFire = matchesAgencyScope(agency, 'fire');
               const pulseIq = agency.zollOpportunity?.pulseIqScore;
               const fleetAge = agency.installedFleet?.defibAgeYears || 7;
               const units = agency.installedFleet?.defibUnitsCount || 4;
@@ -609,7 +605,7 @@ export const MobileProviderSelectorDrawer: React.FC<MobileProviderSelectorDrawer
                         : 'bg-blue-50 dark:bg-blue-950/60 text-[#285EE8] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60'
                     }`}>
                       {isFire ? <Flame className="w-3 h-3 shrink-0" /> : <Siren className="w-3 h-3 shrink-0" />}
-                      <span>{isFire ? 'Fire Department' : 'EMS Provider'}</span>
+                      <span>{savedDirectoryLabel(agency)}</span>
                     </span>
 
                      {nearbyMode ? (

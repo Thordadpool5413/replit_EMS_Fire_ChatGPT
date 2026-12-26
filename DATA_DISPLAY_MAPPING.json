@@ -5383,5 +5383,35 @@
       "ranking": "Shared commercial action comparator evaluated at one time; selected project authority/lifecycle evidence prioritized; full arrays preserved.",
       "disclosure": "Counts of selected and total qualifications, authority links, lifecycle projects and original observations."
     }
+  },
+  "savedDirectoryReconciliation": {
+    "identity": "The sample-data detector matches the mock fire phrase at a word boundary. A unique saved owner is still subject to conflicting-geography and billing-only holds.",
+    "organization": {
+      "source": "State provider catalog and corresponding service classification edition, joined by reviewed canonical identity",
+      "consumers": [
+        "Directory",
+        "Saved profile",
+        "Quick preview",
+        "Geographic explorer",
+        "Mobile provider picker"
+      ],
+      "rules": "Show one organization label per account. EMS and fire filter membership may overlap. Preserve edits and do not infer clinical level, transport or staffing."
+    },
+    "geography": {
+      "source": "Native headquarters record or documented department location and matching state edition",
+      "consumers": [
+        "ProviderAddressLine",
+        "AgencyQuickPreviewDrawer",
+        "PredictiveLeadQueue",
+        "Map and route controls"
+      ],
+      "rules": "Preserve leading zeros, units, source scope and saved values. Retain differing licensed and physical counties with routing withheld. Distinguish a source headquarters from an independently matched street."
+    },
+    "verification": [
+      "dataSanitizationService.test.ts",
+      "providerImportDryRun.test.ts",
+      "build/savedDirectoryIndex.test.ts",
+      "providerRecordTrust.test.ts"
+    ]
   }
 }

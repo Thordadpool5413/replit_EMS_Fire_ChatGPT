@@ -1,3 +1,4 @@
+import { matchesAgencyScope, prioritizeMatchingAgency } from '../utils/providerRecordTrust';
 import {WorkspaceIcon} from './design/WorkspaceIcon';
 /**
  * @license
@@ -131,14 +132,10 @@ export const AfgGrantsTracker: React.FC<AfgGrantsTrackerProps> = ({
         if (cleanAgency !== cleanTarget && a.county !== selectedCounty) return false;
       }
       if (selectedCity !== 'all' && a.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
-      if (selectedCategory === 'ems' && a.agencyType.toLowerCase().includes('fire')) return false;
-      if (selectedCategory === 'fire' && !a.agencyType.toLowerCase().includes('fire')) return false;
+      if (selectedCategory !== 'all' && !matchesAgencyScope(a, selectedCategory)) return false;
       return true;
     });
-    if (activeAccount) {
-      return [activeAccount, ...base.filter(a => a.id !== activeAccount.id)];
-    }
-    return base;
+    return prioritizeMatchingAgency(base, activeAccount);
   }, [agencies, selectedState, selectedCounty, selectedCity, selectedCategory, activeAccount]);
 
   const totalAwarded = useMemo(() => {

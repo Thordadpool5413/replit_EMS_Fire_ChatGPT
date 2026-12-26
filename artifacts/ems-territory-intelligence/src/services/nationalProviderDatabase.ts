@@ -1,4 +1,5 @@
 import { matchesAgencyScope } from '../utils/providerRecordTrust';
+import { providerDisplayZip } from './providerLocation';
 // Legacy geography-derived and illustrative provider records are not loaded in production.
 import { hasCountyPlanningInputs } from '../utils/countyPlanningInputs';
 import { canonicalizeAgencyCounty, normalizeCountyName } from '../utils/countyIdentity';
@@ -303,7 +304,7 @@ class NationalProviderDatabaseService {
         p.city.toLowerCase().includes(q) ||
         p.stateCode.toLowerCase() === q ||
         p.state.toLowerCase().includes(q) ||
-        p.zipCode.includes(q) ||
+        providerDisplayZip(p).includes(q) ||
         p.fdid.toLowerCase().includes(q) ||
         p.keyContacts.some(c => c.name.toLowerCase().includes(q))
       );

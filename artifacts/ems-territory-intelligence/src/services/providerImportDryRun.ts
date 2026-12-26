@@ -91,22 +91,24 @@ export function prepareProviderImport(
     if (existingMatches?.size === 1) {
       const existingId = [...existingMatches][0];
       if (unresolvedIds.has(existingId)) return hold('The matching saved account has conflicting identity claims; review it before resolving this listing.');
-      return { ...result, disposition: 'duplicate', reason: 'An existing account already claims this canonical identity.' };
-    }
-    if (existingIds.has(accountId)) return hold('Planned account ID is occupied; preserve the existing record.');
-    if (native.sourceName === 'NPPES' && possible.has('NPPES|' + native.identifier.toUpperCase())) {
-      return hold('Possible existing NPI match; no name-based merge is permitted.');
-    }
-    if (native.sourceName === 'USFA NFDR' && possible.has('USFA NFDR|' + state + ':' + native.identifier.toUpperCase())) {
-      return hold('Possible existing FDID match; no name-based merge is permitted.');
-    }
-    if (native.sourceName === 'State EMS' && native.identifierKind === 'license' &&
-        possible.has('State EMS|' + state + ':' + native.identifier.toUpperCase())) {
-      return hold('Possible existing state-license match; no name-based merge is permitted.');
-    }
-    if (unresolvedExisting) return hold('Existing accounts have unresolved identity claims; duplicate clearance requires review.');
-    if (possible.has(state + '|' + normalized(native.name) + '|' + normalized(native.city))) {
-      return hold('Possible existing name/city match; no name-based merge is permitted.');
+      // Ownership prevents a new insert but cannot clear a source or county conflict.
+      // Recheck the same eligibility rules as an empty destination below.
+    } else {
+      if (existingIds.has(accountId)) return hold('Planned account ID is occupied; preserve the existing record.');
+      if (native.sourceName === 'NPPES' && possible.has('NPPES|' + native.identifier.toUpperCase())) {
+        return hold('Possible existing NPI match; no name-based merge is permitted.');
+      }
+      if (native.sourceName === 'USFA NFDR' && possible.has('USFA NFDR|' + state + ':' + native.identifier.toUpperCase())) {
+        return hold('Possible existing FDID match; no name-based merge is permitted.');
+      }
+      if (native.sourceName === 'State EMS' && native.identifierKind === 'license' &&
+          possible.has('State EMS|' + state + ':' + native.identifier.toUpperCase())) {
+        return hold('Possible existing state-license match; no name-based merge is permitted.');
+      }
+      if (unresolvedExisting) return hold('Existing accounts have unresolved identity claims; duplicate clearance requires review.');
+      if (possible.has(state + '|' + normalized(native.name) + '|' + normalized(native.city))) {
+        return hold('Possible existing name/city match; no name-based merge is permitted.');
+      }
     }
     if (native.sourceName === 'NPPES') return hold('Billing identity candidate only; operating-provider confirmation is required.');
     if (profile.withholdGeography || row.countyConflict) return hold('Conflicting county or address evidence; no county assignment proposed.');
@@ -123,6 +125,9 @@ export function prepareProviderImport(
     };
     if (!isAgencyOperator({ name: identity.name, registryIdentity: identity })) {
       return hold('Listing does not pass the saved-directory operating-organization rules.');
+    }
+    if (existingMatches?.size === 1) {
+      return { ...result, disposition: 'duplicate', reason: 'An existing account already claims this canonical identity.' };
     }
     return { ...result, countyFips: row.county, disposition: 'propose', reason: 'Source-native organization identity and matching primary county; requires end-user approval.', identity };
   });

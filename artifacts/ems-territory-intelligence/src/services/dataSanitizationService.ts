@@ -461,7 +461,7 @@ class DataSanitizationService {
     const nameLower = agency.name.toLowerCase().trim();
     if (
       nameLower.includes('test agency') ||
-      nameLower.includes('mock fire') ||
+      /\bmock fire/.test(nameLower) ||
       nameLower.includes('sample ems') ||
       nameLower.includes('demo department') ||
       nameLower.includes('fake ')

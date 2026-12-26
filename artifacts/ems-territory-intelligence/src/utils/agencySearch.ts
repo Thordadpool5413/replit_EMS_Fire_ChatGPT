@@ -1,4 +1,6 @@
+import { savedDirectoryKind, savedDirectoryLabel } from './providerRecordTrust';
 import type { Agency } from '../types';
+import { providerDisplayZip } from '../services/providerLocation';
 
 const aliases: Record<string, string> = {
   ems: 'emergency medical services',
@@ -33,11 +35,13 @@ export function agencySearchScore(agency: Agency, query: string): number {
     ...(agency.alternateNames ?? []),
     agency.agencyType,
     agency.providerCategory,
+    savedDirectoryKind(agency),
+    savedDirectoryLabel(agency),
     agency.city,
     agency.county,
     agency.state,
     agency.stateCode,
-    agency.zipCode,
+    agency.zipCode||(/\d/.test(normalizedQuery)?providerDisplayZip(agency):''),
     agency.fdid,
     agency.npiNumber,
     ...(agency.keyContacts ?? []).map((contact) => contact.name),

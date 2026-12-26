@@ -54,3 +54,23 @@ test('manual source reconciliation preserves account identity and rejects duplic
  assert.throws(()=>createReviewedRegistryAssociation(identity,{...agency,stateCode:'TX'},'Verified',[]),/state does not match/);
  assert.throws(()=>createReviewedRegistryAssociation(identity,agency,'',[]),/required/);
 });
+
+test('a name, ambulance count or call volume does not override an explicit agency discipline', async () => {
+  const { savedDirectoryKind, matchesAgencyScope } = await import('./providerRecordTrust');
+  const example = { ...agency, agencyType: 'Fire Department', name: 'County Fire & Ambulance', totalAmbulances: 3, annual911Transports: 500 };
+  assert.equal(savedDirectoryKind(example), 'fire');
+  assert.equal(matchesAgencyScope(example, 'ems'), false);
+  assert.equal(savedDirectoryKind({ ...example, agencyType: 'Fire & EMS' }), 'combined');
+  assert.equal(matchesAgencyScope({ ...example, agencyType: 'Fire & EMS' }, 'ems'), true);
+});
+
+test('pinning preserves filter membership and page sizes and uses the current row', async () => {
+  const { prioritizeMatchingAgency } = await import('./providerRecordTrust');
+  const saved = [agency, { ...agency, id: 'second' }, { ...agency, id: 'third' }];
+  assert.equal(prioritizeMatchingAgency(saved, { id: 'filtered-out' }), saved);
+  const pinned = prioritizeMatchingAgency(saved, { id: 'third' });
+  assert.equal(pinned[0], saved[2]);
+  assert.deepEqual(pinned.slice(0, 2), [saved[2], saved[0]]);
+  assert.deepEqual(pinned.slice(2), [saved[1]]);
+  assert.equal(saved[0], agency);
+});

@@ -1,4 +1,5 @@
 import { departmentKey, isCombinedDepartment } from '../services/departmentIdentity';
+import { directoryKind, directoryMembership } from '../services/directoryOrganization';
 import { isAgencyOperator } from '../services/providerServiceName';
 import { registryClaims } from '../services/registryAccountLink';
 export function savedDepartmentKey(agency: Agency) {
@@ -83,13 +84,78 @@ export function isLegacyProviderId(id:unknown):boolean{
 export function isLegacyProviderRecord(a:Pick<Agency,'id'|'verificationSource'|'dataProvenanceTier'>):boolean{
  return isLegacyProviderId(a.id)||isGeographicProspect(a)||/Imported public-facing directory candidate|Imported account candidate/i.test(a.verificationSource??'');
 }
-export function matchesAgencyScope(agency: Agency, category: 'ems'|'fire') {
- if (isCombinedDepartment(savedDepartmentKey(agency))) return true;
- const name = [agency.name,agency.agencyType].join(' ');
- if (/\bfire\b/i.test(name) && /\b(?:ems|emergency medical services?|ambulance)\b/i.test(name)) return true;
- const fire = agency.providerCategory ? agency.providerCategory.toLowerCase() === 'fire' : /fire/i.test(agency.agencyType ?? '');
- return category === 'fire' ? fire : !fire;
+/** Preserve an edited category or type. Only source defaults can inherit
+ * directory membership, and only through one unambiguous canonical identity.
+ * A department name, vehicle count or billing volume cannot establish scope. */
+function savedMembership(agency: Agency) {
+  const native = agency.registryIdentity;
+  const sourceFire = native?.sourceName === 'USFA NFDR' || native?.sourceName === 'NERIS';
+  const sourceType = sourceFire ? 'Fire department (registry listing)' : 'EMS organization (registry listing)';
+  const sourceCategory = sourceFire ? 'fire' : 'ems';
+  const type = agency.agencyType?.trim() ?? '';
+  const category = agency.providerCategory?.trim().toLowerCase();
+  if (category === 'combined') return 'combined';
+  if (native && category && category !== sourceCategory) {
+    return category === 'fire' || category === 'ems' ? category : undefined;
+  }
+  if (type && type !== sourceType) {
+    const fire = /\bfire\b/i.test(type);
+    const ems = /\b(?:ems|emergency medical services?|ambulance)\b/i.test(type);
+    if (fire && ems) return 'combined';
+    if (fire || ems) return fire ? 'fire' : 'ems';
+    return category === 'fire' || category === 'ems' ? category : undefined;
+  }
+
+  const fallback = category === 'fire' || category === 'ems' ? category : undefined;
+  if (native && (native.stateCode !== agency.stateCode || !registryIdentityKey(native))) return fallback;
+  const claims = registryClaims(agency);
+  if (claims.invalid.length || claims.conflicts.length) return fallback;
+  const keys = new Set(claims.keys.map(key => departmentKey(agency.stateCode, key) ?? key));
+  if (keys.size !== 1) return fallback;
+  const key = [...keys][0];
+  return directoryMembership(agency.stateCode, key) ?? (isCombinedDepartment(key) ? 'combined' : fallback);
 }
+
+export function savedDirectoryKind(agency: Agency) {
+  const group = savedMembership(agency);
+  return group && directoryKind(group);
+}
+
+export function savedDirectoryLabel(agency: Agency) {
+  const group = savedMembership(agency);
+  switch (group) {
+    case 'combined': return 'Fire & EMS';
+    case 'fireWithEmsEvidence': return 'Fire · EMS reported';
+    case 'fire': return 'Fire department';
+    case 'ems': return 'EMS provider';
+    default: return 'Organization type under review';
+  }
+}
+
+export function matchesAgencyScope(agency: Agency, category: 'ems'|'fire') {
+  const group = savedMembership(agency);
+  return group === category || group === 'combined' || group === 'fireWithEmsEvidence';
+}
+
+/** Scopes overlap. The total counts records once, independently of membership. */
+export function agencyScopeCounts(agencies: readonly Agency[]) {
+  let fire = 0, ems = 0;
+  for (const agency of agencies) {
+    const group = savedMembership(agency);
+    if (group && group !== 'ems') fire++;
+    if (group && group !== 'fire') ems++;
+  }
+  return { all: agencies.length, fire, ems };
+}
+/** Pin only a matching row, using the current projection rather than a stale
+ * account snapshot. Call before pagination so the pin cannot duplicate a row. */
+export function prioritizeMatchingAgency(rows: Agency[], active?: Pick<Agency, 'id'> | null) {
+  if (!active) return rows;
+  const index = rows.findIndex(row => row.id === active.id);
+  if (index <= 0) return rows;
+  return [rows[index], ...rows.slice(0, index), ...rows.slice(index + 1)];
+}
+
 export function activeProviderRecords(agencies:Agency[]):Agency[]{
  const groups = new Map<string, Agency>();
  for (const agency of agencies) {

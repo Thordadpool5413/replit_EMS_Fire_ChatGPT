@@ -398,3 +398,7 @@ Measure restricted station labels and service wording against all retained depar
 ### Unit staffing and contact review
 
 In Next call, check the operating unit and the agency supplying its crew. Keep any historical station review available under Unconfirmed relationships. Compare shared billing identifiers across profiles before using service volume in a territory plan. Follow up with the operating agency for dated unit rosters.
+
+### Phase 3 provider directory review
+
+Review the saved directory alongside its public provider edition. Include synthetic names containing a sample marker within a word, explicit EMS and fire scope overlap, leading-zero postal searches, reported headquarters, addresses under review and return navigation. Leave records under review in their original source. Review the current source and target independently before any transfer. A local rehearsal supplies no authority to publish.

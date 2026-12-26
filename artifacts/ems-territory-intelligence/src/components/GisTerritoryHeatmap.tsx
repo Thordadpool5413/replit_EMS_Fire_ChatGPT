@@ -1,4 +1,5 @@
-import {loadProviderLocationState,locationOverlay,useLocationRevision} from '../services/providerLocation';
+import { matchesAgencyScope, prioritizeMatchingAgency } from '../utils/providerRecordTrust';
+import {loadProviderMapState,locationOverlay,useLocationRevision,mapLocationEvidence,originalMapAgency} from '../services/providerLocation';
 import {EquipmentMapFilter,useEquipmentMapFilter} from './EquipmentMapFilter';
 import {matchesEquipmentFilter,equipmentGeographyScope} from '../utils/equipmentPresence';
 /**
@@ -141,7 +142,7 @@ interface GisTerritoryHeatmapProps {
 
 export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
   agencies,
-  onSelectAgency,
+  onSelectAgency:selectSavedAgency,
   onFilterByCluster,
   onToggleRoute,
   onOpenRfpGenerator,
@@ -249,7 +250,8 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
 
   // Vendor views must reflect loaded records, including an empty or small workspace.
   const locationRevision=useLocationRevision();
-  React.useEffect(()=>{if(selectedState!=='all')void loadProviderLocationState(selectedState);},[selectedState]);
+  const onSelectAgency=React.useCallback((a:Agency)=>selectSavedAgency(originalMapAgency(a)),[selectSavedAgency]);
+  React.useEffect(()=>{if(selectedState!=='all')void loadProviderMapState(selectedState);},[selectedState]);
   const locatedAgencies=useMemo(()=>{
    const found=new Map<string,Agency>();
    for(const a of agencies){const mapped=locationOverlay(a,agencies);if(mapped!==a)found.set(a.id,mapped);}
@@ -298,8 +300,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
         if (cleanAgency !== cleanTarget && a.county.toLowerCase() !== selectedCounty.toLowerCase()) return false;
       }
       if (selectedCity !== 'all' && a.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
-      if (selectedCategory === 'ems' && a.agencyType.toLowerCase().includes('fire')) return false;
-      if (selectedCategory === 'fire' && !a.agencyType.toLowerCase().includes('fire')) return false;
+      if (selectedCategory !== 'all' && !matchesAgencyScope(a, selectedCategory)) return false;
       if (selectedClusterId !== 'all') {
         const cluster = TERRITORY_CLUSTERS.find(c => c.id === selectedClusterId);
         if (cluster && !cluster.states.includes(a.stateCode)) return false;
@@ -332,10 +333,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
 
       return true;
     });
-    if (activeAccount && matchesEquipmentFilter(activeAccount,equipmentFilter)) {
-      return [activeAccount, ...base.filter(a => a.id !== activeAccount.id)];
-    }
-    return base;
+    return prioritizeMatchingAgency(base, activeAccount);
   }, [equipmentFilter,effectiveAgencies,agencies, selectedState, selectedCounty, selectedCity, selectedCategory, selectedClusterId, selectedTargetProduct, activeAccount, selectedLayer, nemsisAcuityFilter, layerThresholdFilter, nationalOhcaRateThresholds]);
 
   // Layer-specific metric evaluation function for accurate hotspot ranking
@@ -1205,7 +1203,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
 
   // Active Route Corridors for agencies selected for Field Route
   const activeRouteCorridorPoints = useMemo(() => {
-    const routeAgencies = [...locatedAgencies.values()].filter(a => a.inDayRoute);
+    const routeAgencies = [...locatedAgencies.values()].filter(a => a.inDayRoute&&!mapLocationEvidence(a)?.headquarters);
     return routeAgencies.map(a => ({
       agency: a,
       ...projectCoord(a.latitude, a.longitude)
@@ -1506,7 +1504,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
 
   return (
     <div className="workspace-section-grid fleet-map-workspace" data-testid="workspace-fleet-map">
-      <p className="text-xs px-2" data-testid="gis-location-coverage">{mapRenderedAgencies.length.toLocaleString()} street-mapped account records in this selection. Accounts without source-matched coordinates remain available in the directory and are not plotted as station locations.</p>
+      <p className="text-xs px-2" data-testid="gis-location-coverage">{mapRenderedAgencies.length.toLocaleString()} mapped accounts in this selection, including {mapRenderedAgencies.filter(a=>mapLocationEvidence(a)?.headquarters).length.toLocaleString()} NERIS reported headquarters. These points can be shared and do not establish a building or station.</p>
       <EquipmentMapFilter value={equipmentFilter} onChange={setEquipmentFilter} agencies={vendorScope} scopeLabel="selected geography and provider scope, before layer, cluster and equipment filtering" onOpen={onSelectAgency}/>
       
       {/* Top GIS Header */}
@@ -3168,6 +3166,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                     <h4 className="font-semibold text-sm text-white leading-tight mt-0.5 truncate">
                       {hoveredAgency.name}
                     </h4>
+                    <p className="text-xs">{mapLocationEvidence(hoveredAgency)?.label}</p>
                     <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
                       {hoveredAgency.city}, {hoveredAgency.stateCode} · Lat {hoveredAgency.latitude.toFixed(2)}° · Lon {Math.abs(hoveredAgency.longitude).toFixed(2)}°
                     </p>
@@ -3247,7 +3246,7 @@ export const GisTerritoryHeatmap: React.FC<GisTerritoryHeatmapProps> = ({
                   {onOpenRfpGenerator && (
                     <button
                       type="button"
-                      onClick={() => onOpenRfpGenerator(hoveredAgency)}
+                      onClick={() => onOpenRfpGenerator(originalMapAgency(hoveredAgency))}
                       className="py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
                       title="Generate RFP Specification"
                     >

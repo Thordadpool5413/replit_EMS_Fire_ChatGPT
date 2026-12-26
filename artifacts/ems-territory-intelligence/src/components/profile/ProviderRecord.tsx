@@ -14,6 +14,7 @@ import {loadSourceDirectoryManifest} from '../../services/nationalSourceDirector
 import { DepartmentContacts } from './DepartmentContacts';
 import { WorkspaceDepartmentFacts } from './WorkspaceDepartmentFacts';
 import { loadProviderCatalog, exactDirectoryProvider } from '../../services/providerCatalog';
+import { directoryMembership, directoryKind } from '../../services/directoryOrganization';
 import { departmentKey, profileSourceKey, isNppesIdentityCandidate } from '../../services/departmentIdentity';
 import { ServiceBrief, DepartmentSourceFields } from './ServiceBrief';
 import { departmentAliases, isCombinedDepartment } from '../../services/departmentIdentity';
@@ -281,12 +282,16 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   }
 
   const stationId = profile?.identity?.sourceName === 'NERIS' ? profile.identity.identifier : providerEvidenceNerisId(evidence) ?? departmentAliases(profile?.stateCode ?? '', profile?.registryKey).find(k=>k.startsWith('NERIS:'))?.slice(6);
-  const combined = row?.kind === 'combined' || evidence?.combinedServices || isCombinedDepartment(profile?.registryKey);
-  const artKind = combined ? 'combined' : row?.kind === 'fire' || profile?.kind === 'Fire department' ? 'fire' : 'ems';
+  const membership = ref && directoryMembership(ref.state, profileSourceKey(ref));
+  const artKind = row?.kind ?? (membership && directoryKind(membership)) ??
+    (evidence?.combinedServices || isCombinedDepartment(profile?.registryKey) ? 'combined'
+      : profile?.kind === 'Fire department' ? 'fire' : 'ems');
+  const combined = artKind === 'combined';
   const art = { combined: combinedArt, fire: fireArt, ems: emsArt }[artKind];
   const identityCandidate = ref ? isNppesIdentityCandidate(ref) : false;
   const agencyLabel = identityCandidate ? 'NPPES organization listing'
-    : combined ? 'Fire & EMS department' : artKind==='fire' ? 'Fire department' : profile?.kind;
+    : combined ? 'Fire & EMS department' : membership === 'fireWithEmsEvidence' ? 'Fire · EMS reported'
+    : artKind === 'fire' ? 'Fire department' : profile?.kind;
 
   useEffect(() => {
     if (profile && ref) {

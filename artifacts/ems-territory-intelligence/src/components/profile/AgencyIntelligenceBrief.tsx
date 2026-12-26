@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { savedDirectoryKind, savedDirectoryLabel } from '../../utils/providerRecordTrust';
 import type { Agency, AgencyFactEvidenceKey } from '../../types';
 import { hasAgencyFactEvidence, hasMappedAfgAward, hasMappedFederalGrantStatus } from '../../data/agencyFactEvidence';
 import { DataLabel, dataLabelTone, inferDataLabelKind, type DataLabelKind } from '../DataLabel';
@@ -43,19 +44,8 @@ const isNum = (v: number | null | undefined): v is number => v != null && Number
 const fmt = (v: number | null | undefined) => (isNum(v) ? v.toLocaleString() : 'Not reported');
 const money = (v: number | null | undefined) => (isNum(v) ? `$${v.toLocaleString()}` : 'Not reported');
 
-export type ServiceMode = 'ems' | 'fire' | 'combined';
-
-export const getAgencyServiceMode = (agency: Agency): ServiceMode => {
-  const type = `${agency.agencyType ?? ''}`.toLowerCase();
-  const fire = agency.providerCategory === 'FIRE' || type.includes('fire');
-  if (!fire) return 'ems';
-  const transports =
-    (isNum(agency.totalAmbulances) && agency.totalAmbulances > 0) ||
-    (isNum(agency.annual911Transports) && agency.annual911Transports > 0) ||
-    // 'Rescue' alone does not imply patient transport; only explicit transport evidence counts.
-    /\bems\b|ambulance|transport/.test(type);
-  return transports ? 'combined' : 'fire';
-};
+export type ServiceMode = ReturnType<typeof savedDirectoryKind>;
+export const getAgencyServiceMode = savedDirectoryKind;
 
 type Figure = {
   id: string;
@@ -236,9 +226,9 @@ export type BriefView = 'overview' | 'equipment' | 'purchasing' | 'operations';
 
 export const AgencyIntelligenceBrief: React.FC<AgencyIntelligenceBriefProps> = ({ agency, renderFactTag, onOpenSources, view = 'overview' }) => {
   const mode = getAgencyServiceMode(agency);
-  const isFire = mode !== 'ems';
+  const isFire = mode === 'fire' || mode === 'combined';
   const findings = buildFindings(agency);
-  const modeLabel = mode === 'combined' ? 'Fire & EMS' : mode === 'fire' ? 'Fire department' : 'EMS provider';
+  const modeLabel = savedDirectoryLabel(agency);
 
   const callsFigure: Figure = {
     id: 'calls', testId: 'baseline-annual-calls', icon: Radio, period: 'per year',

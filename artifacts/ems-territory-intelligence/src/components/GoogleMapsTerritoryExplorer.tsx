@@ -1,5 +1,6 @@
+import { matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import {ProviderAddressMapping} from './ProviderAddressMapping';
-import {locationOverlay,useLocationRevision,loadProviderLocationState} from '../services/providerLocation';
+import {locationOverlay,useLocationRevision,loadProviderMapState,mapLocationEvidence,originalMapAgency} from '../services/providerLocation';
 import {loadedLocationState,snapshotMapRows} from '../services/nationalLocationSnapshot';
 import {PublicRegistryLocationMarkers} from './PublicRegistryLocationMarkers';
 import {SecondaryPracticeLocationMarkers} from './SecondaryPracticeLocationMarkers';
@@ -272,7 +273,7 @@ const FitAreaControl: React.FC<FitAreaControlProps> = ({ points, fallbackCenter,
 
 export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerProps> = ({
   agencies: originalAgencies,
-  onSelectAgency,
+  onSelectAgency:selectSavedAgency,
   onToggleRoute,
   onOpenRfpGenerator,
   onOpenDataLineage,
@@ -290,10 +291,11 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
   onToggleAgencyComparison
 }) => {
   const locationRevision=useLocationRevision();
+  const onSelectAgency=useCallback((a:Agency)=>selectSavedAgency(originalMapAgency(a)),[selectSavedAgency]);
   const [showPublicRegistry,setShowPublicRegistry]=useState(true),[publicPage,setPublicPage]=useState(0);
   const [showNeris,setShowNeris]=useState(true),[nerisPage,setNerisPage]=useState(0),[nerisData,setNerisData]=useState<NerisMapData|null>(null),[nerisStatus,setNerisStatus]=useState<'idle'|'loading'|'ready'|'unavailable'>('idle'),[nerisRetry,setNerisRetry]=useState(0);
   const [showSecondary,setShowSecondary]=useState(false),[secondaryPage,setSecondaryPage]=useState(0),[secondaryData,setSecondaryData]=useState<SecondaryDiscovery|null>(null),[secondaryStatus,setSecondaryStatus]=useState<'idle'|'loading'|'ready'|'unavailable'>('idle'),[secondaryRetry,setSecondaryRetry]=useState(0);
-  useEffect(()=>{if(globalState!=='all')void loadProviderLocationState(globalState);setPublicPage(0);},[globalState,globalCounty,globalCity,globalCategory]);
+  useEffect(()=>{if(globalState!=='all')void loadProviderMapState(globalState);setPublicPage(0);},[globalState,globalCounty,globalCity,globalCategory]);
   const publicState=loadedLocationState(globalState);
   const agencies=useMemo(()=>originalAgencies.map(a=>locationOverlay(a,originalAgencies)),[originalAgencies,locationRevision]);
   const mappedIds=useMemo(()=>new Set(agencies.filter((a,i)=>a!==originalAgencies[i]).map(a=>a.id)),[agencies,originalAgencies]);
@@ -509,9 +511,9 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
 
     // 1. Discipline Filter (All / EMS / Fire)
     if (globalCategory === 'fire') {
-      pool = pool.filter(a => a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire') || a.name.toLowerCase().includes('fire'));
+      pool = pool.filter(a => matchesAgencyScope(a, 'fire'));
     } else if (globalCategory === 'ems') {
-      pool = pool.filter(a => !(a.providerCategory === 'FIRE' || a.agencyType.toLowerCase().includes('fire')));
+      pool = pool.filter(a => matchesAgencyScope(a, 'ems'));
     }
 
     // 2. Near Me Geolocation Mode
@@ -693,6 +695,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
         </>}
       </section>
       <ProviderAddressMapping agencies={originalAgencies} scope={addressScope} state={globalState}/>
+      <p className="text-xs" data-testid="saved-headquarters-count">{filteredAgencies.filter(a=>mapLocationEvidence(a)?.headquarters).length.toLocaleString()} saved NERIS headquarters in this selection. Reported points can be shared and do not establish a building or station.</p>
       <EquipmentMapFilter value={equipmentFilter} onChange={setEquipmentFilter} agencies={vendorScope} scopeLabel="selected geography and provider scope, before search, score and equipment filtering; Near Me counts are before distance filtering" onOpen={onSelectAgency}/>
       <section className="equipment-map-legend" aria-label="Map marker colors"><label>Color agency markers by <select value={colorByEquipment?'equipment':'priority'} onChange={e=>setColorByEquipment(e.target.value==='equipment')}><option value="priority">Opportunity priority</option><option value="equipment">{equipmentFilter.evidence==='documented'?'Dated source observations':'Recorded vendor presence'}</option></select></label>{colorByEquipment&&<><div>{Object.values(EQUIPMENT_MAP_STYLES).map(style=><span key={style.glyph}><b style={{background:style.background,color:style.glyphColor}}>{style.glyph}</b>{style.label}</span>)}</div></>}</section>
       
@@ -1304,7 +1307,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                       <AdvancedMarker
                         key={agency.id}
                         position={{ lat: agency.latitude, lng: agency.longitude }}
-                        title={colorByEquipment?`${agency.name}: ${vendorStyle.label}`:`${agency.name} (FDID: ${agency.fdid}) · PulseIQ estimate: ${pulseIqScoreLabel}`}
+                        title={`${agency.name} · ${mapLocationEvidence(agency)?.label} · ${colorByEquipment?vendorStyle.label:'PulseIQ estimate: '+pulseIqScoreLabel}`}
                         onClick={() => {
                           setSelectedAgencyForInfo(agency);
                           onSelectAgency(agency);
@@ -1331,6 +1334,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
 
                   {/* Station InfoWindow Popup */}
                   {selectedAgencyForInfo && (() => {
+                    const placement=mapLocationEvidence(selectedAgencyForInfo);
                     const infoTier = selectedAgencyForInfo.zollOpportunity?.priorityTier || 'Maintained Account';
                     const infoScore = selectedAgencyForInfo.zollOpportunity?.pulseIqScore;
                     const infoDefibBrand = selectedAgencyForInfo.installedFleet?.defibBrand || 'Frontline Defibrillators';
@@ -1352,12 +1356,13 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                           <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-2">
                             <div>
                               <span className="text-[11px] font-semibold text-blue-700">
-                                {selectedAgencyForInfo.stateCode} · FDID {selectedAgencyForInfo.fdid}
+                                {selectedAgencyForInfo.stateCode} · {selectedAgencyForInfo.registryIdentity?.identifier||selectedAgencyForInfo.fdid}
                                 {distFromUser !== null && ` · ${distFromUser} mi away`}
                               </span>
                               <h4 className="font-bold text-sm text-slate-900 leading-tight">
                                 {selectedAgencyForInfo.name}
                               </h4>
+                              {placement&&<a href={placement.sourceUrl} target="_blank" rel="noreferrer" className="text-xs underline">{placement.label}</a>}
                             </div>
                             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
                               TIER_COLORS[infoTier]?.badge || 'bg-slate-100 text-slate-800'
@@ -1383,7 +1388,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                             <div>
                               <span className="text-[11px] text-slate-500 font-medium block">Jurisdiction</span>
                               <span className="text-slate-700 text-xs font-medium truncate block">
-                                {selectedAgencyForInfo.county} County
+                                {selectedAgencyForInfo.county}
                               </span>
                             </div>
                           </div>
@@ -1391,7 +1396,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                           <div className="flex items-center gap-1.5 pt-1">
                             {onToggleAgencyComparison && (
                               <AgencyCompareButton
-                                agency={selectedAgencyForInfo}
+                                agency={originalMapAgency(selectedAgencyForInfo)}
                                 selected={comparedAgencyIds.includes(selectedAgencyForInfo.id)}
                                 limitReached={comparedAgencyIds.length >= 3}
                                 onToggle={onToggleAgencyComparison}
@@ -1407,8 +1412,8 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                               <span>Open agency profile</span>
                             </button>
 
-                            <a
-                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${selectedAgencyForInfo.name}, ${selectedAgencyForInfo.address}`)}`}
+                            {placement&&!placement.headquarters&&selectedAgencyForInfo.googleMapsUri&&<a
+                              href={selectedAgencyForInfo.googleMapsUri}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="py-1.5 px-2.5 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-medium transition-colors flex items-center gap-1"
@@ -1416,7 +1421,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                             >
                               <Navigation className="w-3 h-3 text-blue-600" />
                               <span>Directions</span>
-                            </a>
+                            </a>}
                           </div>
                         </div>
                       </InfoWindow>
@@ -1467,7 +1472,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto pr-1">
                 {filteredAgencies.map((agency) => {
-                  const isFire = agency.providerCategory === 'FIRE' || agency.agencyType.toLowerCase().includes('fire');
+                  const isFire = matchesAgencyScope(agency, 'fire');
                   const dist = userLocation 
                     ? calculateDistanceMiles(userLocation.lat, userLocation.lng, agency.latitude, agency.longitude)
                     : null;
@@ -1487,7 +1492,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
                             isFire ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
                           }`}>
                             {isFire ? <Flame className="w-2.5 h-2.5" /> : <Siren className="w-2.5 h-2.5" />}
-                            <span>{isFire ? 'Fire' : 'EMS'}</span>
+                            <span>{savedDirectoryLabel(agency)}</span>
                           </span>
                           <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
                             {agency.name}

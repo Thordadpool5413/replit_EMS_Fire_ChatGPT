@@ -227,6 +227,24 @@ def license_holds(rows, records, counties):
     return held
 
 
+def supported_overlap(current, proposed, before, proposed_holds, backend):
+    """An unchanged coordinate cannot rehabilitate a withdrawn or inferred site."""
+    withdrawn = {r['key'] for r in backend['legacyNerisAudit'] if not r['accepted']}
+    unchanged = set()
+    stable = set()
+    for key in before - proposed_holds:
+        old, new = current[key], proposed[key]
+        if not usable(new) or point(old) != point(new):
+            continue
+        unchanged.add(key)
+        proof = new.get('primaryAddressEvidence') or {}
+        direct = not proof or (proof.get('association') == 'source-native' and
+                               proof.get('method') == 'nppes-primary-address-components')
+        if key not in withdrawn and direct and new['address'] and new['address'] == old['address']:
+            stable.add(key)
+    return stable, unchanged - stable
+
+
 def selective_additions(current, proposed, backend, positive_keys, holds):
     """Layer new directly supported matches only. Never restore a rejected point.
 
@@ -316,8 +334,7 @@ def matched_review(directory, current, proposed, backend, positive, hashes,
             'Unexplained replay delivery gap')
     comparison = {**current, **additions}
     before = {k for k, row in current.items() if usable(row)} - current_holds
-    overlap = {k for k in before if usable(proposed[k]) and k not in proposed_holds
-               and point(current[k]) == point(proposed[k])}
+    overlap, changed_binding = supported_overlap(current, proposed, before, proposed_holds, backend)
     require(len(overlap)+len(additions)+sum(excluded.values())+
             sum(1 for k in before-overlap if usable(proposed[k]) and k not in proposed_holds)
             == parsed['usableMapped'], 'Selective comparison does not reconcile')
@@ -356,6 +373,7 @@ def matched_review(directory, current, proposed, backend, positive, hashes,
         'comparisonIndexSha256':index_hash, 'frontendContract':'passed',
         'currentDelivered':len(before), 'replayDelivered':parsed['usableMapped'],
         'replayGapTo95':parsed['remainingToTarget'], 'replayUnmappedByReason':residual,
+        'unchangedCoordinatesWithUnverifiedBinding':len(changed_binding),
         'existingPointsRequiringReview':len(before-overlap),
         'existingPointsRetainedOnlyForComparison':len(before-overlap),
         'existingPointsMovedOrRemoved':0, 'directAdditions':len(additions),

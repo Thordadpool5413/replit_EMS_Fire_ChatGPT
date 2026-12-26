@@ -50,6 +50,12 @@ export default defineConfig({
   base: basePath,
   define: {
     __APP_SOURCE_COMMIT__: JSON.stringify(sourceCommit),
+    __ATLAS_RETAINED_STREETS__: execFileSync('python3', [
+      path.resolve(import.meta.dirname, 'build/retained_department_streets.py'),
+    ], {encoding:'utf8'}).trim(),
+    __ATLAS_FLORIDA_RELATED__: execFileSync('python3', [
+      path.resolve(import.meta.dirname, '../../scripts/data/florida_related_review.py'),
+    ], {encoding:'utf8'}).trim(),
   },
   plugins: [
     process.env.ATLAS_BUILD_LOADER_RECEIPT && {

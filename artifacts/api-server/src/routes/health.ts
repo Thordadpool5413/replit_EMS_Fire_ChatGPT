@@ -1,12 +1,27 @@
 import { Router, type IRouter, type RequestHandler } from "express";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import * as workspace from "@workspace/db";
-import { PgTable } from "drizzle-orm/pg-core";
-import { is, sql } from "drizzle-orm";
-import { makeReadinessHandler } from "../lib/releaseReadiness";
+import { PgDialect, PgTable } from "drizzle-orm/pg-core";
+import { is, sql, type SQL } from "drizzle-orm";
+import { leasedProbe, makeReadinessHandler } from "../lib/releaseReadiness";
 import { HealthCheckResponse } from "@workspace/api-zod";
 
+import { logger } from "../lib/logger";
+
 const router: IRouter = Router();
+
+function storageReadiness(scope: 'required' | 'workspace', statement: SQL) {
+  const query = new PgDialect().sqlToQuery(statement);
+  const probe = leasedProbe(
+    () => pool.connect(),
+    client => client.query(query.sql, query.params),
+  );
+  return makeReadinessHandler(probe, 3000, {
+    cold: () => pool.totalCount === 0,
+    coldTimeoutMs: 5000,
+    observe: sample => logger.warn({ scope, ...sample }, 'Storage readiness diagnostic'),
+  });
+}
 
 export const apiReadinessHandler: RequestHandler = (_req, res) => {
   const data = HealthCheckResponse.parse({ status: "ok" });
@@ -16,7 +31,7 @@ export const apiReadinessHandler: RequestHandler = (_req, res) => {
 router.get("/", apiReadinessHandler);
 router.get("/healthz", apiReadinessHandler);
 // Verify database connectivity and required workspace columns; never select provider data.
-router.get("/readyz", makeReadinessHandler(()=>db.execute(sql`
+router.get("/readyz", storageReadiness('required', sql`
   select s.sid, a.id, a.revision, p.agency_id, p.identity_key, p.binding,
          p.revision, p.record, p.updated_by, p.updated_at,
          h.agency_id, h.revision, h.identity_key, h.binding, h.record, h.actor_uid, h.created_at,
@@ -30,7 +45,7 @@ router.get("/readyz", makeReadinessHandler(()=>db.execute(sql`
   cross join working_pipeline p cross join working_pipeline_history h cross join provider_source_snapshots i
   cross join facility_notes n cross join facility_equipment_observations e cross join agency_authority_observations d
   limit 0
-`)));
+`));
 
 // Explicit release probe. Retain the lightweight readiness contract for existing clients.
 // Compile each full projection independently so PostgreSQL checks column and read
@@ -38,9 +53,8 @@ router.get("/readyz", makeReadinessHandler(()=>db.execute(sql`
 const projections = Object.values(workspace)
   .filter((value): value is Extract<typeof value, PgTable> => is(value, PgTable))
   .map(table => sql`select 1 from (${db.select().from(table).limit(0).getSQL()}) as checked`);
-router.get('/readyz/workspace', makeReadinessHandler(async () => {
-  if (!projections.length) throw new Error('Missing workspace schema');
-  return db.execute(sql.join(projections, sql` union all `));
-}));
+router.get('/readyz/workspace', projections.length
+  ? storageReadiness('workspace', sql.join(projections, sql` union all `))
+  : makeReadinessHandler(async () => { throw new Error('Missing workspace schema'); }));
 
 export default router;

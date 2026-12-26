@@ -82,6 +82,18 @@ async function manifest(){
  return manifestPromise;
 }
 export function loadedLocationState(state:string){return loaded.get(state);}
+/** Use the identical license and county binding for runtime and offline replay.
+ * Absence of the roster must never release unmatched state pins. */
+export function bindFloridaPins(entries:LocationState['entries'],roster:Awaited<ReturnType<typeof loadFloridaRoster>>,counties:ReadonlyMap<string,string>){
+ const pins=new Map<string,RegistryIdentity>();
+ for(const row of roster.records){
+  const entry=entries.get('STATE-EMS:FL:license:'+row.identifier);
+  if(!entry?.match||entry.name!==row.name)continue;
+  const identity=floridaRegistryIdentity(roster,row,counties);
+  if(identity&&floridaPinDelivery(row,identity.countyFips,entry)?.kind==='mapped')pins.set(entry.key,identity);
+ }
+ return pins;
+}
 export async function loadNationalLocationState(state:string):Promise<LocationState|undefined>{
  if(!statePattern.test(state))return undefined;
  const existing=loaded.get(state);if(existing)return existing;
@@ -101,20 +113,8 @@ export async function loadNationalLocationState(state:string):Promise<LocationSt
   const entries=new Map<string,SnapshotLocation>();
   for(const value of rows){const entry=parseSnapshotEntry(value,state,registry.countyNames);if(entries.has(entry.key))throw Error('Duplicate location identity.');entries.set(entry.key,applyOfficialAddressEvidence(entry));}
   validatePrimaryParentBindings(rows);
-  // A Florida street match omits the roster county and uses the legal name.
-  // Bind both map layers to the same license, street, city, ZIP and reported
-  // county checks as the public profile. Never edit the retained match itself.
-  const floridaPins=new Map<string,RegistryIdentity>();
-  if(state==='FL'){
-   const roster=await loadFloridaRoster().catch(()=>undefined);
-   const counties=new Map(Object.entries(registry.countyNames).filter(([code])=>code.startsWith('12')));
-   if(roster)for(const row of roster.records){
-    const entry=entries.get('STATE-EMS:FL:license:'+row.identifier);
-    if(!entry?.match||entry.name!==row.name)continue;
-    const identity=floridaRegistryIdentity(roster,row,counties);
-    if(identity&&floridaPinDelivery(row,identity.countyFips,entry)?.kind==='mapped')floridaPins.set(entry.key,identity);
-   }
-  }
+  const roster=state==='FL'?await loadFloridaRoster().catch(()=>undefined):undefined;
+  const floridaPins=roster?bindFloridaPins(entries,roster,new Map(Object.entries(registry.countyNames).filter(([code])=>code.startsWith('12')))):undefined;
   const result={generatedAt:index.generatedAt,entries,nppesProcessed:index.nppesArchive.status==='processed',floridaPins};
   loaded.set(state,result);return result;
  })().catch(()=>undefined).finally(()=>pending.delete(state));

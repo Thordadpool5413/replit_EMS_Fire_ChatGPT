@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {parseSnapshotEntry,listingLocation,providerProfileCountyFips,retainedZipReview,snapshotMapRows,enrichRegistryRow,validatePrimaryParentBindings} from '../artifacts/ems-territory-intelligence/src/services/nationalLocationSnapshot.ts';
+import {bindFloridaPins,parseSnapshotEntry,listingLocation,providerProfileCountyFips,retainedZipReview,snapshotMapRows,enrichRegistryRow,validatePrimaryParentBindings} from '../artifacts/ems-territory-intelligence/src/services/nationalLocationSnapshot.ts';
 import {registryIdentityKey,snapshotRegistryIdentity} from '../artifacts/ems-territory-intelligence/src/services/registryAccountLink.ts';
 
 // The candidate runner keeps raw assertion output private. On failure, expose
@@ -43,6 +43,9 @@ diagnosticStage='candidate-index';
 const index=read(path.join(directory,'index.json'));
 assert.equal(index.chunks.length,51);
 assert.equal(new Set(index.chunks.map(c=>c.state)).size,51);
+const roster=validateFloridaRoster(read(path.join(publicRoot,'state-ems','FL.json')));
+const names=new Map(Object.entries(counties));
+const sourceEligible=new Set(),delivered=new Set(),countyHolds=new Set();
 const states=new Map(),seen=new Set(),methods={},sources={},failures=[],rawEntries=[];
 let rawMapped=0,usableMapped=0,nationalListingsChecked=0,inferredSites=0,nativeAddressComponents=0;
 for(const chunk of index.chunks){
@@ -68,11 +71,15 @@ for(const chunk of index.chunks){
   diagnosticStage='entry-parser';
   const entry=parseSnapshotEntry(raw,chunk.state,counties);entries.set(entry.key,entry);
   if(entry.status==='mapped')rawMapped++;
+  if(entry.status==='mapped'&&entry.match&&entry.address&&(!entry.sourceCounty||entry.sourceCounty===entry.countyFips))sourceEligible.add(entry.key);
  }
  const state={generatedAt:index.generatedAt,entries,nppesProcessed:index.nppesArchive.status==='processed'};
+ if(chunk.state==='FL')state.floridaPins=bindFloridaPins(entries,roster,names);
  diagnosticStage='state-map-selection';
  const mapRows=snapshotMapRows(state,{county:'all',city:'all',category:'all'});
- for(const e of mapRows){usableMapped++;methods[e.match.method]=(methods[e.match.method]??0)+1;sources[e.source]=(sources[e.source]??0)+1;if(e.primaryAddressEvidence?.association==='inferred')inferredSites++;if(e.primaryAddressEvidence?.association==='source-native')nativeAddressComponents++;}
+ for(const e of mapRows){
+  assert.ok(!delivered.has(e.key)&&sourceEligible.has(e.key),'Unexpected or duplicate pin');
+  delivered.add(e.key);usableMapped++;methods[e.match.method]=(methods[e.match.method]??0)+1;sources[e.source]=(sources[e.source]??0)+1;if(e.primaryAddressEvidence?.association==='inferred')inferredSites++;if(e.primaryAddressEvidence?.association==='source-native')nativeAddressComponents++;}
  states.set(chunk.state,state);
 }
 diagnosticStage='parent-binding';
@@ -81,10 +88,10 @@ assert.equal(seen.size,46791);assert.deepEqual(new Set(originals.keys()),seen);
 diagnosticStage='listing-consumption';
 const stateEms={checked:0,mapped:0,review:0,directions:0};
 if(states.has('FL')){
- const roster=validateFloridaRoster(read(path.join(publicRoot,'state-ems','FL.json')));
- const names=new Map(Object.entries(counties));
- for(const entry of snapshotMapRows(states.get('FL'),{county:'all',city:'all',category:'ems'})){
-  if(entry.source!=='State EMS')continue;
+ const florida=states.get('FL');
+ const filtered=new Set(snapshotMapRows(florida,{county:'all',city:'all',category:'ems'}).map(e=>e.key));
+ for(const entry of florida.entries.values()){
+  if(entry.source!=='State EMS'||!sourceEligible.has(entry.key))continue;
   const ref=floridaPinRef(entry);
   assert.ok(ref);
   const rows=roster.records.filter(r=>r.identifier===ref.id);
@@ -95,7 +102,10 @@ if(states.has('FL')){
   assert.ok(result,'State EMS pin lacks a roster address binding');
   stateEms.checked++;
   stateEms[result.kind]++;
-  if(result.kind==='mapped'){
+  const allowed=result.kind==='mapped';
+  assert.equal(delivered.has(entry.key),allowed,'All-services map disagrees with license review');
+  assert.equal(filtered.has(entry.key),allowed,'EMS map disagrees with license review');
+  if(allowed){
    assert.equal(entry.countyFips,identity.countyFips);
    assert.deepEqual(result.match,entry.match);
    const url=new URL(result.directionsUrl);
@@ -103,12 +113,17 @@ if(states.has('FL')){
    assert.equal(url.searchParams.get('destination'),entry.address.street+', '+entry.address.city+', '+entry.address.state+' '+entry.address.zip);
    stateEms.directions++;
   }else{
+   assert.equal(result.kind,'review');
+   assert.ok(identity.countyFips&&entry.countyFips);
    assert.notEqual(entry.countyFips,identity.countyFips);
+   countyHolds.add(entry.key);
    assert.ok(!('match' in result));
    assert.ok(!('directionsUrl' in result));
   }
  }
- assert.equal(stateEms.checked,sources['State EMS']??0);
+ assert.equal(stateEms.mapped,sources['State EMS']??0);
+ assert.equal(stateEms.checked,stateEms.mapped+stateEms.review);
+ assert.equal(stateEms.directions,stateEms.mapped);
 }
 const parity={stateEms,directoryRows:0,mappedCountyChecks:0,streetReviews:0,zipReviews:0};
 for(const chunk of nationalIndex.chunks){
@@ -140,7 +155,12 @@ for(const chunk of nationalIndex.chunks){
 diagnosticStage='listing-disagreement';
 assert.deepEqual(failures,[],'Some usable points do not survive the actual listing guards');
 diagnosticStage='aggregate-metrics';
-assert.equal(index.primaryCoverageTarget.usableMapped,usableMapped,'Backend and actual frontend coverage disagree');
+// The source index measures address matches before state license review.
+assert.equal(index.primaryCoverageTarget.usableMapped,sourceEligible.size,'Source coverage disagrees with parsed locations');
+assert.equal(index.primaryCoverageTarget.usableMapped,usableMapped+countyHolds.size,'Unexplained difference in delivered pins');
+assert.deepEqual(new Set([...sourceEligible].filter(key=>!delivered.has(key))),countyHolds,'Every missing point requires an independently proven county conflict');
+parity.indexEligible=sourceEligible.size;
+parity.withheldForLicenseCounty=countyHolds.size;
 const report={parity,totalPrimarySourceRecords:seen.size,rawMapped,usableMapped,usableCoveragePct:Number((100*usableMapped/seen.size).toFixed(4)),requiredMapped:44452,remainingToTarget:Math.max(0,44452-usableMapped),targetMet:usableMapped>=44452,nationalListingsChecked,inferredSites,nativeAddressComponents,bySource:sources,byMethod:methods,frontendContract:'passed'};
 diagnosticStage='report-write';
 fs.writeFileSync(path.join(path.dirname(directory),path.basename(directory)+'-frontend-report.json'),JSON.stringify(report,null,2)+'\n');

@@ -122,3 +122,28 @@ class SelectiveMapTest(unittest.TestCase):
             license_holds({key:item},records*2,counties)
         with self.assertRaises(ValueError):
             license_holds({key:item},records,[])
+
+
+class LocationStabilityTest(unittest.TestCase):
+    def test_same_coordinate_does_not_override_a_changed_or_inferred_binding(self):
+        from review_retained_candidate_release import supported_overlap
+        keys={'safe','address','inferred','withdrawn','moved','lost','licensed','missing','unknown'}
+        old={k:dict(row(mapped=True),address={'street':'1 Example Rd'}) for k in keys}
+        new={k:dict(v) for k,v in old.items()}
+        new['address']['address']={'street':'1 Example Rd NW'}
+        new['inferred']['primaryAddressEvidence']={'association':'inferred'}
+        new['unknown']['primaryAddressEvidence']={'association':'source-native','method':'unknown'}
+        new['missing']['address']=None
+        new['moved']=row(mapped=True,x=2)
+        new['lost']=row()
+        backend={'legacyNerisAudit':[{'key':'withdrawn','accepted':False}]}
+        stable, extra = supported_overlap(old,new,keys,{'licensed'},backend)
+        self.assertEqual(stable,{'safe'})
+        self.assertEqual(extra,{'withdrawn','inferred','address','missing','unknown'})
+
+    def test_matching_direct_component_proof_remains_supported(self):
+        from review_retained_candidate_release import supported_overlap
+        old={'a':dict(row(mapped=True),address={'street':'1 Example Rd'})}
+        proof={'method':'nppes-primary-address-components','association':'source-native'}
+        new={'a':dict(old['a'],primaryAddressEvidence=proof)}
+        self.assertEqual(supported_overlap(old,new,{'a'},set(),{'legacyNerisAudit':[]}),({'a'},set()))

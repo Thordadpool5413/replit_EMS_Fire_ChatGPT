@@ -412,7 +412,7 @@ def compare_delivery(parsed, after, indexed, records, census):
 
 def run_app_checks(directory, private, label, include_phone, session):
     with app_check_step('input-binding'):
-        before, backend, _ = review_binding(directory, include_phone)
+        before, backend, entries = review_binding(directory, include_phone)
     with app_check_step('input-binding'):
         source_before = code_state()
     frontend_log = private/(label+'-frontend.log')
@@ -660,6 +660,22 @@ class AggregateGuards(unittest.TestCase):
                   'bySource': {s: 0 for s in SOURCES}, 'byMethod': {}}
         with self.assertRaises(ValueError):
             aggregate_metric(metric)
+
+    def test_license_hold_must_be_proven_by_independent_county_replay(self):
+        point = {'key': 'STATE-EMS:FL:license:1', 'source': 'State EMS', 'state': 'FL',
+                 'name': 'Example', 'countyFips': '12003', 'match': {'method': 'example'}}
+        row = {'identifier': '1', 'headquartersState': 'FL', 'name': 'Example', 'county': 'Example'}
+        county = {'GEOID': '12001', 'NAME': 'Example County'}
+        backend = {'totalPrimarySourceRecords': TOTAL, 'rawMapped': 1, 'requiredMapped': REQUIRED,
+                   'usableMapped': 1, 'bySource': {'State EMS': 1}}
+        report = dict(backend, usableMapped=0, remainingToTarget=REQUIRED, targetMet=False,
+                      bySource={}, byMethod={}, parity={'indexEligible': 1, 'withheldForLicenseCounty': 1,
+                      'stateEms': {'checked': 1, 'review': 1, 'mapped': 0, 'directions': 0}})
+        compare_delivery(report, backend, [point], [row], [county])
+        with self.assertRaises(ValueError):
+            compare_delivery(report, backend, [dict(point, countyFips='12001')], [row], [county])
+        with self.assertRaises(ValueError):
+            compare_delivery(dict(report, usableMapped=1), backend, [point], [row], [county])
 
     def test_closed_labels_reject_record_in_count_key(self):
         self.assertFalse(bounded_counts({'NPI:sentinel': 1}, METHODS))

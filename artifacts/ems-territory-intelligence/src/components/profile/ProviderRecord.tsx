@@ -1,3 +1,4 @@
+import {FloridaRelatedRecords} from './FloridaRelatedRecords';
 import { ProviderPerformance, PediatricEvidence, PayerSnapshot } from './ProviderPerformance';
 import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
 import {FunctionalFieldEvidence,ProviderFieldLineage} from './ProviderFieldLineage';
@@ -337,6 +338,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
+      {section === 'overview' && profile.registryKey && <FloridaRelatedRecords state={profile.stateCode} keys={[profile.registryKey]} />}
       {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
         <h2>County records disagree</h2>
         <p>USFA registry county · {geography.data?.countyNames[row.countyConflict.registry] ?? row.countyConflict.registry}</p>

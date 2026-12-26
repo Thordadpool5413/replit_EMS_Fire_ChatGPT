@@ -38,10 +38,13 @@ export function parseSnapshotEntry(value:unknown,state:string,counties:Readonly<
  if(e.match!==null||e.countyFips||e.primaryAddressEvidence!==undefined)throw Error('Unmapped record contains coordinates or site evidence.');
  return {...e,address:address??null,match:null};
 }
+declare const __ATLAS_RETAINED_STREETS__: readonly OfficialAddressEvidence[];
+const retainedStreets = typeof __ATLAS_RETAINED_STREETS__ === 'undefined' ? [] : __ATLAS_RETAINED_STREETS__;
+
 /** Local reviewed evidence is supplemental only; never overwrite registry or mapped coordinates. */
-export function applyOfficialAddressEvidence(entry:SnapshotLocation):SnapshotLocation{
+export function applyOfficialAddressEvidence(entry:SnapshotLocation, supplement:readonly OfficialAddressEvidence[]=retainedStreets):SnapshotLocation{
  if(entry.source!=='USFA'||entry.status!=='source-missing'||entry.address!==null||entry.match!==null||entry.countyFips)return entry;
- const candidates=officialAddressResearch.accepted.filter(e=>e.key===entry.key);
+ const candidates=[...officialAddressResearch.accepted,...supplement].filter(e=>e.key===entry.key);
  if(candidates.length!==1)return entry;
  const e=candidates[0];
  if(e.name!==entry.name||e.state!==entry.state||e.countyFips!==entry.sourceCounty)return entry;
@@ -185,6 +188,10 @@ export function listingLocation(row:SourceDirectoryRecord,locations:LocationStat
  const e=locations?.entries.get(key);
  if(!e)return {address,status:address?'not-checked':'source-missing',match:null};
  const primaryAddressEvidence=siteEvidenceForRow(e,row);
+ if(e.officialAddressEvidence && (
+    row[4] && nameKey(row[4])!==nameKey(e.officialAddressEvidence.address.city) ||
+    row[5] && row[5].slice(0,5)!==e.officialAddressEvidence.address.zip
+ ))return {address,status:'review',match:null};
  if(e.state!==row[3]||nameKey(e.name)!==nameKey(row[2])||e.officialAddressEvidence&&row[6]!==e.sourceCounty||e.primaryAddressEvidence&&!primaryAddressEvidence||!primaryAddressEvidence&&address&&e.address&&!compatibleSourceAddress(address,e.address))return {address,status:'review',match:null};
  if(e.status==='historical'||e.status==='review')return {address:address??e.address,status:e.status,match:null};
  const loc=e.address??address;

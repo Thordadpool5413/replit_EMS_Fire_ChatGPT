@@ -136,3 +136,26 @@ test('street variants produce review text only and incompatible coordinates supp
  assert.equal(lookup([other,{...other,key:'second',countyFips:'12001'}]),'');
  assert.equal(original.match,null);
 });
+
+test('retained department sites require a unique missing identity and cannot create pins',()=>{
+ const raw=parseSnapshotEntry({key:'FDID:NY:EXAMPLE',name:'Example Fire',state:'NY',source:'USFA',sourceDate:null,address:null,status:'source-missing',match:null,sourceCounty:'36029',countyFips:''},'NY',{});
+ const evidence={key:raw.key,name:raw.name,state:raw.state,countyFips:raw.sourceCounty,
+  address:{street:'123 Main St',city:'Example',state:raw.state,zip:'14061'},
+  sourceUrl:'https://example.org/source',authority:'Example authority',checkedAt:'2026-11-26',note:'Test'};
+ const result=applyOfficialAddressEvidence(raw,[evidence]);
+ assert.equal(result.status,'pending');
+ assert.equal(result.match,null);
+ assert.equal(result.address?.street,evidence.address.street);
+ assert.equal(applyOfficialAddressEvidence(raw,[evidence,evidence]),raw);
+ assert.equal(applyOfficialAddressEvidence(raw,[{...evidence,countyFips:'36031'}]),raw);
+ assert.equal(applyOfficialAddressEvidence(raw,[{...evidence,address:{...evidence.address,street:'PO Box 3'}}]),raw);
+ const state:LocationState={generatedAt:'2026-11-26',entries:new Map([[result.key,result]]),nppesProcessed:true};
+ const directory:SourceDirectoryRecord=['usfa:NY:EXAMPLE','USFA',raw.name,'NY','Example','14061','36029','Erie','source-county','','',''];
+ assert.equal(listingLocation(directory,state).status,'pending');
+ for(const [i,value] of [[4,'Different city'],[5,'14062'],[6,'36031']] as const){
+  const conflict=[...directory] as SourceDirectoryRecord;
+  conflict[i]=value;
+  assert.equal(listingLocation(conflict,state).status,'review');
+ }
+ assert.equal(snapshotMapRows(state,{county:'all',city:'all',category:'all'}).length,0);
+});

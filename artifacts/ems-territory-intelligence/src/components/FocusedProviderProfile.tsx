@@ -1,3 +1,4 @@
+import {FloridaRelatedRecords} from './profile/FloridaRelatedRecords';
 import { ProviderPerformance, PediatricEvidence, PayerSnapshot } from './profile/ProviderPerformance';
 import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import {UsfaOperationsEvidence} from './profile/UsfaOperationsEvidence';
@@ -1316,6 +1317,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
           <ProfileContactDisclosure>
             <AgencyIdentityStrip agency={agency} onPeople={()=>navigateProfileSection('decision_makers')}/>
+            {activeSection === 'overview' && !identityClaims.invalid.length && !identityClaims.conflicts.length &&
+              <FloridaRelatedRecords state={rawAgency.stateCode} keys={identityClaims.keys} />}
           </ProfileContactDisclosure>
 
         {/* Main Account 360 Workspace Content */}

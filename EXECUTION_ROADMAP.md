@@ -402,3 +402,7 @@ In Next call, check the operating unit and the agency supplying its crew. Keep a
 ### Phase 3 provider directory review
 
 Review the saved directory alongside its public provider edition. Include synthetic names containing a sample marker within a word, explicit EMS and fire scope overlap, leading-zero postal searches, reported headquarters, addresses under review and return navigation. Leave records under review in their original source. Review the current source and target independently before any transfer. A local rehearsal supplies no authority to publish.
+
+### National location comparison
+
+Replay the retained sources in isolation. Compare the same 46,791 primary identities through both map filters. Record newly supported points separately from corrections, withdrawals and licensing holds. Preserve the released shards pending review.

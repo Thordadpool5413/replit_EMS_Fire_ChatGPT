@@ -366,3 +366,7 @@ Partial. The shared call plan checks staffing on one NERIS department record. Di
 ### Phase 3 provider directory review
 
 INTEGRITY-008, IDENTITY-011, GEO-033 and GEO-034 remain open for independent runtime and database verification. Partial evidence includes the negative controls in dataSanitizationService.test.ts, state and source checks in build/savedDirectoryIndex.ts, display-only location validation in providerLocation.ts and the existing-owner regressions in providerImportDryRun.test.ts. Preserve user edits and the distinction between inclusive service filters and organization type.
+
+### Retained map delivery
+
+A gain requires a unique existing identity, a direct retained witness and a valid county and address binding. Show disputed old points separately in comparison totals and exclude them from stable coverage. Keep the national target open until verified delivery meets the threshold.

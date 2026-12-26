@@ -348,3 +348,7 @@ Ask the operations chief which units the listed personnel staff, which agency re
 ### Phase 3 provider directory review
 
 Obtain corroborating operator identifiers before joining same-name candidates. Keep license geography separate from a street match when counties disagree, and billing links separate from fire identifiers. Seek primary address evidence for missing streets. Keep postal-only locations out of driving directions. Keep the original identifier case for navigation while reviewing the state-specific normalized identity. Review both deactivation and subsequent reactivation dates before describing any NPI's current status. Complete an authorized fresh backup rehearsal before release.
+
+### Residual map coverage
+
+Separate missing evidence, conflicting sources, prior withdrawals, licensing conflicts and inferred associations. Use the matchedReview aggregate from the retained replay to select the next review. Preserve all evidence in place and do not send unresolved addresses to a geocoder.

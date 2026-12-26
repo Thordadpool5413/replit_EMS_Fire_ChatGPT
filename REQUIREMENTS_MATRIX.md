@@ -362,3 +362,7 @@ Partial. Retain geographic federal fields under their original record and apply 
 ### Response responsibility
 
 Partial. The shared call plan checks staffing on one NERIS department record. Discovery, TPS and coaching use the question tied to the corresponding dated service report. NFIRS reports cover combined rescue and EMS activity. Roster contact numbers identify a service office only. Current crews, clinical authority, transport roles and purchasing responsibility require independent evidence.
+
+### Phase 3 provider directory review
+
+INTEGRITY-008, IDENTITY-011, GEO-033 and GEO-034 remain open for independent runtime and database verification. Partial evidence includes the negative controls in dataSanitizationService.test.ts, state and source checks in build/savedDirectoryIndex.ts, display-only location validation in providerLocation.ts and the existing-owner regressions in providerImportDryRun.test.ts. Preserve user edits and the distinction between inclusive service filters and organization type.

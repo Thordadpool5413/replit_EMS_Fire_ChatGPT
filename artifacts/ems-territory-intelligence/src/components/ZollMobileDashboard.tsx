@@ -1,4 +1,4 @@
-import { matchesAgencyScope } from '../utils/providerRecordTrust';
+import { matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -568,7 +568,7 @@ export const ZollMobileDashboard: React.FC<ZollMobileDashboardProps> = ({
                           {/* Clean unboxed metadata with typographic dot separators */}
                           <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1 font-medium">
                             <span className="font-semibold text-slate-800 dark:text-slate-200">
-                              {agency.providerCategory === 'FIRE' || (agency.agencyType || '').toLowerCase().includes('fire') ? 'Fire Department' : 'EMS Agency'}
+                              {savedDirectoryLabel(agency)}
                             </span>
                             <span aria-hidden="true" className="text-slate-300">·</span>
                             <span>{agency.city || ''}, {agency.stateCode || ''}</span>

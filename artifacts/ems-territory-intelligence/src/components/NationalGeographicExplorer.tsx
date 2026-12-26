@@ -1,9 +1,10 @@
 import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
+import { providerDisplayZip } from '../services/providerLocation';
 import { useQuery } from '@tanstack/react-query';
 import { loadDepartmentCoverage } from '../services/departmentCoverage';
 import { ServiceNavigation } from './ServiceNavigation';
 import { ClinicalGeographyCoverage } from './ClinicalGeographyCoverage';
-import { matchesAgencyScope } from '../utils/providerRecordTrust';
+import { matchesAgencyScope, prioritizeMatchingAgency, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
 import type { AgencySourceRecordAssociation } from '../types';
 import { agencyIdentifierLabel, isGeographicProspect } from '../utils/providerRecordTrust';
@@ -930,12 +931,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
 
   const paginatedAgencies = useMemo(() => {
     const start = (agencyPage - 1) * AGENCY_PAGE_SIZE;
-    const slice = matchingAgencies.slice(start, start + AGENCY_PAGE_SIZE);
-    if (activeAccount && agencyPage === 1) {
-      const withoutActive = slice.filter(a => a.id !== activeAccount.id);
-      return [activeAccount, ...withoutActive];
-    }
-    return slice;
+    return prioritizeMatchingAgency(matchingAgencies, activeAccount).slice(start, start + AGENCY_PAGE_SIZE);
   }, [matchingAgencies, agencyPage, activeAccount, liveVerifiedVersion]);
 
   const totalAgencyPages = Math.max(1, Math.ceil(matchingAgencies.length / AGENCY_PAGE_SIZE));
@@ -2431,7 +2427,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
           ) : providerViewMode === 'cards' ? (
             <div className="workspace-cards-grid">
               {paginatedAgencies.map(agency => {
-                const isFire = agency.agencyType.toLowerCase().includes('fire');
+                const isFire = matchesAgencyScope(agency, 'fire');
                 const primaryContact = agency.keyContacts[0];
                 const websiteUrl =
                   safeAgencyWebsiteUrl(agency.officialWebsite) ||
@@ -2458,7 +2454,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                         <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
                           <span className={`rounded-full px-2.5 py-1 text-xs font-bold uppercase tracking-wide inline-flex items-center gap-1 ${isFire ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300'}`}>
                             {isFire ? <Flame className="h-3.5 w-3.5" aria-hidden="true" /> : <Siren className="h-3.5 w-3.5" aria-hidden="true" />}
-                            {isFire ? 'Fire Dept' : 'EMS Provider'}
+                            {savedDirectoryLabel(agency)}
                           </span>
                           <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                             {agencyIdentifierLabel(agency)}
@@ -2499,7 +2495,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           <div className="agency-card-geography mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                             {agency.state} ({agency.stateCode}) <span className="text-slate-400">›</span> {agency.county} <span className="text-slate-400">›</span>{' '}
                             <strong className="font-semibold text-slate-900 dark:text-white">{agency.city}</strong>{' '}
-                            <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"><DataLabel kind="zip">ZIP {agency.zipCode}</DataLabel></span>
+                            <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400"><DataLabel kind="zip">ZIP {providerDisplayZip(agency)||'not reported'}</DataLabel></span>
                           </div>
                         </div>
 
@@ -2600,7 +2596,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
             <>
               <div className="provider-mobile-list space-y-2 md:hidden" role="list" aria-label="Agencies, compact phone summaries">
                 {paginatedAgencies.map((agency) => {
-                  const isFire = agency.agencyType.toLowerCase().includes('fire');
+                  const isFire = matchesAgencyScope(agency, 'fire');
                   return (
                     <article
                       role="listitem"
@@ -2612,7 +2608,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                           <div className="mb-1 flex items-center gap-2">
                             <span className={`rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide inline-flex items-center gap-1 ${isFire ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300'}`}>
                               {isFire ? <Flame className="h-3.5 w-3.5" aria-hidden="true" /> : <Siren className="h-3.5 w-3.5" aria-hidden="true" />}
-                              {isFire ? 'Fire' : 'EMS'}
+                              {savedDirectoryLabel(agency)}
                             </span>
                             <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                               {agencyIdentifierLabel(agency)}
@@ -2707,7 +2703,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                   </thead>
                   <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
                     {paginatedAgencies.map((agency) => {
-                      const isFire = agency.agencyType.toLowerCase().includes('fire');
+                      const isFire = matchesAgencyScope(agency, 'fire');
                       const hasVerifiedModel = documentedPlanningEstimate(agency) !== null;
                       return (
                         <tr
@@ -2727,7 +2723,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
                             </div>
                             {isGeographicProspect(agency) && <div className="text-xs text-slate-600 dark:text-slate-300">Unverified geographic prospect</div>}
                             <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                              <span className={`provider-discipline ${isFire ? 'provider-discipline--fire' : 'provider-discipline--ems'}`}>{isFire ? 'Fire' : 'EMS'}</span> <span className="provider-fdid">{agencyIdentifierLabel(agency)}</span> · {agency.city}, {agency.stateCode} · {agency.county}
+                              <span className={`provider-discipline ${isFire ? 'provider-discipline--fire' : 'provider-discipline--ems'}`}>{savedDirectoryLabel(agency)}</span> <span className="provider-fdid">{agencyIdentifierLabel(agency)}</span> · {agency.city}, {agency.stateCode} · {agency.county}
                             </div>
                           </td>
                           <td className="py-2.5 px-3 hidden md:table-cell">

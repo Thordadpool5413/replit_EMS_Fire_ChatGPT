@@ -344,3 +344,7 @@ Review 5,593 historical operator holds using the full locality or service label,
 ### Staffing and equipment responsibility
 
 Ask the operations chief which units the listed personnel staff, which agency responds, which transports and who supplies equipment. Compare the current roster with dated response agreements by site. Keep differently identified departments separate even if they share a canonical profile. Never infer an individual agency's patient volume from combined rescue reports or shared billing records.
+
+### Phase 3 provider directory review
+
+Obtain corroborating operator identifiers before joining same-name candidates. Keep license geography separate from a street match when counties disagree, and billing links separate from fire identifiers. Seek primary address evidence for missing streets. Keep postal-only locations out of driving directions. Keep the original identifier case for navigation while reviewing the state-specific normalized identity. Review both deactivation and subsequent reactivation dates before describing any NPI's current status. Complete an authorized fresh backup rehearsal before release.

@@ -1,8 +1,9 @@
 import {PublicProviderSearch} from './PublicProviderSearch';
 import type {AgencySourceRecordAssociation} from '../types';
-import { agencyIdentifierLabel } from '../utils/providerRecordTrust';
+import { agencyIdentifierLabel, agencyScopeCounts, matchesAgencyScope, prioritizeMatchingAgency, savedDirectoryKind, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import {WorkspaceHeading} from './design/WorkspaceIcon';
 import { agencySearchScore } from '../utils/agencySearch';
+import { displayedProviderLocation, providerDisplayZip, providerDirections, loadProviderLocationState, useLocationRevision } from '../services/providerLocation';
 import { useSessionState } from '../hooks/useSessionState';
 /**
  * @license
@@ -303,7 +304,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         if (cA !== cB) return false;
       }
       if (selectedCity !== 'all' && agency.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
-      if (zipClean && !agency.zipCode.startsWith(zipClean)) return false;
+      if (zipClean && !providerDisplayZip(agency).startsWith(zipClean)) return false;
       if (selectedJurisdiction !== 'all' && agency.jurisdictionLevel !== selectedJurisdiction) return false;
       if (selectedProduct !== 'all' && agency.zollOpportunity.primaryTargetProduct !== selectedProduct) return false;
       if (selectedStage !== 'all' && agency.zollOpportunity.salesStage !== selectedStage) return false;
@@ -313,25 +314,11 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
     });
   }, [agencies, debouncedSearchTerm, selectedState, selectedCounty, selectedCity, zipFilter, selectedJurisdiction, selectedProduct, selectedStage, selectedType, availableCounties]);
 
-  const emsCount = useMemo(() => {
-    let count = 0;
-    for (let i = 0; i < geographicScopePool.length; i++) {
-      if (!geographicScopePool[i].agencyType.toLowerCase().includes('fire')) count++;
-    }
-    return count;
-  }, [geographicScopePool]);
-
-  const fireCount = useMemo(() => {
-    return geographicScopePool.length - emsCount;
-  }, [geographicScopePool.length, emsCount]);
+  const { ems: emsCount, fire: fireCount } = useMemo(() => agencyScopeCounts(geographicScopePool), [geographicScopePool]);
 
   const filteredAgencies = useMemo(() => {
     let result = geographicScopePool.filter(agency => {
-      if (selectedCategory === 'ems') {
-        if (agency.agencyType.toLowerCase().includes('fire')) return false;
-      } else if (selectedCategory === 'fire') {
-        if (!agency.agencyType.toLowerCase().includes('fire')) return false;
-      }
+      if (selectedCategory !== 'all' && !matchesAgencyScope(agency, selectedCategory)) return false;
 
       if (quickSegment === 'high_priority' && (availableTerritoryScore(agency, weights) ?? -1) < 80) return false;
       if (quickSegment === 'afg' && !hasMappedAfgAward(agency)) return false;
@@ -362,23 +349,17 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
   const [liveVerifiedVersion, setLiveVerifiedVersion] = useState<number>(0);
 
   const paginatedAgencies = useMemo(() => {
-    const baseSlice = pageSize === -1
-      ? filteredAgencies
-      : filteredAgencies.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-    if (activeAccount && currentPage === 1) {
-      const withoutActive = baseSlice.filter(a => a.id !== activeAccount.id);
-      return [activeAccount, ...withoutActive];
-    }
-    return baseSlice;
+    const matches = prioritizeMatchingAgency(filteredAgencies, activeAccount);
+    return pageSize === -1 ? matches : matches.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   }, [filteredAgencies, currentPage, pageSize, activeAccount, liveVerifiedVersion]);
+  useLocationRevision();
+  useEffect(()=>{
+    // Only licenses and missing street records need a shard before directions.
+    const states=new Set(paginatedAgencies.filter(a=>a.registryIdentity&&(!a.address||a.registryIdentity.sourceName==='State EMS')).map(a=>a.stateCode));
+    for(const state of states)void loadProviderLocationState(state);
+  },[paginatedAgencies]);
 
-  const summaryDisciplineCounts = useMemo(() => {
-    let fire = 0;
-    for (const agency of filteredAgencies) {
-      if (agency.agencyType.toLowerCase().includes('fire')) fire++;
-    }
-    return {ems: filteredAgencies.length - fire, fire};
-  }, [filteredAgencies]);
+  const summaryDisciplineCounts = useMemo(() => agencyScopeCounts(filteredAgencies), [filteredAgencies]);
 
   const totalPages = useMemo(() => {
     if (pageSize === -1) return 1;
@@ -408,7 +389,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
             <span className="pi-data-number" data-testid="text-agency-summary-count">{filteredAgencies.length.toLocaleString()}</span> agencies
           </div>
         </div>
-        <div className="text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap pi-data-number" data-testid="agency-summary-breakdown">
+        <div className="text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap pi-data-number" data-testid="agency-summary-breakdown" title="EMS and fire scopes can overlap. Each agency appears once in the total.">
           EMS {summaryDisciplineCounts.ems.toLocaleString()} <span className="text-slate-400">/</span> Fire {summaryDisciplineCounts.fire.toLocaleString()}
         </div>
       </div>
@@ -807,8 +788,9 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   ];
                   const rows = exportRows.map((a) => {
                     const chief = hasAgencyFactEvidence(a, 'agencyLeadership') ? a.keyContacts[0] : undefined;
-                    const verifiedAddress = hasAgencyFactEvidence(a, 'providerAddress') ? a.address : '';
-                    const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(verifiedAddress || `${a.name}, ${a.city}, ${a.stateCode}`)}`;
+                    const location=displayedProviderLocation(a,agencies);
+                    const verifiedAddress=location?.address.street??'';
+                    const mapsLink=providerDirections(a,agencies,location)??'';
                     const hasVerifiedDefibFleet = hasAgencyFactEvidence(a, 'defibrillatorBiomedicalFleet');
                     const verifiedVolume = hasAgencyFactEvidence(a, 'annualCallsReceived')
                       ? a.annualCallVolume
@@ -817,12 +799,12 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         : '';
                     return [
                       `"${(a.name || '').replace(/"/g, '""')}"`,
-                      a.providerCategory || (a.agencyType.toLowerCase().includes('fire') ? 'FIRE' : 'EMS'),
+                      savedDirectoryKind(a)?.toUpperCase() ?? 'REVIEW',
                       `"${verifiedAddress.replace(/"/g, '""')}"`,
                       `"${(a.city || '').replace(/"/g, '""')}"`,
                       `"${(a.county || '').replace(/"/g, '""')}"`,
                       a.stateCode,
-                      a.zipCode,
+                      providerDisplayZip(a),
                       `"${(chief?.name || '').replace(/"/g, '""')}"`,
                       `"${(a.officialWebsite || '').replace(/"/g, '""')}"`,
                       `"${mapsLink.replace(/"/g, '""')}"`,
@@ -860,8 +842,9 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
         <div className="workspace-cards-grid agency-lead-cards-grid">
           {paginatedAgencies.map((agency) => {
             const activePulseIqScore = availableTerritoryScore(agency, weights);
-            const isFire = agency.agencyType.toLowerCase().includes('fire');
+            const isFire = matchesAgencyScope(agency, 'fire');
             const isExpanded = Boolean(expandedAgencyIds[agency.id]);
+            const mapsLink=isExpanded&&providerDirections(agency,agencies);
             const planningEstimate = documentedPlanningEstimate(agency);
 
             const fireChiefContact = agency.keyContacts.find(c => c.role === 'Fire Chief' || c.title.toLowerCase().includes('fire')) || agency.keyContacts[0];
@@ -911,7 +894,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                               : 'bg-blue-50 dark:bg-blue-950/60 text-[#285EE8] dark:text-blue-400 border border-blue-200 dark:border-blue-800/60'
                           }`}>
                             {isFire ? <Flame className="w-3 h-3" /> : <Siren className="w-3 h-3" />}
-                            <span>{isFire ? 'Fire Department' : 'EMS Provider'}</span>
+                            <span>{savedDirectoryLabel(agency)}</span>
                           </span>
                           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
                           <span><span className="font-mono text-[11px]">{agencyIdentifierLabel(agency)}</span></span>
@@ -938,9 +921,9 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5 flex flex-wrap items-center gap-1.5 tabular-nums">
                           <span className="text-slate-700 dark:text-slate-300 font-medium">{agency.city}, {agency.stateCode}</span>
                           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-                          <span>{agency.county} County</span>
+                          <span>{agency.county||'County not reported'}</span>
                           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-                          <span>ZIP {agency.zipCode}</span>
+                          <span>ZIP {providerDisplayZip(agency)||'not reported'}</span>
                         </div>
                       </div>
                     </div>
@@ -1095,15 +1078,15 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                           >
                             USFA &nearr;
                           </a>
-                          <span>·</span>
+                          {mapsLink&&<><span>·</span>
                           <a
-                            href={agency.googleMapsUri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agency.name}, ${agency.address}`)}`}
+                            href={mapsLink}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-[#1E3A8A] dark:text-blue-400 hover:underline"
                           >
                             Maps &nearr;
-                          </a>
+                          </a></>}
                         </div>
                       </div>
                     </div>
@@ -1251,7 +1234,6 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   <div className="space-y-2 max-h-[680px] overflow-y-auto pr-0.5">
                     {visibleDeals.map((agency) => {
                       const activePulseIqScore = availableTerritoryScore(agency, weights);
-                      const isFire = agency.agencyType.toLowerCase().includes('fire');
                       return (
                         <div
                           key={agency.id}
@@ -1265,7 +1247,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                                {agency.city}, {agency.stateCode} · {isFire ? 'Fire' : 'EMS'}
+                                {agency.city}, {agency.stateCode} · {savedDirectoryLabel(agency)}
                               </div>
                               <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug tracking-[-0.01em] whitespace-normal mt-0.5">
                                 {agency.name}

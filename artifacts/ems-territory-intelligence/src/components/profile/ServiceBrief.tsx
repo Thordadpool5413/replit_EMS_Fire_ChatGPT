@@ -32,6 +32,7 @@ import {
   factSection,
   loadDepartmentBrief,
 } from '../../services/departmentBrief';
+import { directoryMembership, directoryKind } from '../../services/directoryOrganization';
 import type { DirectoryProvider } from '../../services/providerCatalog';
 import type { FloridaEmsLicense } from '../../services/floridaEmsRoster';
 import { safeSourceUrl } from '../../services/factReviewStore';
@@ -195,8 +196,9 @@ export function ServiceBrief({
   // successfully loading every primary registry detail. Keep independent facts
   // and retry status visible even when the public record is unavailable.
   const publicLinkAvailable = Boolean(data?.records.length);
+  const membership = directoryMembership(ref.state, key);
   const kind =
-    category ??
+    category ?? directoryRow?.kind ?? (membership && directoryKind(membership)) ??
     (isCombinedDepartment(key) || data?.evidence?.combinedServices
       ? 'combined'
       : key.startsWith('FDID:') || key.startsWith('NERIS:')
@@ -204,7 +206,8 @@ export function ServiceBrief({
         : 'ems');
   const Mark = kind === 'ems' ? Ambulance : kind === 'fire' ? Flame : Building2;
   const label = identityCandidate ? 'NPPES organization listing'
-    : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS' : 'Fire department';
+    : kind === 'ems' ? 'EMS provider' : kind === 'combined' ? 'Fire & EMS'
+    : membership === 'fireWithEmsEvidence' ? 'Fire · EMS reported' : 'Fire department';
   const clinical=clinicalCoverageFlags(data?.evidence);
   const service=directoryRow?.serviceClassification??(data?classifyProviderServices(data.records,data.evidence):undefined);
   const serviceLead=service&&directoryRow?.serviceTrace&&firstFollowUp(serviceReview(service,directoryRow.serviceTrace));

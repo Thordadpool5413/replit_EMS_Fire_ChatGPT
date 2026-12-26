@@ -8,12 +8,13 @@ import {isGeographicProspect} from '../utils/providerRecordTrust';
 import {parseStreetAddress,validateNpiAddress,validateAddressMatch,addressMatchLabel,addressKey,addressText,isPhysicalStreet,compatibleSourceAddress,parseRegistryStreet,type StreetAddress,type AddressMatch} from './providerLocationContract';
 import {useSyncExternalStore} from 'react';
 import {loadNationalLocationState,loadedLocationState,matchingSnapshotLocation,snapshotSourceUrl} from './nationalLocationSnapshot';
+import {hasHeadquartersState,loadHeadquartersState,matchingHeadquarters} from './nerisReportedHeadquarters';
 
 import {multiStateAddressReviewCandidate} from './multiStateAddressReview';
 import {NPPES_PRIMARY_COMPONENTS_METHOD} from './nppesPrimaryComponentsContract';
 import {NPPES_PHONE_SITE_METHOD} from './nppesPhoneSiteContract';
 
-export type ProviderLocation={address:StreetAddress;sourceName:string;sourceUrl:string;sourceDate?:string|null;identityKey:string;kind:'registry headquarters'|'registered practice location'|'recorded license address'|'source-reported address'|'official department location'|'inferred headquarters'|'inferred sole reported station'|'inferred USFA primary site'};
+export type ProviderLocation={address:StreetAddress;reportedPostal?:string;sourceName:string;sourceUrl:string;sourceDate?:string|null;identityKey:string;kind:'registry headquarters'|'registered practice location'|'recorded license address'|'source-reported address'|'official department location'|'inferred headquarters'|'inferred sole reported station'|'inferred USFA primary site'};
 const norm=(s:unknown)=>typeof s==='string'?s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim():'';
 const https=(v:unknown):v is string=>{try{const u=new URL(String(v));return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 const flagged=(a:Agency)=>a._factReviews?.some(r=>r.fieldId==='identity.address'&&(r.action==='flag'||r.action==='correct'));
@@ -46,7 +47,13 @@ function identities(a:Agency):RegistryIdentity[]{
 function fromIdentity(id:RegistryIdentity):ProviderLocation|undefined{
  const address=parseRegistryStreet(id.address,id.city,id.stateCode,id.postalCode);
  const key=registryIdentityKey(id);if(!address||!key)return undefined;
- return {address,identityKey:key,sourceName:id.sourceAuthority||id.sourceName,sourceUrl:id.sourceUrl,sourceDate:id.sourceDate,kind:id.sourceName==='NPPES'?'registered practice location':id.sourceName==='State EMS'?'recorded license address':'registry headquarters'};
+ // Preserve the source's extension for display. Matching and geocoding use ZIP5.
+ const suffix=id.sourceName==='NERIS'&&id.address?.trim().match(/,\s*(\d{5})[ -]?(\d{4})$/);
+ const reportedPostal=suffix&&suffix[1]===address.zip?suffix[1]+'-'+suffix[2]:undefined;
+ // Some NERIS street fields contain only the postal code or locality. Keep
+ // those values on the registry record without rendering a fictitious street.
+ if(id.sourceName==='NERIS'&&(address.street===address.zip||norm(address.street)===norm(address.city)))address.street='';
+ return {address,reportedPostal,identityKey:key,sourceName:id.sourceAuthority||id.sourceName,sourceUrl:id.sourceUrl,sourceDate:id.sourceDate,kind:id.sourceName==='NPPES'?'registered practice location':id.sourceName==='State EMS'?'recorded license address':'registry headquarters'};
 }
 // Index loaded identity keys once per immutable directory array instead of scanning the full directory per pin.
 const directoryIndexes=new WeakMap<Agency[],{ids:Map<string,number>;keys:Map<string,string[]>}>();
@@ -62,7 +69,7 @@ function directoryIndex(directory:Agency[]){
  const index={ids,keys};directoryIndexes.set(directory,index);return index;
 }
 function nativeIdentity(a:Agency,directory:Agency[]):RegistryIdentity|undefined{
- if(flagged(a)||!a.id)return undefined;
+ if(flagged(a)||!a.id||a.factEvidence?.providerAddress?.sourceKind==='manual')return undefined;
  const all=identities(a),direct=a.registryIdentity&&canCreateRegistryAccount(a.registryIdentity)?registryIdentityKey(a.registryIdentity):undefined;
  const ids=direct?all.filter(i=>registryIdentityKey(i)===direct):all;
  const keys=[...new Set(ids.map(registryIdentityKey))];
@@ -73,6 +80,15 @@ function nativeIdentity(a:Agency,directory:Agency[]):RegistryIdentity|undefined{
  // Direct registry identity wins over a confirmed duplicate association; never merge differing addresses.
  const locations=ids.flatMap(i=>{const l=fromIdentity(i);return l?[l]:[];});
  if(locations.some((l,i)=>locations.slice(i+1).some(other=>!compatibleSourceAddress(l.address,other.address))))return undefined;
+ if(direct&&a.registryIdentity){
+  const id=a.registryIdentity;
+  if(a.zipCode&&locations.some(l=>l.address.zip&&l.address.zip!==a.zipCode.slice(0,5)))return undefined;
+  // Never complete or route a saved address that has since been edited.
+  if(a.address&&norm(a.address)!==norm(id.address)){
+   const saved=parseRegistryStreet(a.address,a.city,a.stateCode,a.zipCode);
+   if(!saved||!locations.length||locations.some(l=>!compatibleSourceAddress(l.address,saved)))return undefined;
+  }
+ }
  return ids.find(i=>fromIdentity(i)?.address.zip)??ids.find(i=>fromIdentity(i))??ids[0];
 }
 export function recordedProviderLocation(a:Agency,directory:Agency[]):ProviderLocation|undefined{
@@ -80,7 +96,7 @@ export function recordedProviderLocation(a:Agency,directory:Agency[]):ProviderLo
  if(id){const location=fromIdentity(id);if(location)return location;}
  // A legacy agency address needs an explicit reviewed agency-level source, not a county model.
  const e=a.factEvidence?.providerAddress;
- if(!flagged(a)&&!isGeographicProspect(a)&&!a.registryIdentity&&e?.reviewed&&e.geographicLevel==='agency'&&e.sourceKind!=='logic'&&https(e.sourceUrl)&&directoryIndex(directory).ids.get(a.id)===1){
+ if(!flagged(a)&&!isGeographicProspect(a)&&(!a.registryIdentity||e?.sourceKind==='manual')&&e?.reviewed&&e.geographicLevel==='agency'&&e.sourceKind!=='logic'&&https(e.sourceUrl)&&directoryIndex(directory).ids.get(a.id)===1){
   const address=parseStreetAddress({street:a.address,city:a.city,state:a.stateCode,zip:a.zipCode});
   if(address)return {address,identityKey:'reviewed:'+a.id,sourceName:e.sourceName,sourceUrl:e.sourceUrl,sourceDate:e.reportingPeriod,kind:'source-reported address'};
  }
@@ -116,10 +132,23 @@ export async function loadProviderLocationState(state:string){
  if(data&&!before)notify();
  return data;
 }
+export async function loadProviderMapState(state:string){
+ const before=hasHeadquartersState(state);
+ const [locations]=await Promise.all([loadProviderLocationState(state),loadHeadquartersState(state).catch(()=>undefined)]);
+ if(!before&&hasHeadquartersState(state))notify();
+ return locations;
+}
+export function reportedProviderHeadquarters(a:Agency,directory:Agency[]){
+ if(a.registryIdentity?.sourceName!=='NERIS'||!hasHeadquartersState(a.stateCode)||!nativeIdentity(a,directory))return;
+ return matchingHeadquarters(a);
+}
 function snapshotFor(a:Agency,directory:Agency[]){
  const id=nativeIdentity(a,directory);
  if(!id)return undefined;
- return matchingSnapshotLocation(id,recordedProviderLocation(a,directory)?.address);
+ const e=matchingSnapshotLocation(id,recordedProviderLocation(a,directory)?.address);
+ if(e?.officialAddressEvidence&&(a.zipCode&&a.zipCode.slice(0,5)!==e.address?.zip||
+   a.city&&norm(a.city)!==norm(e.address?.city)||a.countyFips&&a.countyFips!==e.officialAddressEvidence.countyFips))return undefined;
+ return e;
 }
 function snapshotLocation(a:Agency,directory:Agency[]):ProviderLocation|undefined{
  const e=snapshotFor(a,directory);if(!e?.address)return undefined;
@@ -132,11 +161,45 @@ function snapshotLocation(a:Agency,directory:Agency[]):ProviderLocation|undefine
  return {address:e.address,identityKey:e.key,sourceName:e.officialAddressEvidence?.authority??(e.source==='NPPES'?'CMS NPPES':e.source==='USFA'?'USFA NFDR':'Florida Department of Health'),sourceUrl:snapshotSourceUrl(e),sourceDate:e.officialAddressEvidence?.checkedAt??e.sourceDate,kind:e.officialAddressEvidence?'official department location':e.source==='USFA'?'registry headquarters':e.source==='NPPES'?'registered practice location':'recorded license address'};
 }
 export function displayedProviderLocation(a:Agency,directory:Agency[]){return snapshotLocation(a,directory)??recordedProviderLocation(a,directory)??lookup(a,directory)?.location;}
+export function providerAddressText(loc:ProviderLocation){
+ if(!loc.address.street)return loc.address.city+', '+[loc.address.state,loc.reportedPostal||loc.address.zip].filter(Boolean).join(' ');
+ return addressText(loc.reportedPostal?{...loc.address,zip:loc.reportedPostal}:loc.address);
+}
+/** ZIP search is limited to the saved value or this record's own NERIS
+ * headquarters suffix. It never needs an address lookup or another provider. */
+export function providerDisplayZip(a:Agency){
+ if(a.zipCode?.trim())return a.zipCode.trim();
+ const id=a.registryIdentity;
+ if(id?.sourceName!=='NERIS'||id.stateCode!==a.stateCode||flagged(a)||a.factEvidence?.providerAddress?.sourceKind==='manual'||
+  a.address&&a.address!==id.address||a.city&&norm(a.city)!==norm(id.city)||!canCreateRegistryAccount(id))return '';
+ return parseRegistryStreet(id.address,id.city,id.stateCode,id.postalCode)?.zip??'';
+}
+/** A conflicting license or address stays readable, never actionable via an
+ * alternate geocoder, route export or a transient link while the state loads. */
+function routingHold(a:Agency,directory:Agency[]):string|undefined{
+ const id=nativeIdentity(a,directory);
+ if(!id)return;
+ const raw=loadedLocationState(id.stateCode)?.entries.get(registryIdentityKey(id)??'');
+ if(id.sourceName==='State EMS'&&id.stateCode==='FL'&&!raw)return 'License location check pending. Routing withheld.';
+ if(raw?.status==='review'||raw?.status==='historical')return 'Source location under review. Routing withheld.';
+ if(!raw?.match)return;
+ const county=a.countyFips||id.countyFips||raw.sourceCounty;
+ if(county&&county!==raw.countyFips||raw.sourceCounty&&raw.sourceCounty!==raw.countyFips){
+  const source=a.county||id.countyName||county,street=raw.countyName||raw.countyFips;
+  return 'County disagreement. Reported county: '+source+'. Street match: '+street+'. Map location and routing withheld.';
+ }
+ if(!snapshotFor(a,directory)?.match)return 'Source address or identity disagreement. Map location and routing withheld.';
+ return undefined;
+}
+export function providerDirections(a:Agency,directory:Agency[],loc=displayedProviderLocation(a,directory)):string|undefined{
+ if(loc&&isPhysicalStreet(loc.address.street)&&!routingHold(a,directory))return locationDirections(loc);
+ return undefined;
+}
 export function mappedProviderLocation(a:Agency,directory:Agency[]){
  const e=snapshotFor(a,directory);
  if(e?.match){if((e.sourceCounty&&e.sourceCounty!==e.countyFips)||(a.countyFips&&a.countyFips!==e.countyFips))return undefined;return e.match;}
  const c=lookup(a,directory),loc=displayedProviderLocation(a,directory);
- return c?.match&&loc&&addressKey(loc.address)===addressKey(c.location.address)?c.match:undefined;
+ return c?.match&&loc&&!routingHold(a,directory)&&addressKey(loc.address)===addressKey(c.location.address)?c.match:undefined;
 }
 /** Review-only source point; never used by mappedProviderLocation or locationOverlay. */
 export function providerAddressReview(a:Agency,directory:Agency[]){
@@ -158,6 +221,10 @@ export function locationStatus(a:Agency,directory:Agency[]):string{
  if(pin)return 'Mapped · '+addressMatchLabel(pin);
  const loc=displayedProviderLocation(a,directory),id=nativeIdentity(a,directory);
  if(!loc)return id?'Source address not found; review required':'Provider identity or location source needs review';
+ const hold=routingHold(a,directory);if(hold)return hold;
+ const hq=reportedProviderHeadquarters(a,directory);
+ if(hq)return hq.label+(isPhysicalStreet(loc.address.street)?'':' · no routable street established');
+ if(!loc.address.street)return 'Street not reported. Only the source locality and ZIP are available.';
  if(!isPhysicalStreet(loc.address.street))return 'Recorded mailing or nonstandard address; physical site not established';
  if(!loc.address.zip)return 'Street address recorded; ZIP not supplied';
  const raw=id&&loadedLocationState(id.stateCode)?.entries.get(registryIdentityKey(id)??'');
@@ -195,7 +262,7 @@ export async function researchProviderLocation(a:Agency,directory:Agency[],signa
  if(signal.aborted)throw Error('Location research canceled.');
  if(!loc)return undefined;
  let match=mappedProviderLocation(a,directory);
- if(geocode&&loc.address.zip&&isPhysicalStreet(loc.address.street)&&!match&&loc.kind!=='source-reported address'){
+ if(geocode&&loc.address.zip&&isPhysicalStreet(loc.address.street)&&!match&&loc.kind!=='source-reported address'&&!routingHold(a,directory)){
   const address=loc.address;
   const params=new URLSearchParams(address);
   match=validateWithPublicApiLineage('address-location',await fetchJson('/api/discovery/address-location?'+params,signal),raw=>validateAddressMatch(raw,address))??undefined;
@@ -205,10 +272,23 @@ export async function researchProviderLocation(a:Agency,directory:Agency[],signa
  return loc;
 }
 export function locationDirections(loc:ProviderLocation){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(addressText(loc.address));}
+// Only map views receive this copy. Hand the original account back to profile,
+// comparison, and edit actions so display coordinates never become saved facts.
+const overlays=new WeakMap<Agency,{original:Agency;label:string;sourceUrl:string;headquarters:boolean}>();
+export const mapLocationEvidence=(a:Agency)=>overlays.get(a);
+export const originalMapAgency=(a:Agency)=>overlays.get(a)?.original??a;
 export function locationOverlay(a:Agency,directory:Agency[]):Agency{
- if(!loadedLocationState(a.stateCode)&&!cache.has(a.id))return a;
+ if(!loadedLocationState(a.stateCode)&&!hasHeadquartersState(a.stateCode)&&!cache.has(a.id))return a;
  const match=mappedProviderLocation(a,directory),loc=displayedProviderLocation(a,directory);
- if(!match||!loc)return a;
+ if(!loc)return a;
+ if(!match){
+  const hq=reportedProviderHeadquarters(a,directory);if(!hq)return a;
+  const view={...a,latitude:hq.latitude,longitude:hq.longitude,zipCode:loc.address.zip,googleMapsUri:undefined};
+  overlays.set(view,{original:a,label:hq.label,sourceUrl:hq.sourceUrl,headquarters:true});
+  return view;
+ }
  const e=snapshotFor(a,directory),county=e?.match&&(!a.countyFips||a.countyFips===e.countyFips)&&(!e.sourceCounty||e.sourceCounty===e.countyFips)?e:undefined;
- return {...a,address:loc.address.street,city:loc.address.city,zipCode:loc.address.zip,latitude:match.latitude,longitude:match.longitude,googleMapsUri:locationDirections(loc),...(county&&!a.countyFips?{countyFips:county.countyFips,county:county.countyName??a.county}:{})};
+ const view={...a,address:loc.address.street,city:loc.address.city,zipCode:loc.address.zip,latitude:match.latitude,longitude:match.longitude,googleMapsUri:locationDirections(loc),...(county&&!a.countyFips?{countyFips:county.countyFips,county:county.countyName??a.county}:{})};
+ overlays.set(view,{original:a,label:addressMatchLabel(match),sourceUrl:loc.sourceUrl,headquarters:false});
+ return view;
 }

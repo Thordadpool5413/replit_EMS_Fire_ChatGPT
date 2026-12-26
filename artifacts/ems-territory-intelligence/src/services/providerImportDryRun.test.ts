@@ -85,3 +85,26 @@ test('identity-only snapshots preserve duplicate and conflict holds for rows rem
   assert.equal(unresolvedHold.disposition, 'hold');
   assert.match(unresolvedHold.reason, /unresolved identity/);
 });
+
+test('an existing saved owner cannot clear a withheld location or a billing-only listing', () => {
+  const source = fixture();
+  const owner = { id: 'saved', name: source.row.name, stateCode: 'FL', city: source.row.city,
+    registryIdentity: source.profile!.identity } as Agency;
+  source.profile!.withholdGeography = true;
+  const input = JSON.stringify(owner);
+  const [conflict] = prepareProviderImport([source], [owner], counties);
+  assert.equal(conflict.disposition, 'hold');
+  assert.match(conflict.reason, /county or address/);
+  assert.equal(conflict.countyFips, null);
+  assert.equal(conflict.identity, undefined);
+  assert.equal(JSON.stringify(owner), input);
+
+  const billing = fixture();
+  billing.row.ref = { state: 'FL', source: 'registry', id: 'nppes:1234567893' };
+  Object.assign(billing.profile!.identity!, { sourceName: 'NPPES', identifier: '1234567893',
+    name: 'Synthetic Ambulance', sourceUrl: 'https://npiregistry.cms.hhs.gov/provider-view/1234567893' });
+  const [held] = prepareProviderImport([billing], [{ ...owner, registryIdentity: billing.profile!.identity }], counties);
+  assert.equal(held.disposition, 'hold');
+  assert.match(held.reason, /Billing identity/);
+  assert.equal(held.identity, undefined);
+});

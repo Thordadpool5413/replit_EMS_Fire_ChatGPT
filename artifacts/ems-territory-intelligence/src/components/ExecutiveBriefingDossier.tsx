@@ -1,3 +1,4 @@
+import { matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import { getRecordOrigin } from '../utils/workspacePresentation';
 /**
  * @license
@@ -206,7 +207,7 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
 
   // ALWAYS KEEP ALL HOOKS ABOVE EARLY RETURN
   if (!isOpen || !agency) return null;
-  const isFire = agency.providerCategory === 'FIRE' || agency.agencyType.toLowerCase().includes('fire');
+  const isFire = matchesAgencyScope(agency, 'fire');
   const primaryContact = agency.keyContacts && agency.keyContacts.length > 0 ? agency.keyContacts[0] : undefined;
   const departmentPhone = agency.headquartersPhone || primaryContact?.phone || 'Not reported';
   const currentDate = new Date().toLocaleDateString('en-US', {
@@ -864,7 +865,7 @@ export const ExecutiveBriefingDossier: React.FC<ExecutiveBriefingDossierProps> =
                       className={`print-status-badge px-2.5 py-0.5 rounded text-xs font-semibold text-white ${
                       isFire ? 'bg-red-700' : 'bg-[#1E3A8A]'
                     }`}>
-                      {isFire ? 'Fire department' : 'EMS provider'}
+                      {savedDirectoryLabel(agency)}
                     </span>
                   <span className="text-xs text-slate-600 font-medium">
                       {agency.agencyType} &middot; {agency.jurisdictionLevel} jurisdiction

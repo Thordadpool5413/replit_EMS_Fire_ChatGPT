@@ -1,3 +1,4 @@
+import { matchesAgencyScope, prioritizeMatchingAgency } from '../utils/providerRecordTrust';
 import {WorkspaceIcon} from './design/WorkspaceIcon';
 /**
  * @license
@@ -96,8 +97,7 @@ export const ContractExpirationCalendar: React.FC<ContractExpirationCalendarProp
         if (cleanAgency !== cleanTarget && a.county !== selectedCounty) return false;
       }
       if (selectedCity !== 'all' && a.city.toLowerCase() !== selectedCity.toLowerCase()) return false;
-      if (selectedCategory === 'ems' && a.agencyType.toLowerCase().includes('fire')) return false;
-      if (selectedCategory === 'fire' && !a.agencyType.toLowerCase().includes('fire')) return false;
+      if (selectedCategory !== 'all' && !matchesAgencyScope(a, selectedCategory)) return false;
       if (filterVendor !== 'all' && a.competitorContract.vendor !== filterVendor) return false;
       if (filterQuarter === 'q4-2026') {
         const d = new Date(a.competitorContract.contractEndDate);
@@ -110,10 +110,7 @@ export const ContractExpirationCalendar: React.FC<ContractExpirationCalendarProp
     }).sort((a, b) => {
       return new Date(a.competitorContract.contractEndDate).getTime() - new Date(b.competitorContract.contractEndDate).getTime();
     });
-    if (activeAccount && hasAgencyContractEvidence(activeAccount)) {
-      return [activeAccount, ...sorted.filter(a => a.id !== activeAccount.id)];
-    }
-    return sorted;
+    return prioritizeMatchingAgency(sorted, activeAccount);
   }, [agencies, selectedState, selectedCounty, selectedCity, selectedCategory, filterQuarter, filterVendor, activeAccount]);
 
   const totalPages = Math.max(1, Math.ceil(expiringAgencies.length / PAGE_SIZE));

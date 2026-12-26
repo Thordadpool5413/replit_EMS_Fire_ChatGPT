@@ -80,7 +80,9 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
     : units === 0 ? 'Reported monitor count is 0; there are no recorded units to compare.'
     : 'Reported monitor unit count is not a positive whole number. Confirm the recorded quantity before using a scenario.';
   const recognized = Boolean(selectedBenchmarkId);
-  const transports = mode !== 'fire';
+  // A fire directory entry can have separate billing evidence. Its group alone
+  // cannot establish either transport authority or a lack of transport.
+  const showBilling = mode === 'ems' || mode === 'combined' || recoveryPool != null;
 
   const payers = [
     { key: 'medicare', label: 'Medicare', value: cms.medicarePayerPct, tone: 'navy' },
@@ -100,10 +102,10 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
     const list: Array<{ id: Scenario; label: string; available: boolean; why: string }> = [
       { id: 'operating', label: '5-year operating cost', available: Boolean(tcoModel && hasUnits && recognized), why: !hasUnits ? unitReason : !recognized ? 'Recorded monitor model does not match a benchmark. Select a comparison model below to run it as an assumption.' : '' },
       { id: 'capital', label: 'Replacement capital', available: capital!==null, why: !hasUnits?unitReason:'Confirm valid nonnegative pricing, credit and whole-unit assumptions.' },
-      { id: 'recovery', label: 'Claims recovery', available: transports && recovery!==null, why: !transports ? 'Not applicable to a non-transport fire department.' : recoveryPool==null?'Denied amount with scope, period and source is not recorded.':'Confirm a nonnegative denied amount and a capture assumption from 0 to 100%.' },
+      { id: 'recovery', label: 'Claims recovery', available: showBilling && recovery!==null, why: !showBilling ? 'Confirm billing evidence before estimating claims recovery.' : recoveryPool==null?'Denied amount with scope, period and source is not recorded.':'Confirm a nonnegative denied amount and a capture assumption from 0 to 100%.' },
     ];
     return list;
-  }, [tcoModel, hasUnits, unitReason, recognized, transports, recoveryPool,capital,recovery]);
+  }, [tcoModel, hasUnits, unitReason, recognized, showBilling, recoveryPool,capital,recovery]);
   const firstAvailable = scenarios.find((s) => s.available)?.id ?? 'capital';
   const [scenario, setScenario] = useState<Scenario>(firstAvailable);
   const active = scenarios.find((s) => s.id === scenario)!;
@@ -115,7 +117,7 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
 
   return (
     <div className="afi" data-testid="financial-intelligence">
-      {transports ? (
+      {showBilling ? (
         <section className="afi-reported" aria-labelledby="afi-reported-title">
           <header className="afi-head">
             <h3 id="afi-reported-title"><Receipt aria-hidden="true" className="h-4 w-4" />Reported payer &amp; billing data</h3>
@@ -161,7 +163,7 @@ export const FinancialIntelligence: React.FC<FinancialIntelligenceProps> = ({
         </section>
       ) : (
         <section className="afi-reported" aria-label="Billing applicability">
-          <p className="afi-note">Fire department without recorded ambulance transport: ambulance billing and payer mix are not applicable. Equipment capital and operating scenarios remain available.</p>
+          <p className="afi-note">For a listing without recorded ambulance transport, verify billing and payer mix separately. Equipment capital and operating scenarios remain available.</p>
         </section>
       )}
 

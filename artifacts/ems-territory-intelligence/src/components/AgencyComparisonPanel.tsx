@@ -4,6 +4,7 @@ import type { Agency, AgencyFactEvidenceKey, AgencySourceFact, PredictiveWeights
 import { getPulseIqFormula, getPulseIqWeightDetails } from '../utils/pulseIqScoring';
 import { PulseIqEstimateLabel } from './PulseIqEstimateLabel';
 import { DataLabel, inferDataLabelKind } from './DataLabel';
+import { providerDisplayZip } from '../services/providerLocation';
 
 type AgencyComparisonPanelProps = {
   agencies: Agency[];
@@ -82,7 +83,7 @@ const sections: ComparisonSection[] = [
       { label: 'City', key: 'providerAddress', getValue: (a) => a.city },
       { label: 'County', key: 'serviceArea', getValue: (a) => a.county },
       { label: 'State', key: 'providerAddress', getValue: (a) => a.state },
-      { label: 'ZIP code', key: 'providerAddress', getValue: (a) => a.zipCode },
+      { label: 'ZIP code', key: 'providerAddress', getValue: providerDisplayZip },
       { label: 'Population served', key: 'serviceArea', unit: 'people', getValue: (a) => a.populationServed },
       { label: 'Response area', key: 'serviceArea', unit: 'sq mi', getValue: (a) => a.responseAreaSqMiles },
     ],

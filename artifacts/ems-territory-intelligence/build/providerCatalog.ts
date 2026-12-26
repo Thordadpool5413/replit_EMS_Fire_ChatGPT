@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite';
+import { buildSavedDirectoryIndex, prepareDevelopmentDirectory, STATE_CODES } from './savedDirectoryIndex';
 import { execFile, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
@@ -29,7 +30,8 @@ export function providerCatalog(root: string): Plugin {
     return Math.max(0, ...values);
   };
   const currentCommit = () => execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
-  const invalidate = () => { directory=undefined; prebuiltCheck=undefined; };
+  let developmentIndex: ReturnType<typeof prepareDevelopmentDirectory> | undefined;
+  const invalidate = () => { directory=undefined; prebuiltCheck=undefined; developmentIndex=undefined; };
   const currentPrebuilt = () => (prebuiltCheck ??= (async () => {
     const publicDir = path.join(root, 'dist/public');
     const providersDir = path.join(publicDir, 'data/providers');
@@ -134,6 +136,17 @@ export function providerCatalog(root: string): Plugin {
         try {
           const revision=currentCommit();
           if(revision!==catalogCommit){catalogCommit=revision;invalidate();}
+          if (match[1] === 'directory-organization.json') {
+            developmentIndex ??= prepareDevelopmentDirectory(async () => buildSavedDirectoryIndex(await generate()));
+            const { status, body } = developmentIndex();
+            if (status === 503) developmentIndex = undefined;
+            res.statusCode = status;
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('X-Provider-Catalog-Commit', revision);
+            res.end(body);
+            return;
+          }
           const bytes = await readFile(path.join(await generate(), match[1]));
           res.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/gzip' : 'application/json');
           res.setHeader('Cache-Control','no-store');
@@ -144,6 +157,13 @@ export function providerCatalog(root: string): Plugin {
           next(error);
         }
       });
+    },
+    // Production filters are synchronous on first render. Cold development
+    // starts request the same index in the background via the dev route.
+    async transform(code, id) {
+      if (dev || !id.split('?')[0].endsWith('/src/services/directoryOrganization.ts')) return;
+      const index = await buildSavedDirectoryIndex(await generate());
+      return { code: 'const __ATLAS_SAVED_DIRECTORY__ = ' + JSON.stringify(index) + ';\n' + code, map: null };
     },
     async generateBundle() {
       const output = await generate();
@@ -161,7 +181,7 @@ export function providerCatalog(root: string): Plugin {
   };
 }
 
-const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+
 const RECONCILIATION_SOURCES = ['provider-geography','neris-incidents','neris-departments','nfirs-incidents','provider-identities','provider-facts','physician-cms','physician-annual','physician-procedures','physician-measures','physician-scores','organization-billing','nppes-practices','funding-afg','funding-pa','funding-other','funding-state-ems','historical-stations','archive-contacts','official-enrollment','official-credential','wa-rates','wa-contractors'];
 export function requiredProviderCatalogAssets() {
   const stateAssets=STATE_CODES.flatMap(state=>[

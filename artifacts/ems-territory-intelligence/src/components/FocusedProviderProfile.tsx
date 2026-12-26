@@ -20,7 +20,7 @@ import { ProviderEvidenceStatus } from './PublicProviderEvidenceCoverage';
 import { ProviderSourceWorkspace, SavedSourceReview } from './profile/ProviderSourceWorkspace';
 import { RegionalAedSources } from './RegionalAedSources';
 import { useAuth } from '@workspace/replit-auth-web';
-import { agencyIdentifierLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
+import { agencyIdentifierLabel, matchesAgencyScope, savedDirectoryLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
 import { hasAgencyContractEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ProfileContactDisclosure } from './profile/ProfileContactDisclosure';
 import { AgencyIdentityStrip } from './profile/AgencyIdentityStrip';
@@ -113,7 +113,7 @@ import { ReviewedPreCallPlanner } from './profile/ReviewedPreCallPlanner';
 import { ProviderAddressLine } from './profile/ProviderAddressLine';
 import { DepartmentFacilities } from './profile/DepartmentFacilities';
 import { ProviderIntelligenceCoverage } from './profile/ProviderIntelligenceCoverage';
-import { displayedProviderLocation,useLocationRevision,locationDirections,providerAddressReview } from '../services/providerLocation';
+import { displayedProviderLocation,useLocationRevision,providerDirections,providerAddressReview } from '../services/providerLocation';
 import { providerEvidenceNerisId, findProviderEvidence, findProviderEvidenceByConfirmedKeys, providerEvidenceFloridaLicense, linkedBillingOrganization } from '../data/providerProfileEvidence';
 import { registryIdentityKey, registryClaims } from '../services/registryAccountLink';
 import { ProviderCardIntelligence } from './profile/ProviderCardIntelligence';
@@ -453,7 +453,13 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   const locationRevision = useLocationRevision();
   const agency = useMemo(() => {
     const a=ensureCompleteAgencyData(rawAgency),loc=displayedProviderLocation(rawAgency,directoryAgencies);
-    return loc?{...a,address:loc.address.street,city:loc.address.city,zipCode:loc.address.zip,googleMapsUri:locationDirections(loc),factEvidence:{...a.factEvidence,providerAddress:{reviewed:false,sourceKind:'dataset' as const,sourceName:loc.sourceName,sourceUrl:loc.sourceUrl,sourceRecordId:loc.identityKey,reportingPeriod:loc.sourceDate??undefined,geographicLevel:'agency' as const,note:loc.kind}}}:{...a,address:'',googleMapsUri:undefined};
+    if(!loc)return {...a,address:'',googleMapsUri:undefined};
+    const providerAddress=loc.kind==='source-reported address'?a.factEvidence?.providerAddress:{
+      reviewed:false,sourceKind:'dataset' as const,sourceName:loc.sourceName,sourceUrl:loc.sourceUrl,
+      sourceRecordId:loc.identityKey,reportingPeriod:loc.sourceDate??undefined,geographicLevel:'agency' as const,note:loc.kind
+    };
+    return {...a,address:loc.address.street,city:loc.address.city,zipCode:loc.reportedPostal||loc.address.zip,
+      googleMapsUri:providerDirections(rawAgency,directoryAgencies,loc),factEvidence:{...a.factEvidence,providerAddress}};
   }, [rawAgency,directoryAgencies,locationRevision]);
   const suppliers = resolveEquipmentSuppliers();
   const geographicLinks = useMemo(
@@ -591,7 +597,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   }, [rawAgency.id]);
 
   const profileServiceMode = getAgencyServiceMode(agency);
-  const isFire = profileServiceMode !== 'ems';
+  const isFire = profileServiceMode === 'fire' || profileServiceMode === 'combined';
   const latestSourcePeriod = useMemo(() => {
     const periods = Object.values(agency.factEvidence ?? {})
       .map((e) => e?.reportingPeriod?.trim())
@@ -1136,8 +1142,9 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           <div className="acp-header-identity">
             <p className="acp-type">
               <span className="acp-type-ico" data-mode={profileServiceMode}>{profileServiceMode === 'ems' ? <Siren aria-hidden="true" className="h-4 w-4" /> : <Flame aria-hidden="true" className="h-4 w-4" />}</span>
-              {profileServiceMode === 'combined' ? 'Fire & EMS' : profileServiceMode === 'fire' ? 'Fire department' : 'EMS provider'}
-              {agency.agencyType && <span className="acp-type-sub">· {agency.agencyType}</span>}
+              {savedDirectoryLabel(agency)}
+              {agency.agencyType && <span className="acp-type-sub">· {agency.registryIdentity && agency.agencyType.endsWith('(registry listing)')
+                ? 'Directory group · ' + agency.registryIdentity.sourceName + ' listing' : agency.agencyType}</span>}
             </p>
             <h1 id="acp-agency-name" className="acp-name" data-testid="text-agency-name">{agency.name}</h1>
             <ProviderAddressLine key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={()=>{setRequestedReviewField('identity.address');navigateProfileSection('evidence');}} onReviewCandidate={()=>{setRequestedReviewField(ADDRESS_CANDIDATE_FIELD);navigateProfileSection('evidence');}}/>
@@ -1703,7 +1710,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </ProfileCommandOverview>
           )}
 
-          {activeSection === 'overview' && department && <ServiceBrief record={department} name={agency.name} overview linkToPublicProfile/>}
+          {activeSection === 'overview' && department && <ServiceBrief record={department} name={agency.name} category={profileServiceMode} overview linkToPublicProfile/>}
           {department && (activeSection==='purchasing' || activeSection==='evidence') && <DepartmentAwardLedger record={department} coverage={activeSection==='evidence'}/>}
           {activeSection === 'decision_makers' && department && <DepartmentContacts record={department}/>}
           {activeSection === 'operations' && <div id="saved-quality" className="grid min-w-0 gap-3">
@@ -3196,7 +3203,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 </tbody>
               </table>
             </div>
-            {isFire ? (
+            {isFire && (
               <FireRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}
@@ -3208,7 +3215,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   onDecideAgencySourceRecord(agency.id, association)
                 }
               />
-            ) : (
+            )}
+            {matchesAgencyScope(agency, 'ems') && (
               <EmsRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}

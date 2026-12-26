@@ -60,17 +60,21 @@ export function parseRegistryStreet(street:unknown,city:unknown,state:string,pos
  if(typeof street!=='string'||typeof city!=='string')return undefined;
  const parts=street.split(',').map(s=>s.trim());
  const tail=parts[parts.length-1]??'';
- const zipOnly=/^\d{5}(?:-?\d{4})?$/.test(tail);
+ // NERIS reports ZIP+4 with either a space or a hyphen. Accept the space only
+ // in a complete registry suffix whose locality and state agree with the source.
+ const zipOnly=/^\d{5}(?:[ -]?\d{4})?$/.test(tail);
  const statePart=zipOnly?parts[parts.length-2]:tail;
- const suffix=/^([A-Za-z]{2})(?:\s+(\d{5}(?:-?\d{4})?))?$/.exec(statePart??'');
+ const suffix=/^([A-Za-z]{2})(?:\s+(\d{5}(?:[ -]?\d{4})?))?$/.exec(statePart??'');
  if(suffix&&parts.length>=(zipOnly?4:3)){
   const cityIndex=parts.length-(zipOnly?3:2),reportedCity=parts[cityIndex];
-  const suffixZip=zipOnly?tail:suffix[2]??'';
+  const suffixZip=(zipOnly?tail:suffix[2]??'').replace(' ','-');
   if(suffix[1].toUpperCase()!==state||reportedCity.toUpperCase()!==city.trim().toUpperCase())return undefined;
-  const a=parseStreetAddress({street:parts.slice(0,cityIndex).join(', '),city,state,zip:suffixZip||postal});
+  const explicitZip=typeof postal==='string'?postal.trim().replace(/^(\d{5}) (\d{4})$/,'$1-$2'):postal;
+  const a=parseStreetAddress({street:parts.slice(0,cityIndex).join(', '),city,state,zip:suffixZip||explicitZip});
   if(!a)return undefined;
-  const explicit=parseStreetAddress({street:a.street,city,state,zip:postal});
-  if(explicit?.zip&&a.zip&&explicit.zip!==a.zip)return undefined;
+  const explicit=parseStreetAddress({street:a.street,city,state,zip:explicitZip});
+  if(explicitZip&&(!explicit?.zip||explicit.zip!==a.zip))return undefined;
+  if(typeof explicitZip==='string'&&explicitZip.length>5&&suffixZip.length>5&&explicitZip.replace('-','')!==suffixZip.replace('-',''))return undefined;
   return a;
  }
  return parseStreetAddress({street,city,state,zip:postal});

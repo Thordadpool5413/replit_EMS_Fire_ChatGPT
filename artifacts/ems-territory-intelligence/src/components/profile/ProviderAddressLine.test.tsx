@@ -14,3 +14,12 @@ test('a geographic prospect does not present a modeled headquarters address or d
  const html=renderToStaticMarkup(<ProviderAddressLine agency={b} directory={[b]} onReview={()=>{}}/>);
  assert.match(html,/Street address not established/);assert.doesNotMatch(html,/link-header-directions|Example Fire Headquarters/);
 });
+
+test('saved NERIS profile header displays a single locality and normalized ZIP+4',()=>{
+ const address='12 Fictional St, Example Falls, CT, 06000 0123';
+ const agency={...a,id:'registry-NERIS-FD09999999',stateCode:'CT',city:'Example Falls',zipCode:'',address,
+  registryIdentity:{sourceName:'NERIS',name:'Example Falls Fire Department',identifier:'FD09999999',stateCode:'CT',city:'Example Falls',address,sourceUrl:'https://www.usfa.fema.gov/neris/public/',retrievedAt:'2026-11-26'}} as Agency;
+ const html=renderToStaticMarkup(<ProviderAddressLine agency={agency} directory={[agency]} onReview={()=>{}}/>);
+ assert.match(html,/12 Fictional St, Example Falls, CT 06000-0123/);
+ assert.doesNotMatch(html,/ZIP not supplied|0123, Example Falls|Mapped ·/);
+});

@@ -1,4 +1,5 @@
 import {equipmentObservationFacts,definitionFor} from '../services/documentedIntelligence';
+import { matchesAgencyScope } from './providerRecordTrust';
 import { matchesAgencyCounty } from './countyIdentity';
 import type {Agency, AgencyFactEvidenceKey} from '../types';
 import {hasAgencyFactData,getAgencyFactEvidenceStatus} from '../data/agencyFactEvidence';
@@ -168,7 +169,6 @@ export function equipmentGeographyScope(agencies:Agency[],scope:{state?:string;c
   if(scope.state&&scope.state!=='all'&&(a.stateCode||'').toLowerCase()!==scope.state.toLowerCase())return false;
   if(scope.county&&scope.county!=='all'&&!matchesAgencyCounty(a,scope.county))return false;
   if(scope.city&&scope.city!=='all'&&normalized(a.city)!==normalized(scope.city))return false;
-  const fire=a.providerCategory==='FIRE'||/fire/i.test(a.agencyType||'');
-  return scope.category==='fire'?fire:scope.category==='ems'?!fire:true;
+  return scope.category==='fire'||scope.category==='ems' ? matchesAgencyScope(a,scope.category) : true;
  });
 }

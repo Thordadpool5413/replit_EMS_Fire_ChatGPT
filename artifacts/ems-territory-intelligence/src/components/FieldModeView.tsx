@@ -1,3 +1,4 @@
+import { savedDirectoryKind } from '../utils/providerRecordTrust';
 import {WorkspaceHeading} from './design/WorkspaceIcon';
 import { useLocalDraft } from '../hooks/useLocalDraft';
 /**
@@ -33,6 +34,7 @@ import {
   Printer
 } from 'lucide-react';
 import { DataLabel } from './DataLabel';
+import { displayedProviderLocation, providerAddressText, providerDisplayZip, providerDirections, loadProviderLocationState, useLocationRevision } from '../services/providerLocation';
 
 interface FieldModeViewProps {
   children?: React.ReactNode;
@@ -80,10 +82,17 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
   const setQuickAction=(v:string)=>draft.setField('quickAction',v);
   const [activeBattlecard, setActiveBattlecard] = useState<string>('x-series-advanced');
 
-  const dayRouteAgencies = agencies.filter(a => a.inDayRoute);
-
-  const googleMapsMultiStopUrl = dayRouteAgencies.length > 0
-    ? `https://www.google.com/maps/dir/${dayRouteAgencies.map(a => encodeURIComponent(`${a.name}, ${a.address}`)).join('/')}`
+  const dayRouteAgencies = React.useMemo(()=>agencies.filter(a => a.inDayRoute),[agencies]);
+  useLocationRevision();
+  React.useEffect(()=>{
+    for(const state of new Set(dayRouteAgencies.map(a=>a.stateCode)))void loadProviderLocationState(state);
+  },[dayRouteAgencies]);
+  const stops=dayRouteAgencies.map(a=>{
+    const location=displayedProviderLocation(a,agencies);
+    return {address:location&&providerAddressText(location),directions:providerDirections(a,agencies,location)};
+  });
+  const googleMapsMultiStopUrl = stops.length&&stops.every(s=>s.directions&&s.address)
+    ? `https://www.google.com/maps/dir/${stops.map(s=>encodeURIComponent(s.address!)).join('/')}`
     : '';
 
   const handleExportRouteCsv = () => {
@@ -109,18 +118,19 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
       const chief = hasAgencyFactEvidence(a, 'agencyLeadership')
         ? a.keyContacts.find(c => c.role.includes('Chief')) || a.keyContacts[0]
         : undefined;
-      const verifiedAddress = hasAgencyFactEvidence(a, 'providerAddress') ? a.address : '';
-      const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(verifiedAddress || `${a.name}, ${a.city}, ${a.stateCode}`)}`;
+      const location=displayedProviderLocation(a,agencies);
+      const verifiedAddress=location?.address.street??'';
+      const mapsLink=providerDirections(a,agencies,location)??'';
       const hasVerifiedDefibFleet = hasAgencyFactEvidence(a, 'defibrillatorBiomedicalFleet');
       return [
         idx + 1,
         `"${(a.name || '').replace(/"/g, '""')}"`,
-        a.providerCategory || (a.agencyType.toLowerCase().includes('fire') ? 'FIRE' : 'EMS'),
+        savedDirectoryKind(a)?.toUpperCase() ?? 'REVIEW',
          `"${verifiedAddress.replace(/"/g, '""')}"`,
         `"${(a.city || '').replace(/"/g, '""')}"`,
         `"${(a.county || '').replace(/"/g, '""')}"`,
         a.stateCode,
-        a.zipCode,
+        providerDisplayZip(a),
         `"${(chief?.name || '').replace(/"/g, '""')}"`,
         `"${(chief?.title || '').replace(/"/g, '""')}"`,
         `"${(a.officialWebsite || '').replace(/"/g, '""')}"`,
@@ -237,7 +247,8 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {dayRouteAgencies.length > 0 && (
+            {dayRouteAgencies.length>0&&!googleMapsMultiStopUrl&&<p role="status">Review unresolved stops before launching this route.</p>}
+            {googleMapsMultiStopUrl && (
               <a
                 href={googleMapsMultiStopUrl}
                 target="_blank"
@@ -310,6 +321,7 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
         {dayRouteAgencies.length > 0 ? (
           <div className="divide-y divide-slate-100 dark:divide-slate-800 mt-2">
             {dayRouteAgencies.map((agency, index) => {
+              const stop=stops[index];
               const isLogging = quickNoteAgencyId === agency.id;
               const chief = agency.keyContacts.find(c => c.role.includes('Chief')) || agency.keyContacts[0];
 
@@ -333,7 +345,7 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
                         </div>
 
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
-                          <span><DataLabel kind="location">{agency.address}</DataLabel></span>
+                          <span><DataLabel kind="location">{stop.address||'Address not established'}{!stop.directions&&' · Review before routing'}</DataLabel></span>
                           <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">&middot;</span>
                           <span><DataLabel kind="equipment">Target:</DataLabel> <strong className="text-slate-800 dark:text-slate-200 font-medium">{agency.zollOpportunity.primaryTargetProduct}</strong></span>
                         </div>
@@ -341,8 +353,8 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
                         {chief && (
                           <div className="text-xs text-slate-600 dark:text-slate-300 mt-1 flex flex-wrap items-center gap-3">
                             <span className="font-semibold text-slate-800 dark:text-slate-100"><DataLabel kind="contact">{chief.name} ({chief.title})</DataLabel></span>
-                            <a
-                              href={agency.googleMapsUri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agency.name}, ${agency.address}`)}`}
+                            {stop.directions&&<a
+                              href={stop.directions}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[var(--pi-action-ink)] hover:text-[var(--pi-action)] font-semibold inline-flex items-center gap-1"
@@ -350,7 +362,7 @@ export const FieldModeView: React.FC<FieldModeViewProps> = ({
                               <MapPin className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                               <span>Google Maps Lookup</span>
                               <ExternalLink className="w-3 h-3" />
-                            </a>
+                            </a>}
                           </div>
                         )}
                       </div>

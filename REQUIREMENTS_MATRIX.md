@@ -374,3 +374,7 @@ A gain requires a unique existing identity, a direct retained witness and a vali
 ### Protected provider profiles and map access
 
 SECURITY-055 and DISPLAY-036 remain in progress. The protected workspace requires a current role for reads and an editor role for saved changes. The directory and saved profile use the same retained evidence panel. IDENTITY-011, GEO-033 and GEO-034 require independent review for unresolved relationships. VALIDATION-060 covers the saved-record tests and a separate runtime check of the private installation.
+
+### Concurrent storage readiness
+
+Both storage checks must complete a fresh schema read. A busy or connecting client cannot be counted as available. Permit one replacement lease for specified transient disconnects inside the same deadline. Preserve failure on persistent errors, timeouts, missing columns and denied access. Idle connection errors should leave the process available.

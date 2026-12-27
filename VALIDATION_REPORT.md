@@ -707,3 +707,7 @@ The baseline is 31,460 delivered points across 46,791 original identities. Eight
 ### Protected provider profiles and map access
 
 The code review used source baseline e1d38ae2. Isolated route, client and session checks passed with synthetic identities and stubbed transport and database responses. These checks covered same-origin membership, expired sessions, denied reads and role changes. Run the saved-agency and shared-client integration tests against the disposable CI database. Check the public coverage report after the production build. Verify the exact PR and main checks, publication and live member access separately. Keep operational receipts private.
+
+### Concurrent storage readiness
+
+An isolated replay against the prior and updated handlers opened two simultaneous leases with a 3,200 ms delay and a 25 ms read. The previous handlers returned 200 and 503. Both updated handlers returned 200. Twelve callers shared a successful recovery after a simulated socket reset. Repeated disconnects, schema and permission errors and an overlong query still returned 503. Nine isolated handler checks passed. The releaseReadiness test suite covers concurrent routes, retry limits, disposal, schema failures and timeouts. Run the Profile presentation workflow on the final revision. Production verification remains independent of this replay.

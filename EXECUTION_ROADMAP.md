@@ -410,3 +410,7 @@ Replay the retained sources in isolation. Compare the same 46,791 primary identi
 ### Protected provider profiles and map access
 
 Keep the public registry usable without login. Verify the saved directory, authorized profile sections and state map as a member and check denial as a guest and a signed-in nonmember. Validate the API and storage permissions before enabling any saved data. Check the deployed revision and a fresh recovery snapshot independently. Maintain a separate private receipt for membership and data verification.
+
+### Concurrent storage readiness
+
+Check the two storage routes together after an idle period and again with a warm pool. Keep the application startup check independent of the storage checks. Confirm the served source before comparing results.

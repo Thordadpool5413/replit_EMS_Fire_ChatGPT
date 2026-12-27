@@ -3,12 +3,16 @@ import { db, pool } from "@workspace/db";
 import * as workspace from "@workspace/db";
 import { PgDialect, PgTable } from "drizzle-orm/pg-core";
 import { is, sql, type SQL } from "drizzle-orm";
-import { leasedProbe, makeReadinessHandler } from "../lib/releaseReadiness";
+import { leasedProbe, makeReadinessHandler, needsConnection } from "../lib/releaseReadiness";
 import { HealthCheckResponse } from "@workspace/api-zod";
 
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
+
+// pg removes disconnected idle clients before emitting this event. Without
+// a listener an idle socket reset can terminate the entire API process.
+pool.on('error', () => logger.warn({ scope: 'idle' }, 'Storage connection closed'));
 
 function storageReadiness(scope: 'required' | 'workspace', statement: SQL) {
   const query = new PgDialect().sqlToQuery(statement);
@@ -17,7 +21,8 @@ function storageReadiness(scope: 'required' | 'workspace', statement: SQL) {
     client => client.query(query.sql, query.params),
   );
   return makeReadinessHandler(probe, 3000, {
-    cold: () => pool.totalCount === 0,
+    cold: () => needsConnection(pool),
+    retryTransient: true,
     coldTimeoutMs: 5000,
     observe: sample => logger.warn({ scope, ...sample }, 'Storage readiness diagnostic'),
   });

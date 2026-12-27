@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import express from 'express';
 import {once} from 'node:events';
-import {leasedProbe, makeReadinessHandler} from './releaseReadiness';
+import {leasedProbe, makeReadinessHandler, needsConnection} from './releaseReadiness';
 
 test('readiness is bounded, coalesced, no-store and does not disclose database errors',async()=>{
  let release:()=>void=()=>{},calls=0;
@@ -95,4 +95,90 @@ test('a schema error remains unavailable, sanitizes diagnostics and permits an i
   assert.equal(await call(handler),200);
   assert.equal(events.length,1);
   assert.doesNotMatch(JSON.stringify(events),/private database detail/);
+});
+
+test('overlapping readiness routes both allow a new connection when none is idle', async () => {
+  const pool = {totalCount: 0, idleCount: 0};
+  const options = {cold: () => needsConnection(pool), coldTimeoutMs: 1000};
+  let acquired = 0;
+  const independentRoute = () => makeReadinessHandler(leasedProbe(async () => {
+    acquired++;
+    pool.totalCount++;
+    await wait(75);
+    return {release() { pool.idleCount++; }};
+  }, async () => {}), 40, options);
+  const required = independentRoute(), workspace = independentRoute();
+  const first = call(required);
+  await Promise.resolve();
+  assert.equal(pool.totalCount, 1);
+  assert.equal(needsConnection(pool), true);
+  assert.deepEqual(await Promise.all([first, call(workspace), call(workspace)]), [200, 200, 200]);
+  assert.equal(acquired, 2);
+  assert.equal(needsConnection(pool), false);
+});
+
+test('a single fresh read recovers a stale socket and drops the failed client', async () => {
+  const releases: boolean[] = [], logs: unknown[] = [];
+  let calls = 0;
+  const handler = makeReadinessHandler(leasedProbe(
+    async () => ({release(drop = false) { releases.push(drop); }}),
+    async () => {
+      if (++calls === 1) throw Object.assign(new Error('private detail'), {code: 'ECONNRESET'});
+    }), 1000, {retryTransient: true, observe: s => logs.push(s)});
+  assert.deepEqual(await Promise.all(Array.from({length: 12}, () => call(handler))), Array(12).fill(200));
+  assert.deepEqual(releases, [true, false]);
+  assert.equal(logs.length, 1);
+  assert.match(JSON.stringify(logs), /"recoveredFrom":"query"/);
+  assert.doesNotMatch(JSON.stringify(logs), /private detail|ECONNRESET/);
+  assert.equal(await call(handler), 200);
+  assert.equal(calls, 3);
+});
+
+test('transient acquisition failures retry once, schema and access errors never retry', async () => {
+  for (const [code, expected] of [['08006', 2], ['EPIPE', 2], ['42P01', 1], ['42501', 1],
+      ['28P01', 1], ['57014', 1], ['53300', 1]] as const) {
+    let calls = 0;
+    const handler = makeReadinessHandler(async () => {
+      calls++;
+      throw {code};
+    }, 1000, {retryTransient: true});
+    assert.equal(await call(handler), 503);
+    assert.equal(calls, expected);
+  }
+});
+
+test('a retry shares the deadline and releases a late client without a second query', async () => {
+  let calls = 0, queries = 0;
+  const dropped: boolean[] = [], budgets: number[] = [];
+  let late!: () => void;
+  const handler = makeReadinessHandler(leasedProbe(async () => {
+    if (++calls === 2) await new Promise<void>(resolve => { late = resolve; });
+    return {release(drop=false) { dropped.push(drop); }};
+  }, async () => {
+    queries++;
+    throw new Error('Connection terminated unexpectedly');
+  }), 65, {retryTransient: true, observe: event => budgets.push(event.budgetMs)});
+  assert.equal(await call(handler), 503);
+  assert.deepEqual(budgets, [65]);
+  assert.equal(calls, 2);
+  late();
+  await wait(0);
+  assert.equal(queries, 1);
+  assert.deepEqual(dropped, [true, false]);
+});
+
+test('a connection restarted during startup can recover but a failed second query stays unavailable', async () => {
+  for (const schemaFault of [false, true]) {
+    let connects = 0, queries = 0;
+    const handler = makeReadinessHandler(leasedProbe(async () => {
+      if (++connects === 1) throw {code: '57P03'};
+      return {release() {}};
+    }, async () => {
+      queries++;
+      if (schemaFault) throw {code: '42703'};
+    }), 500, {retryTransient: true});
+    assert.equal(await call(handler), schemaFault ? 503 : 200);
+    assert.equal(connects, 2);
+    assert.equal(queries, 1);
+  }
 });

@@ -356,3 +356,7 @@ Separate missing evidence, conflicting sources, prior withdrawals, licensing con
 ### Protected provider profiles and map access
 
 Reconcile source identifiers, physical sites and dated operator links separately. Keep ambiguous relationships as checks for the territory manager. A searchable map position requires independent provider evidence before it can become a profile link. Retain unresolved service, equipment, funding and outcome questions without counting them as current commercial signals. Use retained data only for this cycle.
+
+### Concurrent storage readiness
+
+The original isolated readiness failure has no conclusive timing trace. On recurrence, correlate the release and route with the connection or query stage, elapsed time, attempt count and outcome. Keep raw exceptions, credentials and records out of probe diagnostics.

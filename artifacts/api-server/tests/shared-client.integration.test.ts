@@ -43,13 +43,34 @@ test('production API mounting, cookie sessions and actual shared-pipeline client
   const session=(uid?:string):typeof fetch=>async(resource,init)=>{
    assert.equal(typeof resource,'string');assert.ok((resource as string).startsWith('/api/'));
    const headers=new Headers(init?.headers);headers.set('Origin',base);headers.set('Sec-Fetch-Site','same-origin');
-   if(uid)headers.set('Cookie','sid=ci-'+uid);
+   if(uid){headers.set('Cookie','sid=ci-'+uid);if(!headers.has('X-Atlas-Workspace'))headers.set('X-Atlas-Workspace',uid);}
    const response=await fetch(base+resource,{...init,headers});
    assert.match(response.headers.get('cache-control')??'',/no-store/);
    return response;
   };
   const desktop=session('e2e-editor'),mobile=session('e2e-viewer'),outsider=session('e2e-outsider');
   const who=await desktop('/api/auth/user');assert.equal((await who.json()).user.id,'e2e-editor');
+  const savedDetail='/api/agencies/'+id;
+  const conceal=async(client:typeof fetch,init?: RequestInit)=>{
+   for(const url of ['/api/agencies','/api/agencies?stateCode=FL&limit=1&after=a']){
+    const page=await client(url,init);
+    assert.equal(page.status,200);assert.equal(page.headers.get('x-atlas-directory'),'restricted');
+    assert.deepEqual(await page.json(),{records:[],nextCursor:null});
+   }
+   const response=await client(savedDetail,init);
+   assert.equal(response.status,404);
+   assert.deepEqual(await response.json(),{error:{code:'not_found',message:'Agency record not found.'}});
+  };
+  assert.equal((await session()('/api/agencies/access')).status,401);
+  assert.equal((await outsider('/api/agencies/access')).status,403);
+  assert.deepEqual(await (await mobile('/api/agencies/access')).json(),{role:'viewer',userId:'e2e-viewer'});
+  await conceal(session());await conceal(outsider);
+  await conceal(desktop,{headers:{'X-Atlas-Workspace':'e2e-viewer'}});
+  const stale=await fetch(base+savedDetail,{headers:{Origin:base,Cookie:'sid=ci-e2e-editor'}});
+  assert.equal(stale.status,404);
+  const crossProfile=await fetch(base+savedDetail,{headers:{Origin:'https://other.example',Cookie:'sid=ci-e2e-editor','X-Atlas-Workspace':'e2e-editor'}});
+  assert.equal(crossProfile.status,404);
+  assert.equal((await mobile(savedDetail)).status,200);
   const empty=await readSharedDeal(id,identityKey,desktop);
   assert.equal(empty.canWrite,true);assert.equal(empty.record,undefined);
   const noRecord=await readSharedDeal(id,identityKey,mobile);assert.equal(noRecord.canWrite,false);
@@ -80,6 +101,7 @@ test('production API mounting, cookie sessions and actual shared-pipeline client
   const cross=await fetch(base+'/api/agencies/'+id+'/working-pipeline',{headers:{Origin:'https://other.example','Sec-Fetch-Site':'cross-site',Cookie:'sid=ci-e2e-editor'}});
   assert.equal(cross.status,403);assert.equal(cross.headers.get('access-control-allow-origin'),null);
   await db.delete(sessionsTable).where(eq(sessionsTable.sid,'ci-e2e-editor'));
+  await conceal(desktop);
   await assert.rejects(readSharedDeal(id,identityKey,desktop));
   await assert.rejects(saveSharedDeal(desktopLatest,input,1,true,desktop));
   assert.equal((await readSharedDeal(id,identityKey,mobile)).record?.revision,2);

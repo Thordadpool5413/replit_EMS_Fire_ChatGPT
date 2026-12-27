@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 const STORAGE_KEY = "ems_territory_profile_reviews_v1";
 const UNSAFE_AGENCY_IDS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -7,7 +8,7 @@ export type AgencyProfileReviewMap = Record<string, string>;
 function browserStorage(): StorageLike | undefined {
   if (typeof window === "undefined") return undefined;
   try {
-    return window.localStorage;
+    return workspaceStore();
   } catch {
     return undefined;
   }

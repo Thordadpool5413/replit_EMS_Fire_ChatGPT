@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import { matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import {ProviderAddressMapping} from './ProviderAddressMapping';
 import {locationOverlay,useLocationRevision,loadProviderMapState,mapLocationEvidence,originalMapAgency} from '../services/providerLocation';
@@ -104,7 +105,7 @@ type GoogleMapFilterSession = {
 
 function readGoogleMapFilterSession(): GoogleMapFilterSession {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(GOOGLE_MAP_SESSION_KEY) || '{}') as GoogleMapFilterSession;
+    const saved = JSON.parse(workspaceStore(true).getItem(GOOGLE_MAP_SESSION_KEY) || '{}') as GoogleMapFilterSession;
     return {
       searchQuery: typeof saved.searchQuery === 'string' ? saved.searchQuery : '',
       selectedTier: typeof saved.selectedTier === 'string' ? saved.selectedTier : 'all',
@@ -396,7 +397,7 @@ export const GoogleMapsTerritoryExplorer: React.FC<GoogleMapsTerritoryExplorerPr
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(GOOGLE_MAP_SESSION_KEY, JSON.stringify({
+      workspaceStore(true).setItem(GOOGLE_MAP_SESSION_KEY, JSON.stringify({
         searchQuery,
         selectedTier,
         minPulseIqScore,

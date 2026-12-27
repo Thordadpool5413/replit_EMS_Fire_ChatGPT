@@ -370,3 +370,7 @@ INTEGRITY-008, IDENTITY-011, GEO-033 and GEO-034 remain open for independent run
 ### Retained map delivery
 
 A gain requires a unique existing identity, a direct retained witness and a valid county and address binding. Show disputed old points separately in comparison totals and exclude them from stable coverage. Keep the national target open until verified delivery meets the threshold.
+
+### Protected provider profiles and map access
+
+SECURITY-055 and DISPLAY-036 remain in progress. The protected workspace requires a current role for reads and an editor role for saved changes. The directory and saved profile use the same retained evidence panel. IDENTITY-011, GEO-033 and GEO-034 require independent review for unresolved relationships. VALIDATION-060 covers the saved-record tests and a separate runtime check of the private installation.

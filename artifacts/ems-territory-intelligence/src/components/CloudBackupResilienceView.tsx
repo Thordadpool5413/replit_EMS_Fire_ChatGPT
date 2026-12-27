@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import {ProviderIdentityAuditPanel} from './ProviderIdentityAuditPanel';
 import {WorkspaceIcon} from './design/WorkspaceIcon';
 import { createWorkspaceBackup, parseWorkspaceBackup, restoreWorkspaceBackup, type WorkspaceBackup } from '../services/workspaceBackup';
@@ -71,7 +72,7 @@ export const CloudBackupResilienceView: React.FC<CloudBackupResilienceViewProps>
 
   const [snapshots, setSnapshots] = useState<CloudSnapshot[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY_SNAPSHOTS);
+      const raw = workspaceStore().getItem(STORAGE_KEY_SNAPSHOTS);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -154,7 +155,7 @@ export const CloudBackupResilienceView: React.FC<CloudBackupResilienceViewProps>
     };
 
     const next = [newSnapshot, ...snapshots];
-    localStorage.setItem(STORAGE_KEY_SNAPSHOTS, JSON.stringify(next));
+    workspaceStore().setItem(STORAGE_KEY_SNAPSHOTS, JSON.stringify(next));
     setSnapshots(next);
     setIsWriting(false);
     addLog('LOCAL_SNAPSHOT_SAVED', 'pass', `Snapshot ${newVersion} saved in this browser (${payloadSize.toLocaleString()} bytes, ${agencies.length} agencies). SHA-256: ${checksum.slice(0, 24)}...`);

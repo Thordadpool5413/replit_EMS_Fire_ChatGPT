@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 import { recordImportRun } from './importRunStore';
 import { validateNpiCheckDigit } from './npiVerificationService';
 
@@ -521,7 +522,7 @@ function indexedMetrics(dataset: MedicareDenialImportDataset) {
 export function getLocalMedicareDenialImport(): MedicareDenialImportDataset | null {
   if (typeof window === 'undefined') return null;
   try {
-    const serialized = window.localStorage.getItem(STORAGE_KEY);
+    const serialized = workspaceStore().getItem(STORAGE_KEY);
     if (serialized === cachedSerializedImport) return cachedImport;
     cachedSerializedImport = serialized;
     cachedImport = null;
@@ -555,7 +556,7 @@ function saveValidatedLocalMedicareDenialImport(dataset: MedicareDenialImportDat
     throw new Error('This summary exceeds the browser storage limit. Import a smaller state or county subset.');
   }
   try {
-    window.localStorage.setItem(STORAGE_KEY, serialized);
+    workspaceStore().setItem(STORAGE_KEY, serialized);
     window.dispatchEvent(new Event(MEDICARE_DENIAL_IMPORT_EVENT));
     recordImportRun({source:'Aggregate claims import',status:'completed',accepted:dataset.rows.length,duplicates:null,conflicts:null,unmatchedAgencies:null,message:`Replaced local aggregate dataset. Reporting period: ${dataset.reportingPeriod}. Source: ${dataset.sourceName}.`});
   } catch {
@@ -565,7 +566,7 @@ function saveValidatedLocalMedicareDenialImport(dataset: MedicareDenialImportDat
 
 export function clearLocalMedicareDenialImport(): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.removeItem(STORAGE_KEY);
+  workspaceStore().removeItem(STORAGE_KEY);
   window.dispatchEvent(new Event(MEDICARE_DENIAL_IMPORT_EVENT));
 }
 

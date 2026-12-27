@@ -18,7 +18,7 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          url: /^\/api\/agencies\/retained(?:\/|\?|$)/i.test(req.url ?? "") ? "/api/agencies/retained" : req.url?.split("?")[0],
         };
       },
       res(res) {

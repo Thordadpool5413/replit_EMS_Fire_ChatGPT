@@ -1,8 +1,9 @@
+import { workspaceId } from '../../services/privateSession';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@workspace/replit-auth-web';
 import { ArrowUpRight, Database } from 'lucide-react';
-import { batchSyncAgenciesToReplit, fetchPublicAgenciesFromReplit } from '../../utils/replitAgencyApi';
+import { batchSyncAgenciesToReplit, fetchPublicAgenciesFromReplit, fetchAgenciesFromReplit } from '../../utils/replitAgencyApi';
 import { canCreateRegistryAccount, registryIdentityKey, type RegistryIdentity } from '../../services/registryAccountLink';
 import { resolveProfileSourceAccount, reconcileProfileWorkspaceMatch } from '../../services/profileSourceAccount';
 import { matchedWorkspaceAgency } from '../../services/matchedWorkspaceFacts';
@@ -29,11 +30,11 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
   const [creating, setCreating] = useState(false);
   const [createMessage, setCreateMessage] = useState('');
   const agencies = useQuery({
-    queryKey: ['public-profile-native-workspace', identity?.stateCode],
-    queryFn: () => fetchPublicAgenciesFromReplit(identity!.stateCode),
+    queryKey: ['public-profile-native-workspace', identity?.stateCode, workspaceId() ?? null],
+    queryFn: () => workspaceId() ? fetchAgenciesFromReplit(identity!.stateCode) : fetchPublicAgenciesFromReplit(identity!.stateCode),
     enabled: Boolean(identity),
     staleTime: 30_000,
-    gcTime: 5 * 60_000,
+    gcTime: 0,
     retry: false,
   });
   const access = useQuery({
@@ -74,10 +75,10 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
       {review ? <>
         <p>This registry identity has possible saved-account matches. No private records are attached until the identity is reviewed and uniquely linked.</p>
         <ul>{match.agencies.slice(0, 5).map(agency => <li key={agency.id}>{agency.name} · {agency.stateCode}</li>)}</ul>
-      </> : <p>No saved Replit account is linked to this exact registry identity yet. Public registry details and linked public evidence remain shown in this profile.</p>}
+      </> : <p>{workspaceId() ? 'No saved account matches this registry entry.' : 'Sign in with workspace access to check for a saved account.'}</p>}
       <div className="mt-2 flex flex-col items-start gap-2">
         {!review && canCreateRegistryAccount(identity) && section === 'overview' && (
-          !user ? <button className="pr-source-link" type="button" onClick={login}>Sign in to create a Replit provider profile</button> :
+          !user ? <button className="pr-source-link" type="button" onClick={login}>Sign in to view saved profiles</button> :
           access.data === 'editor' ? <details className="pr-source-review-create">
             <summary>Create a Replit profile from this source</summary>
             <p>This saves the public registry identity only. It does not add equipment, supplier, grant, clinical or operating metrics; those must come from separate source records.</p>

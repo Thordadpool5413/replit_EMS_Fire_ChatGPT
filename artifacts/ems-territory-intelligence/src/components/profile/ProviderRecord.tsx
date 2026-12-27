@@ -1,3 +1,4 @@
+import { RetainedProfile } from '../RetainedWorkspace';
 import {FloridaRelatedRecords} from './FloridaRelatedRecords';
 import { ProviderPerformance, PediatricEvidence, PayerSnapshot } from './ProviderPerformance';
 import {UsfaOperationsEvidence} from './UsfaOperationsEvidence';
@@ -32,6 +33,8 @@ import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardLi
 import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
 import { parseProviderProfileRef } from '../../navigation/providerProfileUrl';
 import type {ProviderProfileRef} from '../../navigation/providerProfileUrl';
+import { LISTING_LOCATION_LABELS, type OfficialAddressEvidence } from '../../services/nationalLocationSnapshot';
+import { addressText } from '../../services/providerLocationContract';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
@@ -124,7 +127,27 @@ function Operations({ profile, evidence, records, record }: { profile: PublicPro
   </section>;
 }
 
+declare const __ATLAS_RETAINED_STREETS__: readonly OfficialAddressEvidence[];
+
+// This destination is a reviewed street only. Never infer coordinates or use a raw registry address.
+function reviewedStreetDestination(profile: PublicProviderProfile) {
+  if (profile.withholdGeography || profile.coordinates || profile.mappedAddress || profile.directionsUrl ||
+      profile.locationLabel !== LISTING_LOCATION_LABELS.pending || !profile.registryKey?.startsWith('FDID:') ||
+      typeof __ATLAS_RETAINED_STREETS__ === 'undefined') return;
+  const matches = __ATLAS_RETAINED_STREETS__.filter(row => row.key === profile.registryKey);
+  if (matches.length !== 1) return;
+  const row = matches[0];
+  const street = addressText(row.address);
+  if (row.name !== profile.name || row.state !== profile.stateCode || row.address.state !== profile.stateCode ||
+      !row.countyFips || row.countyFips !== profile.countyFips || row.address.zip !== profile.zip?.slice(0, 5) ||
+      row.address.city.toLowerCase() !== profile.city?.toLowerCase() || street !== profile.address ||
+      !row.sourceUrl || row.sourceUrl !== profile.addressSource?.url || row.authority !== profile.addressSource?.label) return;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(street);
+}
+
 function Overview({ profile }: { profile: PublicProviderProfile }) {
+  const reviewedStreet = reviewedStreetDestination(profile);
+  const directionsUrl = profile.directionsUrl ?? reviewedStreet;
   return <section className="pr-panel pr-overview">
     <h2>Department overview</h2>
     <div className="pr-overview-grid">
@@ -136,7 +159,8 @@ function Overview({ profile }: { profile: PublicProviderProfile }) {
         {profile.locationNote && <p>{profile.locationNote}</p>}
         {profile.recordedAddress && <p className="pr-muted">Original registry address · {profile.recordedAddress}</p>}
         {profile.addressSource && <a className="pr-source-link" href={profile.addressSource.url} target="_blank" rel="noreferrer">{profile.addressSource.label}</a>}
-        {profile.directionsUrl && <a className="pr-source-link pr-directions" href={profile.directionsUrl} target="_blank" rel="noreferrer">Directions <ArrowUpRight size={14} aria-hidden="true" /></a>}
+        {reviewedStreet && <p className="pr-muted">Street address only. Confirm the entrance before travel.</p>}
+        {directionsUrl && <a className="pr-source-link pr-directions" href={directionsUrl} target="_blank" rel="noreferrer">Directions <ArrowUpRight size={14} aria-hidden="true" /></a>}
       </div>
       <div>
         <h3><Shield size={18} aria-hidden="true" />Agency record</h3>
@@ -264,7 +288,8 @@ export default function ProviderRecord({ reference }: { reference: string }) {
     if(!p || !row || p.withholdGeography) return p;
     return {...p,countyFips:p.countyFips || row.county || undefined,county:p.county || geography.data?.countyNames[row.county],
       ...(row.countyReviewNote ? {locationNote: [p.locationNote, row.countyReviewNote].filter(Boolean).join(' ')} : {}),
-      ...(!p.coordinates && row.point ? {coordinates:{latitude:row.point[0],longitude:row.point[1]},locationLabel:row.pointBasis,mappedAddress:row.pointAddress} : {})};
+      // A directory headquarters point is separate from the street-only destination.
+      ...(!p.coordinates && row.point && !reviewedStreetDestination(p) ? {coordinates:{latitude:row.point[0],longitude:row.point[1]},locationLabel:row.pointBasis,mappedAddress:row.pointAddress} : {})};
   },[query.data,row,geography.data]);
   const brief=useQuery({queryKey:['department-brief',ref?.state,ref?.source,ref?.id],enabled:!!ref,queryFn:()=>loadDepartmentBrief(ref!),staleTime:15*60000});
   const timelineEvidence=brief.data?.evidence;
@@ -338,6 +363,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
+      {ref && <RetainedProfile record={ref} />}
       {section === 'overview' && profile.registryKey && <FloridaRelatedRecords state={profile.stateCode} keys={[profile.registryKey]} />}
       {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
         <h2>County records disagree</h2>
@@ -402,6 +428,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
         <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
         {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
       </header>
+      <RetainedProfile record={ref} />
       {section === 'overview' && <ProviderPerformance evidence={timelineEvidence} brief={brief.data} loading={brief.isPending} failed={brief.isError}/>}
       {section === 'quality' && <>
         <PediatricEvidence evidence={timelineEvidence} loading={brief.isPending} failed={brief.isError}/>
@@ -425,6 +452,7 @@ export default function ProviderRecord({ reference }: { reference: string }) {
       <NationalReconciliationPanel record={ref}/>
       <ProviderFieldLineage record={ref}/>
     </main> : <main className="pr-empty pr-panel">
+      {ref && <RetainedProfile record={ref} />}
       <h1>Provider profile</h1>
       {query.isPending
         ? <p role="status">Loading provider record…</p>

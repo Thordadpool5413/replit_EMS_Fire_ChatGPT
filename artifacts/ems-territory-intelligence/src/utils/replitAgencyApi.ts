@@ -1,3 +1,4 @@
+import { workspaceId, workspaceHeaders, endWorkspace } from '../services/privateSession';
 import type { Agency, SyncOutboxItem } from "../types";
 import { applyAgencyMutation } from "../services/agencyMutation";
 import { stripAgencyReviewOverlay } from "../services/agencyReviewOverlay";
@@ -9,17 +10,22 @@ type ApiFailure = { error?: { message?: string; code?: string } };
 type AgencyResponse = { id: string; revision: number; agency: Agency };
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const owner = workspaceId();
   const response = await fetch(`/api${path}`, {
     ...init,
-    credentials: "include",
+    credentials: owner ? "include" : "omit",
     cache: "no-store",
-    headers: { "content-type": "application/json", ...init?.headers },
+    headers: { "content-type": "application/json", ...init?.headers, ...workspaceHeaders() },
   });
+  if (owner && (response.status === 401 || response.headers.get('X-Atlas-Directory') === 'restricted')) endWorkspace();
+  if (owner !== workspaceId()) throw new Error('The workspace session ended.');
   if (!response.ok) {
     const payload = (await response.json().catch(() => ({}))) as ApiFailure;
     throw new Error(payload.error?.message || `Replit API request failed (${response.status}).`);
   }
-  return response.json() as Promise<T>;
+  const result = await response.json() as T;
+  if (owner !== workspaceId()) throw new Error('The workspace session ended.');
+  return result;
 }
 
 /** A private read; public/redacted or malformed responses do not establish acknowledgment. */

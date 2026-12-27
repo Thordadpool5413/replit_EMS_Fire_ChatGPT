@@ -16,7 +16,7 @@ export async function loadAgencyWorkspaceAccess(
   try {
     response = await fetcher('/api/agencies/access', {
       method: 'GET',
-      credentials: 'same-origin',
+      credentials: 'same-origin', cache: 'no-store',
       headers: { Accept: 'application/json' },
     });
   } catch {

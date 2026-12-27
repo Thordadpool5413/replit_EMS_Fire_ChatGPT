@@ -110,7 +110,7 @@ paths:
       operationId: listAgencyRecords
       tags: [workspace-records]
       summary: Read a stable page of agency records
-      description: Returns public agency profiles in ID order. Anonymous reads omit field notes, follow-up tasks, source-review overlays, and contact notes; authorized workspace members can read them. Requests are bounded and can be filtered to a state.
+      description: Authorized signed-in workspace members send their session user ID in X-Atlas-Workspace. Other clients receive an empty page and null cursor. The public provider directory is separate.
       parameters:
         - in: query
           name: stateCode
@@ -142,7 +142,7 @@ paths:
       operationId: getAgencyRecord
       tags: [workspace-records]
       summary: Read one agency record
-      description: Public reads omit field notes, follow-up tasks, source-review overlays, and contact notes. Authorized workspace members can read those fields.
+      description: Requires an authorized workspace session and matching user ID in X-Atlas-Workspace. A missing or unauthorized agency returns 404.
       parameters:
         - in: path
           name: agencyId

@@ -406,3 +406,7 @@ Review the saved directory alongside its public provider edition. Include synthe
 ### National location comparison
 
 Replay the retained sources in isolation. Compare the same 46,791 primary identities through both map filters. Record newly supported points separately from corrections, withdrawals and licensing holds. Preserve the released shards pending review.
+
+### Protected provider profiles and map access
+
+Keep the public registry usable without login. Verify the saved directory, authorized profile sections and state map as a member and check denial as a guest and a signed-in nonmember. Validate the API and storage permissions before enabling any saved data. Check the deployed revision and a fresh recovery snapshot independently. Maintain a separate private receipt for membership and data verification.

@@ -703,3 +703,7 @@ Use pnpm run typecheck, pnpm run test:ems:unit, the web and API production build
 ### Private location comparison
 
 The baseline is 31,460 delivered points across 46,791 original identities. Eight tests in test_retained_candidate_release.py passed locally. The national reconciliation workflow must also validate the isolated comparison with the actual frontend and verify unchanged public shards. Counts from that comparison are review evidence only.
+
+### Protected provider profiles and map access
+
+The code review used source baseline e1d38ae2. Isolated route, client and session checks passed with synthetic identities and stubbed transport and database responses. These checks covered same-origin membership, expired sessions, denied reads and role changes. Run the saved-agency and shared-client integration tests against the disposable CI database. Check the public coverage report after the production build. Verify the exact PR and main checks, publication and live member access separately. Keep operational receipts private.

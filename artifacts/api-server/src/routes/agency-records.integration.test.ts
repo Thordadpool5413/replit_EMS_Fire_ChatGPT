@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import express from "express";
 import catalog from "../lib/addressReviewCatalog.json";
 
-test("agency profiles are publicly readable while private notes and writes stay protected", async () => {
+test("saved agency records require explicit membership and writes require an editor", async () => {
   assertEvidenceCiDatabase();
   process.env.ATLAS_AGENCY_EDITOR_IDS = "agency-editor";
   process.env.ATLAS_AGENCY_VIEWER_IDS = "agency-viewer";
@@ -28,7 +28,7 @@ test("agency profiles are publicly readable while private notes and writes stay 
     }
     async function request(path: string, user?: string, method = "GET", body?: unknown, headers?: Record<string, string>) {
       const response = await fetch(base + path, {
-        method, headers: { "Content-Type": "application/json", ...(user ? { Authorization: "Bearer ci-" + user } : {}), ...headers },
+        method, headers: { "Content-Type": "application/json", ...(user ? { Authorization: "Bearer ci-" + user, "X-Atlas-Workspace": user } : {}), ...headers },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
       assert.match(response.headers.get("cache-control") ?? "", /no-store/);
@@ -59,15 +59,18 @@ test("agency profiles are publicly readable while private notes and writes stay 
     assert.equal((await request(root + "/batch-create", "agency-editor", "POST", { records: [{ ...agency, id: "fire-fl-12009-fake" }] })).status, 422);
     assert.equal((await request(root + "/" + id, "agency-editor", "PUT", payload, { Origin: "https://other.example", "Sec-Fetch-Site": "cross-site" })).status, 403);
     assert.equal((await request(root + "/" + id, "agency-editor", "PUT", payload, { Origin: base, "Sec-Fetch-Site": "same-origin" })).body.revision, 1);
-    const publicRecord = (await request(root + "/" + id)).body.agency;
-    assert.equal(publicRecord.name, agency.name);
-    assert.equal("fieldNotes" in publicRecord, false);
-    assert.equal("followUpTasks" in publicRecord, false);
-    assert.equal("sourceFacts" in publicRecord, false);
-    assert.equal(publicRecord.keyContacts[0].notes, undefined);
-    const publicDirectoryRecord = (await request(root)).body.records.find((record: { id: string }) => record.id === id).agency;
-    assert.equal("fieldNotes" in publicDirectoryRecord, false);
-    assert.equal(publicDirectoryRecord.keyContacts[0].notes, undefined);
+    assert.equal((await request(root + "/" + id)).status, 404);
+    assert.deepEqual((await request(root)).body, { records: [], nextCursor: null });
+    // Guard the private map and profile endpoints before a database lookup.
+    for (const path of [root + "/retained/FL", root + "/retained/FL/registry%2Ffixture"]) {
+      assert.equal((await request(path)).status, 401);
+      assert.equal((await request(path, "agency-outsider")).status, 403);
+      assert.equal((await request(path, "agency-viewer", "GET", undefined, { Origin: "https://other.example", "Sec-Fetch-Site": "cross-site" })).status, 403);
+      assert.equal((await request(path, "agency-viewer", "POST", {})).status, 403);
+      assert.equal((await request(path, "agency-editor", "POST", {})).status, 404);
+    }
+    assert.equal((await request(root + "/retained/ZZ", "agency-viewer")).status, 404);
+    assert.equal((await request(root + "/retained/FL/registry%2Fusfa%3AOH%3Afixture", "agency-editor")).status, 404);
     const authorizedRecord = (await request(root + "/" + id, "agency-viewer")).body.agency;
     assert.equal(authorizedRecord.fieldNotes[0].notes, "private field note");
     assert.equal(authorizedRecord.keyContacts[0].notes, "private contact note");
@@ -117,7 +120,7 @@ test("agency profiles are publicly readable while private notes and writes stay 
     assert.equal((await request(gisRoot+'/mutations','agency-viewer','POST',gisMutation)).status,403);
     const accepted=await request(gisRoot+'/mutations','agency-editor','POST',gisMutation);
     assert.equal(accepted.status,200);assert.equal(accepted.body.agency._factReviews[0].acknowledgedBy,'agency-editor');
-    assert.equal((await request(gisRoot)).body.agency._factReviews,undefined);
+    assert.equal((await request(gisRoot)).status,404);
     assert.equal((await request(gisRoot,'agency-editor','PUT',{agency:{...gisAgency,_factReviews:[{...review,note:'tampered'}]},expectedRevision:2})).status,422);
     assert.equal((await request(gisRoot,'agency-editor','PUT',{agency:gisAgency,expectedRevision:2})).body.agency._factReviews[0].id,review.id);
     delete process.env.ATLAS_AGENCY_EDITOR_IDS;

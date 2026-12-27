@@ -1,3 +1,4 @@
+import { startWorkspace } from './services/privateSession';
 import '@fontsource-variable/manrope';
 import { lazy, Suspense } from 'react';
 import {createRoot} from 'react-dom/client';
@@ -57,7 +58,10 @@ startPwaLifecycle(import.meta.env.PROD, import.meta.env.BASE_URL);
 const ProviderRecord = lazy(() => import('./components/profile/ProviderRecord'));
 const profileReference = new URLSearchParams(window.location.search).get('profile');
 
-createRoot(document.getElementById('root')!).render(
+const container = document.getElementById('root')!;
+const root = createRoot(container);
+void startWorkspace(container, () => { root.unmount(); queryClient.clear(); }).then(ready => {
+  if (ready) root.render(
   <QueryClientProvider client={queryClient}>
     <OpeningSplash>
     {profileReference === null ? <App /> : (
@@ -68,4 +72,4 @@ createRoot(document.getElementById('root')!).render(
     </OpeningSplash>
   </QueryClientProvider>
 );
-
+});

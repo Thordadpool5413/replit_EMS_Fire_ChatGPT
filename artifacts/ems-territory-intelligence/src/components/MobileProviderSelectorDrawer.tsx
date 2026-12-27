@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import { agencyScopeCounts, matchesAgencyScope, savedDirectoryLabel } from '../utils/providerRecordTrust';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Agency, PriorityTier } from '../types';
@@ -58,7 +59,7 @@ type MobileProviderSearchSession = {
 
 function readMobileProviderSearchSession(): MobileProviderSearchSession {
   try {
-    const value = JSON.parse(sessionStorage.getItem(MOBILE_PROVIDER_SEARCH_SESSION_KEY) || '{}') as MobileProviderSearchSession;
+    const value = JSON.parse(workspaceStore(true).getItem(MOBILE_PROVIDER_SEARCH_SESSION_KEY) || '{}') as MobileProviderSearchSession;
     return {
       ...value,
       searchTerm: typeof value.searchTerm === 'string' ? value.searchTerm : '',
@@ -136,7 +137,7 @@ export const MobileProviderSelectorDrawer: React.FC<MobileProviderSelectorDrawer
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(MOBILE_PROVIDER_SEARCH_SESSION_KEY, JSON.stringify({
+      workspaceStore(true).setItem(MOBILE_PROVIDER_SEARCH_SESSION_KEY, JSON.stringify({
         parentState: selectedState,
         parentCounty: selectedCounty,
         parentCategory: activeCategory,

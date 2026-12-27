@@ -1,3 +1,4 @@
+import { workspaceStore } from '../../services/privateSession';
 import type { Agency, DocumentedTradeInOffer } from '../../types';
 import { buildEquipmentLines, getDocumentedOffers, NOT_REPORTED, offerKindLabel, offerTotal, offerValue, reportedText, summarizeEvidence } from './equipmentInsights';
 
@@ -187,7 +188,7 @@ export function validateResearch(data: ProfileResearch): void {
 export function loadResearch(id: string, storage?: StorageLike): { data: ProfileResearch; error?: string } {
   if (typeof window === 'undefined' && !storage) return { data: emptyResearch() };
   try {
-    const raw = (storage || window.localStorage).getItem(storageKey(id));
+    const raw = (storage || workspaceStore()).getItem(storageKey(id));
     if (!raw) return { data: emptyResearch() };
     const data = JSON.parse(raw) as ProfileResearch;
     validateResearch(data);
@@ -196,6 +197,6 @@ export function loadResearch(id: string, storage?: StorageLike): { data: Profile
 }
 export function saveResearch(id: string, data: ProfileResearch, storage?: StorageLike): void {
   validateResearch(data);
-  try { (storage || window.localStorage).setItem(storageKey(id), JSON.stringify(data)); }
+  try { (storage || workspaceStore()).setItem(storageKey(id), JSON.stringify(data)); }
   catch { throw new Error('Could not save research in this browser. Existing saved data was not replaced.'); }
 }

@@ -5413,5 +5413,28 @@
       "build/savedDirectoryIndex.test.ts",
       "providerRecordTrust.test.ts"
     ]
+  },
+  "protectedWorkspace": {
+    "scope": "Role-gated profile evidence and state maps. Excluded from public coverage and static catalogs.",
+    "access": "A current same-origin workspace viewer or editor may read. Saved record list and detail reads also require a matching session owner header. Only editors may write saved records.",
+    "source": "artifacts/api-server/src/routes/retainedWorkspace.ts",
+    "profile": "GET /api/agencies/retained/{state}/{encodedSlug}",
+    "map": "GET /api/agencies/retained/{state}",
+    "storage": [
+      "atlas_private.profiles",
+      "atlas_private.maps"
+    ],
+    "component": "artifacts/ems-territory-intelligence/src/components/RetainedWorkspace.ts",
+    "consumers": [
+      "ProviderRecord",
+      "FocusedProviderProfile",
+      "App"
+    ],
+    "session": "artifacts/ems-territory-intelligence/src/services/privateSession.ts",
+    "tests": [
+      "artifacts/api-server/src/routes/agency-records.integration.test.ts",
+      "artifacts/api-server/tests/shared-client.integration.test.ts"
+    ],
+    "limits": "Public catalog coverage excludes private workspace payloads. The static route inventory cannot identify these nested router mounts. Confirm data and role behavior with independent runtime checks."
   }
 }

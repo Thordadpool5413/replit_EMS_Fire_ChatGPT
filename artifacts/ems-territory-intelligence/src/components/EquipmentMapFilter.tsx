@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import {useIsMobile} from '../hooks/use-mobile';
 import type {Agency} from '../types';
 import React,{useId,useState,useMemo,useEffect} from 'react';
@@ -6,13 +7,13 @@ import {DEFAULT_EQUIPMENT_FILTER,parseEquipmentFilter,EQUIPMENT_VENDORS,getRecor
 import {EQUIPMENT_COVERAGE_STYLES} from '../utils/equipmentGeography';
 const KEY='ems-map-equipment-filter-v1';
 export function useEquipmentMapFilter():[Filter,(value:Filter)=>void] {
- const [value,setValue]=useState<Filter>(()=>{try{return parseEquipmentFilter(JSON.parse(sessionStorage.getItem(KEY)||'null'));}catch{return DEFAULT_EQUIPMENT_FILTER;}});
+ const [value,setValue]=useState<Filter>(()=>{try{return parseEquipmentFilter(JSON.parse(workspaceStore(true).getItem(KEY)||'null'));}catch{return DEFAULT_EQUIPMENT_FILTER;}});
  useEffect(()=>{
   const receive=(event:Event)=>setValue(parseEquipmentFilter((event as CustomEvent).detail));
   window.addEventListener('ems-equipment-filter-changed',receive);
   return ()=>window.removeEventListener('ems-equipment-filter-changed',receive);
  },[]);
- const update=(next:Filter)=>{setValue(next);try{sessionStorage.setItem(KEY,JSON.stringify(next));}catch{/* Filter remains usable without session storage. */}window.dispatchEvent(new CustomEvent('ems-equipment-filter-changed',{detail:next}));};
+ const update=(next:Filter)=>{setValue(next);try{workspaceStore(true).setItem(KEY,JSON.stringify(next));}catch{/* Filter remains usable without session storage. */}window.dispatchEvent(new CustomEvent('ems-equipment-filter-changed',{detail:next}));};
  return [value,update];
 }
 export function EquipmentCoverageLegend({note,className='',mode='area'}:{note?:string;className?:string;mode?:'area'|'composition'}) {

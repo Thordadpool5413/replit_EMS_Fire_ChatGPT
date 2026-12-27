@@ -41,6 +41,7 @@ async function existingSnapshot() {
       headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000),
     });
     if (!response.ok || !response.headers.get('content-type')?.startsWith('application/json')) throw Error('Saved-provider snapshot did not return successful JSON.');
+    if (response.headers.get('x-atlas-directory') === 'restricted') throw Error('An anonymous request cannot verify saved records. Use the authorized workspace verification.');
     assert.ok(response.body, 'Snapshot response body is missing.');
     const reader = response.body.getReader(), chunks: Uint8Array[] = [];
     let bytes = 0;

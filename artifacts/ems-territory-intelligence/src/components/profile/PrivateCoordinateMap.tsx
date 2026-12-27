@@ -1,3 +1,4 @@
+import { workspaceHeaders, workspaceId } from '../../services/privateSession';
 import React,{useEffect,useRef,useState} from 'react';
 import type {ProfileAddressReview} from '../../services/multiStateAddressReview';
 import {loadAgencyWorkspaceAccess} from '../../services/agencyWorkspaceAccess';
@@ -15,8 +16,8 @@ export function PrivateCoordinateMap({agencyId,candidate}:{agencyId:string;candi
   request.current?.abort();const controller=new AbortController();request.current=controller;setBusy(true);setPoint(undefined);setStatus('');
   try{
    const role=await loadAgencyWorkspaceAccess();if(controller.signal.aborted)return;
-   if(role!=='editor'&&role!=='viewer')throw Error('Authorized workspace access required.');
-   const response=await fetch('/api/agencies/'+encodeURIComponent(agencyId)+'/coordinate-map',{credentials:'include',cache:'no-store',signal:controller.signal});
+   if(!workspaceId() || (role!=='editor'&&role!=='viewer'))throw Error('Authorized workspace access required.');
+   const response=await fetch('/api/agencies/'+encodeURIComponent(agencyId)+'/coordinate-map',{credentials:'include',cache:'no-store',headers:workspaceHeaders(),signal:controller.signal});
    if(!response.ok)throw Error(response.status===422?'No current accepted coordinate. Complete the evidence review or refresh after rollback.':'Private map preview unavailable.');
    const p=validatePrivateCoordinatePreview(await response.json(),agencyId,candidate);
    if(!controller.signal.aborted){setPoint(p);setStatus('Current accepted address point available. Not a verified station.');}

@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import { isLegacyProviderId,isLegacyProviderRecord } from './providerRecordTrust';
 import { stripAgencyReviewOverlay } from '../services/agencyReviewOverlay';
 import { applyAgencyMutation } from '../services/agencyMutation';
@@ -33,7 +34,7 @@ interface CompactAgencyDelta {
 export function loadStoredAgencies(): Agency[] {
   const baseline = nationalProviderDb.getInitialBaselineAgencies();
   const sourceData = loadAgencySourceRecordData();
-  const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_AGENCIES);
+  const raw = workspaceStore().getItem(STORAGE_KEY_CUSTOM_AGENCIES);
   const entries: [string, CompactAgencyDelta][] = raw ? JSON.parse(raw) : [];
   if (!Array.isArray(entries)) throw new Error('Saved agencies could not be read. Existing data has not been overwritten.');
   const records = new Map(baseline.map(a => [a.id, a]));
@@ -78,7 +79,7 @@ export function saveAgencies(agencies: Agency[]): void {
   }
   // Preserve archived legacy deltas (including old deltas with no full record).
   // Removing synthetic providers from the UI must not erase the user's saved work.
-  const oldRaw=localStorage.getItem(STORAGE_KEY_CUSTOM_AGENCIES);
+  const oldRaw=workspaceStore().getItem(STORAGE_KEY_CUSTOM_AGENCIES);
   if(oldRaw){
     const prior: [string,CompactAgencyDelta][]=JSON.parse(oldRaw);
     if(!Array.isArray(prior)||prior.some(e=>!Array.isArray(e)||typeof e[0]!=='string'||!e[1]||typeof e[1]!=='object'))throw Error('Saved agency archive cannot be read. Nothing was overwritten.');
@@ -86,25 +87,25 @@ export function saveAgencies(agencies: Agency[]): void {
     for(const [id,delta] of prior)if(isLegacyProviderId(id)||delta.record&&isLegacyProviderRecord(delta.record))byId.set(id,delta);
     entries.splice(0,entries.length,...byId);
   }
-  try { localStorage.setItem(STORAGE_KEY_CUSTOM_AGENCIES, JSON.stringify(entries)); }
+  try { workspaceStore().setItem(STORAGE_KEY_CUSTOM_AGENCIES, JSON.stringify(entries)); }
   catch { throw new Error('Device storage is full or unavailable. Nothing was discarded. Export a backup or free space, then retry.'); }
 }
 
 export function loadStoredOutbox(): SyncOutboxItem[] {
-  const raw = localStorage.getItem(STORAGE_KEY_OUTBOX);
+  const raw = workspaceStore().getItem(STORAGE_KEY_OUTBOX);
   const items = raw ? JSON.parse(raw) : [];
   if (!Array.isArray(items)) throw new Error('Saved changes could not be read. The queue has not been overwritten.');
   return items;
 }
 
 export function saveOutbox(items: SyncOutboxItem[]): void {
-  localStorage.setItem(STORAGE_KEY_OUTBOX, JSON.stringify(items));
+  workspaceStore().setItem(STORAGE_KEY_OUTBOX, JSON.stringify(items));
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('ems-outbox-changed'));
 }
 
 export function loadStoredWeights(): PredictiveWeights {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY_WEIGHTS);
+    const raw = workspaceStore().getItem(STORAGE_KEY_WEIGHTS);
     if (!raw) return DEFAULT_WEIGHTS;
     const parsed = JSON.parse(raw);
     const fleet = typeof parsed?.fleetAgeWeight === 'number' ? parsed.fleetAgeWeight : DEFAULT_WEIGHTS.fleetAgeWeight;
@@ -130,7 +131,7 @@ export function loadStoredWeights(): PredictiveWeights {
 
 export function saveStoredWeights(weights: PredictiveWeights): void {
   try {
-    localStorage.setItem(STORAGE_KEY_WEIGHTS, JSON.stringify({ ...weights, cmsDenialWeight: 0 }));
+    workspaceStore().setItem(STORAGE_KEY_WEIGHTS, JSON.stringify({ ...weights, cmsDenialWeight: 0 }));
   } catch {
     // Ignore quota errors
   }
@@ -155,7 +156,7 @@ export function createOutboxItem(
 
 /** Explicit, browser-local recovery export. Never reintroduce archived records as real providers. */
 export function loadLegacyProviderArchive(records:Agency[]=[]){
- const prior: [string,CompactAgencyDelta][]=JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_AGENCIES)??'[]');
+ const prior: [string,CompactAgencyDelta][]=JSON.parse(workspaceStore().getItem(STORAGE_KEY_CUSTOM_AGENCIES)??'[]');
  if(!Array.isArray(prior)||prior.some(e=>!Array.isArray(e)||typeof e[0]!=='string'||!e[1]||typeof e[1]!=='object'))throw Error('Legacy archive could not be read.');
  const saved=prior.filter(([id,delta])=>isLegacyProviderId(id)||Boolean(delta.record&&isLegacyProviderRecord(delta.record)));
  const retained=records.filter(isLegacyProviderRecord);
@@ -166,7 +167,7 @@ export function loadLegacyProviderArchive(records:Agency[]=[]){
  const sourceData=loadAgencySourceRecordData();
  const sourceRecords=Object.fromEntries(Object.entries(sourceData).filter(([id])=>legacy(id)));
  for(const id of Object.keys(sourceRecords))ids.add(id);
- const reviewEntries:import('../services/factReviewStore').FactReviewEntry[]=JSON.parse(localStorage.getItem('ems_agency_fact_reviews_v1')??'[]');
+ const reviewEntries:import('../services/factReviewStore').FactReviewEntry[]=JSON.parse(workspaceStore().getItem('ems_agency_fact_reviews_v1')??'[]');
  if(!Array.isArray(reviewEntries))throw Error('Review history cannot be read.');
  const reviews=reviewEntries.filter(e=>legacy(e.agencyId));
  for(const e of reviews)ids.add(e.agencyId);

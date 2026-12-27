@@ -10,14 +10,17 @@ import {
 import { db, agencyMutationReceiptsTable, agencyRecordsTable } from "@workspace/db";
 
 import { agencyWorkspaceRole, canReadAgencyWorkspaceFields, requireAgencyWorkspace } from "../middlewares/agencyWorkspaceAccess";
-import { publicAgencyProfilePayload, agencyIdentityTransportPayload } from "../lib/publicAgencyProfile";
+import { agencyIdentityTransportPayload } from "../lib/publicAgencyProfile";
 import { AddressReviewError, reconcileAddressReviews } from "../lib/addressReviewReconciliation";
 import { coordinateDecision, CoordinateDecisionError, preserveCoordinateDecisions, currentCoordinatePreview } from "../lib/coordinateDecision";
 import { assertAgencyImportIdentities, AgencyImportIdentityError } from "../lib/agencyImportIdentity";
 
+import retainedWorkspace from "./retainedWorkspace";
 const router: IRouter = Router();
+router.use("/agencies/retained", retainedWorkspace);
 router.use("/agencies", (_req, res, next) => {
   res.set("Cache-Control", "private, no-store");
+  res.vary("Cookie").vary("Authorization").vary("Origin").vary("Sec-Fetch-Site").vary("X-Atlas-Workspace");
   next();
 });
 const statePattern = /^[A-Z]{2}$/;
@@ -28,13 +31,9 @@ function hasAgencyId(value: Record<string, unknown>): value is Record<string, un
   return typeof value.id === "string" && value.id.trim().length > 0 && value.id.length <= 300;
 }
 
-function responseRecord(id: string, revision: number, payload: Record<string, unknown>, publicView = false) {
-  const transport = publicView ? publicAgencyProfilePayload(payload) : agencyIdentityTransportPayload(payload);
+function responseRecord(id: string, revision: number, payload: Record<string, unknown>) {
+  const transport = agencyIdentityTransportPayload(payload);
   return { id, revision, agency: { ...transport, id, _revision: revision } };
-}
-
-function publicProfileRecord(id: string, revision: number, payload: Record<string, unknown>) {
-  return responseRecord(id, revision, payload, true);
 }
 
 function requestError(res: Response, status: number, code: string, message: string) {
@@ -52,7 +51,8 @@ function routeAgencyId(req: Request): string {
 
 router.get("/agencies/access", (req, res) => {
   if (!req.isAuthenticated()) return requestError(res, 401, "sign_in_required", "Sign in to Replit.");
-  return res.json({ role: agencyWorkspaceRole(req.user.id) });
+  if (!canReadAgencyWorkspaceFields(req)) return requestError(res, 403, "workspace_access_required", "Saved agency access requires workspace membership.");
+  return res.json({ role: agencyWorkspaceRole(req.user.id), userId: req.user.id });
 });
 
 function isQuarantined(record: Record<string, unknown>): boolean {
@@ -64,6 +64,12 @@ function isQuarantined(record: Record<string, unknown>): boolean {
 }
 
 router.get("/agencies", async (req, res) => {
+  // The static directory is public. Its anonymous saved-record overlay is always empty,
+  // even when older clients have an active session but cannot safely cache private records.
+  if (!canReadAgencyWorkspaceFields(req) || req.headers["x-atlas-workspace"] !== req.user?.id) {
+    res.set("X-Atlas-Directory", "restricted");
+    return res.json({ records: [], nextCursor: null });
+  }
   const query = ListAgencyRecordsQueryParams.safeParse(req.query);
   if (!query.success) return requestError(res, 400, "invalid_query", "The agency directory query is invalid.");
   const stateCode = query.data.stateCode?.trim().toUpperCase();
@@ -85,11 +91,8 @@ router.get("/agencies", async (req, res) => {
       .limit(requestedLimit + 1);
     const hasMore = rows.length > requestedLimit;
     const page = rows.slice(0, requestedLimit);
-    const canReadPrivateFields = canReadAgencyWorkspaceFields(req);
     return res.json({
-      records: page.filter(row => isAgencyOperator(row.payload)).map((row) => canReadPrivateFields
-        ? responseRecord(row.id, row.revision, row.payload)
-        : publicProfileRecord(row.id, row.revision, row.payload)),
+      records: page.filter(row => isAgencyOperator(row.payload)).map((row) => responseRecord(row.id, row.revision, row.payload)),
       nextCursor: hasMore ? page[page.length - 1]?.id ?? null : null,
     });
   } catch (error) {
@@ -99,6 +102,7 @@ router.get("/agencies", async (req, res) => {
 });
 
 router.get("/agencies/:agencyId", async (req, res) => {
+  if (!canReadAgencyWorkspaceFields(req) || req.headers["x-atlas-workspace"] !== req.user?.id) return requestError(res, 404, "not_found", "Agency record not found.");
   const agencyId = routeAgencyId(req);
   try {
     const [row] = await db
@@ -107,9 +111,7 @@ router.get("/agencies/:agencyId", async (req, res) => {
       .where(eq(agencyRecordsTable.id, agencyId))
       .limit(1);
     if (!row || !isAgencyOperator(row.payload)) return requestError(res, 404, "not_found", "Agency record not found.");
-    return res.json(canReadAgencyWorkspaceFields(req)
-      ? responseRecord(row.id, row.revision, row.payload)
-      : publicProfileRecord(row.id, row.revision, row.payload));
+    return res.json(responseRecord(row.id, row.revision, row.payload));
   } catch (error) {
     logFailure(req, error, "read");
     return requestError(res, 503, "database_unavailable", "Agency records are temporarily unavailable.");

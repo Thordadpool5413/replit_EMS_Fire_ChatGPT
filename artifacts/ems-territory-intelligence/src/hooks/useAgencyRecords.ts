@@ -1,3 +1,4 @@
+import { workspaceStore, workspaceId } from '../services/privateSession';
 import { activeProviderRecords, isLegacyProviderRecord, isLegacyProviderId, canBulkHydrateAgency } from "../utils/providerRecordTrust";
 import { createAgencyDirectoryLoader, mergeDirectoryAgency, type DirectoryLoadStatus } from "../services/agencyDirectoryLoader";
 import type { FollowUpChange } from "../utils/followUps";
@@ -29,8 +30,6 @@ import {
   type RegistryImportResult,
   type RegistryImportWriteProgress,
 } from "../services/nationalRegistryImport";
-
-const nationalDirectory = createAgencyDirectoryLoader(fetchAgencyDirectoryPage);
 
 interface UseAgencyRecordsOptions {
   globalState?: string;
@@ -78,6 +77,8 @@ export function useAgencyRecords({
   globalCounty = "all",
   onToast,
 }: UseAgencyRecordsOptions = {}): UseAgencyRecordsResult {
+  // Drop all saved page references with the signed-in application tree.
+  const nationalDirectory = useMemo(() => createAgencyDirectoryLoader(fetchAgencyDirectoryPage), []);
   const [allSanitizedAgencies, setAllSanitizedAgencies] = useState<Agency[]>(() =>
     dataSanitizationService.sanitizeAgenciesList(loadStoredAgencies(), undefined, false),
   );
@@ -160,7 +161,7 @@ export function useAgencyRecords({
       }
       const merged = [...agencyMap.values()];
       try {
-        cacheDirectoryRefresh(merged, saveAgencies);
+        if (!workspaceId()) cacheDirectoryRefresh(merged, saveAgencies);
       } catch (error) {
         toastRef.current?.(error instanceof Error ? error.message : "The local cache could not be saved.", "error");
       }
@@ -181,7 +182,7 @@ export function useAgencyRecords({
       unsubscribe();
       window.removeEventListener("online", retry);
     };
-  }, [mergeCloudAgencies]);
+  }, [mergeCloudAgencies, nationalDirectory]);
 
   const directoryStatus = globalState.toLowerCase() === "all"
     ? { stateCode: "all", status: nationalDirectoryStatus.status }
@@ -259,7 +260,7 @@ export function useAgencyRecords({
         const updated = previous.map((agency) => idSet.has(agency.id)
           ? { ...agency, _syncedAt: nowIso, isCloudPersisted: true, dataProvenanceTier: "replit_backend_synced" as const }
           : agency);
-        saveAgencies(updated);
+        if (!workspaceId()) saveAgencies(updated);
         return updated;
       });
       onToast?.(`Saved ${ids.length} agency records to Replit storage.`, "success");
@@ -334,11 +335,11 @@ export function useAgencyRecords({
       setCloudSyncCount(dataSanitizationService.getCloudSyncedIdsCount());
       setAllSanitizedAgencies((previous) => {
         const next = previous.map((entry) => entry.id === cleanAgency.id ? saved : entry);
-        saveAgencies(next);
+        if (!workspaceId()) saveAgencies(next);
         return next;
       });
     } catch (error) {
-      onToast?.("Replit save failed. The local record remains available for recovery.", "error");
+      onToast?.("Replit save failed. Keep this tab open and retry.", "error");
       throw error;
     } finally {
       setIsSyncing(false);
@@ -379,7 +380,7 @@ export function useAgencyRecords({
           const message = error instanceof Error ? error.message : "Replit save failed. Retry when connected.";
           await withWorkspaceLock(() => saveOutbox(loadStoredOutbox().map((entry) =>
             entry.id === item.id ? { ...entry, status: "FAILED", error: message } : entry)));
-          onToast?.(`Saved on this device. Replit sync needs attention: ${message}`, "warn");
+          onToast?.(`Keep this tab open. Replit sync needs attention: ${message}`, "warn");
         }
       }
     } catch (error) {
@@ -423,7 +424,7 @@ export function useAgencyRecords({
       : [updated, ...recordsRef.current];
     recordsRef.current = next;
     setAllSanitizedAgencies(next);
-    onToast?.("Saved on this device. Waiting for Replit acknowledgment.", "info");
+    onToast?.("Waiting for server confirmation. Keep this tab open.", "info");
     void syncPendingChanges();
   }, [onToast, syncPendingChanges]);
 
@@ -510,6 +511,7 @@ export function useAgencyRecords({
   useEffect(() => {
     const refresh = () => setReviewVersion((version) => version + 1);
     const refreshStorage = (event: StorageEvent) => {
+      if (workspaceId()) return;
       refresh();
       if (event.key === "zoll_pulseiq_outbox_v1") {
         try {
@@ -529,7 +531,7 @@ export function useAgencyRecords({
 
   const effectiveAgencies = useMemo(() => {
     try {
-      const entries: FactReviewEntry[] = JSON.parse(localStorage.getItem(FACT_REVIEW_STORAGE_KEY) ?? "[]");
+      const entries: FactReviewEntry[] = JSON.parse(workspaceStore().getItem(FACT_REVIEW_STORAGE_KEY) ?? "[]");
       const byAgency = new Map<string, FactReviewEntry[]>();
       for (const entry of entries) byAgency.set(entry.agencyId, [...(byAgency.get(entry.agencyId) ?? []), entry]);
       return activeProviderRecords(allSanitizedAgencies).map((agency) => {

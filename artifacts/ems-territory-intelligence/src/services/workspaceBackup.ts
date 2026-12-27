@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 import { IMPORT_RUN_KEY, isImportRun } from './importRunStore';
 import type { Agency } from '../types';
 import { FACT_REVIEW_STORAGE_KEY, loadFactReviews } from './factReviewStore';
@@ -6,7 +7,7 @@ import { validateResearch } from '../components/profile/decisionSupport';
 export interface WorkspaceBackup { format: 'ems-workspace'; version: 1; createdAt: string; agencies: Agency[]; storage: Record<string,string> }
 const allowed = (key: string) => [IMPORT_RUN_KEY, FACT_REVIEW_STORAGE_KEY, 'ems_territory_agency_source_records_v1',
   'zoll_pulseiq_custom_agencies_v8', 'zoll_pulseiq_outbox_v1', 'zoll_pulseiq_weights_v1'].includes(key) || key.startsWith('ems_equipment_research_v1:') || key.startsWith('ems_draft_v1:');
-export function createWorkspaceBackup(agencies: Agency[], store: Storage = localStorage): WorkspaceBackup {
+export function createWorkspaceBackup(agencies: Agency[], store: Storage = workspaceStore()): WorkspaceBackup {
   const storage: Record<string,string> = {};
   for (let i = 0; i < store.length; i++) {
     const key = store.key(i)!;
@@ -36,7 +37,7 @@ export function parseWorkspaceBackup(serialized: string): WorkspaceBackup {
   return b;
 }
 /** Validate everything before writing, and restore the pre-import state on quota errors. */
-export function restoreWorkspaceBackup(backup: WorkspaceBackup, store: Storage = localStorage): void {
+export function restoreWorkspaceBackup(backup: WorkspaceBackup, store: Storage = workspaceStore()): void {
   const validated = parseWorkspaceBackup(JSON.stringify(backup));
   const previous = createWorkspaceBackup([], store).storage;
   // Do not automatically upload an old backup over live cloud work.

@@ -23,6 +23,7 @@ async function get(route: string) {
     credentials: 'omit', redirect: 'error', headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(60_000),
   });
+  if (response.headers.get('x-atlas-directory') === 'restricted') throw Error('An anonymous request cannot verify saved records. Use the authorized workspace verification.');
   requests++;
   assert.equal(response.status, 200, `Public GET failed: ${route}`);
   assert.ok(response.headers.get('content-type')?.startsWith('application/json'));

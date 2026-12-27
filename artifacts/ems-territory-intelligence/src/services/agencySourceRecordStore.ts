@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 import type {
   Agency,
   AgencySourceFactCorrection,
@@ -281,7 +282,7 @@ export function replaceAgencySourceRecordAssociation(
 function browserStorage(): StorageLike | undefined {
   if (typeof window === "undefined") return undefined;
   try {
-    return window.localStorage;
+    return workspaceStore();
   } catch {
     return undefined;
   }

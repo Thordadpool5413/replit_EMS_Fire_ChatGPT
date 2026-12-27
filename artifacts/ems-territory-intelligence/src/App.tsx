@@ -1,3 +1,4 @@
+import { RetainedMap } from './components/RetainedWorkspace';
 import { savedDepartmentKey } from './utils/providerRecordTrust';
 import {WorkspaceIcon} from './components/design/WorkspaceIcon';
 import {PwaControls, PwaStatusBanner} from './pwa/PwaControls';
@@ -1115,6 +1116,7 @@ export default function App() {
       )}
       <main data-laptop-density={activeTab === 'home' ? undefined : 'compact'} className="workspace-grid-shell flex-1 w-full max-w-[1640px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 pb-24 md:pb-6 min-w-0">
 
+        {!currentActive && (activeTab === 'home' || isTerritoryTab(activeTab) || ['map','google_maps','geo','gis','states_directory'].includes(activeTab)) && <RetainedMap state={globalState} />}
         {!currentActive && activeTab === 'settings' && <div className="pwa-settings-panel"><PwaControls /></div>}
         {!currentActive && !['home','reports','settings'].includes(activeTab) && ['reports','settings'].includes(primaryWorkspaceFor(activeTab)) && <button className="workspace-text-button" onClick={()=>handleNavigateTab(primaryWorkspaceFor(activeTab))}>← Back to {primaryWorkspaceFor(activeTab)==='settings'?'Settings':'Reports'}</button>}
         {!currentActive && activeTab !== 'home' && (
@@ -1361,7 +1363,7 @@ export default function App() {
         {/* Predictive Lead Queue (Accounts Workspace) */}
         {activeTab === 'queue' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public registry listings and saved Replit agency profiles together. Public source records are separate from saved profiles.</p></section>
+            <section className="pi-surface p-3 mb-3 text-sm"><p>Search the public registry. Authorized workspace members can also search saved profiles and private map locations.</p></section>
             <ReviewedAccountPriorityQueue agencies={agencies} onOpenAgency={handleOpenAgencyProfile} onCreateTask={createFollowUp}/>
             <PredictiveLeadQueue
               agencies={agencies}

@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 /**
  * Append-only, agency + individual-field review history.
  * Browser-local, named attribution; not authenticated identity or cloud sync.
@@ -34,7 +35,7 @@ export const safeSourceUrl = (value?: string): string | undefined => {
 };
 function storage(): StorageLike {
   if (typeof window === 'undefined') throw new Error('Review storage is unavailable.');
-  return window.localStorage;
+  return workspaceStore();
 }
 function validate(entry: FactReviewEntry): boolean {
   if(typeof entry?.fieldId==='string'&&entry.fieldId.startsWith('directory-check/')){

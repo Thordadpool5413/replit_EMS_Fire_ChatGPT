@@ -1,3 +1,4 @@
+import { workspaceStore } from './privateSession';
 import { matchesAgencyScope } from '../utils/providerRecordTrust';
 import { providerDisplayZip } from './providerLocation';
 // Legacy geography-derived and illustrative provider records are not loaded in production.
@@ -60,7 +61,7 @@ const LEGACY_VERIFIED_KEYS = [
  */
 function verifiedCacheKey(): string {
   let session = 'visitor';
-  try { session = sessionStorage.getItem('ems_authenticated_user') || 'visitor'; } catch {}
+  try { session = workspaceStore(true).getItem('ems_authenticated_user') || 'visitor'; } catch {}
   return LIVE_VERIFIED_STORAGE_KEY + '_' + encodeURIComponent(session);
 }
 
@@ -96,9 +97,9 @@ class NationalProviderDatabaseService {
     if (typeof window === 'undefined') return {};
     try {
       for (const k of LEGACY_VERIFIED_KEYS) {
-        window.localStorage.removeItem(k);
+        workspaceStore().removeItem(k);
       }
-      const raw = window.localStorage.getItem(verifiedCacheKey());
+      const raw = workspaceStore().getItem(verifiedCacheKey());
       return raw ? JSON.parse(raw) : {};
     } catch {
       return {};
@@ -164,7 +165,7 @@ class NationalProviderDatabaseService {
             factEvidence: updated.factEvidence,
             keyContacts: updated.keyContacts,
           };
-          window.localStorage.setItem(verifiedCacheKey(), JSON.stringify(current));
+          workspaceStore().setItem(verifiedCacheKey(), JSON.stringify(current));
         } else {
           // P0 Protection: Do NOT delete user-entered or previously source-backed data on failed/timeout verification.
           // Preserve existing identifiers and record the verification attempt.
@@ -174,7 +175,7 @@ class NationalProviderDatabaseService {
               isVerifiedRecord: false,
               verificationAttempt: updated.verificationAttempt || current[agencyId]?.verificationAttempt,
             };
-            window.localStorage.setItem(verifiedCacheKey(), JSON.stringify(current));
+            workspaceStore().setItem(verifiedCacheKey(), JSON.stringify(current));
           }
         }
       } catch {

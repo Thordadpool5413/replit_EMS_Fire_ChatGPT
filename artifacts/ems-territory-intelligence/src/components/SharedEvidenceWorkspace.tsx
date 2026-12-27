@@ -1,3 +1,4 @@
+import { endWorkspace } from '../services/privateSession';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth, type AuthUser } from '@workspace/replit-auth-web';
 import type { Agency } from '../types';
@@ -23,7 +24,7 @@ export function SharedEvidenceWorkspace({ agencies, view='research', onOpenAgenc
       !session ? <button type="button" className="workspace-button" onClick={() => { try { setSession(openEvidenceSession()); } catch (e) { setError(message(e)); } }}>Open shared workspace</button> :
       isLoading ? <p role="status">Checking sign-in…</p> :
       !isAuthenticated || !user ? <button type="button" className="workspace-button" onClick={login}>Sign in</button> :
-      <><div className="flex flex-wrap items-center gap-2"><span className="text-sm break-all">{user.email ?? 'Signed-in member'}</span><button type="button" className="workspace-button" onClick={logout}>Sign out</button></div>
+      <><div className="flex flex-wrap items-center gap-2"><span className="text-sm break-all">{user.email ?? 'Signed-in member'}</span><button type="button" className="workspace-button" onClick={() => { endWorkspace(true); logout(); }}>Sign out</button></div>
       <MemberWorkspace key={user.id} session={session} user={user} agencies={agencies} view={view} onOpenAgency={onOpenAgency}/></>}
     {error && <p role="alert" className="text-sm break-words">{error}</p>}
   </section>;

@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import { documentedPlanningEstimate } from '../utils/territoryCommercialValues';
 import { providerDisplayZip } from '../services/providerLocation';
 import { useQuery } from '@tanstack/react-query';
@@ -154,7 +155,7 @@ const defaultDirectorySessionState: DirectorySessionState = {
 
 function readDirectorySessionState(): DirectorySessionState {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(DIRECTORY_SESSION_KEY) || '{}') as Partial<DirectorySessionState>;
+    const stored = JSON.parse(workspaceStore(true).getItem(DIRECTORY_SESSION_KEY) || '{}') as Partial<DirectorySessionState>;
     return {
       query: typeof stored.query === 'string' ? stored.query : defaultDirectorySessionState.query,
       stateFilter: typeof stored.stateFilter === 'string' ? stored.stateFilter : defaultDirectorySessionState.stateFilter,
@@ -296,7 +297,7 @@ export const NationalGeographicExplorer: React.FC<NationalGeographicExplorerProp
 
   React.useEffect(() => {
     try {
-      sessionStorage.setItem(DIRECTORY_SESSION_KEY, JSON.stringify({
+      workspaceStore(true).setItem(DIRECTORY_SESSION_KEY, JSON.stringify({
         query: zipSearchQuery,
         stateFilter: stateFilterInput,
         cityFilter: cityFilterInput,

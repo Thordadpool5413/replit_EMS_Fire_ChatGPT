@@ -1,3 +1,4 @@
+import { workspaceStore } from '../services/privateSession';
 import { matchesAgencyScope } from '../utils/providerRecordTrust';
 import {useNationalSourceDirectory} from '../hooks/useNationalSourceDirectory';
 import {NationalSourceDirectory} from './NationalSourceDirectory';
@@ -98,7 +99,7 @@ type StateMapRegion = 'All' | 'Northeast' | 'Midwest' | 'South' | 'West';
 const readMapPreference = (key: string, fallback: string) => {
   try {
     if (typeof window === 'undefined') return fallback;
-    return window.sessionStorage.getItem(`ems-map-${key}`) ?? fallback;
+    return workspaceStore(true).getItem(`ems-map-${key}`) ?? fallback;
   } catch {
     return fallback;
   }
@@ -107,7 +108,7 @@ const readMapPreference = (key: string, fallback: string) => {
 const saveMapPreference = (key: string, value: string) => {
   try {
     if (typeof window === 'undefined') return;
-    window.sessionStorage.setItem(`ems-map-${key}`, value);
+    workspaceStore(true).setItem(`ems-map-${key}`, value);
   } catch {
     // Keep the map usable when browser storage is unavailable.
   }

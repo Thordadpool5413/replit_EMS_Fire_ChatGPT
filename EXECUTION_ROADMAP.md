@@ -414,3 +414,7 @@ Keep the public registry usable without login. Verify the saved directory, autho
 ### Concurrent storage readiness
 
 Check the two storage routes together after an idle period and again with a warm pool. Keep the application startup check independent of the storage checks. Confirm the served source before comparing results.
+
+### Private field verification
+
+Use the private Field verification queue to open a specific provider check. Keep field reports separate from published evidence and saved accounts. Reconcile the queue after each private evidence release.

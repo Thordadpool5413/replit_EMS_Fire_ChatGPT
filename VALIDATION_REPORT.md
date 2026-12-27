@@ -711,3 +711,7 @@ The code review used source baseline e1d38ae2. Isolated route, client and sessio
 ### Concurrent storage readiness
 
 An isolated replay against the prior and updated handlers opened two simultaneous leases with a 3,200 ms delay and a 25 ms read. The previous handlers returned 200 and 503. Both updated handlers returned 200. Twelve callers shared a successful recovery after a simulated socket reset. Repeated disconnects, schema and permission errors and an overlong query still returned 503. Nine isolated handler checks passed. The releaseReadiness test suite covers concurrent routes, retry limits, disposal, schema failures and timeouts. Run the Profile presentation workflow on the final revision. Production verification remains independent of this replay.
+
+### Private field verification
+
+Run node --test scripts/test-field-review.mjs for four local groups covering authorization, revisions, subject fields and outcome validation. The retained replay covered all 45,581 profiles and 68,457 points. The independent atlas_field schema requires an owner migration and private task import before enabling the dashboard. Verify access, stale saves and coverage separately on the installed database.

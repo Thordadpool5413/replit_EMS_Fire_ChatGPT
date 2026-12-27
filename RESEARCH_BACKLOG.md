@@ -360,3 +360,7 @@ Reconcile source identifiers, physical sites and dated operator links separately
 ### Concurrent storage readiness
 
 The original isolated readiness failure has no conclusive timing trace. On recurrence, correlate the release and route with the connection or query stage, elapsed time, attempt count and outcome. Keep raw exceptions, credentials and records out of probe diagnostics.
+
+### Private field verification
+
+Missing staffing agreements, recipient identifiers, inventory dates and clinical count pairs remain open. Use the dated source and follow-up fields. Do not propagate a field observation across agencies or into public coverage.

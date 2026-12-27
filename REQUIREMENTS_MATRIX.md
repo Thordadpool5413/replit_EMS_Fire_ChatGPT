@@ -378,3 +378,7 @@ SECURITY-055 and DISPLAY-036 remain in progress. The protected workspace require
 ### Concurrent storage readiness
 
 Both storage checks must complete a fresh schema read. A busy or connecting client cannot be counted as available. Permit one replacement lease for specified transient disconnects inside the same deadline. Preserve failure on persistent errors, timeouts, missing columns and denied access. Idle connection errors should leave the process available.
+
+### Private field verification
+
+SECURITY-055 and DISPLAY-036 remain in progress. FieldReview.tsx shows current workspace reports to members. Only same-origin editors with a matching workspace identity can append a revision. A field confirmation changes assigned check completion only.

@@ -1,3 +1,4 @@
+import { FieldQueue, ProfileChecks } from "./FieldReview";
 import {workspaceId} from "../services/privateSession";
 import { createElement as h, useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -256,6 +257,7 @@ function Selector({principal,initial}:{principal:string;initial:string}){
   const [state,select]=useState(states.includes(initial)?initial:'');
   const [open,toggle]=useState(false);
   return h('section',{className:panel,'aria-label':'Workspace locations'},
+    h(FieldQueue,{principal,states,initial}),
     h('button',{type:'button',className:button,'aria-expanded':open,onClick:()=>toggle(!open)},open?'Hide workspace map':'Show workspace map'),
     open && h('label',{className:'block'},'State or district ',h('select',{value:state,className:button,onChange:(e:ChangeEvent<HTMLSelectElement>)=>select(e.target.value)},
       h('option',{value:''},'Choose a state'),...states.map(s=>h('option',{key:s,value:s},s)))),
@@ -275,5 +277,6 @@ export function RetainedProfile({record}:{record:ProviderProfileRef}){
   if(!principal)return null;
   const slug=record.source+'/'+record.id;
   return h('section',{className:panel,'aria-label':'Private provider record'},
+    h(ProfileChecks,{principal,state:record.state,slug,key:principal+record.state+slug}),
     h(Request,{key:principal+record.state+'/'+slug,principal,state:record.state,slug}));
 }

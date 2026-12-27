@@ -5420,6 +5420,12 @@
     "source": "artifacts/api-server/src/routes/retainedWorkspace.ts",
     "profile": "GET /api/agencies/retained/{state}/{encodedSlug}",
     "map": "GET /api/agencies/retained/{state}",
+    "fieldReview": {
+      "component": "artifacts/ems-territory-intelligence/src/components/FieldReview.tsx",
+      "source": "artifacts/api-server/src/routes/fieldReview.ts",
+      "storage": ["atlas_field.tasks", "atlas_field.reviews"],
+      "scope": "Signed-in workspace only. Editor revisions track operator, oversight, leadership, fleet, grant and aggregate clinical checks separately from imported evidence."
+    },
     "storage": [
       "atlas_private.profiles",
       "atlas_private.maps"

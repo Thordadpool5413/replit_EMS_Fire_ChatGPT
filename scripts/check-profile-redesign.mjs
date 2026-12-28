@@ -1,3 +1,4 @@
+import {memberPreview} from './isolated-member-preview.mjs';
 import { trackReads, reconcileSuites } from './retained-browser-coverage.mjs';
 /** Read-only responsive checks against a production build. Never submit profile forms. */
 import assert from 'node:assert/strict';
@@ -409,7 +410,7 @@ try {
     registryIdentity:{...fixture.registryIdentity,identifier:'09105',name:review.registryName,stateCode:'MN',city,countyName:'Carlton County',countyFips:review.registryCounty,address:street,postalCode:zip,sourceDate:review.registrySourceDate,retrievedAt:review.registrySourceDate}};
   const isolated=JSON.stringify([[account.id,{record:account}]]);
   const seedKey='zoll_pulseiq_custom_agencies_v8';
-  const seed='if(location.origin==='+JSON.stringify(testOrigin)+'){sessionStorage.clear();localStorage.setItem('+JSON.stringify(seedKey)+',location.search==="?reviewCase=MN"?'+JSON.stringify(isolated)+':'+JSON.stringify(JSON.stringify(entries))+');}';
+  const seed=memberPreview(testOrigin,entries,JSON.parse(isolated));
   await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:seed});
   await cdp.send('Page.navigate',{url:new URL('?reviewCase=MN',base).href});
   await openAgencyDirectory();
@@ -426,6 +427,7 @@ try {
     await waitFor(cdp,'document.querySelector("[data-testid=tps-working-plan] select")?.options.length===5','four TPS product choices on the matched account',60000);
   }
   await openTps();
+  assert.equal(await ev('Boolean(window.__atlasAttemptedWrite || sessionStorage.getItem("atlas-preview-write"))'),false,'Read-only account fixture');
   const savedAccountBefore=await ev('localStorage.getItem('+JSON.stringify(seedKey)+')');
   for(const family of ['aed','cpr','ventilator','monitor']){
     await ev('(()=>{const s=document.querySelector("[data-testid=tps-working-plan] select");s.value='+JSON.stringify(family)+';s.dispatchEvent(new Event("change",{bubbles:true}))})()');

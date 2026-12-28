@@ -5,7 +5,7 @@ import { EMPTY_TM_PROFILE, stableTmSnapshot, type TmProfileEvent } from './tmPro
 import {
   buildTmCoverage,
   buildTmWorklist,
-  isTmFieldVerified,
+  isTmFieldVerified, savedReferences,
   TM_DIRECTORY_SNAPSHOT,
 } from './tmFieldwork';
 
@@ -129,4 +129,11 @@ test('an edited snapshot or dispute removes confirmed credit',()=>{
  assert.equal(count(event),1);
  assert.equal(count({...event,valueSnapshot:'stale'}),0);
  assert.equal(count({...event,action:'flag'}),0);
+});
+test('source references remain distinct from confirmed values',()=>{
+ const ref={sourceName:'Sample',sourceRecordId:'1',reportingPeriod:'2024'};
+ const a=agency({factEvidence:{aedFleet:ref,cmsClaims:ref},sourceFacts:[{fieldKey:'aedFleet',...ref}]});
+ assert.equal(savedReferences(a).length,2);
+ assert.equal(savedReferences(a).find(r=>r.key==='aedFleet')?.category,'equipment');
+ assert.equal(buildTmCoverage([a],'all',TM_DIRECTORY_SNAPSHOT).overall.verifiedNumerator,0);
 });

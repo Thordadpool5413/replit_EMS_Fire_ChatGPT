@@ -1339,6 +1339,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {showTmWorkspace && onSaveTmProfile && onScheduleTmFollowUp && (
             <React.Suspense fallback={<p role="status" className="text-xs text-slate-500">Loading private saved-profile tools…</p>}>
               <TmProviderWorkflowPanel
+                account={rawAgency}
                 profile={agency.workspaceProfile ?? {
                   operator: null,
                   agreements: [],

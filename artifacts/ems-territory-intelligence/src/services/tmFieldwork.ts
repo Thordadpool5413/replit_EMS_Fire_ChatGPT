@@ -131,7 +131,7 @@ export const TM_GAP_TYPES = [
   { value: 'conflict', label: 'Conflicting evidence' },
 ] as const;
 
-const fieldLabels: Record<TmProfileField, string> = {
+export const fieldLabels: Record<TmProfileField, string> = {
   operator: 'Operating provider',
   agreements: 'Operator agreements',
   staffing: 'Station staffing',
@@ -141,14 +141,14 @@ const fieldLabels: Record<TmProfileField, string> = {
   outcomes: 'Aggregate outcomes',
 };
 
-const fieldEvidenceKeys: Record<TmProfileField, string[]> = {
+export const fieldEvidenceKeys: Record<TmProfileField, string[]> = {
   operator: ['departmentRegistry', 'providerAddress', 'agencyLeadership'],
   agreements: ['operationalVolumeContracts'],
   staffing: ['frontlineApparatusStations', 'apparatusBreakdown', 'stationCount'],
   leaders: ['agencyLeadership', 'decisionMakers'],
   grantRecipients: ['federalGrant'],
-  equipment: ['aedFleet', 'defibrillatorBiomedicalFleet', 'verifiedHardware', 'maintenanceContracts'],
-  outcomes: ['clinicalOutcomes'],
+  equipment: ['aedFleet', 'defibrillatorBiomedicalFleet', 'verifiedHardware', 'maintenanceContracts', 'equipmentSuppliers', 'monitorModelTransition'],
+  outcomes: ['clinicalOutcomes','receivingHospitalStemi'],
 };
 
 const questions: Record<TmProfileField, string> = {
@@ -232,6 +232,24 @@ function assess(agency:Agency,field:TmProfileField,day:string,valid:boolean) {
   const gaps=checks.filter(([,ok])=>!ok || !supported).map(([label])=>label);
   const facts=checks.length-gaps.length;
   return {checks,gaps,facts,confirmed:accepted?facts:0,complete:accepted&&!gaps.length};
+}
+
+export function reviewSummary(agency:Agency,field:TmProfileField,day=todayUtc()){
+  return assess(agency,field,day,validateTmProfile(profileOf(agency)).length===0);
+}
+
+export function savedReferences(agency:Agency){
+  const refs:{key:string;name:string;id:string;period:string;category?:TmProfileField}[]=[];
+  const seen=new Set<string>();
+  function add(key:string,name?:string,id?:string,period?:string){
+    const signature=JSON.stringify([key,name,id,period]);
+    if(!name?.trim() || !id?.trim() || seen.has(signature)) return;
+    seen.add(signature);
+    refs.push({key,name,id,period:period||'Period unknown',category:TM_PROFILE_FIELDS.find(f=>fieldEvidenceKeys[f].includes(key))});
+  }
+  for(const [key,r] of Object.entries(agency.factEvidence||{}))if(r)add(key,r.sourceName,r.sourceRecordId,r.reportingPeriod);
+  for(const r of agency.sourceFacts||[])add(r.fieldKey,r.sourceName,r.sourceRecordId,r.reportingPeriod);
+  return refs;
 }
 
 function latestEvent(agency: Agency, field: TmProfileField): TmProfileEvent | undefined {
@@ -447,9 +465,7 @@ export function buildTmCoverage(
 ): { rows: TmCoverageRow[]; overall: TmOverallCoverage } {
   const territory = selectedTerritory && selectedTerritory !== 'all' &&
     selectedTerritory !== 'All saved providers' ? selectedTerritory.toUpperCase() : 'all';
-  const scoped = territory === 'all'
-    ? agencies
-    : agencies.filter((agency) => agency.stateCode.toUpperCase() === territory);
+  const scoped = agencies.filter(a=>territoryMatches(a,territory));
   const distinct=[...new Map(scoped.map(a=>[a.id,a])).values()];
   const valid=new Set(distinct.filter(a=>!validateTmProfile(profileOf(a)).length));
   const rows = TM_PROFILE_FIELDS.map((field) => {

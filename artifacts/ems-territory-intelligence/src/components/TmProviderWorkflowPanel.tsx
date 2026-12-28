@@ -1,4 +1,5 @@
-import { savedChecks, TM_PROFILE_FIELDS, outcomeMeasures } from '../services/tmFieldwork';
+import type { Agency } from '../types';
+import { reviewSummary, savedReferences, fieldLabels, TM_PROFILE_FIELDS, outcomeMeasures } from '../services/tmFieldwork';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -225,14 +226,15 @@ const SourceFields = ({
 };
 
 export const TmProviderWorkflowPanel = ({
-  profile,
+  account, profile,
   events,
   role,
   isSaving,
   error,
   onSave,
   onScheduleFollowUp,
-}: TmProfilePanelProps) => {
+}: TmProfilePanelProps & {account:Agency}) => {
+  const references=useMemo(()=>savedReferences(account),[account]);
   const [isOpen, setIsOpen] = useState(true);
   const [reviewDrafts, setReviewDrafts] = useState<ReviewDrafts>(freshReviews);
   const [reviewErrors, setReviewErrors] = useState<Partial<Record<TmProfileField, string>>>({});
@@ -385,14 +387,19 @@ export const TmProviderWorkflowPanel = ({
             <summary className="font-semibold">What to check next</summary>
             <p>Based on saved values. Review the source and dates before confirming. Use the provider field checks for site, finance and service details.</p>
             {TM_PROFILE_FIELDS.map(field=>{
-              const gaps=savedChecks(profile,field).filter(([,ok])=>!ok);
-              const review=latestByField.get(field);
-              const accepted=review && review.action!=='flag' && review.valueSnapshot===stableTmSnapshot(profile[field]);
+              const {gaps,complete,confirmed,checks}=reviewSummary(account,field);
               return <div key={field} className="my-2 border-t pt-2">
-                <strong>{field==='grantRecipients'?'Grant recipient':field}</strong>
-                <p>{gaps.length?gaps.map(([label])=>label).join(' · '):accepted?'Reviewed saved values':'Review the saved source'}</p>
+                <strong>{fieldLabels[field]} · {confirmed}/{checks.length} confirmed</strong>
+                <p>{gaps.length?gaps.join(' · '):complete?'Reviewed saved values':'Review the saved source'}</p>
               </div>;
             })}
+            {references.length>0&&<details><summary>Review {references.length} saved source references</summary>
+              <p>Use each reference to investigate its original scope. A source link alone gives no confirmation credit.</p>
+              {references.map((r,i)=><div key={i} className="my-2 break-words border-t pt-2">
+                <strong>{r.category?fieldLabels[r.category]:'Other retained evidence'} · {r.key}</strong>
+                <p>{r.name} · {r.period} · {r.id}</p>
+              </div>)}
+            </details>}
           </details>
           {error && <div className="tmwp__alert" role="alert" data-testid="status-profile-error"><CircleAlert size={16} />{error}</div>}
           {submitError && <div className="tmwp__alert" role="alert" data-testid="status-profile-validation-error"><CircleAlert size={16} />{submitError}</div>}

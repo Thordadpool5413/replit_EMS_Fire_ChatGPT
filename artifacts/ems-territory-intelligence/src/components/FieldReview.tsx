@@ -132,7 +132,7 @@ const box='my-3 space-y-3 rounded-xl border border-teal-300 bg-teal-50 p-3 text-
 type Item={state:string;slug:string;name:string;label:string;task:string;topic:string;priority:number;status?:string;due?:string};
 type Review={task:string;revision:number;recorded:string;entry:Record<string,string>};
 type Provider={state:string;slug:string;name:string;sites:number;reports:{task:string;entry:Record<string,string>}[]};
-type DirectoryPage={coverage:{state:string;providers:number;confirmed:number}[];items:Provider[];total:number;mapped:number;locations:number;reviewed:number};
+type DirectoryPage={fieldCounts?:{state:string;topic:string;field:string;providers:number}[];coverage:{state:string;providers:number;confirmed:number}[];items:Provider[];total:number;mapped:number;locations:number;reviewed:number};
 type ShowMap=(state:string,slug:string)=>void;
 type Sections={title:string;items:string[]}[];
 const reviewTopics=new Map([
@@ -167,7 +167,7 @@ function Load({path,principal,profile,move,sections}:{sections?:Sections;move?:(
   return ()=>ctrl.abort();
  },[path,principal,version,profile]);
  function reload(message:string,task?:string){remember(task);notice(message);set(undefined);fail(false);refresh(v=>v+1)}
- if(failed)return <button type="button" className={action} onClick={()=>reload('')}>Checks unavailable · Retry</button>;
+ if(failed)return <div role="alert"><p>Review records could not be loaded. No completion count is available. Existing source material is separate.</p><button type="button" className={action} onClick={()=>reload('')}>Checks unavailable · Retry</button></div>;
  if(!result)return <p role="status">Loading checks…</p>;
  if(profile)return <>{saved&&<p role="status">{saved}</p>}<Profile sections={sections||[]} active={active} result={result} path={path} principal={principal} reload={reload}/></>;
  const {done,total,flagged,items}=result;
@@ -185,14 +185,42 @@ function Load({path,principal,profile,move,sections}:{sections?:Sections;move?:(
  <div className="flex flex-wrap gap-2"><button type="button" className={action} disabled={!page} onClick={()=>move?.(page-1)}>Previous</button>
  <button type="button" className={action} disabled={page*20+items.length>=total-done} onClick={()=>move?.(page+1)}>Next 20</button></div> </>;
 }
+function ReportCounts({data,topic}:{data:DirectoryPage;topic:string}){
+ if(!data.fieldCounts)return <p>Field counts unavailable in this deployment.</p>;
+ const counts=new Map<string,number>();
+ for(const r of data.fieldCounts){
+   const key=r.topic+'.'+r.field;
+   counts.set(key,(counts.get(key)||0)+r.providers);
+ }
+ const total=data.coverage.reduce((sum,b)=>sum+Number(b.providers),0);
+ if(!total)return <p>No eligible search results.</p>;
+ return <details><summary>Fields reported across {total.toLocaleString()} providers</summary>
+  <p>Before filtering by review status. Each provider counts once per reported field. Dated reports can be historical. A missing report does not mean zero.</p>
+  {Object.keys(fields).filter(t=>topic==='all'||topic===t).map(t=>
+   <details key={t} className="my-2 rounded border bg-white p-2"><summary>{topics[t]}</summary>
+    {[...fields[t],...(supplements[t]||[])].map(k=>{
+      const value=counts.get(t+'.'+k)||0;
+      return <div className="flex flex-wrap justify-between gap-1 border-t py-1" key={k}><span>{labels[k]}</span>
+       <span>{value.toLocaleString()} reported · {(total-value).toLocaleString()} missing</span></div>;
+    })}
+   </details>)}
+ </details>;
+}
 function Directory({state,principal,onMap}:{state:string;principal:string;onMap:ShowMap}){
  const [page,move]=useState(0),[params,search]=useState(''),[error,warn]=useState('');
  const [data,set]=useState<DirectoryPage>();
+ useEffect(()=>{
+   const update=()=>{if(params){set(undefined);warn('');const next=new URLSearchParams(params);next.set('refresh',String(Date.now()));search(next.toString())}};
+   window.addEventListener('atlas-review-updated',update);
+   window.addEventListener('focus',update);
+   return ()=>{window.removeEventListener('atlas-review-updated',update);window.removeEventListener('focus',update)};
+ },[params]);
  function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=new FormData(e.currentTarget);
   const value=(k:string)=>String(form.get(k)||'').trim();
   const from=value('from'),to=value('to');
+  if(value('attribute')&&!value('q')){warn('Enter a search value for the selected field.');return}
   if((from||to)&&(!from||!to||from>to)){warn('Enter both replacement years in order.');return}
   if(value('scope')==='missing'&&(from||to||value('q'))){warn('Clear the search text and replacement years to find gaps.');return}
   warn('');move(0);set(undefined);
@@ -221,6 +249,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  {error?<p role="alert">{error}</p>:params&&!data?<p role="status">Searching…</p>:null}
  {data&&<>
  <p role="status">{data.total} providers · {data.reviewed} with matching confirmations · {data.mapped} mapped · {data.locations} locations</p>
+ <ReportCounts data={data} topic={new URLSearchParams(params).get("topic")||"all"}/>
  <details><summary>Confirmation coverage by state</summary>
  <p>Each profile counts once. A confirmation means at least one current report meets the submitted filters. Missing confirmation does not establish absence. County filters use explicit site codes only.</p>
  {data.coverage.map(b=><p key={b.state}><strong>{b.state}</strong> · {b.confirmed} of {b.providers} confirmed · {b.providers-b.confirmed} without matching reports</p>)}
@@ -317,6 +346,7 @@ function Profile({result,path,principal,reload,active,sections}:{sections:Sectio
   lock(true);warn('');
   try{
    await request(path,principal,JSON.stringify({task:item.task,revision:prior?.revision||0,entry}));
+   window.dispatchEvent(new Event('atlas-review-updated'));
    reload('Review saved.',item.task);
   }catch(err){
    warn(err instanceof Error&&err.message==='409'?'This check changed. Reopen it before saving.':err instanceof Error&&err.message==='400'?'Check dates and counts. Include currency with amounts, a year with volumes and a start date with appointment end dates.':'Save unverified. Reopen to check before retrying.');

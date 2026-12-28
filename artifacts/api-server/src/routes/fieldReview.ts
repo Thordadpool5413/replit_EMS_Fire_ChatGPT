@@ -174,6 +174,15 @@ const directory = `WITH candidates AS (
 ), selected AS (
  SELECT * FROM candidates WHERE CASE WHEN $8='missing' THEN jsonb_array_length(reports)=0
  WHEN $8='confirmed' OR $4<>'' THEN jsonb_array_length(reports)>0 ELSE true END
+), field_totals AS (
+ SELECT c.state,report->'entry'->>'topic' AS topic,pair.key AS field,
+ count(DISTINCT c.slug)::int AS providers
+ FROM candidates c
+ CROSS JOIN LATERAL jsonb_array_elements(c.reports) AS records(report)
+ CROSS JOIN LATERAL jsonb_each_text(report->'entry') AS pair
+ WHERE pair.key NOT IN ('status','topic','source','observed','note','due')
+ AND lower(btrim(pair.value)) NOT IN ('','unknown','not reported','unreported','n/a','none','tbd','-')
+ GROUP BY c.state,report->'entry'->>'topic',pair.key
 ), by_state AS (
  SELECT state,count(*) AS providers,count(*) FILTER(WHERE jsonb_array_length(reports)>0) AS confirmed
  FROM candidates GROUP BY state
@@ -182,6 +191,7 @@ SELECT count(*)::int AS total, count(*) FILTER (WHERE sites>0)::int AS mapped,
  coalesce(sum(sites),0)::int AS locations,
  count(*) FILTER(WHERE jsonb_array_length(reports)>0)::int AS reviewed,
  (SELECT coalesce(json_agg(b ORDER BY state),'[]') FROM by_state b) AS coverage,
+ (SELECT coalesce(json_agg(f ORDER BY state,topic,field),'[]') FROM field_totals f) AS "fieldCounts",
  (SELECT coalesce(json_agg(s),'[]') FROM
  (SELECT * FROM selected ORDER BY name,state,slug LIMIT 20 OFFSET $6) s) AS items FROM selected`;
 

@@ -25,19 +25,24 @@ EXECUTE link('FL','registry/example',1,'sample','example',1,'withdrawn','fixture
 EXECUTE decision('FL','registry/example') \gset link_
 SELECT 1 / ( :link_revision=2 AND :'link_decision'='withdrawn' AND json_array_length(:'state_routes'::json)=1 )::integer;
 PREPARE record_report(text,text,text,integer,text,jsonb) AS ${insert};
-PREPARE find_report(text,text,text,text,text,integer,text,text) AS ${directory};
+PREPARE find_report(text,text,text,text,text,integer,text,text,text) AS ${directory};
 PREPARE queue(text,text,integer) AS ${listing};
 PREPARE versions(text,text) AS ${history};
-EXECUTE record_report('FL','registry/example','extra-fleet',0,'fixture','{"topic":"fleet","status":"confirmed","equipment":"Test model","replacement":"2028"}');
-EXECUTE find_report('ALL','fleet','model','2028','2028',0,'','confirmed') \gset first_
-EXECUTE find_report('ALL','all','','','',0,'','all') \gset all_
+EXECUTE record_report('FL','registry/example','extra-fleet',0,'fixture','{"topic":"fleet","status":"confirmed","equipment":"Test model","model":"Monitor","replacement":"2028"}');
+EXECUTE find_report('ALL','fleet','model','2028','2028',0,'','confirmed','') \gset first_
+EXECUTE find_report('FL','fleet','monitor','','',0,'','confirmed','model') \gset typed_
+SELECT 1 / (:typed_total=1 AND EXISTS (
+ SELECT FROM json_array_elements(:'typed_fieldCounts'::json) v
+ WHERE v->>'field'='model' AND v->>'topic'='fleet' AND v->>'providers'='1'
+))::integer;
+EXECUTE find_report('ALL','all','','','',0,'','all','') \gset all_
 EXECUTE record_report('FL','registry/example','extra-fleet',1,'fixture','{"topic":"fleet","status":"disputed"}');
-EXECUTE find_report('ALL','fleet','model','2028','2028',0,'','confirmed') \gset last_
-EXECUTE find_report('ALL','fleet','','','',0,'12009','missing') \gset gap_
+EXECUTE find_report('ALL','fleet','model','2028','2028',0,'','confirmed','') \gset last_
+EXECUTE find_report('ALL','fleet','','','',0,'12009','missing','') \gset gap_
 SELECT 1 / (:gap_total=1 AND :gap_mapped=1 AND (:'gap_coverage'::json->0->>'confirmed')::integer=0)::integer;
 EXECUTE queue('ALL','all',0) \gset queue_
 EXECUTE versions('FL','registry/example') \gset history_
-SELECT 1 / ( :first_total=1 AND :first_mapped=1 AND :all_total=2 AND :all_locations=2 AND :last_total=0
+SELECT 1 / ( :first_total=1 AND :first_mapped=1 AND :all_total=2 AND :all_locations=2 AND :last_total=0 AND json_array_length(:'last_fieldCounts'::json)=0
  AND :queue_total=1 AND :queue_done=0 AND json_array_length(:'history_reviews'::json)=2 )::integer;
 ROLLBACK;
 `;

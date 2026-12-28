@@ -5,7 +5,7 @@ import { EMPTY_TM_PROFILE, stableTmSnapshot, type TmProfileEvent } from './tmPro
 import {
   buildTmCoverage,
   buildTmWorklist,
-  isTmFieldVerified,
+  isTmFieldVerified, savedReferences,
   TM_DIRECTORY_SNAPSHOT,
 } from './tmFieldwork';
 
@@ -76,12 +76,12 @@ test('verification requires a matching snapshot and counts each agency-field onc
       eventFor(profile, 'staffing', 'confirm', 2),
     ],
   });
-  assert.equal(isTmFieldVerified(value, 'staffing'), true);
-  const coverage = buildTmCoverage([value], 'all', TM_DIRECTORY_SNAPSHOT);
+  assert.equal(isTmFieldVerified(value, 'staffing'), false);
+  const coverage = buildTmCoverage([value,value], 'all', TM_DIRECTORY_SNAPSHOT, '2026-01-12');
   const row = coverage.rows.find((item) => item.field === 'staffing');
-  assert.equal(row?.numerator, 1);
-  assert.equal(row?.denominator, 1);
-  assert.equal(coverage.overall.verifiedDenominator, 7);
+  assert.equal(row?.numerator, 0);
+  assert.equal(row?.denominator, 2);
+  assert.equal(coverage.overall.verifiedDenominator, 20);
 
   const stale = agency({
     workspaceProfile: profile,
@@ -99,4 +99,41 @@ test('coverage separates private saved facts from the dated public route snapsho
   assert.equal(result.overall.factualDenominator, 1);
   assert.equal(result.overall.directoryProfiles, 45581);
   assert.equal(result.overall.directorySnapshotDate, '2026-12-02');
+});
+
+test('one model cannot clear missing lifecycle fields or other clinical cohorts',()=>{
+  const p={...EMPTY_TM_PROFILE,
+    equipment:[{id:'1',model:'Sample',quantity:null,ownership:'unknown' as const,deployment:'unknown' as const,replacementDateStatus:'unknown' as const,source}],
+    outcomes:[{id:'2',measure:'ROSC',cohort:'Adults',periodStart:'2024-01-01',periodEnd:'2024-12-31',numerator:0,denominator:7,source}]};
+  const a=agency({workspaceProfile:p,_tmProfileEvents:[eventFor(p,'equipment','confirm'),eventFor(p,'outcomes','confirm')]});
+  const result=buildTmCoverage([a,a],'FL',TM_DIRECTORY_SNAPSHOT,'2026-02-01');
+  assert.equal(result.overall.verifiedNumerator,2);
+  assert.equal(result.overall.verifiedDenominator,20);
+  assert.equal(result.overall.supportedNumerator,2);
+  assert.match(buildTmWorklist([a],'FL','equipment','2026-02-01')[0].question,/Ownership/);
+  assert.match(buildTmWorklist([a],'FL','outcomes','2026-02-01')[0].question,/Pediatric/);
+  assert.equal(buildTmCoverage([a],'OH',TM_DIRECTORY_SNAPSHOT).overall.verifiedDenominator,0);
+});
+test('ended appointments and expired agreements remain visible as gaps',()=>{
+ const old={name:'Sample',effectiveFrom:'2019-01-01',effectiveTo:'2020-12-31',source};
+ const p={...EMPTY_TM_PROFILE,agreements:[{...old,id:'a',status:'expired' as const}],
+   leaders:[{...old,id:'b',role:'medical-director' as const,businessPhone:'555'}],
+   operator:{...old,status:'inactive' as const}};
+ const a=agency({workspaceProfile:p,_tmProfileEvents:[eventFor(p,'leaders','confirm'),eventFor(p,'agreements','confirm'),eventFor(p,'operator','confirm')]});
+ assert.equal(buildTmCoverage([a],'all',TM_DIRECTORY_SNAPSHOT,'2026-02-01').overall.verifiedNumerator,0);
+});
+test('an edited snapshot or dispute removes confirmed credit',()=>{
+ const p={...EMPTY_TM_PROFILE,operator:{name:'Sample',effectiveFrom:'2025-01-01',status:'active' as const,source}};
+ const event=eventFor(p,'operator','confirm');
+ const count=(e:TmProfileEvent)=>buildTmCoverage([agency({workspaceProfile:p,_tmProfileEvents:[e]})],'all',TM_DIRECTORY_SNAPSHOT,'2026-02-01').overall.verifiedNumerator;
+ assert.equal(count(event),1);
+ assert.equal(count({...event,valueSnapshot:'stale'}),0);
+ assert.equal(count({...event,action:'flag'}),0);
+});
+test('source references remain distinct from confirmed values',()=>{
+ const ref={sourceName:'Sample',sourceRecordId:'1',reportingPeriod:'2024'};
+ const a=agency({factEvidence:{aedFleet:ref,cmsClaims:ref},sourceFacts:[{fieldKey:'aedFleet',...ref}]});
+ assert.equal(savedReferences(a).length,2);
+ assert.equal(savedReferences(a).find(r=>r.key==='aedFleet')?.category,'equipment');
+ assert.equal(buildTmCoverage([a],'all',TM_DIRECTORY_SNAPSHOT).overall.verifiedNumerator,0);
 });

@@ -1,3 +1,5 @@
+import type { Agency } from '../types';
+import { reviewSummary, savedReferences, fieldLabels, TM_PROFILE_FIELDS, outcomeMeasures } from '../services/tmFieldwork';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -224,14 +226,15 @@ const SourceFields = ({
 };
 
 export const TmProviderWorkflowPanel = ({
-  profile,
+  account, profile,
   events,
   role,
   isSaving,
   error,
   onSave,
   onScheduleFollowUp,
-}: TmProfilePanelProps) => {
+}: TmProfilePanelProps & {account:Agency}) => {
+  const references=useMemo(()=>savedReferences(account),[account]);
   const [isOpen, setIsOpen] = useState(true);
   const [reviewDrafts, setReviewDrafts] = useState<ReviewDrafts>(freshReviews);
   const [reviewErrors, setReviewErrors] = useState<Partial<Record<TmProfileField, string>>>({});
@@ -380,6 +383,24 @@ export const TmProviderWorkflowPanel = ({
             <p>Private saved-profile workspace. This panel is not public directory content. Use business and aggregate information only; do not enter patient-level information.</p>
           </div>
 
+          <details className="rounded-xl border p-3" open>
+            <summary className="font-semibold">What to check next</summary>
+            <p>Based on saved values. Review the source and dates before confirming. Use the provider field checks for site, finance and service details.</p>
+            {TM_PROFILE_FIELDS.map(field=>{
+              const {gaps,complete,confirmed,checks}=reviewSummary(account,field);
+              return <div key={field} className="my-2 border-t pt-2">
+                <strong>{fieldLabels[field]} · {confirmed}/{checks.length} confirmed</strong>
+                <p>{gaps.length?gaps.join(' · '):complete?'Reviewed saved values':'Review the saved source'}</p>
+              </div>;
+            })}
+            {references.length>0&&<details><summary>Review {references.length} saved source references</summary>
+              <p>Use each reference to investigate its original scope. A source link alone gives no confirmation credit.</p>
+              {references.map((r,i)=><div key={i} className="my-2 break-words border-t pt-2">
+                <strong>{r.category?fieldLabels[r.category]:'Other retained evidence'} · {r.key}</strong>
+                <p>{r.name} · {r.period} · {r.id}</p>
+              </div>)}
+            </details>}
+          </details>
           {error && <div className="tmwp__alert" role="alert" data-testid="status-profile-error"><CircleAlert size={16} />{error}</div>}
           {submitError && <div className="tmwp__alert" role="alert" data-testid="status-profile-validation-error"><CircleAlert size={16} />{submitError}</div>}
           {isSaving && (
@@ -604,7 +625,7 @@ export const TmProviderWorkflowPanel = ({
 
                   <section className="tmwp__category" aria-labelledby="tmwp-title-outcomes">
                     <CategoryHeading field="outcomes" title="Aggregate outcomes" status={requiredFieldStatus(profile, 'outcomes')} event={latestByField.get('outcomes')} isCurrent={latestByField.get('outcomes')?.valueSnapshot === stableTmSnapshot(profile.outcomes)} onSchedule={onScheduleFollowUp} disabled={editorLocked} />
-                    <p className="tmwp__section-note">Each measure keeps its own cohort and reporting period. Enter aggregate counts only; never provide patient-level information.</p>
+                    <p className="tmwp__section-note"><datalist id="tm-outcome-options">{outcomeMeasures.map(m=><option key={m} value={m}/>)}</datalist>Choose a listed measure for checklist tracking. Other measures remain in history. Each measure keeps its own cohort and reporting period. Enter aggregate counts only; never provide patient-level information.</p>
                     <div className="tmwp__record-list">
                       {values.outcomes.map((row, index) => {
                         const rate = outcomeRate(row);
@@ -612,7 +633,7 @@ export const TmProviderWorkflowPanel = ({
                           <div className="tmwp__record" key={row.id} data-testid={`card-outcome-${row.id}`}>
                             <RecordTop title={`Outcome measure ${index + 1}`} onRemove={() => removeOutcome(row.id)} testId={`button-remove-outcome-${row.id}`} />
                             <div className="tmwp__fields tmwp__fields--three">
-                              <Field label="Measure"><input value={row.measure} onChange={(event) => updateOutcome(row.id, { measure: event.target.value })} data-testid={`input-outcome-${row.id}-measure`} /></Field>
+                              <Field label="Measure"><input list="tm-outcome-options" value={row.measure} onChange={(event) => updateOutcome(row.id, { measure: event.target.value })} data-testid={`input-outcome-${row.id}-measure`} /></Field>
                               <Field label="Cohort"><input value={row.cohort} onChange={(event) => updateOutcome(row.id, { cohort: event.target.value })} data-testid={`input-outcome-${row.id}-cohort`} /></Field>
                               <DatePair startLabel="Reporting period start" endLabel="Reporting period end" start={row.periodStart} end={row.periodEnd} onStart={(periodStart) => updateOutcome(row.id, { periodStart })} onEnd={(periodEnd) => updateOutcome(row.id, { periodEnd })} prefix={`outcome-${row.id}`} />
                               <Field label="Numerator" hint="Nonnegative whole number.">

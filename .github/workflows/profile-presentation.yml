@@ -210,7 +210,7 @@ jobs:
           [[ "$version" -ge 170000 && "$version" -lt 180000 ]]
           identity=$("$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -XAt -v ON_ERROR_STOP=1 -c "SELECT current_database() || ':' || current_user")
           [[ "$identity" == atlas_ci:atlas_ci ]]
-          node --test scripts/test-field-review.mjs
+          node --test scripts/test-field-review.mjs scripts/test-retained-identity.mjs
           node scripts/test-field-sql.mjs | "$pg_bin/psql" -h 127.0.0.1 -p 5432 -U atlas_ci -d atlas_ci -X -v ON_ERROR_STOP=1
           printf 'DATABASE_URL=%s\nATLAS_EVIDENCE_CI_PASSWORD=%s\n' "$database_url" "$password" >> "$GITHUB_ENV"
       - name: Verify disposable CI credential and target guards

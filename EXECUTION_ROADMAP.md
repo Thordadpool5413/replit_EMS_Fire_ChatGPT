@@ -422,3 +422,5 @@ Use the private Field verification queue to open a specific provider check. Keep
 ### Private report search and history
 
 Connect current editor reports to directory filters, provider review history and map selection. Next reconcile saved agency links in an isolated private restore and check coverage by geography. Keep public coverage separate.
+
+Use Compare saved account and sources on a private profile. Install scripts/atlas-retained-links.sql separately after the field review schema. Runtime needs SELECT and INSERT on identity_events. Preserve events on rollback. Confirm release parity before any nationwide changes.

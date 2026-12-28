@@ -1,3 +1,4 @@
+import { mountIdentity } from "./retainedIdentity";
 import { mountFieldReview } from "./fieldReview";
 import { Router, type ErrorRequestHandler, type IRouter, type RequestHandler } from "express";
 import { pool } from "@workspace/db";
@@ -15,6 +16,7 @@ retained.use((_req, res, next) => {
 });
 retained.use(requireAgencyWorkspace);
 mountFieldReview(retained,states,slugPattern);
+mountIdentity(retained,states,slugPattern);
 
 const read: RequestHandler = async (req, res) => {
   const { state, slug } = req.params;

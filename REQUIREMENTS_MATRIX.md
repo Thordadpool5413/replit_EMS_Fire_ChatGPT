@@ -386,3 +386,5 @@ SECURITY-055 and DISPLAY-036 remain in progress. FieldReview.tsx shows current w
 ### Private report search and history
 
 DISPLAY-036 and SECURITY-055 remain in progress. Workspace reports use the existing state and provider slug on private profiles. Validate browser access and database installation separately.
+
+Identity decisions use current exact keys, separate event history and role checks. The relationship view does not certify source observations as current operational facts.

@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {routeIdentity,reconcile} from '../shared/retainedReconciliation.mjs';
+const route={slug:'registry/usfa:OH:123'};
+const saved={id:'one',payload:{stateCode:'OH',registryIdentity:{identifier:'123',stateCode:'OH',sourceName:'USFA NFDR'}}};
+test('Namespace and jurisdiction isolation',()=>{
+ assert.equal(routeIdentity('OH',route.slug),'FDID:OH:123');
+ assert.equal(routeIdentity('OH','state-ems/123'),'STATE-EMS:OH:agency-code:123');
+ assert.equal(routeIdentity('FL','registry/usfa:OH:123'),undefined);
+ assert.equal(routeIdentity('TX','regional-ems/TX-DSHS:license:123456'),undefined);
+ assert.equal(routeIdentity('MA','state-ems/123'),undefined);
+ assert.equal(routeIdentity('NY','neris/ABC'),'NERIS:ABC');
+});
+test('Exact links require one unblocked owner and unique route',()=>{
+ const run=(rows,refs=[route])=>reconcile('OH',refs,rows);
+ assert.equal(run([saved]).entries[0].agencyId,'one');
+ assert.equal(run([saved],[route,route]).entries[0].status,'duplicate');
+ assert.equal(run([saved,{id:'two',payload:{fdid:'123',stateCode:'OH'}}]).entries[0].status,'ambiguous');
+ assert.equal(run([{id:'two',payload:{fdid:'123',stateCode:'OH'}}]).entries[0].status,'held');
+ assert.equal(run([{...saved,payload:{...saved.payload,fdid:'321'}}]).entries[0].status,'held');
+ assert.deepEqual(run([saved],[{slug:'neris/123'}]).unmatched,['one']);
+ assert.equal(run([]).entries[0].status,'unlinked');
+});
+
+import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
+import { createHash } from 'node:crypto';
+const code=readFileSync(new URL('../artifacts/api-server/src/routes/retainedIdentity.ts',import.meta.url),'utf8');
+const moduleFactory=Function('reconcile','createHash','pool','agencyWorkspaceRole',stripTypeScriptTypes(code.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {sources,mountIdentity}');
+test('Do not disclose notes or certify unknown fields',()=>{
+ const {sources}=moduleFactory();
+ const entry={sourceName:'Fixture',sourceRecordId:'Source',reviewed:true,note:'private text'};
+ const results=sources({aedFleet:entry,newField:entry});
+ assert.equal(results[0].reviewed,true);
+ assert.equal(results[1].reviewed,false);
+ assert.ok(!JSON.stringify(results).includes('private text'));
+});
+test('Server checks owner, role, token, and withdrawal history',async()=>{
+ let last,handler;
+ const client={release(){},async query(sql,args){
+  if(sql.includes('AS routes'))return {rows:[{routes:[route],saved:[{...saved,revision:1}]}]};
+  if(sql.includes('to_regclass'))return {rows:[{ready:true}]};
+  if(sql.includes('ORDER BY revision'))return {rows:[last]};
+  if(sql.includes('INSERT INTO')){
+   last={revision:args[2]+1,agency_id:args[3],registry_key:args[4],saved_revision:args[5],decision:args[6]};
+   return {rowCount:1};
+  }
+  if(sql.includes('factEvidence'))return {rows:[{facts:{aedFleet:{}}}]};
+  return {};
+ }};
+ const {mountIdentity}=moduleFactory(reconcile,createHash,{connect:async()=>client},x=>x);
+ mountIdentity({get(path,fn){handler=fn},post(){}},new Set(['OH']),/^registry\//);
+ async function run(body,user='editor',header=user){
+  const res={status(s){this.code=s;return this},json(d){this.data=d},sendStatus(s){this.code=s}};
+  await handler({method:body?'POST':'GET',isAuthenticated:()=>!!user,headers:{'x-atlas-workspace':header},
+   user:{id:user},params:{state:'OH',slug:route.slug},is:()=>true,body},res);
+  return res;
+ }
+ assert.equal((await run(undefined,'')).code,403);
+ assert.equal((await run(undefined,'editor','other')).code,403);
+ const first=(await run()).data;
+ assert.equal((await run(first,'viewer')).code,403);
+ assert.equal((await run(first)).code,201);
+ assert.equal((await run(first)).code,409);
+ const active=(await run()).data;
+ assert.equal(active.decision,'linked');
+ assert.equal(active.sources.length,1);
+ assert.equal((await run(active)).code,201);
+ assert.equal((await run()).data.sources.length,0);
+});

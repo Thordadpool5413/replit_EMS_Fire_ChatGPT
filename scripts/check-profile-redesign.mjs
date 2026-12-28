@@ -443,13 +443,23 @@ try {
   assert.equal(draftValues[2].split('Roles to verify').length,2);
   assert.equal(draftValues[3],'','Customer answers stay blank');
   assert.equal(await ev('localStorage.getItem('+JSON.stringify(seedKey)+')'),savedAccountBefore,'Planning does not save a task');
+  // Return through the app. Full navigation deliberately destroys member memory.
+  await ev('document.querySelector("[data-testid=profile-back-button]").click()');
+  await waitFor(cdp,'!document.querySelector(".profile-redesign .acp-header") && Boolean(document.querySelector(".agency-lead-cards-grid > div"))','return to directory',30000);
+  await ev('document.querySelector(".agency-lead-cards-grid > div").click()');
+  await waitFor(cdp,'Boolean(document.querySelector(".profile-redesign .acp-header"))','reopened profile',30000);
+  await openTps();
+  assert.deepEqual(await ev(fields),draftValues,'TPS draft persists after navigating back to account');
+  // A fresh document must not recover an unsaved member draft.
   await cdp.send('Page.navigate',{url:new URL('?reviewCase=MN',base).href});
   await openAgencyDirectory();
   await waitFor(cdp,'Boolean(document.querySelector(".agency-lead-cards-grid > div"))','reopened Minnesota account',60000);
   await ev('document.querySelector(".agency-lead-cards-grid > div").click()');
   await waitFor(cdp,'Boolean(document.querySelector(".profile-redesign .acp-header"))','reopened profile',30000);
   await openTps();
-  assert.deepEqual(await ev(fields),draftValues,'TPS draft persists after navigating back to account');
+  const freshValues=await ev(fields);
+  assert.equal(freshValues.length,draftValues.length);
+  assert.ok(!freshValues[2].includes('Roles to verify')&&!freshValues[4].includes('Proposed'),'Private draft must end with the document');
   console.log('PASS four-family TPS preparation, duplicate guard and local draft recovery');
   const cases = [
     ...[1366, 1024, 390, 320].map(width => ({ width, agency: '', topics })),

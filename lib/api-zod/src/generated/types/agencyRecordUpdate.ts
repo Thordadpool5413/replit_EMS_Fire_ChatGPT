@@ -10,5 +10,6 @@ import type { AgencyRecordUpdateAgency } from './agencyRecordUpdateAgency';
 export interface AgencyRecordUpdate {
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation. */
   agency: AgencyRecordUpdateAgency;
 }

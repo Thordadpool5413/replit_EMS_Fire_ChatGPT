@@ -6,6 +6,7 @@ import {
   CreateAgencyRecordsBody,
   ListAgencyRecordsQueryParams,
   UpdateAgencyRecordBody,
+  UpdateAgencyWorkspaceProfileBody,
 } from "@workspace/api-zod";
 import { db, agencyMutationReceiptsTable, agencyRecordsTable } from "@workspace/db";
 
@@ -14,6 +15,12 @@ import { agencyIdentityTransportPayload } from "../lib/publicAgencyProfile";
 import { AddressReviewError, reconcileAddressReviews } from "../lib/addressReviewReconciliation";
 import { coordinateDecision, CoordinateDecisionError, preserveCoordinateDecisions, currentCoordinatePreview } from "../lib/coordinateDecision";
 import { assertAgencyImportIdentities, AgencyImportIdentityError } from "../lib/agencyImportIdentity";
+import {
+  mergeTmProfileHistory,
+  matchesTmProfileRevision,
+  TmProfileValidationError,
+  validateTmProfileRequestShape,
+} from "../lib/tmProfileHistory";
 
 import retainedWorkspace from "./retainedWorkspace";
 const router: IRouter = Router();
@@ -120,6 +127,12 @@ router.get("/agencies/:agencyId", async (req, res) => {
 
 router.put("/agencies/:agencyId", requireAgencyWorkspace, async (req, res) => {
   const agencyId = routeAgencyId(req);
+  try {
+    validateTmProfileRequestShape((req.body as Record<string, unknown> | undefined)?.agency);
+  } catch (error) {
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
+    throw error;
+  }
   const body = UpdateAgencyRecordBody.safeParse(req.body);
   if (!agencyId || !body.success || !hasAgencyId(body.data.agency) || body.data.agency.id !== agencyId) {
     return requestError(res, 400, "invalid_record", "The agency update is invalid.");
@@ -129,18 +142,20 @@ router.put("/agencies/:agencyId", requireAgencyWorkspace, async (req, res) => {
 
   try {
     const result = await db.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${agencyId}, 0))`);
       const [current] = await tx
         .select()
         .from(agencyRecordsTable)
         .where(eq(agencyRecordsTable.id, agencyId))
-        .limit(1);
+        .limit(1)
+        .for("update");
       const revision = current?.revision ?? 0;
       if (revision !== body.data.expectedRevision) return { conflict: true as const, revision };
 
       const nextRevision = revision + 1;
       const now = new Date().toISOString();
-      const payload: Record<string, unknown> = { ...preserveCoordinateDecisions(current?.payload, reconcileAddressReviews(current?.payload, body.data.agency, req.user!.id, now)), _revision: nextRevision, _updatedAt: now };
+      const reconciled = reconcileAddressReviews(current?.payload, body.data.agency, req.user!.id, now);
+      const withTmHistory = mergeTmProfileHistory(current?.payload, reconciled, req.user!.id, now, nextRevision);
+      const payload: Record<string, unknown> = { ...preserveCoordinateDecisions(current?.payload, withTmHistory), _revision: nextRevision, _updatedAt: now };
       const stateValue = payload.stateCode;
       const stateCode = typeof stateValue === "string" && statePattern.test(stateValue.toUpperCase())
         ? stateValue.toUpperCase()
@@ -163,6 +178,7 @@ router.put("/agencies/:agencyId", requireAgencyWorkspace, async (req, res) => {
     return res.json(responseRecord(agencyId, result.revision, result.payload));
   } catch (error) {
     if (error instanceof AddressReviewError) return requestError(res, 422, "invalid_address_review", error.message);
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
     logFailure(req, error, "update");
     return requestError(res, 503, "database_unavailable", "The agency record could not be saved.");
   }
@@ -170,6 +186,12 @@ router.put("/agencies/:agencyId", requireAgencyWorkspace, async (req, res) => {
 
 router.post("/agencies/:agencyId/mutations", requireAgencyWorkspace, async (req, res) => {
   const agencyId = routeAgencyId(req);
+  try {
+    validateTmProfileRequestShape((req.body as Record<string, unknown> | undefined)?.agency);
+  } catch (error) {
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
+    throw error;
+  }
   const body = CommitAgencyMutationBody.safeParse(req.body);
   if (!agencyId || !body.success || !hasAgencyId(body.data.agency) || body.data.agency.id !== agencyId) {
     return requestError(res, 400, "invalid_mutation", "The queued agency change is invalid.");
@@ -197,7 +219,8 @@ router.post("/agencies/:agencyId/mutations", requireAgencyWorkspace, async (req,
         .select()
         .from(agencyRecordsTable)
         .where(eq(agencyRecordsTable.id, agencyId))
-        .limit(1);
+        .limit(1)
+        .for("update");
       if (receipt) {
         // Never acknowledge a missing or regressed canonical record.
         if (!current || current.revision < receipt.revision) throw new Error("Agency receipt has no consistent canonical record");
@@ -208,7 +231,9 @@ router.post("/agencies/:agencyId/mutations", requireAgencyWorkspace, async (req,
 
       const nextRevision = revision + 1;
       const now = new Date().toISOString();
-      const payload: Record<string, unknown> = { ...preserveCoordinateDecisions(current?.payload, reconcileAddressReviews(current?.payload, body.data.agency, req.user!.id, now)), _revision: nextRevision, _updatedAt: now };
+      const reconciled = reconcileAddressReviews(current?.payload, body.data.agency, req.user!.id, now);
+      const withTmHistory = mergeTmProfileHistory(current?.payload, reconciled, req.user!.id, now, nextRevision);
+      const payload: Record<string, unknown> = { ...preserveCoordinateDecisions(current?.payload, withTmHistory), _revision: nextRevision, _updatedAt: now };
       const stateValue = payload.stateCode;
       const stateCode = typeof stateValue === "string" && statePattern.test(stateValue.toUpperCase())
         ? stateValue.toUpperCase()
@@ -237,8 +262,76 @@ router.post("/agencies/:agencyId/mutations", requireAgencyWorkspace, async (req,
     return res.json({ ...responseRecord(agencyId, result.recordRevision, result.payload), revision: result.revision });
   } catch (error) {
     if (error instanceof AddressReviewError) return requestError(res, 422, "invalid_address_review", error.message);
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
     logFailure(req, error, "mutation");
     return requestError(res, 503, "database_unavailable", "The queued agency change could not be confirmed.");
+  }
+});
+
+router.put("/agencies/:agencyId/workspace-profile", requireAgencyWorkspace, async (req, res) => {
+  const agencyId = routeAgencyId(req);
+  const rawBody = req.body as Record<string, unknown> | undefined;
+  try {
+    validateTmProfileRequestShape({
+      workspaceProfile: rawBody?.profile,
+      _tmProfileEvents: rawBody?.actions,
+    });
+  } catch (error) {
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
+    throw error;
+  }
+  const body = UpdateAgencyWorkspaceProfileBody.safeParse(req.body);
+  if (!agencyId || !body.success || new Set(body.data.actions.map((action) => action.field)).size !== body.data.actions.length) {
+    return requestError(res, 400, "invalid_tm_profile", "The workspace profile update is invalid.");
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${agencyId}, 0))`);
+      const [current] = await tx
+        .select()
+        .from(agencyRecordsTable)
+        .where(eq(agencyRecordsTable.id, agencyId))
+        .limit(1)
+        .for("update");
+      if (!current || isQuarantined(current.payload)) return { notFound: true as const };
+      if (!matchesTmProfileRevision(current.revision, body.data.expectedRevision)) {
+        return { conflict: true as const, revision: current.revision };
+      }
+
+      const nextRevision = current.revision + 1;
+      const now = new Date().toISOString();
+      const privatePatch = mergeTmProfileHistory(
+        current.payload,
+        { workspaceProfile: body.data.profile, _tmProfileEvents: body.data.actions },
+        req.user!.id,
+        now,
+        nextRevision,
+      );
+      const payload: Record<string, unknown> = {
+        ...current.payload,
+        ...privatePatch,
+        _revision: nextRevision,
+        _updatedAt: now,
+      };
+      await tx
+        .update(agencyRecordsTable)
+        .set({ payload, revision: nextRevision, updatedAt: new Date() })
+        .where(eq(agencyRecordsTable.id, agencyId));
+      return { notFound: false as const, conflict: false as const, revision: nextRevision, payload };
+    });
+    if (result.notFound) return requestError(res, 404, "not_found", "Saved agency record not found.");
+    if (result.conflict) {
+      return res.status(409).json({
+        error: { code: "revision_conflict", message: "This agency changed on another device. Refresh before replacing the profile." },
+        currentRevision: result.revision,
+      });
+    }
+    return res.json(responseRecord(agencyId, result.revision, result.payload));
+  } catch (error) {
+    if (error instanceof TmProfileValidationError) return requestError(res, 422, "invalid_tm_profile", error.message);
+    logFailure(req, error, "workspace-profile-update");
+    return requestError(res, 503, "database_unavailable", "The workspace profile could not be saved.");
   }
 });
 

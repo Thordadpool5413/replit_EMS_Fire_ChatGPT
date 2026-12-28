@@ -29,6 +29,7 @@ import { AgencyIdentityStrip } from './profile/AgencyIdentityStrip';
 import { DealDiscoveryWorkspace } from './profile/DealDiscoveryWorkspace';
 import { FollowUpWorkspace } from './FollowUpWorkspace';
 import type { FollowUpUpdater } from '../utils/followUps';
+import type { TmProfileData, TmProfileField, TmProfileReviewAction } from '../services/tmProfile';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -179,6 +180,11 @@ interface FocusedProviderProfileProps {
   onOpenRfpGenerator?: (agency: Agency) => void;
   onOpenDataLineage?: (agency: Agency) => void;
   onSaveAgencySourceData: (agencyId: string, data: AgencySourceRecordData) => boolean;
+  showTmWorkspace?: boolean;
+  tmWorkspaceRole?: 'viewer' | 'editor';
+  isSavingTmProfile?: boolean;
+  onSaveTmProfile?: (profile: TmProfileData, actions: TmProfileReviewAction[]) => Promise<void>;
+  onScheduleTmFollowUp?: (field: TmProfileField, title: string, question: string) => void;
   onDecideAgencySourceRecord: (
     agencyId: string,
     association: AgencySourceRecordAssociation,
@@ -190,6 +196,7 @@ const FactVerificationTag: React.FC<{
   field: AgencyFactEvidenceKey;
   unverifiedLabel?: string;
 }> = () => null;
+const TmProviderWorkflowPanel = React.lazy(() => import('./TmProviderWorkflowPanel').then((module) => ({ default: module.TmProviderWorkflowPanel })));
 
 const reportMetric = (value: number | null | undefined, suffix = '') =>
   value == null || !Number.isFinite(value) ? 'Not reported' : `${value.toLocaleString()}${suffix}`;
@@ -438,6 +445,11 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   onOpenRfpGenerator,
   onOpenDataLineage,
   onSaveAgencySourceData,
+  showTmWorkspace = false,
+  tmWorkspaceRole = 'viewer',
+  isSavingTmProfile = false,
+  onSaveTmProfile,
+  onScheduleTmFollowUp,
   onDecideAgencySourceRecord
 }) => {
   const verifyProviderMutation = useVerifyProviderLive();
@@ -1324,6 +1336,26 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
         {/* Main Account 360 Workspace Content */}
         <div className="profile-brief-layout mx-auto w-full min-w-0 max-w-[1640px] space-y-6 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+          {showTmWorkspace && onSaveTmProfile && onScheduleTmFollowUp && (
+            <React.Suspense fallback={<p role="status" className="text-xs text-slate-500">Loading private saved-profile tools…</p>}>
+              <TmProviderWorkflowPanel
+                profile={agency.workspaceProfile ?? {
+                  operator: null,
+                  agreements: [],
+                  staffing: [],
+                  leaders: [],
+                  grantRecipients: [],
+                  equipment: [],
+                  outcomes: [],
+                }}
+                events={agency._tmProfileEvents ?? []}
+                role={tmWorkspaceRole}
+                isSaving={isSavingTmProfile}
+                onSave={onSaveTmProfile}
+                onScheduleFollowUp={onScheduleTmFollowUp}
+              />
+            </React.Suspense>
+          )}
           {/* ================================================================
               ABOVE THE FOLD — 3 PRIMARY DECISION BLOCKS (SECTION 9)
              ================================================================ */}

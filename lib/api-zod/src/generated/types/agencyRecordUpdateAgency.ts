@@ -6,4 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.
+ */
 export type AgencyRecordUpdateAgency = { [key: string]: unknown };

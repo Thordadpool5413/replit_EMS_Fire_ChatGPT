@@ -264,6 +264,10 @@ export interface Agency {
   /** Derived UI overlay metadata; imported data remains unchanged. */
   _factReviews?: import('../services/factReviewStore').FactReviewEntry[];
   _reviewOriginalValues?: Record<string, string>;
+  /** Private, editor-maintained profile data; never part of public directory projections. */
+  workspaceProfile?: import('../services/tmProfile').TmProfileData;
+  /** Server-stamped append-only review history for workspaceProfile fields. */
+  _tmProfileEvents?: import('../services/tmProfile').TmProfileEvent[];
   documentedTradeInOffers?: DocumentedTradeInOffer[];
   id: string;
   name: string;

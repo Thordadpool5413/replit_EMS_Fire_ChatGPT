@@ -6,13 +6,14 @@ import { withWorkspaceLock } from "../services/workspaceLock";
 import { applyAgencyReviews, stripAgencyReviewOverlay } from "../services/agencyReviewOverlay";
 import { FACT_REVIEW_STORAGE_KEY, type FactReviewEntry } from "../services/factReviewStore";
 import { applyAgencyMutation } from "../services/agencyMutation";
-import { commitAgencyMutation } from "../utils/replitAgencyApi";
+import { commitAgencyMutation, commitAgencyMutationWithRecord } from "../utils/replitAgencyApi";
 import { loadStoredOutbox, saveOutbox, createOutboxItem } from "../utils/syncStore";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Agency, LeadStage, FieldNote } from "../types";
 import { snapshotSavedRegistryIdentityClaim, type SavedRegistryIdentityClaim } from "../services/registryAccountLink";
 import {
   saveAgencyToReplit,
+  saveTmProfileToReplit,
   subscribeToReplitAgencies,
   batchSyncAgenciesToReplit,
   fetchAgencyDirectoryPage,
@@ -20,6 +21,7 @@ import {
 import { saveAgencies, loadStoredAgencies } from "../utils/syncStore";
 import { cacheDirectoryRefresh } from "../services/directoryCachePolicy";
 import { dataSanitizationService } from "../services/dataSanitizationService";
+import type { TmProfileData, TmProfileReviewAction } from "../services/tmProfile";
 import {
   applyAgencySourceRecordData,
   loadAgencySourceRecordData,
@@ -61,6 +63,8 @@ export interface UseAgencyRecordsResult {
     onProgress?: (progress: RegistryImportWriteProgress) => void,
   ) => Promise<RegistryImportResult>;
   updateAgencyInCloud: (agency: Agency) => Promise<void>;
+  updateTmProfileInCloud: (agencyId: string, profile: TmProfileData, actions: TmProfileReviewAction[]) => Promise<void>;
+  saveTmFollowUpInCloud: (agencyId: string, task: FieldNote) => Promise<void>;
   updateStageInCloud: (agencyId: string, newStage: LeadStage) => Promise<void>;
   toggleRouteInCloud: (agencyId: string) => Promise<void>;
   toggleBookmarkInCloud: (agencyId: string) => Promise<void>;
@@ -346,6 +350,53 @@ export function useAgencyRecords({
     }
   }, [mergeSavedIdentityClaims, onToast]);
 
+  const updateTmProfileInCloud = useCallback(async (
+    agencyId: string,
+    profile: TmProfileData,
+    actions: TmProfileReviewAction[],
+  ) => {
+    if (!workspaceId()) throw new Error("An authorized workspace session is required.");
+    const current = allSanitizedAgencies.find((agency) => agency.id === agencyId);
+    if (!current || current.isCloudPersisted !== true || isLegacyProviderRecord(current)) {
+      throw new Error("This saved provider is not available for workspace editing.");
+    }
+    setIsSyncing(true);
+    try {
+      const saved = await saveTmProfileToReplit(current, profile, actions);
+      mergeSavedIdentityClaims([saved]);
+      dataSanitizationService.registerCloudSyncedIds([agencyId]);
+      setCloudSyncCount(dataSanitizationService.getCloudSyncedIdsCount());
+      setAllSanitizedAgencies((previous) => previous.map((entry) => entry.id === agencyId ? saved : entry));
+      setIsCloudConnected(true);
+    } catch (error) {
+      onToast?.("The private profile save failed. Refresh and retry; newer edits are not overwritten.", "error");
+      throw error;
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [allSanitizedAgencies, mergeSavedIdentityClaims, onToast]);
+
+  const saveTmFollowUpInCloud = useCallback(async (agencyId: string, task: FieldNote) => {
+    if (!workspaceId()) throw new Error("An authorized workspace session is required.");
+    const current = allSanitizedAgencies.find((agency) => agency.id === agencyId);
+    if (!current || current.isCloudPersisted !== true || isLegacyProviderRecord(current)) {
+      throw new Error("This saved provider is not available for workspace editing.");
+    }
+    const item = createOutboxItem(agencyId, current.name, "CREATE_FOLLOW_UP", { task, base: current });
+    applyAgencyMutation(current, item, true);
+    setIsSyncing(true);
+    try {
+      const saved = await commitAgencyMutationWithRecord(item);
+      mergeSavedIdentityClaims([saved]);
+      dataSanitizationService.registerCloudSyncedIds([agencyId]);
+      setCloudSyncCount(dataSanitizationService.getCloudSyncedIdsCount());
+      setAllSanitizedAgencies((previous) => previous.map((entry) => entry.id === agencyId ? saved : entry));
+      setIsCloudConnected(true);
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [allSanitizedAgencies, mergeSavedIdentityClaims]);
+
   const recordsRef = useRef(allSanitizedAgencies);
   recordsRef.current = allSanitizedAgencies;
   const syncingRef = useRef(false);
@@ -581,6 +632,8 @@ export function useAgencyRecords({
     hydrateBatchToCloud,
     importReviewedAgencyProfiles,
     updateAgencyInCloud,
+    updateTmProfileInCloud,
+    saveTmFollowUpInCloud,
     updateStageInCloud,
     toggleRouteInCloud,
     toggleBookmarkInCloud,

@@ -222,6 +222,40 @@ paths:
           description: Replit sign-in is required
         "403":
           description: Agency-workspace editor access is required
+  /agencies/{agencyId}/workspace-profile:
+    put:
+      operationId: updateAgencyWorkspaceProfile
+      tags: [workspace-records]
+      summary: Save private territory-management profile data and review actions
+      description: Requires an authenticated agency-workspace editor. Revision conflicts never overwrite newer profile edits; review history is append-only and stamped by the server.
+      parameters:
+        - in: path
+          name: agencyId
+          required: true
+          schema:
+            type: string
+            maxLength: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TmProfileUpdate"
+      responses:
+        "200":
+          description: Updated private agency record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgencyRecord"
+        "409":
+          description: The record changed since the supplied revision
+        "401":
+          description: Replit sign-in is required
+        "403":
+          description: Agency-workspace editor access is required
+        "422":
+          description: Profile values, source evidence, or review action failed validation
   /agencies/batch-create:
     post:
       operationId: createAgencyRecords
@@ -650,6 +684,13 @@ components:
         agency:
           type: object
           additionalProperties: true
+          properties:
+            workspaceProfile:
+              $ref: "#/components/schemas/TmProfileData"
+            _tmProfileEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/TmProfileEvent"
       required: [id, revision, agency]
     AgencyRecordPage:
       type: object
@@ -670,6 +711,7 @@ components:
         agency:
           type: object
           additionalProperties: true
+          description: Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.
       required: [expectedRevision, agency]
     AgencyMutationInput:
       type: object
@@ -683,7 +725,23 @@ components:
         agency:
           type: object
           additionalProperties: true
+          description: Open agency payload; workspaceProfile and review history are server-managed.
       required: [mutationId, expectedRevision, agency]
+    TmProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 1
+        profile:
+          $ref: "#/components/schemas/TmProfileData"
+        actions:
+          type: array
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/TmProfileEventInput"
+      required: [expectedRevision, profile, actions]
     AgencyMutationResponse:
       type: object
       properties:
@@ -694,7 +752,318 @@ components:
         agency:
           type: object
           additionalProperties: true
+          properties:
+            workspaceProfile:
+              $ref: "#/components/schemas/TmProfileData"
+            _tmProfileEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/TmProfileEvent"
       required: [id, revision, agency]
+    TmSourceRef:
+      type: object
+      additionalProperties: false
+      properties:
+        sourceName:
+          type: string
+          minLength: 1
+          maxLength: 240
+        sourceDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        sourcePeriod:
+          type: string
+          maxLength: 120
+        sourceRecordId:
+          type: string
+          maxLength: 300
+        sourceUrl:
+          type: string
+          format: uri
+          maxLength: 2000
+      required: [sourceName, sourceDate]
+    TmOperatorRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        status:
+          type: string
+          enum: [active, inactive, unknown]
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [name, status, source]
+    TmAgreementRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        status:
+          type: string
+          enum: [active, expired, pending, unknown]
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, name, status, source]
+    TmStaffingRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum: ["EMS personnel", "fire personnel", other]
+        count:
+          type: integer
+          minimum: 0
+        periodStart:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        periodEnd:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, category, count, periodStart, periodEnd, source]
+    TmLeaderRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        role:
+          type: string
+          enum: [medical-director, operational-leader, other]
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        businessEmail:
+          type: string
+          format: email
+          maxLength: 254
+        businessPhone:
+          type: string
+          maxLength: 80
+        appointmentDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, role, name, source]
+    TmGrantRecipientReview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sourceRecordId:
+          type: string
+          minLength: 1
+          maxLength: 300
+        recipientName:
+          type: string
+          minLength: 1
+          maxLength: 240
+        disposition:
+          type: string
+          enum: [confirmed-recipient, conflict, not-provider, pending]
+        note:
+          type: string
+          maxLength: 1200
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, sourceRecordId, recipientName, disposition, note, source]
+    TmEquipmentRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        manufacturer:
+          type: string
+          maxLength: 160
+        model:
+          type: string
+          minLength: 1
+          maxLength: 200
+        quantity:
+          type: [integer, "null"]
+          minimum: 0
+        ownership:
+          type: string
+          enum: [owned, leased, shared, unknown]
+        deployment:
+          type: string
+          enum: [in-service, reserve, planned, retired, unknown]
+        replacementDateStatus:
+          type: string
+          enum: [confirmed, unknown]
+        replacementDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, model, quantity, ownership, deployment, replacementDateStatus, source]
+    TmOutcomeRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        measure:
+          type: string
+          minLength: 1
+          maxLength: 160
+        cohort:
+          type: string
+          minLength: 1
+          maxLength: 500
+        periodStart:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        periodEnd:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        numerator:
+          type: integer
+          minimum: 0
+        denominator:
+          type: integer
+          minimum: 1
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, measure, cohort, periodStart, periodEnd, numerator, denominator, source]
+    TmProfileData:
+      type: object
+      additionalProperties: false
+      properties:
+        operator:
+          oneOf:
+            - $ref: "#/components/schemas/TmOperatorRecord"
+            - type: "null"
+        agreements:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmAgreementRecord"
+        staffing:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmStaffingRecord"
+        leaders:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmLeaderRecord"
+        grantRecipients:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmGrantRecipientReview"
+        equipment:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmEquipmentRecord"
+        outcomes:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmOutcomeRecord"
+      required: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+    TmProfileEventInput:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        field:
+          type: string
+          enum: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+        action:
+          type: string
+          enum: [confirm, correct, flag]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1200
+      required: [id, field, action, note]
+    TmProfileEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        field:
+          type: string
+          enum: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+        action:
+          type: string
+          enum: [confirm, correct, flag]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        sourceSnapshot:
+          type: string
+          maxLength: 200000
+        valueSnapshot:
+          type: string
+          maxLength: 200000
+        verifierId:
+          type: string
+          maxLength: 200
+        verifiedAt:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+      required: [id, field, action, note, sourceSnapshot, valueSnapshot, verifierId, verifiedAt, revision]
     AgencyBatchCreateInput:
       type: object
       properties:

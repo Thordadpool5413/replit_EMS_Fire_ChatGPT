@@ -11,7 +11,8 @@ import { WorkspaceHub } from './components/WorkspaceHub';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
 import { 
   Agency, 
   LeadStage, 
@@ -50,6 +51,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeMapFailureFallback } from './components/HomeMapFallbacks';
 import { useDevelopmentAgencyScopes } from './hooks/useDevelopmentAgencyScopes';
 import { useAgencyRecords } from './hooks/useAgencyRecords';
+import { workspaceRole } from './services/privateSession';
+import { buildTmCoverage, buildTmWorklist, TM_DIRECTORY_SNAPSHOT, TM_DIRECTORY_STATES, TM_GAP_TYPES } from './services/tmFieldwork';
+import type { TmProfileData, TmProfileField, TmProfileReviewAction } from './services/tmProfile';
 import { ALL_50_STATES_SUMMARIES } from './data/nationalGeographicData';
 import { TerritoryContextBreadcrumb } from './components/TerritoryContextBreadcrumb';
 import {
@@ -79,6 +83,22 @@ import {
   TERRITORY_WORKSPACE_TABS
 } from './navigation/workspaceNavigation';
 import { AlertCircle, Globe, ListOrdered, Scale, Car, X, Siren, Flame, LayoutDashboard, Sliders, ShieldCheck } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from './components/ui/form';
 
 const ReviewedAccountPriorityQueue = React.lazy(() => import('./components/ReviewedAccountPriorityQueue').then(module => ({default:module.ReviewedAccountPriorityQueue})));
 const PredictiveLeadQueue = React.lazy(() => import('./components/PredictiveLeadQueue').then((module) => ({ default: module.PredictiveLeadQueue })));
@@ -101,7 +121,7 @@ const PulseIqRegionalBreakdownChart = React.lazy(() => import('./components/Puls
 const FocusedProviderProfile = React.lazy(() => import('./components/FocusedProviderProfile').then((module) => ({ default: module.FocusedProviderProfile })));
 const AgencyQuickPreviewDrawer = React.lazy(() => import('./components/AgencyQuickPreviewDrawer').then((module) => ({ default: module.AgencyQuickPreviewDrawer })));
 const ClinicalCompetitiveKnowledgeHub = React.lazy(() => import('./components/ClinicalCompetitiveKnowledgeHub').then((module) => ({ default: module.ClinicalCompetitiveKnowledgeHub })));
-const ZollMobileDashboard = React.lazy(() => import('./components/ZollMobileDashboard').then((module) => ({ default: module.ZollMobileDashboard })));
+const TmFieldworkDashboard = React.lazy(() => import('./components/TmFieldworkDashboard').then((module) => ({ default: module.TmFieldworkDashboard })));
 const HomeHubView = React.lazy(() => import('./components/HomeHubView').then((module) => ({ default: module.HomeHubView })));
 const GoogleMapsTerritoryExplorer = React.lazy(() => import('./components/GoogleMapsTerritoryExplorer').then((module) => ({ default: module.GoogleMapsTerritoryExplorer })));
 const DataHealthDashboard = React.lazy(() => import('./components/DataHealthDashboard').then((module) => ({ default: module.DataHealthDashboard })));
@@ -139,6 +159,14 @@ export default function App() {
   );
   const [toast, setToast] = useState<{ message: string; type: TransientNoticeType } | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [tmTerritoryFilter, setTmTerritoryFilter] = useState('all');
+  const [tmGapFilter, setTmGapFilter] = useState('all');
+  const [tmFollowUpRequest, setTmFollowUpRequest] = useState<{ taskId: string; agencyId: string; title: string; question: string } | null>(null);
+  const tmFollowUpForm = useForm<{ dueDate: string; priority: 'normal' | 'high' }>({
+    defaultValues: { dueDate: '', priority: 'normal' },
+  });
+  const [tmFollowUpSaving, setTmFollowUpSaving] = useState(false);
+  const [tmFollowUpError, setTmFollowUpError] = useState('');
 
   const showToast = useCallback((message: string, type: TransientNoticeType = 'success'): void => {
     if (!shouldShowTransientNotice(type)) return;
@@ -185,6 +213,8 @@ export default function App() {
     createFollowUp,
     addAgencyToCloud,
     updateAgencyInCloud,
+    updateTmProfileInCloud,
+    saveTmFollowUpInCloud,
     setAgenciesState,
     syncPendingChanges,
     quarantinedProviders
@@ -853,6 +883,83 @@ export default function App() {
   const bookmarkedCount = agencies.filter(a => a.isBookmarked).length;
   const storedActive = activeAccount || selectedAgency;
   const currentActive = storedActive ? agencies.find(a => a.id === storedActive.id) ?? agencies.find(a => !!savedDepartmentKey(storedActive) && savedDepartmentKey(a) === savedDepartmentKey(storedActive)) ?? null : null;
+  const tmWorkspaceRole = workspaceRole();
+  const tmQuarantinedIds = useMemo(() => new Set(quarantinedProviders.map((agency) => agency.id)), [quarantinedProviders]);
+  const tmSavedAgencies = useMemo(() => tmWorkspaceRole
+    ? agencies.filter((agency) => agency.isCloudPersisted === true && !tmQuarantinedIds.has(agency.id))
+    : [], [agencies, tmQuarantinedIds, tmWorkspaceRole]);
+  const tmWorklist = useMemo(
+    () => buildTmWorklist(tmSavedAgencies, tmTerritoryFilter, tmGapFilter),
+    [tmGapFilter, tmSavedAgencies, tmTerritoryFilter],
+  );
+  const tmCoverage = useMemo(
+    () => buildTmCoverage(tmSavedAgencies, tmTerritoryFilter, TM_DIRECTORY_SNAPSHOT),
+    [tmSavedAgencies, tmTerritoryFilter],
+  );
+  const tmTerritories = useMemo(
+    () => [...new Set(tmSavedAgencies.map((agency) => agency.stateCode).filter(Boolean))].sort(),
+    [tmSavedAgencies],
+  );
+  const handleSaveTmProfile = useCallback(async (
+    agencyId: string,
+    profile: TmProfileData,
+    actions: TmProfileReviewAction[],
+  ) => {
+    if (tmWorkspaceRole !== 'editor') throw new Error('Editor access is required.');
+    const agency = agencies.find((row) => row.id === agencyId);
+    if (!agency || !tmSavedAgencies.some((row) => row.id === agencyId) || agency.isCloudPersisted !== true || tmQuarantinedIds.has(agencyId)) {
+      throw new Error('This saved provider is not available for workspace editing.');
+    }
+    await updateTmProfileInCloud(agencyId, profile, actions);
+    showToast('Saved profile and review history updated.', 'success');
+  }, [agencies, showToast, tmQuarantinedIds, tmSavedAgencies, tmWorkspaceRole, updateTmProfileInCloud]);
+  const openTmFollowUp = useCallback((agencyId: string, title: string, question: string) => {
+    if (tmWorkspaceRole !== 'editor' || !tmSavedAgencies.some((agency) => agency.id === agencyId)) return;
+    tmFollowUpForm.reset({ dueDate: '', priority: 'normal' });
+    setTmFollowUpError('');
+    setTmFollowUpRequest({
+      taskId: typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `tm-follow-up-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+      agencyId,
+      title,
+      question,
+    });
+  }, [tmFollowUpForm, tmSavedAgencies, tmWorkspaceRole]);
+  const submitTmFollowUp = tmFollowUpForm.handleSubmit(async ({ dueDate, priority }) => {
+    if (!tmFollowUpRequest || tmWorkspaceRole !== 'editor') {
+      setTmFollowUpError('Choose a due date before saving.');
+      return;
+    }
+    const agency = tmSavedAgencies.find((row) => row.id === tmFollowUpRequest.agencyId);
+    if (!agency) {
+      setTmFollowUpError('This saved provider is no longer available. Reopen the worklist and try again.');
+      return;
+    }
+    setTmFollowUpSaving(true);
+    setTmFollowUpError('');
+    try {
+      await saveTmFollowUpInCloud(agency.id, {
+        id: tmFollowUpRequest.taskId,
+        date: new Date().toISOString(),
+        repName: 'Workspace editor',
+        meetingType: 'Standalone task',
+        notes: tmFollowUpRequest.title,
+        nextAction: tmFollowUpRequest.question,
+        dueDate,
+        followUpStatus: 'open',
+        taskOnly: true,
+        owner: 'Workspace team',
+        priority,
+      });
+      setTmFollowUpRequest(null);
+      showToast('Follow-up saved to the private workspace.', 'success');
+    } catch {
+      setTmFollowUpError('The follow-up was not confirmed by the server. Your entry remains open; retry when connected.');
+    } finally {
+      setTmFollowUpSaving(false);
+    }
+  });
   const selectedProfileCity = globalCity.trim().toLowerCase() === 'all' ? '' : globalCity.trim();
   const selectedProfileCounty = globalCounty.trim().toLowerCase() === 'all' ? '' : globalCounty.trim();
   const profileBackLabel = activeTab === 'home'
@@ -1344,19 +1451,35 @@ export default function App() {
           </div>
         )}
 
-        {/* TM Mobile Dashboard (Field Cockpit) */}
+        {/* Private TM worklist; guest access never receives saved-profile values or counts. */}
         {activeTab === 'tm_dashboard' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <ZollMobileDashboard
-              agencies={agencies}
-              weights={weights}
-              onSelectAgency={handleOpenAgencyProfile}
-              onUpdateStage={handleUpdateStage}
-              onNavigateTab={handleNavigateTab}
-              isOnline={isOnline}
-              toggleNetwork={handleCheckConnectivity}
-              outbox={outbox}
-            />
+            {tmWorkspaceRole ? (
+              <TmFieldworkDashboard
+                items={tmWorklist}
+                coverage={tmCoverage.rows}
+                overall={tmCoverage.overall}
+                savedAgencies={tmSavedAgencies}
+                directoryStates={TM_DIRECTORY_STATES}
+                role={tmWorkspaceRole}
+                territories={tmTerritories}
+                gapTypes={TM_GAP_TYPES.map((gap) => ({ value: gap.value, label: gap.label }))}
+                onOpenProvider={(agencyId) => {
+                  const agency = tmSavedAgencies.find((row) => row.id === agencyId);
+                  if (agency) handleOpenAgencyProfile(agency);
+                }}
+                onScheduleFollowUp={openTmFollowUp}
+                onDrillThrough={(territory, gapType) => {
+                  setTmTerritoryFilter(territory || 'all');
+                  setTmGapFilter(gapType || 'all');
+                }}
+              />
+            ) : (
+              <section className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" data-testid="status-tm-workspace-unauthorized">
+                <h1 className="text-base font-semibold">Territory manager workspace</h1>
+                <p className="mt-2">Sign in with an authorized workspace account to view saved provider work. Public directory pages and maps remain available without this access.</p>
+              </section>
+            )}
           </div>
         )}
 
@@ -1839,6 +1962,11 @@ export default function App() {
           onOpenRfpGenerator={(a) => setRfpAgency(a)}
           onOpenDataLineage={() => setIsDataLineageOpen(true)}
           onSaveAgencySourceData={handleSaveAgencySourceData}
+          showTmWorkspace={Boolean(tmWorkspaceRole && tmSavedAgencies.some((row) => row.id === currentActive.id) && currentActive.isCloudPersisted === true && !tmQuarantinedIds.has(currentActive.id))}
+          tmWorkspaceRole={tmWorkspaceRole ?? 'viewer'}
+          isSavingTmProfile={isCloudSyncing}
+          onSaveTmProfile={(profile, actions) => handleSaveTmProfile(currentActive.id, profile, actions)}
+          onScheduleTmFollowUp={(field, title, question) => openTmFollowUp(currentActive.id, `${field}: ${title}`, question)}
           onDecideAgencySourceRecord={handleDecideAgencySourceRecord}
         />
       )}
@@ -1938,6 +2066,95 @@ export default function App() {
         />
       )}
       </React.Suspense>
+
+      <Dialog
+        open={Boolean(tmFollowUpRequest && tmWorkspaceRole === 'editor')}
+        onOpenChange={(open) => {
+          if (!open && !tmFollowUpSaving) setTmFollowUpRequest(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg p-4 sm:p-5" data-testid="dialog-tm-follow-up">
+          <DialogHeader className="pr-7 text-left">
+            <DialogTitle className="text-base">Schedule a private follow-up</DialogTitle>
+            <DialogDescription>
+              {tmFollowUpRequest
+                ? tmSavedAgencies.find((agency) => agency.id === tmFollowUpRequest.agencyId)?.name ?? 'Saved provider'
+                : 'Saved provider'}
+            </DialogDescription>
+          </DialogHeader>
+          {tmFollowUpRequest && (
+            <Form {...tmFollowUpForm}>
+            <form className="space-y-3" onSubmit={submitTmFollowUp}>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                <strong className="text-xs text-slate-700 dark:text-slate-200">{tmFollowUpRequest.title}</strong>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tmFollowUpRequest.question}</p>
+              </div>
+              <FormField
+                control={tmFollowUpForm.control}
+                name="dueDate"
+                rules={{
+                  required: 'Choose a due date before saving.',
+                  validate: (value) => value >= new Date().toISOString().slice(0, 10) || 'Choose today or a future date.',
+                }}
+                render={({ field }) => (
+                  <FormItem className="grid gap-1">
+                    <FormLabel>Due date</FormLabel>
+                    <FormControl>
+                      <input
+                        type="date"
+                        min={new Date().toISOString().slice(0, 10)}
+                        className="min-h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        data-testid="input-tm-follow-up-due-date"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={tmFollowUpForm.control}
+                name="priority"
+                render={({ field }) => (
+                  <FormItem className="grid gap-1">
+                    <FormLabel>Priority</FormLabel>
+                    <FormControl>
+                      <select
+                        className="min-h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        data-testid="select-tm-follow-up-priority"
+                        {...field}
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                      </select>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {tmFollowUpError && <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-300" data-testid="status-tm-follow-up-error">{tmFollowUpError}</p>}
+              <DialogFooter className="flex-row justify-end gap-2">
+                <button
+                  type="button"
+                  className="min-h-10 rounded-md border border-input px-3 text-xs font-semibold"
+                  disabled={tmFollowUpSaving}
+                  onClick={() => setTmFollowUpRequest(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={tmFollowUpSaving || !tmFollowUpForm.watch('dueDate')}
+                  className="min-h-10 rounded-md bg-teal-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+                  data-testid="button-save-tm-follow-up"
+                >
+                  {tmFollowUpSaving ? 'Saving…' : 'Save follow-up'}
+                </button>
+              </DialogFooter>
+            </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Toast Notification Pill */}
       {toast && (

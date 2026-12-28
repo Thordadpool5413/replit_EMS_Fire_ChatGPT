@@ -200,16 +200,17 @@ test('agency profiles, Field Work, and system tools keep alerts record-backed', 
   }
 });
 
-test('field dashboard opens Routes & notes and keeps visit actions there', () => {
+test('field dashboard shows the role-gated worklist and preserves Routes & notes', () => {
   const app = readSource('App.tsx');
-  const dashboard = readSource('components/ZollMobileDashboard.tsx');
+  const dashboard = readSource('components/TmFieldworkDashboard.tsx');
   const routesAndNotes = readSource('components/FieldModeView.tsx');
 
-  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?<ZollMobileDashboard/);
+  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?<TmFieldworkDashboard/);
   assert.match(app, /activeTab === 'field'[\s\S]*?<FieldModeView/);
-  assert.match(dashboard, /onClick=\{\(\) => onNavigateTab\('field'\)\}/);
-  assert.match(dashboard, /Open Routes & notes/);
-  assert.doesNotMatch(dashboard, /toggleRoute|onAddFieldNote|handleQuickLog|setQuickNoteAgencyId/);
+  assert.match(dashboard, /data-testid="workspace-tm-fieldwork-dashboard"/);
+  assert.match(dashboard, /Search provider, territory, or gap type/);
+  assert.match(dashboard, /No map point/);
+  assert.match(dashboard, /Schedule follow-up/);
 
   assert.match(routesAndNotes, /Today's Route Stops/);
   assert.match(routesAndNotes, /setQuickNoteAgencyId/);

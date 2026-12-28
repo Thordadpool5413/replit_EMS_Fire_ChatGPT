@@ -1,13 +1,34 @@
-import { workspaceId, workspaceHeaders, endWorkspace } from '../services/privateSession';
+import { workspaceId, workspaceHeaders, endWorkspace, workspaceAccessRevoked } from '../services/privateSession';
 import type { Agency, SyncOutboxItem } from "../types";
 import { applyAgencyMutation } from "../services/agencyMutation";
 import { stripAgencyReviewOverlay } from "../services/agencyReviewOverlay";
 import { stripBrowserLocalAgencySourceData } from "../services/agencySourceRecordStore";
 import { canBulkHydrateAgency } from "./providerRecordTrust";
 import type { AgencyDirectoryPage } from "../services/agencyDirectoryLoader";
+import type { TmProfileData, TmProfileReviewAction } from "../services/tmProfile";
 
 type ApiFailure = { error?: { message?: string; code?: string } };
 type AgencyResponse = { id: string; revision: number; agency: Agency };
+
+function asCloudSavedAgency(agency: Agency): Agency {
+  return { ...agency, isCloudPersisted: true, dataProvenanceTier: "replit_backend_synced" };
+}
+
+function agencyPayloadForWrite(agency: Agency): Agency {
+  const requestAgency = stripBrowserLocalAgencySourceData(stripAgencyReviewOverlay(agency));
+  const submittedEvents = Array.isArray(agency._tmProfileEvents)
+    ? (agency._tmProfileEvents as unknown[]).filter((event): event is Record<string, unknown> => {
+      if (!event || typeof event !== "object" || Array.isArray(event)) return false;
+      const row = event as Record<string, unknown>;
+      return Object.keys(row).length === 4 &&
+        typeof row.id === "string" && typeof row.field === "string" &&
+        typeof row.action === "string" && typeof row.note === "string";
+    })
+    : [];
+  if (submittedEvents.length) requestAgency._tmProfileEvents = submittedEvents as unknown as Agency["_tmProfileEvents"];
+  else delete requestAgency._tmProfileEvents;
+  return requestAgency;
+}
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const owner = workspaceId();
@@ -17,7 +38,13 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
     cache: "no-store",
     headers: { "content-type": "application/json", ...init?.headers, ...workspaceHeaders() },
   });
-  if (owner && (response.status === 401 || response.headers.get('X-Atlas-Directory') === 'restricted')) endWorkspace();
+  const restricted = response.headers.get('X-Atlas-Directory') === 'restricted';
+  let accessCode: string | undefined;
+  if (response.status === 403) {
+    const failure = await response.clone().json().catch(() => ({})) as ApiFailure;
+    accessCode = failure.error?.code;
+  }
+  if (owner && workspaceAccessRevoked(response.status, accessCode, restricted)) endWorkspace();
   if (owner !== workspaceId()) throw new Error('The workspace session ended.');
   if (!response.ok) {
     const payload = (await response.json().catch(() => ({}))) as ApiFailure;
@@ -138,10 +165,32 @@ export async function saveAgencyToReplit(agency: Agency): Promise<Agency> {
     method: "PUT",
     body: JSON.stringify({
       expectedRevision: agency._revision ?? 0,
-      agency: stripBrowserLocalAgencySourceData(stripAgencyReviewOverlay(agency)),
+      agency: agencyPayloadForWrite(agency),
     }),
   });
-  return saved.agency;
+  return asCloudSavedAgency(saved.agency);
+}
+
+export async function saveTmProfileToReplit(
+  agency: Agency,
+  profile: TmProfileData,
+  actions: TmProfileReviewAction[],
+): Promise<Agency> {
+  if (!agency?.id || !Number.isSafeInteger(agency._revision) || (agency._revision ?? 0) < 1) {
+    throw new Error("A current saved agency revision is required.");
+  }
+  const id = () => typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `tm-event-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const saved = await apiRequest<AgencyResponse>(`/agencies/${encodeURIComponent(agency.id)}/workspace-profile`, {
+    method: "PUT",
+    body: JSON.stringify({
+      expectedRevision: agency._revision,
+      profile,
+      actions: actions.map((action) => ({ ...action, id: id() })),
+    }),
+  });
+  return asCloudSavedAgency(saved.agency);
 }
 
 /** Hydration creates missing records only; it never replaces current Replit data. */
@@ -161,7 +210,7 @@ export async function batchSyncAgenciesToReplit(
   return response.createdIds;
 }
 
-export async function commitAgencyMutation(item: SyncOutboxItem): Promise<number> {
+async function commitAgencyMutationResponse(item: SyncOutboxItem): Promise<AgencyResponse> {
   let current: Agency | undefined;
   try {
     current = (await apiRequest<AgencyResponse>(`/agencies/${encodeURIComponent(item.agencyId)}`)).agency;
@@ -176,11 +225,19 @@ export async function commitAgencyMutation(item: SyncOutboxItem): Promise<number
       body: JSON.stringify({
         mutationId: item.id,
         expectedRevision: current?._revision ?? 0,
-        agency: stripBrowserLocalAgencySourceData(stripAgencyReviewOverlay(next)),
+        agency: agencyPayloadForWrite(next),
       }),
     },
   );
-  return response.revision;
+  return response;
+}
+
+export async function commitAgencyMutation(item: SyncOutboxItem): Promise<number> {
+  return (await commitAgencyMutationResponse(item)).revision;
+}
+
+export async function commitAgencyMutationWithRecord(item: SyncOutboxItem): Promise<Agency> {
+  return asCloudSavedAgency((await commitAgencyMutationResponse(item)).agency);
 }
 
 export async function checkReplitBackend(): Promise<boolean> {

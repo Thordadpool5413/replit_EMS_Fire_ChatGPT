@@ -90,7 +90,11 @@ export function mountIdentity(router:IRouter,states:Set<string>,slugPattern:RegE
        return {code:201,data:{revision:revision+1}};
      }
      const decision=stale?"held":last?.decision??"pending";
-     const meta={summary,status:match.status,key:match.key,decision,revision,
+     const reason=match.status!=="unsupported"?undefined:
+       slug.startsWith("registry/usfa:"+state+":location-")?"Location identifier only. Verify the agency FDID before linking.":
+       slug.startsWith("regional-ems/")?"Regional listing. Verify an explicit crosswalk to the agency before linking.":
+       "This identifier is outside the supported formats.";
+     const meta={summary,reason,status:match.status,key:match.key,decision,revision,
        token:enabled&&(active||exact)?token:undefined,action};
      if(!exact||stale||decision==="withdrawn")return {code:200,data:{...meta,sources:[]}};
      const record=await client.query("SELECT payload->'factEvidence' AS facts FROM agency_records WHERE id=$1 AND revision=$2 AND state_code=$3",

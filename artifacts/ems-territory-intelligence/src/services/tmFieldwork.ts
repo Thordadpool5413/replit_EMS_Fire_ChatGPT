@@ -38,11 +38,14 @@ export interface TmCoverageRow {
   territory: string;
   numerator: number;
   denominator: number;
+  supported: number;
+  questions: string[];
   publicEvidenceProfiles: number;
   directoryProfiles: number;
 }
 
 export interface TmOverallCoverage {
+  supportedNumerator: number;
   verifiedNumerator: number;
   verifiedDenominator: number;
   factualProfiles: number;
@@ -186,33 +189,49 @@ function fieldValue(profile: TmProfileData, field: TmProfileField): unknown {
   return profile[field];
 }
 
-function hasReviewedValue(profile: TmProfileData, field: TmProfileField): boolean {
-  const value = profile[field] as any;
-  switch (field) {
-    case 'operator':
-      return Boolean(value && value.name?.trim() && value.status !== 'unknown');
-    case 'agreements':
-      return Array.isArray(value) && value.length > 0 &&
-        value.every((item: any) => ['active', 'expired'].includes(item.status));
-    case 'staffing':
-      return Array.isArray(value) && value.length > 0;
-    case 'leaders':
-      return Array.isArray(value) &&
-        value.some((item: any) => item.role === 'medical-director') &&
-        value.some((item: any) => item.role === 'operational-leader');
-    case 'grantRecipients':
-      return Array.isArray(value) && value.length > 0 &&
-        value.every((item: any) => ['confirmed-recipient', 'not-provider'].includes(item.disposition));
-    case 'equipment':
-      return Array.isArray(value) && value.length > 0;
-    case 'outcomes':
-      return Array.isArray(value) && value.length > 0 &&
-        value.every((item: any) => Number.isSafeInteger(item.numerator) &&
-          Number.isSafeInteger(item.denominator) && item.denominator > 0 &&
-          item.numerator >= 0 && item.numerator <= item.denominator &&
-          typeof item.periodStart === 'string' && typeof item.periodEnd === 'string' &&
-          item.periodStart <= item.periodEnd);
+type Check = [string, boolean];
+const known = (v?: string) => !!v?.trim() && !/^(unknown|n\/?a|none|tbd|unreported|not reported|unsure|-)$/i.test(v.trim());
+const todayUtc = () => new Date().toISOString().slice(0,10);
+
+// Count a provider once per question. Multi-asset checks must hold for every listed asset.
+export const outcomeMeasures=['ROSC','Survival to discharge','Neurologic outcome','Airway success','STEMI','Stroke','Pediatric outcome'];
+export function savedChecks(p: TmProfileData, field: TmProfileField, day = todayUtc()): Check[] {
+  const active = (r: {effectiveFrom?:string; effectiveTo?:string}) =>
+    !!r.effectiveFrom && r.effectiveFrom <= day && (!r.effectiveTo || r.effectiveTo >= day);
+  const assets = p.equipment;
+  const everyAsset = (fn:(r:TmProfileData['equipment'][number])=>boolean) => !!assets.length && assets.every(fn);
+  const lead = (role:string) => p.leaders.some(r=>r.role===role && known(r.name) && active(r) &&
+    (!r.appointmentDate || r.appointmentDate<=day) && (known(r.businessEmail)||known(r.businessPhone)));
+  switch(field) {
+    case 'operator': return [['Current operating agency', !!p.operator && known(p.operator.name) && p.operator.status==='active' && active(p.operator)]];
+    case 'agreements': return [['Current service agreement', p.agreements.some(r=>known(r.name)&&r.status==='active'&&active(r))]];
+    case 'staffing': return ['EMS personnel','fire personnel'].map((category):Check=>
+      [category+' count for the current period', p.staffing.some(r=>r.category===category && r.periodStart<=day && r.periodEnd>=day)]);
+    case 'leaders': return [['Current medical director and contact',lead('medical-director')],['Current operations lead and contact',lead('operational-leader')]];
+    case 'grantRecipients': return [['Provider award recipient',p.grantRecipients.some(r=>r.disposition==='confirmed-recipient'&&known(r.recipientName)) &&
+      !p.grantRecipients.some(r=>['conflict','pending'].includes(r.disposition))]];
+    case 'equipment': return [
+      ['Manufacturer',everyAsset(r=>known(r.manufacturer))],['Model',everyAsset(r=>known(r.model))],
+      ['Quantity',everyAsset(r=>r.quantity!==null)],['Ownership',everyAsset(r=>r.ownership!=='unknown')],
+      ['Current deployment',everyAsset(r=>['in-service','reserve'].includes(r.deployment))],
+      ['Upcoming confirmed replacement date',everyAsset(r=>r.replacementDateStatus==='confirmed' && !!r.replacementDate && r.replacementDate>=day)]
+    ];
+    case 'outcomes': return outcomeMeasures.map((measure):Check=>
+      [measure+' with cohort and reporting period',p.outcomes.some(r=>r.measure.trim().toLowerCase()===measure.toLowerCase() &&
+        known(r.cohort) && r.periodEnd<=day && (measure!=='Pediatric outcome'||/\b(pediatric|paediatric|children|child|infant)\b/i.test(r.cohort)))]);
   }
+}
+function assess(agency:Agency,field:TmProfileField,day:string,valid:boolean) {
+  const p=profileOf(agency);
+  const event=latestEvent(agency,field);
+  const rows=field==='operator' ? (p.operator?[p.operator]:[]) : p[field];
+  const supported=valid && rows.every(r=>known(r.source.sourceName)&&r.source.sourceDate<=day) && event?.action!=='flag';
+  const accepted=supported && !!event && ['confirm','correct'].includes(event.action) &&
+    event.valueSnapshot===stableTmSnapshot(fieldValue(p,field));
+  const checks=savedChecks(valid?p:EMPTY_TM_PROFILE,field,day);
+  const gaps=checks.filter(([,ok])=>!ok || !supported).map(([label])=>label);
+  const facts=checks.length-gaps.length;
+  return {checks,gaps,facts,confirmed:accepted?facts:0,complete:accepted&&!gaps.length};
 }
 
 function latestEvent(agency: Agency, field: TmProfileField): TmProfileEvent | undefined {
@@ -221,12 +240,8 @@ function latestEvent(agency: Agency, field: TmProfileField): TmProfileEvent | un
     .sort((a, b) => b.revision - a.revision || b.verifiedAt.localeCompare(a.verifiedAt))[0];
 }
 
-export function isTmFieldVerified(agency: Agency, field: TmProfileField): boolean {
-  const profile = profileOf(agency);
-  if (validateTmProfile(profile).length > 0 || !hasReviewedValue(profile, field)) return false;
-  const event = latestEvent(agency, field);
-  return Boolean(event && ['confirm', 'correct'].includes(event.action) &&
-    event.valueSnapshot === stableTmSnapshot(fieldValue(profile, field)));
+export function isTmFieldVerified(agency: Agency, field: TmProfileField, day=todayUtc()): boolean {
+  return assess(agency,field,day,validateTmProfile(profileOf(agency)).length===0).complete;
 }
 
 type EvidenceSourceLabel = {
@@ -301,7 +316,7 @@ function hasMapPoint(agency: Agency): boolean {
     !(agency.latitude === 0 && agency.longitude === 0);
 }
 
-function profileGapItem(agency: Agency, field: TmProfileField, priority: number): TmWorklistItem {
+function profileGapItem(agency: Agency, field: TmProfileField, priority: number, gaps:string[]=[]): TmWorklistItem {
   const source = sourceFor(agency, field);
   const retainedValue = (agency.sourceFacts ?? [])
     .find((fact) => fieldEvidenceKeys[field].includes(fact.fieldKey))
@@ -320,7 +335,7 @@ function profileGapItem(agency: Agency, field: TmProfileField, priority: number)
     gapType: field,
     title: source ? `Review ${fieldLabels[field].toLocaleLowerCase()}` : `Add ${fieldLabels[field].toLocaleLowerCase()} evidence`,
     whyNow,
-    question: questions[field],
+    question: (gaps.length ? 'Check '+gaps.join(', ')+'. ' : 'Review the saved values and source. ')+questions[field],
     ...contactFor(agency),
     hasMapPoint: hasMapPoint(agency),
     priority: source ? priority : Math.max(10, priority - 20),
@@ -378,7 +393,7 @@ function conflictItems(agency: Agency): TmWorklistItem[] {
     const profile = profileOf(agency);
     if (!event) return [];
     return [{
-      ...profileGapItem(agency, field, 95),
+      ...profileGapItem(agency, field, 95, []),
       key: `${agency.id}:conflict:${field}`,
       kind: 'evidence-conflict' as const,
       gapType: 'conflict' as const,
@@ -401,23 +416,18 @@ export function buildTmWorklist(
     if (selectedGap === 'all' || selectedGap === 'follow-up') items.push(...followUpItems(agency, asOf));
     const conflicts = selectedGap === 'all' || selectedGap === 'conflict' ? conflictItems(agency) : [];
     items.push(...conflicts);
-    const selectedField = TM_PROFILE_FIELDS.find((field) => field === selectedGap);
-    if (selectedField) {
-      if (!isTmFieldVerified(agency, selectedField)) {
-        items.push(profileGapItem(agency, selectedField, hasRetainedEvidence(agency, selectedField) ? 65 : 35));
-      }
-    } else if (selectedGap === 'all') {
-      const conflictFields = new Set(activeConflictFields(agency));
-      const actionableLeads = TM_PROFILE_FIELDS.filter((field) =>
-        !isTmFieldVerified(agency, field) &&
-        !conflictFields.has(field) &&
-        hasRetainedEvidence(agency, field));
-      if (actionableLeads.length) {
-        actionableLeads.forEach((field) => items.push(profileGapItem(agency, field, 65)));
-      } else {
-        const firstOpenField = TM_PROFILE_FIELDS.find((field) => !isTmFieldVerified(agency, field));
-        if (firstOpenField) items.push(profileGapItem(agency, firstOpenField, 35));
-      }
+    const valid=validateTmProfile(profileOf(agency)).length===0;
+    const blocked=new Set(activeConflictFields(agency));
+    let suggested=false;
+    for(const field of TM_PROFILE_FIELDS) {
+      if(selectedGap!=='all' && selectedGap!==field) continue;
+      if(selectedGap==='all' && blocked.has(field)) continue;
+      const assessment=assess(agency,field,asOf,valid);
+      if(assessment.complete) continue;
+      const evidence=hasRetainedEvidence(agency,field);
+      if(selectedGap==='all' && !evidence && suggested) continue;
+      items.push(profileGapItem(agency,field,evidence?65:35,assessment.gaps));
+      suggested=true;
     }
   }
   const unique = new Map(items.map((item) => [item.key, item]));
@@ -433,21 +443,30 @@ export function buildTmCoverage(
   agencies: Agency[],
   selectedTerritory: string,
   directory: TmDirectorySnapshot,
+  day=todayUtc(),
 ): { rows: TmCoverageRow[]; overall: TmOverallCoverage } {
   const territory = selectedTerritory && selectedTerritory !== 'all' &&
     selectedTerritory !== 'All saved providers' ? selectedTerritory.toUpperCase() : 'all';
   const scoped = territory === 'all'
     ? agencies
     : agencies.filter((agency) => agency.stateCode.toUpperCase() === territory);
-  const denominator = scoped.length;
+  const distinct=[...new Map(scoped.map(a=>[a.id,a])).values()];
+  const valid=new Set(distinct.filter(a=>!validateTmProfile(profileOf(a)).length));
   const rows = TM_PROFILE_FIELDS.map((field) => {
-    const numerator = scoped.filter((agency) => isTmFieldVerified(agency, field)).length;
+    const questions=savedChecks(EMPTY_TM_PROFILE,field,day).map(([label])=>label);
+    const denominator=distinct.length*questions.length;
+    let numerator=0,supported=0;
+    for(const a of distinct){
+      const result=assess(a,field,day,valid.has(a));
+      numerator+=result.confirmed;
+      supported+=result.facts;
+    }
     const report = territory === 'all' ? directory.nationalEvidence : directory.states[territory]?.evidence;
     return {
       field,
       label: fieldLabels[field],
       territory: territory === 'all' ? 'All saved providers' : territory,
-      numerator,
+      numerator, supported, questions,
       denominator,
       publicEvidenceProfiles: report?.[publicEvidenceKey[field]] ?? 0,
       directoryProfiles: territory === 'all'
@@ -455,7 +474,7 @@ export function buildTmCoverage(
         : directory.states[territory]?.profiles ?? 0,
     };
   });
-  const factualProfiles = scoped.filter((agency) =>
+  const factualProfiles = distinct.filter((agency) =>
     Object.values(agency.factEvidence ?? {}).some((evidence) =>
       Boolean(evidence?.sourceName && evidence?.sourceRecordId)) ||
     (agency.sourceFacts ?? []).some((fact) => Boolean(fact.sourceName && fact.sourceRecordId)),
@@ -464,9 +483,10 @@ export function buildTmCoverage(
     rows,
     overall: {
       verifiedNumerator: rows.reduce((sum, row) => sum + row.numerator, 0),
-      verifiedDenominator: denominator * TM_PROFILE_FIELDS.length,
+      verifiedDenominator: rows.reduce((sum,r)=>sum+r.denominator,0),
+      supportedNumerator: rows.reduce((sum,r)=>sum+r.supported,0),
       factualProfiles,
-      factualDenominator: denominator,
+      factualDenominator: distinct.length,
       directoryProfiles: territory === 'all'
         ? directory.nationalProfiles
         : directory.states[territory]?.profiles ?? 0,

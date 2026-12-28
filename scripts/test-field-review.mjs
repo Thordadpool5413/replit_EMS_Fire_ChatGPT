@@ -75,3 +75,10 @@ test('Directory requires a matching session and valid window',async()=>{
  assert.equal(await search('viewer',{scope:'missing',county:'12009',from:'',to:'',q:''}),200);
  for(const patch of [{scope:'missing'},{scope:'invented'},{county:'1209'},{county:['12009']},{from:'2030'},{to:''},{q:['x']},{page:'-1'}])assert.equal(await search('viewer',patch),400);
 });
+test('optional retained fields preserve topic and currency boundaries',()=>{
+ const fleet={...sample,topic:'fleet',equipment:'Monitor',custodian:'Agency',units:'2',replacement:'unknown',price:'0',currency:'USD',model:'M'};
+ for(const key of ['measure','start','end','numerator','denominator'])delete fleet[key];
+ assert.ok(valid(fleet));
+ for(const data of [{currency:''},{price:'-1'},{serviceEnd:'2025-02-29'},{crew:'1'}])assert.ok(!valid({...fleet,...data}));
+ assert.ok(valid({...sample,population:'Pediatric',definition:'Aggregate only'}));
+});

@@ -370,3 +370,6 @@ Missing staffing agreements, recipient identifiers, inventory dates and clinical
 The private release and saved identity crosswalk are unavailable in this source checkout. Compare retained identities in isolation before associating saved accounts. Preserve unmatched routes. Check cohort scope, ownership and finance periods before confirming additional reports.
 
 Hold conflicting identities, regional references without a trusted crosswalk and unsupported jurisdictions. Reconcile saved records missing state codes separately.
+
+## Private reconciliation
+Recovery archive and production role checks remain outstanding. Keep unsupported identifiers separate. Validate agency and provider keys before copying any report. Review additional cohort definitions, applicability exclusions and source dates with retained evidence only.

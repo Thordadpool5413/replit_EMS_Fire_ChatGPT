@@ -11,6 +11,78 @@ const fields = {
  grant:["recipient","award"], fleet:["equipment","custodian","units","replacement"],
  outcome:["measure","start","end","numerator","denominator"]
 };
+const supplements:Record<string,string[]>={
+ "fleet": [
+  "manufacturer",
+  "owner",
+  "purchased",
+  "deployed",
+  "warranty",
+  "replaceDate",
+  "model",
+  "competitor",
+  "price",
+  "currency",
+  "serviceEnd",
+  "station",
+  "apparatusId",
+  "deployment"
+ ],
+ "outcome": [
+  "cohort",
+  "population",
+  "definition",
+  "unit",
+  "registry"
+ ],
+ "medical": [
+  "contact",
+  "effective",
+  "through",
+  "authority"
+ ],
+ "leadership": [
+  "contact",
+  "authority",
+  "effective",
+  "through"
+ ],
+ "purchasing": [
+  "contact",
+  "through",
+  "limitAmount",
+  "currency"
+ ],
+ "operations": [
+  "crew",
+  "calls",
+  "transports",
+  "year",
+  "mutualAid",
+  "station"
+ ],
+ "finance": [
+  "payer",
+  "billingId",
+  "basis",
+  "fiscalYear"
+ ],
+ "grant": [
+  "amount",
+  "currency",
+  "awarded",
+  "purpose"
+ ],
+ "organization": [
+  "through",
+  "legalId"
+ ],
+ "vehicles": [
+  "station",
+  "frontline",
+  "reserve"
+ ]
+};
 type Topic = keyof typeof fields;
 function date(value:string){
  return /^20\d\d-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value)) &&
@@ -19,16 +91,27 @@ function date(value:string){
 export function validEntry(e:Record<string,string>, today:string){
  if(!e || typeof e!=="object" || typeof e.topic!=="string"||!Object.hasOwn(fields,e.topic) ||
    !["confirmed","follow-up","disputed","withdrawn"].includes(e.status))return false;
- const optional=e.status==="confirmed"?
-   e.topic==="fleet"?["manufacturer","owner","deployed","purchased","warranty","replaceDate"]:
-   e.topic==="outcome"?["cohort"]:["leadership","medical","purchasing"].includes(e.topic)?["contact"]:[]:
-   e.status==="follow-up"?["due"]:[];
+ const optional=e.status==="confirmed"?(supplements[e.topic]??[]):e.status==="follow-up"?["due"]:[];
  const keys=[...optional.filter(k=>Object.hasOwn(e,k)),"topic","status","source","observed","note",...(e.status==="confirmed"?fields[e.topic as Topic]:[])];
  if(keys.length!==Object.keys(e).length||!keys.every(k=>typeof e[k]==="string" && e[k].trim()===e[k] &&
    e[k].length>=1 && e[k].length<=200 && !/[\u0000-\u001f]/.test(e[k])))return false;
  if(!date(e.observed)||e.observed>today || e.source.length<3 || e.note.length<3)return false;
  if(e.status!=="confirmed")return !e.due||(date(e.due)&&e.due>=e.observed);
  if(e.effective&&(!date(e.effective)||e.effective>e.observed))return false;
+ for(const k of ["serviceEnd","through","awarded"])if(e[k]&&!date(e[k]))return false;
+ if(e.through && (!e.effective||e.through<e.effective))return false;
+ if(e.awarded && e.awarded>e.observed)return false;
+ if(e.currency&&!/^[A-Z]{3}$/.test(e.currency))return false;
+ if(e.topic!=="finance"){
+   const money=e.price||e.amount||e.limitAmount;
+   if(!!money!==!!e.currency || (money&&!/^(0|[1-9]\d{0,13})(\.\d{1,2})?$/.test(money)))return false;
+ }
+ for(const k of ["crew","calls","transports","frontline","reserve"])
+   if(e[k]&&!/^(0|[1-9]\d{0,7})$/.test(e[k]))return false;
+ if(e.crew==="0"||((e.calls||e.transports)&&!e.year))return false;
+ if(e.year&&(!/^20\d\d$/.test(e.year)||e.year>e.observed.slice(0,4)))return false;
+ if(e.fiscalYear&&!/^20\d\d$/.test(e.fiscalYear))return false;
+ if(e.topic==="vehicles"&&Number(e.frontline||0)+Number(e.reserve||0)>Number(e.units))return false;
  if(e.topic==="finance")return date(e.start)&&date(e.end)&&e.start<=e.end&&e.end<=e.observed&&
    /^(0|[1-9]\d{0,13})(\.\d{1,2})?$/.test(e.amount)&&/^[A-Z]{3}$/.test(e.currency);
  if(e.topic==="vehicles")return /^[1-9]\d{0,5}$/.test(e.units);
@@ -75,7 +158,8 @@ const directory = `WITH candidates AS (
    WHERE ($1='ALL' OR r.state=$1) AND r.entry->>'status'='confirmed'
      AND ($2='all' OR r.entry->>'topic'=$2)
      AND ($4='' OR r.entry->>'replacement' BETWEEN $4 AND $5)
-     AND ($3='' OR strpos(lower(subject.payload->>'name'),lower($3))>0 OR EXISTS (
+     AND ($9::text='' OR strpos(lower(coalesce(r.entry->>$9,CASE WHEN $9='model' THEN r.entry->>'equipment' END,'')),lower($3))>0)
+     AND ($9<>'' OR $3='' OR strpos(lower(subject.payload->>'name'),lower($3))>0 OR EXISTS (
        SELECT FROM jsonb_each_text(r.entry) AS v WHERE v.key NOT IN ('source','note','status','topic')
        AND strpos(lower(v.value),lower($3))>0))
    GROUP BY r.state,r.slug
@@ -85,6 +169,7 @@ const directory = `WITH candidates AS (
    SELECT FROM jsonb_array_elements(p.payload->'points') AS site
    WHERE site->>'slug'=p.slug AND site->'registry'->>'countyFips'=$7
  ))
+ AND ($9='' OR m.reports IS NOT NULL)
  AND ($3='' OR strpos(lower(p.payload->>'name'),lower($3))>0 OR m.reports IS NOT NULL)
 ), selected AS (
  SELECT * FROM candidates WHERE CASE WHEN $8='missing' THEN jsonb_array_length(reports)=0
@@ -125,7 +210,9 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
        if(typeof topic!=="string"||!(topic==="all"||Object.hasOwn(fields,topic))||
           typeof page!=="string"||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}
        if(directoryView){
-         const {q,from,to,county='',scope=''}=req.query;
+         const {q,from,to,county='',scope='',attribute=''}=req.query;
+         if(typeof attribute!=="string"||!['','model','manufacturer','role','level','service','measure','start','end','population','station','payer','authority','deployment'].includes(attribute)||
+            (attribute && (typeof q!=='string'||!q.trim()))){res.sendStatus(400);return;}
          if(typeof county!=="string"||(county!==''&&!/^[0-9]{5}$/.test(county))||
             typeof scope!=="string"||!['','all','missing','confirmed'].includes(scope)||
             (scope==='missing'&&(from||to||q))){
@@ -135,7 +222,7 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
             !((!from&&!to)||(/^20\d{2}$/.test(from)&&/^20\d{2}$/.test(to)&&from<=to))){
             res.sendStatus(400);return;
          }
-         res.json((await pool.query(directory,[state,topic,q.trim(),from,to,Number(page)*20,county,scope||(topic==='all'?'all':'confirmed')])).rows[0]);return;
+         res.json((await pool.query(directory,[state,topic,q.trim(),from,to,Number(page)*20,county,scope||(topic==='all'?'all':'confirmed'),attribute])).rows[0]);return;
        }
        res.json((await pool.query(listing,[state,topic,Number(page)*20])).rows[0]);return;
      }

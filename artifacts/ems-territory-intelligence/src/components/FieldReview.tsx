@@ -9,14 +9,114 @@ const fields:Record<string,string[]>={
  organization:['parent','relationship','site','effective'],operations:['service','level','transport','staffing','area'],
  vehicles:['apparatus','units','assignment'],finance:['entity','category','amount','currency','start','end'],
  purchasing:['leader','role','scope','effective'],operator:['operator','site'],medical:['director','base'],leadership:['leader','role'],grant:['recipient','award'],fleet:['equipment','custodian','units','replacement'],outcome:['measure','start','end','numerator','denominator']};
+const supplements:Record<string,string[]>={
+ "fleet": [
+  "manufacturer",
+  "owner",
+  "purchased",
+  "deployed",
+  "warranty",
+  "replaceDate",
+  "model",
+  "competitor",
+  "price",
+  "currency",
+  "serviceEnd",
+  "station",
+  "apparatusId",
+  "deployment"
+ ],
+ "outcome": [
+  "cohort",
+  "population",
+  "definition",
+  "unit",
+  "registry"
+ ],
+ "medical": [
+  "contact",
+  "effective",
+  "through",
+  "authority"
+ ],
+ "leadership": [
+  "contact",
+  "authority",
+  "effective",
+  "through"
+ ],
+ "purchasing": [
+  "contact",
+  "through",
+  "limitAmount",
+  "currency"
+ ],
+ "operations": [
+  "crew",
+  "calls",
+  "transports",
+  "year",
+  "mutualAid",
+  "station"
+ ],
+ "finance": [
+  "payer",
+  "billingId",
+  "basis",
+  "fiscalYear"
+ ],
+ "grant": [
+  "amount",
+  "currency",
+  "awarded",
+  "purpose"
+ ],
+ "organization": [
+  "through",
+  "legalId"
+ ],
+ "vehicles": [
+  "station",
+  "frontline",
+  "reserve"
+ ]
+};
 const labels:Record<string,string>={
+model:"Model",
+competitor:"Competing manufacturer",
+price:"Unit purchase price",
+serviceEnd:"Service contract ends",
+station:"Assigned station",
+apparatusId:"Apparatus identifier",
+deployment:"Deployment status",
+crew:"Crew size",
+calls:"Annual EMS calls",
+transports:"Annual transports",
+year:"Reporting year",
+mutualAid:"Mutual aid arrangement",
+payer:"Payer",
+billingId:"Billing organization ID",
+basis:"Budget, award, claim or payment",
+fiscalYear:"Fiscal year",
+population:"Age group",
+definition:"Measure definition",
+unit:"Reported unit",
+registry:"Registry or program",
+authority:"Oversight scope",
+through:"Relationship ends",
+limitAmount:"Approval limit",
+awarded:"Award date",
+purpose:"Approved purpose",
+legalId:"Legal entity identifier",
+frontline:"Frontline count",
+reserve:"Reserve count",
  parent:'Legal entity',relationship:'Relationship to this site',effective:'Effective from',service:'Service designation',
  level:'Clinical level',transport:'Transport capability',staffing:'Staffing and crew size',area:'Service area',
  apparatus:'Vehicle type',assignment:'Frontline or reserve',entity:'Reporting entity',category:'Financial measure',
  amount:'Reported amount',currency:'Currency code (USD or CAD, etc.)',scope:'Purchasing scope',contact:'Business contact',
  manufacturer:'Manufacturer',owner:'Owner',deployed:'Deployment date',purchased:'Purchase date',warranty:'Warranty end',
  replaceDate:'Confirmed replacement date',cohort:'Population and cohort',due:'Follow-up date',
- operator:'Agency staffing this location',site:'Station or service area',director:'Medical director',base:'Licensed service and base',leader:'Operations contact',role:'Position',recipient:'Legal recipient',award:'Award identifier',equipment:'Equipment model',custodian:'Current custodian and location',units:'Units in service',replacement:'Approved replacement year or unknown',measure:'Outcome and case definition',start:'Period start',end:'Period end',numerator:'Cases meeting outcome',denominator:'Eligible cases',source:'Source or contact role',observed:'Date verified',note:'Evidence or next step'};
+ operator:'Agency staffing this location',site:'Station or service area',director:'Medical director',base:'Licensed service and base',leader:'Operations contact',role:'Position',recipient:'Legal recipient',award:'Award identifier',equipment:'Equipment type or reported model',custodian:'Current custodian and location',units:'Units in service',replacement:'Approved replacement year or unknown',measure:'Outcome and case definition',start:'Period start',end:'Period end',numerator:'Cases meeting outcome',denominator:'Eligible cases',source:'Source or contact role',observed:'Date verified',note:'Evidence or next step'};
 const prompts:Record<string,string>={
  operator:'Ask the station chief who staffs this site today and when the agreement started.',
  medical:'Ask clinical leadership which service and base the appointment covers.',
@@ -34,6 +134,14 @@ type Review={task:string;revision:number;recorded:string;entry:Record<string,str
 type Provider={state:string;slug:string;name:string;sites:number;reports:{task:string;entry:Record<string,string>}[]};
 type DirectoryPage={coverage:{state:string;providers:number;confirmed:number}[];items:Provider[];total:number;mapped:number;locations:number;reviewed:number};
 type ShowMap=(state:string,slug:string)=>void;
+type Sections={title:string;items:string[]}[];
+const reviewTopics=new Map([
+ ['Station staffing · operator unconfirmed','operator'],
+ ['Fleet review · dates and custody','fleet'],
+ ['Outcome review · questions for quality','outcome'],
+ ['Grant recipient · identity check','grant'],
+ ['Medical oversight · base to verify','medical']
+]);
 type Results={items:Item[];reviews:Review[];total:number;done:number;flagged:number};
 async function request(path:string,principal:string,body?:string,signal?:AbortSignal){
  const [id,role]=JSON.parse(principal);
@@ -46,7 +154,7 @@ async function request(path:string,principal:string,body?:string,signal?:AbortSi
  return result;
 }
 
-function Load({path,principal,profile,move}:{move?:(page:number)=>void;path:string;principal:string;profile?:boolean}){
+function Load({path,principal,profile,move,sections}:{sections?:Sections;move?:(page:number)=>void;path:string;principal:string;profile?:boolean}){
  const [result,set]=useState<Results>(),[failed,fail]=useState(false),[version,refresh]=useState(0);
  const [active,remember]=useState<string>();
  const [saved,notice]=useState('');
@@ -61,7 +169,7 @@ function Load({path,principal,profile,move}:{move?:(page:number)=>void;path:stri
  function reload(message:string,task?:string){remember(task);notice(message);set(undefined);fail(false);refresh(v=>v+1)}
  if(failed)return <button type="button" className={action} onClick={()=>reload('')}>Checks unavailable · Retry</button>;
  if(!result)return <p role="status">Loading checks…</p>;
- if(profile)return <>{saved&&<p role="status">{saved}</p>}<Profile active={active} result={result} path={path} principal={principal} reload={reload}/></>;
+ if(profile)return <>{saved&&<p role="status">{saved}</p>}<Profile sections={sections||[]} active={active} result={result} path={path} principal={principal} reload={reload}/></>;
  const {done,total,flagged,items}=result;
  const page=Number(new URLSearchParams(path.split('?')[1]).get('page'));
  return <>
@@ -88,7 +196,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
   if((from||to)&&(!from||!to||from>to)){warn('Enter both replacement years in order.');return}
   if(value('scope')==='missing'&&(from||to||value('q'))){warn('Clear the search text and replacement years to find gaps.');return}
   warn('');move(0);set(undefined);
-  search(new URLSearchParams({county:value('county'),scope:value('scope'),q:value('q'),topic:value('topic'),from,to,refresh:String(Date.now())}).toString());
+  search(new URLSearchParams({attribute:value('attribute'),county:value('county'),scope:value('scope'),q:value('q'),topic:value('topic'),from,to,refresh:String(Date.now())}).toString());
  }
  useEffect(()=>{
   if(!params)return;
@@ -101,6 +209,8 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  return <details className="rounded-lg bg-white p-3">
  <summary className="cursor-pointer font-bold">Find providers and confirmed reports</summary>
  <form onSubmit={submit} className="my-3 grid gap-2 sm:grid-cols-2">
+ <label>Search within<select className={control} name="attribute"><option value="">Provider or any confirmed value</option>
+ {['model','manufacturer','role','level','service','measure','start','end','population','station','payer','authority','deployment'].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
  <label>Provider or confirmed value<input className={control} name="q" type="search" maxLength={100} autoComplete="off" placeholder="Name, device, role or year"/></label>
  <label>Confirmed topic<select name="topic" className={control}><option value="all">All providers</option>{Object.entries(topics).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
  <label>Review status<select className={control} name="scope"><option value="">All providers or confirmed topic</option><option value="missing">No current confirmation</option><option value="confirmed">Confirmed only</option></select></label>
@@ -181,23 +291,23 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
  <p>{data.summary.unmatched} of {data.summary.saved} saved records without a unique link. Identity counts only.</p></details>
  </section>)}</div>;
 }
-export function ProfileChecks({principal,state,slug}:{principal:string;state:string;slug:string}){
+export function ProfileChecks({principal,state,slug,sections=[]}:{sections?:Sections;principal:string;state:string;slug:string}){
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).has('check'));
  return <div><AccountEvidence principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
- {open&&<section className={box} aria-label="Provider field checks"><Load profile path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
+ {open&&<section className={box} aria-label="Provider field checks"><Load profile sections={sections} path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
 }
-function Profile({result,path,principal,reload,active}:{active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){
+function Profile({result,path,principal,reload,active,sections}:{sections:Sections;active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){
  const [added,add]=useState<{topic:string;task:string;label:string}[]>([]);
  const extra=result.reviews.filter((r,n,rows)=>r.task.startsWith('extra-')&&!result.items.some(i=>i.task===r.task)&&rows.findIndex(v=>v.task===r.task)===n)
   .map(r=>({topic:r.entry.topic,task:r.task,label:[r.entry.equipment||r.entry.measure||r.entry.category||r.entry.role||r.entry.note,r.entry.observed].join(' · ')}));
  const options=[...result.items,...extra,...added,...Object.keys(topics).filter(t=>!result.items.some(i=>i.topic===t)&&!extra.some(i=>i.task==='extra-'+t)).map(topic=>({topic,task:'extra-'+topic,label:'Additional field note'}))];
  const [key,pick]=useState(active||new URLSearchParams(location.search).get('check'));
- const item=options.find(i=>i.task===key)||options[0];
+ const leads=sections.filter(s=>s.items.length&&reviewTopics.has(s.title));
+ const item=options.find(i=>i.task===key)||options.find(i=>leads.some(s=>reviewTopics.get(s.title)===i.topic)&&!result.reviews.some(r=>r.task===i.task))||options[0];
  const prior=result.reviews.find(r=>r.task===item.task);
  const [decision,decide]=useState('follow-up');
  const confirmed=decision==='confirmed';
- const optional=confirmed?(item.topic==='fleet'?['manufacturer','owner','purchased','deployed','warranty','replaceDate']:
-  item.topic==='outcome'?['cohort']:['medical','leadership','purchasing'].includes(item.topic)?['contact']:[]):decision==='follow-up'?['due']:[];
+ const optional=confirmed?(supplements[item.topic]??[]):decision==='follow-up'?['due']:[];
  const [busy,lock]=useState(false),[error,warn]=useState('');
  async function save(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
@@ -209,12 +319,28 @@ function Profile({result,path,principal,reload,active}:{active?:string;result:Re
    await request(path,principal,JSON.stringify({task:item.task,revision:prior?.revision||0,entry}));
    reload('Review saved.',item.task);
   }catch(err){
-   warn(err instanceof Error&&err.message==='409'?'This check changed. Reopen it before saving.':err instanceof Error&&err.message==='400'?'Check dates, evidence and counts. Cases meeting the outcome cannot exceed eligible cases.':'Save unverified. Reopen to check before retrying.');
+   warn(err instanceof Error&&err.message==='409'?'This check changed. Reopen it before saving.':err instanceof Error&&err.message==='400'?'Check dates and counts. Include currency with amounts, a year with volumes and a start date with appointment end dates.':'Save unverified. Reopen to check before retrying.');
    lock(false);
   }
  }
  const today=new Date().toISOString().slice(0,10);
  return <>
+ <p className="font-semibold">{prompts[item.topic]||'Confirm the reporting entity, date and scope before saving.'}</p>
+ {leads.filter(s=>reviewTopics.get(s.title)===item.topic).map((s,n)=>
+   <details key={item.task+n} open className="rounded-lg bg-white p-3">
+    <summary>Retained lead · {s.title}</summary>
+    <p>Verify before using. This lead gives no confirmation credit.</p>
+    <ul>{s.items.map((v,i)=><li key={i}>{v}</li>)}</ul>
+   </details>)}
+ <details className="rounded-lg bg-white p-3"><summary>Provider review checklist</summary>
+ <p>Open a topic to see its source, dates and history. Confirmations apply to individual reports only.</p>
+ {Object.entries(topics).map(([topic,title])=>{
+   const rows=options.filter(i=>i.topic===topic);
+   const pending=rows.find(i=>result.reviews.find(r=>r.task===i.task)?.entry.status!=='confirmed');
+   const target=pending||rows[0];
+   return target&&<button key={topic} type="button" className="block w-full border-t py-2 text-left" disabled={busy} onClick={()=>{pick(target.task);decide('follow-up');warn('')}}>{title}{leads.some(s=>reviewTopics.get(s.title)===topic)?' · Evidence to review':''} · {pending?'Needs review':'Report recorded'}</button>;
+ })}
+ </details>
  <label>What are you checking?<select className={control} disabled={busy} value={item.task} onChange={e=>{pick(e.target.value);decide('follow-up');warn('')}}>{options.map(i=><option key={i.task} value={i.task}>{topics[i.topic]} · {i.label}</option>)}</select></label>
  <p>{item.label}</p>
  {JSON.parse(principal)[1]==='editor'&&<button type="button" className="underline" disabled={busy} onClick={()=>{
@@ -233,8 +359,8 @@ function Profile({result,path,principal,reload,active}:{active?:string;result:Re
  <label>Decision<select className={control} value={decision} onChange={e=>decide(e.target.value)}><option value="follow-up">Needs follow-up</option><option value="confirmed">Confirm or correct</option><option value="disputed">Dispute</option><option value="withdrawn">Withdraw</option></select></label>
  <div className="grid gap-2 sm:grid-cols-2">
  {[...(confirmed?fields[item.topic]:[]),...optional,'source','observed','note'].map(k=>{
- const date=['start','end','observed','effective','due','deployed','purchased','warranty','replaceDate'].includes(k),count=['units','numerator','denominator'].includes(k);
- return <label key={k} className="min-w-0">{labels[k]}{optional.includes(k)&&" (optional)"}<input className={control} name={k} autoComplete="off" required={!optional.includes(k)} type={date?'date':count?'number':'text'} min={date?'2000-01-01':count?k==='numerator'?0:1:undefined} max={date?(['due','warranty','replaceDate'].includes(k)?'2099-12-31':today):count?k==='units'?999999:99999999:undefined} maxLength={200} minLength={['note','source'].includes(k)?3:1} pattern={k==='replacement'?'20[0-9]{2}|unknown':undefined}/></label>
+ const date=['start','end','observed','effective','due','serviceEnd','through','awarded','deployed','purchased','warranty','replaceDate'].includes(k),count=['units','numerator','denominator'].includes(k);
+ return <label key={k} className="min-w-0">{labels[k]}{optional.includes(k)&&" (optional)"}<input className={control} name={k} autoComplete="off" required={!optional.includes(k)} type={date?'date':count?'number':'text'} min={date?'2000-01-01':count?k==='numerator'?0:1:undefined} max={date?(['due','through','serviceEnd','warranty','replaceDate'].includes(k)?'2099-12-31':today):count?k==='units'?999999:99999999:undefined} maxLength={200} minLength={['note','source'].includes(k)?3:1} pattern={k==='replacement'?'20[0-9]{2}|unknown':undefined}/></label>
  })}</div>
  {error&&<p role="alert">{error}</p>}<button className={action} disabled={busy}>{busy?'Saving…':'Save review'}</button>
  <p>Each save adds a revision. Changing to follow-up reopens an assigned check. Unsaved entries clear when you leave this tab.</p>

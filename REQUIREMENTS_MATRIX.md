@@ -388,3 +388,6 @@ SECURITY-055 and DISPLAY-036 remain in progress. FieldReview.tsx shows current w
 DISPLAY-036 and SECURITY-055 remain in progress. Workspace reports use the existing state and provider slug on private profiles. Validate browser access and database installation separately.
 
 Identity decisions use current exact keys, separate event history and role checks. The relationship view does not certify source observations as current operational facts.
+
+## Private field checklist
+Saved coverage measures explicit questions per distinct saved ID. Historical, disputed and partial reports retain their own scope. Private directory checks support dated evidence, role-scoped decisions and field-specific search. Cross-store equivalence and live role testing remain pending.

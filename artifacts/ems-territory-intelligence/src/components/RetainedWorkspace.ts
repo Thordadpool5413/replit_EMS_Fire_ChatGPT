@@ -210,7 +210,7 @@ function Sites({data}:{data:Data}){
             index===start+i?'● ':'',p.name,h('small',{className:'block'},p.address||p.source))))))));
 }
 
-function ProviderBrief({data}:{data:Data}){
+function ProviderBrief({data,principal}:{data:Data;principal:string}){
   const sections=data.sections||[];
   const first=sections.find(s=>s.items.length)?.title;
   const [query,filter]=useState('');
@@ -220,13 +220,14 @@ function ProviderBrief({data}:{data:Data}){
     items:s.items.some(item=>terms.every(t=>(s.title+' '+item).toLowerCase().includes(t))) ? s.items : []
   })).filter(s=>s.items.length);
   return h('div',{className:'space-y-3'},
+    data.slug && h(ProfileChecks,{principal,state:data.state,slug:data.slug,sections}),
     h('h3',{className:'font-bold'},'Workspace evidence · ',data.name),
     typeof data.score==='string' && data.score && h('p',null,'TPS · ',data.score),
     h('label',{className:'block'},'Find evidence in this profile',
       h('input',{type:'search',value:query,autoComplete:'off',placeholder:'Try grants, ALS, equipment or a year',
         className:'block w-full mt-1 border rounded-lg p-2 bg-transparent',onChange:(e:ChangeEvent<HTMLInputElement>)=>filter(e.target.value)})),
     !visible.length && h('p',{role:'status'},'No matching evidence. Try another term or clear your search.'),
-    ...visible.map(s=>h('details',{key:s.title+String(!!query.trim()),open:!!query.trim()||undefined,className:'border-b pb-2'},
+    ...visible.map((s,index)=>h('details',{key:index+s.title+String(!!query.trim()),open:!!query.trim()||undefined,className:'border-b pb-2'},
       h('summary',{className:'cursor-pointer font-semibold'},s.title,' (',s.items.length,')'),
       h('ul',{className:'list-disc pl-5 space-y-1'},...s.items.map((item,n)=>h('li',{key:n},item))))),
     !query.trim() && h('details',null,h('summary',{className:'cursor-pointer font-semibold'},'Discovery and coaching'),
@@ -251,7 +252,7 @@ function Request({principal,state,slug,focus}:RequestProps){
   if(failed)return h('button',{type:'button',className:button,onClick:()=>{fail(false);retry(attempt+1)}},'Workspace data unavailable · Retry');
   if(data===undefined)return h('p',{role:'status'},'Checking workspace records…');
   if(!data)return h('p',null,'No matching workspace record.');
-  return slug?h(ProviderBrief,{data}):h(Sites,{data:focus?{...data,points:data.points.filter(p=>p.slug===focus)}:data});
+  return slug?h(ProviderBrief,{data,principal}):h(Sites,{data:focus?{...data,points:data.points.filter(p=>p.slug===focus)}:data});
 }
 function Selector({principal,initial}:{principal:string;initial:string}){
   const [state,select]=useState(states.includes(initial)?initial:'');
@@ -279,6 +280,5 @@ export function RetainedProfile({record}:{record:ProviderProfileRef}){
   if(!principal)return null;
   const slug=record.source+'/'+record.id;
   return h('section',{className:panel,'aria-label':'Private provider record'},
-    h(ProfileChecks,{principal,state:record.state,slug,key:principal+record.state+slug}),
     h(Request,{key:principal+record.state+'/'+slug,principal,state:record.state,slug}));
 }

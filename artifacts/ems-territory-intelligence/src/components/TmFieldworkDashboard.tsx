@@ -133,9 +133,9 @@ export const TmFieldworkDashboard = ({
         </div>
         <div className="tmfd__metrics">
           <article className="tmfd__metric tmfd__metric--verified" data-testid="metric-verified-coverage">
-            <span className="tmfd__metric-label">Verified field coverage</span>
+            <span className="tmfd__metric-label">Confirmed checklist items</span>
             <strong><span>{overall.verifiedNumerator.toLocaleString()}</span><i>/</i>{overall.verifiedDenominator.toLocaleString()}</strong>
-            <small>Verified numerator / denominator</small>
+            <small>{overall.supportedNumerator.toLocaleString()} supported by saved values · saved accounts only</small>
           </article>
           <article className="tmfd__metric" data-testid="metric-factual-profiles">
             <span className="tmfd__metric-label">Saved profiles with source evidence</span>
@@ -149,7 +149,7 @@ export const TmFieldworkDashboard = ({
           </article>
           <div className="tmfd__integrity-note" data-testid="status-evidence-boundary">
             <ShieldCheck size={17} aria-hidden="true" />
-            <p>Public directory presence is not proof of a verified workspace fact. Unknown or unretained evidence is not counted as zero.</p>
+            <p>Each saved account has a fixed checklist. Unknowns remain open. Dated outcomes count only for their reported cohort and period. This is not nationwide completeness.</p>
           </div>
         </div>
       </section>
@@ -196,13 +196,14 @@ export const TmFieldworkDashboard = ({
                 <div className="tmfd__coverage-counts">
                   <div className="tmfd__coverage-primary">
                     <strong>{row.numerator.toLocaleString()} <span>/ {row.denominator.toLocaleString()}</span></strong>
-                    <small>verified coverage</small>
+                    <small>confirmed · {row.supported.toLocaleString()} supported</small>
                   </div>
                   <div className="tmfd__coverage-secondary">
-                    <span><b>{row.publicEvidenceProfiles.toLocaleString()}</b> public evidence profiles</span>
+                    <span><b>{row.publicEvidenceProfiles.toLocaleString()}</b> related public records (context only)</span>
                     <span><b>{row.directoryProfiles.toLocaleString()}</b> directory profiles</span>
                   </div>
                 </div>
+                <details><summary>What counts</summary><ul>{row.questions.map(q=><li key={q}>{q}</li>)}</ul></details>
                 <div className="tmfd__coverage-track" aria-hidden="true">
                   <span style={{ width: `${row.denominator > 0 ? Math.max(0, Math.min(100, (row.numerator / row.denominator) * 100)) : 0}%` }} />
                 </div>

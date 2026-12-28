@@ -22,8 +22,13 @@ export function workspaceStore(session = false): Storage {
   return session ? host.sessionStorage : host.localStorage;
 }
 export function workspaceId() { return member?.userId; }
+export function workspaceRole() { return member?.role; }
 export function workspaceHeaders(): Record<string,string> {
   return member ? { 'X-Atlas-Workspace': member.userId } : {};
+}
+export function workspaceAccessRevoked(status: number, code?: string, restricted = false): boolean {
+  return status === 401 || restricted ||
+    status === 403 && (code === 'workspace_access_required' || code === 'sign_in_required');
 }
 
 export async function authorizedMember(request: typeof fetch = fetch): Promise<Member | null> {
@@ -57,7 +62,7 @@ export function endWorkspace(notify = false) {
 }
 
 /** Bind the whole application lifetime to one authorized identity. Never switch users in place. */
-export async function startWorkspace(container: HTMLElement, dispose: () => void) {
+export async function startWorkspace(container: HTMLElement, dispose: () => void, request: typeof fetch = fetch) {
   const close = () => {
     container.hidden = true;
     dispose();
@@ -76,11 +81,18 @@ export async function startWorkspace(container: HTMLElement, dispose: () => void
   const onEnd = () => { if (opening || member) endWorkspace(); };
   window.addEventListener('storage', e => { if (e.key === barrier) onEnd(); });
   try { new BroadcastChannel(barrier).onmessage = onEnd; } catch { /* storage fallback */ }
-  const access = await authorizedMember();
+  const access = await authorizedMember(request);
   if (ended) return false;
   opening = false;
   member = access;
-  if (!access) return true;
+  if (!access) {
+    // Never hydrate legacy browser-persistent workspace records for a guest.
+    // A transient authorization failure also fails closed to the public shell.
+    ended = true;
+    local.clear();
+    tab.clear();
+    return true;
+  }
   let generation = 0;
   const hide = () => { if (!ended) { ++generation; container.hidden = true; } };
   const verify = async (cover: boolean) => {

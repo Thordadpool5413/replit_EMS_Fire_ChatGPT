@@ -21,7 +21,314 @@ export interface AuthUserEnvelope {
   user: AuthUser | null;
 }
 
-export type AgencyRecordAgency = { [key: string]: unknown };
+export type TmOperatorRecordStatus = typeof TmOperatorRecordStatus[keyof typeof TmOperatorRecordStatus];
+
+
+export const TmOperatorRecordStatus = {
+  active: 'active',
+  inactive: 'inactive',
+  unknown: 'unknown',
+} as const;
+
+export interface TmSourceRef {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  sourceName: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  sourceDate: string;
+  /** @maxLength 120 */
+  sourcePeriod?: string;
+  /** @maxLength 300 */
+  sourceRecordId?: string;
+  /** @maxLength 2000 */
+  sourceUrl?: string;
+}
+
+export interface TmOperatorRecord {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  status: TmOperatorRecordStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmAgreementRecordStatus = typeof TmAgreementRecordStatus[keyof typeof TmAgreementRecordStatus];
+
+
+export const TmAgreementRecordStatus = {
+  active: 'active',
+  expired: 'expired',
+  pending: 'pending',
+  unknown: 'unknown',
+} as const;
+
+export interface TmAgreementRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  status: TmAgreementRecordStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmStaffingRecordCategory = typeof TmStaffingRecordCategory[keyof typeof TmStaffingRecordCategory];
+
+
+export const TmStaffingRecordCategory = {
+  EMS_personnel: 'EMS personnel',
+  fire_personnel: 'fire personnel',
+  other: 'other',
+} as const;
+
+export interface TmStaffingRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  category: TmStaffingRecordCategory;
+  /** @minimum 0 */
+  count: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodStart: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodEnd: string;
+  source: TmSourceRef;
+}
+
+export type TmLeaderRecordRole = typeof TmLeaderRecordRole[keyof typeof TmLeaderRecordRole];
+
+
+export const TmLeaderRecordRole = {
+  'medical-director': 'medical-director',
+  'operational-leader': 'operational-leader',
+  other: 'other',
+} as const;
+
+export interface TmLeaderRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  role: TmLeaderRecordRole;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  /** @maxLength 254 */
+  businessEmail?: string;
+  /** @maxLength 80 */
+  businessPhone?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  appointmentDate?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmGrantRecipientReviewDisposition = typeof TmGrantRecipientReviewDisposition[keyof typeof TmGrantRecipientReviewDisposition];
+
+
+export const TmGrantRecipientReviewDisposition = {
+  'confirmed-recipient': 'confirmed-recipient',
+  conflict: 'conflict',
+  'not-provider': 'not-provider',
+  pending: 'pending',
+} as const;
+
+export interface TmGrantRecipientReview {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  sourceRecordId: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  recipientName: string;
+  disposition: TmGrantRecipientReviewDisposition;
+  /** @maxLength 1200 */
+  note: string;
+  source: TmSourceRef;
+}
+
+export type TmEquipmentRecordOwnership = typeof TmEquipmentRecordOwnership[keyof typeof TmEquipmentRecordOwnership];
+
+
+export const TmEquipmentRecordOwnership = {
+  owned: 'owned',
+  leased: 'leased',
+  shared: 'shared',
+  unknown: 'unknown',
+} as const;
+
+export type TmEquipmentRecordDeployment = typeof TmEquipmentRecordDeployment[keyof typeof TmEquipmentRecordDeployment];
+
+
+export const TmEquipmentRecordDeployment = {
+  'in-service': 'in-service',
+  reserve: 'reserve',
+  planned: 'planned',
+  retired: 'retired',
+  unknown: 'unknown',
+} as const;
+
+export type TmEquipmentRecordReplacementDateStatus = typeof TmEquipmentRecordReplacementDateStatus[keyof typeof TmEquipmentRecordReplacementDateStatus];
+
+
+export const TmEquipmentRecordReplacementDateStatus = {
+  confirmed: 'confirmed',
+  unknown: 'unknown',
+} as const;
+
+export interface TmEquipmentRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /** @maxLength 160 */
+  manufacturer?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  model: string;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  quantity: number | null;
+  ownership: TmEquipmentRecordOwnership;
+  deployment: TmEquipmentRecordDeployment;
+  replacementDateStatus: TmEquipmentRecordReplacementDateStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  replacementDate?: string;
+  source: TmSourceRef;
+}
+
+export interface TmOutcomeRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  measure: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  cohort: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodStart: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodEnd: string;
+  /** @minimum 0 */
+  numerator: number;
+  /** @minimum 1 */
+  denominator: number;
+  source: TmSourceRef;
+}
+
+export interface TmProfileData {
+  operator: TmOperatorRecord | null;
+  /** @maxItems 500 */
+  agreements: TmAgreementRecord[];
+  /** @maxItems 500 */
+  staffing: TmStaffingRecord[];
+  /** @maxItems 500 */
+  leaders: TmLeaderRecord[];
+  /** @maxItems 500 */
+  grantRecipients: TmGrantRecipientReview[];
+  /** @maxItems 500 */
+  equipment: TmEquipmentRecord[];
+  /** @maxItems 500 */
+  outcomes: TmOutcomeRecord[];
+}
+
+export type TmProfileEventField = typeof TmProfileEventField[keyof typeof TmProfileEventField];
+
+
+export const TmProfileEventField = {
+  operator: 'operator',
+  agreements: 'agreements',
+  staffing: 'staffing',
+  leaders: 'leaders',
+  grantRecipients: 'grantRecipients',
+  equipment: 'equipment',
+  outcomes: 'outcomes',
+} as const;
+
+export type TmProfileEventAction = typeof TmProfileEventAction[keyof typeof TmProfileEventAction];
+
+
+export const TmProfileEventAction = {
+  confirm: 'confirm',
+  correct: 'correct',
+  flag: 'flag',
+} as const;
+
+export interface TmProfileEvent {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  field: TmProfileEventField;
+  action: TmProfileEventAction;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  note: string;
+  /** @maxLength 200000 */
+  sourceSnapshot: string;
+  /** @maxLength 200000 */
+  valueSnapshot: string;
+  /** @maxLength 200 */
+  verifierId: string;
+  verifiedAt: string;
+  /** @minimum 1 */
+  revision: number;
+}
+
+export type AgencyRecordAgency = {
+  workspaceProfile?: TmProfileData;
+  _tmProfileEvents?: TmProfileEvent[];
+  [key: string]: unknown;
+ };
 
 export interface AgencyRecord {
   id: string;
@@ -35,14 +342,21 @@ export interface AgencyRecordPage {
   nextCursor: string | null;
 }
 
+/**
+ * Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.
+ */
 export type AgencyRecordUpdateAgency = { [key: string]: unknown };
 
 export interface AgencyRecordUpdate {
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation. */
   agency: AgencyRecordUpdateAgency;
 }
 
+/**
+ * Open agency payload; workspaceProfile and review history are server-managed.
+ */
 export type AgencyMutationInputAgency = { [key: string]: unknown };
 
 export interface AgencyMutationInput {
@@ -50,10 +364,60 @@ export interface AgencyMutationInput {
   mutationId: string;
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile and review history are server-managed. */
   agency: AgencyMutationInputAgency;
 }
 
-export type AgencyMutationResponseAgency = { [key: string]: unknown };
+export type TmProfileEventInputField = typeof TmProfileEventInputField[keyof typeof TmProfileEventInputField];
+
+
+export const TmProfileEventInputField = {
+  operator: 'operator',
+  agreements: 'agreements',
+  staffing: 'staffing',
+  leaders: 'leaders',
+  grantRecipients: 'grantRecipients',
+  equipment: 'equipment',
+  outcomes: 'outcomes',
+} as const;
+
+export type TmProfileEventInputAction = typeof TmProfileEventInputAction[keyof typeof TmProfileEventInputAction];
+
+
+export const TmProfileEventInputAction = {
+  confirm: 'confirm',
+  correct: 'correct',
+  flag: 'flag',
+} as const;
+
+export interface TmProfileEventInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  field: TmProfileEventInputField;
+  action: TmProfileEventInputAction;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  note: string;
+}
+
+export interface TmProfileUpdate {
+  /** @minimum 1 */
+  expectedRevision: number;
+  profile: TmProfileData;
+  /** @maxItems 7 */
+  actions: TmProfileEventInput[];
+}
+
+export type AgencyMutationResponseAgency = {
+  workspaceProfile?: TmProfileData;
+  _tmProfileEvents?: TmProfileEvent[];
+  [key: string]: unknown;
+ };
 
 export interface AgencyMutationResponse {
   id: string;

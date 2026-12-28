@@ -49,7 +49,8 @@ import type {
   ReviewedEvidencePage,
   ReviewedEvidenceWriteResponse,
   TerritoryResearchInput,
-  TerritoryResearchResponse
+  TerritoryResearchResponse,
+  TmProfileUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -407,7 +408,7 @@ export const getListAgencyRecordsUrl = (params?: ListAgencyRecordsParams,) => {
 }
 
 /**
- * Returns public agency profiles in ID order. Anonymous reads omit field notes, follow-up tasks, source-review overlays, and contact notes; authorized workspace members can read them. Requests are bounded and can be filtered to a state.
+ * Authorized signed-in workspace members send their session user ID in X-Atlas-Workspace. Other clients receive an empty page and null cursor. The public provider directory is separate.
  * @summary Read a stable page of agency records
  */
 export const listAgencyRecords = async (params?: ListAgencyRecordsParams, options?: Parameters<typeof customFetch>[1]): Promise<AgencyRecordPage> => {
@@ -485,7 +486,7 @@ export const getGetAgencyRecordUrl = (agencyId: string,) => {
 }
 
 /**
- * Public reads omit field notes, follow-up tasks, source-review overlays, and contact notes. Authorized workspace members can read those fields.
+ * Requires an authorized workspace session and matching user ID in X-Atlas-Workspace. A missing or unauthorized agency returns 404.
  * @summary Read one agency record
  */
 export const getAgencyRecord = async (agencyId: string, options?: Parameters<typeof customFetch>[1]): Promise<AgencyRecord> => {
@@ -732,6 +733,96 @@ export const useCommitAgencyMutation = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getCommitAgencyMutationMutationOptions(options));
+    }
+
+export const getUpdateAgencyWorkspaceProfileUrl = (agencyId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/workspace-profile`
+}
+
+/**
+ * Requires an authenticated agency-workspace editor. Revision conflicts never overwrite newer profile edits; review history is append-only and stamped by the server.
+ * @summary Save private territory-management profile data and review actions
+ */
+export const updateAgencyWorkspaceProfile = async (agencyId: string,
+    tmProfileUpdate: TmProfileUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AgencyRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AgencyRecord>(getUpdateAgencyWorkspaceProfileUrl(agencyId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tmProfileUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAgencyWorkspaceProfileMutationKey = () => ['updateAgencyWorkspaceProfile'] as const;
+
+export const getUpdateAgencyWorkspaceProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>, TError,UpdateAgencyWorkspaceProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>, TError,UpdateAgencyWorkspaceProfileMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAgencyWorkspaceProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>, UpdateAgencyWorkspaceProfileMutationVariables> = (props) => {
+          const {agencyId,data} = props ?? {};
+
+          return  updateAgencyWorkspaceProfile(agencyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAgencyWorkspaceProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>>
+    export type UpdateAgencyWorkspaceProfileMutationBody = BodyType<TmProfileUpdate>
+    export type UpdateAgencyWorkspaceProfileMutationError = ErrorType<void>
+    export type UpdateAgencyWorkspaceProfileMutationVariables = {agencyId: string;data: BodyType<TmProfileUpdate>}
+
+    /**
+ * @summary Save private territory-management profile data and review actions
+ */
+export const useUpdateAgencyWorkspaceProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>, TError,UpdateAgencyWorkspaceProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAgencyWorkspaceProfile>>,
+        TError,
+        UpdateAgencyWorkspaceProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAgencyWorkspaceProfileMutationOptions(options));
     }
 
 export const getCreateAgencyRecordsUrl = () => {

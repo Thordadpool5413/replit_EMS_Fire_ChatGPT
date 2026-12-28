@@ -17,6 +17,8 @@ export function publicAgencyProfilePayload(payload: Record<string, unknown>): Re
     "sourceRecordAssociations",
     "sourceFacts",
     "_factReviews",
+    "workspaceProfile",
+    "_tmProfileEvents",
     "_coordinateEvidenceDecisions",
     "_reviewOriginalValues",
     "_administrativeImport",

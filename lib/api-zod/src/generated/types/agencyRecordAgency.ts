@@ -5,5 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { TmProfileData } from './tmProfileData';
+import type { TmProfileEvent } from './tmProfileEvent';
 
-export type AgencyRecordAgency = { [key: string]: unknown };
+export type AgencyRecordAgency = {
+  workspaceProfile?: TmProfileData;
+  _tmProfileEvents?: TmProfileEvent[];
+  [key: string]: unknown;
+ };

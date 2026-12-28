@@ -72,5 +72,6 @@ test('Directory requires a matching session and valid window',async()=>{
  }
  assert.equal(await search('other'),403);
  assert.equal(await search('viewer'),200);
- for(const patch of [{from:'2030'},{to:''},{q:['x']},{page:'-1'}])assert.equal(await search('viewer',patch),400);
+ assert.equal(await search('viewer',{scope:'missing',county:'12009',from:'',to:'',q:''}),200);
+ for(const patch of [{scope:'missing'},{scope:'invented'},{county:'1209'},{county:['12009']},{from:'2030'},{to:''},{q:['x']},{page:'-1'}])assert.equal(await search('viewer',patch),400);
 });

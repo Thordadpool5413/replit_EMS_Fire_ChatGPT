@@ -64,7 +64,7 @@ const history = `SELECT
  (SELECT coalesce(json_agg(r ORDER BY task,revision DESC),'[]') FROM
  (SELECT task,revision,entry,recorded FROM atlas_field.reviews WHERE state=$1 AND slug=$2) r) AS reviews`;
 // Join on the full retained identity. Never search superseded reports or expose editor IDs.
-const directory = `WITH selected AS (
+const directory = `WITH candidates AS (
  SELECT p.state,p.slug,p.payload->>'name' AS name,
    jsonb_array_length(coalesce(p.payload->'points','[]'::jsonb)) AS sites,
    coalesce(m.reports,'[]'::jsonb) AS reports
@@ -80,12 +80,23 @@ const directory = `WITH selected AS (
        AND strpos(lower(v.value),lower($3))>0))
    GROUP BY r.state,r.slug
  ) m USING(state,slug)
- WHERE ($1='ALL' OR p.state=$1) AND (m.reports IS NOT NULL OR
-   ($2='all' AND $4='' AND ($3='' OR strpos(lower(p.payload->>'name'),lower($3))>0)))
+ WHERE ($1='ALL' OR p.state=$1)
+ AND ($7='' OR EXISTS (
+   SELECT FROM jsonb_array_elements(p.payload->'points') AS site
+   WHERE site->>'slug'=p.slug AND site->'registry'->>'countyFips'=$7
+ ))
+ AND ($3='' OR strpos(lower(p.payload->>'name'),lower($3))>0 OR m.reports IS NOT NULL)
+), selected AS (
+ SELECT * FROM candidates WHERE CASE WHEN $8='missing' THEN jsonb_array_length(reports)=0
+ WHEN $8='confirmed' OR $4<>'' THEN jsonb_array_length(reports)>0 ELSE true END
+), by_state AS (
+ SELECT state,count(*) AS providers,count(*) FILTER(WHERE jsonb_array_length(reports)>0) AS confirmed
+ FROM candidates GROUP BY state
 )
 SELECT count(*)::int AS total, count(*) FILTER (WHERE sites>0)::int AS mapped,
  coalesce(sum(sites),0)::int AS locations,
  count(*) FILTER(WHERE jsonb_array_length(reports)>0)::int AS reviewed,
+ (SELECT coalesce(json_agg(b ORDER BY state),'[]') FROM by_state b) AS coverage,
  (SELECT coalesce(json_agg(s),'[]') FROM
  (SELECT * FROM selected ORDER BY name,state,slug LIMIT 20 OFFSET $6) s) AS items FROM selected`;
 
@@ -114,12 +125,17 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
        if(typeof topic!=="string"||!(topic==="all"||Object.hasOwn(fields,topic))||
           typeof page!=="string"||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}
        if(directoryView){
-         const {q,from,to}=req.query;
+         const {q,from,to,county='',scope=''}=req.query;
+         if(typeof county!=="string"||(county!==''&&!/^[0-9]{5}$/.test(county))||
+            typeof scope!=="string"||!['','all','missing','confirmed'].includes(scope)||
+            (scope==='missing'&&(from||to||q))){
+            res.sendStatus(400);return;
+         }
          if(typeof q!=="string"||q.length>100||typeof from!=="string"||typeof to!=="string"||
             !((!from&&!to)||(/^20\d{2}$/.test(from)&&/^20\d{2}$/.test(to)&&from<=to))){
             res.sendStatus(400);return;
          }
-         res.json((await pool.query(directory,[state,topic,q.trim(),from,to,Number(page)*20])).rows[0]);return;
+         res.json((await pool.query(directory,[state,topic,q.trim(),from,to,Number(page)*20,county,scope||(topic==='all'?'all':'confirmed')])).rows[0]);return;
        }
        res.json((await pool.query(listing,[state,topic,Number(page)*20])).rows[0]);return;
      }

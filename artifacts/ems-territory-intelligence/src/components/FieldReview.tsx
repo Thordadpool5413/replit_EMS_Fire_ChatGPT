@@ -32,7 +32,7 @@ const box='my-3 space-y-3 rounded-xl border border-teal-300 bg-teal-50 p-3 text-
 type Item={state:string;slug:string;name:string;label:string;task:string;topic:string;priority:number;status?:string;due?:string};
 type Review={task:string;revision:number;recorded:string;entry:Record<string,string>};
 type Provider={state:string;slug:string;name:string;sites:number;reports:{task:string;entry:Record<string,string>}[]};
-type DirectoryPage={items:Provider[];total:number;mapped:number;locations:number;reviewed:number};
+type DirectoryPage={coverage:{state:string;providers:number;confirmed:number}[];items:Provider[];total:number;mapped:number;locations:number;reviewed:number};
 type ShowMap=(state:string,slug:string)=>void;
 type Results={items:Item[];reviews:Review[];total:number;done:number;flagged:number};
 async function request(path:string,principal:string,body?:string,signal?:AbortSignal){
@@ -86,8 +86,9 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
   const value=(k:string)=>String(form.get(k)||'').trim();
   const from=value('from'),to=value('to');
   if((from||to)&&(!from||!to||from>to)){warn('Enter both replacement years in order.');return}
+  if(value('scope')==='missing'&&(from||to||value('q'))){warn('Clear the search text and replacement years to find gaps.');return}
   warn('');move(0);set(undefined);
-  search(new URLSearchParams({q:value('q'),topic:value('topic'),from,to,refresh:String(Date.now())}).toString());
+  search(new URLSearchParams({county:value('county'),scope:value('scope'),q:value('q'),topic:value('topic'),from,to,refresh:String(Date.now())}).toString());
  }
  useEffect(()=>{
   if(!params)return;
@@ -102,12 +103,18 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  <form onSubmit={submit} className="my-3 grid gap-2 sm:grid-cols-2">
  <label>Provider or confirmed value<input className={control} name="q" type="search" maxLength={100} autoComplete="off" placeholder="Name, device, role or year"/></label>
  <label>Confirmed topic<select name="topic" className={control}><option value="all">All providers</option>{Object.entries(topics).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+ <label>Review status<select className={control} name="scope"><option value="">All providers or confirmed topic</option><option value="missing">No current confirmation</option><option value="confirmed">Confirmed only</option></select></label>
+ <label>Site county FIPS<input className={control} name="county" inputMode="numeric" maxLength={5} pattern="[0-9]{5}" placeholder="Five digits, optional"/></label>
  <label>Replacement from<input className={control} name="from" type="number" min="2000" max="2099"/></label>
  <label>Through year<input className={control} name="to" type="number" min="2000" max="2099"/></label>
  <button className={action}>Search {state==='ALL'?'all territories':state}</button></form>
  {error?<p role="alert">{error}</p>:params&&!data?<p role="status">Searching…</p>:null}
  {data&&<>
  <p role="status">{data.total} providers · {data.reviewed} with matching confirmations · {data.mapped} mapped · {data.locations} locations</p>
+ <details><summary>Confirmation coverage by state</summary>
+ <p>Each profile counts once. A confirmation means at least one current report meets the submitted filters. Missing confirmation does not establish absence. County filters use explicit site codes only.</p>
+ {data.coverage.map(b=><p key={b.state}><strong>{b.state}</strong> · {b.confirmed} of {b.providers} confirmed · {b.providers-b.confirmed} without matching reports</p>)}
+ </details>
  {data.items.map(row=>{
    const ref=parseProviderProfileRef(row.state+'/'+row.slug);
    return <article className="my-2 border-t py-2" key={row.state+row.slug}>
@@ -134,7 +141,7 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
 </section>}</div>;
 }
 type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
-type Identity={token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
+type Identity={reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
 function AccountEvidence({principal,state,slug}:{principal:string;state:string;slug:string}){
  const [busy,lock]=useState(false),[version,refresh]=useState(0);
  const [open,toggle]=useState(false),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
@@ -160,6 +167,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
  {open&&(failed?<p role="alert">Comparison unavailable. Close and retry.</p>:!data?<p role="status">Checking identifiers…</p>:
  <section className={box}>
  <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
+ {data.reason&&<p>{data.reason}</p>}
  <p>Association · {data.decision} · revision {data.revision}</p>
  {data.token&&JSON.parse(principal)[1]==='editor'&&<button disabled={busy} className={action} type="button" onClick={decideLink}>{data.action==='linked'?'Save exact association':'Withdraw association'}</button>}
  {data.decision==='withdrawn'||data.decision==='held'?<p>Association inactive. Source references withheld.</p>:data.status!=='exact'?<p>Saved evidence withheld. Verify the original agency identifier and jurisdiction before linking.</p>:

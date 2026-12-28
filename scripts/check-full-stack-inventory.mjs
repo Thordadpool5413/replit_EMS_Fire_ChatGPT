@@ -89,6 +89,16 @@ for(const source of report.legacySources){
  assert.equal(source.rows,source.distinctKeys+source.missingKeys+source.duplicateKeys);
 }
 for(const table of report.tables)assert.ok(Array.isArray(table.backendReferences));
+// Check the actual mount and require a reachable consumer for each private route.
+assert.match(readFileSync('artifacts/api-server/src/routes/agency-records.ts','utf8'),/router\.use\("\/agencies\/retained",\s*retainedWorkspace\)/);
+for(const [method,route] of [
+ ['GET','field/queue/:state'],['GET','field/directory/:state'],
+ ['GET','field/profile/:state/:slug'],['POST','field/profile/:state/:slug'],
+ ['GET','identity/:state/:slug'],['POST','identity/:state/:slug']
+]){
+ const found=report.endpoints.find(e=>e.route==='/agencies/retained/'+route&&e.method===method);
+ assert.ok(found?.frontendReferences.some(r=>r.path===app+'/src/components/FieldReview.tsx'&&r.staticEntryPaths.length),method+' '+route);
+}
 for(const endpoint of report.endpoints){
  assert.ok(Array.isArray(endpoint.frontendReferences));
  assert.ok(endpoint.routeModuleTables.every(name=>report.tables.some(t=>t.table===name)));

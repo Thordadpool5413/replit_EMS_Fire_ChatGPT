@@ -38,7 +38,7 @@ type Results={items:Item[];reviews:Review[];total:number;done:number;flagged:num
 async function request(path:string,principal:string,body?:string,signal?:AbortSignal){
  const [id,role]=JSON.parse(principal);
  if(workspaceId()!==id)throw Error();
- const res=await fetch('/api/agencies/retained/'+(path.startsWith('identity/')?path:'field/'+path),{method:body?'POST':'GET',body,signal,cache:'no-store',credentials:'same-origin',redirect:'error',headers:{...workspaceHeaders(),...(body?{'Content-Type':'application/json'}:{})}});
+ const res=await fetch(path,{method:body?'POST':'GET',body,signal,cache:'no-store',credentials:'same-origin',redirect:'error',headers:{...workspaceHeaders(),...(body?{'Content-Type':'application/json'}:{})}});
  if(!res.ok)throw Error(String(res.status));
  const result=await res.json();
  const member=await authorizedMember();
@@ -92,7 +92,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  useEffect(()=>{
   if(!params)return;
   const ctrl=new AbortController();
-  request('directory/'+state+'?'+params+'&page='+page,principal,undefined,ctrl.signal)
+  request('/api/agencies/retained/field/directory/'+state+'?'+params+'&page='+page,principal,undefined,ctrl.signal)
     .then(r=>{if(!ctrl.signal.aborted)set(r)})
     .catch(()=>{if(!ctrl.signal.aborted)warn('Search unavailable. Submit again to retry.')});
   return ()=>ctrl.abort();
@@ -123,7 +123,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
 }
 export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;principal:string;states:string[];initial:string}){
  const [open,toggle]=useState(false),[state,select]=useState(states.includes(initial)?initial:'ALL'),[topic,filter]=useState('all'),[page,move]=useState(0);
- const path='queue/'+state+'?topic='+topic+'&page='+page;
+ const path='/api/agencies/retained/field/queue/'+state+'?topic='+topic+'&page='+page;
  return <div><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>Field verification</button>
  {open&&<section aria-label="Field verification queue" className={box}>
  <h3 className="text-lg font-bold">Who to verify next</h3>
@@ -141,7 +141,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
  useEffect(()=>{
    if(!open)return;
    const ctrl=new AbortController();
-   request('identity/'+state+'/'+encodeURIComponent(slug),principal,undefined,ctrl.signal)
+   request('/api/agencies/retained/identity/'+state+'/'+encodeURIComponent(slug),principal,undefined,ctrl.signal)
      .then(value=>{if(!ctrl.signal.aborted)set(value)})
      .catch(()=>{if(!ctrl.signal.aborted)fail(true)});
    return ()=>ctrl.abort();
@@ -150,7 +150,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
    if(!data?.token||busy)return;
    lock(true);
    try{
-     await request('identity/'+state+'/'+encodeURIComponent(slug),principal,JSON.stringify({token:data.token,action:data.action}));
+     await request('/api/agencies/retained/identity/'+state+'/'+encodeURIComponent(slug),principal,JSON.stringify({token:data.token,action:data.action}));
      set(undefined);refresh(v=>v+1);
    }catch{fail(true)}finally{lock(false)}
  }
@@ -176,7 +176,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
 export function ProfileChecks({principal,state,slug}:{principal:string;state:string;slug:string}){
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).has('check'));
  return <div><AccountEvidence principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
- {open&&<section className={box} aria-label="Provider field checks"><Load profile path={'profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
+ {open&&<section className={box} aria-label="Provider field checks"><Load profile path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
 }
 function Profile({result,path,principal,reload,active}:{active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){
  const [added,add]=useState<{topic:string;task:string;label:string}[]>([]);

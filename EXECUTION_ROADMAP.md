@@ -418,3 +418,7 @@ Check the two storage routes together after an idle period and again with a warm
 ### Private field verification
 
 Use the private Field verification queue to open a specific provider check. Keep field reports separate from published evidence and saved accounts. Reconcile the queue after each private evidence release.
+
+### Private report search and history
+
+Connect current editor reports to directory filters, provider review history and map selection. Next reconcile saved agency links in an isolated private restore and check coverage by geography. Keep public coverage separate.

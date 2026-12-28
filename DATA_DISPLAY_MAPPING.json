@@ -5424,6 +5424,8 @@
       "component": "artifacts/ems-territory-intelligence/src/components/FieldReview.tsx",
       "source": "artifacts/api-server/src/routes/fieldReview.ts",
       "storage": ["atlas_field.tasks", "atlas_field.reviews"],
+      "directory": "GET /api/agencies/retained/field/directory/{state} selects current confirmations by topic, value and replacement year range. Profile history includes superseded entries. Map selection uses the exact state and slug.",
+      "reports": ["organization", "operations", "vehicles", "finance", "purchasing", "operator", "medical", "leadership", "grant", "fleet", "outcome"],
       "scope": "Signed-in workspace only. Editor revisions track operator, oversight, leadership, fleet, grant and aggregate clinical checks separately from imported evidence."
     },
     "storage": [

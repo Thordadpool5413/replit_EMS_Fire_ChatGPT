@@ -364,3 +364,7 @@ The original isolated readiness failure has no conclusive timing trace. On recur
 ### Private field verification
 
 Missing staffing agreements, recipient identifiers, inventory dates and clinical count pairs remain open. Use the dated source and follow-up fields. Do not propagate a field observation across agencies or into public coverage.
+
+### Private report search and history
+
+The private release and saved identity crosswalk are unavailable in this source checkout. Compare retained identities in isolation before associating saved accounts. Preserve unmatched routes. Check cohort scope, ownership and finance periods before confirming additional reports.

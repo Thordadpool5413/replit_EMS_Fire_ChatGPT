@@ -382,3 +382,7 @@ Both storage checks must complete a fresh schema read. A busy or connecting clie
 ### Private field verification
 
 SECURITY-055 and DISPLAY-036 remain in progress. FieldReview.tsx shows current workspace reports to members. Only same-origin editors with a matching workspace identity can append a revision. A field confirmation changes assigned check completion only.
+
+### Private report search and history
+
+DISPLAY-036 and SECURITY-055 remain in progress. Workspace reports use the existing state and provider slug on private profiles. Validate browser access and database installation separately.

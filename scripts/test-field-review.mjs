@@ -36,3 +36,41 @@ test('Only validated, versioned editor writes pass',async()=>{
  assert.equal(await save('editor','editor',-1),400);
  assert.equal(await save('editor','editor',0,'../bad'),400);
 });
+
+const evidence={source:'Fixture',observed:'2025-12-31',note:'Verified entry'};
+test('Keep replacement, warranty and deployment distinct',()=>{
+ const fleet={...evidence,topic:'fleet',status:'confirmed',equipment:'Sample',units:'1',custodian:'Unit',replacement:'2028',replaceDate:'2028-01-01',warranty:'2027-07-01'};
+ assert.ok(valid(fleet));
+ for(const x of [{replacement:'unknown'},{replacement:'2029'},{purchased:'2026-01-01'},{deployed:'2025-02-29'}])assert.ok(!valid({...fleet,...x}));
+});
+test('Open decisions never retain a confirmed value',()=>{
+ for(const status of ['follow-up','disputed','withdrawn']){
+  assert.ok(valid({...evidence,topic:'outcome',status}));
+  assert.ok(!valid({...sample,status}));
+ }
+ assert.ok(!valid({...evidence,topic:'operator',status:'follow-up',due:'2025-01-01'}));
+});
+test('Financial periods, operations, fleet and authority stay separate',()=>{
+ const base={...evidence,status:'confirmed'};
+ const finance={...base,topic:'finance',entity:'Unit',category:'Budget',currency:'USD',amount:'0.00',start:'2025-01-01',end:'2025-12-31'};
+ assert.ok(valid(finance));
+ for(const patch of [{currency:'$'},{amount:'2.345'},{end:'2026-01-01'}])assert.ok(!valid({...finance,...patch}));
+ for(const [topic,props] of Object.entries({
+  operations:{service:'EMS',level:'BLS',staffing:'Two',area:'District',transport:'Yes'},
+  organization:{parent:'City',site:'Station',relationship:'Operator',effective:'2025-01-01'},
+  vehicles:{apparatus:'Engine',units:'2',assignment:'Reserve'},
+  purchasing:{leader:'Director',role:'Approval',scope:'Budget',effective:'2025-01-01'}
+ }))assert.ok(valid({...base,topic,...props}));
+});
+test('Directory requires a matching session and valid window',async()=>{
+ let read;
+ mountFieldReview({get(path,fn){if(path.includes('directory'))read=fn},post(){}},new Set(['FL']),/^registry\//);
+ async function search(header,patch={}){
+  let status=200;
+  await read({isAuthenticated:()=>true,user:{id:'viewer'},headers:{'x-atlas-workspace':header},method:'GET',params:{state:'FL'},query:{topic:'fleet',page:'0',q:'example',from:'2027',to:'2029',...patch}},{sendStatus(n){status=n},json(){}});
+  return status;
+ }
+ assert.equal(await search('other'),403);
+ assert.equal(await search('viewer'),200);
+ for(const patch of [{from:'2030'},{to:''},{q:['x']},{page:'-1'}])assert.equal(await search('viewer',patch),400);
+});

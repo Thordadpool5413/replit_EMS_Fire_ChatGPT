@@ -236,8 +236,8 @@ function ProviderBrief({data}:{data:Data}){
       :h('p',null,'No confirmed location linked.'));
 }
 
-type RequestProps={principal:string;state:string;slug:string};
-function Request({principal,state,slug}:RequestProps){
+type RequestProps={focus?:string;principal:string;state:string;slug:string};
+function Request({principal,state,slug,focus}:RequestProps){
   const [data,setData]=useState<Data|null>();
   const [attempt,retry]=useState(0);
   const [failed,fail]=useState(false);
@@ -251,17 +251,19 @@ function Request({principal,state,slug}:RequestProps){
   if(failed)return h('button',{type:'button',className:button,onClick:()=>{fail(false);retry(attempt+1)}},'Workspace data unavailable · Retry');
   if(data===undefined)return h('p',{role:'status'},'Checking workspace records…');
   if(!data)return h('p',null,'No matching workspace record.');
-  return slug?h(ProviderBrief,{data}):h(Sites,{data});
+  return slug?h(ProviderBrief,{data}):h(Sites,{data:focus?{...data,points:data.points.filter(p=>p.slug===focus)}:data});
 }
 function Selector({principal,initial}:{principal:string;initial:string}){
   const [state,select]=useState(states.includes(initial)?initial:'');
   const [open,toggle]=useState(false);
+  const [focus,limit]=useState('');
   return h('section',{className:panel,'aria-label':'Workspace locations'},
-    h(FieldQueue,{principal,states,initial}),
+    h(FieldQueue,{principal,states,initial,onMap:(region:string,id:string)=>{select(region);limit(id);toggle(true)}}),
+    open && focus && h('button',{type:'button',className:button,onClick:()=>limit('')},'Show all state locations'),
     h('button',{type:'button',className:button,'aria-expanded':open,onClick:()=>toggle(!open)},open?'Hide workspace map':'Show workspace map'),
-    open && h('label',{className:'block'},'State or district ',h('select',{value:state,className:button,onChange:(e:ChangeEvent<HTMLSelectElement>)=>select(e.target.value)},
+    open && h('label',{className:'block'},'State or district ',h('select',{value:state,className:button,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{limit('');select(e.target.value)}},
       h('option',{value:''},'Choose a state'),...states.map(s=>h('option',{key:s,value:s},s)))),
-    open && state && h(Request,{key:state,principal,state,slug:''}));
+    open && state && h(Request,{key:state+focus,principal,state,slug:'',focus}));
 }
 function usePrincipal(){
   const [principal,show]=useState('');

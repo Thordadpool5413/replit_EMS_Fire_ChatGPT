@@ -715,3 +715,7 @@ An isolated replay against the prior and updated handlers opened two simultaneou
 ### Private field verification
 
 Run node --test scripts/test-field-review.mjs for four local groups covering authorization, revisions, subject fields and outcome validation. The retained replay covered all 45,581 profiles and 68,457 points. The independent atlas_field schema requires an owner migration and private task import before enabling the dashboard. Verify access, stale saves and coverage separately on the installed database.
+
+### Private report search and history
+
+Local node --test scripts/test-field-review.mjs passed eight groups. The SQL fixture generator ran locally. PostgreSQL execution, typecheck, browser rendering, build and coverage replay require CI or the full development workspace. No private release, production writes or live validation in this checkout.

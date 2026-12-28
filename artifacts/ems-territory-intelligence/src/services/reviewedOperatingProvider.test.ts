@@ -8,7 +8,7 @@ import {loadSourceDirectoryState} from './nationalSourceDirectory';
 import {loadNpiDetails} from './providerRegistryDetails';
 import {departmentProfile,profileSourceKey} from './departmentIdentity';
 import {snapshotRegistryIdentity,canCreateRegistryAccount} from './registryAccountLink';
-import national from '../data/nationalAmbulanceReconciliation.json';
+import national from '../data/nationalAmbulanceReconciliation.json' with { type: 'json' };
 import individual from '../data/reviewedOperatingProviderIdentities.json';
 
 test('shared identity index consumes the exact reviewed operating cohort, never the billing-only cohort',()=>{

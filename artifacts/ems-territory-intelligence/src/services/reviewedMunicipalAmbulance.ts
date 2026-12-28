@@ -1,7 +1,7 @@
 import reviewed from '../data/reviewedMunicipalAmbulance.json';
 import northCarolina from '../data/northCarolinaCountyEms.json';
 import northCarolinaRescue from '../data/northCarolinaRescueRoster.json';
-import national from '../data/nationalAmbulanceReconciliation.json';
+import national from '../data/nationalAmbulanceReconciliation.json' with { type: 'json' };
 import type { ProviderEvidence } from '../data/providerProfileEvidence';
 
 type MunicipalAmbulance = {

@@ -4,6 +4,8 @@ import { stripTypeScriptTypes } from 'node:module';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const code=read('artifacts/api-server/src/routes/fieldReview.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
 const {directory,listing,history,insert}=Function(stripTypeScriptTypes(code)+';return {directory,listing,history,insert}')();
+const identityCode=read('artifacts/api-server/src/routes/retainedIdentity.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
+const {snapshot,latest,append}=Function(stripTypeScriptTypes(identityCode)+';return {snapshot,latest,append}')();
 const output=String.raw`
 BEGIN;
 DO $$ BEGIN IF current_database()<>'atlas_ci' OR current_user<>'atlas_ci' THEN RAISE EXCEPTION 'Expected disposable test database'; END IF; END $$;
@@ -11,6 +13,17 @@ CREATE SCHEMA atlas_private;
 CREATE TABLE atlas_private.profiles(state text,slug text,payload jsonb,PRIMARY KEY(state,slug));
 ${read('scripts/atlas-field-review.sql')}
 INSERT INTO atlas_private.profiles VALUES ('FL','registry/example','{"name":"Fixture","points":[{}]}'),('OH','registry/example','{"name":"Other","points":[]}');
+${read('scripts/atlas-retained-links.sql')}
+CREATE TEMPORARY TABLE agency_records(id text,revision integer,state_code text,payload jsonb);
+PREPARE state_snapshot(text) AS ${snapshot};
+PREPARE link(text,text,integer,text,text,integer,text,text) AS ${append};
+PREPARE decision(text,text) AS ${latest};
+EXECUTE state_snapshot('FL') \gset state_
+EXECUTE link('FL','registry/example',0,'sample','example',1,'linked','fixture');
+EXECUTE link('FL','registry/example',0,'sample','example',1,'linked','fixture');
+EXECUTE link('FL','registry/example',1,'sample','example',1,'withdrawn','fixture');
+EXECUTE decision('FL','registry/example') \gset link_
+SELECT 1 / ( :link_revision=2 AND :'link_decision'='withdrawn' AND json_array_length(:'state_routes'::json)=1 )::integer;
 PREPARE record_report(text,text,text,integer,text,jsonb) AS ${insert};
 PREPARE find_report(text,text,text,text,text,integer) AS ${directory};
 PREPARE queue(text,text,integer) AS ${listing};

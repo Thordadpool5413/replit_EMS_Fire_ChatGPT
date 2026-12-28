@@ -32,7 +32,10 @@ for(const p of files(routeDir).filter(p=>p.endsWith('.ts')&&!p.includes('.test.'
  const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner))return;
  const routes=resolveStaticRouteArgument(n.arguments[0],sf);
  if(!routes?.length||routes.some(url=>!url.startsWith('/'))){dynamic.push({path:p,line:line(sf,n),method:n.expression.name.text.toUpperCase(),status:'dynamic_route_review'});return;}
- for(const url of new Set(routes)){
+ for(const relative of new Set(routes)){
+  // Both route factories receive the authenticated retained subrouter.
+  const nested=p===routeDir+'/fieldReview.ts'||p===routeDir+'/retainedIdentity.ts';
+  const url=nested?'/agencies/retained'+relative:relative;
   const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
   endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
  }

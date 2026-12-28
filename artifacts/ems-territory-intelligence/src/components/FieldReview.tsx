@@ -38,7 +38,7 @@ type Results={items:Item[];reviews:Review[];total:number;done:number;flagged:num
 async function request(path:string,principal:string,body?:string,signal?:AbortSignal){
  const [id,role]=JSON.parse(principal);
  if(workspaceId()!==id)throw Error();
- const res=await fetch('/api/agencies/retained/field/'+path,{method:body?'POST':'GET',body,signal,cache:'no-store',credentials:'same-origin',redirect:'error',headers:{...workspaceHeaders(),...(body?{'Content-Type':'application/json'}:{})}});
+ const res=await fetch(path,{method:body?'POST':'GET',body,signal,cache:'no-store',credentials:'same-origin',redirect:'error',headers:{...workspaceHeaders(),...(body?{'Content-Type':'application/json'}:{})}});
  if(!res.ok)throw Error(String(res.status));
  const result=await res.json();
  const member=await authorizedMember();
@@ -92,7 +92,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  useEffect(()=>{
   if(!params)return;
   const ctrl=new AbortController();
-  request('directory/'+state+'?'+params+'&page='+page,principal,undefined,ctrl.signal)
+  request('/api/agencies/retained/field/directory/'+state+'?'+params+'&page='+page,principal,undefined,ctrl.signal)
     .then(r=>{if(!ctrl.signal.aborted)set(r)})
     .catch(()=>{if(!ctrl.signal.aborted)warn('Search unavailable. Submit again to retry.')});
   return ()=>ctrl.abort();
@@ -123,7 +123,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
 }
 export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;principal:string;states:string[];initial:string}){
  const [open,toggle]=useState(false),[state,select]=useState(states.includes(initial)?initial:'ALL'),[topic,filter]=useState('all'),[page,move]=useState(0);
- const path='queue/'+state+'?topic='+topic+'&page='+page;
+ const path='/api/agencies/retained/field/queue/'+state+'?topic='+topic+'&page='+page;
  return <div><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>Field verification</button>
  {open&&<section aria-label="Field verification queue" className={box}>
  <h3 className="text-lg font-bold">Who to verify next</h3>
@@ -133,10 +133,50 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
  </div><Directory key={state} principal={principal} state={state} onMap={onMap}/><Load move={move} key={path} path={path} principal={principal}/>
 </section>}</div>;
 }
+type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
+type Identity={token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
+function AccountEvidence({principal,state,slug}:{principal:string;state:string;slug:string}){
+ const [busy,lock]=useState(false),[version,refresh]=useState(0);
+ const [open,toggle]=useState(false),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
+ useEffect(()=>{
+   if(!open)return;
+   const ctrl=new AbortController();
+   request('/api/agencies/retained/identity/'+state+'/'+encodeURIComponent(slug),principal,undefined,ctrl.signal)
+     .then(value=>{if(!ctrl.signal.aborted)set(value)})
+     .catch(()=>{if(!ctrl.signal.aborted)fail(true)});
+   return ()=>ctrl.abort();
+ },[open,state,slug,principal,version]);
+ async function decideLink(){
+   if(!data?.token||busy)return;
+   lock(true);
+   try{
+     await request('/api/agencies/retained/identity/'+state+'/'+encodeURIComponent(slug),principal,JSON.stringify({token:data.token,action:data.action}));
+     set(undefined);refresh(v=>v+1);
+   }catch{fail(true)}finally{lock(false)}
+ }
+ return <div className="my-2">
+ <button type="button" className="underline" aria-expanded={open} onClick={()=>{toggle(!open);fail(false);set(undefined)}}>
+ {open?'Hide saved account comparison':'Compare saved account and sources'}</button>
+ {open&&(failed?<p role="alert">Comparison unavailable. Close and retry.</p>:!data?<p role="status">Checking identifiers…</p>:
+ <section className={box}>
+ <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
+ <p>Association · {data.decision} · revision {data.revision}</p>
+ {data.token&&JSON.parse(principal)[1]==='editor'&&<button disabled={busy} className={action} type="button" onClick={decideLink}>{data.action==='linked'?'Save exact association':'Withdraw association'}</button>}
+ {data.decision==='withdrawn'||data.decision==='held'?<p>Association inactive. Source references withheld.</p>:data.status!=='exact'?<p>Saved evidence withheld. Verify the original agency identifier and jurisdiction before linking.</p>:
+ <><p>Source references from the matching account. Review dates and geographic scope before using them as provider facts.</p>
+ {!data.sources.length&&<p>No source references recorded.</p>}
+ {data.sources.map(r=><details key={r.field}><summary>{r.domain} · {r.field} · {r.reviewed?'Reviewed source':'Needs review'}</summary>
+ <p>{r.source||'Source missing'} · {r.reference||'Record ID missing'}</p>
+ <p>Period {r.period||'unknown'} · Scope {r.scope||'unknown'} · Reviewed {r.date||'date unavailable'}</p></details>)}</>}
+ <details><summary>{state} · {data.summary.counts.exact||0} of {data.summary.routes} retained profiles matched</summary>
+ {Object.entries(data.summary.counts).map(([k,v])=><p key={k}>{k} · {v}</p>)}
+ <p>{data.summary.unmatched} of {data.summary.saved} saved records without a unique link. Identity counts only.</p></details>
+ </section>)}</div>;
+}
 export function ProfileChecks({principal,state,slug}:{principal:string;state:string;slug:string}){
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).has('check'));
- return <div><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
- {open&&<section className={box} aria-label="Provider field checks"><Load profile path={'profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
+ return <div><AccountEvidence principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
+ {open&&<section className={box} aria-label="Provider field checks"><Load profile path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
 }
 function Profile({result,path,principal,reload,active}:{active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){
  const [added,add]=useState<{topic:string;task:string;label:string}[]>([]);

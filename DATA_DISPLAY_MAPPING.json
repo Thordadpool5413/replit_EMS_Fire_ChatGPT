@@ -5423,7 +5423,8 @@
     "fieldReview": {
       "component": "artifacts/ems-territory-intelligence/src/components/FieldReview.tsx",
       "source": "artifacts/api-server/src/routes/fieldReview.ts",
-      "storage": ["atlas_field.tasks", "atlas_field.reviews"],
+      "storage": ["atlas_field.tasks", "atlas_field.reviews", "atlas_field.identity_events"],
+      "identity": "retainedIdentity.ts reconciles state-scoped native keys using shared/retainedReconciliation.mjs. Show factEvidence reference metadata only on unique matches and suppress it on withdrawals. Unmapped source keys remain under review.",
       "directory": "GET /api/agencies/retained/field/directory/{state} selects current confirmations by topic, value and replacement year range. Profile history includes superseded entries. Map selection uses the exact state and slug.",
       "reports": ["organization", "operations", "vehicles", "finance", "purchasing", "operator", "medical", "leadership", "grant", "fleet", "outcome"],
       "scope": "Signed-in workspace only. Editor revisions track operator, oversight, leadership, fleet, grant and aggregate clinical checks separately from imported evidence."

@@ -719,3 +719,5 @@ Run node --test scripts/test-field-review.mjs for four local groups covering aut
 ### Private report search and history
 
 Local node --test scripts/test-field-review.mjs passed eight groups. The SQL fixture generator ran locally. PostgreSQL execution, typecheck, browser rendering, build and coverage replay require CI or the full development workspace. No private release, production writes or live validation in this checkout.
+
+Four additional local identity tests passed, covering conflicts, reference projection, stale decisions and role boundaries with test doubles. Test state snapshot and decision history in the disposable database. Private national counts require a retained restore.

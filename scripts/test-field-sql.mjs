@@ -5,8 +5,11 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const code=read('artifacts/api-server/src/routes/fieldReview.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
 const {directory,listing,history,insert}=Function(stripTypeScriptTypes(code)+';return {directory,listing,history,insert}')();
 const identityCode=read('artifacts/api-server/src/routes/retainedIdentity.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
-const {snapshot,latest,append}=Function(stripTypeScriptTypes(identityCode)+';return {snapshot,latest,append}')();
+const {snapshot,latest,append,coreReports}=Function(stripTypeScriptTypes(identityCode)+';return {snapshot,latest,append,coreReports}')();
+const rehearsal=read('scripts/atlas-private-rehearsal.sql').replace(/^\\ir (atlas-[a-z-]+\.sql)$/gm,(_,file)=>read('scripts/'+file));
 const output=String.raw`
+${rehearsal}
+${rehearsal}
 BEGIN;
 DO $$ BEGIN IF current_database()<>'atlas_ci' OR current_user<>'atlas_ci' THEN RAISE EXCEPTION 'Expected disposable test database'; END IF; END $$;
 CREATE SCHEMA atlas_private;
@@ -27,6 +30,12 @@ SELECT 1 / ( :link_revision=2 AND :'link_decision'='withdrawn' AND json_array_le
 PREPARE record_report(text,text,text,integer,text,jsonb) AS ${insert};
 PREPARE find_report(text,text,text,text,text,integer,text,text,text) AS ${directory};
 PREPARE queue(text,text,integer) AS ${listing};
+SAVEPOINT check_core;
+PREPARE core(text,text) AS ${coreReports};
+EXECUTE record_report('FL','registry/example','extra-provideraddress',0,'fixture','{"topic":"provideraddress","status":"confirmed","value":"Fixture"}');
+EXECUTE core('FL','registry/example') \gset core_
+SELECT 1 / (:'core_topic'='providerAddress' AND :'core_value'='Fixture')::integer;
+ROLLBACK TO check_core;
 PREPARE versions(text,text) AS ${history};
 EXECUTE record_report('FL','registry/example','extra-fleet',0,'fixture','{"topic":"fleet","status":"confirmed","equipment":"Test model","model":"Monitor","replacement":"2028"}');
 EXECUTE find_report('ALL','fleet','model','2028','2028',0,'','confirmed','') \gset first_

@@ -3,9 +3,11 @@ import { workspaceHeaders, workspaceId, authorizedMember } from '../services/pri
 import { parseProviderProfileRef, providerProfileHref } from '../navigation/providerProfileUrl';
 
 const topics:Record<string,string>={
+ departmentregistry:'Registry key',provideraddress:'Reported address',
  organization:'Organization',operations:'Operations',vehicles:'Fleet count',finance:'Financial period',purchasing:'Purchasing authority',
  operator:'Staffing agency',medical:'Medical oversight',leadership:'Operations leadership',fleet:'Equipment',outcome:'Clinical outcome',grant:'Grant recipient'};
 const fields:Record<string,string[]>={
+ departmentregistry:['value'],provideraddress:['value'],
  organization:['parent','relationship','site','effective'],operations:['service','level','transport','staffing','area'],
  vehicles:['apparatus','units','assignment'],finance:['entity','category','amount','currency','start','end'],
  purchasing:['leader','role','scope','effective'],operator:['operator','site'],medical:['director','base'],leadership:['leader','role'],grant:['recipient','award'],fleet:['equipment','custodian','units','replacement'],outcome:['measure','start','end','numerator','denominator']};
@@ -82,6 +84,7 @@ const supplements:Record<string,string[]>={
  ]
 };
 const labels:Record<string,string>={
+ value:'Reported value',
 model:"Model",
 competitor:"Competing manufacturer",
 price:"Unit purchase price",
@@ -118,6 +121,8 @@ reserve:"Reserve count",
  replaceDate:'Confirmed replacement date',cohort:'Population and cohort',due:'Follow-up date',
  operator:'Agency staffing this location',site:'Station or service area',director:'Medical director',base:'Licensed service and base',leader:'Operations contact',role:'Position',recipient:'Legal recipient',award:'Award identifier',equipment:'Equipment type or reported model',custodian:'Current custodian and location',units:'Units in service',replacement:'Approved replacement year or unknown',measure:'Outcome and case definition',start:'Period start',end:'Period end',numerator:'Cases meeting outcome',denominator:'Eligible cases',source:'Source or contact role',observed:'Date verified',note:'Evidence or next step'};
 const prompts:Record<string,string>={
+ departmentregistry:'Check the registry and state. Use the complete comparison key including its prefix.',
+ provideraddress:'Verify the address as recorded for the organization. Keep station and mailing addresses separate.',
  operator:'Ask the station chief who staffs this site today and when the agreement started.',
  medical:'Ask clinical leadership which service and base the appointment covers.',
  grant:'Ask purchasing who received the award and whether equipment was delivered.',
@@ -267,6 +272,43 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  </>}
  </details>;
 }
+type IdentityList={state:string;counts:Record<string,number>;total:number;profiles:number;saved:number;unmatched:number;items:{slug:string;name:string;status:string}[]};
+function IdentityQueue({state,principal}:{state:string;principal:string}){
+ const [filter,choose]=useState('exceptions'),[page,move]=useState(0);
+ const [open,toggle]=useState(false),[data,set]=useState<IdentityList>(),[error,warn]=useState(false);
+ useEffect(()=>{
+   if(!open)return;
+   const ctrl=new AbortController();
+   request('/api/agencies/retained/field/directory/'+state+'?identity='+filter+'&page='+page,principal,undefined,ctrl.signal)
+    .then(r=>{
+      if(r?.state!==state||!Array.isArray(r.items)||!r.counts)throw Error();
+      if(!ctrl.signal.aborted)set(r);
+    }).catch(()=>{if(!ctrl.signal.aborted)warn(true)});
+   return ()=>ctrl.abort();
+ },[state,principal,filter,page,open]);
+ return <div className="rounded-lg bg-white p-3">
+  <button type="button" className="font-semibold underline" aria-expanded={open} onClick={()=>{set(undefined);warn(false);toggle(!open)}}>Compare {state} directory and saved identifiers</button>
+  {open&&<>
+    <label className="block py-2">Match review<select className={control} value={filter} onChange={e=>{choose(e.target.value);move(0);set(undefined);warn(false)}}>
+      <option value="exceptions">All unresolved</option>
+      <option value="unlinked">No saved claim</option><option value="unsupported">Needs a crosswalk</option>
+      <option value="held">Conflicting identity</option><option value="ambiguous">Multiple saved claims</option>
+      <option value="duplicate">Repeated directory identifier</option><option value="exact">Unique candidates</option>
+    </select></label>
+    {error?<p role="alert">Identity comparison unavailable. Close and retry.</p>:!data?<p role="status">Comparing identifiers…</p>:<>
+     <p>{data.counts.exact||0} unique candidates among {data.profiles} routes. {data.unmatched} of {data.saved} saved accounts have no unique match. A candidate still needs review.</p>
+     <p className="my-2 font-semibold">{data.total} results · Verify the original registry identifier and jurisdiction.</p>
+     {data.items.map(row=>{
+       const ref=parseProviderProfileRef(state+'/'+row.slug);
+       return <div key={row.slug} className="border-t py-2">{ref?<a className="underline" href={providerProfileHref(ref)+'&compare=1#overview'}>{row.name}</a>:row.name} · {row.status}</div>;
+     })}
+     <div className="flex gap-2"><button type="button" className={action} disabled={!page} onClick={()=>{set(undefined);move(page-1)}}>Previous</button>
+     <button type="button" className={action} disabled={(page+1)*20>=data.total} onClick={()=>{set(undefined);move(page+1)}}>Next 20</button></div>
+    </>}
+  </>}
+ </div>;
+}
+
 export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;principal:string;states:string[];initial:string}){
  const [open,toggle]=useState(false),[state,select]=useState(states.includes(initial)?initial:'ALL'),[topic,filter]=useState('all'),[page,move]=useState(0);
  const path='/api/agencies/retained/field/queue/'+state+'?topic='+topic+'&page='+page;
@@ -276,14 +318,15 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
  <div className="grid gap-2 sm:grid-cols-2">
  <label>Territory<select className={control} value={state} onChange={e=>{select(e.target.value);move(0)}}><option value="ALL">All territories</option>{states.map(s=><option key={s}>{s}</option>)}</select></label>
  <label>Check<select className={control} value={topic} onChange={e=>{filter(e.target.value);move(0)}}><option value="all">All checks</option>{Object.keys(topics).map(k=><option key={k} value={k}>{topics[k]}</option>)}</select></label>
- </div><Directory key={state} principal={principal} state={state} onMap={onMap}/><Load move={move} key={path} path={path} principal={principal}/>
+ </div>{state==='ALL'?<p>Select a state to compare saved identifiers.</p>:<IdentityQueue key={state} state={state} principal={principal}/>}<Directory key={state} principal={principal} state={state} onMap={onMap}/><Load move={move} key={path} path={path} principal={principal}/>
 </section>}</div>;
 }
 type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
-type Identity={reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
+type CoreRow={field:string;candidate?:string;reported?:string;source?:string;observed?:string;conflict:boolean;confirmed:boolean};
+type Identity={coverage?:{rows:CoreRow[];denominator:number;supported:number;confirmed:number|null};reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
 function AccountEvidence({principal,state,slug}:{principal:string;state:string;slug:string}){
  const [busy,lock]=useState(false),[version,refresh]=useState(0);
- const [open,toggle]=useState(false),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
+ const [open,toggle]=useState(()=>new URLSearchParams(location.search).get('compare')==='1'),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
  useEffect(()=>{
    if(!open)return;
    const ctrl=new AbortController();
@@ -292,6 +335,11 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
      .catch(()=>{if(!ctrl.signal.aborted)fail(true)});
    return ()=>ctrl.abort();
  },[open,state,slug,principal,version]);
+ useEffect(()=>{
+   const update=()=>{set(undefined);fail(false);refresh(v=>v+1)};
+   window.addEventListener('atlas-review-updated',update);
+   return ()=>window.removeEventListener('atlas-review-updated',update);
+ },[]);
  async function decideLink(){
    if(!data?.token||busy)return;
    lock(true);
@@ -306,6 +354,17 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
  {open&&(failed?<p role="alert">Comparison unavailable. Close and retry.</p>:!data?<p role="status">Checking identifiers…</p>:
  <section className={box}>
  <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
+ {data.coverage&&<section className="rounded-lg border bg-white p-3">
+   <h4 className="font-semibold">Registry and address</h4>
+   <p>{data.coverage.supported} of {data.coverage.denominator} supported · {data.coverage.confirmed===null?'TM review unavailable':data.coverage.confirmed+' of '+data.coverage.denominator+' TM confirmed'}</p>
+   {data.coverage.rows.map(row=><div key={row.field} className="mt-2 border-t pt-2">
+     <strong>{topics[row.field.toLowerCase()]} · {row.conflict?'Resolve dispute':row.confirmed?'TM confirmed':row.candidate?'Source only':'Needs evidence'}</strong>
+     {row.candidate&&<p>Saved record · {row.candidate}</p>}
+     {row.reported&&<p>Field report · {row.reported} · {row.source} · {row.observed}</p>}
+     {row.conflict&&<p>Check the original source before using this field.</p>}
+   </div>)}
+   <p className="mt-2">Use Verify this provider to record or dispute these fields. A registry address alone cannot establish a station or operating agency.</p>
+ </section>}
  {data.reason&&<p>{data.reason}</p>}
  <p>Association · {data.decision} · revision {data.revision}</p>
  {data.token&&JSON.parse(principal)[1]==='editor'&&<button disabled={busy} className={action} type="button" onClick={decideLink}>{data.action==='linked'?'Save exact association':'Withdraw association'}</button>}
@@ -373,7 +432,7 @@ function Profile({result,path,principal,reload,active,sections}:{sections:Sectio
  </details>
  <label>What are you checking?<select className={control} disabled={busy} value={item.task} onChange={e=>{pick(e.target.value);decide('follow-up');warn('')}}>{options.map(i=><option key={i.task} value={i.task}>{topics[i.topic]} · {i.label}</option>)}</select></label>
  <p>{item.label}</p>
- {JSON.parse(principal)[1]==='editor'&&<button type="button" className="underline" disabled={busy} onClick={()=>{
+ {!['departmentregistry','provideraddress'].includes(item.topic)&&JSON.parse(principal)[1]==='editor'&&<button type="button" className="underline" disabled={busy} onClick={()=>{
   const task='extra-'+item.topic+'-'+crypto.randomUUID().replaceAll('-','').slice(0,16);
   add([...added,{task,topic:item.topic,label:'New report'}]);pick(task);decide('follow-up');warn('');
  }}>Add separate {topics[item.topic].toLowerCase()} report</button>}

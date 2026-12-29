@@ -142,7 +142,7 @@ export const fieldLabels: Record<TmProfileField, string> = {
 };
 
 export const fieldEvidenceKeys: Record<TmProfileField, string[]> = {
-  operator: ['departmentRegistry', 'providerAddress', 'agencyLeadership'],
+  operator: ['agencyLeadership'],
   agreements: ['operationalVolumeContracts'],
   staffing: ['frontlineApparatusStations', 'apparatusBreakdown', 'stationCount'],
   leaders: ['agencyLeadership', 'decisionMakers'],

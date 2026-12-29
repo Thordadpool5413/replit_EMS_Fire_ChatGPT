@@ -5415,6 +5415,7 @@
     ]
   },
   "protectedWorkspace": {
+    "providerReview": "PrivateProviderPanel combines directory targets, reported operations, official credentials, funding, medical direction and latest field reports. Checklist coverage excludes disputed fields. Authenticated comparison only.",
     "sourceHistory": "PrivateSourceReview and privateSourceHistory use retained organization billing, registry profiles, USFA operations and NERIS snapshots within the signed-in comparison. Payer amounts remain at billing NPI scope. Excluded from public coverage.",
     "registryWorklist": "Authenticated state identity queue ordered by NPPES, State EMS, USFA FDID and NERIS. Profile sections, map point counts and billing year mentions guide review only. No automatic links or factual coverage credit.",
     "registrationReview": "State-scoped identifier comparison and exact primary saved registry identity and address. Signed-in source and field-report values remain separate from operational designations. Missing or disputed fields stay open.",

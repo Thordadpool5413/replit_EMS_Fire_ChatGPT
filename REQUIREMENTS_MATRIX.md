@@ -402,3 +402,7 @@ The private directory compares identifiers before filtering or paging. A heading
 ## Phase 14 · Signed-in source history
 
 Use the native profile route and original NPI for retained Medicare and Medicaid observations. Display shared scope, unknown periods and source failure separately. Keep roster authority, registered stations, staffing and active service distinct. Regional and location-only records require an explicit crosswalk.
+
+## Phase 14 · Private provider evidence
+
+Use an authorized comparison session. Count each checklist key once and use the latest revision per task. Exclude disputes, missing values and proposals from support. Historical billing does not establish service authority. Preserve the original jurisdiction of each regional lead.

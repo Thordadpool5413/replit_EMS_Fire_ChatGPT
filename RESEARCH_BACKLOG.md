@@ -384,3 +384,7 @@ Check private queue summaries against retained profiles after runtime reconcilia
 ## Phase 14 · Signed-in source history
 
 Open items include overlapping payer arrangements, missing annual observations, parent FDIDs, regional identity crosswalks and operating authority. Recheck against an isolated verified private release and test signed-in role boundaries. Do not infer ownership from service codes or site records.
+
+## Phase 14 · Private provider evidence
+
+Resolve outstanding operator identities only with explicit source relationships. Rehearse the protected schema on a verified isolated copy before validating live viewer and editor access. Preserve unavailable review totals as unknown.

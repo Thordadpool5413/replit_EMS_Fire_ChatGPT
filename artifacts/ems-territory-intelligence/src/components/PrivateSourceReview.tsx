@@ -1,3 +1,5 @@
+import {PrivateProviderPanel} from './PrivateProviderPanel';
+import {providerPanel,type Register,type Panel,type Core,type ReviewRow} from '../services/privateProviderPanel';
 import {useEffect,useState} from 'react';
 import {parseProviderProfileRef} from '../navigation/providerProfileUrl';
 import {authorizedMember,workspaceId} from '../services/privateSession';
@@ -51,7 +53,8 @@ function HistoryView({history:h}:{history:History}){
  </div>;
 }
 
-export function PrivateSourceReview({state,slug,principal}:{state:string;slug:string;principal:string}){
+export function PrivateSourceReview({state,slug,principal,register,core,readReports}:{state:string;slug:string;principal:string;register:Register;core:Core[];readReports:(state:string,slug:string,principal:string,signal:AbortSignal)=>Promise<ReviewRow[]|null>}){
+ const [extra,save]=useState<{panel:Panel;reviews:ReviewRow[]|null}>();
  const [history,set]=useState<History>(),[failed,fail]=useState(false),[retry,refresh]=useState(0);
  useEffect(()=>{
    const ctrl=new AbortController();
@@ -59,22 +62,24 @@ export function PrivateSourceReview({state,slug,principal}:{state:string;slug:st
      const [id,role]=JSON.parse(principal);
      const ref=parseProviderProfileRef(state+'/'+slug);
      if(!ref||ref.state!==state||ref.source+'/'+ref.id!==slug||workspaceId()!==id)throw Error();
-     const values=await readSourceHistory(ref,ctrl.signal);
+     const [values,reviews]=await Promise.all([readSourceHistory(ref,ctrl.signal),readReports(state,slug,principal,ctrl.signal)]);
+     if(ctrl.signal.aborted)return;
+     const panel=await providerPanel(ref,values).catch(()=>undefined);
      if(ctrl.signal.aborted)return;
      const member=await authorizedMember();
      if(member?.userId!==id||member?.role!==role||workspaceId()!==id)throw Error();
-     if(!ctrl.signal.aborted)set(values);
+     if(!ctrl.signal.aborted){save(panel?{panel,reviews}:undefined);set(values)}
    }
    read().catch(()=>{if(!ctrl.signal.aborted)fail(true)});
    return ()=>ctrl.abort();
- },[principal,state,slug,retry]);
+ },[principal,state,slug,retry,readReports]);
  const regional=slug.startsWith('regional-ems/');
  const site=slug.startsWith('registry/usfa:'+state+':location-');
  return <section className="my-3 rounded-lg bg-white p-3">
   <h3 className="font-bold">Retained source history</h3>
   {(regional||site)&&<p>{regional?'Regional listing · compare the issuing authority, legal name and license or agency code.':'Location record · request the parent department FDID and station roster.'} Keep separate until a documented crosswalk is available.</p>}
-  {history?<HistoryView history={history}/>:failed?<p role="alert">Unable to validate this source or session.</p>:<p role="status">Reading retained records…</p>}
-  {(failed||history&&Object.values(history).some(v=>typeof v==='object'&&v.status==='rejected'))&&
+  {history?<>{extra?<PrivateProviderPanel panel={extra.panel} context={{register,core,reviews:extra.reviews}} history={history}/>:<p role="status">Field coverage unavailable.</p>}<HistoryView history={history}/></>:failed?<p role="alert">Unable to validate this source or session.</p>:<p role="status">Reading retained records…</p>}
+  {(failed||history&&(!extra||extra.panel.issues.length>0||extra.reviews===null||Object.values(history).some(v=>typeof v==='object'&&v.status==='rejected')))&&
    <button className="underline" type="button" onClick={()=>{set(undefined);fail(false);refresh(v=>v+1)}}>Retry sources</button>}
  </section>;
 }

@@ -19,9 +19,9 @@ type Props = {
 
 const statusLabels: Record<TmDirectoryMatchStatus, string> = {
   'needs-match': 'No saved identity match',
-  ambiguous: 'Multiple saved matches',
+  ambiguous: 'Conflicting or duplicate identity',
   unresolved: 'Source identity unresolved',
-  linked: 'Exact identity match',
+  linked: 'Registry match',
 };
 
 const statusOrder: Record<TmDirectoryMatchStatus, number> = {
@@ -117,7 +117,7 @@ export function TmDirectoryReconciliation({
       </div>
       <div className="tmfd__reconciliation-boundary" data-testid="status-reconciliation-private">
         <ShieldCheck size={16} aria-hidden="true" />
-        <p>Private workspace view. Links use exact state-scoped identity only; they do not certify current operations. Unresolved or unmatched listings remain separate—no name-only link is created.</p>
+        <p>This comparison uses registry identifiers and reviewed aliases. A match alone does not establish operating authority or a confirmed account link.</p>
       </div>
 
       {reconciliation && (
@@ -166,7 +166,7 @@ export function TmDirectoryReconciliation({
                 <option value="needs-review">Needs review</option>
                 <option value="all">All identity results</option>
                 <option value="needs-match">No saved identity match</option>
-                <option value="ambiguous">Multiple saved matches</option>
+                <option value="ambiguous">Conflicting or duplicate identity</option>
                 <option value="unresolved">Source identity unresolved</option>
                 <option value="linked">Exact identity match</option>
               </select>

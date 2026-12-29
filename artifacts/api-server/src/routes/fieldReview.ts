@@ -11,7 +11,7 @@ const fields = {
  purchasing:["leader","role","scope","effective"],
  operator:["operator","site"], medical:["director","base"], leadership:["leader","role"],
  grant:["recipient","award"], fleet:["equipment","custodian","units","replacement"],
- outcome:["measure","start","end","numerator","denominator"]
+ outcome:["measure","start","end","numerator","denominator","cohort","unit"]
 };
 const supplements:Record<string,string[]>={
  "fleet": [
@@ -31,10 +31,8 @@ const supplements:Record<string,string[]>={
   "deployment"
  ],
  "outcome": [
-  "cohort",
   "population",
   "definition",
-  "unit",
   "registry"
  ],
  "medical": [
@@ -99,10 +97,14 @@ export function validEntry(e:Record<string,string>, today:string){
    e[k].length>=1 && e[k].length<=200 && !/[\u0000-\u001f]/.test(e[k])))return false;
  if(!date(e.observed)||e.observed>today || e.source.length<3 || e.note.length<3)return false;
  if(e.status!=="confirmed")return !e.due||(date(e.due)&&e.due>=e.observed);
+ // Keep a partial inventory, but never count an unknown replacement as completion.
+ const placeholder=/^(?:unknown|unreported|none|n\/?a|not (?:available|reported|known|applicable)|tbd|-)$/i;
+ if(Object.entries(e).some(([key,value])=>placeholder.test(value)&&
+    !(e.topic==='fleet'&&key==='replacement'&&value==='unknown')))return false;
  if(["departmentregistry","provideraddress"].includes(e.topic))return !/^(unknown|n\/?a|none|unreported|not reported|tbd|-)$/i.test(e.value);
  if(e.effective&&(!date(e.effective)||e.effective>e.observed))return false;
  for(const k of ["serviceEnd","through","awarded"])if(e[k]&&!date(e[k]))return false;
- if(e.through && (!e.effective||e.through<e.effective))return false;
+ if(e.through && (!e.effective||e.through<e.effective||e.through<today))return false;
  if(e.awarded && e.awarded>e.observed)return false;
  if(e.currency&&!/^[A-Z]{3}$/.test(e.currency))return false;
  if(e.topic!=="finance"){
@@ -120,6 +122,10 @@ export function validEntry(e:Record<string,string>, today:string){
  if(e.topic==="vehicles")return /^[1-9]\d{0,5}$/.test(e.units);
  if(e.topic==="fleet"){
    for(const key of ["deployed","purchased","warranty","replaceDate"])if(e[key]&&!date(e[key]))return false;
+   if(e.purchased&&e.deployed&&e.deployed<e.purchased)return false;
+   for(const end of [e.warranty,e.serviceEnd,e.replaceDate]){
+     if(end&&((e.purchased&&end<e.purchased)||(e.deployed&&end<e.deployed)))return false;
+   }
    if(e.deployed>e.observed||e.purchased>e.observed||(e.replaceDate&&e.replaceDate.slice(0,4)!==e.replacement))return false;
  }
  if(e.topic==="outcome")return date(e.start)&&date(e.end)&&e.start<=e.end&&e.end<=e.observed &&
@@ -129,7 +135,11 @@ export function validEntry(e:Record<string,string>, today:string){
 }
 
 const listing = `WITH tasks AS (
- SELECT t.*,r.entry->>'due' AS due,coalesce(r.entry->>'status','open') AS status
+ SELECT t.*,r.entry->>'due' AS due,CASE WHEN r.entry->>'status'='confirmed' AND (
+    (t.topic='fleet' AND coalesce(r.entry->>'replacement','unknown')='unknown')
+    OR (t.topic='outcome' AND (nullif(r.entry->>'cohort','') IS NULL OR nullif(r.entry->>'unit','') IS NULL))
+    OR (r.entry->>'through')<to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD')
+   ) THEN 'follow-up' ELSE coalesce(r.entry->>'status','open') END AS status
  FROM (
    SELECT * FROM atlas_field.tasks
    UNION ALL
@@ -152,13 +162,17 @@ const history = `SELECT
 // Join on the full retained identity. Never search superseded reports or expose editor IDs.
 const directory = `WITH candidates AS (
  SELECT p.state,p.slug,p.payload->>'name' AS name,
-   jsonb_array_length(coalesce(p.payload->'points','[]'::jsonb)) AS sites,
+   (SELECT count(*)::int FROM jsonb_array_elements(coalesce(p.payload->'points','[]'::jsonb)) AS site
+      WHERE site->>'slug'=p.slug AND ($7='' OR site->'registry'->>'countyFips'=$7)) AS sites,
    coalesce(m.reports,'[]'::jsonb) AS reports
  FROM atlas_private.profiles p
  LEFT JOIN (
    SELECT r.state,r.slug, jsonb_agg(jsonb_build_object('task',r.task,'entry',r.entry) ORDER BY r.task) AS reports
    FROM atlas_field.current_reviews r JOIN atlas_private.profiles subject USING(state,slug)
    WHERE ($1='ALL' OR r.state=$1) AND r.entry->>'status'='confirmed'
+     AND (r.entry->>'through' IS NULL OR r.entry->>'through'>=to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD'))
+     AND (r.entry->>'topic'<>'outcome' OR (nullif(r.entry->>'cohort','') IS NOT NULL AND nullif(r.entry->>'unit','') IS NOT NULL))
+     AND ($8<>'missing' OR $2<>'fleet' OR coalesce(r.entry->>'replacement','unknown')<>'unknown')
      AND ($2='all' OR r.entry->>'topic'=$2)
      AND ($4='' OR r.entry->>'replacement' BETWEEN $4 AND $5)
      AND ($9::text='' OR strpos(lower(coalesce(r.entry->>$9,CASE WHEN $9='model' THEN r.entry->>'equipment' END,'')),lower($3))>0)

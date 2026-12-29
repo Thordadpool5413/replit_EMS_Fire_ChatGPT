@@ -51,6 +51,20 @@ export async function identityQueue(state:string,filter:string,page:number,famil
   const result=await pool.query(snapshot,[state]);
   const {routes,saved}:{routes:{slug:string;name?:string}[];saved:Saved[]}=result.rows[0];
   const {entries,unmatched}=reconcile(state,routes,saved);
+  // An identity event can withdraw or invalidate a candidate even when the raw key still matches.
+  const installed=await pool.query("SELECT to_regclass('atlas_field.identity_events') IS NOT NULL AS ready");
+  const decisions=installed.rows[0]?.ready?await pool.query(
+    'SELECT DISTINCT ON (slug) slug,agency_id,registry_key,saved_revision,decision FROM atlas_field.identity_events WHERE state=$1 ORDER BY slug,revision DESC',[state]):{rows:[]};
+  const latestBySlug=new Map(decisions.rows.map(r=>[r.slug,r] as const));
+  const revisions=new Map(saved.map(r=>[r.id,r.revision]));
+  for(const candidate of entries){
+    const event=latestBySlug.get(candidate.slug);
+    if(event && (event.decision!=='linked'||event.agency_id!==candidate.agencyId||
+       event.registry_key!==candidate.key||event.saved_revision!==revisions.get(event.agency_id))){
+      candidate.status='held';
+      delete candidate.agencyId;
+    }
+  }
   const counts:Record<string,number>={};
   const unresolved:Record<string,number>=Object.fromEntries(families.map(k=>[k,0]));
   const selected:{slug:string;name:string;status:string;family:string;key?:string}[]=[];
@@ -71,7 +85,7 @@ export async function identityQueue(state:string,filter:string,page:number,famil
     for(const row of rows.rows)details.set(row.slug,directorySummary(row));
   }
   return {state,counts,unresolved,total:selected.length,profiles:routes.length,saved:saved.length,
-    unmatched:unmatched.length,items:window.map(item=>({...item,summary:details.get(item.slug)??null}))};
+    unmatched:saved.length-new Set(entries.flatMap(r=>r.agencyId?[r.agencyId]:[])).size,items:window.map(item=>({...item,summary:details.get(item.slug)??null}))};
 }
 
 type Saved={id:string;revision:number;payload:Record<string,unknown>};

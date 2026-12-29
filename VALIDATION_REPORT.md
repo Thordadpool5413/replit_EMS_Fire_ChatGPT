@@ -735,3 +735,9 @@ Synthetic checks cover registry ordering, unsupported keys, mixed identifiers in
 ## Phase 14 · Signed-in source history
 
 Node tests cover duplicate and cross-state routes, credential scope, site references and independent payer failure. A separate retained archive replay checks native billing scope against payer overlaps. Neither replay performs production edits or validates live member sessions.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The delivery check over the retained build found 45,581 unique canonical routes, 44,567 state-scoped native keys and 1,014 unsupported keys. The 51 state files contain 99,919 pending dispositions. The national file contains 100,771. The eligibility files contain structured clinical measures on 15 routes and a sourced current device on one route. These counts measure source presence only.
+
+Local checks passed for pnpm run typecheck, the API build, the 21 targeted navigation and presentation tests and 67 checks in node --test scripts/test-field-review.mjs scripts/test-retained-identity.mjs. Repeating the installer on an isolated PGlite instance preserved two review revisions and returned revision two in the view. Run scripts/verify-provider-delivery.mts after building. GitHub checks, rendered previews, production storage and publication require separate results.

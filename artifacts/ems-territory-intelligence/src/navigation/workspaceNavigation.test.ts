@@ -267,7 +267,8 @@ test('signed-out Agencies view loads the safe read-only saved-provider directory
   assert.match(directory, /Saved provider accounts/);
   assert.match(directory, /Open account/);
   assert.match(directory, /public-saved-agency-directory/);
-  assert.match(service, /credentials:\s*"omit"/);
+  assert.match(service, /credentials:\s*runtimePublicReadCredentialMode\(\)/);
+  assert.match(readSource('services/publicReadCredentialMode.ts'), /isDevelopment \? "same-origin" : "omit"/);
   assert.match(service, /cache:\s*"no-store"/);
 });
 
@@ -292,7 +293,8 @@ test('public profiles and opened saved accounts render only the exact-key retain
   assert.match(directory, /Open public provider profile/);
   assert.match(facts, /Source-reviewed provider location/);
   assert.match(facts, /open follow-up/);
-  assert.match(service, /credentials:\s*"omit"/);
+  assert.match(service, /credentials:\s*runtimePublicReadCredentialMode\(\)/);
+  assert.match(readSource('services/publicReadCredentialMode.ts'), /isDevelopment \? "same-origin" : "omit"/);
   assert.match(service, /GetPublicRetainedProviderFactsResponse\.safeParse/);
   assert.match(workspaceFacts, /enabled:\s*Boolean\(user && workspaceId\(\)\)/);
 });

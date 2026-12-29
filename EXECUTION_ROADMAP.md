@@ -442,3 +442,7 @@ Compare original payer periods and registry fields inside the authenticated prof
 ## Phase 14 · Private provider evidence
 
 Compare regional identifiers to exact directory targets, then inspect funding, licensing, medical direction and operating scope. Keep the field checklist separate from public catalog coverage. Complete isolated runtime verification before release.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The December 29 request opens visitor access to provider intelligence and fieldwork. Integrate the preserved Replit preview on current main. Rehearse the review schema, verify the restored counts and compare the deployed source before closing release. Complete the open source and provider work in RESEARCH_BACKLOG.md.

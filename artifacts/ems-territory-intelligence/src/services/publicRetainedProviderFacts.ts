@@ -12,6 +12,7 @@ export function publicRetainedFactsQuery(ref: ProviderProfileRef): GetPublicReta
   if (ref.source === "state-ems") return { stateCode: ref.state, sourceName: "State EMS", identifier: ref.id };
   if (ref.source === "registry") {
     const usfaPrefix = `usfa:${ref.state}:`;
+    if(ref.id.startsWith(usfaPrefix+"location-")) return undefined;
     if (ref.id.startsWith(usfaPrefix)) {
       return { stateCode: ref.state, sourceName: "USFA NFDR", identifier: ref.id.slice(usfaPrefix.length) };
     }

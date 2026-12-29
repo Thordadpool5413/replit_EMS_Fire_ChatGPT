@@ -318,4 +318,3 @@ export function getBrowserFieldworkStorage(): PublicFieldworkStorage {
   if (typeof window === 'undefined') throw new Error('Browser storage is unavailable.');
   return window.localStorage;
 }
-

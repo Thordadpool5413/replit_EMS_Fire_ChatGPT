@@ -1,8 +1,8 @@
 import {fieldCoverage,sourceFields,type History,type Register,type ReviewRow,type Panel,type Core} from '../services/privateProviderPanel';
 
 export type Context={register:Register;core:Core[];reviews:ReviewRow[]|null};
-export function PrivateProviderPanel({panel:p,history:h,context}:{panel:Panel;history:History;context:Context}){
- const {source,blocked}=sourceFields(p,h,context.core);
+export function PrivateProviderPanel({panel:p,history:h,context,publicOnly=false}:{panel:Panel;history:History;context:Context;publicOnly?:boolean}){
+ const {source,blocked,values}=sourceFields(p,h,context.core);
  const score=fieldCoverage(context.register,source,blocked,context.reviews);
  const s=p.service,follow=p.review?.followUp;
  const evidence=p.detail?.evidence;
@@ -12,12 +12,13 @@ export function PrivateProviderPanel({panel:p,history:h,context}:{panel:Panel;hi
  return <div className="space-y-3 break-words">
   <section className="rounded-lg bg-teal-50 p-3">
    <h4 className="font-bold">Field coverage · {score.supported} of {score.total} ({percent(score.supported)})</h4>
-   <p>{score.confirmed===null?'TM history unavailable':score.confirmed+' TM confirmed ('+percent(score.confirmed)+')'} · {score.disputed} disputed fields</p>
-   <p>Counts each checklist field once. Includes dated reports and optional fields. Unresolved gaps stay in the denominator. This measures documentation, not operational readiness.</p>
+   <p>{publicOnly?'Source documentation only':score.confirmed===null?'TM history unavailable':score.confirmed+' TM confirmed ('+percent(score.confirmed)+')'} · {score.disputed} disputed fields</p>
+   <p>This checklist counts each documented field once, including optional and historical fields. Values may refer to different records. Check the original observation for paired counts, dates and ownership.</p>
    {!!missing.length&&<p role="status">Partial evidence · unavailable sources include {missing.join(', ')}</p>}
    <details><summary className="cursor-pointer font-semibold">Review fields and gaps</summary>
     {score.groups.map(g=><details key={g.topic}><summary className="cursor-pointer">{g.title} · {g.fields.filter(f=>f.status==='Gap').length} gaps</summary>
-     {g.fields.map(f=><p key={f.key}>{f.label} · {f.status}</p>)}</details>)}
+     {g.fields.map(f=><p key={f.key}>{f.label} · {f.status}{f.separateDispute?' · A separate report is disputed':''}
+      {f.status==='Source reported'&&<span className="block text-xs">{[...(values.get(f.key)??[])].join(' · ')}</span>}</p>)}</details>)}
    </details>
   </section>
   {!!p.comparisons.length&&<section>

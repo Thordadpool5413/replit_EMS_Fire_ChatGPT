@@ -3,124 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { workspaceHeaders, workspaceId, authorizedMember } from '../services/privateSession';
 import { parseProviderProfileRef, providerProfileHref } from '../navigation/providerProfileUrl';
 
-const topics:Record<string,string>={
- departmentregistry:'Registry key',provideraddress:'Reported address',
- organization:'Organization',operations:'Operations',vehicles:'Fleet count',finance:'Financial period',purchasing:'Purchasing authority',
- operator:'Staffing agency',medical:'Medical oversight',leadership:'Operations leadership',fleet:'Equipment',outcome:'Clinical outcome',grant:'Grant recipient'};
-const fields:Record<string,string[]>={
- departmentregistry:['value'],provideraddress:['value'],
- organization:['parent','relationship','site','effective'],operations:['service','level','transport','staffing','area'],
- vehicles:['apparatus','units','assignment'],finance:['entity','category','amount','currency','start','end'],
- purchasing:['leader','role','scope','effective'],operator:['operator','site'],medical:['director','base'],leadership:['leader','role'],grant:['recipient','award'],fleet:['equipment','custodian','units','replacement'],outcome:['measure','start','end','numerator','denominator']};
-const supplements:Record<string,string[]>={
- "fleet": [
-  "manufacturer",
-  "owner",
-  "purchased",
-  "deployed",
-  "warranty",
-  "replaceDate",
-  "model",
-  "competitor",
-  "price",
-  "currency",
-  "serviceEnd",
-  "station",
-  "apparatusId",
-  "deployment"
- ],
- "outcome": [
-  "cohort",
-  "population",
-  "definition",
-  "unit",
-  "registry"
- ],
- "medical": [
-  "contact",
-  "effective",
-  "through",
-  "authority"
- ],
- "leadership": [
-  "contact",
-  "authority",
-  "effective",
-  "through"
- ],
- "purchasing": [
-  "contact",
-  "through",
-  "limitAmount",
-  "currency"
- ],
- "operations": [
-  "crew",
-  "calls",
-  "transports",
-  "year",
-  "mutualAid",
-  "station"
- ],
- "finance": [
-  "payer",
-  "billingId",
-  "basis",
-  "fiscalYear"
- ],
- "grant": [
-  "amount",
-  "currency",
-  "awarded",
-  "purpose"
- ],
- "organization": [
-  "through",
-  "legalId"
- ],
- "vehicles": [
-  "station",
-  "frontline",
-  "reserve"
- ]
-};
-const labels:Record<string,string>={
- value:'Reported value',
-model:"Model",
-competitor:"Competing manufacturer",
-price:"Unit purchase price",
-serviceEnd:"Service contract ends",
-station:"Assigned station",
-apparatusId:"Apparatus identifier",
-deployment:"Deployment status",
-crew:"Crew size",
-calls:"Annual EMS calls",
-transports:"Annual transports",
-year:"Reporting year",
-mutualAid:"Mutual aid arrangement",
-payer:"Payer",
-billingId:"Billing organization ID",
-basis:"Budget, award, claim or payment",
-fiscalYear:"Fiscal year",
-population:"Age group",
-definition:"Measure definition",
-unit:"Reported unit",
-registry:"Registry or program",
-authority:"Oversight scope",
-through:"Relationship ends",
-limitAmount:"Approval limit",
-awarded:"Award date",
-purpose:"Approved purpose",
-legalId:"Legal entity identifier",
-frontline:"Frontline count",
-reserve:"Reserve count",
- parent:'Legal entity',relationship:'Relationship to this site',effective:'Effective from',service:'Service designation',
- level:'Clinical level',transport:'Transport capability',staffing:'Staffing and crew size',area:'Service area',
- apparatus:'Vehicle type',assignment:'Frontline or reserve',entity:'Reporting entity',category:'Financial measure',
- amount:'Reported amount',currency:'Currency code (USD or CAD, etc.)',scope:'Purchasing scope',contact:'Business contact',
- manufacturer:'Manufacturer',owner:'Owner',deployed:'Deployment date',purchased:'Purchase date',warranty:'Warranty end',
- replaceDate:'Confirmed replacement date',cohort:'Population and cohort',due:'Follow-up date',
- operator:'Agency staffing this location',site:'Station or service area',director:'Medical director',base:'Licensed service and base',leader:'Operations contact',role:'Position',recipient:'Legal recipient',award:'Award identifier',equipment:'Equipment type or reported model',custodian:'Current custodian and location',units:'Units in service',replacement:'Approved replacement year or unknown',measure:'Outcome and case definition',start:'Period start',end:'Period end',numerator:'Cases meeting outcome',denominator:'Eligible cases',source:'Source or contact role',observed:'Date verified',note:'Evidence or next step'};
+import {fields,supplements,labels,topics,register} from '../services/providerReviewRegister';
 const prompts:Record<string,string>={
  departmentregistry:'Check the registry and state. Use the complete comparison key including its prefix.',
  provideraddress:'Verify the address as recorded for the organization. Keep station and mailing addresses separate.',
@@ -247,7 +130,7 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  {['model','manufacturer','role','level','service','measure','start','end','population','station','payer','authority','deployment'].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
  <label>Provider or confirmed value<input className={control} name="q" type="search" maxLength={100} autoComplete="off" placeholder="Name, device, role or year"/></label>
  <label>Confirmed topic<select name="topic" className={control}><option value="all">All providers</option>{Object.entries(topics).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
- <label>Review status<select className={control} name="scope"><option value="">All providers or confirmed topic</option><option value="missing">No current confirmation</option><option value="confirmed">Confirmed only</option></select></label>
+ <label>Review status<select className={control} name="scope"><option value="">All providers or confirmed topic</option><option value="missing">Missing confirmation or fleet year</option><option value="confirmed">Confirmed only</option></select></label>
  <label>Site county FIPS<input className={control} name="county" inputMode="numeric" maxLength={5} pattern="[0-9]{5}" placeholder="Five digits, optional"/></label>
  <label>Replacement from<input className={control} name="from" type="number" min="2000" max="2099"/></label>
  <label>Through year<input className={control} name="to" type="number" min="2000" max="2099"/></label>
@@ -367,7 +250,6 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
 type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
 type CoreRow={field:string;candidate?:string;reported?:string;source?:string;observed?:string;conflict:boolean;confirmed:boolean};
 type Identity={coverage?:{rows:CoreRow[];denominator:number;supported:number;confirmed:number|null};reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
-const register={fields,supplements,labels,topics};
 async function readReports(state:string,slug:string,principal:string,signal:AbortSignal):Promise<Review[]|null>{
  try{
    const data=await request('/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug),principal,undefined,signal);
@@ -458,7 +340,7 @@ function Profile({result,path,principal,reload,active,sections}:{sections:Sectio
   try{
    await request(path,principal,JSON.stringify({task:item.task,revision:prior?.revision||0,entry}));
    window.dispatchEvent(new Event('atlas-review-updated'));
-   reload('Review saved.',item.task);
+   reload(form.get('replacement')==='unknown'?'Inventory saved. Replacement year still needs follow-up.':'Review saved.',item.task);
   }catch(err){
    warn(err instanceof Error&&err.message==='409'?'This check changed. Reopen it before saving.':err instanceof Error&&err.message==='400'?'Check dates and counts. Include currency with amounts, a year with volumes and a start date with appointment end dates.':'Save unverified. Reopen to check before retrying.');
    lock(false);
@@ -477,7 +359,11 @@ function Profile({result,path,principal,reload,active,sections}:{sections:Sectio
  <p>Open a topic to see its source, dates and history. Confirmations apply to individual reports only.</p>
  {Object.entries(topics).map(([topic,title])=>{
    const rows=options.filter(i=>i.topic===topic);
-   const pending=rows.find(i=>result.reviews.find(r=>r.task===i.task)?.entry.status!=='confirmed');
+   const pending=rows.find(i=>{
+     const entry=result.reviews.find(r=>r.task===i.task)?.entry;
+     return entry?.status!=='confirmed'||(entry.topic==='fleet'&&(!entry.replacement||entry.replacement==='unknown'))||
+      (entry.topic==='outcome'&&(!entry.cohort||!entry.unit))||Boolean(entry.through&&entry.through<today);
+   });
    const target=pending||rows[0];
    return target&&<button key={topic} type="button" className="block w-full border-t py-2 text-left" disabled={busy} onClick={()=>{pick(target.task);decide('follow-up');warn('')}}>{title}{leads.some(s=>reviewTopics.get(s.title)===topic)?' · Evidence to review':''} · {pending?'Needs review':'Report recorded'}</button>;
  })}
@@ -490,8 +376,8 @@ function Profile({result,path,principal,reload,active,sections}:{sections:Sectio
  }}>Add separate {topics[item.topic].toLowerCase()} report</button>}
  {prior?<div className="rounded-lg bg-white p-3"><strong>{prior.entry.status} · revision {prior.revision}</strong>
  {Object.entries(prior.entry).map(([k,v])=>labels[k]&&<p key={k}><b>{labels[k]}</b> · {v}</p>)}</div>:<p>No field entry yet.</p>}
- {prior?.entry.topic==='outcome'&&prior.entry.status==='confirmed'&&Number(prior.entry.denominator)>0&&
-  <p>Reported proportion · {(100*Number(prior.entry.numerator)/Number(prior.entry.denominator)).toFixed(1)}% of eligible cases</p>}
+ {prior?.entry.topic==='outcome'&&prior.entry.status==='confirmed'&&prior.entry.cohort&&prior.entry.unit&&Number(prior.entry.denominator)>0&&Number(prior.entry.numerator)>=0&&Number(prior.entry.numerator)<=Number(prior.entry.denominator)&&
+  <p>Reported proportion · {(100*Number(prior.entry.numerator)/Number(prior.entry.denominator)).toFixed(1)}% · {prior.entry.cohort} · {prior.entry.unit}</p>}
  {prior&&<details><summary>Review history</summary>{result.reviews.filter(r=>r.task===item.task).map(r=><div className="my-2 border-t" key={r.revision}>
  <b>Revision {r.revision} · {r.entry.status} · {r.recorded}</b>
  {Object.entries(r.entry).map(([k,v])=>labels[k]&&<p key={k}>{labels[k]} · {v}</p>)}</div>)}</details>}

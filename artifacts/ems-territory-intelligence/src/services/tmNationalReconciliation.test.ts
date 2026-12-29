@@ -110,3 +110,11 @@ test('retains unmapped directory routes in the reconciliation output', () => {
   assert.equal(result.rows[0]?.status, 'needs-match');
   assert.equal(result.rows[0]?.provider.point, undefined);
 });
+
+test('holds every duplicate, conflicting saved key and location-only FDID',()=>{
+ const duplicate=reconcileDirectoryProviders([provider(),provider()],[saved()]);
+ assert.deepEqual(duplicate.rows.map(r=>r.status),['ambiguous','ambiguous']);
+ assert.equal(reconcileDirectoryProviders([provider()],[saved({fdid:'99999'})]).counts.linkedRoutes,0);
+ const site=provider({ref:{state:'FL',source:'registry',id:'usfa:FL:location-123'}});
+ assert.equal(reconcileDirectoryProviders([site],[saved()]).counts.unresolvedRoutes,1);
+});

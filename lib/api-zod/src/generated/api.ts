@@ -49,6 +49,214 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * Anonymous read-only directory. Returns only registry identifier, organization name, discipline, service classification, business website, address, city, state, county, and ZIP. It never returns profile notes, source text, reviews, contacts, or internal identifiers. This endpoint has no write operations.
+ * @summary Search the allowlisted public identity fields of saved agencies
+ */
+export const listPublicSavedAgencyIdentitiesQueryQMin = 2;
+export const listPublicSavedAgencyIdentitiesQueryQMax = 120;
+
+export const listPublicSavedAgencyIdentitiesQueryStateCodeRegExp = new RegExp('^[A-Za-z]{2}$');
+export const listPublicSavedAgencyIdentitiesQueryOffsetMin = 0;
+export const listPublicSavedAgencyIdentitiesQueryOffsetMax = 100000;
+
+export const listPublicSavedAgencyIdentitiesQueryLimitMax = 100;
+
+
+
+export const ListPublicSavedAgencyIdentitiesQueryParams = zod.object({
+  "q": zod.coerce.string().min(listPublicSavedAgencyIdentitiesQueryQMin).max(listPublicSavedAgencyIdentitiesQueryQMax).optional(),
+  "stateCode": zod.coerce.string().regex(listPublicSavedAgencyIdentitiesQueryStateCodeRegExp).optional(),
+  "offset": zod.coerce.number().int().min(listPublicSavedAgencyIdentitiesQueryOffsetMin).max(listPublicSavedAgencyIdentitiesQueryOffsetMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listPublicSavedAgencyIdentitiesQueryLimitMax).optional()
+})
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemRegistryIdentifierMax = 180;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemNameMax = 300;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemDisciplineMax = 100;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemServiceClassificationMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemWebsiteMax = 500;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemAddressMax = 300;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemCityMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemStateMax = 8;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemCountyMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemZipMax = 16;
+
+
+
+export const ListPublicSavedAgencyIdentitiesResponse = zod.object({
+  "records": zod.array(zod.object({
+  "registryIdentifier": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemRegistryIdentifierMax).nullable(),
+  "name": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemNameMax),
+  "discipline": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemDisciplineMax).nullable(),
+  "serviceClassification": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemServiceClassificationMax).nullable(),
+  "website": zod.string().url().max(listPublicSavedAgencyIdentitiesResponseRecordsItemWebsiteMax).nullable(),
+  "address": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemAddressMax).nullable(),
+  "city": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemCityMax).nullable(),
+  "state": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemStateMax).nullable(),
+  "county": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemCountyMax).nullable(),
+  "zip": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemZipMax).nullable()
+})),
+  "nextOffset": zod.number().int().nullable()
+})
+
+
+/**
+ * Anonymous read-only projection from the development agency-record source. It matches exact source family, native identifier, and state; duplicate matches are held. Only allowlisted business identity, reviewed aggregate metrics, categorized grant/equipment facts, a reviewed provider map point, and an open-follow-up count are returned. Private schemas, source narratives, notes, contacts, staff identities, and review history are never read by this route.
+ * @summary Read the safe retained facts for one exact public provider identity
+ */
+export const getPublicRetainedProviderFactsQueryStateCodeRegExp = new RegExp('^[A-Za-z]{2}$');
+export const getPublicRetainedProviderFactsQueryIdentifierMax = 120;
+
+
+export const getPublicRetainedProviderFactsQueryIdentifierRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$');
+
+
+export const GetPublicRetainedProviderFactsQueryParams = zod.object({
+  "stateCode": zod.coerce.string().regex(getPublicRetainedProviderFactsQueryStateCodeRegExp),
+  "sourceName": zod.enum(['USFA NFDR', 'NPPES', 'NERIS', 'State EMS']),
+  "identifier": zod.coerce.string().max(getPublicRetainedProviderFactsQueryIdentifierMax).regex(getPublicRetainedProviderFactsQueryIdentifierRegExp)
+})
+
+export const getPublicRetainedProviderFactsResponseProviderOneRegistryIdentifierMax = 180;
+
+export const getPublicRetainedProviderFactsResponseProviderOneNameMax = 300;
+
+export const getPublicRetainedProviderFactsResponseProviderOneDisciplineMax = 100;
+
+export const getPublicRetainedProviderFactsResponseProviderOneServiceClassificationMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneWebsiteMax = 500;
+
+export const getPublicRetainedProviderFactsResponseProviderOneAddressMax = 300;
+
+export const getPublicRetainedProviderFactsResponseProviderOneCityMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneStateMax = 8;
+
+export const getPublicRetainedProviderFactsResponseProviderOneCountyMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneZipMax = 16;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseBillingItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseBillingItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseBillingItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMin = 1990;
+export const getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMax = 2100;
+
+export const getPublicRetainedProviderFactsResponseGrantsItemAmountMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemItemMax = 80;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemCountMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemAgeYearsMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemReplacementCycleYearsMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseLocationOneLatitudeMin = -90;
+export const getPublicRetainedProviderFactsResponseLocationOneLatitudeMax = 90;
+
+export const getPublicRetainedProviderFactsResponseLocationOneLongitudeMin = -180;
+export const getPublicRetainedProviderFactsResponseLocationOneLongitudeMax = 180;
+
+export const getPublicRetainedProviderFactsResponseLocationOneCityMax = 160;
+
+export const getPublicRetainedProviderFactsResponseLocationOneStateMax = 8;
+
+export const getPublicRetainedProviderFactsResponseLocationOneCountyMax = 160;
+
+export const getPublicRetainedProviderFactsResponseOpenFollowUpCountMin = 0;
+
+
+
+export const GetPublicRetainedProviderFactsResponse = zod.object({
+  "status": zod.enum(['available', 'not_found', 'ambiguous']),
+  "provider": zod.union([zod.object({
+  "registryIdentifier": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneRegistryIdentifierMax).nullable(),
+  "name": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneNameMax),
+  "discipline": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneDisciplineMax).nullable(),
+  "serviceClassification": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneServiceClassificationMax).nullable(),
+  "website": zod.string().url().max(getPublicRetainedProviderFactsResponseProviderOneWebsiteMax).nullable(),
+  "address": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneAddressMax).nullable(),
+  "city": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneCityMax).nullable(),
+  "state": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneStateMax).nullable(),
+  "county": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneCountyMax).nullable(),
+  "zip": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneZipMax).nullable()
+}),zod.null()]),
+  "operations": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseOperationsItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseOperationsItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseOperationsItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "clinical": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseClinicalItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseClinicalItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseClinicalItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "billing": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseBillingItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseBillingItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseBillingItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "grants": zod.array(zod.object({
+  "program": zod.enum(['AFG', 'SAFER']),
+  "fiscalYear": zod.number().int().min(getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMin).max(getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMax),
+  "amount": zod.number().min(getPublicRetainedProviderFactsResponseGrantsItemAmountMin).nullable(),
+  "status": zod.enum(['awarded', 'active_spending', 'application_pending', 'eligible', 'award_recorded', 'not_reported'])
+})),
+  "equipment": zod.array(zod.object({
+  "category": zod.enum(['apparatus', 'defibrillator', 'AED', 'mechanical CPR', 'transport ventilator', 'clinical software']),
+  "item": zod.string().max(getPublicRetainedProviderFactsResponseEquipmentItemItemMax).nullable(),
+  "count": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemCountMin).nullable(),
+  "ageYears": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemAgeYearsMin).nullable(),
+  "replacementCycleYears": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemReplacementCycleYearsMin).nullable(),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseEquipmentItemReportingPeriodMax).nullable()
+})),
+  "location": zod.union([zod.object({
+  "kind": zod.enum(['provider']),
+  "latitude": zod.number().min(getPublicRetainedProviderFactsResponseLocationOneLatitudeMin).max(getPublicRetainedProviderFactsResponseLocationOneLatitudeMax),
+  "longitude": zod.number().min(getPublicRetainedProviderFactsResponseLocationOneLongitudeMin).max(getPublicRetainedProviderFactsResponseLocationOneLongitudeMax),
+  "city": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneCityMax).nullable(),
+  "state": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneStateMax).nullable(),
+  "county": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneCountyMax).nullable()
+}),zod.null()]),
+  "openFollowUpCount": zod.number().int().min(getPublicRetainedProviderFactsResponseOpenFollowUpCountMin).nullable()
+})
+
+
+/**
  * Authorized signed-in workspace members send their session user ID in X-Atlas-Workspace. Other clients receive an empty page and null cursor. The public provider directory is separate.
  * @summary Read a stable page of agency records
  */
@@ -2184,5 +2392,631 @@ export const SearchGroundedPlacesResponse = zod.object({
   "text": zod.string(),
   "mapsLinks": zod.array(zod.record(zod.string(), zod.unknown()))
 })
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read workspace role and owner ID
+ */
+export const ReadAgencyAccessResponse = zod.object({
+  "role": zod.string(),
+  "userId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read current placement or follow a verified map link
+ */
+export const ReadCoordinateMapParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadCoordinateMapQueryParams = zod.object({
+  "open": zod.coerce.string().optional(),
+  "decisionId": zod.coerce.string().optional(),
+  "sourceKey": zod.coerce.string().optional()
+})
+
+export const readCoordinateMapResponseRevisionMin = 0;
+
+
+
+export const ReadCoordinateMapResponse = zod.object({
+  "agencyId": zod.string(),
+  "revision": zod.number().int().min(readCoordinateMapResponseRevisionMin),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "decisionId": zod.string(),
+  "sourceKey": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept a checked address point or roll back a decision
+ */
+export const SaveCoordinateDecisionParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const saveCoordinateDecisionBodyOneExpectedRevisionMin = 0;
+
+export const saveCoordinateDecisionBodyTwoExpectedRevisionMin = 0;
+
+
+
+export const SaveCoordinateDecisionBody = zod.union([zod.object({
+  "expectedRevision": zod.number().int().min(saveCoordinateDecisionBodyOneExpectedRevisionMin),
+  "id": zod.string(),
+  "action": zod.enum(['accept']),
+  "reason": zod.string(),
+  "sourceKey": zod.string(),
+  "reviewId": zod.string(),
+  "supportingUrl": zod.string(),
+  "placementAttestation": zod.enum(['independently-checked-address-point'])
+}),zod.object({
+  "expectedRevision": zod.number().int().min(saveCoordinateDecisionBodyTwoExpectedRevisionMin),
+  "id": zod.string(),
+  "action": zod.enum(['rollback']),
+  "reason": zod.string(),
+  "targetDecisionId": zod.string()
+})])
+
+export const saveCoordinateDecisionResponseRevisionMin = 0;
+
+
+
+export const SaveCoordinateDecisionResponse = zod.object({
+  "revision": zod.number().int().min(saveCoordinateDecisionResponseRevisionMin),
+  "entry": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List authority observations
+ */
+export const ReadAgencyAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadAgencyAuthorityQueryParams = zod.object({
+  "identity": zod.coerce.string().optional()
+})
+
+export const ReadAgencyAuthorityResponse = zod.object({
+  "identity": zod.string(),
+  "rows": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const SubmitAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const SubmitAuthorityBody = zod.object({
+  "identity": zod.string(),
+  "submissionId": zod.string(),
+  "observation": zod.record(zod.string(), zod.unknown())
+})
+
+export const SubmitAuthorityResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Summarize reviewed authority coverage
+ */
+export const ReadAuthorityCoverageParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadAuthorityCoverageQueryParams = zod.object({
+  "identity": zod.coerce.string().optional()
+})
+
+export const ReadAuthorityCoverageResponse = zod.object({
+  "agencyId": zod.string(),
+  "identity": zod.string(),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const ReviewAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "submissionId": zod.coerce.string()
+})
+
+export const ReviewAuthorityBody = zod.object({
+  "identity": zod.string(),
+  "decision": zod.enum(['accepted', 'rejected']),
+  "note": zod.string(),
+  "attested": zod.literal(true)
+})
+
+export const ReviewAuthorityResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const SubmitStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const SubmitStationEquipmentBody = zod.object({
+  "submissionId": zod.string(),
+  "observation": zod.record(zod.string(), zod.unknown())
+})
+
+export const SubmitStationEquipmentResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station equipment submissions
+ */
+export const ReadStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const ReadStationEquipmentResponse = zod.object({
+  "rows": zod.array(zod.record(zod.string(), zod.unknown())),
+  "more": zod.boolean(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const ReviewStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string(),
+  "submissionId": zod.coerce.string()
+})
+
+export const ReviewStationEquipmentBody = zod.object({
+  "decision": zod.enum(['accepted', 'rejected']),
+  "note": zod.string(),
+  "attested": zod.literal(true)
+})
+
+export const ReviewStationEquipmentResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment map evidence
+ */
+export const ReadFacilityEquipmentMapParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentMapResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment lifecycle evidence
+ */
+export const ReadFacilityEquipmentLifecycleParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentLifecycleResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment conversion evidence
+ */
+export const ReadFacilityEquipmentConversionParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentConversionResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station notes
+ */
+export const ReadStationNotesParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const ReadStationNotesResponse = zod.object({
+  "notes": zod.array(zod.record(zod.string(), zod.unknown())),
+  "more": zod.boolean(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save one station note by submission ID
+ */
+export const SaveStationNoteParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const SaveStationNoteBody = zod.object({
+  "submissionId": zod.string(),
+  "note": zod.string()
+})
+
+export const SaveStationNoteResponse = zod.object({
+  "submissionId": zod.string(),
+  "note": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a source revision on the current identity
+ */
+export const ReadSourceSnapshotParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "kind": zod.coerce.string()
+})
+
+export const readSourceSnapshotQueryRevisionMin = 0;
+
+
+
+export const ReadSourceSnapshotQueryParams = zod.object({
+  "registryKey": zod.coerce.string().optional(),
+  "revision": zod.coerce.number().int().min(readSourceSnapshotQueryRevisionMin).optional()
+})
+
+export const ReadSourceSnapshotResponse = zod.object({
+  "registryKey": zod.string(),
+  "binding": zod.string(),
+  "snapshot": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Store an attested CSV. Billing requires cohort and denialDefinition
+ */
+export const SaveSourceSnapshotParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "kind": zod.coerce.string()
+})
+
+export const saveSourceSnapshotBodyExpectedRevisionMin = 0;
+
+
+
+export const SaveSourceSnapshotBody = zod.object({
+  "binding": zod.string(),
+  "expectedRevision": zod.number().int().min(saveSourceSnapshotBodyExpectedRevisionMin),
+  "source": zod.string(),
+  "csv": zod.string(),
+  "attested": zod.literal(true),
+  "sourceUrl": zod.string().optional(),
+  "cohort": zod.string().optional(),
+  "denialDefinition": zod.string().optional()
+})
+
+export const SaveSourceSnapshotResponse = zod.object({
+  "snapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read the current account pipeline
+ */
+export const ReadWorkingPipelineParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadWorkingPipelineQueryParams = zod.object({
+  "identityKey": zod.coerce.string().optional()
+})
+
+export const ReadWorkingPipelineResponse = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "record": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save a confirmed pipeline revision
+ */
+export const SaveWorkingPipelineParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const saveWorkingPipelineBodyExpectedRevisionMin = 0;
+
+
+
+export const SaveWorkingPipelineBody = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "expectedRevision": zod.number().int().min(saveWorkingPipelineBodyExpectedRevisionMin),
+  "input": zod.record(zod.string(), zod.unknown()),
+  "confirmed": zod.literal(true)
+})
+
+export const SaveWorkingPipelineResponse = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "record": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a retained state map
+ */
+export const ReadRetainedStateMapParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const ReadRetainedStateMapResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read a retained profile
+ */
+export const ReadRetainedProfileParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadRetainedProfileResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Supply topic, q, from and to including empty strings or use identity and optional family
+ */
+export const ReadReviewDirectoryParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const readReviewDirectoryQueryPageMin = 0;
+
+
+
+export const ReadReviewDirectoryQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(readReviewDirectoryQueryPageMin),
+  "topic": zod.coerce.string().optional(),
+  "q": zod.coerce.string().optional(),
+  "from": zod.coerce.string().optional(),
+  "to": zod.coerce.string().optional(),
+  "county": zod.coerce.string().optional(),
+  "scope": zod.coerce.string().optional(),
+  "attribute": zod.coerce.string().optional(),
+  "identity": zod.coerce.string().optional(),
+  "family": zod.coerce.string().optional()
+})
+
+export const ReadReviewDirectoryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readReviewDirectoryResponseTotalMin = 0;
+
+
+
+export const ReadReviewDirectoryResponse = zod.object({
+  "total": zod.number().int().min(readReviewDirectoryResponseTotalMin),
+  "items": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Page through outstanding and completed tasks
+ */
+export const ReadReviewQueueParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const readReviewQueueQueryPageMin = 0;
+
+
+
+export const ReadReviewQueueQueryParams = zod.object({
+  "topic": zod.coerce.string(),
+  "page": zod.coerce.number().int().min(readReviewQueueQueryPageMin)
+})
+
+export const ReadReviewQueueHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readReviewQueueResponseTotalMin = 0;
+
+export const readReviewQueueResponseDoneMin = 0;
+
+
+
+export const ReadReviewQueueResponse = zod.object({
+  "total": zod.number().int().min(readReviewQueueResponseTotalMin),
+  "done": zod.number().int().min(readReviewQueueResponseDoneMin),
+  "items": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read review tasks and revision history
+ */
+export const ReadFieldHistoryParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadFieldHistoryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const ReadFieldHistoryResponse = zod.object({
+  "items": zod.array(zod.record(zod.string(), zod.unknown())),
+  "reviews": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Append a validated field review
+ */
+export const SaveFieldEntryParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const SaveFieldEntryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const saveFieldEntryBodyRevisionMin = 0;
+
+
+
+export const SaveFieldEntryBody = zod.object({
+  "task": zod.string(),
+  "revision": zod.number().int().min(saveFieldEntryBodyRevisionMin),
+  "entry": zod.record(zod.string(), zod.unknown())
+})
+
+export const saveFieldEntryResponseRevisionMin = 0;
+
+
+
+export const SaveFieldEntryResponse = zod.object({
+  "revision": zod.number().int().min(saveFieldEntryResponseRevisionMin)
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read current identity decision and action token
+ */
+export const ReadIdentityStatusParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadIdentityStatusHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readIdentityStatusResponseRevisionMin = 0;
+
+
+
+export const ReadIdentityStatusResponse = zod.object({
+  "status": zod.string(),
+  "decision": zod.enum(['accepted', 'rejected']),
+  "revision": zod.number().int().min(readIdentityStatusResponseRevisionMin),
+  "sources": zod.array(zod.record(zod.string(), zod.unknown())),
+  "action": zod.enum(['linked', 'withdrawn']),
+  "token": zod.string().optional()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Link an exact identity or withdraw the active link
+ */
+export const SaveIdentityDecisionParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const SaveIdentityDecisionHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const SaveIdentityDecisionBody = zod.object({
+  "action": zod.enum(['linked', 'withdrawn']),
+  "token": zod.string()
+})
+
+export const saveIdentityDecisionResponseRevisionMin = 0;
+
+
+
+export const SaveIdentityDecisionResponse = zod.object({
+  "revision": zod.number().int().min(saveIdentityDecisionResponseRevisionMin)
+})
+
+
+/**
+ * @summary Probe core storage without reading provider values
+ */
+export const CheckCoreReadinessResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Probe workspace storage without reading provider values
+ */
+export const CheckWorkspaceReadinessResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Probe retained storage without reading provider values
+ */
+export const CheckRetainedReadinessResponse = zod.record(zod.string(), zod.unknown())
 
 

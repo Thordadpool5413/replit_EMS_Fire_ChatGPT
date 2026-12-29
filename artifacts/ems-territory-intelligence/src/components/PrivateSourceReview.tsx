@@ -7,7 +7,7 @@ import {readSourceHistory} from '../services/privateSourceHistory';
 
 type History=Awaited<ReturnType<typeof readSourceHistory>>;
 const usd=(value:number|null)=>value===null?'Unreported':value.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:4});
-function HistoryView({history:h}:{history:History}){
+export function HistoryView({history:h}:{history:History}){
  const {registry,scope,medicare,medicaid,operations,department}=h;
  const org=scope.status==='fulfilled'?scope.value:undefined;
  const usfa=operations.status==='fulfilled'?operations.value:null;

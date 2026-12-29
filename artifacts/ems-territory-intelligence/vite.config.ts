@@ -40,7 +40,7 @@ if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceCommit)) {
   throw new Error(`Could not determine a valid source commit SHA: "${sourceCommit}"`);
 }
 
-// Keep deployment logs short enough to retain errors after Vite finishes.
+// Keep build memory bounded. The nationwide catalog contains thousands of assets.
 // The size report compresses thousands of assets solely for console output.
 const deploymentBuild = process.env.NODE_ENV === 'production' &&
   Boolean(process.env.REPL_ID || process.env.REPLIT_DEPLOYMENT);
@@ -118,7 +118,7 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
-    reportCompressedSize: !deploymentBuild,
+    reportCompressedSize: false,
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
     rollupOptions: {

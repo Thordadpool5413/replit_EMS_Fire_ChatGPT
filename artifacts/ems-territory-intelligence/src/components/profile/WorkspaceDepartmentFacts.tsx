@@ -1,4 +1,5 @@
 import { loadAgencyWorkspaceAccess } from '../../services/agencyWorkspaceAccess';
+import { workspaceId } from '../../services/privateSession';
 import { ProviderDenialDetails } from '../ProviderDenialDetails';
 import { getAgencyMedicareDenialMetricForDisplay } from '../../services/agencyMedicareDenialService';
 import { AgencyAuthorityEvidence } from './AgencyAuthorityEvidence';
@@ -30,6 +31,7 @@ export function WorkspaceDepartmentFacts({
   const query = useQuery({
     queryKey: ['public-profile-state-workspace', state, user?.id ?? null],
     queryFn: () => fetchAgenciesFromReplit(state),
+    enabled: Boolean(user && workspaceId()),
     staleTime: 0,
     gcTime: 0,
     retry: false,

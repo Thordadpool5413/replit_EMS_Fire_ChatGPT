@@ -189,6 +189,9 @@ interface FocusedProviderProfileProps {
     agencyId: string,
     association: AgencySourceRecordAssociation,
   ) => void;
+  isOnDeviceWork?: boolean;
+  onAddToDeviceWork?: () => boolean;
+  onOpenDeviceFieldwork?: () => void;
 }
 
 const FactVerificationTag: React.FC<{
@@ -446,12 +449,20 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   onOpenDataLineage,
   onSaveAgencySourceData,
   showTmWorkspace = false,
-  tmWorkspaceRole = 'viewer',
+  tmWorkspaceRole,
   isSavingTmProfile = false,
   onSaveTmProfile,
   onScheduleTmFollowUp,
-  onDecideAgencySourceRecord
+  onDecideAgencySourceRecord,
+  isOnDeviceWork = false,
+  onAddToDeviceWork,
+  onOpenDeviceFieldwork,
 }) => {
+  const hasWorkspaceAccess = tmWorkspaceRole === 'viewer' || tmWorkspaceRole === 'editor';
+  const visibleProfileIds = hasWorkspaceAccess
+    ? PRIMARY_PROFILE_IDS
+    : PRIMARY_PROFILE_IDS.filter((id) => id !== 'activity');
+  const visibleProfileSections = PROFILE_SECTIONS.filter((tab) => hasWorkspaceAccess || tab.id !== 'activity');
   const verifyProviderMutation = useVerifyProviderLive();
   const [isVerifyingLive, setIsVerifyingLive] = useState(false);
   const [liveNppesResult, setLiveNppesResult] = useState<NppesLookupResult | null>(null);
@@ -609,6 +620,12 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
     setCustomUnitMsrp(38500); setCustomTradeInCredit(4000); setCustomDenialCapturePct(65);
     setContactOpen(false); setShowDossierModal(false); setIsSourceDrawerOpen(false);
   }, [rawAgency.id]);
+  useEffect(() => {
+    if (!hasWorkspaceAccess) {
+      setIsSourceDrawerOpen(false);
+      if (activeSection === 'activity') setActiveSection('overview');
+    }
+  }, [hasWorkspaceAccess, activeSection]);
 
   const profileServiceMode = getAgencyServiceMode(agency);
   const isFire = profileServiceMode === 'fire' || profileServiceMode === 'combined';
@@ -862,6 +879,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
       | 'evidence_ledger'
   ) => {
     // Each section belongs to exactly one profile topic, so no content group can render twice.
+    if (!hasWorkspaceAccess && (sec === 'notes' || sec === 'evidence_ledger')) return false;
     if (activeSection === 'equipment') return sec === 'fleet' || sec === 'software' || sec === 'battlecard';
     if (activeSection === 'purchasing') return sec === 'suppliers' || sec === 'grants';
     if (activeSection === 'decision_makers') return sec === 'leadership';
@@ -1161,8 +1179,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 ? 'Directory group · ' + agency.registryIdentity.sourceName + ' listing' : agency.agencyType}</span>}
             </p>
             <h1 id="acp-agency-name" className="acp-name" data-testid="text-agency-name">{agency.name}</h1>
-            <ProviderAddressLine key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} onReview={()=>{setRequestedReviewField('identity.address');navigateProfileSection('evidence');}} onReviewCandidate={()=>{setRequestedReviewField(ADDRESS_CANDIDATE_FIELD);navigateProfileSection('evidence');}}/>
-            {(()=>{const c=providerAddressReview(rawAgency,directoryAgencies);return c&&c.countyVerified&&!c.sharedSourcePoint?<PrivateCoordinateMap key={rawAgency.id+':'+c.sourceIdentityKey+':'+c.snapshotGeneratedAt} agencyId={rawAgency.id} candidate={c}/>:null;})()}
+            <ProviderAddressLine key={rawAgency.id} agency={rawAgency} directory={directoryAgencies} workspaceAccess={hasWorkspaceAccess} onReview={hasWorkspaceAccess?()=>{setRequestedReviewField('identity.address');navigateProfileSection('evidence');}:undefined} onReviewCandidate={hasWorkspaceAccess?()=>{setRequestedReviewField(ADDRESS_CANDIDATE_FIELD);navigateProfileSection('evidence');}:undefined}/>
+            {hasWorkspaceAccess&&(()=>{const c=providerAddressReview(rawAgency,directoryAgencies);return c&&c.countyVerified&&!c.sharedSourcePoint?<PrivateCoordinateMap key={rawAgency.id+':'+c.sourceIdentityKey+':'+c.snapshotGeneratedAt} agencyId={rawAgency.id} candidate={c}/>:null;})()}
             <div className="acp-contact-row" aria-label="Agency contact actions">
               {agency.headquartersPhone && (
                 <a href={`tel:${agency.headquartersPhone}`} data-testid="link-header-call"><Phone aria-hidden="true" className="h-3.5 w-3.5" />Main phone</a>
@@ -1211,6 +1229,18 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             <Sparkles className="h-4 w-4 shrink-0" />
             <span>Prepare the conversation</span>
           </button>
+          {!hasWorkspaceAccess && onAddToDeviceWork && (
+            <button
+              type="button"
+              onClick={onAddToDeviceWork}
+              disabled={isOnDeviceWork}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-[#DFE6EF] bg-white px-3 text-sm font-semibold text-[#285EE8] transition-colors hover:bg-[#F5F7FA] disabled:cursor-default disabled:opacity-80 dark:border-[#1E2D42] dark:bg-[#16243A] dark:text-blue-300"
+              aria-pressed={isOnDeviceWork}
+              data-testid="button-add-profile-to-device-fieldwork"
+            >
+              {isOnDeviceWork ? 'Added to this device' : 'Add to my fieldwork'}
+            </button>
+          )}
 
           <details className="profile-more-actions min-w-0">
             <summary aria-label="Show secondary agency actions">
@@ -1239,7 +1269,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   }}
                 ><X aria-hidden="true" className="h-4 w-4" />Close</button>
               </div>
-              <div className="profile-stage-control">
+              {hasWorkspaceAccess && <div className="profile-stage-control">
                 <label htmlFor="profile-sales-stage">Pipeline stage</label>
                 <select
                   id="profile-sales-stage"
@@ -1250,7 +1280,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 >
                   {stages.map((stage) => <option key={stage} value={stage}>{stage}</option>)}
                 </select>
-              </div>
+              </div>}
               <AgencyCompareButton
                 agency={agency}
                 selected={comparedAgencyIds.includes(agency.id)}
@@ -1270,7 +1300,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               )}
               <button
                 type="button"
-                onClick={() => setIsSourceDrawerOpen(true)}
+                onClick={hasWorkspaceAccess ? () => setIsSourceDrawerOpen(true) : openProfileSources}
                 aria-label="Inspect agency sources"
                 data-testid="button-profile-inspect-sources"
                 title="Inspect mapped agency source records"
@@ -1279,7 +1309,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-300" />
                 Sources
               </button>
-              <button
+              {hasWorkspaceAccess && <button
                 type="button"
                 onClick={() => onToggleRoute(agency.id)}
                 aria-label={agency.inDayRoute ? "Remove agency from today's route" : 'Add agency to route'}
@@ -1289,8 +1319,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               >
                 <Navigation className="h-4 w-4" />
                 {agency.inDayRoute ? 'On route' : 'Add route'}
-              </button>
-              <button
+              </button>}
+              {hasWorkspaceAccess && <button
                 type="button"
                 onClick={() => onToggleBookmark(agency.id)}
                 aria-label={agency.isBookmarked ? 'Remove agency from saved work' : 'Save agency to My Work'}
@@ -1300,7 +1330,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               >
                 <Bookmark className="h-4 w-4" />
                 {agency.isBookmarked ? 'Saved' : 'Save'}
-              </button>
+              </button>}
               <button
                 type="button"
                 onClick={() => setShowDossierModal(true)}
@@ -1350,7 +1380,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   outcomes: [],
                 }}
                 events={agency._tmProfileEvents ?? []}
-                role={tmWorkspaceRole}
+                role={tmWorkspaceRole!}
                 isSaving={isSavingTmProfile}
                 onSave={onSaveTmProfile}
                 onScheduleFollowUp={onScheduleTmFollowUp}
@@ -1395,7 +1425,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="break-words [overflow-wrap:anywhere]">Taxonomy: {agency.taxonomyCode || 'Not reported'}</span>
-                  {hasUserLinkedNppesRecord ? (
+                  {hasWorkspaceAccess && (hasUserLinkedNppesRecord ? (
                     <button
                       type="button"
                       onClick={() => setIsSourceDrawerOpen(true)}
@@ -1413,7 +1443,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                       <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                       <span>No NPPES record linked by user</span>
                     </button>
-                  )}
+                  ))}
                 </div>
               </details>,
               profileDetailsHost,
@@ -1685,7 +1715,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 className="acp-nav-select"
                 data-testid="select-profile-section-mobile"
               >
-                {[...PRIMARY_PROFILE_IDS.map(id=>PROFILE_SECTIONS.find(tab=>tab.id===id)!),...PROFILE_SECTIONS.filter(tab=>!PRIMARY_PROFILE_IDS.includes(tab.id))].map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+                {[...visibleProfileIds.map(id=>PROFILE_SECTIONS.find(tab=>tab.id===id)!),...visibleProfileSections.filter(tab=>!visibleProfileIds.includes(tab.id))].map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
               </select>
             </div>
             <div className="acp-nav-tabs overflow-x-auto" role="tablist" aria-label="Profile sections" onKeyDown={(event) => {
@@ -1697,7 +1727,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
               if (navigateProfileSection(buttons[next].dataset.section as ProfileSection)) buttons[next].focus({ preventScroll: true });
             }}>
-              {PRIMARY_PROFILE_IDS.map(id=>PROFILE_SECTIONS.find(tab=>tab.id===id)!).map((tab) => {
+              {visibleProfileIds.map(id=>PROFILE_SECTIONS.find(tab=>tab.id===id)!).map((tab) => {
                 const isActive = activeSection === tab.id;
                 const Icon = tab.icon;
                 return (
@@ -1716,12 +1746,12 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   >
                     <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                     {tab.short}
-                    {tab.id === 'activity' && agency.fieldNotes.length > 0 && <span className="acp-tab-count">{agency.fieldNotes.length}</span>}
+                    {hasWorkspaceAccess && tab.id === 'activity' && agency.fieldNotes.length > 0 && <span className="acp-tab-count">{agency.fieldNotes.length}</span>}
                   </button>
                 );
               })}
             </div>
-            <label className="hidden md:block acp-more-label">More account details<select value={PRIMARY_PROFILE_IDS.includes(activeSection)?'':activeSection} onChange={event=>event.target.value&&navigateProfileSection(event.target.value as ProfileSection)} aria-label="Additional account detail"><option value="">Choose a topic</option>{PROFILE_SECTIONS.filter(tab=>!PRIMARY_PROFILE_IDS.includes(tab.id)).map(tab=><option key={tab.id} value={tab.id}>{tab.label}</option>)}</select></label>
+            <label className="hidden md:block acp-more-label">More account details<select value={visibleProfileIds.includes(activeSection)?'':activeSection} onChange={event=>event.target.value&&navigateProfileSection(event.target.value as ProfileSection)} aria-label="Additional account detail"><option value="">Choose a topic</option>{visibleProfileSections.filter(tab=>!visibleProfileIds.includes(tab.id)).map(tab=><option key={tab.id} value={tab.id}>{tab.label}</option>)}</select></label>
           </nav>
 
           <div
@@ -1736,14 +1766,14 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
           {department && <RetainedProfile record={department} />}
           {activeSection === 'discovery_coach' && <DiscoveryCoach providerRef={department} billingNpi={profileCmsLookupNpi(rawAgency.npiNumber || !linkedBillingNpi ? rawAgency : {...rawAgency,npiNumber:linkedBillingNpi}).npi} identity={publicIdentity} evidence={publicEvidence} key={rawAgency.id} agency={agency.name} />}
           {activeSection === 'overview' && (
-            <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>Review individual facts and sources</button></div>
+            <div className="pi-surface p-3 text-sm" data-testid="provider-validation-notice"><strong>End-user validation required</strong><p>Registry and imported records are working source information, not confirmed operating facts. Verify individual addresses, equipment, contacts, dates and volumes with the agency. Missing values are not reported.</p><button type="button" className="workspace-button min-h-11" onClick={openProfileSources}>{hasWorkspaceAccess?'Review individual facts and sources':'View public source information'}</button></div>
           )}
-          {activeSection === 'overview' && sourceViewer && <SavedSourceReview key={JSON.stringify([sourceViewer.id,rawAgency.id,registryIdentityKey(rawAgency.registryIdentity)])} agencyId={rawAgency.id} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)}/>}
+          {hasWorkspaceAccess && activeSection === 'overview' && sourceViewer && <SavedSourceReview key={JSON.stringify([sourceViewer.id,rawAgency.id,registryIdentityKey(rawAgency.registryIdentity)])} agencyId={rawAgency.id} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)}/>}
           {activeSection === 'overview' && <ProviderPerformance agency={rawAgency} evidence={publicEvidence}
             brief={departmentBrief.data} loading={!!department && departmentBrief.isPending} failed={departmentBrief.isError}
             openSection={topic=>topic==='quality' ? navigateProfileSection('operations','saved-quality') : navigateProfileSection('medicare','saved-payers')}/>}
           {activeSection === 'overview' && (
-            <ProfileCommandOverview agency={agency} onReviewFact={fieldId=>{setRequestedReviewField(fieldId);navigateProfileSection('evidence');}} onNavigate={navigateProfileSection} onOpenSources={openProfileSources}>
+            <ProfileCommandOverview agency={agency} onReviewFact={hasWorkspaceAccess?fieldId=>{setRequestedReviewField(fieldId);navigateProfileSection('evidence');}:undefined} onNavigate={navigateProfileSection} onOpenSources={openProfileSources}>
               <ProfileAttentionSummary key={agency.id} agency={agency} onNavigate={navigateProfileSection} />
             </ProfileCommandOverview>
           )}
@@ -1796,8 +1826,8 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             </header>
           )}
 
-          {department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
-          {privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
+          {hasWorkspaceAccess&&department&&<FunctionalFieldEvidence key={rawAgency.id+':'+activeSection} record={department} mode="saved" section={activeSection}/>}
+          {hasWorkspaceAccess&&privateProviderSourceKindsForSection(activeSection,'saved').map(kind=><ProviderSourceWorkspace key={kind} agencyId={rawAgency.id} kind={kind} expectedRegistryKey={registryIdentityKey(rawAgency.registryIdentity)} />)}
           {activeSection === 'equipment' && (publicEvidence?.equipment?.length || publicEvidence?.funding?.length || publicEvidence?.procurement?.length) ?
             <div className="pr-embedded-evidence"><ProviderEquipmentFunding evidence={publicEvidence} showProfileSources={false} equipmentContext={<ProviderStory evidence={publicEvidence} topic="Equipment" />} /></div> : null}
           {activeSection === 'equipment' && <><RegionalAedSources state={agency.stateCode} county={publicIdentity?.countyFips ?? geographicLinks.find(link => link.relationship === 'located-at' && link.level === 'county' && link.matchBasis === 'source-id')?.sourceGeographyId} nerisId={publicIdentity?.sourceName === 'NERIS' ? publicIdentity.identifier : undefined} profile /><StationEquipmentSummary agency={rawAgency} directory={directoryAgencies} />
@@ -1846,7 +1876,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
           {/* TOPIC 4: DECISION MAKERS & AUTHORIZED COMMAND ROSTER */}
           {showSection('leadership') && (publicEvidence?.contacts?.length || publicEvidence?.medicalOversight?.length) ? <ProviderPeople evidence={publicEvidence} /> : null}
-          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} /><AgencyAuthorityEvidence key={rawAgency.id} agency={rawAgency} autoLoad/></>}
+          {showSection('leadership') && <><FloridaProviderContacts license={floridaLicense} /><DecisionMakerDirectory agency={agency} />{hasWorkspaceAccess&&<AgencyAuthorityEvidence key={rawAgency.id} agency={rawAgency} autoLoad/>}</>}
 
           {showSection('battlecard') && (<ProfileDetail testId="detail-battlecard" icon={Scale} tone="navy" kind="reference" title="Head-to-head comparison" summary={`Recorded incumbent ${agency.installedFleet.defibBrand} vs. benchmark alternative · manufacturer claims, not agency outcomes`}>
           {/* 2. Competitive Battlecard & Head-to-Head Spec Matrix Section */}
@@ -2956,14 +2986,14 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
         )}
         </ProfileDetail>)}
 
-                {activeSection === 'evidence' && (
+                {hasWorkspaceAccess && activeSection === 'evidence' && (
           <section className="acp-fact-review" aria-label="Fact review" data-testid="section-fact-review">
             <SavedFactReviewPanel record={department} key={agency.id+':'+(requestedReviewField??'default')} agency={agency} requestedFieldId={requestedReviewField} addressCandidate={providerAddressReview(rawAgency,directoryAgencies)} />
           </section>
         )}
 
         {/* SECTION: FIELD NOTES */}
-        {showSection('notes') && <><FollowUpWorkspace compact agencies={[agency]} onUpdate={onUpdateFollowUp} onCreate={onCreateFollowUp} /><FieldNotesPanel key={agency.id} agency={agency} onAdd={onAddFieldNote} /></>}
+        {hasWorkspaceAccess && showSection('notes') && <><FollowUpWorkspace compact agencies={[agency]} onUpdate={onUpdateFollowUp} onCreate={onCreateFollowUp} /><FieldNotesPanel key={agency.id} agency={agency} onAdd={onAddFieldNote} /></>}
 
         {/* TOPIC 7: EVIDENCE & SOURCES PROVENANCE LEDGER */}
         {showSection('evidence_ledger') && (
@@ -3241,7 +3271,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 </tbody>
               </table>
             </div>
-            {isFire && (
+            {hasWorkspaceAccess && isFire && (
               <FireRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}
@@ -3254,7 +3284,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 }
               />
             )}
-            {matchesAgencyScope(agency, 'ems') && (
+            {hasWorkspaceAccess && matchesAgencyScope(agency, 'ems') && (
               <EmsRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}
@@ -3266,14 +3296,14 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 }
               />
             )}
-            <AgencySourceRecordWorkspace
+            {hasWorkspaceAccess && <AgencySourceRecordWorkspace
               agency={agency}
               onSave={(data) => onSaveAgencySourceData(agency.id, data)}
-            />
+            />}
           </section>
         )}
 
-        {activeSection === 'evidence' && (
+        {hasWorkspaceAccess && activeSection === 'evidence' && (
           <details className="acp-disclosure" data-testid="details-complete-agency-record">
             <summary>Complete agency record &amp; source associations<ChevronDown aria-hidden="true" className="h-4 w-4" /></summary>
             <AgencyIntelligenceOverview agency={agency} onOpenSources={openProfileSources} onNavigateSection={navigateProfileSection} />
@@ -3324,7 +3354,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            {hasWorkspaceAccess && <div className="flex items-center gap-1.5">
               <span className="text-[10px] uppercase font-bold text-[#53657B] dark:text-slate-400 hidden xl:inline">Stage:</span>
               <select
                 value={agency.zollOpportunity.salesStage}
@@ -3336,25 +3366,34 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
-            </div>
+            </div>}
           </div>
 
           {/* The phone has one focused action dock. The full set of account tools
               remains in the header's More actions menu and on tablet/desktop. */}
           <div className="profile-phone-action-row sm:hidden" role="group" aria-label="Agency quick actions">
-            <button type="button" onClick={() => navigateProfileSection('activity')} data-testid="button-profile-phone-notes" aria-label="Open agency notes and follow-ups">
-              <FileText aria-hidden="true" />
-              <span>Notes</span>
-            </button>
-            <button type="button" onClick={() => onToggleRoute(agency.id)} aria-pressed={agency.inDayRoute} data-testid="button-profile-phone-route" aria-label={agency.inDayRoute ? "Remove agency from today's route" : "Add agency to today's route"}>
-              <Navigation aria-hidden="true" />
-              <span>{agency.inDayRoute ? 'On route' : 'Route'}</span>
-            </button>
-            <button type="button" onClick={() => onToggleBookmark(agency.id)} aria-pressed={agency.isBookmarked} data-testid="button-profile-phone-save" aria-label={agency.isBookmarked ? 'Remove agency from saved work' : 'Save agency to My Work'}>
-              <Bookmark aria-hidden="true" />
-              <span>{agency.isBookmarked ? 'Saved' : 'Save'}</span>
-            </button>
-            <button type="button" onClick={() => setIsSourceDrawerOpen(true)} data-testid="button-profile-phone-sources" aria-label="Inspect agency sources">
+            {hasWorkspaceAccess ? (
+              <>
+                <button type="button" onClick={() => navigateProfileSection('activity')} data-testid="button-profile-phone-notes" aria-label="Open agency notes and follow-ups">
+                  <FileText aria-hidden="true" />
+                  <span>Notes</span>
+                </button>
+                <button type="button" onClick={() => onToggleRoute(agency.id)} aria-pressed={agency.inDayRoute} data-testid="button-profile-phone-route" aria-label={agency.inDayRoute ? "Remove agency from today's route" : 'Add agency to route'}>
+                  <Navigation aria-hidden="true" />
+                  <span>{agency.inDayRoute ? 'On route' : 'Route'}</span>
+                </button>
+                <button type="button" onClick={() => onToggleBookmark(agency.id)} aria-pressed={agency.isBookmarked} data-testid="button-profile-phone-save" aria-label={agency.isBookmarked ? 'Remove agency from saved work' : 'Save agency to My Work'}>
+                  <Bookmark aria-hidden="true" />
+                  <span>{agency.isBookmarked ? 'Saved' : 'Save'}</span>
+                </button>
+              </>
+            ) : onOpenDeviceFieldwork ? (
+              <button type="button" onClick={onOpenDeviceFieldwork} data-testid="button-profile-phone-device-fieldwork" aria-label="Open fieldwork saved on this device">
+                <FileText aria-hidden="true" />
+                <span>My fieldwork</span>
+              </button>
+            ) : null}
+            <button type="button" onClick={hasWorkspaceAccess ? () => setIsSourceDrawerOpen(true) : openProfileSources} data-testid="button-profile-phone-sources" aria-label="Inspect agency sources">
               <ShieldCheck aria-hidden="true" />
               <span>Sources</span>
             </button>
@@ -3377,7 +3416,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
             >
               Compare {comparedAgencyIds.length}/3
             </button>
-            <button
+            {hasWorkspaceAccess && <button
               onClick={() => onToggleRoute(agency.id)}
               aria-label={agency.inDayRoute ? "Remove agency from today's route" : 'Add agency to route'}
               className={`h-10 w-full justify-center px-1.5 rounded-lg text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap sm:w-auto sm:justify-start sm:gap-2 sm:px-3.5 sm:text-xs ${
@@ -3389,7 +3428,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <Navigation className="h-3.5 w-3.5 shrink-0" />
               <span className="sm:hidden">{agency.inDayRoute ? 'In route' : 'Route'}</span>
               <span className="hidden sm:inline">{agency.inDayRoute ? "In Today's Route" : 'Add to Route'}</span>
-            </button>
+            </button>}
 
             {onOpenRfpGenerator && (
               <button
@@ -3415,7 +3454,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <span className="hidden sm:inline">Prepare for Meeting</span>
             </button>
 
-            <button
+            {hasWorkspaceAccess && <button
               type="button"
               onClick={() => onToggleBookmark(agency.id)}
               aria-pressed={agency.isBookmarked}
@@ -3429,11 +3468,11 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
               <Bookmark className="inline h-3.5 w-3.5 shrink-0" />
               <span className="sm:hidden">{agency.isBookmarked ? 'Saved' : 'Save'}</span>
               <span className="hidden sm:inline">{agency.isBookmarked ? 'Saved' : 'Save'}</span>
-            </button>
+            </button>}
 
             <button
               type="button"
-              onClick={() => setIsSourceDrawerOpen(true)}
+              onClick={hasWorkspaceAccess ? () => setIsSourceDrawerOpen(true) : openProfileSources}
               aria-label="Inspect agency sources"
               className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-lg border border-[#DFE6EF] bg-white px-1.5 text-[10px] font-semibold text-[#14283F] transition-colors hover:bg-[#F5F7FA] dark:border-[#1E2D42] dark:bg-[#16243A] dark:text-slate-200 sm:w-auto sm:gap-1.5 sm:px-3 sm:text-xs"
             >
@@ -3453,7 +3492,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
       </aside>
 
       {/* Contextual Source-Inspection Drawer (Section 9) */}
-      {isSourceDrawerOpen && (
+      {hasWorkspaceAccess && isSourceDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
             className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"

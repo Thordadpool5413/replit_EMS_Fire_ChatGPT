@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@workspace/replit-auth-web';
 import { ArrowUpRight, Database } from 'lucide-react';
-import { batchSyncAgenciesToReplit, fetchPublicAgenciesFromReplit, fetchAgenciesFromReplit } from '../../utils/replitAgencyApi';
+import { batchSyncAgenciesToReplit, fetchAgenciesFromReplit } from '../../utils/replitAgencyApi';
 import { canCreateRegistryAccount, registryIdentityKey, type RegistryIdentity } from '../../services/registryAccountLink';
 import { resolveProfileSourceAccount, reconcileProfileWorkspaceMatch } from '../../services/profileSourceAccount';
 import { matchedWorkspaceAgency } from '../../services/matchedWorkspaceFacts';
@@ -24,19 +24,11 @@ async function loadWorkspaceRole(): Promise<WorkspaceRole> {
 }
 
 export function ProfileReplitSourceData({ identity, section, record }: { identity?: RegistryIdentity; section: string; record?:ProviderProfileRef }) {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [createConfirmed, setCreateConfirmed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createMessage, setCreateMessage] = useState('');
-  const agencies = useQuery({
-    queryKey: ['public-profile-native-workspace', identity?.stateCode, workspaceId() ?? null],
-    queryFn: () => workspaceId() ? fetchAgenciesFromReplit(identity!.stateCode) : fetchPublicAgenciesFromReplit(identity!.stateCode),
-    enabled: Boolean(identity),
-    staleTime: 30_000,
-    gcTime: 0,
-    retry: false,
-  });
   const access = useQuery({
     queryKey: ['agency-workspace-access', user?.id],
     queryFn: loadWorkspaceRole,
@@ -44,7 +36,17 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
     staleTime: 30_000,
     retry: false,
   });
+  const canReadWorkspace = Boolean(user && workspaceId() && (access.data === 'viewer' || access.data === 'editor'));
+  const agencies = useQuery({
+    queryKey: ['public-profile-native-workspace', identity?.stateCode, workspaceId() ?? null],
+    queryFn: () => fetchAgenciesFromReplit(identity!.stateCode),
+    enabled: Boolean(identity && canReadWorkspace),
+    staleTime: 30_000,
+    gcTime: 0,
+    retry: false,
+  });
   const kinds=publicProfileSnapshotKinds(section);
+  if (!canReadWorkspace) return null;
   if (!identity || (section !== 'overview' && !kinds.length)) return null;
   if (agencies.isPending) {
     return section === 'overview' || section === 'sources'
@@ -75,10 +77,9 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
       {review ? <>
         <p>This registry identity has possible saved-account matches. No private records are attached until the identity is reviewed and uniquely linked.</p>
         <ul>{match.agencies.slice(0, 5).map(agency => <li key={agency.id}>{agency.name} · {agency.stateCode}</li>)}</ul>
-      </> : <p>{workspaceId() ? 'No saved account matches this registry entry.' : 'Sign in with workspace access to check for a saved account.'}</p>}
+      </> : <p>No saved account matches this registry entry.</p>}
       <div className="mt-2 flex flex-col items-start gap-2">
         {!review && canCreateRegistryAccount(identity) && section === 'overview' && (
-          !user ? <button className="pr-source-link" type="button" onClick={login}>Sign in to view saved profiles</button> :
           access.data === 'editor' ? <details className="pr-source-review-create">
             <summary>Create a Replit profile from this source</summary>
             <p>This saves the public registry identity only. It does not add equipment, supplier, grant, clinical or operating metrics; those must come from separate source records.</p>
@@ -105,7 +106,7 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
             {createMessage && <p role="status">{createMessage}</p>}
           </details> : access.data === 'viewer' ? <p>Replit access is read-only for this account.</p> :
             access.isPending ? <p role="status">Checking Replit editing access…</p> :
-              access.isError || access.data === 'denied' ? <p>Creating a saved profile requires an authorized Replit editor account.</p> : null
+              access.isError || access.data === 'denied' ? <p>Creating a saved profile requires an authorized editor.</p> : null
         )}
         <a className="pr-source-link" href={directoryUrl.toString()}>
           Review the registry listing in the provider directory <ArrowUpRight size={14} aria-hidden="true" />
@@ -124,12 +125,8 @@ export function ProfileReplitSourceData({ identity, section, record }: { identit
 
   return <section className="pr-panel pr-workspace-sources" aria-label="Private Replit source records">
     <h2 className="pr-icon-heading"><Database size={19} aria-hidden="true" /> Replit source records</h2>
-    {!user ? <>
-      <p>These records are private to authorized Replit workspace members.</p>
-      <button type="button" className="pr-source-link" onClick={login}>Sign in with Replit to view</button>
-    </> : access.isPending ? <p role="status">Checking saved-record access…</p> :
-      access.data === 'denied' ? <p>Private source records are available only to authorized workspace members.</p> :
-      access.isError ? <p>Workspace access could not be checked. Retry after signing in again.</p> :
+    {access.isPending ? <p role="status">Checking saved-record access…</p> :
+      access.isError ? <p>Workspace access could not be checked. Saved source records remain hidden.</p> :
       kinds.map(kind => <ProviderSourceWorkspace key={kind} agencyId={match.agency.id} kind={kind} expectedRegistryKey={registryIdentityKey(match.agency.registryIdentity)} readOnly={access.data!=='editor'} />)}
   </section>;
 }

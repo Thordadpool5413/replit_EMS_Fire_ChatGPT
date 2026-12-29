@@ -1,9 +1,13 @@
 import { isAgencyOperator } from '../../../../shared/providerServiceName.mjs';
 import { Router, type IRouter, type Request, type Response } from "express";
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, ilike, or, sql } from "drizzle-orm";
 import {
   CommitAgencyMutationBody,
   CreateAgencyRecordsBody,
+  GetPublicRetainedProviderFactsQueryParams,
+  GetPublicRetainedProviderFactsResponse,
+  ListPublicSavedAgencyIdentitiesQueryParams,
+  ListPublicSavedAgencyIdentitiesResponse,
   ListAgencyRecordsQueryParams,
   UpdateAgencyRecordBody,
   UpdateAgencyWorkspaceProfileBody,
@@ -21,6 +25,12 @@ import {
   TmProfileValidationError,
   validateTmProfileRequestShape,
 } from "../lib/tmProfileHistory";
+import { projectPublicSavedAgencyIdentity } from "../lib/publicSavedAgencyDirectory";
+import {
+  projectPublicRetainedProviderFacts,
+  publicRetainedProviderFactsUnavailable,
+  type PublicRetainedProviderSourceRow,
+} from "../lib/publicRetainedProviderFacts";
 
 import retainedWorkspace from "./retainedWorkspace";
 const router: IRouter = Router();
@@ -33,6 +43,8 @@ router.use("/agencies", (_req, res, next) => {
 const statePattern = /^[A-Z]{2}$/;
 const MAX_PAGE_SIZE = 500;
 const MAX_BATCH_SIZE = 25;
+const PUBLIC_PAGE_SIZE = 40;
+const PUBLIC_SCAN_BATCH_SIZE = 200;
 
 function hasAgencyId(value: Record<string, unknown>): value is Record<string, unknown> & { id: string } {
   return typeof value.id === "string" && value.id.trim().length > 0 && value.id.length <= 300;
@@ -60,6 +72,324 @@ router.get("/agencies/access", (req, res) => {
   if (!req.isAuthenticated()) return requestError(res, 401, "sign_in_required", "Sign in to Replit.");
   if (!canReadAgencyWorkspaceFields(req)) return requestError(res, 403, "workspace_access_required", "Saved agency access requires workspace membership.");
   return res.json({ role: agencyWorkspaceRole(req.user.id), userId: req.user.id });
+});
+
+router.get("/public-agencies", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const query = ListPublicSavedAgencyIdentitiesQueryParams.safeParse(req.query);
+  if (!query.success) return requestError(res, 400, "invalid_query", "The public provider directory query is invalid.");
+
+  const stateCode = query.data.stateCode?.trim().toUpperCase();
+  const requestedLimit = query.data.limit ?? PUBLIC_PAGE_SIZE;
+  const search = query.data.q?.trim();
+  const predicates = [sql`${agencyRecordsTable.payload}->>'name' <> ''`];
+  if (stateCode) predicates.push(eq(agencyRecordsTable.stateCode, stateCode));
+  if (search) {
+    const escaped = search.replace(/[\\%_]/g, "\\$&");
+    const pattern = `%${escaped}%`;
+    predicates.push(or(
+      ilike(sql`${agencyRecordsTable.payload}->>'name'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'agencyType'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'providerCategory'`, pattern),
+      ilike(agencyRecordsTable.stateCode, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'county'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'city'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'address'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'zipCode'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'officialWebsite'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->'registryIdentity'->>'sourceName'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->'registryIdentity'->>'identifier'`, pattern),
+      ilike(sql`${agencyRecordsTable.payload}->>'fdid'`, pattern),
+    )!);
+  }
+
+  const publicRows = [];
+  let scanOffset = query.data.offset ?? 0;
+  let nextOffset: number | null = null;
+  try {
+    while (publicRows.length <= requestedLimit) {
+      const page = await db.select({
+        id: agencyRecordsTable.id,
+        name: sql<unknown>`${agencyRecordsTable.payload}->>'name'`,
+        agencyType: sql<unknown>`${agencyRecordsTable.payload}->>'agencyType'`,
+        providerCategory: sql<unknown>`${agencyRecordsTable.payload}->>'providerCategory'`,
+        stateCode: agencyRecordsTable.stateCode,
+        fdid: sql<unknown>`${agencyRecordsTable.payload}->>'fdid'`,
+        registrySourceName: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'sourceName'`,
+        registryIdentifier: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'identifier'`,
+        registryStateCode: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'stateCode'`,
+        registryName: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'name'`,
+        registryDeactivatedAt: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'deactivatedAt'`,
+        registryServiceLevel: sql<unknown>`${agencyRecordsTable.payload}->'registryIdentity'->>'serviceLevel'`,
+        clinicalLevels: sql<unknown>`${agencyRecordsTable.payload}->'serviceClassification'->'clinical'`,
+        transportModes: sql<unknown>`${agencyRecordsTable.payload}->'serviceClassification'->'transport'`,
+        communityParamedicine: sql<unknown>`${agencyRecordsTable.payload}->'serviceClassification'->>'communityParamedicine'`,
+        officialWebsite: sql<unknown>`${agencyRecordsTable.payload}->>'officialWebsite'`,
+        address: sql<unknown>`${agencyRecordsTable.payload}->>'address'`,
+        city: sql<unknown>`${agencyRecordsTable.payload}->>'city'`,
+        county: sql<unknown>`${agencyRecordsTable.payload}->>'county'`,
+        zipCode: sql<unknown>`${agencyRecordsTable.payload}->>'zipCode'`,
+      }).from(agencyRecordsTable)
+        .where(and(...predicates))
+        .orderBy(asc(agencyRecordsTable.id))
+        .offset(scanOffset)
+        .limit(PUBLIC_SCAN_BATCH_SIZE);
+
+      if (!page.length) break;
+      for (let index = 0; index < page.length; index += 1) {
+        const row = page[index];
+        if (!row) continue;
+        const eligible = isAgencyOperator({
+          name: row.name,
+          agencyType: row.agencyType,
+          registryIdentity: {
+            sourceName: row.registrySourceName,
+            identifier: row.registryIdentifier,
+            stateCode: row.registryStateCode,
+            name: row.registryName,
+            deactivatedAt: row.registryDeactivatedAt,
+            serviceLevel: row.registryServiceLevel,
+          },
+        });
+        if (!eligible) continue;
+        const projected = projectPublicSavedAgencyIdentity(row);
+        if (!projected) continue;
+        if (publicRows.length === requestedLimit) {
+          nextOffset = scanOffset + index;
+          break;
+        }
+        publicRows.push(projected);
+      }
+
+      if (nextOffset !== null || page.length < PUBLIC_SCAN_BATCH_SIZE) break;
+      scanOffset += page.length;
+    }
+    return res.json(ListPublicSavedAgencyIdentitiesResponse.parse({
+      records: publicRows,
+      nextOffset,
+    }));
+  } catch (error) {
+    logFailure(req, error, "public-directory");
+    return requestError(res, 503, "directory_unavailable", "Saved provider identities are temporarily unavailable.");
+  }
+});
+
+router.get("/public-agencies/profile", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const query = GetPublicRetainedProviderFactsQueryParams.safeParse(req.query);
+  if (!query.success) return requestError(res, 400, "invalid_query", "The exact provider identity query is invalid.");
+  const stateCode = query.data.stateCode.toUpperCase();
+  const { sourceName, identifier } = query.data;
+  const payload = agencyRecordsTable.payload;
+  const evidenceFor = (key: string) => sql`jsonb_build_object(
+    'reviewed', ${payload}->'factEvidence'->${key}->'reviewed',
+    'geographicLevel', ${payload}->'factEvidence'->${key}->>'geographicLevel',
+    'reportingPeriod', ${payload}->'factEvidence'->${key}->>'reportingPeriod'
+  )`;
+  const evidenceProjection = sql<unknown>`jsonb_build_object(
+    'stationCount', ${evidenceFor("stationCount")},
+    'frontlineApparatusStations', ${evidenceFor("frontlineApparatusStations")},
+    'annualEmergencyVolume', ${evidenceFor("annualEmergencyVolume")},
+    'annualCallsReceived', ${evidenceFor("annualCallsReceived")},
+    'operationalVolumeContracts', ${evidenceFor("operationalVolumeContracts")},
+    'apparatusBreakdown', ${evidenceFor("apparatusBreakdown")},
+    'clinicalOutcomes', ${evidenceFor("clinicalOutcomes")},
+    'cmsClaims', ${evidenceFor("cmsClaims")},
+    'federalGrant', ${evidenceFor("federalGrant")},
+    'defibrillatorBiomedicalFleet', ${evidenceFor("defibrillatorBiomedicalFleet")},
+    'verifiedHardware', ${evidenceFor("verifiedHardware")},
+    'aedFleet', ${evidenceFor("aedFleet")},
+    'epcrSystem', ${evidenceFor("epcrSystem")},
+    'communicationsSystems', ${evidenceFor("communicationsSystems")},
+    'providerAddress', ${evidenceFor("providerAddress")}
+  )`;
+  const safeGrantHistory = sql<unknown>`(
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'program', CASE
+        WHEN upper(COALESCE(grant_item.item->>'programName', '')) LIKE '%SAFER%' THEN 'SAFER'
+        WHEN upper(COALESCE(grant_item.item->>'programName', '')) LIKE '%AFG%'
+          OR upper(COALESCE(grant_item.item->>'programName', '')) LIKE '%FIREFIGHTER%' THEN 'AFG'
+        ELSE NULL
+      END,
+      'fiscalYear', CASE
+        WHEN grant_item.item->>'fiscalYear' ~ '^[0-9]{4}$' THEN (grant_item.item->>'fiscalYear')::integer
+        ELSE NULL
+      END,
+      'amount', CASE
+        WHEN grant_item.item->>'awardAmount' ~ '^[0-9]{1,12}([.][0-9]{1,2})?$' THEN (grant_item.item->>'awardAmount')::numeric
+        ELSE NULL
+      END,
+      'status', CASE grant_item.item->>'status'
+        WHEN 'Awarded & Disbursed' THEN 'Awarded & Disbursed'
+        WHEN 'Awarded - Active Spending' THEN 'Awarded - Active Spending'
+        WHEN 'Application Pending' THEN 'Application Pending'
+        WHEN 'Eligible' THEN 'Eligible'
+        WHEN 'Award recorded — disbursement not reported' THEN 'Award recorded — disbursement not reported'
+        ELSE NULL
+      END
+    )), '[]'::jsonb)
+    FROM jsonb_array_elements(
+      CASE WHEN jsonb_typeof(${payload}->'femaGrantHistory') = 'array'
+        THEN ${payload}->'femaGrantHistory' ELSE '[]'::jsonb END
+    ) AS grant_item(item)
+  )`;
+  const openFollowUpCount = sql<unknown>`CASE
+    WHEN jsonb_typeof(${payload}->'followUpTasks') = 'array' THEN (
+      SELECT count(*)::integer
+      FROM jsonb_array_elements(${payload}->'followUpTasks') AS follow_up(item)
+      WHERE follow_up.item->>'followUpStatus' = 'open'
+    )
+    ELSE NULL
+  END`;
+
+  const exactIdentity = and(
+    eq(agencyRecordsTable.stateCode, stateCode),
+    eq(sql`upper(${payload}->'registryIdentity'->>'stateCode')`, stateCode),
+    eq(sql`${payload}->'registryIdentity'->>'sourceName'`, sourceName),
+    eq(sql`${payload}->'registryIdentity'->>'identifier'`, identifier),
+  );
+  const predicates = sourceName === "USFA NFDR"
+    ? [or(exactIdentity, and(
+      eq(agencyRecordsTable.stateCode, stateCode),
+      sql`${payload}->'registryIdentity' IS NULL`,
+      eq(sql`${payload}->>'fdid'`, identifier),
+    ))!]
+    : [exactIdentity];
+
+  try {
+    const matches = await db.select({
+      name: sql<unknown>`${payload}->>'name'`,
+      agencyType: sql<unknown>`${payload}->>'agencyType'`,
+      providerCategory: sql<unknown>`${payload}->>'providerCategory'`,
+      stateCode: agencyRecordsTable.stateCode,
+      fdid: sql<unknown>`${payload}->>'fdid'`,
+      registrySourceName: sql<unknown>`${payload}->'registryIdentity'->>'sourceName'`,
+      registryIdentifier: sql<unknown>`${payload}->'registryIdentity'->>'identifier'`,
+      registryStateCode: sql<unknown>`${payload}->'registryIdentity'->>'stateCode'`,
+      registryName: sql<unknown>`${payload}->'registryIdentity'->>'name'`,
+      registryDeactivatedAt: sql<unknown>`${payload}->'registryIdentity'->>'deactivatedAt'`,
+      registryServiceLevel: sql<unknown>`${payload}->'registryIdentity'->>'serviceLevel'`,
+      clinicalLevels: sql<unknown>`${payload}->'serviceClassification'->'clinical'`,
+      transportModes: sql<unknown>`${payload}->'serviceClassification'->'transport'`,
+      communityParamedicine: sql<unknown>`${payload}->'serviceClassification'->>'communityParamedicine'`,
+      officialWebsite: sql<unknown>`${payload}->>'officialWebsite'`,
+      address: sql<unknown>`${payload}->>'address'`,
+      city: sql<unknown>`${payload}->>'city'`,
+      county: sql<unknown>`${payload}->>'county'`,
+      zipCode: sql<unknown>`${payload}->>'zipCode'`,
+      evidence: evidenceProjection,
+      stationsCount: sql<unknown>`${payload}->>'stationsCount'`,
+      totalAmbulances: sql<unknown>`${payload}->>'totalAmbulances'`,
+      totalFireEngines: sql<unknown>`${payload}->>'totalFireEngines'`,
+      annualCallVolume: sql<unknown>`${payload}->>'annualCallVolume'`,
+      annual911Transports: sql<unknown>`${payload}->>'annual911Transports'`,
+      annualCardiacArrestCalls: sql<unknown>`${payload}->>'annualCardiacArrestCalls'`,
+      bystanderCPRRate: sql<unknown>`${payload}->>'bystanderCPRRate'`,
+      utsteinSurvivalRate: sql<unknown>`${payload}->>'utsteinSurvivalRate'`,
+      medicareBilledAnnual: sql<unknown>`${payload}->'cmsData'->>'medicareBilledAnnual'`,
+      medicareAllowedAnnual: sql<unknown>`${payload}->'cmsData'->>'medicareAllowedAnnual'`,
+      medicaidBilledAnnual: sql<unknown>`${payload}->'cmsData'->>'medicaidBilledAnnual'`,
+      medicareClaimsVolume: sql<unknown>`${payload}->'cmsData'->>'medicareClaimsVolume'`,
+      cmsPufReportingPeriod: sql<unknown>`${payload}->'cmsData'->>'cmsPufReportingPeriod'`,
+      cmsClaimPufYear: sql<unknown>`${payload}->'cmsData'->>'cmsClaimPufYear'`,
+      nemsqaStemi12LeadAcquisitionPct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaStemi12LeadAcquisitionPct'`,
+      nemsqaChestCompressionFractionPct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaChestCompressionFractionPct'`,
+      nemsqaEtco2VentilationCompliancePct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaEtco2VentilationCompliancePct'`,
+      nemsqaPediatricRespiratorySupportPct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaPediatricRespiratorySupportPct'`,
+      nemsqaStrokeLkwDocumentedPct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaStrokeLkwDocumentedPct'`,
+      nemsqaPainManagementEffectivePct: sql<unknown>`${payload}->'qualityMetrics'->>'nemsqaPainManagementEffectivePct'`,
+      defibBrand: sql<unknown>`${payload}->'installedFleet'->>'defibBrand'`,
+      defibUnitsCount: sql<unknown>`${payload}->'installedFleet'->>'defibUnitsCount'`,
+      defibAgeYears: sql<unknown>`${payload}->'installedFleet'->>'defibAgeYears'`,
+      aedBrand: sql<unknown>`${payload}->'installedFleet'->>'aedBrand'`,
+      aedUnitsCount: sql<unknown>`${payload}->'installedFleet'->>'aedUnitsCount'`,
+      mechanicalCPR: sql<unknown>`${payload}->'installedFleet'->>'mechanicalCPR'`,
+      cprUnitsCount: sql<unknown>`${payload}->'installedFleet'->>'cprUnitsCount'`,
+      transportVentilator: sql<unknown>`${payload}->'installedFleet'->>'transportVentilator'`,
+      ventUnitsCount: sql<unknown>`${payload}->'installedFleet'->>'ventUnitsCount'`,
+      epcrCadSoftware: sql<unknown>`${payload}->'installedFleet'->>'epcrCadSoftware'`,
+      dispatchCadVendor: sql<unknown>`${payload}->'installedFleet'->>'dispatchCadVendor'`,
+      alsAmbulances: sql<unknown>`${payload}->'apparatusFleet'->>'alsAmbulances'`,
+      blsAmbulances: sql<unknown>`${payload}->'apparatusFleet'->>'blsAmbulances'`,
+      fireEngines: sql<unknown>`${payload}->'apparatusFleet'->>'fireEngines'`,
+      ladderTrucks: sql<unknown>`${payload}->'apparatusFleet'->>'ladderTrucks'`,
+      totalActiveUnits: sql<unknown>`${payload}->'apparatusFleet'->>'totalActiveUnits'`,
+      avgVehicleAgeYears: sql<unknown>`${payload}->'apparatusFleet'->>'avgVehicleAgeYears'`,
+      replacementCycleYears: sql<unknown>`${payload}->'apparatusFleet'->>'replacementCycleYears'`,
+      grantHistory: safeGrantHistory,
+      afgAwarded: sql<unknown>`${payload}->'grantStatus'->>'afgAwarded'`,
+      afgAwardAmount: sql<unknown>`${payload}->'grantStatus'->>'afgAwardAmount'`,
+      afgFiscalYear: sql<unknown>`${payload}->'grantStatus'->>'afgFiscalYear'`,
+      openFollowUpCount,
+      latitude: sql<unknown>`${payload}->>'latitude'`,
+      longitude: sql<unknown>`${payload}->>'longitude'`,
+    }).from(agencyRecordsTable).where(and(...predicates)).limit(2);
+
+    if (matches.length > 1) {
+      return res.json(GetPublicRetainedProviderFactsResponse.parse(publicRetainedProviderFactsUnavailable("ambiguous")));
+    }
+    const candidate = matches[0];
+    if (!candidate || !isAgencyOperator({
+      name: candidate.name,
+      agencyType: candidate.agencyType,
+      registryIdentity: {
+        sourceName: candidate.registrySourceName,
+        identifier: candidate.registryIdentifier,
+        stateCode: candidate.registryStateCode,
+        name: candidate.registryName,
+        deactivatedAt: candidate.registryDeactivatedAt,
+        serviceLevel: candidate.registryServiceLevel,
+      },
+    })) {
+      return res.json(GetPublicRetainedProviderFactsResponse.parse(publicRetainedProviderFactsUnavailable("not_found")));
+    }
+
+    const sourceRow = {
+      ...candidate,
+      cmsData: {
+        medicareBilledAnnual: candidate.medicareBilledAnnual,
+        medicareAllowedAnnual: candidate.medicareAllowedAnnual,
+        medicaidBilledAnnual: candidate.medicaidBilledAnnual,
+        medicareClaimsVolume: candidate.medicareClaimsVolume,
+        cmsPufReportingPeriod: candidate.cmsPufReportingPeriod,
+        cmsClaimPufYear: candidate.cmsClaimPufYear,
+      },
+      qualityMetrics: {
+        nemsqaStemi12LeadAcquisitionPct: candidate.nemsqaStemi12LeadAcquisitionPct,
+        nemsqaChestCompressionFractionPct: candidate.nemsqaChestCompressionFractionPct,
+        nemsqaEtco2VentilationCompliancePct: candidate.nemsqaEtco2VentilationCompliancePct,
+        nemsqaPediatricRespiratorySupportPct: candidate.nemsqaPediatricRespiratorySupportPct,
+        nemsqaStrokeLkwDocumentedPct: candidate.nemsqaStrokeLkwDocumentedPct,
+        nemsqaPainManagementEffectivePct: candidate.nemsqaPainManagementEffectivePct,
+      },
+      installedFleet: {
+        defibBrand: candidate.defibBrand,
+        defibUnitsCount: candidate.defibUnitsCount,
+        defibAgeYears: candidate.defibAgeYears,
+        aedBrand: candidate.aedBrand,
+        aedUnitsCount: candidate.aedUnitsCount,
+        mechanicalCPR: candidate.mechanicalCPR,
+        cprUnitsCount: candidate.cprUnitsCount,
+        transportVentilator: candidate.transportVentilator,
+        ventUnitsCount: candidate.ventUnitsCount,
+        epcrCadSoftware: candidate.epcrCadSoftware,
+        dispatchCadVendor: candidate.dispatchCadVendor,
+      },
+      apparatusFleet: {
+        alsAmbulances: candidate.alsAmbulances,
+        blsAmbulances: candidate.blsAmbulances,
+        fireEngines: candidate.fireEngines,
+        ladderTrucks: candidate.ladderTrucks,
+        totalActiveUnits: candidate.totalActiveUnits,
+        avgVehicleAgeYears: candidate.avgVehicleAgeYears,
+        replacementCycleYears: candidate.replacementCycleYears,
+      },
+    } as unknown as PublicRetainedProviderSourceRow;
+    return res.json(GetPublicRetainedProviderFactsResponse.parse(projectPublicRetainedProviderFacts(sourceRow)));
+  } catch (error) {
+    logFailure(req, error, "public-provider-facts");
+    return requestError(res, 503, "retained_facts_unavailable", "Retained provider facts are temporarily unavailable.");
+  }
 });
 
 function isQuarantined(record: Record<string, unknown>): boolean {

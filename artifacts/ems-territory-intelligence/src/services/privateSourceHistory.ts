@@ -26,7 +26,8 @@ export function registryRows(p:PublicProviderProfile,ref:ProviderProfileRef){
  if(p.stateCode!==ref.state)throw Error('Jurisdiction mismatch');
  const key=profileSourceKey(ref);
  const site=ref.id.startsWith('usfa:'+ref.state+':location-');
- if(site ? !!p.registryKey : p.registryKey!==key)throw Error('Registry mismatch');
+ const expected=ref.source==='registry'&&key.startsWith('FDID:')?key.toUpperCase():key;
+ if(site ? !!p.registryKey : p.registryKey!==expected)throw Error('Registry mismatch');
  const rows=[{label:'Source name',value:p.name},{label:'Registry reference',value:site?ref.id:p.identifier}];
  const add=(label:string,v:string|number|null|undefined)=>{
    if(v!=null&&String(v).trim())rows.push({label,value:String(v)});

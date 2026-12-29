@@ -176,3 +176,12 @@ test('regional crosswalks retain competing possibilities and reject wrong jurisd
  assert.throws(()=>crosswalkRows(listing,'another',[candidate]));
  assert.throws(()=>crosswalkRows({...listing,state:'NY'},listing.id,[candidate]));
 });
+test('compare normalized FDIDs but retain original spelling for USFA staffing',async()=>{
+ const ref={state:'WA',source:'registry',id:'usfa:WA:ab123'};
+ const {readSourceHistory}=historyFactory({profileSourceKey:()=> 'FDID:WA:ab123',
+  loadPublicProviderProfile:async()=>({registryKey:'FDID:WA:AB123',stateCode:'WA'}),
+  loadUsfaProfileOperations:async(state,key)=>({state,key})});
+ const result=await readSourceHistory(ref,new AbortController().signal);
+ assert.equal(result.registry.status,'fulfilled');
+ assert.deepEqual(result.operations.value,{state:'WA',key:'FDID:WA:ab123'});
+});

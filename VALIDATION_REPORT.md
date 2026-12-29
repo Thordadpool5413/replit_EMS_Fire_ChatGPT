@@ -731,3 +731,7 @@ Local Node checks cover identity classification, pagination, source scope, confl
 ## Phase 14 · Private registry review
 
 Synthetic checks cover registry ordering, unsupported keys, mixed identifiers in billing text, map scope, and invalid family filters. A read-only archive replay checked route classification without saved accounts. Live signed-in viewer and editor validation remains pending.
+
+## Phase 14 · Signed-in source history
+
+Node tests cover duplicate and cross-state routes, credential scope, site references and independent payer failure. A separate retained archive replay checks native billing scope against payer overlaps. Neither replay performs production edits or validates live member sessions.

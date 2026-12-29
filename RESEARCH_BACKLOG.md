@@ -380,3 +380,7 @@ Review billing-only routes separately from service providers. Require a document
 ## Phase 14 · Private registry review
 
 Check private queue summaries against retained profiles after runtime reconciliation. Distinguish payer periods from coincidental year mentions and obtain explicit agency crosswalks before linking.
+
+## Phase 14 · Signed-in source history
+
+Open items include overlapping payer arrangements, missing annual observations, parent FDIDs, regional identity crosswalks and operating authority. Recheck against an isolated verified private release and test signed-in role boundaries. Do not infer ownership from service codes or site records.

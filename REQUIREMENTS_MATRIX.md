@@ -398,3 +398,7 @@ State identity review uses the same native comparison as the profile. The saved 
 ## Phase 14 · Private registry review
 
 The private directory compares identifiers before filtering or paging. A heading, map point, year mention or candidate must never establish an operating relationship. Preserve unsupported routes separately.
+
+## Phase 14 · Signed-in source history
+
+Use the native profile route and original NPI for retained Medicare and Medicaid observations. Display shared scope, unknown periods and source failure separately. Keep roster authority, registered stations, staffing and active service distinct. Regional and location-only records require an explicit crosswalk.

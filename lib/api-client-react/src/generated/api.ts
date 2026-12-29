@@ -29,6 +29,9 @@ import type {
   AgencyRecordPage,
   AgencyRecordUpdate,
   AuthUserEnvelope,
+  CheckCoreReadiness200,
+  CheckRetainedReadiness200,
+  CheckWorkspaceReadiness200,
   EmsRegistryMatchesResponse,
   EvidenceDecisionsResponse,
   EvidenceRoleResponse,
@@ -37,17 +40,66 @@ import type {
   GetEmsRegistryMatchesParams,
   GetFireRegistryMatchesParams,
   GetNriCountyContextParams,
+  GetPublicRetainedProviderFactsParams,
   HealthStatus,
   ListAgencyRecordsParams,
+  ListPublicSavedAgencyIdentitiesParams,
   NriCountyContextResponse,
   PlacesResearchInput,
   PlacesResearchResponse,
   ProviderVerificationInput,
   ProviderVerificationResponse,
+  PublicRetainedProviderFacts,
+  PublicSavedAgencyDirectoryPage,
   PublishReviewedEvidenceInput,
+  ReadAgencyAccess200,
+  ReadAgencyAuthority200,
+  ReadAgencyAuthorityParams,
+  ReadAuthorityCoverage200,
+  ReadAuthorityCoverageParams,
+  ReadCoordinateMap200,
+  ReadCoordinateMapParams,
+  ReadFacilityEquipmentConversion200,
+  ReadFacilityEquipmentLifecycle200,
+  ReadFacilityEquipmentMap200,
+  ReadFieldHistory200,
+  ReadIdentityStatus200,
+  ReadRetainedProfile200,
+  ReadRetainedStateMap200,
+  ReadReviewDirectory200,
+  ReadReviewDirectoryParams,
+  ReadReviewQueue200,
+  ReadReviewQueueParams,
+  ReadSourceSnapshot200,
+  ReadSourceSnapshotParams,
+  ReadStationEquipment200,
+  ReadStationNotes200,
+  ReadWorkingPipeline200,
+  ReadWorkingPipelineParams,
   RecordEvidenceDecisionInput,
+  ReviewAuthority200,
+  ReviewAuthorityBody,
+  ReviewStationEquipment200,
+  ReviewStationEquipmentBody,
   ReviewedEvidencePage,
   ReviewedEvidenceWriteResponse,
+  SaveCoordinateDecision200,
+  SaveCoordinateDecisionBody,
+  SaveFieldEntry201,
+  SaveFieldEntryBody,
+  SaveIdentityDecision201,
+  SaveIdentityDecisionBody,
+  SaveSourceSnapshot200,
+  SaveSourceSnapshot201,
+  SaveSourceSnapshotBody,
+  SaveStationNote200,
+  SaveStationNoteBody,
+  SaveWorkingPipeline200,
+  SaveWorkingPipelineBody,
+  SubmitAuthority200,
+  SubmitAuthorityBody,
+  SubmitStationEquipment200,
+  SubmitStationEquipmentBody,
   TerritoryResearchInput,
   TerritoryResearchResponse,
   TmProfileUpdate
@@ -380,6 +432,176 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPublicSavedAgencyIdentitiesUrl = (params?: ListPublicSavedAgencyIdentitiesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/public-agencies?${stringifiedParams}` : `/api/public-agencies`
+}
+
+/**
+ * Anonymous read-only directory. Returns only registry identifier, organization name, discipline, service classification, business website, address, city, state, county, and ZIP. It never returns profile notes, source text, reviews, contacts, or internal identifiers. This endpoint has no write operations.
+ * @summary Search the allowlisted public identity fields of saved agencies
+ */
+export const listPublicSavedAgencyIdentities = async (params?: ListPublicSavedAgencyIdentitiesParams, options?: Parameters<typeof customFetch>[1]): Promise<PublicSavedAgencyDirectoryPage> => {
+
+  return customFetch<PublicSavedAgencyDirectoryPage>(getListPublicSavedAgencyIdentitiesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublicSavedAgencyIdentitiesQueryKey = (params?: ListPublicSavedAgencyIdentitiesParams,) => {
+    return [
+    `/api/public-agencies`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPublicSavedAgencyIdentitiesQueryOptions = <TData = Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>, TError = ErrorType<void>>(params?: ListPublicSavedAgencyIdentitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublicSavedAgencyIdentitiesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>> = ({ signal }) => listPublicSavedAgencyIdentities(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublicSavedAgencyIdentitiesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>>
+export type ListPublicSavedAgencyIdentitiesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Search the allowlisted public identity fields of saved agencies
+ */
+
+export function useListPublicSavedAgencyIdentities<TData = Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>, TError = ErrorType<void>>(
+ params?: ListPublicSavedAgencyIdentitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublicSavedAgencyIdentities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublicSavedAgencyIdentitiesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicRetainedProviderFactsUrl = (params: GetPublicRetainedProviderFactsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/public-agencies/profile?${stringifiedParams}` : `/api/public-agencies/profile`
+}
+
+/**
+ * Anonymous read-only projection from the development agency-record source. It matches exact source family, native identifier, and state; duplicate matches are held. Only allowlisted business identity, reviewed aggregate metrics, categorized grant/equipment facts, a reviewed provider map point, and an open-follow-up count are returned. Private schemas, source narratives, notes, contacts, staff identities, and review history are never read by this route.
+ * @summary Read the safe retained facts for one exact public provider identity
+ */
+export const getPublicRetainedProviderFacts = async (params: GetPublicRetainedProviderFactsParams, options?: Parameters<typeof customFetch>[1]): Promise<PublicRetainedProviderFacts> => {
+
+  return customFetch<PublicRetainedProviderFacts>(getGetPublicRetainedProviderFactsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicRetainedProviderFactsQueryKey = (params?: GetPublicRetainedProviderFactsParams,) => {
+    return [
+    `/api/public-agencies/profile`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPublicRetainedProviderFactsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>, TError = ErrorType<void>>(params: GetPublicRetainedProviderFactsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicRetainedProviderFactsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>> = ({ signal }) => getPublicRetainedProviderFacts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicRetainedProviderFactsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>>
+export type GetPublicRetainedProviderFactsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the safe retained facts for one exact public provider identity
+ */
+
+export function useGetPublicRetainedProviderFacts<TData = Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>, TError = ErrorType<void>>(
+ params: GetPublicRetainedProviderFactsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicRetainedProviderFacts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicRetainedProviderFactsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2256,4 +2478,2622 @@ export const useSearchGroundedPlaces = <TError = ErrorType<void>,
       > => {
       return useMutation(getSearchGroundedPlacesMutationOptions(options));
     }
+
+export const getReadAgencyAccessUrl = () => {
+
+
+
+
+  return `/api/agencies/access`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read workspace role and owner ID
+ */
+export const readAgencyAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReadAgencyAccess200> => {
+
+  return customFetch<ReadAgencyAccess200>(getReadAgencyAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadAgencyAccessQueryKey = () => {
+    return [
+    `/api/agencies/access`
+    ] as const;
+    }
+
+
+export const getReadAgencyAccessQueryOptions = <TData = Awaited<ReturnType<typeof readAgencyAccess>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAgencyAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadAgencyAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readAgencyAccess>>> = ({ signal }) => readAgencyAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readAgencyAccess>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadAgencyAccessQueryResult = NonNullable<Awaited<ReturnType<typeof readAgencyAccess>>>
+export type ReadAgencyAccessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read workspace role and owner ID
+ */
+
+export function useReadAgencyAccess<TData = Awaited<ReturnType<typeof readAgencyAccess>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAgencyAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadAgencyAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadCoordinateMapUrl = (agencyId: string,
+    params?: ReadCoordinateMapParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/${agencyId}/coordinate-map?${stringifiedParams}` : `/api/agencies/${agencyId}/coordinate-map`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read current placement or follow a verified map link
+ */
+export const readCoordinateMap = async (agencyId: string,
+    params?: ReadCoordinateMapParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadCoordinateMap200> => {
+
+  return customFetch<ReadCoordinateMap200>(getReadCoordinateMapUrl(agencyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCoordinateMapQueryKey = (agencyId: string,
+    params?: ReadCoordinateMapParams,) => {
+    return [
+    `/api/agencies/${agencyId}/coordinate-map`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadCoordinateMapQueryOptions = <TData = Awaited<ReturnType<typeof readCoordinateMap>>, TError = ErrorType<void>>(agencyId: string,
+    params?: ReadCoordinateMapParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCoordinateMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCoordinateMapQueryKey(agencyId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCoordinateMap>>> = ({ signal }) => readCoordinateMap(agencyId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCoordinateMap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCoordinateMapQueryResult = NonNullable<Awaited<ReturnType<typeof readCoordinateMap>>>
+export type ReadCoordinateMapQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read current placement or follow a verified map link
+ */
+
+export function useReadCoordinateMap<TData = Awaited<ReturnType<typeof readCoordinateMap>>, TError = ErrorType<void>>(
+ agencyId: string,
+    params?: ReadCoordinateMapParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCoordinateMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCoordinateMapQueryOptions(agencyId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCoordinateDecisionUrl = (agencyId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/coordinate-decisions`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept a checked address point or roll back a decision
+ */
+export const saveCoordinateDecision = async (agencyId: string,
+    saveCoordinateDecisionBody: SaveCoordinateDecisionBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveCoordinateDecision200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveCoordinateDecision200>(getSaveCoordinateDecisionUrl(agencyId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveCoordinateDecisionBody)
+  }
+);}
+
+
+
+
+
+export const getSaveCoordinateDecisionMutationKey = () => ['saveCoordinateDecision'] as const;
+
+export const getSaveCoordinateDecisionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCoordinateDecision>>, TError,SaveCoordinateDecisionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCoordinateDecision>>, TError,SaveCoordinateDecisionMutationVariables, TContext> => {
+
+const mutationKey = getSaveCoordinateDecisionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCoordinateDecision>>, SaveCoordinateDecisionMutationVariables> = (props) => {
+          const {agencyId,data} = props ?? {};
+
+          return  saveCoordinateDecision(agencyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCoordinateDecisionMutationResult = NonNullable<Awaited<ReturnType<typeof saveCoordinateDecision>>>
+    export type SaveCoordinateDecisionMutationBody = BodyType<SaveCoordinateDecisionBody>
+    export type SaveCoordinateDecisionMutationError = ErrorType<void>
+    export type SaveCoordinateDecisionMutationVariables = {agencyId: string;data: BodyType<SaveCoordinateDecisionBody>}
+
+    /**
+ * @summary Accept a checked address point or roll back a decision
+ */
+export const useSaveCoordinateDecision = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCoordinateDecision>>, TError,SaveCoordinateDecisionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveCoordinateDecision>>,
+        TError,
+        SaveCoordinateDecisionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCoordinateDecisionMutationOptions(options));
+    }
+
+export const getReadAgencyAuthorityUrl = (agencyId: string,
+    params?: ReadAgencyAuthorityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/${agencyId}/authority?${stringifiedParams}` : `/api/agencies/${agencyId}/authority`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List authority observations
+ */
+export const readAgencyAuthority = async (agencyId: string,
+    params?: ReadAgencyAuthorityParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadAgencyAuthority200> => {
+
+  return customFetch<ReadAgencyAuthority200>(getReadAgencyAuthorityUrl(agencyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadAgencyAuthorityQueryKey = (agencyId: string,
+    params?: ReadAgencyAuthorityParams,) => {
+    return [
+    `/api/agencies/${agencyId}/authority`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadAgencyAuthorityQueryOptions = <TData = Awaited<ReturnType<typeof readAgencyAuthority>>, TError = ErrorType<void>>(agencyId: string,
+    params?: ReadAgencyAuthorityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAgencyAuthority>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadAgencyAuthorityQueryKey(agencyId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readAgencyAuthority>>> = ({ signal }) => readAgencyAuthority(agencyId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readAgencyAuthority>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadAgencyAuthorityQueryResult = NonNullable<Awaited<ReturnType<typeof readAgencyAuthority>>>
+export type ReadAgencyAuthorityQueryError = ErrorType<void>
+
+
+/**
+ * @summary List authority observations
+ */
+
+export function useReadAgencyAuthority<TData = Awaited<ReturnType<typeof readAgencyAuthority>>, TError = ErrorType<void>>(
+ agencyId: string,
+    params?: ReadAgencyAuthorityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAgencyAuthority>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadAgencyAuthorityQueryOptions(agencyId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitAuthorityUrl = (agencyId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/authority`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const submitAuthority = async (agencyId: string,
+    submitAuthorityBody: SubmitAuthorityBody, options?: Parameters<typeof customFetch>[1]): Promise<SubmitAuthority200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SubmitAuthority200>(getSubmitAuthorityUrl(agencyId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(submitAuthorityBody)
+  }
+);}
+
+
+
+
+
+export const getSubmitAuthorityMutationKey = () => ['submitAuthority'] as const;
+
+export const getSubmitAuthorityMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAuthority>>, TError,SubmitAuthorityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitAuthority>>, TError,SubmitAuthorityMutationVariables, TContext> => {
+
+const mutationKey = getSubmitAuthorityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitAuthority>>, SubmitAuthorityMutationVariables> = (props) => {
+          const {agencyId,data} = props ?? {};
+
+          return  submitAuthority(agencyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitAuthorityMutationResult = NonNullable<Awaited<ReturnType<typeof submitAuthority>>>
+    export type SubmitAuthorityMutationBody = BodyType<SubmitAuthorityBody>
+    export type SubmitAuthorityMutationError = ErrorType<void>
+    export type SubmitAuthorityMutationVariables = {agencyId: string;data: BodyType<SubmitAuthorityBody>}
+
+    /**
+ * @summary Submit a dated observation for independent review
+ */
+export const useSubmitAuthority = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAuthority>>, TError,SubmitAuthorityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitAuthority>>,
+        TError,
+        SubmitAuthorityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitAuthorityMutationOptions(options));
+    }
+
+export const getReadAuthorityCoverageUrl = (agencyId: string,
+    params?: ReadAuthorityCoverageParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/${agencyId}/authority-coverage?${stringifiedParams}` : `/api/agencies/${agencyId}/authority-coverage`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Summarize reviewed authority coverage
+ */
+export const readAuthorityCoverage = async (agencyId: string,
+    params?: ReadAuthorityCoverageParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadAuthorityCoverage200> => {
+
+  return customFetch<ReadAuthorityCoverage200>(getReadAuthorityCoverageUrl(agencyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadAuthorityCoverageQueryKey = (agencyId: string,
+    params?: ReadAuthorityCoverageParams,) => {
+    return [
+    `/api/agencies/${agencyId}/authority-coverage`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadAuthorityCoverageQueryOptions = <TData = Awaited<ReturnType<typeof readAuthorityCoverage>>, TError = ErrorType<void>>(agencyId: string,
+    params?: ReadAuthorityCoverageParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAuthorityCoverage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadAuthorityCoverageQueryKey(agencyId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readAuthorityCoverage>>> = ({ signal }) => readAuthorityCoverage(agencyId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readAuthorityCoverage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadAuthorityCoverageQueryResult = NonNullable<Awaited<ReturnType<typeof readAuthorityCoverage>>>
+export type ReadAuthorityCoverageQueryError = ErrorType<void>
+
+
+/**
+ * @summary Summarize reviewed authority coverage
+ */
+
+export function useReadAuthorityCoverage<TData = Awaited<ReturnType<typeof readAuthorityCoverage>>, TError = ErrorType<void>>(
+ agencyId: string,
+    params?: ReadAuthorityCoverageParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readAuthorityCoverage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadAuthorityCoverageQueryOptions(agencyId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewAuthorityUrl = (agencyId: string,
+    submissionId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/authority/${submissionId}/review`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const reviewAuthority = async (agencyId: string,
+    submissionId: string,
+    reviewAuthorityBody: ReviewAuthorityBody, options?: Parameters<typeof customFetch>[1]): Promise<ReviewAuthority200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewAuthority200>(getReviewAuthorityUrl(agencyId,submissionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewAuthorityBody)
+  }
+);}
+
+
+
+
+
+export const getReviewAuthorityMutationKey = () => ['reviewAuthority'] as const;
+
+export const getReviewAuthorityMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAuthority>>, TError,ReviewAuthorityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAuthority>>, TError,ReviewAuthorityMutationVariables, TContext> => {
+
+const mutationKey = getReviewAuthorityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAuthority>>, ReviewAuthorityMutationVariables> = (props) => {
+          const {agencyId,submissionId,data} = props ?? {};
+
+          return  reviewAuthority(agencyId,submissionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAuthorityMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAuthority>>>
+    export type ReviewAuthorityMutationBody = BodyType<ReviewAuthorityBody>
+    export type ReviewAuthorityMutationError = ErrorType<void>
+    export type ReviewAuthorityMutationVariables = {agencyId: string;submissionId: string;data: BodyType<ReviewAuthorityBody>}
+
+    /**
+ * @summary Accept or reject an independent observation
+ */
+export const useReviewAuthority = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAuthority>>, TError,ReviewAuthorityMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAuthority>>,
+        TError,
+        ReviewAuthorityMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewAuthorityMutationOptions(options));
+    }
+
+export const getSubmitStationEquipmentUrl = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/equipment`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const submitStationEquipment = async (agencyId: string,
+    parentId: string,
+    stationId: string,
+    submitStationEquipmentBody: SubmitStationEquipmentBody, options?: Parameters<typeof customFetch>[1]): Promise<SubmitStationEquipment200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SubmitStationEquipment200>(getSubmitStationEquipmentUrl(agencyId,parentId,stationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(submitStationEquipmentBody)
+  }
+);}
+
+
+
+
+
+export const getSubmitStationEquipmentMutationKey = () => ['submitStationEquipment'] as const;
+
+export const getSubmitStationEquipmentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitStationEquipment>>, TError,SubmitStationEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitStationEquipment>>, TError,SubmitStationEquipmentMutationVariables, TContext> => {
+
+const mutationKey = getSubmitStationEquipmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitStationEquipment>>, SubmitStationEquipmentMutationVariables> = (props) => {
+          const {agencyId,parentId,stationId,data} = props ?? {};
+
+          return  submitStationEquipment(agencyId,parentId,stationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitStationEquipmentMutationResult = NonNullable<Awaited<ReturnType<typeof submitStationEquipment>>>
+    export type SubmitStationEquipmentMutationBody = BodyType<SubmitStationEquipmentBody>
+    export type SubmitStationEquipmentMutationError = ErrorType<void>
+    export type SubmitStationEquipmentMutationVariables = {agencyId: string;parentId: string;stationId: string;data: BodyType<SubmitStationEquipmentBody>}
+
+    /**
+ * @summary Submit a dated observation for independent review
+ */
+export const useSubmitStationEquipment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitStationEquipment>>, TError,SubmitStationEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitStationEquipment>>,
+        TError,
+        SubmitStationEquipmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitStationEquipmentMutationOptions(options));
+    }
+
+export const getReadStationEquipmentUrl = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/equipment`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station equipment submissions
+ */
+export const readStationEquipment = async (agencyId: string,
+    parentId: string,
+    stationId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadStationEquipment200> => {
+
+  return customFetch<ReadStationEquipment200>(getReadStationEquipmentUrl(agencyId,parentId,stationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadStationEquipmentQueryKey = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+    return [
+    `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/equipment`
+    ] as const;
+    }
+
+
+export const getReadStationEquipmentQueryOptions = <TData = Awaited<ReturnType<typeof readStationEquipment>>, TError = ErrorType<void>>(agencyId: string,
+    parentId: string,
+    stationId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStationEquipment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadStationEquipmentQueryKey(agencyId,parentId,stationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStationEquipment>>> = ({ signal }) => readStationEquipment(agencyId,parentId,stationId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && parentId !== null && parentId !== undefined && stationId !== null && stationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readStationEquipment>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadStationEquipmentQueryResult = NonNullable<Awaited<ReturnType<typeof readStationEquipment>>>
+export type ReadStationEquipmentQueryError = ErrorType<void>
+
+
+/**
+ * @summary List station equipment submissions
+ */
+
+export function useReadStationEquipment<TData = Awaited<ReturnType<typeof readStationEquipment>>, TError = ErrorType<void>>(
+ agencyId: string,
+    parentId: string,
+    stationId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStationEquipment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadStationEquipmentQueryOptions(agencyId,parentId,stationId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewStationEquipmentUrl = (agencyId: string,
+    parentId: string,
+    stationId: string,
+    submissionId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/equipment/${submissionId}/review`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const reviewStationEquipment = async (agencyId: string,
+    parentId: string,
+    stationId: string,
+    submissionId: string,
+    reviewStationEquipmentBody: ReviewStationEquipmentBody, options?: Parameters<typeof customFetch>[1]): Promise<ReviewStationEquipment200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewStationEquipment200>(getReviewStationEquipmentUrl(agencyId,parentId,stationId,submissionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewStationEquipmentBody)
+  }
+);}
+
+
+
+
+
+export const getReviewStationEquipmentMutationKey = () => ['reviewStationEquipment'] as const;
+
+export const getReviewStationEquipmentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewStationEquipment>>, TError,ReviewStationEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewStationEquipment>>, TError,ReviewStationEquipmentMutationVariables, TContext> => {
+
+const mutationKey = getReviewStationEquipmentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewStationEquipment>>, ReviewStationEquipmentMutationVariables> = (props) => {
+          const {agencyId,parentId,stationId,submissionId,data} = props ?? {};
+
+          return  reviewStationEquipment(agencyId,parentId,stationId,submissionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewStationEquipmentMutationResult = NonNullable<Awaited<ReturnType<typeof reviewStationEquipment>>>
+    export type ReviewStationEquipmentMutationBody = BodyType<ReviewStationEquipmentBody>
+    export type ReviewStationEquipmentMutationError = ErrorType<void>
+    export type ReviewStationEquipmentMutationVariables = {agencyId: string;parentId: string;stationId: string;submissionId: string;data: BodyType<ReviewStationEquipmentBody>}
+
+    /**
+ * @summary Accept or reject an independent observation
+ */
+export const useReviewStationEquipment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewStationEquipment>>, TError,ReviewStationEquipmentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewStationEquipment>>,
+        TError,
+        ReviewStationEquipmentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewStationEquipmentMutationOptions(options));
+    }
+
+export const getReadFacilityEquipmentMapUrl = (agencyId: string,
+    parentId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/equipment-map`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment map evidence
+ */
+export const readFacilityEquipmentMap = async (agencyId: string,
+    parentId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadFacilityEquipmentMap200> => {
+
+  return customFetch<ReadFacilityEquipmentMap200>(getReadFacilityEquipmentMapUrl(agencyId,parentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadFacilityEquipmentMapQueryKey = (agencyId: string,
+    parentId: string,) => {
+    return [
+    `/api/agencies/${agencyId}/facilities/${parentId}/equipment-map`
+    ] as const;
+    }
+
+
+export const getReadFacilityEquipmentMapQueryOptions = <TData = Awaited<ReturnType<typeof readFacilityEquipmentMap>>, TError = ErrorType<void>>(agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadFacilityEquipmentMapQueryKey(agencyId,parentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readFacilityEquipmentMap>>> = ({ signal }) => readFacilityEquipmentMap(agencyId,parentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && parentId !== null && parentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentMap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadFacilityEquipmentMapQueryResult = NonNullable<Awaited<ReturnType<typeof readFacilityEquipmentMap>>>
+export type ReadFacilityEquipmentMapQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read facility equipment map evidence
+ */
+
+export function useReadFacilityEquipmentMap<TData = Awaited<ReturnType<typeof readFacilityEquipmentMap>>, TError = ErrorType<void>>(
+ agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadFacilityEquipmentMapQueryOptions(agencyId,parentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadFacilityEquipmentLifecycleUrl = (agencyId: string,
+    parentId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/equipment-lifecycle`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment lifecycle evidence
+ */
+export const readFacilityEquipmentLifecycle = async (agencyId: string,
+    parentId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadFacilityEquipmentLifecycle200> => {
+
+  return customFetch<ReadFacilityEquipmentLifecycle200>(getReadFacilityEquipmentLifecycleUrl(agencyId,parentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadFacilityEquipmentLifecycleQueryKey = (agencyId: string,
+    parentId: string,) => {
+    return [
+    `/api/agencies/${agencyId}/facilities/${parentId}/equipment-lifecycle`
+    ] as const;
+    }
+
+
+export const getReadFacilityEquipmentLifecycleQueryOptions = <TData = Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>, TError = ErrorType<void>>(agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadFacilityEquipmentLifecycleQueryKey(agencyId,parentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>> = ({ signal }) => readFacilityEquipmentLifecycle(agencyId,parentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && parentId !== null && parentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadFacilityEquipmentLifecycleQueryResult = NonNullable<Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>>
+export type ReadFacilityEquipmentLifecycleQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read facility equipment lifecycle evidence
+ */
+
+export function useReadFacilityEquipmentLifecycle<TData = Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>, TError = ErrorType<void>>(
+ agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentLifecycle>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadFacilityEquipmentLifecycleQueryOptions(agencyId,parentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadFacilityEquipmentConversionUrl = (agencyId: string,
+    parentId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/equipment-conversion`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment conversion evidence
+ */
+export const readFacilityEquipmentConversion = async (agencyId: string,
+    parentId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadFacilityEquipmentConversion200> => {
+
+  return customFetch<ReadFacilityEquipmentConversion200>(getReadFacilityEquipmentConversionUrl(agencyId,parentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadFacilityEquipmentConversionQueryKey = (agencyId: string,
+    parentId: string,) => {
+    return [
+    `/api/agencies/${agencyId}/facilities/${parentId}/equipment-conversion`
+    ] as const;
+    }
+
+
+export const getReadFacilityEquipmentConversionQueryOptions = <TData = Awaited<ReturnType<typeof readFacilityEquipmentConversion>>, TError = ErrorType<void>>(agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentConversion>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadFacilityEquipmentConversionQueryKey(agencyId,parentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readFacilityEquipmentConversion>>> = ({ signal }) => readFacilityEquipmentConversion(agencyId,parentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && parentId !== null && parentId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentConversion>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadFacilityEquipmentConversionQueryResult = NonNullable<Awaited<ReturnType<typeof readFacilityEquipmentConversion>>>
+export type ReadFacilityEquipmentConversionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read facility equipment conversion evidence
+ */
+
+export function useReadFacilityEquipmentConversion<TData = Awaited<ReturnType<typeof readFacilityEquipmentConversion>>, TError = ErrorType<void>>(
+ agencyId: string,
+    parentId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFacilityEquipmentConversion>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadFacilityEquipmentConversionQueryOptions(agencyId,parentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadStationNotesUrl = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/notes`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station notes
+ */
+export const readStationNotes = async (agencyId: string,
+    parentId: string,
+    stationId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadStationNotes200> => {
+
+  return customFetch<ReadStationNotes200>(getReadStationNotesUrl(agencyId,parentId,stationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadStationNotesQueryKey = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+    return [
+    `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/notes`
+    ] as const;
+    }
+
+
+export const getReadStationNotesQueryOptions = <TData = Awaited<ReturnType<typeof readStationNotes>>, TError = ErrorType<void>>(agencyId: string,
+    parentId: string,
+    stationId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStationNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadStationNotesQueryKey(agencyId,parentId,stationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readStationNotes>>> = ({ signal }) => readStationNotes(agencyId,parentId,stationId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && parentId !== null && parentId !== undefined && stationId !== null && stationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readStationNotes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadStationNotesQueryResult = NonNullable<Awaited<ReturnType<typeof readStationNotes>>>
+export type ReadStationNotesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List station notes
+ */
+
+export function useReadStationNotes<TData = Awaited<ReturnType<typeof readStationNotes>>, TError = ErrorType<void>>(
+ agencyId: string,
+    parentId: string,
+    stationId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readStationNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadStationNotesQueryOptions(agencyId,parentId,stationId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveStationNoteUrl = (agencyId: string,
+    parentId: string,
+    stationId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/facilities/${parentId}/${stationId}/notes`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save one station note by submission ID
+ */
+export const saveStationNote = async (agencyId: string,
+    parentId: string,
+    stationId: string,
+    saveStationNoteBody: SaveStationNoteBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveStationNote200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveStationNote200>(getSaveStationNoteUrl(agencyId,parentId,stationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveStationNoteBody)
+  }
+);}
+
+
+
+
+
+export const getSaveStationNoteMutationKey = () => ['saveStationNote'] as const;
+
+export const getSaveStationNoteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveStationNote>>, TError,SaveStationNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveStationNote>>, TError,SaveStationNoteMutationVariables, TContext> => {
+
+const mutationKey = getSaveStationNoteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveStationNote>>, SaveStationNoteMutationVariables> = (props) => {
+          const {agencyId,parentId,stationId,data} = props ?? {};
+
+          return  saveStationNote(agencyId,parentId,stationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveStationNoteMutationResult = NonNullable<Awaited<ReturnType<typeof saveStationNote>>>
+    export type SaveStationNoteMutationBody = BodyType<SaveStationNoteBody>
+    export type SaveStationNoteMutationError = ErrorType<void>
+    export type SaveStationNoteMutationVariables = {agencyId: string;parentId: string;stationId: string;data: BodyType<SaveStationNoteBody>}
+
+    /**
+ * @summary Save one station note by submission ID
+ */
+export const useSaveStationNote = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveStationNote>>, TError,SaveStationNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveStationNote>>,
+        TError,
+        SaveStationNoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveStationNoteMutationOptions(options));
+    }
+
+export const getReadSourceSnapshotUrl = (agencyId: string,
+    kind: string,
+    params?: ReadSourceSnapshotParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/${agencyId}/source-snapshots/${kind}?${stringifiedParams}` : `/api/agencies/${agencyId}/source-snapshots/${kind}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a source revision on the current identity
+ */
+export const readSourceSnapshot = async (agencyId: string,
+    kind: string,
+    params?: ReadSourceSnapshotParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadSourceSnapshot200> => {
+
+  return customFetch<ReadSourceSnapshot200>(getReadSourceSnapshotUrl(agencyId,kind,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadSourceSnapshotQueryKey = (agencyId: string,
+    kind: string,
+    params?: ReadSourceSnapshotParams,) => {
+    return [
+    `/api/agencies/${agencyId}/source-snapshots/${kind}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadSourceSnapshotQueryOptions = <TData = Awaited<ReturnType<typeof readSourceSnapshot>>, TError = ErrorType<void>>(agencyId: string,
+    kind: string,
+    params?: ReadSourceSnapshotParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readSourceSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadSourceSnapshotQueryKey(agencyId,kind,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readSourceSnapshot>>> = ({ signal }) => readSourceSnapshot(agencyId,kind,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined && kind !== null && kind !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readSourceSnapshot>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadSourceSnapshotQueryResult = NonNullable<Awaited<ReturnType<typeof readSourceSnapshot>>>
+export type ReadSourceSnapshotQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a source revision on the current identity
+ */
+
+export function useReadSourceSnapshot<TData = Awaited<ReturnType<typeof readSourceSnapshot>>, TError = ErrorType<void>>(
+ agencyId: string,
+    kind: string,
+    params?: ReadSourceSnapshotParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readSourceSnapshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadSourceSnapshotQueryOptions(agencyId,kind,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveSourceSnapshotUrl = (agencyId: string,
+    kind: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/source-snapshots/${kind}`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Store an attested CSV. Billing requires cohort and denialDefinition
+ */
+export const saveSourceSnapshot = async (agencyId: string,
+    kind: string,
+    saveSourceSnapshotBody: SaveSourceSnapshotBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveSourceSnapshot200 | SaveSourceSnapshot201> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveSourceSnapshot200 | SaveSourceSnapshot201>(getSaveSourceSnapshotUrl(agencyId,kind),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveSourceSnapshotBody)
+  }
+);}
+
+
+
+
+
+export const getSaveSourceSnapshotMutationKey = () => ['saveSourceSnapshot'] as const;
+
+export const getSaveSourceSnapshotMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSourceSnapshot>>, TError,SaveSourceSnapshotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSourceSnapshot>>, TError,SaveSourceSnapshotMutationVariables, TContext> => {
+
+const mutationKey = getSaveSourceSnapshotMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSourceSnapshot>>, SaveSourceSnapshotMutationVariables> = (props) => {
+          const {agencyId,kind,data} = props ?? {};
+
+          return  saveSourceSnapshot(agencyId,kind,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSourceSnapshotMutationResult = NonNullable<Awaited<ReturnType<typeof saveSourceSnapshot>>>
+    export type SaveSourceSnapshotMutationBody = BodyType<SaveSourceSnapshotBody>
+    export type SaveSourceSnapshotMutationError = ErrorType<void>
+    export type SaveSourceSnapshotMutationVariables = {agencyId: string;kind: string;data: BodyType<SaveSourceSnapshotBody>}
+
+    /**
+ * @summary Store an attested CSV. Billing requires cohort and denialDefinition
+ */
+export const useSaveSourceSnapshot = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSourceSnapshot>>, TError,SaveSourceSnapshotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveSourceSnapshot>>,
+        TError,
+        SaveSourceSnapshotMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveSourceSnapshotMutationOptions(options));
+    }
+
+export const getReadWorkingPipelineUrl = (agencyId: string,
+    params?: ReadWorkingPipelineParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/${agencyId}/working-pipeline?${stringifiedParams}` : `/api/agencies/${agencyId}/working-pipeline`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read the current account pipeline
+ */
+export const readWorkingPipeline = async (agencyId: string,
+    params?: ReadWorkingPipelineParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadWorkingPipeline200> => {
+
+  return customFetch<ReadWorkingPipeline200>(getReadWorkingPipelineUrl(agencyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadWorkingPipelineQueryKey = (agencyId: string,
+    params?: ReadWorkingPipelineParams,) => {
+    return [
+    `/api/agencies/${agencyId}/working-pipeline`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadWorkingPipelineQueryOptions = <TData = Awaited<ReturnType<typeof readWorkingPipeline>>, TError = ErrorType<void>>(agencyId: string,
+    params?: ReadWorkingPipelineParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readWorkingPipeline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadWorkingPipelineQueryKey(agencyId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readWorkingPipeline>>> = ({ signal }) => readWorkingPipeline(agencyId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agencyId !== null && agencyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readWorkingPipeline>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadWorkingPipelineQueryResult = NonNullable<Awaited<ReturnType<typeof readWorkingPipeline>>>
+export type ReadWorkingPipelineQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the current account pipeline
+ */
+
+export function useReadWorkingPipeline<TData = Awaited<ReturnType<typeof readWorkingPipeline>>, TError = ErrorType<void>>(
+ agencyId: string,
+    params?: ReadWorkingPipelineParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readWorkingPipeline>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadWorkingPipelineQueryOptions(agencyId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveWorkingPipelineUrl = (agencyId: string,) => {
+
+
+
+
+  return `/api/agencies/${agencyId}/working-pipeline`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save a confirmed pipeline revision
+ */
+export const saveWorkingPipeline = async (agencyId: string,
+    saveWorkingPipelineBody: SaveWorkingPipelineBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveWorkingPipeline200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveWorkingPipeline200>(getSaveWorkingPipelineUrl(agencyId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveWorkingPipelineBody)
+  }
+);}
+
+
+
+
+
+export const getSaveWorkingPipelineMutationKey = () => ['saveWorkingPipeline'] as const;
+
+export const getSaveWorkingPipelineMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveWorkingPipeline>>, TError,SaveWorkingPipelineMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveWorkingPipeline>>, TError,SaveWorkingPipelineMutationVariables, TContext> => {
+
+const mutationKey = getSaveWorkingPipelineMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveWorkingPipeline>>, SaveWorkingPipelineMutationVariables> = (props) => {
+          const {agencyId,data} = props ?? {};
+
+          return  saveWorkingPipeline(agencyId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveWorkingPipelineMutationResult = NonNullable<Awaited<ReturnType<typeof saveWorkingPipeline>>>
+    export type SaveWorkingPipelineMutationBody = BodyType<SaveWorkingPipelineBody>
+    export type SaveWorkingPipelineMutationError = ErrorType<void>
+    export type SaveWorkingPipelineMutationVariables = {agencyId: string;data: BodyType<SaveWorkingPipelineBody>}
+
+    /**
+ * @summary Save a confirmed pipeline revision
+ */
+export const useSaveWorkingPipeline = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveWorkingPipeline>>, TError,SaveWorkingPipelineMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveWorkingPipeline>>,
+        TError,
+        SaveWorkingPipelineMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveWorkingPipelineMutationOptions(options));
+    }
+
+export const getReadRetainedStateMapUrl = (state: string,) => {
+
+
+
+
+  return `/api/agencies/retained/${state}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a retained state map
+ */
+export const readRetainedStateMap = async (state: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadRetainedStateMap200> => {
+
+  return customFetch<ReadRetainedStateMap200>(getReadRetainedStateMapUrl(state),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadRetainedStateMapQueryKey = (state: string,) => {
+    return [
+    `/api/agencies/retained/${state}`
+    ] as const;
+    }
+
+
+export const getReadRetainedStateMapQueryOptions = <TData = Awaited<ReturnType<typeof readRetainedStateMap>>, TError = ErrorType<void>>(state: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readRetainedStateMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadRetainedStateMapQueryKey(state);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readRetainedStateMap>>> = ({ signal }) => readRetainedStateMap(state, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readRetainedStateMap>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadRetainedStateMapQueryResult = NonNullable<Awaited<ReturnType<typeof readRetainedStateMap>>>
+export type ReadRetainedStateMapQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a retained state map
+ */
+
+export function useReadRetainedStateMap<TData = Awaited<ReturnType<typeof readRetainedStateMap>>, TError = ErrorType<void>>(
+ state: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readRetainedStateMap>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadRetainedStateMapQueryOptions(state,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadRetainedProfileUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/agencies/retained/${state}/${slug}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read a retained profile
+ */
+export const readRetainedProfile = async (state: string,
+    slug: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadRetainedProfile200> => {
+
+  return customFetch<ReadRetainedProfile200>(getReadRetainedProfileUrl(state,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadRetainedProfileQueryKey = (state: string,
+    slug: string,) => {
+    return [
+    `/api/agencies/retained/${state}/${slug}`
+    ] as const;
+    }
+
+
+export const getReadRetainedProfileQueryOptions = <TData = Awaited<ReturnType<typeof readRetainedProfile>>, TError = ErrorType<void>>(state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readRetainedProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadRetainedProfileQueryKey(state,slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readRetainedProfile>>> = ({ signal }) => readRetainedProfile(state,slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined && slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readRetainedProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadRetainedProfileQueryResult = NonNullable<Awaited<ReturnType<typeof readRetainedProfile>>>
+export type ReadRetainedProfileQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read a retained profile
+ */
+
+export function useReadRetainedProfile<TData = Awaited<ReturnType<typeof readRetainedProfile>>, TError = ErrorType<void>>(
+ state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readRetainedProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadRetainedProfileQueryOptions(state,slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadReviewDirectoryUrl = (state: string,
+    params: ReadReviewDirectoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/retained/field/directory/${state}?${stringifiedParams}` : `/api/agencies/retained/field/directory/${state}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Supply topic, q, from and to including empty strings or use identity and optional family
+ */
+export const readReviewDirectory = async (state: string,
+    params: ReadReviewDirectoryParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadReviewDirectory200> => {
+
+  return customFetch<ReadReviewDirectory200>(getReadReviewDirectoryUrl(state,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadReviewDirectoryQueryKey = (state: string,
+    params?: ReadReviewDirectoryParams,) => {
+    return [
+    `/api/agencies/retained/field/directory/${state}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadReviewDirectoryQueryOptions = <TData = Awaited<ReturnType<typeof readReviewDirectory>>, TError = ErrorType<void>>(state: string,
+    params: ReadReviewDirectoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readReviewDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadReviewDirectoryQueryKey(state,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readReviewDirectory>>> = ({ signal }) => readReviewDirectory(state,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readReviewDirectory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadReviewDirectoryQueryResult = NonNullable<Awaited<ReturnType<typeof readReviewDirectory>>>
+export type ReadReviewDirectoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Supply topic, q, from and to including empty strings or use identity and optional family
+ */
+
+export function useReadReviewDirectory<TData = Awaited<ReturnType<typeof readReviewDirectory>>, TError = ErrorType<void>>(
+ state: string,
+    params: ReadReviewDirectoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readReviewDirectory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadReviewDirectoryQueryOptions(state,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadReviewQueueUrl = (state: string,
+    params: ReadReviewQueueParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/agencies/retained/field/queue/${state}?${stringifiedParams}` : `/api/agencies/retained/field/queue/${state}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Page through outstanding and completed tasks
+ */
+export const readReviewQueue = async (state: string,
+    params: ReadReviewQueueParams, options?: Parameters<typeof customFetch>[1]): Promise<ReadReviewQueue200> => {
+
+  return customFetch<ReadReviewQueue200>(getReadReviewQueueUrl(state,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadReviewQueueQueryKey = (state: string,
+    params?: ReadReviewQueueParams,) => {
+    return [
+    `/api/agencies/retained/field/queue/${state}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReadReviewQueueQueryOptions = <TData = Awaited<ReturnType<typeof readReviewQueue>>, TError = ErrorType<void>>(state: string,
+    params: ReadReviewQueueParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readReviewQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadReviewQueueQueryKey(state,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readReviewQueue>>> = ({ signal }) => readReviewQueue(state,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readReviewQueue>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadReviewQueueQueryResult = NonNullable<Awaited<ReturnType<typeof readReviewQueue>>>
+export type ReadReviewQueueQueryError = ErrorType<void>
+
+
+/**
+ * @summary Page through outstanding and completed tasks
+ */
+
+export function useReadReviewQueue<TData = Awaited<ReturnType<typeof readReviewQueue>>, TError = ErrorType<void>>(
+ state: string,
+    params: ReadReviewQueueParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readReviewQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadReviewQueueQueryOptions(state,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadFieldHistoryUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/agencies/retained/field/profile/${state}/${slug}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read review tasks and revision history
+ */
+export const readFieldHistory = async (state: string,
+    slug: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadFieldHistory200> => {
+
+  return customFetch<ReadFieldHistory200>(getReadFieldHistoryUrl(state,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadFieldHistoryQueryKey = (state: string,
+    slug: string,) => {
+    return [
+    `/api/agencies/retained/field/profile/${state}/${slug}`
+    ] as const;
+    }
+
+
+export const getReadFieldHistoryQueryOptions = <TData = Awaited<ReturnType<typeof readFieldHistory>>, TError = ErrorType<void>>(state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFieldHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadFieldHistoryQueryKey(state,slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readFieldHistory>>> = ({ signal }) => readFieldHistory(state,slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined && slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readFieldHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadFieldHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof readFieldHistory>>>
+export type ReadFieldHistoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read review tasks and revision history
+ */
+
+export function useReadFieldHistory<TData = Awaited<ReturnType<typeof readFieldHistory>>, TError = ErrorType<void>>(
+ state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readFieldHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadFieldHistoryQueryOptions(state,slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveFieldEntryUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/agencies/retained/field/profile/${state}/${slug}`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Append a validated field review
+ */
+export const saveFieldEntry = async (state: string,
+    slug: string,
+    saveFieldEntryBody: SaveFieldEntryBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveFieldEntry201> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveFieldEntry201>(getSaveFieldEntryUrl(state,slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveFieldEntryBody)
+  }
+);}
+
+
+
+
+
+export const getSaveFieldEntryMutationKey = () => ['saveFieldEntry'] as const;
+
+export const getSaveFieldEntryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveFieldEntry>>, TError,SaveFieldEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveFieldEntry>>, TError,SaveFieldEntryMutationVariables, TContext> => {
+
+const mutationKey = getSaveFieldEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveFieldEntry>>, SaveFieldEntryMutationVariables> = (props) => {
+          const {state,slug,data} = props ?? {};
+
+          return  saveFieldEntry(state,slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveFieldEntryMutationResult = NonNullable<Awaited<ReturnType<typeof saveFieldEntry>>>
+    export type SaveFieldEntryMutationBody = BodyType<SaveFieldEntryBody>
+    export type SaveFieldEntryMutationError = ErrorType<void>
+    export type SaveFieldEntryMutationVariables = {state: string;slug: string;data: BodyType<SaveFieldEntryBody>}
+
+    /**
+ * @summary Append a validated field review
+ */
+export const useSaveFieldEntry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveFieldEntry>>, TError,SaveFieldEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveFieldEntry>>,
+        TError,
+        SaveFieldEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveFieldEntryMutationOptions(options));
+    }
+
+export const getReadIdentityStatusUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/agencies/retained/identity/${state}/${slug}`
+}
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read current identity decision and action token
+ */
+export const readIdentityStatus = async (state: string,
+    slug: string, options?: Parameters<typeof customFetch>[1]): Promise<ReadIdentityStatus200> => {
+
+  return customFetch<ReadIdentityStatus200>(getReadIdentityStatusUrl(state,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadIdentityStatusQueryKey = (state: string,
+    slug: string,) => {
+    return [
+    `/api/agencies/retained/identity/${state}/${slug}`
+    ] as const;
+    }
+
+
+export const getReadIdentityStatusQueryOptions = <TData = Awaited<ReturnType<typeof readIdentityStatus>>, TError = ErrorType<void>>(state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readIdentityStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadIdentityStatusQueryKey(state,slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readIdentityStatus>>> = ({ signal }) => readIdentityStatus(state,slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined && slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readIdentityStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadIdentityStatusQueryResult = NonNullable<Awaited<ReturnType<typeof readIdentityStatus>>>
+export type ReadIdentityStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read current identity decision and action token
+ */
+
+export function useReadIdentityStatus<TData = Awaited<ReturnType<typeof readIdentityStatus>>, TError = ErrorType<void>>(
+ state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readIdentityStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadIdentityStatusQueryOptions(state,slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveIdentityDecisionUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/agencies/retained/identity/${state}/${slug}`
+}
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Link an exact identity or withdraw the active link
+ */
+export const saveIdentityDecision = async (state: string,
+    slug: string,
+    saveIdentityDecisionBody: SaveIdentityDecisionBody, options?: Parameters<typeof customFetch>[1]): Promise<SaveIdentityDecision201> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SaveIdentityDecision201>(getSaveIdentityDecisionUrl(state,slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(saveIdentityDecisionBody)
+  }
+);}
+
+
+
+
+
+export const getSaveIdentityDecisionMutationKey = () => ['saveIdentityDecision'] as const;
+
+export const getSaveIdentityDecisionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveIdentityDecision>>, TError,SaveIdentityDecisionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveIdentityDecision>>, TError,SaveIdentityDecisionMutationVariables, TContext> => {
+
+const mutationKey = getSaveIdentityDecisionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveIdentityDecision>>, SaveIdentityDecisionMutationVariables> = (props) => {
+          const {state,slug,data} = props ?? {};
+
+          return  saveIdentityDecision(state,slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveIdentityDecisionMutationResult = NonNullable<Awaited<ReturnType<typeof saveIdentityDecision>>>
+    export type SaveIdentityDecisionMutationBody = BodyType<SaveIdentityDecisionBody>
+    export type SaveIdentityDecisionMutationError = ErrorType<void>
+    export type SaveIdentityDecisionMutationVariables = {state: string;slug: string;data: BodyType<SaveIdentityDecisionBody>}
+
+    /**
+ * @summary Link an exact identity or withdraw the active link
+ */
+export const useSaveIdentityDecision = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveIdentityDecision>>, TError,SaveIdentityDecisionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveIdentityDecision>>,
+        TError,
+        SaveIdentityDecisionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveIdentityDecisionMutationOptions(options));
+    }
+
+export const getCheckCoreReadinessUrl = () => {
+
+
+
+
+  return `/api/readyz`
+}
+
+/**
+ * @summary Probe core storage without reading provider values
+ */
+export const checkCoreReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<CheckCoreReadiness200> => {
+
+  return customFetch<CheckCoreReadiness200>(getCheckCoreReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckCoreReadinessQueryKey = () => {
+    return [
+    `/api/readyz`
+    ] as const;
+    }
+
+
+export const getCheckCoreReadinessQueryOptions = <TData = Awaited<ReturnType<typeof checkCoreReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkCoreReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckCoreReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkCoreReadiness>>> = ({ signal }) => checkCoreReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkCoreReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckCoreReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof checkCoreReadiness>>>
+export type CheckCoreReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Probe core storage without reading provider values
+ */
+
+export function useCheckCoreReadiness<TData = Awaited<ReturnType<typeof checkCoreReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkCoreReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckCoreReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckWorkspaceReadinessUrl = () => {
+
+
+
+
+  return `/api/readyz/workspace`
+}
+
+/**
+ * @summary Probe workspace storage without reading provider values
+ */
+export const checkWorkspaceReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<CheckWorkspaceReadiness200> => {
+
+  return customFetch<CheckWorkspaceReadiness200>(getCheckWorkspaceReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckWorkspaceReadinessQueryKey = () => {
+    return [
+    `/api/readyz/workspace`
+    ] as const;
+    }
+
+
+export const getCheckWorkspaceReadinessQueryOptions = <TData = Awaited<ReturnType<typeof checkWorkspaceReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkWorkspaceReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckWorkspaceReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkWorkspaceReadiness>>> = ({ signal }) => checkWorkspaceReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkWorkspaceReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckWorkspaceReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof checkWorkspaceReadiness>>>
+export type CheckWorkspaceReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Probe workspace storage without reading provider values
+ */
+
+export function useCheckWorkspaceReadiness<TData = Awaited<ReturnType<typeof checkWorkspaceReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkWorkspaceReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckWorkspaceReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckRetainedReadinessUrl = () => {
+
+
+
+
+  return `/api/readyz/retained`
+}
+
+/**
+ * @summary Probe retained storage without reading provider values
+ */
+export const checkRetainedReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<CheckRetainedReadiness200> => {
+
+  return customFetch<CheckRetainedReadiness200>(getCheckRetainedReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckRetainedReadinessQueryKey = () => {
+    return [
+    `/api/readyz/retained`
+    ] as const;
+    }
+
+
+export const getCheckRetainedReadinessQueryOptions = <TData = Awaited<ReturnType<typeof checkRetainedReadiness>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkRetainedReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckRetainedReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkRetainedReadiness>>> = ({ signal }) => checkRetainedReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkRetainedReadiness>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckRetainedReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof checkRetainedReadiness>>>
+export type CheckRetainedReadinessQueryError = ErrorType<void>
+
+
+/**
+ * @summary Probe retained storage without reading provider values
+ */
+
+export function useCheckRetainedReadiness<TData = Awaited<ReturnType<typeof checkRetainedReadiness>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkRetainedReadiness>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckRetainedReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

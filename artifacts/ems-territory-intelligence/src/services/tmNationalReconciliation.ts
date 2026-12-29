@@ -2,7 +2,8 @@ import type { Agency } from '../types';
 import type { DirectoryProvider } from './providerCatalog';
 import { departmentKey, departmentProfile, profileSourceKey } from './departmentIdentity';
 import { loadProviderCatalog } from './providerCatalog';
-import { registryIdentityKey } from './registryAccountLink';
+import { routeIdentity } from '../../../../shared/retainedReconciliation.mjs';
+import { registryClaims, registryIdentityKey } from './registryAccountLink';
 
 export type TmDirectoryMatchStatus = 'linked' | 'needs-match' | 'ambiguous' | 'unresolved';
 
@@ -43,6 +44,9 @@ export interface TmDirectoryLoadResult {
 export type ProviderCatalogLoader = (state: string) => Promise<DirectoryProvider[]>;
 
 function directoryCanonicalKey(provider: DirectoryProvider): string | undefined {
+  const r=provider.ref;
+  // A reviewed alias may unify valid sources, never a location-only key.
+  if (!routeIdentity(r.state,r.source+'/'+r.id)) return undefined;
   const canonical = departmentProfile(provider.ref);
   if (canonical.source === 'regional-ems') return undefined;
   const key = profileSourceKey(canonical);
@@ -51,28 +55,41 @@ function directoryCanonicalKey(provider: DirectoryProvider): string | undefined 
     : undefined;
 }
 
-function savedCanonicalKey(agency: Agency): string | undefined {
-  const identity = agency.registryIdentity;
-  if (!identity || identity.stateCode.toUpperCase() !== agency.stateCode.toUpperCase()) return undefined;
-  const sourceKey = registryIdentityKey(identity);
-  if (!sourceKey) return undefined;
-  const canonicalKey = departmentKey(agency.stateCode.toUpperCase(), sourceKey) ?? sourceKey;
-  return `${agency.stateCode.toUpperCase()}:${canonicalKey}`;
+function claimsFor(agency:Agency){
+  const state=agency.stateCode.toUpperCase();
+  const claims=registryClaims(agency);
+  const direct=new Set(claims.keys);
+  const keys=new Set(direct);
+  if(agency.fdid)keys.add(registryIdentityKey({sourceName:'USFA NFDR',identifier:agency.fdid,stateCode:state})??'');
+  if(agency.npiNumber)keys.add(registryIdentityKey({sourceName:'NPPES',identifier:agency.npiNumber,stateCode:state})??'');
+  keys.delete('');
+  const blocked=claims.invalid.length>0||claims.conflicts.length>0||
+    new Set([...keys].map(k=>k.split(':')[0])).size!==keys.size;
+  const candidates=new Map<string,boolean>();
+  if(agency.registryIdentity&&agency.registryIdentity.stateCode.toUpperCase()!==state)return candidates;
+  for(const k of keys){
+    const key=state+':'+(departmentKey(state,k)??k);
+    candidates.set(key,!!candidates.get(key)||(!blocked&&direct.has(k)));
+  }
+  return candidates;
 }
 
 export function reconcileDirectoryProviders(
   providers: readonly DirectoryProvider[],
   savedAgencies: readonly Agency[],
 ): TmDirectoryReconciliation {
-  const savedByKey = new Map<string, Agency[]>();
+  const savedByKey = new Map<string, {id:string;eligible:boolean}[]>();
   for (const agency of savedAgencies) {
-    const key = savedCanonicalKey(agency);
-    if (!key) continue;
-    savedByKey.set(key, [...(savedByKey.get(key) ?? []), agency]);
+    for(const [key,eligible] of claimsFor(agency)){
+      savedByKey.set(key,[...(savedByKey.get(key)??[]),{id:agency.id,eligible}]);
+    }
   }
 
+  const frequency=new Map<string,number>();
   const directoryKeyCounts = new Map<string, number>();
   for (const provider of providers) {
+    const native=provider.ref.state+"/"+provider.ref.source+"/"+provider.ref.id;
+    frequency.set(native,(frequency.get(native)??0)+1);
     const key = directoryCanonicalKey(provider);
     if (key) directoryKeyCounts.set(key, (directoryKeyCounts.get(key) ?? 0) + 1);
   }
@@ -98,13 +115,13 @@ export function reconcileDirectoryProviders(
       return { routeKey, provider, status: 'unresolved' };
     }
     supportedRoutes += 1;
-    if (occurrence > 1) {
-      duplicateDirectoryRoutes += 1;
+    if ((frequency.get(sourceRoute)??0)>1) {
+      if(occurrence>1) duplicateDirectoryRoutes += 1;
       ambiguousRoutes += 1;
       return { routeKey, provider, canonicalKey: key, status: 'ambiguous' };
     }
     const matches = savedByKey.get(key) ?? [];
-    if (matches.length > 1) {
+    if (matches.length > 1 || matches[0]?.eligible===false) {
       ambiguousRoutes += 1;
       return { routeKey, provider, canonicalKey: key, status: 'ambiguous' };
     }

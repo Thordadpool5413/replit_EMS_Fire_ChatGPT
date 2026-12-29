@@ -62,4 +62,16 @@ router.get('/readyz/workspace', projections.length
   ? storageReadiness('workspace', sql.join(projections, sql` union all `))
   : makeReadinessHandler(async () => { throw new Error('Missing workspace schema'); }));
 
+// Keep the core application routable during staged installation. This probe
+// must pass separately before calling the retained workspace available.
+router.get('/readyz/retained', storageReadiness('workspace', sql`
+  select 1 from (
+    select state,slug,payload from atlas_private.profiles limit 0
+  ) as profiles
+  union all select 1 from (select state,payload from atlas_private.maps limit 0) as maps
+  union all select 1 from (select state,slug,task,topic,priority,label,name from atlas_field.tasks limit 0) as tasks
+  union all select 1 from (select state,slug,task,revision,entry,editor,recorded from atlas_field.reviews limit 0) as reviews
+  union all select 1 from (select state,slug,task,revision,entry,recorded from atlas_field.current_reviews limit 0) as latest
+  union all select 1 from (select state,slug,revision,agency_id,registry_key,saved_revision,decision,editor,recorded from atlas_field.identity_events limit 0) as decisions
+`));
 export default router;

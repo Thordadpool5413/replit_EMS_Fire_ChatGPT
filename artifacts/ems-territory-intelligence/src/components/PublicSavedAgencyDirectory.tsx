@@ -109,7 +109,7 @@ export function PublicSavedAgencyDirectory({ stateCode }: { stateCode?: string }
                       <div><dt>Public registry identifier</dt><dd>{row.registryIdentifier ?? "Not recorded"}</dd></div>
                       <div><dt>Organization</dt><dd>{row.name}</dd></div>
                       <div><dt>Discipline</dt><dd>{row.discipline ?? "Not recorded"}</dd></div>
-                      <div><dt>Service classification</dt><dd>{row.serviceClassification ?? "Not recorded"}</dd></div>
+                      <div><dt>Saved service designation</dt><dd>{row.serviceClassification ?? "See linked source reports"}</dd></div>
                       <div><dt>Business website</dt><dd>{row.website ? <a href={row.website} target="_blank" rel="noreferrer">{row.website}</a> : "Not recorded"}</dd></div>
                       <div><dt>Business address</dt><dd>{row.address ?? "Not recorded"}</dd></div>
                       <div><dt>City</dt><dd>{row.city ?? "Not recorded"}</dd></div>

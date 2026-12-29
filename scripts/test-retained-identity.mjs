@@ -108,7 +108,8 @@ test('registry priority, family totals and page evidence stay separate from save
  const npi={slug:'registry/nppes:1234567893'};
  const routes=[{slug:'location-1'},{slug:'neris/A'},route,{slug:'state-ems/456'},npi,{slug:'registry/nppes:1234567890'}];
  const point={slug:npi.slug,lat:0,lon:0,key:'one'};
- const {identityQueue}=moduleFactory(reconcile,createHash,{query:async(sql,[state,slugs])=>{
+ const {identityQueue}=moduleFactory(reconcile,createHash,{query:async(sql,[state,slugs]=[])=>{
+   if(sql.includes('to_regclass'))return {rows:[{ready:false}]};
    assert.equal(state,'OH');
    if(!slugs)return {rows:[{routes,saved:[]}]};
    assert.ok(slugs.length<=20);
@@ -218,4 +219,26 @@ test('claims and proposals cannot establish an operational designation, award or
  const service={observations:[{}],clinical:['ALS'],transport:['Transport']};
  assert.ok(sourceFields({service},h,[]).source.has('operations.level'));
  assert.equal(sourceFields({service:{...service,conflictingMedicalScope:true}},h,[]).blocked.size,2);
+});
+test('asset disputes leave a separate current observation searchable and countable',()=>{
+ const register={fields:{fleet:['units','model']},supplements:{fleet:['replacement','owner']},labels:{},topics:{}};
+ const a={task:'first',revision:1,entry:{topic:'fleet',model:'A',status:'confirmed',source:'Roster',observed:'2026-01-01'}};
+ const b={...a,task:'second',entry:{...a.entry,model:'B'}};
+ const dispute={task:'first',revision:2,entry:{topic:'fleet',status:'disputed'}};
+ const score=fieldCoverage(register,new Set(),new Set(),[dispute,b,a]);
+ assert.equal(score.confirmed,1);
+ assert.equal(score.groups[0].fields.find(f=>f.key==='fleet.model').separateDispute,true);
+ assert.equal(score.groups[0].fields.find(f=>f.key==='fleet.owner').status,'Gap');
+});
+test('keep cohorts, reporting dates and account payer observations separate',()=>{
+ const o={measureId:'a',scope:'provider',kind:'outcome',cohort:'Pediatric cases',numerator:0,denominator:8};
+ const p={detail:{evidence:{quality:[{clinicalObservation:o,format:'percent',reportingPeriod:'CY2025',label:'ROSC'}]}}};
+ const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'rejected'},medicaid:{status:'fulfilled',value:[{year:'2024',paidCents:125}]}};
+ const r=sourceFields(p,h,[]);
+ assert.deepEqual([...r.values.get('finance.amount')],['1.25']);
+ assert.deepEqual([...r.values.get('outcome.numerator')],['0']);
+ assert.ok(r.source.has('outcome.population'));
+ assert.deepEqual([...r.values.get('outcome.start')],['2025-01-01']);
+ o.denominator=null;
+ assert.ok(!sourceFields(p,h,[]).source.has('outcome.numerator'));
 });

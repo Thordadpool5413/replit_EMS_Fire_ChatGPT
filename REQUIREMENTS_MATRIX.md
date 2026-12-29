@@ -406,3 +406,7 @@ Use the native profile route and original NPI for retained Medicare and Medicaid
 ## Phase 14 · Private provider evidence
 
 Use an authorized comparison session. Count each checklist key once and use the latest revision per task. Exclude disputes, missing values and proposals from support. Historical billing does not establish service authority. Preserve the original jurisdiction of each regional lead.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+Provider delivery is partial. Saved identity and directory URLs now join on a single supported state and native key. A duplicated route, conflicting identifier, stale decision or location-only ID cannot certify an agency. Guest notes remain device-scoped. API route coverage is testable separately from authorization, provider attribution, database readiness and deployment. Historical payer payments, awarded amounts, operator responsibility, active inventory and replacement plans have separate evidence requirements.

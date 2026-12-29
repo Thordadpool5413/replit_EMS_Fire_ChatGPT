@@ -5414,6 +5414,12 @@
       "providerRecordTrust.test.ts"
     ]
   },
+  "publicProviderDelivery": {
+    "accounts": "GET /api/public-agencies supplies a paginated directory. GET /api/public-agencies/profile requires an exact state, registry family and identifier.",
+    "profile": "ProviderEvidenceSummary reads the same published files for saved-account cards and registry pages. PrivateProviderPanel lists source values separately from TM checks. Registry and payer history stay scoped to the source.",
+    "activity": "PublicFieldworkDashboard holds visitor tasks, notes and planning in local browser storage.",
+    "checks": "scripts/verify-provider-delivery.mts reconciles routes against identity, clinical, eligibility and service evidence and audits national source dispositions."
+  },
   "protectedWorkspace": {
     "providerReview": "PrivateProviderPanel combines directory targets, reported operations, official credentials, funding, medical direction and latest field reports. Checklist coverage excludes disputed fields. Authenticated comparison only.",
     "sourceHistory": "PrivateSourceReview and privateSourceHistory use retained organization billing, registry profiles, USFA operations and NERIS snapshots within the signed-in comparison. Payer amounts remain at billing NPI scope. Excluded from public coverage.",

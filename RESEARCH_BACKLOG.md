@@ -388,3 +388,7 @@ Open items include overlapping payer arrangements, missing annual observations, 
 ## Phase 14 · Private provider evidence
 
 Resolve outstanding operator identities only with explicit source relationships. Rehearse the protected schema on a verified isolated copy before validating live viewer and editor access. Preserve unavailable review totals as unknown.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The retained national reconciliation reports 100,771 open source records, including 852 billing records with neither state nor route. Keep 90,380 identity gaps, 8,382 conflicts, 1,654 ambiguous records, 280 geography gaps and 75 reviews in their source queues. Do not create a fictitious operator from an address or payer ID. The 11,051 saved-account gaps require current account-by-account comparison, including 804 regional and 210 location-only records requiring a separate crosswalk. Restore a verified private dataset on an isolated target before running scripts/atlas-phase14-install.sql. Recheck the retained probe after installation.

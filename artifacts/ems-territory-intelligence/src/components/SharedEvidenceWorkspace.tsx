@@ -15,16 +15,15 @@ const message = (e: unknown) => e instanceof Error ? e.message : 'The request co
 
 export function SharedEvidenceWorkspace({ agencies, view='research', onOpenAgency }: { agencies: Agency[]; view?:'research'|'map'; onOpenAgency?:(a:Agency)=>void }) {
   const [session, setSession] = useState<EvidenceSession>();
-  const { user, isLoading, isAuthenticated, login, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const [error, setError] = useState('');
+  if (isLoading || !user) return null;
   return <section className="pi-surface p-4 min-w-0 space-y-3" aria-label="ATLAS shared evidence">
     <h2 className="font-semibold">{view==='map'?'ATLAS reviewed intelligence map':'ATLAS shared evidence'}</h2>
     <p className="text-sm">A controlled team library for public, dated agency documents. Local evidence remains local until explicitly published. Shared entries are user-reported observations, not independently verified facts.</p>
-    {!evidenceEnabled ? <p role="status" className="text-sm">Not enabled. An administrator must configure verified sign-in and grant workspace membership in Replit. No shared data is read or written.</p> :
+    {!evidenceEnabled ? <p role="status" className="text-sm">Shared evidence is not enabled for this workspace. No shared data is read or written.</p> :
       !session ? <button type="button" className="workspace-button" onClick={() => { try { setSession(openEvidenceSession()); } catch (e) { setError(message(e)); } }}>Open shared workspace</button> :
-      isLoading ? <p role="status">Checking sign-in…</p> :
-      !isAuthenticated || !user ? <button type="button" className="workspace-button" onClick={login}>Sign in</button> :
-      <><div className="flex flex-wrap items-center gap-2"><span className="text-sm break-all">{user.email ?? 'Signed-in member'}</span><button type="button" className="workspace-button" onClick={() => { endWorkspace(true); logout(); }}>Sign out</button></div>
+      <><div className="flex flex-wrap items-center gap-2"><span className="text-sm break-all">{user.email ?? 'Signed-in member'}</span><button type="button" className="workspace-button" onClick={() => { setSession(undefined); endWorkspace(true); logout(); }}>Sign out</button></div>
       <MemberWorkspace key={user.id} session={session} user={user} agencies={agencies} view={view} onOpenAgency={onOpenAgency}/></>}
     {error && <p role="alert" className="text-sm break-words">{error}</p>}
   </section>;

@@ -91,6 +91,10 @@ router.get("/auth/user", (req, res) => {
 
 router.get("/login", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
+  if (req.isAuthenticated()) {
+    res.redirect(safeReturnTo(req.query.returnTo));
+    return;
+  }
   try {
     const config = await getOidcConfig();
     const callbackUrl = `${getOrigin(req)}/api/callback`;
@@ -103,7 +107,6 @@ router.get("/login", async (req, res) => {
       scope: "openid email profile offline_access",
       code_challenge: codeChallenge,
       code_challenge_method: "S256",
-      prompt: "login consent",
       state,
       nonce,
     });

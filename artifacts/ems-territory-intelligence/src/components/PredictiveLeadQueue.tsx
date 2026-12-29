@@ -75,9 +75,9 @@ interface PredictiveLeadQueueProps {
   directoryStatus?: { stateCode: string; status: 'loading' | 'ready' | 'unavailable' };
   onSelectAgency: (agency: Agency) => void;
   onPreviewAgency?: (agency: Agency) => void;
-  onToggleRoute: (agencyId: string) => void;
-  onToggleBookmark: (agencyId: string) => void;
-  onUpdateStage: (agencyId: string, stage: LeadStage) => void;
+  onToggleRoute?: (agencyId: string) => void;
+  onToggleBookmark?: (agencyId: string) => void;
+  onUpdateStage?: (agencyId: string, stage: LeadStage) => void;
   onOpenRfpGenerator?: (agency: Agency) => void;
   onOpenDataLineage?: (agency: Agency) => void;
   onAddAgency?: (agency: Agency) => void|Promise<void>;
@@ -874,7 +874,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                  <div className="space-y-2">
                    <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <button
+                      {onToggleBookmark && <button
                         onClick={(e) => {
                           e.stopPropagation();
                           onToggleBookmark(agency.id);
@@ -883,7 +883,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                         title="Save to Watchlist"
                       >
                         <Bookmark className={`w-4 h-4 ${agency.isBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
-                      </button>
+                      </button>}
 
                       <div className="min-w-0">
                         {/* Clean Metadata Strip */}
@@ -1124,14 +1124,14 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Sales Stage Select */}
-                  <select
+                  {onUpdateStage && <select
                     value={agency.zollOpportunity.salesStage}
                     title={agency.zollOpportunity.salesStage}
                     onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
                     className="h-8 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:border-[#1E3A8A] cursor-pointer"
                   >
                     {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                  </select>}
 
                   {/* Action Group */}
                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 justify-end">
@@ -1161,7 +1161,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                          >
                            Quick Preview
                          </button>
-                         <button
+                          {onToggleRoute && <button
                            type="button"
                            onClick={() => onToggleRoute(agency.id)}
                            className={`flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-xs font-medium cursor-pointer ${
@@ -1172,7 +1172,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                            title={agency.inDayRoute ? 'Remove from today\'s driving itinerary' : 'Add to today\'s driving itinerary'}
                          >
                            {agency.inDayRoute ? 'Remove from route' : 'Add to route'}
-                         </button>
+                          </button>}
                        </div>
                      </details>
                     <button
@@ -1286,8 +1286,8 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                             Target: <strong className="text-slate-700 dark:text-slate-200">{agency.zollOpportunity.primaryTargetProduct}</strong>
                           </div>
 
-                          {/* Instant Stage Progression Controls */}
-                          <div
+                          {/* Private stage controls are not rendered in public browsing. */}
+                          {onUpdateStage && <div
                             className="pt-1.5 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-1.5"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -1311,7 +1311,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                                 <ArrowRight className="w-2.5 h-2.5" />
                               </button>
                             )}
-                          </div>
+                          </div>}
                         </div>
                       );
                     })}
@@ -1409,7 +1409,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                       {/* Agency Name & Location */}
                       <td className="py-2.5 px-4">
                         <div className="flex items-start gap-2">
-                          <button
+                          {onToggleBookmark && <button
                             onClick={(e) => {
                               e.stopPropagation();
                               onToggleBookmark(agency.id);
@@ -1418,7 +1418,7 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
                             title="Bookmark Lead"
                           >
                             <Bookmark className={`w-3.5 h-3.5 ${agency.isBookmarked ? 'fill-amber-400 text-amber-500' : ''}`} />
-                          </button>
+                          </button>}
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-white group-hover:text-[#1E3A8A] dark:group-hover:text-blue-400 transition-colors">
                               {agency.name}
@@ -1496,13 +1496,13 @@ export const PredictiveLeadQueue: React.FC<PredictiveLeadQueueProps> = ({
 
                       {/* Stage Dropdown */}
                       <td className="py-2.5 px-3 hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
-                        <select
+                        {onUpdateStage && <select
                           value={agency.zollOpportunity.salesStage}
                           onChange={(e) => onUpdateStage(agency.id, e.target.value as LeadStage)}
                           className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-[#1E3A8A] font-medium cursor-pointer"
                         >
                           {stages.map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
+                        </select>}
                       </td>
 
                       {/* Row Actions */}

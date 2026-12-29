@@ -16,21 +16,62 @@ const snapshot = `SELECT
    'sourceRecordAssociations',payload->'sourceRecordAssociations'))),'[]')
   FROM agency_records WHERE state_code=$1) AS saved`;
 
-// State-scoped queue, independent of the availability of the review writer.
-// Only projected identifiers are compared. No saved account ID leaves this function.
-export async function identityQueue(state:string,filter:string,page:number) {
+const queueDetails = `SELECT slug,payload->'sections' AS sections,payload->'points' AS points
+ FROM atlas_private.profiles WHERE state=$1 AND slug=ANY($2::text[])
+ AND (NOT (payload ? 'state') OR payload->>'state'=state)
+ AND (NOT (payload ? 'slug') OR payload->>'slug'=slug)`;
+const families=['NPI','STATE-EMS','FDID','NERIS','other'];
+function directorySummary(row:{slug:string;sections:unknown;points:unknown}) {
+  const sites=Array.isArray(row.points)?new Set(row.points.filter(p=>p?.slug===row.slug&&
+    typeof p.key==='string'&&p.key.trim()&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&
+    Number.isFinite(p.lon)&&Math.abs(p.lon)<=180).map(p=>p.key)).size:null;
+  const sections=Array.isArray(row.sections)?row.sections.flatMap(s=>{
+    if(typeof s?.title!=='string'||!s.title.trim()||!Array.isArray(s.items))return [];
+    const count=s.items.filter((x:unknown)=>typeof x==='string'&&x.trim()).length;
+    return count?[{title:s.title.trim().slice(0,100),count}]:[];
+  }):null;
+  // Co-occurrence is a reading aid, never a payment, owner or service claim.
+  const npi=/^registry\/nppes:(\d{10})$/.exec(row.slug)?.[1];
+  const years=new Set<string>();
+  if(npi&&Array.isArray(row.sections)){
+    for(const section of row.sections){
+      if(typeof section?.title!=='string'||!Array.isArray(section.items))continue;
+      for(const item of section.items){
+        if(typeof item!=='string'||!/billing|medicare|medicaid|payer|claim/i.test(section.title+' '+item))continue;
+        if(!item.match(/\d+/g)?.includes(npi))continue;
+        for(const year of item.match(/\b(?:19|20)\d{2}\b/g)??[])years.add(year);
+      }
+    }
+  }
+  return {sites,sections,yearMentions:npi&&sections?[...years].sort():null};
+}
+
+// Compare all identifiers before filtering so a single page cannot hide collisions.
+export async function identityQueue(state:string,filter:string,page:number,family='all') {
   const result=await pool.query(snapshot,[state]);
   const {routes,saved}:{routes:{slug:string;name?:string}[];saved:Saved[]}=result.rows[0];
   const {entries,unmatched}=reconcile(state,routes,saved);
   const counts:Record<string,number>={};
-  const selected:{slug:string;name:string;status:string}[]=[];
+  const unresolved:Record<string,number>=Object.fromEntries(families.map(k=>[k,0]));
+  const selected:{slug:string;name:string;status:string;family:string;key?:string}[]=[];
   for(const [index,row] of entries.entries()){
     counts[row.status]=(counts[row.status]||0)+1;
+    const prefix=row.key?.split(':')[0];
+    const source=prefix&&families.includes(prefix)?prefix:'other';
+    if(row.status!=='exact')unresolved[source]++;
     if(filter==='exceptions'?row.status==='exact':row.status!==filter)continue;
-    selected.push({slug:row.slug,name:routes[index].name||row.slug,status:row.status});
+    if(family==='priority'?source==='other':family!=='all'&&family!==source)continue;
+    selected.push({slug:row.slug,name:routes[index].name||row.slug,status:row.status,family:source,key:row.key});
   }
-  return {state,counts,total:selected.length,profiles:routes.length,saved:saved.length,
-    unmatched:unmatched.length,items:selected.slice(page*20,page*20+20)};
+  selected.sort((a,b)=>families.indexOf(a.family)-families.indexOf(b.family));
+  const window=selected.slice(page*20,page*20+20);
+  const details=new Map<string,ReturnType<typeof directorySummary>>();
+  if(window.length){
+    const rows=await pool.query(queueDetails,[state,window.map(item=>item.slug)]);
+    for(const row of rows.rows)details.set(row.slug,directorySummary(row));
+  }
+  return {state,counts,unresolved,total:selected.length,profiles:routes.length,saved:saved.length,
+    unmatched:unmatched.length,items:window.map(item=>({...item,summary:details.get(item.slug)??null}))};
 }
 
 type Saved={id:string;revision:number;payload:Record<string,unknown>};

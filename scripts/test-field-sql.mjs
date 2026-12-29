@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const code=read('artifacts/api-server/src/routes/fieldReview.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
 const {directory,listing,history,insert}=Function(stripTypeScriptTypes(code)+';return {directory,listing,history,insert}')();
 const identityCode=read('artifacts/api-server/src/routes/retainedIdentity.ts').replace(/^import .*;$/gm,'').replace(/^export /gm,'');
-const {snapshot,latest,append,coreReports}=Function(stripTypeScriptTypes(identityCode)+';return {snapshot,latest,append,coreReports}')();
+const {snapshot,latest,append,coreReports,queueDetails}=Function(stripTypeScriptTypes(identityCode)+';return {snapshot,latest,append,coreReports,queueDetails}')();
 const rehearsal=read('scripts/atlas-private-rehearsal.sql').replace(/^\\ir (atlas-[a-z-]+\.sql)$/gm,(_,file)=>read('scripts/'+file));
 const output=String.raw`
 ${rehearsal}
@@ -19,6 +19,9 @@ INSERT INTO atlas_private.profiles VALUES ('FL','registry/example','{"name":"Fix
 ${read('scripts/atlas-retained-links.sql')}
 CREATE TEMPORARY TABLE agency_records(id text,revision integer,state_code text,payload jsonb);
 PREPARE state_snapshot(text) AS ${snapshot};
+PREPARE page_details(text,text[]) AS ${queueDetails};
+EXECUTE page_details('FL',ARRAY['registry/example']) \gset detail_
+SELECT 1 / (jsonb_array_length(:'detail_points'::jsonb)=2)::integer;
 PREPARE link(text,text,integer,text,text,integer,text,text) AS ${append};
 PREPARE decision(text,text) AS ${latest};
 EXECUTE state_snapshot('FL') \gset state_

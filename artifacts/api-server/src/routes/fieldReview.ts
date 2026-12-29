@@ -219,11 +219,12 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
    if(typeof state!=="string"||!(states.has(state)||(!slug&&state==="ALL"))){res.sendStatus(404);return;}
    try{
      if(!slug){
-       const {topic,page,identity}=req.query;
+       const {topic,page,identity,family="all"}=req.query;
        if(directoryView && identity!==undefined){
-         if(state==='ALL'||typeof identity!=='string'||!['exceptions','unlinked','held','ambiguous','duplicate','exact','unsupported'].includes(identity)||
+         if(typeof family!=='string'||!['all','priority','NPI','STATE-EMS','FDID','NERIS','other'].includes(family)||
+            state==='ALL'||typeof identity!=='string'||!['exceptions','unlinked','held','ambiguous','duplicate','exact','unsupported'].includes(identity)||
             typeof page!=='string'||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}
-         res.json(await identityQueue(state,identity,Number(page)));return;
+         res.json(await identityQueue(state,identity,Number(page),family));return;
        }
        if(typeof topic!=="string"||!(topic==="all"||Object.hasOwn(fields,topic))||
           typeof page!=="string"||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}

@@ -6,6 +6,10 @@ import { recordImportRun } from './services/importRunStore';
 import { FollowUpWorkspace } from './components/FollowUpWorkspace';
 import { useTerritoryAlerts } from './hooks/useTerritoryAlerts';
 import { WorkspaceHub } from './components/WorkspaceHub';
+import { usePublicFieldwork } from './hooks/usePublicFieldwork';
+import type { PublicDirectoryProvider } from './services/publicFieldwork';
+import { workspaceId } from './services/privateSession';
+import { parseProviderProfileRef, providerProfileHref } from './navigation/providerProfileUrl';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -88,6 +92,7 @@ const PredictiveWeightsModal = React.lazy(() => import('./components/PredictiveW
 const PublicHealthcareExplorer = React.lazy(() => import('./components/PublicHealthcareExplorer').then((module) => ({ default: module.PublicHealthcareExplorer })));
 const AfgGrantsTracker = React.lazy(() => import('./components/AfgGrantsTracker').then((module) => ({ default: module.AfgGrantsTracker })));
 const FieldModeView = React.lazy(() => import('./components/FieldModeView').then((module) => ({ default: module.FieldModeView })));
+const PublicFieldworkDashboard = React.lazy(() => import('./components/PublicFieldworkDashboard').then((module) => ({ default: module.PublicFieldworkDashboard })));
 const ContractExpirationCalendar = React.lazy(() => import('./components/ContractExpirationCalendar').then((module) => ({ default: module.ContractExpirationCalendar })));
 const RfpSpecGeneratorModal = React.lazy(() => import('./components/RfpSpecGeneratorModal').then((module) => ({ default: module.RfpSpecGeneratorModal })));
 const CloudBackupResilienceView = React.lazy(() => import('./components/CloudBackupResilienceView').then((module) => ({ default: module.CloudBackupResilienceView })));
@@ -195,6 +200,16 @@ export default function App() {
   });
 
   const { agencies, scopeStatus, retryScopes } = useDevelopmentAgencyScopes(loadedAgencies);
+  const hasWorkspaceMembership = Boolean(workspaceId());
+  const deviceFieldwork = usePublicFieldwork(!hasWorkspaceMembership);
+  const addDirectoryProviderToDevice = useCallback((provider: PublicDirectoryProvider) => {
+    if (!hasWorkspaceMembership) deviceFieldwork.addProvider(provider);
+  }, [deviceFieldwork.addProvider, hasWorkspaceMembership]);
+  const openDeviceFieldworkProvider = useCallback((providerId: string) => {
+    if (hasWorkspaceMembership) return;
+    const reference = parseProviderProfileRef(providerId);
+    if (reference) window.location.assign(providerProfileHref(reference));
+  }, [hasWorkspaceMembership]);
   const [outbox, setOutbox] = useState<SyncOutboxItem[]>(() => loadStoredOutbox().filter(i => (i.status === 'PENDING' || i.status === 'FAILED')));
   const [weights, setWeights] = useState<PredictiveWeights>(loadStoredWeights);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -249,9 +264,11 @@ export default function App() {
   }, [themeMode, usesDarkColorScheme]);
   
   // Navigation & Modals - Open with Central Home & Guided Onboarding Hub by default
-  const [activeTab, setActiveTab] = useState<string>(
-    initialTerritoryUrl.hasTerritorySelection ? 'states_directory' : 'home',
-  );
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab === 'tm_dashboard' || requestedTab === 'field') return requestedTab;
+    return initialTerritoryUrl.hasTerritorySelection ? 'states_directory' : 'home';
+  });
   const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
   const [comparisonAgencyIds, setComparisonAgencyIds] = useState<string[]>([]);
   const [isAgencyComparisonOpen, setIsAgencyComparisonOpen] = useState(false);
@@ -1347,16 +1364,32 @@ export default function App() {
         {/* TM Mobile Dashboard (Field Cockpit) */}
         {activeTab === 'tm_dashboard' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <ZollMobileDashboard
-              agencies={agencies}
-              weights={weights}
-              onSelectAgency={handleOpenAgencyProfile}
-              onUpdateStage={handleUpdateStage}
-              onNavigateTab={handleNavigateTab}
-              isOnline={isOnline}
-              toggleNetwork={handleCheckConnectivity}
-              outbox={outbox}
-            />
+            {!hasWorkspaceMembership ? (
+              <PublicFieldworkDashboard
+                items={deviceFieldwork.items}
+                storageError={deviceFieldwork.error}
+                catalogStatus={scopeStatus}
+                onRetryCatalog={retryScopes}
+                onAddDirectoryProvider={addDirectoryProviderToDevice}
+                deviceProviderIds={deviceFieldwork.providerIds}
+                onOpenProvider={openDeviceFieldworkProvider}
+                onAddNote={deviceFieldwork.addNote}
+                onAddFollowUp={deviceFieldwork.addFollowUp}
+                onToggleFollowUp={deviceFieldwork.toggleFollowUp}
+                onRemoveProvider={deviceFieldwork.removeProvider}
+              />
+            ) : (
+              <ZollMobileDashboard
+                agencies={agencies}
+                weights={weights}
+                onSelectAgency={handleOpenAgencyProfile}
+                onUpdateStage={handleUpdateStage}
+                onNavigateTab={handleNavigateTab}
+                isOnline={isOnline}
+                toggleNetwork={handleCheckConnectivity}
+                outbox={outbox}
+              />
+            )}
           </div>
         )}
 
@@ -1711,27 +1744,43 @@ export default function App() {
         {/* Field Mode & Day Route Planner (My Work Workspace) */}
         {activeTab === 'field' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <FieldModeView
-              agencies={agencies}
-              onSelectAgency={handleOpenAgencyProfile}
-              onAddFieldNote={handleAddFieldNote}
-              onUpdateStage={handleUpdateStage}
-              isOnline={isOnline}
-              toggleNetwork={handleCheckConnectivity}
-              outbox={outbox}
-              triggerManualSync={handleManualSync}
-              isSyncing={isSyncing}
-              activeAccount={currentActive}
-              globalState={globalState}
-              globalCounty={globalCounty}
-              globalCity={globalCity}
-              globalCategory={globalCategory}
-              onNavigateTab={handleNavigateTab}
-              comparedAgencyIds={comparisonAgencyIds}
-              onToggleAgencyComparison={handleToggleAgencyComparison}
-            >
-            <FollowUpWorkspace agencies={agencies} onUpdate={updateFollowUp} onCreate={createFollowUp} onOpen={handleOpenAgencyProfile} />
-            </FieldModeView>
+            {!hasWorkspaceMembership ? (
+              <PublicFieldworkDashboard
+                items={deviceFieldwork.items}
+                storageError={deviceFieldwork.error}
+                catalogStatus={scopeStatus}
+                onRetryCatalog={retryScopes}
+                onAddDirectoryProvider={addDirectoryProviderToDevice}
+                deviceProviderIds={deviceFieldwork.providerIds}
+                onOpenProvider={openDeviceFieldworkProvider}
+                onAddNote={deviceFieldwork.addNote}
+                onAddFollowUp={deviceFieldwork.addFollowUp}
+                onToggleFollowUp={deviceFieldwork.toggleFollowUp}
+                onRemoveProvider={deviceFieldwork.removeProvider}
+              />
+            ) : (
+              <FieldModeView
+                agencies={agencies}
+                onSelectAgency={handleOpenAgencyProfile}
+                onAddFieldNote={handleAddFieldNote}
+                onUpdateStage={handleUpdateStage}
+                isOnline={isOnline}
+                toggleNetwork={handleCheckConnectivity}
+                outbox={outbox}
+                triggerManualSync={handleManualSync}
+                isSyncing={isSyncing}
+                activeAccount={currentActive}
+                globalState={globalState}
+                globalCounty={globalCounty}
+                globalCity={globalCity}
+                globalCategory={globalCategory}
+                onNavigateTab={handleNavigateTab}
+                comparedAgencyIds={comparisonAgencyIds}
+                onToggleAgencyComparison={handleToggleAgencyComparison}
+              >
+                <FollowUpWorkspace agencies={agencies} onUpdate={updateFollowUp} onCreate={createFollowUp} onOpen={handleOpenAgencyProfile} />
+              </FieldModeView>
+            )}
           </div>
         )}
 

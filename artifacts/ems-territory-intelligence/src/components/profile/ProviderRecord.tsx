@@ -38,7 +38,7 @@ import { addressText } from '../../services/providerLocationContract';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
-import { workspaceRole } from '../../services/privateSession';
+import { workspaceId } from '../../services/privateSession';
 import { usePublicFieldwork } from '../../hooks/usePublicFieldwork';
 import { providerContactCorroboration } from '../../services/professionalContacts';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
@@ -269,7 +269,7 @@ function Claims({ brief, evidence, loading, unavailable }: {
 export default function ProviderRecord({ reference, isGuest }: { reference: string; isGuest?: boolean }) {
   const ref = parseProviderProfileRef(reference);
   const [section, setSection] = useState(selectedSection);
-  const guest = isGuest ?? !workspaceRole();
+  const guest = isGuest ?? !workspaceId();
   const deviceFieldwork = usePublicFieldwork(guest);
   useEffect(() => {
     const change = () => {

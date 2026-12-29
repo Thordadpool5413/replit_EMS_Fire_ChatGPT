@@ -294,7 +294,7 @@ export const PublicFieldworkDashboard = ({
             scope={{ state, countyFips: '', city: '', zip: '', category: 'all', query }}
             agencies={[]}
             onState={setState}
-            onOpen={() => undefined}
+            onOpen={(provider) => onOpenProvider(provider.id)}
             onAddToDevice={onAddDirectoryProvider}
             deviceProviderIds={deviceProviderIds}
             catalogStatus={catalogStatus}

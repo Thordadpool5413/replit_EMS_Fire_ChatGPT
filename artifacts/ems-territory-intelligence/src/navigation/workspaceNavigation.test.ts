@@ -204,9 +204,23 @@ test('field dashboard opens Routes & notes and keeps visit actions there', () =>
   const app = readSource('App.tsx');
   const dashboard = readSource('components/ZollMobileDashboard.tsx');
   const routesAndNotes = readSource('components/FieldModeView.tsx');
+  const guestDashboard = readSource('components/PublicFieldworkDashboard.tsx');
+  const deviceStore = readSource('services/publicFieldwork.ts');
+  const providerProfile = readSource('components/profile/ProviderRecord.tsx');
+  const staffAccess = readSource('components/AgencyWorkspaceAccess.tsx');
 
-  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?<ZollMobileDashboard/);
-  assert.match(app, /activeTab === 'field'[\s\S]*?<FieldModeView/);
+  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?!hasWorkspaceMembership \? \([\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \(\s*<ZollMobileDashboard/);
+  assert.match(app, /activeTab === 'field'[\s\S]*?!hasWorkspaceMembership \? \([\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \(\s*<FieldModeView/);
+  assert.match(app, /usePublicFieldwork\(!hasWorkspaceMembership\)/);
+  assert.match(app, /requestedTab === 'tm_dashboard' \|\| requestedTab === 'field'/);
+  assert.match(guestDashboard, /Save note on this device/);
+  assert.match(guestDashboard, /Schedule a follow-up/);
+  assert.match(guestDashboard, /onOpen=\{\(provider\) => onOpenProvider\(provider\.id\)\}/);
+  assert.match(providerProfile, /button-add-profile-to-device-worklist/);
+  assert.match(providerProfile, /workspaceId\(\)/);
+  assert.match(deviceStore, /window\.localStorage/);
+  assert.doesNotMatch(deviceStore, /\bfetch\s*\(/);
+  assert.match(staffAccess, /<details>/);
   assert.match(dashboard, /onClick=\{\(\) => onNavigateTab\('field'\)\}/);
   assert.match(dashboard, /Open Routes & notes/);
   assert.doesNotMatch(dashboard, /toggleRoute|onAddFieldNote|handleQuickLog|setQuickNoteAgencyId/);

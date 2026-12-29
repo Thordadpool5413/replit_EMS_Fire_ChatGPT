@@ -1630,3 +1630,22 @@ export type CheckWorkspaceReadiness200 = { [key: string]: unknown };
 
 export type CheckRetainedReadiness200 = { [key: string]: unknown };
 
+export type GetGuestStateLocations200PointsItem = { [key: string]: unknown };
+
+export type GetGuestStateLocations200 = {
+  state: string;
+  points: GetGuestStateLocations200PointsItem[];
+};
+
+export type GetGuestProviderEdition200SectionsItem = { [key: string]: unknown };
+
+export type GetGuestProviderEdition200PointsItem = { [key: string]: unknown };
+
+export type GetGuestProviderEdition200 = {
+  state: string;
+  slug: string;
+  name: string;
+  sections: GetGuestProviderEdition200SectionsItem[];
+  points: GetGuestProviderEdition200PointsItem[];
+};
+

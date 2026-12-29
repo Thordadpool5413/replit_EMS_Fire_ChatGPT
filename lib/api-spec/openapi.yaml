@@ -990,6 +990,20 @@ paths:
       tags: ["health"]
       summary: "Probe retained storage without reading provider values"
       responses: {"200": {"description": "Probe retained storage without reading provider values", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "503": {"description": "Storage unavailable"}}
+  /public-agencies/retained/{state}:
+    get:
+      operationId: getGuestStateLocations
+      tags: [territory]
+      summary: Read published source data with the full provider slug encoded as one path segment when applicable
+      parameters: [{"in": "path", "name": "state", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read-only projection of the retained edition", "content": {"application/json": {"schema": {"type": "object", "required": ["state", "points"], "properties": {"state": {"type": "string"}, "points": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}}}}}, "404": {"description": "No matching edition"}, "503": {"description": "Retained store unavailable"}}
+  /public-agencies/retained/{state}/{slug}:
+    get:
+      operationId: getGuestProviderEdition
+      tags: [territory]
+      summary: Read published source data with the full provider slug encoded as one path segment when applicable
+      parameters: [{"in": "path", "name": "state", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "slug", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read-only projection of the retained edition", "content": {"application/json": {"schema": {"type": "object", "required": ["state", "slug", "name", "sections", "points"], "properties": {"state": {"type": "string"}, "slug": {"type": "string"}, "name": {"type": "string"}, "sections": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "points": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}}}}}, "404": {"description": "No matching edition"}, "503": {"description": "Retained store unavailable"}}
 components:
   securitySchemes:
     atlasSession:

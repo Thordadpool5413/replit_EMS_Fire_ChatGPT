@@ -212,7 +212,7 @@ test('field register deduplicates current reports, preserves zero, removes withd
  assert.equal(run([first,report('unit',2,'disputed'),report('unit',3,'confirmed')]).confirmed,2);
 });
 test('claims and proposals cannot establish an operational designation, award or installed fleet',()=>{
- const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'fulfilled',value:{rows:[{}]}},medicaid:{status:'rejected'}};
+ const h={scope:{status:'fulfilled',value:{shared:false}},registry:{status:'rejected'},npi:'1234567893',medicare:{status:'fulfilled',value:{rows:[{}]}},medicaid:{status:'rejected'}};
  const p={detail:{evidence:{medicalOversight:[{role:'Medical Director',person:{name:'Fixture'}}],equipment:[{status:'Proposed purchase',model:'M'}],funding:[{status:'Requested',amount:5},{status:'Awarded',amount:0}]}}};
  const {source}=sourceFields(p,h,[]);
  assert.deepEqual([...source].sort(),['finance.billingId','finance.payer','grant.amount','grant.currency','medical.director']);
@@ -233,9 +233,11 @@ test('asset disputes leave a separate current observation searchable and countab
 test('keep cohorts, reporting dates and account payer observations separate',()=>{
  const o={measureId:'a',scope:'provider',kind:'outcome',cohort:'Pediatric cases',numerator:0,denominator:8};
  const p={detail:{evidence:{quality:[{clinicalObservation:o,format:'percent',reportingPeriod:'CY2025',label:'ROSC'}]}}};
- const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'rejected'},medicaid:{status:'fulfilled',value:[{year:'2024',paidCents:125}]}};
+ const h={scope:{status:'fulfilled',value:{shared:false}},registry:{status:'rejected'},npi:'1234567893',medicare:{status:'rejected'},medicaid:{status:'fulfilled',value:[{year:'2024',paidCents:125}]}};
  const r=sourceFields(p,h,[]);
  assert.deepEqual([...r.values.get('finance.amount')],['1.25']);
+ assert.ok(!sourceFields(p,{...h,scope:{status:'fulfilled',value:{shared:true}}},[]).source.has('finance.amount'));
+ assert.ok(!sourceFields(p,{...h,scope:{status:'rejected'}},[]).source.has('finance.billingId'));
  assert.deepEqual([...r.values.get('outcome.numerator')],['0']);
  assert.ok(r.source.has('outcome.population'));
  assert.deepEqual([...r.values.get('outcome.start')],['2025-01-01']);

@@ -410,3 +410,5 @@ Use an authorized comparison session. Count each checklist key once and use the 
 ## Phase 14 · Provider delivery and review · 2026-12-29
 
 Provider delivery is partial. Saved identity and directory URLs now join on a single supported state and native key. A duplicated route, conflicting identifier, stale decision or location-only ID cannot certify an agency. Guest notes remain device-scoped. API route coverage is testable separately from authorization, provider attribution, database readiness and deployment. Historical payer payments, awarded amounts, operator responsibility, active inventory and replacement plans have separate evidence requirements.
+
+The public map and account plan now have separate read-only contracts. Shared payer histories remain visible but do not count toward the provider checklist. Search results can open a provider from fieldwork. Independent production delivery remains open.

@@ -32,9 +32,11 @@ import {
   type PublicRetainedProviderSourceRow,
 } from "../lib/publicRetainedProviderFacts";
 
-import retainedWorkspace from "./retainedWorkspace";
+import retainedWorkspace, {readGuestEdition} from "./retainedWorkspace";
 const router: IRouter = Router();
 router.use("/agencies/retained", retainedWorkspace);
+router.get("/public-agencies/retained/:state",readGuestEdition);
+router.get("/public-agencies/retained/:state/:slug",readGuestEdition);
 router.use("/agencies", (_req, res, next) => {
   res.set("Cache-Control", "private, no-store");
   res.vary("Cookie").vary("Authorization").vary("Origin").vary("Sec-Fetch-Site").vary("X-Atlas-Workspace");

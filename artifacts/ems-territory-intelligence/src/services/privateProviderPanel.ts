@@ -133,7 +133,7 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
  for(const q of e?.quality??[]){
    const o=q.clinicalObservation;
    if(!o||o.kind!=='outcome'||o.scope!=='provider'||!q.reportingPeriod)continue;
-   add('outcome.measure',q.label);add('outcome.cohort',o.cohort);
+   add('outcome.registry',o.reporter);add('outcome.measure',q.label);add('outcome.cohort',o.cohort);
    add('outcome.definition',q.context);add('outcome.unit',q.format==='percent'?'Percent':undefined);
    if(/\b(?:pediatric|paediatric|children|adult|infant)\b/i.test(o.cohort))add('outcome.population',o.cohort);
    const year=/^(?:CY\s*)?((?:19|20)\d{2})$/.exec(q.reportingPeriod.trim())?.[1];
@@ -179,7 +179,8 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    add('fleet.model',a.model);add('fleet.units',a.quantity);add('fleet.warranty',a.warrantyEnds);
    add('fleet.purchased',a.lastPurchasedOn);add('fleet.serviceEnd',a.serviceEnds);
  }
- if(h.npi&&((h.medicare.status==='fulfilled'&&h.medicare.value?.rows.length)||(h.medicaid.status==='fulfilled'&&h.medicaid.value?.length))){
+ // Show shared payer history in the source panel, without crediting the operator's coverage.
+ if(h.npi&&h.scope.status==='fulfilled'&&h.scope.value?.shared===false&&((h.medicare.status==='fulfilled'&&h.medicare.value?.rows.length)||(h.medicaid.status==='fulfilled'&&h.medicaid.value?.length))){
    add('finance.billingId',h.npi);
    if(h.medicare.status==='fulfilled'&&h.medicare.value?.rows.length){
     add('finance.payer','Medicare');

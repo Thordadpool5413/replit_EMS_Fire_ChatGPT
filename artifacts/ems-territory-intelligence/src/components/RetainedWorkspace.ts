@@ -1,3 +1,4 @@
+import {runtimePublicReadCredentialMode} from "../services/publicReadCredentialMode";
 import { FieldQueue, ProfileChecks } from "./FieldReview";
 import {workspaceId} from "../services/privateSession";
 import { createElement as h, useEffect, useMemo, useState, type ChangeEvent } from 'react';
@@ -91,8 +92,10 @@ function validPoint(p:Pin){
     && (p.slug===null||typeof p.slug==='string');
 }
 async function read(principal:string,state:string,slug:string,signal:AbortSignal){
-  const path='/api/agencies/retained/'+state+(slug?'/'+encodeURIComponent(slug):'');
-  const res=await fetch(path,{...options,signal});
+  const path=principal
+    ? (slug?'/api/agencies/retained/'+state+'/'+encodeURIComponent(slug):'/api/agencies/retained/'+state)
+    : (slug?'/api/public-agencies/retained/'+state+'/'+encodeURIComponent(slug):'/api/public-agencies/retained/'+state);
+  const res=await fetch(path,{...options,credentials:principal?'include':runtimePublicReadCredentialMode(),signal});
   if(res.status===404) return null;
   if(!res.ok) throw new Error();
   const data:Data=await res.json();
@@ -100,7 +103,7 @@ async function read(principal:string,state:string,slug:string,signal:AbortSignal
      (slug && (data.slug!==slug || typeof data.name!=='string'|| !Array.isArray(data.sections) ||
        !data.sections.every(s=>typeof s?.title==='string'&&Array.isArray(s.items)&&s.items.every(t=>typeof t==='string'))))) throw new Error();
   const points=data.points.filter(p=>validPoint(p) && (!slug || p.slug===slug));
-  if(await identity(signal)!==principal || signal.aborted) throw new Error();
+  if((principal&&await identity(signal)!==principal) || signal.aborted) throw new Error();
   return {...data,points};
 }
 
@@ -217,11 +220,11 @@ function ProviderBrief({data,principal}:{data:Data;principal:string}){
   const terms=query.trim().toLowerCase().split(/\s+/);
   const visible=sections.filter(s=>s.items.length).map(s=>({
     title:s.title,
-    items:s.items.some(item=>terms.every(t=>(s.title+' '+item).toLowerCase().includes(t))) ? s.items : []
+    items:s.items.filter(item=>terms.every(t=>(s.title+' '+item).toLowerCase().includes(t)))
   })).filter(s=>s.items.length);
   return h('div',{className:'space-y-3'},
-    data.slug && h(ProfileChecks,{principal,state:data.state,slug:data.slug,sections}),
-    h('h3',{className:'font-bold'},'Workspace evidence · ',data.name),
+    principal && data.slug && h(ProfileChecks,{principal,state:data.state,slug:data.slug,sections}),
+    h('h3',{className:'font-bold'},'Source records · ',data.name),
     typeof data.score==='string' && data.score && h('p',null,'TPS · ',data.score),
     h('label',{className:'block'},'Find evidence in this profile',
       h('input',{type:'search',value:query,autoComplete:'off',placeholder:'Try grants, ALS, equipment or a year',
@@ -249,9 +252,9 @@ function Request({principal,state,slug,focus}:RequestProps){
       .catch(()=>{if(!c.signal.aborted)fail(true)});
     return ()=>c.abort();
   },[state,slug,principal,attempt]);
-  if(failed)return h('button',{type:'button',className:button,onClick:()=>{fail(false);retry(attempt+1)}},'Workspace data unavailable · Retry');
-  if(data===undefined)return h('p',{role:'status'},'Checking workspace records…');
-  if(!data)return h('p',null,'No matching workspace record.');
+  if(failed)return h('button',{type:'button',className:button,onClick:()=>{fail(false);retry(attempt+1)}},'Retained edition unavailable · Retry');
+  if(data===undefined)return h('p',{role:'status'},'Loading retained evidence…');
+  if(!data)return h('p',null,'No matching retained edition.');
   return slug?h(ProviderBrief,{data,principal}):h(Sites,{data:focus?{...data,points:data.points.filter(p=>p.slug===focus)}:data});
 }
 function Selector({principal,initial}:{principal:string;initial:string}){
@@ -259,26 +262,29 @@ function Selector({principal,initial}:{principal:string;initial:string}){
   const [open,toggle]=useState(false);
   const [focus,limit]=useState('');
   return h('section',{className:panel,'aria-label':'Workspace locations'},
-    h(FieldQueue,{principal,states,initial,onMap:(region:string,id:string)=>{select(region);limit(id);toggle(true)}}),
+    principal && h(FieldQueue,{principal,states,initial,onMap:(region:string,id:string)=>{select(region);limit(id);toggle(true)}}),
     open && focus && h('button',{type:'button',className:button,onClick:()=>limit('')},'Show all state locations'),
-    h('button',{type:'button',className:button,'aria-expanded':open,onClick:()=>toggle(!open)},open?'Hide workspace map':'Show workspace map'),
+    h('button',{type:'button',className:button,'aria-expanded':open,onClick:()=>toggle(!open)},open?'Hide provider locations':'Show provider locations'),
     open && h('label',{className:'block'},'State or district ',h('select',{value:state,className:button,onChange:(e:ChangeEvent<HTMLSelectElement>)=>{limit('');select(e.target.value)}},
       h('option',{value:''},'Choose a state'),...states.map(s=>h('option',{key:s,value:s},s)))),
     open && state && h(Request,{key:state+focus,principal,state,slug:'',focus}));
 }
 function usePrincipal(){
   const [principal,show]=useState('');
-  useEffect(()=>observe(show),[]);
+  const member=workspaceId();
+  useEffect(()=>{if(member)return observe(show);show('');return undefined},[member]);
   return principal;
 }
 export function RetainedMap({state}:{state:string}){
   const principal=usePrincipal();
-  return principal?h(Selector,{key:principal+state,principal,initial:state}):null;
+  return h(Selector,{key:principal+state,principal,initial:state});
 }
 export function RetainedProfile({record}:{record:ProviderProfileRef}){
   const principal=usePrincipal();
-  if(!principal)return null;
   const slug=record.source+'/'+record.id;
+  if(!principal)return h('details',{className:panel,key:record.state+'/'+slug},
+    h('summary',{className:'cursor-pointer font-semibold'},'Account plan, discovery questions and mapped locations'),
+    h(Request,{key:record.state+'/'+slug,principal,state:record.state,slug}));
   return h('section',{className:panel,'aria-label':'Private provider record'},
     h(Request,{key:principal+record.state+'/'+slug,principal,state:record.state,slug}));
 }

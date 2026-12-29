@@ -1,3 +1,4 @@
+import {RetainedProfile} from './RetainedWorkspace';
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Building2, ChevronDown, ChevronUp, Search } from "lucide-react";
@@ -47,7 +48,7 @@ export function PublicSavedAgencyDirectory({ stateCode }: { stateCode?: string }
         <div>
           <p className="psad__eyebrow">Read-only public directory</p>
           <h2 id="psad-heading"><Building2 size={19} aria-hidden="true" /> Saved provider accounts</h2>
-          <p>Public identity fields only. Staff notes, source text, reviews, and contacts are not returned.</p>
+          <p>Open a saved account to compare its registry record, field questions and operating history.</p>
         </div>
       </header>
 
@@ -118,6 +119,7 @@ export function PublicSavedAgencyDirectory({ stateCode }: { stateCode?: string }
                       <div><dt>ZIP</dt><dd>{row.zip ?? "Not recorded"}</dd></div>
                     </dl>
                     {profileRef && <PublicRetainedProviderFactsPanel ref={profileRef} compact />}
+                    {profileRef && <RetainedProfile record={profileRef} />}
                   </div>
                 )}
               </li>

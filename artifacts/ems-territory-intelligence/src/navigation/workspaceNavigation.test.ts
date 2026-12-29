@@ -327,3 +327,11 @@ test('guest provider views omit private source, note, and shared-evidence prompt
   assert.match(address, /workspaceAccess&&\['VA','MN','WI','MI'\]/);
   assert.match(app, /tmWorkspaceRole=\{tmWorkspaceRole\}/);
 });
+
+test('fieldwork search opens the selected provider and guest edition uses public reads',()=>{
+ assert.match(readSource('components/PublicFieldworkDashboard.tsx'),/onOpen=\{\(provider\) => onOpenProvider\(provider\.id\)\}/);
+ const guest=readSource('components/RetainedWorkspace.ts');
+ assert.match(guest,/public-agencies\/retained/);
+ assert.match(guest,/principal && data.slug && h\(ProfileChecks/);
+ assert.match(guest,/principal && h\(FieldQueue/);
+});

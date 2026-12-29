@@ -29,12 +29,12 @@ for(const p of files(routeDir).filter(p=>p.endsWith('.ts')&&!p.includes('.test.'
  const sf=parse(p);
  walk(sf,n=>{
  if(!ts.isCallExpression(n)||!ts.isPropertyAccessExpression(n.expression)||!['get','post','put','patch','delete','head','options'].includes(n.expression.name.text))return;
- const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner))return;
+ const owner=n.expression.expression.getText(sf);if(!/router$/i.test(owner)&&!(owner==='retained'&&p===routeDir+'/retainedWorkspace.ts'))return;
  const routes=resolveStaticRouteArgument(n.arguments[0],sf);
  if(!routes?.length||routes.some(url=>!url.startsWith('/'))){dynamic.push({path:p,line:line(sf,n),method:n.expression.name.text.toUpperCase(),status:'dynamic_route_review'});return;}
  for(const relative of new Set(routes)){
   // Both route factories receive the authenticated retained subrouter.
-  const nested=p===routeDir+'/fieldReview.ts'||p===routeDir+'/retainedIdentity.ts';
+  const nested=owner==='retained'||p===routeDir+'/fieldReview.ts'||p===routeDir+'/retainedIdentity.ts';
   const url=nested?'/agencies/retained'+relative:relative;
   const prefix=url.split('/:')[0];const candidates=[...sourceText].filter(([,s])=>prefix.length>1&&s.includes(prefix)).map(([p])=>p);
   endpoints.push({method:n.expression.name.text.toUpperCase(),route:url,path:p,line:line(sf,n),candidateConsumers:candidates,status:'static_reference_only'});
@@ -47,7 +47,7 @@ for(const [i,row] of spec.split('\n').entries()){
  if(/^\S/.test(row))section=row.split(':')[0];
  if(section==='paths'&&/^  \/.*:$/.test(row))route=row.trim().slice(0,-1);
  if(section==='paths'&&/^    (get|post|put|patch|delete|head|options):$/.test(row))op=row.trim().slice(0,-1);
- if(section==='paths'&&/^      operationId:/.test(row))schemaFields.push({kind:'operation',route,method:op,id:row.trim().slice(13).trim(),line:i+1});
+ if(section==='paths'&&/^      operationId:/.test(row))schemaFields.push({kind:'operation',route,method:op,id:row.trim().slice(13).trim().replace(/^["']|["']$/g,''),line:i+1});
  if(section==='components'&&/^    [A-Za-z0-9_]+:$/.test(row))current=row.trim().slice(0,-1);
  if(section==='components'&&/^        [A-Za-z0-9_]+:$/.test(row))schemaFields.push({kind:'schema_field_candidate',schema:current,field:row.trim().slice(0,-1),line:i+1,status:'review_nested_schema'});
 }
@@ -273,7 +273,9 @@ for(const path of tracked.filter(p=>p.startsWith('artifacts/api-server/src/')&&p
   });
 }
 for(const endpoint of endpoints){
- endpoint.frontendReferences=[...(frontendRoutes.get(routeKey('/api'+endpoint.route))??[]),
+ endpoint.frontendReferences=[
+  ...(endpoint.generatedClientCalls??[]).map(c=>({...c,kind:'generated_operation_call',staticEntryPaths:reach.get(c.path)??[]})),
+  ...(frontendRoutes.get(routeKey('/api'+endpoint.route))??[]),
   ...(frontendRoutes.get(clientCalls.get(endpoint.route))??[])];
  endpoint.routeModuleTables=tables.filter(t=>t.backendReferences.some(r=>r.path===endpoint.path)).map(t=>t.table);
  endpoint.review=endpoint.frontendReferences.some(r=>r.staticEntryPaths.length)
@@ -290,6 +292,7 @@ const routePurposes=new Map([
  ['/branding/opening-splash-mobile-v1.mp4',['video',front+'/components/OpeningSplash.tsx']],
  ['/agencies/:agencyId/authority-coverage',['conditional_coverage',front+'/services/authorityWorkspace.ts']],
  ['/agencies/:agencyId/facilities/:parentId/equipment-lifecycle',['filtered_endpoint_alternative',front+'/components/profile/ReviewedLifecycleTimeline.tsx']],
+ ['/readyz/retained',['retained_readiness',null]],
  ['/',['service_root',null]],['/readyz',['readiness',null]],['/readyz/workspace',['workspace_readiness',null]],
 ]);
 for(const endpoint of endpoints){

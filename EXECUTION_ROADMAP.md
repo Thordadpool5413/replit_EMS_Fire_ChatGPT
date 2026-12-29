@@ -438,3 +438,7 @@ Start with NPPES, then State EMS, USFA and NERIS. Use state-level filters to ope
 ## Phase 14 · Signed-in source history
 
 Compare original payer periods and registry fields inside the authenticated profile comparison. Reconcile private release parity and test both member roles before certifying delivery.
+
+## Phase 14 · Private provider evidence
+
+Compare regional identifiers to exact directory targets, then inspect funding, licensing, medical direction and operating scope. Keep the field checklist separate from public catalog coverage. Complete isolated runtime verification before release.

@@ -185,3 +185,37 @@ test('compare normalized FDIDs but retain original spelling for USFA staffing',a
  assert.equal(result.registry.status,'fulfilled');
  assert.deepEqual(result.operations.value,{state:'WA',key:'FDID:WA:ab123'});
 });
+
+const panelSource=readFileSync(new URL('../artifacts/ems-territory-intelligence/src/services/privateProviderPanel.ts',import.meta.url),'utf8');
+const {fieldCoverage,sourceFields,regionalComparison}=Function(stripTypeScriptTypes(panelSource.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {fieldCoverage,sourceFields,regionalComparison}')();
+test('state scoped regional targets are leads, duplicate and missing routes are held',()=>{
+ const ref={source:'regional-ems',state:'TX'};
+ const row={ref:{state:'TX',source:'registry',id:'usfa:TX:1'}};
+ const keys=['FDID:TX:1','FDID:TX:1','FDID:NY:2'];
+ const matches=regionalComparison(ref,[row,{ref:{state:'NY',source:'registry',id:'usfa:NY:2'}}],keys);
+ assert.equal(matches.length,2);
+ assert.equal(matches[0].route,'registry/usfa:TX:1');
+ assert.equal(matches[1].route,undefined);
+ assert.equal(regionalComparison(ref,[row,row],keys)[0].route,undefined);
+});
+test('field register deduplicates current reports, preserves zero, removes withdrawals and blocks disputes',()=>{
+ const register={fields:{fleet:['units','model']},supplements:{fleet:['model','replacement']},labels:{},topics:{}};
+ const report=(task,revision,status)=>({task,revision,entry:{topic:'fleet',units:'0',model:'M',replacement:'unknown',status,source:'Inventory',observed:'2026-01-01'}});
+ const run=reviews=>fieldCoverage(register,new Set(['fleet.model']),new Set(),reviews);
+ const first=report('unit',1,'confirmed');
+ assert.equal(run(null).confirmed,null);
+ assert.equal(run([first]).total,3);
+ assert.equal(run([first,report('duplicate',1,'confirmed')]).supported,2);
+ assert.equal(run([report('unit',2,'withdrawn'),first]).supported,1);
+ assert.equal(run([first,report('unit',2,'disputed')]).supported,0);
+ assert.equal(run([first,report('unit',2,'disputed'),report('unit',3,'confirmed')]).confirmed,2);
+});
+test('claims and proposals cannot establish an operational designation, award or installed fleet',()=>{
+ const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'fulfilled',value:{rows:[{}]}},medicaid:{status:'rejected'}};
+ const p={detail:{evidence:{medicalOversight:[{role:'Medical Director',person:{name:'Fixture'}}],equipment:[{status:'Proposed purchase',model:'M'}],funding:[{status:'Requested',amount:5},{status:'Awarded',amount:0}]}}};
+ const {source}=sourceFields(p,h,[]);
+ assert.deepEqual([...source].sort(),['finance.billingId','finance.payer','grant.amount','grant.currency','medical.director']);
+ const service={observations:[{}],clinical:['ALS'],transport:['Transport']};
+ assert.ok(sourceFields({service},h,[]).source.has('operations.level'));
+ assert.equal(sourceFields({service:{...service,conflictingMedicalScope:true}},h,[]).blocked.size,2);
+});

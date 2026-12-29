@@ -367,6 +367,13 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
 type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
 type CoreRow={field:string;candidate?:string;reported?:string;source?:string;observed?:string;conflict:boolean;confirmed:boolean};
 type Identity={coverage?:{rows:CoreRow[];denominator:number;supported:number;confirmed:number|null};reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
+const register={fields,supplements,labels,topics};
+async function readReports(state:string,slug:string,principal:string,signal:AbortSignal):Promise<Review[]|null>{
+ try{
+   const data=await request('/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug),principal,undefined,signal);
+   return Array.isArray(data?.reviews)?data.reviews:null;
+ }catch{return null}
+}
 function AccountEvidence({principal,state,slug,sections}:{sections:Sections;principal:string;state:string;slug:string}){
  const [busy,lock]=useState(false),[version,refresh]=useState(0);
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).get('compare')==='1'),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
@@ -398,7 +405,7 @@ function AccountEvidence({principal,state,slug,sections}:{sections:Sections;prin
  <section className={box}>
  <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
  {data.key&&<RegistryBrief identifier={data.key} sections={sections}/>}
- <PrivateSourceReview key={JSON.stringify([principal,state,slug])} state={state} slug={slug} principal={principal}/>
+ <PrivateSourceReview register={register} core={data.coverage?.rows??[]} readReports={readReports} key={JSON.stringify([principal,state,slug])} state={state} slug={slug} principal={principal}/>
  {data.coverage&&<section className="rounded-lg border bg-white p-3">
    <h4 className="font-semibold">Registry and address</h4>
    <p>{data.coverage.supported} of {data.coverage.denominator} supported · {data.coverage.confirmed===null?'TM review unavailable':data.coverage.confirmed+' of '+data.coverage.denominator+' TM confirmed'}</p>

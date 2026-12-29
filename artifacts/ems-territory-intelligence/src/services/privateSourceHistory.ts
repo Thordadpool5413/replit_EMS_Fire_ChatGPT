@@ -67,7 +67,7 @@ export function crosswalkRows(ref:ProviderProfileRef,recordKey:string,candidates
    const npi=c.source==='NPPES'&&/^NPI:\d{10}$/.test(c.sourceKey)&&validateNpiCheckDigit(c.sourceKey.slice(4)).isValid;
    const fdid=c.source==='USFA'&&c.sourceKey.startsWith('FDID:'+ref.state+':')&&!c.sourceKey.includes(':location-');
    if(!npi&&!fdid)throw Error('Review candidate mismatch');
-   return {label:'Unconfirmed '+c.source+' candidate',value:[c.sourceKey,c.name,c.city,c.postalCode,...(c.basis??[])].filter(Boolean).join(' · ')};
+   return {key:c.sourceKey,label:'Unconfirmed '+c.source+' candidate',value:[c.sourceKey,c.name,c.city,c.postalCode,...(c.basis??[])].filter(Boolean).join(' · ')};
  });
 }
 async function regionalRows(ref:ProviderProfileRef){

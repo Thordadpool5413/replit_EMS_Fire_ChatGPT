@@ -370,3 +370,25 @@ Missing staffing agreements, recipient identifiers, inventory dates and clinical
 The private release and saved identity crosswalk are unavailable in this source checkout. Compare retained identities in isolation before associating saved accounts. Preserve unmatched routes. Check cohort scope, ownership and finance periods before confirming additional reports.
 
 Hold conflicting identities, regional references without a trusted crosswalk and unsupported jurisdictions. Reconcile saved records missing state codes separately.
+
+## Private reconciliation
+Recovery archive and production role checks remain outstanding. Keep unsupported identifiers separate. Validate agency and provider keys before copying any report. Review additional cohort definitions, applicability exclusions and source dates with retained evidence only.
+
+## Unlinked directory entries
+Review billing-only routes separately from service providers. Require a documented crosswalk for regional and location-only records. The original evidence release and an isolated authorized database restore remain unavailable. Confirm both before persistent backfill. No names or address-only matching.
+
+## Phase 14 · Private registry review
+
+Check private queue summaries against retained profiles after runtime reconciliation. Distinguish payer periods from coincidental year mentions and obtain explicit agency crosswalks before linking.
+
+## Phase 14 · Signed-in source history
+
+Open items include overlapping payer arrangements, missing annual observations, parent FDIDs, regional identity crosswalks and operating authority. Recheck against an isolated verified private release and test signed-in role boundaries. Do not infer ownership from service codes or site records.
+
+## Phase 14 · Private provider evidence
+
+Resolve outstanding operator identities only with explicit source relationships. Rehearse the protected schema on a verified isolated copy before validating live viewer and editor access. Preserve unavailable review totals as unknown.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The retained national reconciliation reports 100,771 open source records, including 852 billing records with neither state nor route. Keep 90,380 identity gaps, 8,382 conflicts, 1,654 ambiguous records, 280 geography gaps and 75 reviews in their source queues. Do not create a fictitious operator from an address or payer ID. The 11,051 saved-account gaps require current account-by-account comparison, including 804 regional and 210 location-only records requiring a separate crosswalk. Restore a verified private dataset on an isolated target before running scripts/atlas-phase14-install.sql. Recheck the retained probe after installation.

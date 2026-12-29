@@ -12,6 +12,8 @@ test("public agency profile view omits private work notes and local source revie
     sourceRecordAssociations: [{ sourceFields: { internal: "private" } }],
     sourceFacts: [{ note: "private source note" }],
     _factReviews: [{ note: "local review" }],
+    workspaceProfile: { outcomes: [{ measure: "private outcome" }] },
+    _tmProfileEvents: [{ note: "private review history" }],
     _reviewOriginalValues: { address: "prior value" },
     keyContacts: [{
       id: "public-contact",

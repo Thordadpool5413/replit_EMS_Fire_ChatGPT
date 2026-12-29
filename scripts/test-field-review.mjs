@@ -1,3 +1,4 @@
+import './test-workspace-contracts.mjs';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ const {validEntry,mountFieldReview}=Function('pool','agencyWorkspaceRole',stripT
  if(sql.includes('INSERT')){assert.equal(params[4],'editor');return {rowCount:params[3]===0?1:0,rows:[{revision:1}]}}
  return {rows:[{}]};
 }},user=>['viewer','editor'].includes(user)?user:null);
-const sample={topic:'outcome',source:'Annual summary',observed:'2025-12-31',note:'Complete period',status:'confirmed',measure:'Sample',start:'2025-01-01',end:'2025-08-01',numerator:'0',denominator:'4'};
+const sample={topic:'outcome',source:'Annual summary',observed:'2025-12-31',note:'Complete period',status:'confirmed',measure:'Sample',unit:'Eligible cases',cohort:'All eligible cases',start:'2025-01-01',end:'2025-08-01',numerator:'0',denominator:'4'};
 const valid=e=>validEntry(e,'2026-01-01');
 test('Aggregate counts and period boundaries',()=>{
  assert.ok(valid(sample));
@@ -71,7 +72,36 @@ test('Directory requires a matching session and valid window',async()=>{
   return status;
  }
  assert.equal(await search('other'),403);
+ assert.equal(await search('other',{identity:'exceptions',family:'NPI'}),403);
+ for(const family of ['invalid',['NPI']])assert.equal(await search('viewer',{identity:'exceptions',family}),400);
  assert.equal(await search('viewer'),200);
  assert.equal(await search('viewer',{scope:'missing',county:'12009',from:'',to:'',q:''}),200);
  for(const patch of [{scope:'missing'},{scope:'invented'},{county:'1209'},{county:['12009']},{from:'2030'},{to:''},{q:['x']},{page:'-1'}])assert.equal(await search('viewer',patch),400);
+});
+test('optional retained fields preserve topic and currency boundaries',()=>{
+ const fleet={...sample,topic:'fleet',equipment:'Monitor',custodian:'Agency',units:'2',replacement:'unknown',price:'0',currency:'USD',model:'M'};
+ for(const key of ['measure','start','end','numerator','denominator','cohort','unit'])delete fleet[key];
+ assert.ok(valid(fleet));
+ for(const data of [{currency:''},{price:'-1'},{serviceEnd:'2025-02-29'},{crew:'1'}])assert.ok(!valid({...fleet,...data}));
+ assert.ok(valid({...sample,population:'Pediatric',definition:'Aggregate only'}));
+});
+test('single source-backed registry and address checks validate separately',()=>{
+ for(const topic of ['departmentregistry','provideraddress']){
+  const entry={topic,value:'Sample',source:'Roster',status:'confirmed',note:'Checked',observed:'2025-01-01'};
+  assert.ok(valid(entry));
+  assert.ok(!valid({...entry,value:'unknown'}));
+  assert.ok(!valid({...entry,topic:'outcome'}));
+  assert.ok(!valid({...entry,status:'withdrawn'}));
+ }
+});
+
+test('Clinical context, dated ownership and appointment checks',()=>{
+ for(const k of ['unit','cohort']){
+  const old={...sample};delete old[k];assert.ok(!valid(old));assert.ok(!valid({...sample,[k]:'unknown'}));
+ }
+ const base={source:'Site roster',observed:'2025-12-20',note:'Examined',status:'confirmed'};
+ const asset={...base,topic:'fleet',equipment:'AED',custodian:'Station 4',replacement:'unknown',units:'1',purchased:'2025-01-01'};
+ assert.ok(valid(asset));
+ for(const change of [{custodian:'Unknown'},{equipment:'TBD'},{warranty:'2024-12-01'},{deployed:'2024-01-05'},{serviceEnd:'2024-10-01'}])assert.ok(!valid({...asset,...change}));
+ assert.ok(!valid({...base,topic:'leadership',role:'Chief',leader:'Example',effective:'2024-01-01',through:'2025-11-01'}));
 });

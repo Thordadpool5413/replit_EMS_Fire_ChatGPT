@@ -30,7 +30,7 @@ test('five mobile destinations have readable labels and the correct selected gro
 });
 test('empty report explains the next step and disables exporting empty work',()=>{
  const client=new QueryClient();
-   const html=renderToStaticMarkup(<QueryClientProvider client={client}><WorkspaceHub kind="reports" agencies={[]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={0} online={false}/></QueryClientProvider>);
+   const html=renderToStaticMarkup(<QueryClientProvider client={client}><WorkspaceHub workspaceRole="viewer" kind="reports" agencies={[]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={0} online={false}/></QueryClientProvider>);
  assert.ok(html.includes('Nationwide public provider evidence'));
  assert.ok(html.includes('Loading source-linked coverage'));
  assert.ok(html.includes('Historical source listing audit'));
@@ -38,7 +38,7 @@ test('empty report explains the next step and disables exporting empty work',()=
  assert.match(html,/disabled=""/);assert.ok(html.includes('Offline'));
 });
 test('settings retains source, import, status, and recovery destinations',()=>{
-   const html=renderToStaticMarkup(<WorkspaceHub kind="settings" agencies={[agency]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={2} online/>);
+   const html=renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><WorkspaceHub workspaceRole="viewer" kind="settings" agencies={[agency]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={2} online/></QueryClientProvider>);
  for(const title of ['Backup &amp; restore','Data status &amp; sync','Public data &amp; imports','Source directory']) assert.ok(html.includes(title));
  assert.ok(html.includes('2 changes waiting'));
   assert.ok(html.includes('Running source commit'));
@@ -143,4 +143,11 @@ test('county evidence renders its own counts even without the national clinical 
  assert.match(html,/Original Medicare ambulance billing<\/dt><dd>2<\/dd>/);
  assert.doesNotMatch(html,/Original Medicare ambulance billing<\/dt><dd>5<\/dd>/);
  assert.doesNotMatch(html,/Loading source-linked coverage/);
+});
+
+test('visitors can open fieldwork and source tools without a staff account or exports',()=>{
+ const html=renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><WorkspaceHub kind="settings" agencies={[]} identityClaims={[]} directoryIdentityClaimCount={0} directoryIdentityClaimsComplete={false} navigate={()=>{}} pending={0} online/></QueryClientProvider>);
+ assert.match(html,/Open field dashboard/);
+ assert.match(html,/Public data &amp; imports/);
+ assert.doesNotMatch(html,/Sign in|Log in|Backup &amp; restore|Staff access/);
 });

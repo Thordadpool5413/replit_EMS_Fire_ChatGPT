@@ -1,4 +1,4 @@
-import { startWorkspace, workspaceId } from './services/privateSession';
+import { startWorkspace, workspaceRole } from './services/privateSession';
 import '@fontsource-variable/manrope';
 import { lazy, Suspense } from 'react';
 import {createRoot} from 'react-dom/client';
@@ -66,7 +66,7 @@ void startWorkspace(container, () => { root.unmount(); queryClient.clear(); }).t
     <OpeningSplash>
     {profileReference === null ? <App /> : (
       <Suspense fallback={<p role="status" className="p-5">Loading provider profile…</p>}>
-        <ProviderRecord reference={profileReference} isGuest={!workspaceId()} />
+        <ProviderRecord reference={profileReference} isGuest={!workspaceRole()} />
       </Suspense>
     )}
     </OpeningSplash>

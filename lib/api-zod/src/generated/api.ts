@@ -49,7 +49,215 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Returns public agency profiles in ID order. Anonymous reads omit field notes, follow-up tasks, source-review overlays, and contact notes; authorized workspace members can read them. Requests are bounded and can be filtered to a state.
+ * Anonymous read-only directory. Returns only registry identifier, organization name, discipline, service classification, business website, address, city, state, county, and ZIP. It never returns profile notes, source text, reviews, contacts, or internal identifiers. This endpoint has no write operations.
+ * @summary Search the allowlisted public identity fields of saved agencies
+ */
+export const listPublicSavedAgencyIdentitiesQueryQMin = 2;
+export const listPublicSavedAgencyIdentitiesQueryQMax = 120;
+
+export const listPublicSavedAgencyIdentitiesQueryStateCodeRegExp = new RegExp('^[A-Za-z]{2}$');
+export const listPublicSavedAgencyIdentitiesQueryOffsetMin = 0;
+export const listPublicSavedAgencyIdentitiesQueryOffsetMax = 100000;
+
+export const listPublicSavedAgencyIdentitiesQueryLimitMax = 100;
+
+
+
+export const ListPublicSavedAgencyIdentitiesQueryParams = zod.object({
+  "q": zod.coerce.string().min(listPublicSavedAgencyIdentitiesQueryQMin).max(listPublicSavedAgencyIdentitiesQueryQMax).optional(),
+  "stateCode": zod.coerce.string().regex(listPublicSavedAgencyIdentitiesQueryStateCodeRegExp).optional(),
+  "offset": zod.coerce.number().int().min(listPublicSavedAgencyIdentitiesQueryOffsetMin).max(listPublicSavedAgencyIdentitiesQueryOffsetMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listPublicSavedAgencyIdentitiesQueryLimitMax).optional()
+})
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemRegistryIdentifierMax = 180;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemNameMax = 300;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemDisciplineMax = 100;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemServiceClassificationMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemWebsiteMax = 500;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemAddressMax = 300;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemCityMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemStateMax = 8;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemCountyMax = 160;
+
+export const listPublicSavedAgencyIdentitiesResponseRecordsItemZipMax = 16;
+
+
+
+export const ListPublicSavedAgencyIdentitiesResponse = zod.object({
+  "records": zod.array(zod.object({
+  "registryIdentifier": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemRegistryIdentifierMax).nullable(),
+  "name": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemNameMax),
+  "discipline": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemDisciplineMax).nullable(),
+  "serviceClassification": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemServiceClassificationMax).nullable(),
+  "website": zod.string().url().max(listPublicSavedAgencyIdentitiesResponseRecordsItemWebsiteMax).nullable(),
+  "address": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemAddressMax).nullable(),
+  "city": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemCityMax).nullable(),
+  "state": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemStateMax).nullable(),
+  "county": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemCountyMax).nullable(),
+  "zip": zod.string().max(listPublicSavedAgencyIdentitiesResponseRecordsItemZipMax).nullable()
+})),
+  "nextOffset": zod.number().int().nullable()
+})
+
+
+/**
+ * Anonymous read-only projection from the development agency-record source. It matches exact source family, native identifier, and state; duplicate matches are held. Only allowlisted business identity, reviewed aggregate metrics, categorized grant/equipment facts, a reviewed provider map point, and an open-follow-up count are returned. Private schemas, source narratives, notes, contacts, staff identities, and review history are never read by this route.
+ * @summary Read the safe retained facts for one exact public provider identity
+ */
+export const getPublicRetainedProviderFactsQueryStateCodeRegExp = new RegExp('^[A-Za-z]{2}$');
+export const getPublicRetainedProviderFactsQueryIdentifierMax = 120;
+
+
+export const getPublicRetainedProviderFactsQueryIdentifierRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$');
+
+
+export const GetPublicRetainedProviderFactsQueryParams = zod.object({
+  "stateCode": zod.coerce.string().regex(getPublicRetainedProviderFactsQueryStateCodeRegExp),
+  "sourceName": zod.enum(['USFA NFDR', 'NPPES', 'NERIS', 'State EMS']),
+  "identifier": zod.coerce.string().max(getPublicRetainedProviderFactsQueryIdentifierMax).regex(getPublicRetainedProviderFactsQueryIdentifierRegExp)
+})
+
+export const getPublicRetainedProviderFactsResponseProviderOneRegistryIdentifierMax = 180;
+
+export const getPublicRetainedProviderFactsResponseProviderOneNameMax = 300;
+
+export const getPublicRetainedProviderFactsResponseProviderOneDisciplineMax = 100;
+
+export const getPublicRetainedProviderFactsResponseProviderOneServiceClassificationMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneWebsiteMax = 500;
+
+export const getPublicRetainedProviderFactsResponseProviderOneAddressMax = 300;
+
+export const getPublicRetainedProviderFactsResponseProviderOneCityMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneStateMax = 8;
+
+export const getPublicRetainedProviderFactsResponseProviderOneCountyMax = 160;
+
+export const getPublicRetainedProviderFactsResponseProviderOneZipMax = 16;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseOperationsItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseClinicalItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseBillingItemLabelMax = 100;
+
+export const getPublicRetainedProviderFactsResponseBillingItemValueMin = 0;
+
+export const getPublicRetainedProviderFactsResponseBillingItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMin = 1990;
+export const getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMax = 2100;
+
+export const getPublicRetainedProviderFactsResponseGrantsItemAmountMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemItemMax = 80;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemCountMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemAgeYearsMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemReplacementCycleYearsMin = 0;
+
+export const getPublicRetainedProviderFactsResponseEquipmentItemReportingPeriodMax = 20;
+
+export const getPublicRetainedProviderFactsResponseLocationOneLatitudeMin = -90;
+export const getPublicRetainedProviderFactsResponseLocationOneLatitudeMax = 90;
+
+export const getPublicRetainedProviderFactsResponseLocationOneLongitudeMin = -180;
+export const getPublicRetainedProviderFactsResponseLocationOneLongitudeMax = 180;
+
+export const getPublicRetainedProviderFactsResponseLocationOneCityMax = 160;
+
+export const getPublicRetainedProviderFactsResponseLocationOneStateMax = 8;
+
+export const getPublicRetainedProviderFactsResponseLocationOneCountyMax = 160;
+
+export const getPublicRetainedProviderFactsResponseOpenFollowUpCountMin = 0;
+
+
+
+export const GetPublicRetainedProviderFactsResponse = zod.object({
+  "status": zod.enum(['available', 'not_found', 'ambiguous']),
+  "provider": zod.union([zod.object({
+  "registryIdentifier": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneRegistryIdentifierMax).nullable(),
+  "name": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneNameMax),
+  "discipline": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneDisciplineMax).nullable(),
+  "serviceClassification": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneServiceClassificationMax).nullable(),
+  "website": zod.string().url().max(getPublicRetainedProviderFactsResponseProviderOneWebsiteMax).nullable(),
+  "address": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneAddressMax).nullable(),
+  "city": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneCityMax).nullable(),
+  "state": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneStateMax).nullable(),
+  "county": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneCountyMax).nullable(),
+  "zip": zod.string().max(getPublicRetainedProviderFactsResponseProviderOneZipMax).nullable()
+}),zod.null()]),
+  "operations": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseOperationsItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseOperationsItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseOperationsItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "clinical": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseClinicalItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseClinicalItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseClinicalItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "billing": zod.array(zod.object({
+  "label": zod.string().max(getPublicRetainedProviderFactsResponseBillingItemLabelMax),
+  "value": zod.number().min(getPublicRetainedProviderFactsResponseBillingItemValueMin),
+  "unit": zod.enum(['count', 'claims', 'percent', 'minutes', 'USD', 'years', 'units']),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseBillingItemReportingPeriodMax).nullable(),
+  "geographicLevel": zod.enum(['agency'])
+})),
+  "grants": zod.array(zod.object({
+  "program": zod.enum(['AFG', 'SAFER']),
+  "fiscalYear": zod.number().int().min(getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMin).max(getPublicRetainedProviderFactsResponseGrantsItemFiscalYearMax),
+  "amount": zod.number().min(getPublicRetainedProviderFactsResponseGrantsItemAmountMin).nullable(),
+  "status": zod.enum(['awarded', 'active_spending', 'application_pending', 'eligible', 'award_recorded', 'not_reported'])
+})),
+  "equipment": zod.array(zod.object({
+  "category": zod.enum(['apparatus', 'defibrillator', 'AED', 'mechanical CPR', 'transport ventilator', 'clinical software']),
+  "item": zod.string().max(getPublicRetainedProviderFactsResponseEquipmentItemItemMax).nullable(),
+  "count": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemCountMin).nullable(),
+  "ageYears": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemAgeYearsMin).nullable(),
+  "replacementCycleYears": zod.number().min(getPublicRetainedProviderFactsResponseEquipmentItemReplacementCycleYearsMin).nullable(),
+  "reportingPeriod": zod.string().max(getPublicRetainedProviderFactsResponseEquipmentItemReportingPeriodMax).nullable()
+})),
+  "location": zod.union([zod.object({
+  "kind": zod.enum(['provider']),
+  "latitude": zod.number().min(getPublicRetainedProviderFactsResponseLocationOneLatitudeMin).max(getPublicRetainedProviderFactsResponseLocationOneLatitudeMax),
+  "longitude": zod.number().min(getPublicRetainedProviderFactsResponseLocationOneLongitudeMin).max(getPublicRetainedProviderFactsResponseLocationOneLongitudeMax),
+  "city": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneCityMax).nullable(),
+  "state": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneStateMax).nullable(),
+  "county": zod.string().max(getPublicRetainedProviderFactsResponseLocationOneCountyMax).nullable()
+}),zod.null()]),
+  "openFollowUpCount": zod.number().int().min(getPublicRetainedProviderFactsResponseOpenFollowUpCountMin).nullable()
+})
+
+
+/**
+ * Authorized signed-in workspace members send their session user ID in X-Atlas-Workspace. Other clients receive an empty page and null cursor. The public provider directory is separate.
  * @summary Read a stable page of agency records
  */
 export const listAgencyRecordsQueryStateCodeRegExp = new RegExp('^[A-Za-z]{2}$');
@@ -65,18 +273,280 @@ export const ListAgencyRecordsQueryParams = zod.object({
   "limit": zod.coerce.number().int().min(1).max(listAgencyRecordsQueryLimitMax).optional()
 })
 
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemCountMin = 0;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemBusinessEmailMax = 254;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemBusinessPhoneMax = 80;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemNoteMax = 1200;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemManufacturerMax = 160;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemModelMax = 200;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemQuantityMin = 0;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemMeasureMax = 160;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemCohortMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemNumeratorMin = 0;
+
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesMax = 500;
+
+export const listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemIdMax = 100;
+
+export const listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemNoteMax = 1200;
+
+export const listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemSourceSnapshotMax = 200000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemValueSnapshotMax = 200000;
+
+export const listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemVerifierIdMax = 200;
+
+
+
+
 export const ListAgencyRecordsResponse = zod.object({
   "records": zod.array(zod.object({
   "id": zod.string(),
   "revision": zod.number().int(),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.object({
+  "workspaceProfile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(listAgencyRecordsResponseRecordsItemAgencyWorkspaceProfileOutcomesMax)
+}).optional(),
+  "_tmProfileEvents": zod.array(zod.object({
+  "id": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemNoteMax),
+  "sourceSnapshot": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemSourceSnapshotMax),
+  "valueSnapshot": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemValueSnapshotMax),
+  "verifierId": zod.string().max(listAgencyRecordsResponseRecordsItemAgencyTmProfileEventsItemVerifierIdMax),
+  "verifiedAt": zod.coerce.date(),
+  "revision": zod.number().int().min(1)
+})).optional()
+})
 })),
   "nextCursor": zod.string().nullable()
 })
 
 
 /**
- * Public reads omit field notes, follow-up tasks, source-review overlays, and contact notes. Authorized workspace members can read those fields.
+ * Requires an authorized workspace session and matching user ID in X-Atlas-Workspace. A missing or unauthorized agency returns 404.
  * @summary Read one agency record
  */
 export const getAgencyRecordPathAgencyIdMax = 300;
@@ -87,10 +557,272 @@ export const GetAgencyRecordParams = zod.object({
   "agencyId": zod.coerce.string().max(getAgencyRecordPathAgencyIdMax)
 })
 
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileAgreementsMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemCountMin = 0;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileStaffingMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax = 254;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax = 80;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileLeadersMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax = 1200;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax = 160;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemModelMax = 200;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemQuantityMin = 0;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileEquipmentMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemMeasureMax = 160;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemCohortMax = 500;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin = 0;
+
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const getAgencyRecordResponseAgencyWorkspaceProfileOutcomesMax = 500;
+
+export const getAgencyRecordResponseAgencyTmProfileEventsItemIdMax = 100;
+
+export const getAgencyRecordResponseAgencyTmProfileEventsItemNoteMax = 1200;
+
+export const getAgencyRecordResponseAgencyTmProfileEventsItemSourceSnapshotMax = 200000;
+
+export const getAgencyRecordResponseAgencyTmProfileEventsItemValueSnapshotMax = 200000;
+
+export const getAgencyRecordResponseAgencyTmProfileEventsItemVerifierIdMax = 200;
+
+
+
+
 export const GetAgencyRecordResponse = zod.object({
   "id": zod.string(),
   "revision": zod.number().int(),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.object({
+  "workspaceProfile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(getAgencyRecordResponseAgencyWorkspaceProfileOutcomesMax)
+}).optional(),
+  "_tmProfileEvents": zod.array(zod.object({
+  "id": zod.string().min(1).max(getAgencyRecordResponseAgencyTmProfileEventsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(getAgencyRecordResponseAgencyTmProfileEventsItemNoteMax),
+  "sourceSnapshot": zod.string().max(getAgencyRecordResponseAgencyTmProfileEventsItemSourceSnapshotMax),
+  "valueSnapshot": zod.string().max(getAgencyRecordResponseAgencyTmProfileEventsItemValueSnapshotMax),
+  "verifierId": zod.string().max(getAgencyRecordResponseAgencyTmProfileEventsItemVerifierIdMax),
+  "verifiedAt": zod.coerce.date(),
+  "revision": zod.number().int().min(1)
+})).optional()
+})
 })
 
 
@@ -112,13 +844,275 @@ export const updateAgencyRecordBodyExpectedRevisionMin = 0;
 
 export const UpdateAgencyRecordBody = zod.object({
   "expectedRevision": zod.number().int().min(updateAgencyRecordBodyExpectedRevisionMin),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.record(zod.string(), zod.unknown()).describe('Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.')
 })
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemCountMin = 0;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileStaffingMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax = 254;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax = 80;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileLeadersMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax = 1200;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax = 160;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemModelMax = 200;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemQuantityMin = 0;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemMeasureMax = 160;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemCohortMax = 500;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin = 0;
+
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesMax = 500;
+
+export const updateAgencyRecordResponseAgencyTmProfileEventsItemIdMax = 100;
+
+export const updateAgencyRecordResponseAgencyTmProfileEventsItemNoteMax = 1200;
+
+export const updateAgencyRecordResponseAgencyTmProfileEventsItemSourceSnapshotMax = 200000;
+
+export const updateAgencyRecordResponseAgencyTmProfileEventsItemValueSnapshotMax = 200000;
+
+export const updateAgencyRecordResponseAgencyTmProfileEventsItemVerifierIdMax = 200;
+
+
+
 
 export const UpdateAgencyRecordResponse = zod.object({
   "id": zod.string(),
   "revision": zod.number().int(),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.object({
+  "workspaceProfile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyRecordResponseAgencyWorkspaceProfileOutcomesMax)
+}).optional(),
+  "_tmProfileEvents": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyRecordResponseAgencyTmProfileEventsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(updateAgencyRecordResponseAgencyTmProfileEventsItemNoteMax),
+  "sourceSnapshot": zod.string().max(updateAgencyRecordResponseAgencyTmProfileEventsItemSourceSnapshotMax),
+  "valueSnapshot": zod.string().max(updateAgencyRecordResponseAgencyTmProfileEventsItemValueSnapshotMax),
+  "verifierId": zod.string().max(updateAgencyRecordResponseAgencyTmProfileEventsItemVerifierIdMax),
+  "verifiedAt": zod.coerce.date(),
+  "revision": zod.number().int().min(1)
+})).optional()
+})
 })
 
 
@@ -143,13 +1137,812 @@ export const commitAgencyMutationBodyExpectedRevisionMin = 0;
 export const CommitAgencyMutationBody = zod.object({
   "mutationId": zod.string().max(commitAgencyMutationBodyMutationIdMax),
   "expectedRevision": zod.number().int().min(commitAgencyMutationBodyExpectedRevisionMin),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.record(zod.string(), zod.unknown()).describe('Open agency payload; workspaceProfile and review history are server-managed.')
 })
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemCountMin = 0;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileStaffingMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax = 254;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax = 80;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileLeadersMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax = 1200;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax = 160;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemModelMax = 200;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemQuantityMin = 0;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemMeasureMax = 160;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemCohortMax = 500;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin = 0;
+
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesMax = 500;
+
+export const commitAgencyMutationResponseAgencyTmProfileEventsItemIdMax = 100;
+
+export const commitAgencyMutationResponseAgencyTmProfileEventsItemNoteMax = 1200;
+
+export const commitAgencyMutationResponseAgencyTmProfileEventsItemSourceSnapshotMax = 200000;
+
+export const commitAgencyMutationResponseAgencyTmProfileEventsItemValueSnapshotMax = 200000;
+
+export const commitAgencyMutationResponseAgencyTmProfileEventsItemVerifierIdMax = 200;
+
+
+
 
 export const CommitAgencyMutationResponse = zod.object({
   "id": zod.string(),
   "revision": zod.number().int(),
-  "agency": zod.record(zod.string(), zod.unknown())
+  "agency": zod.object({
+  "workspaceProfile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(commitAgencyMutationResponseAgencyWorkspaceProfileOutcomesMax)
+}).optional(),
+  "_tmProfileEvents": zod.array(zod.object({
+  "id": zod.string().min(1).max(commitAgencyMutationResponseAgencyTmProfileEventsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(commitAgencyMutationResponseAgencyTmProfileEventsItemNoteMax),
+  "sourceSnapshot": zod.string().max(commitAgencyMutationResponseAgencyTmProfileEventsItemSourceSnapshotMax),
+  "valueSnapshot": zod.string().max(commitAgencyMutationResponseAgencyTmProfileEventsItemValueSnapshotMax),
+  "verifierId": zod.string().max(commitAgencyMutationResponseAgencyTmProfileEventsItemVerifierIdMax),
+  "verifiedAt": zod.coerce.date(),
+  "revision": zod.number().int().min(1)
+})).optional()
+})
+})
+
+
+/**
+ * Requires an authenticated agency-workspace editor. Revision conflicts never overwrite newer profile edits; review history is append-only and stamped by the server.
+ * @summary Save private territory-management profile data and review actions
+ */
+export const updateAgencyWorkspaceProfilePathAgencyIdMax = 300;
+
+
+
+export const UpdateAgencyWorkspaceProfileParams = zod.object({
+  "agencyId": zod.coerce.string().max(updateAgencyWorkspaceProfilePathAgencyIdMax)
+})
+
+
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileAgreementsMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemCountMin = 0;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileStaffingMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemBusinessEmailMax = 254;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemBusinessPhoneMax = 80;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileLeadersMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemNoteMax = 1200;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileGrantRecipientsMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemManufacturerMax = 160;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemModelMax = 200;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemQuantityMin = 0;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileEquipmentMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemMeasureMax = 160;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemCohortMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemNumeratorMin = 0;
+
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileBodyProfileOutcomesMax = 500;
+
+export const updateAgencyWorkspaceProfileBodyActionsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileBodyActionsItemNoteMax = 1200;
+
+export const updateAgencyWorkspaceProfileBodyActionsMax = 7;
+
+
+
+export const UpdateAgencyWorkspaceProfileBody = zod.object({
+  "expectedRevision": zod.number().int().min(1),
+  "profile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(updateAgencyWorkspaceProfileBodyProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(updateAgencyWorkspaceProfileBodyProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(updateAgencyWorkspaceProfileBodyProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(updateAgencyWorkspaceProfileBodyProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(updateAgencyWorkspaceProfileBodyProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileBodyProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileBodyProfileOutcomesMax)
+}),
+  "actions": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyActionsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(updateAgencyWorkspaceProfileBodyActionsItemNoteMax)
+})).max(updateAgencyWorkspaceProfileBodyActionsMax)
+})
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemCountMin = 0;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax = 254;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax = 80;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax = 1200;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax = 160;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemModelMax = 200;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemQuantityMin = 0;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemMeasureMax = 160;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemCohortMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin = 0;
+
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax = 240;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax = 120;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax = 300;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax = 2000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesMax = 500;
+
+export const updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemIdMax = 100;
+
+export const updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemNoteMax = 1200;
+
+export const updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemSourceSnapshotMax = 200000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemValueSnapshotMax = 200000;
+
+export const updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemVerifierIdMax = 200;
+
+
+
+
+export const UpdateAgencyWorkspaceProfileResponse = zod.object({
+  "id": zod.string(),
+  "revision": zod.number().int(),
+  "agency": zod.object({
+  "workspaceProfile": zod.object({
+  "operator": zod.union([zod.object({
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneNameMax),
+  "status": zod.enum(['active', 'inactive', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOperatorOneSourceSourceUrlMax).optional()
+})
+}),zod.null()]),
+  "agreements": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemIdMax),
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemNameMax),
+  "status": zod.enum(['active', 'expired', 'pending', 'unknown']),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileAgreementsMax),
+  "staffing": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemIdMax),
+  "category": zod.enum(['EMS personnel', 'fire personnel', 'other']),
+  "count": zod.number().int().min(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemCountMin),
+  "periodStart": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemPeriodEndRegExp),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileStaffingMax),
+  "leaders": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemIdMax),
+  "role": zod.enum(['medical-director', 'operational-leader', 'other']),
+  "name": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemNameMax),
+  "businessEmail": zod.string().email().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemBusinessEmailMax).optional(),
+  "businessPhone": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemBusinessPhoneMax).optional(),
+  "appointmentDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemAppointmentDateRegExp).optional(),
+  "effectiveFrom": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemEffectiveFromRegExp).optional(),
+  "effectiveTo": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemEffectiveToRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileLeadersMax),
+  "grantRecipients": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemIdMax),
+  "sourceRecordId": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceRecordIdMax),
+  "recipientName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemRecipientNameMax),
+  "disposition": zod.enum(['confirmed-recipient', 'conflict', 'not-provider', 'pending']),
+  "note": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemNoteMax),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileGrantRecipientsMax),
+  "equipment": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemIdMax),
+  "manufacturer": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemManufacturerMax).optional(),
+  "model": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemModelMax),
+  "quantity": zod.number().int().min(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemQuantityMin).nullable(),
+  "ownership": zod.enum(['owned', 'leased', 'shared', 'unknown']),
+  "deployment": zod.enum(['in-service', 'reserve', 'planned', 'retired', 'unknown']),
+  "replacementDateStatus": zod.enum(['confirmed', 'unknown']),
+  "replacementDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemReplacementDateRegExp).optional(),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileEquipmentMax),
+  "outcomes": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemIdMax),
+  "measure": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemMeasureMax),
+  "cohort": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemCohortMax),
+  "periodStart": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemPeriodStartRegExp),
+  "periodEnd": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemPeriodEndRegExp),
+  "numerator": zod.number().int().min(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemNumeratorMin),
+  "denominator": zod.number().int().min(1),
+  "source": zod.object({
+  "sourceName": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceNameMax),
+  "sourceDate": zod.string().regex(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceDateRegExp),
+  "sourcePeriod": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourcePeriodMax).optional(),
+  "sourceRecordId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceRecordIdMax).optional(),
+  "sourceUrl": zod.string().url().max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesItemSourceSourceUrlMax).optional()
+})
+})).max(updateAgencyWorkspaceProfileResponseAgencyWorkspaceProfileOutcomesMax)
+}).optional(),
+  "_tmProfileEvents": zod.array(zod.object({
+  "id": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemIdMax),
+  "field": zod.enum(['operator', 'agreements', 'staffing', 'leaders', 'grantRecipients', 'equipment', 'outcomes']),
+  "action": zod.enum(['confirm', 'correct', 'flag']),
+  "note": zod.string().min(1).max(updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemNoteMax),
+  "sourceSnapshot": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemSourceSnapshotMax),
+  "valueSnapshot": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemValueSnapshotMax),
+  "verifierId": zod.string().max(updateAgencyWorkspaceProfileResponseAgencyTmProfileEventsItemVerifierIdMax),
+  "verifiedAt": zod.coerce.date(),
+  "revision": zod.number().int().min(1)
+})).optional()
+})
 })
 
 
@@ -599,5 +2392,631 @@ export const SearchGroundedPlacesResponse = zod.object({
   "text": zod.string(),
   "mapsLinks": zod.array(zod.record(zod.string(), zod.unknown()))
 })
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read workspace role and owner ID
+ */
+export const ReadAgencyAccessResponse = zod.object({
+  "role": zod.string(),
+  "userId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read current placement or follow a verified map link
+ */
+export const ReadCoordinateMapParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadCoordinateMapQueryParams = zod.object({
+  "open": zod.coerce.string().optional(),
+  "decisionId": zod.coerce.string().optional(),
+  "sourceKey": zod.coerce.string().optional()
+})
+
+export const readCoordinateMapResponseRevisionMin = 0;
+
+
+
+export const ReadCoordinateMapResponse = zod.object({
+  "agencyId": zod.string(),
+  "revision": zod.number().int().min(readCoordinateMapResponseRevisionMin),
+  "latitude": zod.number(),
+  "longitude": zod.number(),
+  "decisionId": zod.string(),
+  "sourceKey": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept a checked address point or roll back a decision
+ */
+export const SaveCoordinateDecisionParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const saveCoordinateDecisionBodyOneExpectedRevisionMin = 0;
+
+export const saveCoordinateDecisionBodyTwoExpectedRevisionMin = 0;
+
+
+
+export const SaveCoordinateDecisionBody = zod.union([zod.object({
+  "expectedRevision": zod.number().int().min(saveCoordinateDecisionBodyOneExpectedRevisionMin),
+  "id": zod.string(),
+  "action": zod.enum(['accept']),
+  "reason": zod.string(),
+  "sourceKey": zod.string(),
+  "reviewId": zod.string(),
+  "supportingUrl": zod.string(),
+  "placementAttestation": zod.enum(['independently-checked-address-point'])
+}),zod.object({
+  "expectedRevision": zod.number().int().min(saveCoordinateDecisionBodyTwoExpectedRevisionMin),
+  "id": zod.string(),
+  "action": zod.enum(['rollback']),
+  "reason": zod.string(),
+  "targetDecisionId": zod.string()
+})])
+
+export const saveCoordinateDecisionResponseRevisionMin = 0;
+
+
+
+export const SaveCoordinateDecisionResponse = zod.object({
+  "revision": zod.number().int().min(saveCoordinateDecisionResponseRevisionMin),
+  "entry": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List authority observations
+ */
+export const ReadAgencyAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadAgencyAuthorityQueryParams = zod.object({
+  "identity": zod.coerce.string().optional()
+})
+
+export const ReadAgencyAuthorityResponse = zod.object({
+  "identity": zod.string(),
+  "rows": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const SubmitAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const SubmitAuthorityBody = zod.object({
+  "identity": zod.string(),
+  "submissionId": zod.string(),
+  "observation": zod.record(zod.string(), zod.unknown())
+})
+
+export const SubmitAuthorityResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Summarize reviewed authority coverage
+ */
+export const ReadAuthorityCoverageParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadAuthorityCoverageQueryParams = zod.object({
+  "identity": zod.coerce.string().optional()
+})
+
+export const ReadAuthorityCoverageResponse = zod.object({
+  "agencyId": zod.string(),
+  "identity": zod.string(),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const ReviewAuthorityParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "submissionId": zod.coerce.string()
+})
+
+export const ReviewAuthorityBody = zod.object({
+  "identity": zod.string(),
+  "decision": zod.enum(['accepted', 'rejected']),
+  "note": zod.string(),
+  "attested": zod.literal(true)
+})
+
+export const ReviewAuthorityResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Submit a dated observation for independent review
+ */
+export const SubmitStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const SubmitStationEquipmentBody = zod.object({
+  "submissionId": zod.string(),
+  "observation": zod.record(zod.string(), zod.unknown())
+})
+
+export const SubmitStationEquipmentResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station equipment submissions
+ */
+export const ReadStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const ReadStationEquipmentResponse = zod.object({
+  "rows": zod.array(zod.record(zod.string(), zod.unknown())),
+  "more": zod.boolean(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Accept or reject an independent observation
+ */
+export const ReviewStationEquipmentParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string(),
+  "submissionId": zod.coerce.string()
+})
+
+export const ReviewStationEquipmentBody = zod.object({
+  "decision": zod.enum(['accepted', 'rejected']),
+  "note": zod.string(),
+  "attested": zod.literal(true)
+})
+
+export const ReviewStationEquipmentResponse = zod.object({
+  "submissionId": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment map evidence
+ */
+export const ReadFacilityEquipmentMapParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentMapResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment lifecycle evidence
+ */
+export const ReadFacilityEquipmentLifecycleParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentLifecycleResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read facility equipment conversion evidence
+ */
+export const ReadFacilityEquipmentConversionParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string()
+})
+
+export const ReadFacilityEquipmentConversionResponse = zod.object({
+  "agencyId": zod.string(),
+  "parentId": zod.string(),
+  "observations": zod.array(zod.record(zod.string(), zod.unknown())),
+  "checkedAt": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary List station notes
+ */
+export const ReadStationNotesParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const ReadStationNotesResponse = zod.object({
+  "notes": zod.array(zod.record(zod.string(), zod.unknown())),
+  "more": zod.boolean(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save one station note by submission ID
+ */
+export const SaveStationNoteParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "parentId": zod.coerce.string(),
+  "stationId": zod.coerce.string()
+})
+
+export const SaveStationNoteBody = zod.object({
+  "submissionId": zod.string(),
+  "note": zod.string()
+})
+
+export const SaveStationNoteResponse = zod.object({
+  "submissionId": zod.string(),
+  "note": zod.string()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a source revision on the current identity
+ */
+export const ReadSourceSnapshotParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "kind": zod.coerce.string()
+})
+
+export const readSourceSnapshotQueryRevisionMin = 0;
+
+
+
+export const ReadSourceSnapshotQueryParams = zod.object({
+  "registryKey": zod.coerce.string().optional(),
+  "revision": zod.coerce.number().int().min(readSourceSnapshotQueryRevisionMin).optional()
+})
+
+export const ReadSourceSnapshotResponse = zod.object({
+  "registryKey": zod.string(),
+  "binding": zod.string(),
+  "snapshot": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Store an attested CSV. Billing requires cohort and denialDefinition
+ */
+export const SaveSourceSnapshotParams = zod.object({
+  "agencyId": zod.coerce.string(),
+  "kind": zod.coerce.string()
+})
+
+export const saveSourceSnapshotBodyExpectedRevisionMin = 0;
+
+
+
+export const SaveSourceSnapshotBody = zod.object({
+  "binding": zod.string(),
+  "expectedRevision": zod.number().int().min(saveSourceSnapshotBodyExpectedRevisionMin),
+  "source": zod.string(),
+  "csv": zod.string(),
+  "attested": zod.literal(true),
+  "sourceUrl": zod.string().optional(),
+  "cohort": zod.string().optional(),
+  "denialDefinition": zod.string().optional()
+})
+
+export const SaveSourceSnapshotResponse = zod.object({
+  "snapshot": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read the current account pipeline
+ */
+export const ReadWorkingPipelineParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const ReadWorkingPipelineQueryParams = zod.object({
+  "identityKey": zod.coerce.string().optional()
+})
+
+export const ReadWorkingPipelineResponse = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "record": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict.
+ * @summary Save a confirmed pipeline revision
+ */
+export const SaveWorkingPipelineParams = zod.object({
+  "agencyId": zod.coerce.string()
+})
+
+export const saveWorkingPipelineBodyExpectedRevisionMin = 0;
+
+
+
+export const SaveWorkingPipelineBody = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "expectedRevision": zod.number().int().min(saveWorkingPipelineBodyExpectedRevisionMin),
+  "input": zod.record(zod.string(), zod.unknown()),
+  "confirmed": zod.literal(true)
+})
+
+export const SaveWorkingPipelineResponse = zod.object({
+  "identityKey": zod.string(),
+  "binding": zod.string(),
+  "record": zod.record(zod.string(), zod.unknown()).nullable(),
+  "canWrite": zod.boolean()
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Read a retained state map
+ */
+export const ReadRetainedStateMapParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const ReadRetainedStateMapResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read a retained profile
+ */
+export const ReadRetainedProfileParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadRetainedProfileResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Supply topic, q, from and to including empty strings or use identity and optional family
+ */
+export const ReadReviewDirectoryParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const readReviewDirectoryQueryPageMin = 0;
+
+
+
+export const ReadReviewDirectoryQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(readReviewDirectoryQueryPageMin),
+  "topic": zod.coerce.string().optional(),
+  "q": zod.coerce.string().optional(),
+  "from": zod.coerce.string().optional(),
+  "to": zod.coerce.string().optional(),
+  "county": zod.coerce.string().optional(),
+  "scope": zod.coerce.string().optional(),
+  "attribute": zod.coerce.string().optional(),
+  "identity": zod.coerce.string().optional(),
+  "family": zod.coerce.string().optional()
+})
+
+export const ReadReviewDirectoryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readReviewDirectoryResponseTotalMin = 0;
+
+
+
+export const ReadReviewDirectoryResponse = zod.object({
+  "total": zod.number().int().min(readReviewDirectoryResponseTotalMin),
+  "items": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor.
+ * @summary Page through outstanding and completed tasks
+ */
+export const ReadReviewQueueParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const readReviewQueueQueryPageMin = 0;
+
+
+
+export const ReadReviewQueueQueryParams = zod.object({
+  "topic": zod.coerce.string(),
+  "page": zod.coerce.number().int().min(readReviewQueueQueryPageMin)
+})
+
+export const ReadReviewQueueHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readReviewQueueResponseTotalMin = 0;
+
+export const readReviewQueueResponseDoneMin = 0;
+
+
+
+export const ReadReviewQueueResponse = zod.object({
+  "total": zod.number().int().min(readReviewQueueResponseTotalMin),
+  "done": zod.number().int().min(readReviewQueueResponseDoneMin),
+  "items": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read review tasks and revision history
+ */
+export const ReadFieldHistoryParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadFieldHistoryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const ReadFieldHistoryResponse = zod.object({
+  "items": zod.array(zod.record(zod.string(), zod.unknown())),
+  "reviews": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Append a validated field review
+ */
+export const SaveFieldEntryParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const SaveFieldEntryHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const saveFieldEntryBodyRevisionMin = 0;
+
+
+
+export const SaveFieldEntryBody = zod.object({
+  "task": zod.string(),
+  "revision": zod.number().int().min(saveFieldEntryBodyRevisionMin),
+  "entry": zod.record(zod.string(), zod.unknown())
+})
+
+export const saveFieldEntryResponseRevisionMin = 0;
+
+
+
+export const SaveFieldEntryResponse = zod.object({
+  "revision": zod.number().int().min(saveFieldEntryResponseRevisionMin)
+})
+
+
+/**
+ * Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment.
+ * @summary Read current identity decision and action token
+ */
+export const ReadIdentityStatusParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const ReadIdentityStatusHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const readIdentityStatusResponseRevisionMin = 0;
+
+
+
+export const ReadIdentityStatusResponse = zod.object({
+  "status": zod.string(),
+  "decision": zod.enum(['accepted', 'rejected']),
+  "revision": zod.number().int().min(readIdentityStatusResponseRevisionMin),
+  "sources": zod.array(zod.record(zod.string(), zod.unknown())),
+  "action": zod.enum(['linked', 'withdrawn']),
+  "token": zod.string().optional()
+})
+
+
+/**
+ * Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment.
+ * @summary Link an exact identity or withdraw the active link
+ */
+export const SaveIdentityDecisionParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const SaveIdentityDecisionHeader = zod.object({
+  "x-atlas-workspace": zod.string()
+})
+
+export const SaveIdentityDecisionBody = zod.object({
+  "action": zod.enum(['linked', 'withdrawn']),
+  "token": zod.string()
+})
+
+export const saveIdentityDecisionResponseRevisionMin = 0;
+
+
+
+export const SaveIdentityDecisionResponse = zod.object({
+  "revision": zod.number().int().min(saveIdentityDecisionResponseRevisionMin)
+})
+
+
+/**
+ * @summary Probe core storage without reading provider values
+ */
+export const CheckCoreReadinessResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Probe workspace storage without reading provider values
+ */
+export const CheckWorkspaceReadinessResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Probe retained storage without reading provider values
+ */
+export const CheckRetainedReadinessResponse = zod.record(zod.string(), zod.unknown())
 
 

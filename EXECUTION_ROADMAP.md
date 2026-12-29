@@ -424,3 +424,25 @@ Use the private Field verification queue to open a specific provider check. Keep
 Connect current editor reports to directory filters, provider review history and map selection. Next reconcile saved agency links in an isolated private restore and check coverage by geography. Keep public coverage separate.
 
 Use Compare saved account and sources on a private profile. Install scripts/atlas-retained-links.sql separately after the field review schema. Runtime needs SELECT and INSERT on identity_events. Preserve events on rollback. Confirm release parity before any nationwide changes.
+
+## Private provider checks
+Use the authenticated profile checklist to review dated leads and use saved questions for verified account follow-up. Run scripts/atlas-private-preflight.sql with the application role on an isolated restored database. Reconcile identity revisions and authorization before combining review histories. No production migration included.
+
+## Retained registration and address review
+Run scripts/atlas-private-rehearsal.sql only in an authorized isolated restore and validate actual role permissions separately. Compare unmatched state routes through the signed-in field queue. Require native identifiers before association. Confirm the saved source revision before using address evidence.
+
+## Phase 14 · Private registry review
+
+Start with NPPES, then State EMS, USFA and NERIS. Use state-level filters to open retained profile evidence independently of the review writer.
+
+## Phase 14 · Signed-in source history
+
+Compare original payer periods and registry fields inside the authenticated profile comparison. Reconcile private release parity and test both member roles before certifying delivery.
+
+## Phase 14 · Private provider evidence
+
+Compare regional identifiers to exact directory targets, then inspect funding, licensing, medical direction and operating scope. Keep the field checklist separate from public catalog coverage. Complete isolated runtime verification before release.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The December 29 request opens visitor access to provider intelligence and fieldwork. Integrate the preserved Replit preview on current main. Rehearse the review schema, verify the restored counts and compare the deployed source before closing release. Complete the open source and provider work in RESEARCH_BACKLOG.md.

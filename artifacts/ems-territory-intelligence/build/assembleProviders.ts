@@ -12,7 +12,7 @@ import {commercialPartyEvidence} from '../src/services/commercialPartyEvidence';
 import reviewedOhioAgencyLinks from '../src/data/reviewedOhioAgencyLinks.json';
 import northCarolinaCountyEms from '../src/data/northCarolinaCountyEms.json';
 import northCarolinaRescueRoster from '../src/data/northCarolinaRescueRoster.json';
-import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json';
+import nationalAmbulance from '../src/data/nationalAmbulanceReconciliation.json' with { type: 'json' };
 import fireBillingIdentities from '../src/data/fireBillingIdentityMatches.json';
 import {loadNativeBillingPairs,reviewReciprocalBilling,reciprocalBillingReportSha,reciprocalBillingCorroborationUrl,type ReciprocalBillingDecision} from './reciprocalBillingRecovery';
 import { retainedPracticeCounty, retainedContactCounty, type RetainedContactLocality, type CountyPracticeLocation } from '../src/services/countyPracticeLocations';

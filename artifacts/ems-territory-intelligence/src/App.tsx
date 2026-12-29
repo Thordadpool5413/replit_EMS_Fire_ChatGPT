@@ -1,5 +1,5 @@
 import { RetainedMap } from './components/RetainedWorkspace';
-import { savedDepartmentKey } from './utils/providerRecordTrust';
+import { savedDepartmentKey, savedDirectoryLabel } from './utils/providerRecordTrust';
 import {WorkspaceIcon} from './components/design/WorkspaceIcon';
 import {PwaControls, PwaStatusBanner} from './pwa/PwaControls';
 import { recordImportRun } from './services/importRunStore';
@@ -8,14 +8,13 @@ import { useTerritoryAlerts } from './hooks/useTerritoryAlerts';
 import { WorkspaceHub } from './components/WorkspaceHub';
 import { usePublicFieldwork } from './hooks/usePublicFieldwork';
 import type { PublicDirectoryProvider } from './services/publicFieldwork';
-import { workspaceId } from './services/privateSession';
-import { parseProviderProfileRef, providerProfileHref } from './navigation/providerProfileUrl';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
 import { 
   Agency, 
   LeadStage, 
@@ -54,6 +53,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomeMapFailureFallback } from './components/HomeMapFallbacks';
 import { useDevelopmentAgencyScopes } from './hooks/useDevelopmentAgencyScopes';
 import { useAgencyRecords } from './hooks/useAgencyRecords';
+import { workspaceRole } from './services/privateSession';
+import { buildTmCoverage, buildTmWorklist, TM_DIRECTORY_SNAPSHOT, TM_DIRECTORY_STATES, TM_GAP_TYPES } from './services/tmFieldwork';
+import type { TmProfileData, TmProfileField, TmProfileReviewAction } from './services/tmProfile';
 import { ALL_50_STATES_SUMMARIES } from './data/nationalGeographicData';
 import { TerritoryContextBreadcrumb } from './components/TerritoryContextBreadcrumb';
 import {
@@ -62,6 +64,7 @@ import {
   type ProviderScope,
   type TerritoryUrlValidators,
 } from './navigation/territoryUrl';
+import { parseProviderProfileRef, providerProfileHref } from './navigation/providerProfileUrl';
 import { territoryEngine } from './services/territoryIntelligenceEngine';
 import { type ThemeMode } from './types/theme';
 import {
@@ -83,6 +86,22 @@ import {
   TERRITORY_WORKSPACE_TABS
 } from './navigation/workspaceNavigation';
 import { AlertCircle, Globe, ListOrdered, Scale, Car, X, Siren, Flame, LayoutDashboard, Sliders, ShieldCheck } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from './components/ui/form';
 
 const ReviewedAccountPriorityQueue = React.lazy(() => import('./components/ReviewedAccountPriorityQueue').then(module => ({default:module.ReviewedAccountPriorityQueue})));
 const PredictiveLeadQueue = React.lazy(() => import('./components/PredictiveLeadQueue').then((module) => ({ default: module.PredictiveLeadQueue })));
@@ -93,6 +112,7 @@ const PublicHealthcareExplorer = React.lazy(() => import('./components/PublicHea
 const AfgGrantsTracker = React.lazy(() => import('./components/AfgGrantsTracker').then((module) => ({ default: module.AfgGrantsTracker })));
 const FieldModeView = React.lazy(() => import('./components/FieldModeView').then((module) => ({ default: module.FieldModeView })));
 const PublicFieldworkDashboard = React.lazy(() => import('./components/PublicFieldworkDashboard').then((module) => ({ default: module.PublicFieldworkDashboard })));
+const PublicSavedAgencyDirectory = React.lazy(() => import('./components/PublicSavedAgencyDirectory').then((module) => ({ default: module.PublicSavedAgencyDirectory })));
 const ContractExpirationCalendar = React.lazy(() => import('./components/ContractExpirationCalendar').then((module) => ({ default: module.ContractExpirationCalendar })));
 const RfpSpecGeneratorModal = React.lazy(() => import('./components/RfpSpecGeneratorModal').then((module) => ({ default: module.RfpSpecGeneratorModal })));
 const CloudBackupResilienceView = React.lazy(() => import('./components/CloudBackupResilienceView').then((module) => ({ default: module.CloudBackupResilienceView })));
@@ -106,12 +126,20 @@ const PulseIqRegionalBreakdownChart = React.lazy(() => import('./components/Puls
 const FocusedProviderProfile = React.lazy(() => import('./components/FocusedProviderProfile').then((module) => ({ default: module.FocusedProviderProfile })));
 const AgencyQuickPreviewDrawer = React.lazy(() => import('./components/AgencyQuickPreviewDrawer').then((module) => ({ default: module.AgencyQuickPreviewDrawer })));
 const ClinicalCompetitiveKnowledgeHub = React.lazy(() => import('./components/ClinicalCompetitiveKnowledgeHub').then((module) => ({ default: module.ClinicalCompetitiveKnowledgeHub })));
-const ZollMobileDashboard = React.lazy(() => import('./components/ZollMobileDashboard').then((module) => ({ default: module.ZollMobileDashboard })));
+const TmFieldworkDashboard = React.lazy(() => import('./components/TmFieldworkDashboard').then((module) => ({ default: module.TmFieldworkDashboard })));
 const HomeHubView = React.lazy(() => import('./components/HomeHubView').then((module) => ({ default: module.HomeHubView })));
 const GoogleMapsTerritoryExplorer = React.lazy(() => import('./components/GoogleMapsTerritoryExplorer').then((module) => ({ default: module.GoogleMapsTerritoryExplorer })));
 const DataHealthDashboard = React.lazy(() => import('./components/DataHealthDashboard').then((module) => ({ default: module.DataHealthDashboard })));
 const MobileProviderSelectorDrawer = React.lazy(() => import('./components/MobileProviderSelectorDrawer').then((module) => ({ default: module.MobileProviderSelectorDrawer })));
 const AgencyComparisonPanel = React.lazy(() => import('./components/AgencyComparisonPanel').then((module) => ({ default: module.AgencyComparisonPanel })));
+
+const PublicSettingsToolNotice: React.FC<{ onOpenDirectory: () => void }> = ({ onOpenDirectory }) => (
+  <section className="pi-surface mx-auto max-w-2xl p-5" data-testid="public-settings-tool-fallback">
+    <h1 className="text-lg font-semibold">Public browsing tools</h1>
+    <p className="mt-2 text-sm">This destination is not part of public browsing. Public provider profiles, maps, reports, sources, and device-only fieldwork remain available.</p>
+    <button type="button" className="workspace-button mt-4 min-h-11" onClick={onOpenDirectory} data-testid="button-public-tool-open-directory">Open provider directory</button>
+  </section>
+);
 
 function loadInitialThemeMode(): ThemeMode {
   // Every fresh app session starts in Daylight, regardless of saved or OS preferences.
@@ -144,6 +172,14 @@ export default function App() {
   );
   const [toast, setToast] = useState<{ message: string; type: TransientNoticeType } | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [tmTerritoryFilter, setTmTerritoryFilter] = useState('all');
+  const [tmGapFilter, setTmGapFilter] = useState('all');
+  const [tmFollowUpRequest, setTmFollowUpRequest] = useState<{ taskId: string; agencyId: string; title: string; question: string } | null>(null);
+  const tmFollowUpForm = useForm<{ dueDate: string; priority: 'normal' | 'high' }>({
+    defaultValues: { dueDate: '', priority: 'normal' },
+  });
+  const [tmFollowUpSaving, setTmFollowUpSaving] = useState(false);
+  const [tmFollowUpError, setTmFollowUpError] = useState('');
 
   const showToast = useCallback((message: string, type: TransientNoticeType = 'success'): void => {
     if (!shouldShowTransientNotice(type)) return;
@@ -190,6 +226,8 @@ export default function App() {
     createFollowUp,
     addAgencyToCloud,
     updateAgencyInCloud,
+    updateTmProfileInCloud,
+    saveTmFollowUpInCloud,
     setAgenciesState,
     syncPendingChanges,
     quarantinedProviders
@@ -200,16 +238,6 @@ export default function App() {
   });
 
   const { agencies, scopeStatus, retryScopes } = useDevelopmentAgencyScopes(loadedAgencies);
-  const hasWorkspaceMembership = Boolean(workspaceId());
-  const deviceFieldwork = usePublicFieldwork(!hasWorkspaceMembership);
-  const addDirectoryProviderToDevice = useCallback((provider: PublicDirectoryProvider) => {
-    if (!hasWorkspaceMembership) deviceFieldwork.addProvider(provider);
-  }, [deviceFieldwork.addProvider, hasWorkspaceMembership]);
-  const openDeviceFieldworkProvider = useCallback((providerId: string) => {
-    if (hasWorkspaceMembership) return;
-    const reference = parseProviderProfileRef(providerId);
-    if (reference) window.location.assign(providerProfileHref(reference));
-  }, [hasWorkspaceMembership]);
   const [outbox, setOutbox] = useState<SyncOutboxItem[]>(() => loadStoredOutbox().filter(i => (i.status === 'PENDING' || i.status === 'FAILED')));
   const [weights, setWeights] = useState<PredictiveWeights>(loadStoredWeights);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -264,11 +292,11 @@ export default function App() {
   }, [themeMode, usesDarkColorScheme]);
   
   // Navigation & Modals - Open with Central Home & Guided Onboarding Hub by default
-  const [activeTab, setActiveTab] = useState<string>(() => {
-    const requestedTab = new URLSearchParams(window.location.search).get('tab');
-    if (requestedTab === 'tm_dashboard' || requestedTab === 'field') return requestedTab;
-    return initialTerritoryUrl.hasTerritorySelection ? 'states_directory' : 'home';
-  });
+  const [activeTab, setActiveTab] = useState<string>(
+    new URLSearchParams(window.location.search).get('tab') === 'tm_dashboard'
+      ? 'tm_dashboard'
+      : initialTerritoryUrl.hasTerritorySelection ? 'states_directory' : 'home',
+  );
   const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
   const [comparisonAgencyIds, setComparisonAgencyIds] = useState<string[]>([]);
   const [isAgencyComparisonOpen, setIsAgencyComparisonOpen] = useState(false);
@@ -870,6 +898,114 @@ export default function App() {
   const bookmarkedCount = agencies.filter(a => a.isBookmarked).length;
   const storedActive = activeAccount || selectedAgency;
   const currentActive = storedActive ? agencies.find(a => a.id === storedActive.id) ?? agencies.find(a => !!savedDepartmentKey(storedActive) && savedDepartmentKey(a) === savedDepartmentKey(storedActive)) ?? null : null;
+  const tmWorkspaceRole = workspaceRole();
+  const deviceFieldwork = usePublicFieldwork(!tmWorkspaceRole);
+  const publicFieldworkProviders = useMemo<PublicDirectoryProvider[]>(() => tmWorkspaceRole ? [] : agencies.map((agency) => ({
+    id: agency.id,
+    name: agency.name,
+    stateCode: agency.stateCode || '',
+    city: agency.city || '',
+    county: agency.county || '',
+    kind: savedDirectoryLabel(agency),
+  })), [agencies, tmWorkspaceRole]);
+  const publicFieldworkProviderById = useMemo(
+    () => new Map(publicFieldworkProviders.map((provider) => [provider.id, provider])),
+    [publicFieldworkProviders],
+  );
+  const openPublicFieldworkProvider = useCallback((providerId: string) => {
+    if (tmWorkspaceRole) return;
+    const provider = publicFieldworkProviderById.get(providerId);
+    const agency = provider && agencies.find((row) => row.id === provider.id);
+    if (agency) {
+      handleOpenAgencyProfile(agency);
+      return;
+    }
+    const reference = parseProviderProfileRef(providerId);
+    if (reference) window.location.assign(providerProfileHref(reference));
+  }, [agencies, handleOpenAgencyProfile, publicFieldworkProviderById, tmWorkspaceRole]);
+  const addPublicDirectoryProviderToDevice = useCallback((provider: PublicDirectoryProvider) => {
+    if (tmWorkspaceRole) return false;
+    const saved = deviceFieldwork.addProvider(provider);
+    if (saved) showToast('Added to fieldwork saved only in this browser.', 'success');
+    else if (deviceFieldwork.error) showToast(deviceFieldwork.error, 'warn');
+    return saved;
+  }, [deviceFieldwork.addProvider, deviceFieldwork.error, showToast, tmWorkspaceRole]);
+  const tmQuarantinedIds = useMemo(() => new Set(quarantinedProviders.map((agency) => agency.id)), [quarantinedProviders]);
+  const tmSavedAgencies = useMemo(() => tmWorkspaceRole
+    ? agencies.filter((agency) => agency.isCloudPersisted === true && !tmQuarantinedIds.has(agency.id))
+    : [], [agencies, tmQuarantinedIds, tmWorkspaceRole]);
+  const tmWorklist = useMemo(
+    () => buildTmWorklist(tmSavedAgencies, tmTerritoryFilter, tmGapFilter),
+    [tmGapFilter, tmSavedAgencies, tmTerritoryFilter],
+  );
+  const tmCoverage = useMemo(
+    () => buildTmCoverage(tmSavedAgencies, tmTerritoryFilter, TM_DIRECTORY_SNAPSHOT),
+    [tmSavedAgencies, tmTerritoryFilter],
+  );
+  const tmTerritories = useMemo(
+    () => [...new Set(tmSavedAgencies.map((agency) => agency.stateCode).filter(Boolean))].sort(),
+    [tmSavedAgencies],
+  );
+  const handleSaveTmProfile = useCallback(async (
+    agencyId: string,
+    profile: TmProfileData,
+    actions: TmProfileReviewAction[],
+  ) => {
+    if (tmWorkspaceRole !== 'editor') throw new Error('Editor access is required.');
+    const agency = agencies.find((row) => row.id === agencyId);
+    if (!agency || !tmSavedAgencies.some((row) => row.id === agencyId) || agency.isCloudPersisted !== true || tmQuarantinedIds.has(agencyId)) {
+      throw new Error('This saved provider is not available for workspace editing.');
+    }
+    await updateTmProfileInCloud(agencyId, profile, actions);
+    showToast('Saved profile and review history updated.', 'success');
+  }, [agencies, showToast, tmQuarantinedIds, tmSavedAgencies, tmWorkspaceRole, updateTmProfileInCloud]);
+  const openTmFollowUp = useCallback((agencyId: string, title: string, question: string) => {
+    if (tmWorkspaceRole !== 'editor' || !tmSavedAgencies.some((agency) => agency.id === agencyId)) return;
+    tmFollowUpForm.reset({ dueDate: '', priority: 'normal' });
+    setTmFollowUpError('');
+    setTmFollowUpRequest({
+      taskId: typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `tm-follow-up-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+      agencyId,
+      title,
+      question,
+    });
+  }, [tmFollowUpForm, tmSavedAgencies, tmWorkspaceRole]);
+  const submitTmFollowUp = tmFollowUpForm.handleSubmit(async ({ dueDate, priority }) => {
+    if (!tmFollowUpRequest || tmWorkspaceRole !== 'editor') {
+      setTmFollowUpError('Choose a due date before saving.');
+      return;
+    }
+    const agency = tmSavedAgencies.find((row) => row.id === tmFollowUpRequest.agencyId);
+    if (!agency) {
+      setTmFollowUpError('This saved provider is no longer available. Reopen the worklist and try again.');
+      return;
+    }
+    setTmFollowUpSaving(true);
+    setTmFollowUpError('');
+    try {
+      await saveTmFollowUpInCloud(agency.id, {
+        id: tmFollowUpRequest.taskId,
+        date: new Date().toISOString(),
+        repName: 'Workspace editor',
+        meetingType: 'Standalone task',
+        notes: tmFollowUpRequest.title,
+        nextAction: tmFollowUpRequest.question,
+        dueDate,
+        followUpStatus: 'open',
+        taskOnly: true,
+        owner: 'Workspace team',
+        priority,
+      });
+      setTmFollowUpRequest(null);
+      showToast('Follow-up saved to the private workspace.', 'success');
+    } catch {
+      setTmFollowUpError('The follow-up was not confirmed by the server. Your entry remains open; retry when connected.');
+    } finally {
+      setTmFollowUpSaving(false);
+    }
+  });
   const selectedProfileCity = globalCity.trim().toLowerCase() === 'all' ? '' : globalCity.trim();
   const selectedProfileCounty = globalCounty.trim().toLowerCase() === 'all' ? '' : globalCounty.trim();
   const profileBackLabel = activeTab === 'home'
@@ -1338,7 +1474,7 @@ export default function App() {
         <React.Suspense fallback={<WorkspaceLoadingState />}>
         <ErrorBoundary key={activeTab} onReset={handleGoHome}>
         {/* Executive Home & Guided Onboarding Hub */}
-        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} identityClaims={savedIdentityClaims} directoryIdentityClaimCount={savedDirectoryIdentityClaimCount} directoryIdentityClaimsComplete={savedDirectoryIdentityClaimsComplete} directoryStatus={nationalDirectoryStatus} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
+        {(activeTab === 'reports' || activeTab === 'settings') && <WorkspaceHub territoryAlerts={territoryAlerts} workspaceRole={tmWorkspaceRole} quarantinedProviders={quarantinedProviders} kind={activeTab} agencies={agencies} identityClaims={savedIdentityClaims} directoryIdentityClaimCount={savedDirectoryIdentityClaimCount} directoryIdentityClaimsComplete={savedDirectoryIdentityClaimsComplete} directoryStatus={nationalDirectoryStatus} deviceWorkCount={deviceFieldwork.items.length} deviceWorkStatus={deviceFieldwork.status} deviceWorkError={deviceFieldwork.error} navigate={handleNavigateTab} pending={outbox.length} online={isOnline} onOpenAgency={handleOpenAgencyProfile} onCreateAgency={handleAddAgency} onDecideSourceRecord={handleDecideAgencySourceRecord} onImportAgencyProfiles={importReviewedAgencyProfiles} />}
         {activeTab === 'home' && (
           <div className="workspace-view-container min-w-0 w-full">
             <ErrorBoundary fallback={<HomeMapFailureFallback onBrowseDirectory={() => handleNavigateTab('states_directory')} />}>
@@ -1361,33 +1497,42 @@ export default function App() {
           </div>
         )}
 
-        {/* TM Mobile Dashboard (Field Cockpit) */}
+        {/* Private TM worklist; guest access never receives saved-profile values or counts. */}
         {activeTab === 'tm_dashboard' && (
           <div className="workspace-view-container min-w-0 w-full">
-            {!hasWorkspaceMembership ? (
+            {!tmWorkspaceRole ? (
               <PublicFieldworkDashboard
                 items={deviceFieldwork.items}
                 storageError={deviceFieldwork.error}
                 catalogStatus={scopeStatus}
                 onRetryCatalog={retryScopes}
-                onAddDirectoryProvider={addDirectoryProviderToDevice}
+                onAddDirectoryProvider={addPublicDirectoryProviderToDevice}
                 deviceProviderIds={deviceFieldwork.providerIds}
-                onOpenProvider={openDeviceFieldworkProvider}
+                onOpenProvider={openPublicFieldworkProvider}
                 onAddNote={deviceFieldwork.addNote}
                 onAddFollowUp={deviceFieldwork.addFollowUp}
                 onToggleFollowUp={deviceFieldwork.toggleFollowUp}
                 onRemoveProvider={deviceFieldwork.removeProvider}
               />
             ) : (
-              <ZollMobileDashboard
-                agencies={agencies}
-                weights={weights}
-                onSelectAgency={handleOpenAgencyProfile}
-                onUpdateStage={handleUpdateStage}
-                onNavigateTab={handleNavigateTab}
-                isOnline={isOnline}
-                toggleNetwork={handleCheckConnectivity}
-                outbox={outbox}
+              <TmFieldworkDashboard
+                items={tmWorklist}
+                coverage={tmCoverage.rows}
+                overall={tmCoverage.overall}
+                savedAgencies={tmSavedAgencies}
+                directoryStates={TM_DIRECTORY_STATES}
+                role={tmWorkspaceRole}
+                territories={tmTerritories}
+                gapTypes={TM_GAP_TYPES.map((gap) => ({ value: gap.value, label: gap.label }))}
+                onOpenProvider={(agencyId) => {
+                  const agency = tmSavedAgencies.find((row) => row.id === agencyId);
+                  if (agency) handleOpenAgencyProfile(agency);
+                }}
+                onScheduleFollowUp={openTmFollowUp}
+                onDrillThrough={(territory, gapType) => {
+                  setTmTerritoryFilter(territory || 'all');
+                  setTmGapFilter(gapType || 'all');
+                }}
               />
             )}
           </div>
@@ -1396,24 +1541,30 @@ export default function App() {
         {/* Predictive Lead Queue (Accounts Workspace) */}
         {activeTab === 'queue' && (
           <div className="workspace-view-container min-w-0 w-full">
-            <section className="pi-surface p-3 mb-3 text-sm"><p>Search the public registry. Authorized workspace members can also search saved profiles and private map locations.</p></section>
-            <ReviewedAccountPriorityQueue agencies={agencies} onOpenAgency={handleOpenAgencyProfile} onCreateTask={createFollowUp}/>
+            {!tmWorkspaceRole && <PublicSavedAgencyDirectory stateCode={globalState === 'all' ? undefined : globalState} />}
+            <section className="pi-surface p-3 mb-3 text-sm"><p>Search public EMS and fire provider records by name, place, state, or service type. Use the filters to narrow results.</p></section>
+            {tmWorkspaceRole && <ReviewedAccountPriorityQueue agencies={tmSavedAgencies} onOpenAgency={handleOpenAgencyProfile} onCreateTask={createFollowUp}/>}
             <PredictiveLeadQueue
               agencies={agencies}
+              publicReadOnlyMode={!tmWorkspaceRole}
               directoryStatus={directoryStatus}
               onRetryDirectory={retryNationalDirectory}
-              onDecideSourceRecord={handleDecideAgencySourceRecord}
+              onDecideSourceRecord={tmWorkspaceRole ? handleDecideAgencySourceRecord : undefined}
               onSelectAgency={handleOpenAgencyProfile}
-              onPreviewAgency={(a) => setPreviewAgency(a)}
-              onToggleRoute={handleToggleRoute}
-              onToggleBookmark={handleToggleBookmark}
-              onUpdateStage={handleUpdateStage}
+              onPreviewAgency={(a) => tmWorkspaceRole ? setPreviewAgency(a) : handleOpenAgencyProfile(a)}
+              onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
+              onToggleBookmark={tmWorkspaceRole ? handleToggleBookmark : undefined}
+              onUpdateStage={tmWorkspaceRole ? handleUpdateStage : undefined}
               onOpenRfpGenerator={(a) => setRfpAgency(a)}
               onOpenDataLineage={(a) => {
                 handleOpenAgencyProfile(a);
                 setIsDataLineageOpen(true);
               }}
-              onAddAgency={handleAddAgency}
+              onAddAgency={tmWorkspaceRole ? handleAddAgency : undefined}
+              onAddPublicProviderToDevice={!tmWorkspaceRole ? addPublicDirectoryProviderToDevice : undefined}
+              deviceProviderIds={deviceFieldwork.providerIds}
+              publicCatalogStatus={scopeStatus}
+              onRetryPublicCatalog={retryScopes}
               initialFilter={queueFilterState}
               onClearInitialFilter={() => setQueueFilterState(null)}
               globalState={globalState}
@@ -1437,7 +1588,7 @@ export default function App() {
               agencies={agencies}
               weights={weights}
               onSelectAgency={handleOpenAgencyProfile}
-              onToggleRoute={handleToggleRoute}
+              onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
               onOpenRfpGenerator={(a) => setRfpAgency(a)}
               onOpenDataLineage={(a) => {
                 handleOpenAgencyProfile(a);
@@ -1473,7 +1624,7 @@ export default function App() {
             <GoogleMapsTerritoryExplorer
               agencies={agencies}
               onSelectAgency={handleOpenAgencyProfile}
-              onToggleRoute={handleToggleRoute}
+              onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
               onOpenRfpGenerator={(a) => setRfpAgency(a)}
               onOpenDataLineage={(a) => {
                 handleOpenAgencyProfile(a);
@@ -1555,9 +1706,12 @@ export default function App() {
         {/* National Geographic Directory (Territory Workspace) */}
         {(activeTab === 'geo' || activeTab === 'states_directory') && (
           <div className="workspace-view-container min-w-0 w-full">
+            {activeTab === 'states_directory' && !tmWorkspaceRole && (
+              <PublicSavedAgencyDirectory stateCode={globalState === 'all' ? undefined : globalState} />
+            )}
             <NationalGeographicExplorer
               agencies={agencies}
-              onDecideSourceRecord={handleDecideAgencySourceRecord}
+              onDecideSourceRecord={tmWorkspaceRole ? handleDecideAgencySourceRecord : undefined}
               directoryStatus={directoryStatus}
               weights={weights}
               initialMode={
@@ -1575,7 +1729,7 @@ export default function App() {
                 }
               }}
               onSelectAgency={handleOpenAgencyProfile}
-              onPreviewAgency={(a) => setPreviewAgency(a)}
+              onPreviewAgency={(a) => tmWorkspaceRole ? setPreviewAgency(a) : handleOpenAgencyProfile(a)}
               onNavigateToQueueWithFilter={(stateCode, county, city, zip) => {
                 const nextState = stateCode ?? globalState;
                 const nextCounty = county ?? globalCounty;
@@ -1611,7 +1765,7 @@ export default function App() {
                 if (a) handleOpenAgencyProfile(a);
                 setIsDataLineageOpen(true);
               }}
-              onAddAgency={handleAddAgency}
+              onAddAgency={tmWorkspaceRole ? handleAddAgency : undefined}
               globalState={globalState}
               globalCounty={globalCounty}
               globalCity={globalCity}
@@ -1705,29 +1859,37 @@ export default function App() {
         {/* Data Health & Synchronization Dashboard (Advanced Workspace) */}
         {activeTab === 'data_health' && (
           <div className="workspace-view-container operations-workspace min-w-0 w-full">
-            <DataHealthDashboard
-              agencies={agencies}
-              isCloudConnected={isCloudConnected}
-              cloudSyncCount={cloudSyncCount}
-              isSyncing={isCloudSyncing}
-              strictCloudOnlyMode={strictCloudOnlyMode}
-              onToggleStrictCloudOnlyMode={toggleStrictCloudOnlyMode}
-              onHydrateBatchToCloud={hydrateBatchToCloud}
-              onSyncSingleAgencyToCloud={(agency: Agency) => updateAgencyInCloud(agency)}
-              onSelectAgency={handleOpenAgencyProfile}
-            />
+            {tmWorkspaceRole ? (
+              <DataHealthDashboard
+                agencies={agencies}
+                isCloudConnected={isCloudConnected}
+                cloudSyncCount={cloudSyncCount}
+                isSyncing={isCloudSyncing}
+                strictCloudOnlyMode={strictCloudOnlyMode}
+                onToggleStrictCloudOnlyMode={toggleStrictCloudOnlyMode}
+                onHydrateBatchToCloud={hydrateBatchToCloud}
+                onSyncSingleAgencyToCloud={(agency: Agency) => updateAgencyInCloud(agency)}
+                onSelectAgency={handleOpenAgencyProfile}
+              />
+            ) : (
+              <PublicSettingsToolNotice onOpenDirectory={() => handleNavigateTab('states_directory')} />
+            )}
           </div>
         )}
 
         {/* Cloud Backup & Resilience View (Advanced Workspace) */}
         {activeTab === 'resilience' && (
           <div className="workspace-view-container operations-workspace min-w-0 w-full">
-            <CloudBackupResilienceView
-              agencies={agencies}
-              onRestoreAgencies={updateAgenciesState}
-              onImportAgencySourceRecords={handleImportAgencySourceRecords}
-              showToast={showToast}
-            />
+            {tmWorkspaceRole ? (
+              <CloudBackupResilienceView
+                agencies={agencies}
+                onRestoreAgencies={updateAgenciesState}
+                onImportAgencySourceRecords={handleImportAgencySourceRecords}
+                showToast={showToast}
+              />
+            ) : (
+              <PublicSettingsToolNotice onOpenDirectory={() => handleNavigateTab('states_directory')} />
+            )}
           </div>
         )}
 
@@ -1744,15 +1906,15 @@ export default function App() {
         {/* Field Mode & Day Route Planner (My Work Workspace) */}
         {activeTab === 'field' && (
           <div className="workspace-view-container min-w-0 w-full">
-            {!hasWorkspaceMembership ? (
+            {!tmWorkspaceRole ? (
               <PublicFieldworkDashboard
                 items={deviceFieldwork.items}
                 storageError={deviceFieldwork.error}
                 catalogStatus={scopeStatus}
                 onRetryCatalog={retryScopes}
-                onAddDirectoryProvider={addDirectoryProviderToDevice}
+                onAddDirectoryProvider={addPublicDirectoryProviderToDevice}
                 deviceProviderIds={deviceFieldwork.providerIds}
-                onOpenProvider={openDeviceFieldworkProvider}
+                onOpenProvider={openPublicFieldworkProvider}
                 onAddNote={deviceFieldwork.addNote}
                 onAddFollowUp={deviceFieldwork.addFollowUp}
                 onToggleFollowUp={deviceFieldwork.toggleFollowUp}
@@ -1848,19 +2010,19 @@ export default function App() {
 
       {/* Slide-Over Quick Preview Drawer (2-second inspection before opening full dossier) */}
       <React.Suspense fallback={null}>
-      {previewAgency && <AgencyQuickPreviewDrawer
+      {tmWorkspaceRole && previewAgency && <AgencyQuickPreviewDrawer
         agency={previewAgency}
         directory={agencies}
         weights={weights}
         onClose={() => setPreviewAgency(null)}
         onOpenFullDossier={handleOpenAgencyProfile}
-        onUpdateStage={handleUpdateStage}
-        onToggleRoute={handleToggleRoute}
-        onToggleBookmark={handleToggleBookmark}
-        onAddFieldNote={handleAddFieldNote}
+        onUpdateStage={tmWorkspaceRole ? handleUpdateStage : undefined}
+        onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
+        onToggleBookmark={tmWorkspaceRole ? handleToggleBookmark : undefined}
+        onAddFieldNote={tmWorkspaceRole ? handleAddFieldNote : undefined}
         onOpenRfpGenerator={(a) => setRfpAgency(a)}
-        onSaveAgencySourceData={handleSaveAgencySourceData}
-        onDecideAgencySourceRecord={handleDecideAgencySourceRecord}
+        onSaveAgencySourceData={tmWorkspaceRole ? handleSaveAgencySourceData : undefined}
+        onDecideAgencySourceRecord={tmWorkspaceRole ? handleDecideAgencySourceRecord : undefined}
       />}
 
       {/* Full Actuarial Department Dossier */}
@@ -1888,7 +2050,18 @@ export default function App() {
           onOpenRfpGenerator={(a) => setRfpAgency(a)}
           onOpenDataLineage={() => setIsDataLineageOpen(true)}
           onSaveAgencySourceData={handleSaveAgencySourceData}
+          showTmWorkspace={Boolean(tmWorkspaceRole && tmSavedAgencies.some((row) => row.id === currentActive.id) && currentActive.isCloudPersisted === true && !tmQuarantinedIds.has(currentActive.id))}
+          tmWorkspaceRole={tmWorkspaceRole}
+          isSavingTmProfile={isCloudSyncing}
+          onSaveTmProfile={(profile, actions) => handleSaveTmProfile(currentActive.id, profile, actions)}
+          onScheduleTmFollowUp={(field, title, question) => openTmFollowUp(currentActive.id, `${field}: ${title}`, question)}
           onDecideAgencySourceRecord={handleDecideAgencySourceRecord}
+          isOnDeviceWork={deviceFieldwork.providerIds.has(currentActive.id)}
+          onAddToDeviceWork={!tmWorkspaceRole && publicFieldworkProviderById.has(currentActive.id) ? () => {
+            const provider = publicFieldworkProviderById.get(currentActive.id);
+            return provider ? addPublicDirectoryProviderToDevice(provider) : false;
+          } : undefined}
+          onOpenDeviceFieldwork={!tmWorkspaceRole ? () => handleNavigateTab('tm_dashboard') : undefined}
         />
       )}
 
@@ -1962,8 +2135,8 @@ export default function App() {
         }}
         agencies={agencies}
         onSelectAgency={handleOpenAgencyProfile}
-        onToggleBookmark={handleToggleBookmark}
-        onToggleRoute={handleToggleRoute}
+        onToggleBookmark={tmWorkspaceRole ? handleToggleBookmark : undefined}
+        onToggleRoute={tmWorkspaceRole ? handleToggleRoute : undefined}
         activeCategory={globalCategory}
         onCategoryChange={handleSetGlobalCategory}
         selectedState={globalState}
@@ -1987,6 +2160,95 @@ export default function App() {
         />
       )}
       </React.Suspense>
+
+      <Dialog
+        open={Boolean(tmFollowUpRequest && tmWorkspaceRole === 'editor')}
+        onOpenChange={(open) => {
+          if (!open && !tmFollowUpSaving) setTmFollowUpRequest(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg p-4 sm:p-5" data-testid="dialog-tm-follow-up">
+          <DialogHeader className="pr-7 text-left">
+            <DialogTitle className="text-base">Schedule a private follow-up</DialogTitle>
+            <DialogDescription>
+              {tmFollowUpRequest
+                ? tmSavedAgencies.find((agency) => agency.id === tmFollowUpRequest.agencyId)?.name ?? 'Saved provider'
+                : 'Saved provider'}
+            </DialogDescription>
+          </DialogHeader>
+          {tmFollowUpRequest && (
+            <Form {...tmFollowUpForm}>
+            <form className="space-y-3" onSubmit={submitTmFollowUp}>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                <strong className="text-xs text-slate-700 dark:text-slate-200">{tmFollowUpRequest.title}</strong>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tmFollowUpRequest.question}</p>
+              </div>
+              <FormField
+                control={tmFollowUpForm.control}
+                name="dueDate"
+                rules={{
+                  required: 'Choose a due date before saving.',
+                  validate: (value) => value >= new Date().toISOString().slice(0, 10) || 'Choose today or a future date.',
+                }}
+                render={({ field }) => (
+                  <FormItem className="grid gap-1">
+                    <FormLabel>Due date</FormLabel>
+                    <FormControl>
+                      <input
+                        type="date"
+                        min={new Date().toISOString().slice(0, 10)}
+                        className="min-h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        data-testid="input-tm-follow-up-due-date"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={tmFollowUpForm.control}
+                name="priority"
+                render={({ field }) => (
+                  <FormItem className="grid gap-1">
+                    <FormLabel>Priority</FormLabel>
+                    <FormControl>
+                      <select
+                        className="min-h-10 rounded-md border border-input bg-background px-3 text-sm"
+                        data-testid="select-tm-follow-up-priority"
+                        {...field}
+                      >
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                      </select>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {tmFollowUpError && <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-300" data-testid="status-tm-follow-up-error">{tmFollowUpError}</p>}
+              <DialogFooter className="flex-row justify-end gap-2">
+                <button
+                  type="button"
+                  className="min-h-10 rounded-md border border-input px-3 text-xs font-semibold"
+                  disabled={tmFollowUpSaving}
+                  onClick={() => setTmFollowUpRequest(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={tmFollowUpSaving || !tmFollowUpForm.watch('dueDate')}
+                  className="min-h-10 rounded-md bg-teal-700 px-3 text-xs font-semibold text-white disabled:opacity-60"
+                  data-testid="button-save-tm-follow-up"
+                >
+                  {tmFollowUpSaving ? 'Saving…' : 'Save follow-up'}
+                </button>
+              </DialogFooter>
+            </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Toast Notification Pill */}
       {toast && (

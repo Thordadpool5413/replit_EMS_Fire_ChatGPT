@@ -200,32 +200,131 @@ test('agency profiles, Field Work, and system tools keep alerts record-backed', 
   }
 });
 
-test('field dashboard opens Routes & notes and keeps visit actions there', () => {
+test('guest fieldwork stays on this device while staff retain the role-gated worklist', () => {
   const app = readSource('App.tsx');
-  const dashboard = readSource('components/ZollMobileDashboard.tsx');
+  const dashboard = readSource('components/TmFieldworkDashboard.tsx');
+  const publicDashboard = readSource('components/PublicFieldworkDashboard.tsx');
+  const publicDirectory = readSource('components/DepartmentDirectory.tsx');
+  const publicProviderSearch = readSource('components/PublicProviderSearch.tsx');
+  const deviceStorage = readSource('services/publicFieldwork.ts');
+  const deviceHook = readSource('hooks/usePublicFieldwork.ts');
+  const recordsHook = readSource('hooks/useAgencyRecords.ts');
   const routesAndNotes = readSource('components/FieldModeView.tsx');
-  const guestDashboard = readSource('components/PublicFieldworkDashboard.tsx');
-  const deviceStore = readSource('services/publicFieldwork.ts');
-  const providerProfile = readSource('components/profile/ProviderRecord.tsx');
-  const staffAccess = readSource('components/AgencyWorkspaceAccess.tsx');
+  const workspaceHub = readSource('components/WorkspaceHub.tsx');
+  const topBar = readSource('components/TopBar.tsx');
+  const entry = readSource('main.tsx');
+  const providerRecord = readSource('components/profile/ProviderRecord.tsx');
 
-  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?!hasWorkspaceMembership \? \([\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \(\s*<ZollMobileDashboard/);
-  assert.match(app, /activeTab === 'field'[\s\S]*?!hasWorkspaceMembership \? \([\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \(\s*<FieldModeView/);
-  assert.match(app, /usePublicFieldwork\(!hasWorkspaceMembership\)/);
-  assert.match(app, /requestedTab === 'tm_dashboard' \|\| requestedTab === 'field'/);
-  assert.match(guestDashboard, /Save note on this device/);
-  assert.match(guestDashboard, /Schedule a follow-up/);
-  assert.match(guestDashboard, /onOpen=\{\(provider\) => onOpenProvider\(provider\.id\)\}/);
-  assert.match(providerProfile, /button-add-profile-to-device-worklist/);
-  assert.match(providerProfile, /workspaceId\(\)/);
-  assert.match(deviceStore, /window\.localStorage/);
-  assert.doesNotMatch(deviceStore, /\bfetch\s*\(/);
-  assert.match(staffAccess, /<details>/);
-  assert.match(dashboard, /onClick=\{\(\) => onNavigateTab\('field'\)\}/);
-  assert.match(dashboard, /Open Routes & notes/);
-  assert.doesNotMatch(dashboard, /toggleRoute|onAddFieldNote|handleQuickLog|setQuickNoteAgencyId/);
+  assert.match(app, /activeTab === 'tm_dashboard'[\s\S]*?!tmWorkspaceRole \?[\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \([\s\S]*?<TmFieldworkDashboard/);
+  assert.doesNotMatch(app, /public-field-dashboard-fallback/);
+  assert.doesNotMatch(app, /Sign in with an authorized workspace account to view saved provider work/);
+  assert.match(app, /activeTab === 'field'[\s\S]*?!tmWorkspaceRole \?[\s\S]*?<PublicFieldworkDashboard[\s\S]*?: \([\s\S]*?<FieldModeView/);
+  assert.match(dashboard, /data-testid="workspace-tm-fieldwork-dashboard"/);
+  assert.match(dashboard, /Search provider, territory, or gap type/);
+  assert.match(dashboard, /No map point/);
+  assert.match(dashboard, /Schedule follow-up/);
+  assert.match(publicDashboard, /onAddDirectoryProvider/);
+  assert.match(publicDashboard, /onOpen=\{\(provider\) => onOpenProvider\(provider\.id\)\}/);
+  assert.match(publicDirectory, /button-add-directory-provider-to-device/);
+  assert.match(publicDashboard, /button-save-field-note-/);
+  assert.match(publicDashboard, /button-save-follow-up-/);
+  assert.match(publicDashboard, /button-toggle-follow-up-/);
+  assert.match(publicDashboard, /Your fieldwork stays in this browser/);
+  assert.match(publicDashboard, /Do not enter patient information/);
+  assert.match(publicDashboard, /<PublicProviderSearch/);
+  assert.match(publicDashboard, /catalogStatus={catalogStatus}/);
+  assert.match(publicProviderSearch, /status-public-catalog-preparing/);
+  assert.match(publicProviderSearch, /catalogStatus === 'ready' && ready/);
+  assert.match(app, /publicCatalogStatus={scopeStatus}/);
+  assert.match(entry, /isGuest=\{!workspaceRole\(\)\}/);
+  assert.match(providerRecord, /const guest = isGuest \?\? !workspaceRole\(\)/);
+  assert.match(deviceStorage, /PUBLIC_FIELDWORK_STORAGE_KEY = 'atlas_public_fieldwork_v1'/);
+  assert.doesNotMatch(deviceStorage, /privateSession|workspaceStore|fetch\(/);
+  assert.match(deviceHook, /if \(!enabled\) return false/);
+  assert.match(recordsHook, /stateCode === "ALL" \|\| !workspaceId\(\)/);
 
   assert.match(routesAndNotes, /Today's Route Stops/);
   assert.match(routesAndNotes, /setQuickNoteAgencyId/);
   assert.match(routesAndNotes, /handleQuickLog/);
+  assert.match(workspaceHub, /kind==='settings'&&workspaceRole&&<AgencyWorkspaceAccess/);
+  assert.match(workspaceHub, /settings-device-fieldwork/);
+  assert.match(workspaceHub, /button-open-device-fieldwork/);
+  assert.doesNotMatch(workspaceHub, /kind==='settings'&&<AgencyWorkspaceAccess/);
+  assert.match(workspaceHub, /kind==='reports'&&workspaceRole&&<section className="workspace-export-panel"/);
+  assert.match(workspaceHub, /workspaceRole==='editor'&&<NationalAgencyImportPanel/);
+  assert.doesNotMatch(topBar, /AgencyWorkspaceAccess/);
+});
+
+test('signed-out Agencies view loads the safe read-only saved-provider directory', () => {
+  const app = readSource('App.tsx');
+  const queue = readSource('components/PredictiveLeadQueue.tsx');
+  const directory = readSource('components/PublicSavedAgencyDirectory.tsx');
+  const service = readSource('services/publicSavedAgencyDirectory.ts');
+  assert.match(app, /activeTab === 'states_directory' && !tmWorkspaceRole[\s\S]*?<PublicSavedAgencyDirectory/);
+  assert.match(app, /activeTab === 'queue'[\s\S]*?!tmWorkspaceRole && <PublicSavedAgencyDirectory/);
+  assert.match(app, /publicReadOnlyMode=\{!tmWorkspaceRole\}/);
+  assert.match(queue, /!publicReadOnlyMode && filteredAgencies\.length === 0/);
+  assert.match(queue, /!publicReadOnlyMode && visibleDirectoryStatus === 'unavailable'/);
+  assert.match(directory, /Saved provider accounts/);
+  assert.match(directory, /Open account/);
+  assert.match(directory, /public-saved-agency-directory/);
+  assert.match(service, /credentials:\s*runtimePublicReadCredentialMode\(\)/);
+  assert.match(readSource('services/publicReadCredentialMode.ts'), /isDevelopment \? "same-origin" : "omit"/);
+  assert.match(service, /cache:\s*"no-store"/);
+});
+
+test('public registry profiles add only public identity to the local fieldwork list', () => {
+  const app = readSource('App.tsx');
+  const profile = readSource('components/profile/ProviderRecord.tsx');
+  assert.match(profile, /usePublicFieldwork\(guest\)/);
+  assert.match(profile, /deviceFieldwork\.addProvider\(\{/);
+  assert.match(profile, /button-add-profile-to-device-worklist/);
+  assert.match(profile, /Saved only on this device/);
+  assert.match(app, /get\('tab'\) === 'tm_dashboard'/);
+});
+
+test('public profiles and opened saved accounts render only the exact-key retained facts panel', () => {
+  const profile = readSource('components/profile/ProviderRecord.tsx');
+  const directory = readSource('components/PublicSavedAgencyDirectory.tsx');
+  const facts = readSource('components/PublicRetainedProviderFactsPanel.tsx');
+  const service = readSource('services/publicRetainedProviderFacts.ts');
+  const workspaceFacts = readSource('components/profile/WorkspaceDepartmentFacts.tsx');
+  assert.match(profile, /section === 'overview' && ref && <PublicRetainedProviderFactsPanel ref=\{ref\}/);
+  assert.match(directory, /profileRef && <PublicRetainedProviderFactsPanel ref=\{profileRef\} compact/);
+  assert.match(directory, /Open public provider profile/);
+  assert.match(facts, /Source-reviewed provider location/);
+  assert.match(facts, /open follow-up/);
+  assert.match(service, /credentials:\s*runtimePublicReadCredentialMode\(\)/);
+  assert.match(readSource('services/publicReadCredentialMode.ts'), /isDevelopment \? "same-origin" : "omit"/);
+  assert.match(service, /GetPublicRetainedProviderFactsResponse\.safeParse/);
+  assert.match(workspaceFacts, /enabled:\s*Boolean\(user && workspaceId\(\)\)/);
+});
+
+test('guest provider views omit private source, note, and shared-evidence prompts', () => {
+  const sourceData = readSource('components/profile/ProfileReplitSourceData.tsx');
+  const fieldNotes = readSource('components/profile/FacilityFieldNotes.tsx');
+  const sharedEvidence = readSource('components/SharedEvidenceWorkspace.tsx');
+  const profile = readSource('components/FocusedProviderProfile.tsx');
+  const address = readSource('components/profile/ProviderAddressLine.tsx');
+  const app = readSource('App.tsx');
+
+  assert.match(sourceData, /if \(!canReadWorkspace\) return null/);
+  assert.doesNotMatch(sourceData, /Sign in to view saved profiles|Sign in with Replit to view/);
+  assert.match(fieldNotes, /:null;/);
+  assert.match(sharedEvidence, /if \(isLoading \|\| !user\) return null/);
+  assert.doesNotMatch(sharedEvidence, /onClick=\{login\}|>Sign in</);
+  assert.match(profile, /tmWorkspaceRole\s*===\s*'viewer'\s*\|\|\s*tmWorkspaceRole\s*===\s*'editor'/);
+  assert.doesNotMatch(profile, /tmWorkspaceRole\s*=\s*'viewer'/);
+  assert.match(profile, /hasWorkspaceAccess&&department&&<FunctionalFieldEvidence/);
+  assert.match(profile, /hasWorkspaceAccess && activeSection === 'evidence'/);
+  assert.match(profile, /hasWorkspaceAccess && isSourceDrawerOpen/);
+  assert.match(profile, /hasWorkspaceAccess && isFire/);
+  assert.match(profile, /hasWorkspaceAccess && matchesAgencyScope\(agency, 'ems'\)/);
+  assert.match(profile, /hasWorkspaceAccess && <AgencySourceRecordWorkspace/);
+  assert.match(profile, /onClick=\{hasWorkspaceAccess \? \(\) => setIsSourceDrawerOpen\(true\) : openProfileSources\}/);
+  assert.match(profile, /button-add-profile-to-device-fieldwork/);
+  assert.match(profile, /visibleProfileIds = hasWorkspaceAccess/);
+  assert.match(address, /if\(!workspaceAccess\|\|!candidateKey\)return/);
+  assert.match(address, /workspaceAccess&&\['VA','MN','WI','MI'\]/);
+  assert.match(app, /tmWorkspaceRole=\{tmWorkspaceRole\}/);
 });

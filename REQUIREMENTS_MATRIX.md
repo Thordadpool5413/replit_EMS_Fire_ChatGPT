@@ -388,3 +388,25 @@ SECURITY-055 and DISPLAY-036 remain in progress. FieldReview.tsx shows current w
 DISPLAY-036 and SECURITY-055 remain in progress. Workspace reports use the existing state and provider slug on private profiles. Validate browser access and database installation separately.
 
 Identity decisions use current exact keys, separate event history and role checks. The relationship view does not certify source observations as current operational facts.
+
+## Private field checklist
+Saved coverage measures explicit questions per distinct saved ID. Historical, disputed and partial reports retain their own scope. Private directory checks support dated evidence, role-scoped decisions and field-specific search. Cross-store equivalence and live role testing remain pending.
+
+## Private registry scope
+State identity review uses the same native comparison as the profile. The saved registry key and reported address have separate support and confirmation indicators. Missing review infrastructure produces unknown confirmation coverage. Missing identity, disagreement and source-only evidence cannot establish confirmed operational facts.
+
+## Phase 14 · Private registry review
+
+The private directory compares identifiers before filtering or paging. A heading, map point, year mention or candidate must never establish an operating relationship. Preserve unsupported routes separately.
+
+## Phase 14 · Signed-in source history
+
+Use the native profile route and original NPI for retained Medicare and Medicaid observations. Display shared scope, unknown periods and source failure separately. Keep roster authority, registered stations, staffing and active service distinct. Regional and location-only records require an explicit crosswalk.
+
+## Phase 14 · Private provider evidence
+
+Use an authorized comparison session. Count each checklist key once and use the latest revision per task. Exclude disputes, missing values and proposals from support. Historical billing does not establish service authority. Preserve the original jurisdiction of each regional lead.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+Provider delivery is partial. Saved identity and directory URLs now join on a single supported state and native key. A duplicated route, conflicting identifier, stale decision or location-only ID cannot certify an agency. Guest notes remain device-scoped. API route coverage is testable separately from authorization, provider attribution, database readiness and deployment. Historical payer payments, awarded amounts, operator responsibility, active inventory and replacement plans have separate evidence requirements.

@@ -12,5 +12,6 @@ export interface AgencyMutationInput {
   mutationId: string;
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile and review history are server-managed. */
   agency: AgencyMutationInputAgency;
 }

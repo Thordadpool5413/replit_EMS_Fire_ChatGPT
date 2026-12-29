@@ -1,0 +1,22 @@
+.prf-panel { display: grid; gap: 0.8rem; margin: 1rem 0; padding: 1rem; border: 1px solid #d6e1e9; border-radius: 0.9rem; background: #fff; color: #192b40; }
+.prf-heading h2 { margin: 0.15rem 0; font-size: 1.1rem; }
+.prf-heading p { margin: 0.25rem 0 0; color: #5d6d80; font-size: 0.82rem; }
+.prf-eyebrow { color: #0f766e !important; font-size: 0.7rem !important; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+.prf-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.prf-section { min-width: 0; padding: 0.75rem; border: 1px solid #e3e9ef; border-radius: 0.65rem; }
+.prf-section h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.55rem; font-size: 0.88rem; }
+.prf-section p { margin: 0; font-size: 0.84rem; }
+.prf-muted { color: #5b6c7f; font-size: 0.78rem !important; }
+.prf-error { margin: 0; padding: 0.7rem; border-radius: 0.55rem; background: #fff4e5; color: #794a00; font-size: 0.82rem; }
+.prf-fact-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.prf-fact-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px solid #edf1f5; font-size: 0.78rem; }
+.prf-fact-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+.prf-fact-list span { color: #5a6b7f; overflow-wrap: anywhere; }
+.prf-fact-list strong { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.prf-fact-list small { grid-column: 1 / -1; color: #6d7c8e; font-size: 0.69rem; text-transform: capitalize; }
+.prf-map-wrap { display: grid; gap: 0.45rem; }
+.prf-map-wrap > div { width: 100%; height: 13rem; overflow: hidden; border-radius: 0.55rem; }
+.prf-map-marker { display: block; width: 1rem; height: 1rem; border: 2px solid #fff; border-radius: 50%; background: #0f766e; box-shadow: 0 1px 5px #0006; }
+.prf-disclosure { grid-column: 1 / -1; margin: 0; padding-top: 0.45rem; border-top: 1px solid #e7edf2; color: #68788a; font-size: 0.72rem; }
+.prf-panel--compact .prf-body { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 650px) { .prf-panel { padding: 0.75rem; } .prf-body { grid-template-columns: minmax(0, 1fr); } }

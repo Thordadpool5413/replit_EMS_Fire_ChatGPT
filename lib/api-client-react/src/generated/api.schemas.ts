@@ -21,7 +21,314 @@ export interface AuthUserEnvelope {
   user: AuthUser | null;
 }
 
-export type AgencyRecordAgency = { [key: string]: unknown };
+export type TmOperatorRecordStatus = typeof TmOperatorRecordStatus[keyof typeof TmOperatorRecordStatus];
+
+
+export const TmOperatorRecordStatus = {
+  active: 'active',
+  inactive: 'inactive',
+  unknown: 'unknown',
+} as const;
+
+export interface TmSourceRef {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  sourceName: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  sourceDate: string;
+  /** @maxLength 120 */
+  sourcePeriod?: string;
+  /** @maxLength 300 */
+  sourceRecordId?: string;
+  /** @maxLength 2000 */
+  sourceUrl?: string;
+}
+
+export interface TmOperatorRecord {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  status: TmOperatorRecordStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmAgreementRecordStatus = typeof TmAgreementRecordStatus[keyof typeof TmAgreementRecordStatus];
+
+
+export const TmAgreementRecordStatus = {
+  active: 'active',
+  expired: 'expired',
+  pending: 'pending',
+  unknown: 'unknown',
+} as const;
+
+export interface TmAgreementRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  status: TmAgreementRecordStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmStaffingRecordCategory = typeof TmStaffingRecordCategory[keyof typeof TmStaffingRecordCategory];
+
+
+export const TmStaffingRecordCategory = {
+  EMS_personnel: 'EMS personnel',
+  fire_personnel: 'fire personnel',
+  other: 'other',
+} as const;
+
+export interface TmStaffingRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  category: TmStaffingRecordCategory;
+  /** @minimum 0 */
+  count: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodStart: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodEnd: string;
+  source: TmSourceRef;
+}
+
+export type TmLeaderRecordRole = typeof TmLeaderRecordRole[keyof typeof TmLeaderRecordRole];
+
+
+export const TmLeaderRecordRole = {
+  'medical-director': 'medical-director',
+  'operational-leader': 'operational-leader',
+  other: 'other',
+} as const;
+
+export interface TmLeaderRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  role: TmLeaderRecordRole;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  name: string;
+  /** @maxLength 254 */
+  businessEmail?: string;
+  /** @maxLength 80 */
+  businessPhone?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  appointmentDate?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveFrom?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  effectiveTo?: string;
+  source: TmSourceRef;
+}
+
+export type TmGrantRecipientReviewDisposition = typeof TmGrantRecipientReviewDisposition[keyof typeof TmGrantRecipientReviewDisposition];
+
+
+export const TmGrantRecipientReviewDisposition = {
+  'confirmed-recipient': 'confirmed-recipient',
+  conflict: 'conflict',
+  'not-provider': 'not-provider',
+  pending: 'pending',
+} as const;
+
+export interface TmGrantRecipientReview {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  sourceRecordId: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  recipientName: string;
+  disposition: TmGrantRecipientReviewDisposition;
+  /** @maxLength 1200 */
+  note: string;
+  source: TmSourceRef;
+}
+
+export type TmEquipmentRecordOwnership = typeof TmEquipmentRecordOwnership[keyof typeof TmEquipmentRecordOwnership];
+
+
+export const TmEquipmentRecordOwnership = {
+  owned: 'owned',
+  leased: 'leased',
+  shared: 'shared',
+  unknown: 'unknown',
+} as const;
+
+export type TmEquipmentRecordDeployment = typeof TmEquipmentRecordDeployment[keyof typeof TmEquipmentRecordDeployment];
+
+
+export const TmEquipmentRecordDeployment = {
+  'in-service': 'in-service',
+  reserve: 'reserve',
+  planned: 'planned',
+  retired: 'retired',
+  unknown: 'unknown',
+} as const;
+
+export type TmEquipmentRecordReplacementDateStatus = typeof TmEquipmentRecordReplacementDateStatus[keyof typeof TmEquipmentRecordReplacementDateStatus];
+
+
+export const TmEquipmentRecordReplacementDateStatus = {
+  confirmed: 'confirmed',
+  unknown: 'unknown',
+} as const;
+
+export interface TmEquipmentRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /** @maxLength 160 */
+  manufacturer?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  model: string;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  quantity: number | null;
+  ownership: TmEquipmentRecordOwnership;
+  deployment: TmEquipmentRecordDeployment;
+  replacementDateStatus: TmEquipmentRecordReplacementDateStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  replacementDate?: string;
+  source: TmSourceRef;
+}
+
+export interface TmOutcomeRecord {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  measure: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  cohort: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodStart: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  periodEnd: string;
+  /** @minimum 0 */
+  numerator: number;
+  /** @minimum 1 */
+  denominator: number;
+  source: TmSourceRef;
+}
+
+export interface TmProfileData {
+  operator: TmOperatorRecord | null;
+  /** @maxItems 500 */
+  agreements: TmAgreementRecord[];
+  /** @maxItems 500 */
+  staffing: TmStaffingRecord[];
+  /** @maxItems 500 */
+  leaders: TmLeaderRecord[];
+  /** @maxItems 500 */
+  grantRecipients: TmGrantRecipientReview[];
+  /** @maxItems 500 */
+  equipment: TmEquipmentRecord[];
+  /** @maxItems 500 */
+  outcomes: TmOutcomeRecord[];
+}
+
+export type TmProfileEventField = typeof TmProfileEventField[keyof typeof TmProfileEventField];
+
+
+export const TmProfileEventField = {
+  operator: 'operator',
+  agreements: 'agreements',
+  staffing: 'staffing',
+  leaders: 'leaders',
+  grantRecipients: 'grantRecipients',
+  equipment: 'equipment',
+  outcomes: 'outcomes',
+} as const;
+
+export type TmProfileEventAction = typeof TmProfileEventAction[keyof typeof TmProfileEventAction];
+
+
+export const TmProfileEventAction = {
+  confirm: 'confirm',
+  correct: 'correct',
+  flag: 'flag',
+} as const;
+
+export interface TmProfileEvent {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  field: TmProfileEventField;
+  action: TmProfileEventAction;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  note: string;
+  /** @maxLength 200000 */
+  sourceSnapshot: string;
+  /** @maxLength 200000 */
+  valueSnapshot: string;
+  /** @maxLength 200 */
+  verifierId: string;
+  verifiedAt: string;
+  /** @minimum 1 */
+  revision: number;
+}
+
+export type AgencyRecordAgency = {
+  workspaceProfile?: TmProfileData;
+  _tmProfileEvents?: TmProfileEvent[];
+  [key: string]: unknown;
+ };
 
 export interface AgencyRecord {
   id: string;
@@ -35,14 +342,248 @@ export interface AgencyRecordPage {
   nextCursor: string | null;
 }
 
+export interface PublicSavedAgencyDirectoryRow {
+  /**
+     * @maxLength 180
+     * @nullable
+     */
+  registryIdentifier: string | null;
+  /** @maxLength 300 */
+  name: string;
+  /**
+     * @maxLength 100
+     * @nullable
+     */
+  discipline: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  serviceClassification: string | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  website: string | null;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  address: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  city: string | null;
+  /**
+     * @maxLength 8
+     * @nullable
+     */
+  state: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  county: string | null;
+  /**
+     * @maxLength 16
+     * @nullable
+     */
+  zip: string | null;
+}
+
+export interface PublicSavedAgencyDirectoryPage {
+  records: PublicSavedAgencyDirectoryRow[];
+  /** @nullable */
+  nextOffset: number | null;
+}
+
+export type PublicRetainedMetricUnit = typeof PublicRetainedMetricUnit[keyof typeof PublicRetainedMetricUnit];
+
+
+export const PublicRetainedMetricUnit = {
+  count: 'count',
+  claims: 'claims',
+  percent: 'percent',
+  minutes: 'minutes',
+  USD: 'USD',
+  years: 'years',
+  units: 'units',
+} as const;
+
+export type PublicRetainedMetricGeographicLevel = typeof PublicRetainedMetricGeographicLevel[keyof typeof PublicRetainedMetricGeographicLevel];
+
+
+export const PublicRetainedMetricGeographicLevel = {
+  agency: 'agency',
+} as const;
+
+export interface PublicRetainedMetric {
+  /** @maxLength 100 */
+  label: string;
+  /** @minimum 0 */
+  value: number;
+  unit: PublicRetainedMetricUnit;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  reportingPeriod: string | null;
+  geographicLevel: PublicRetainedMetricGeographicLevel;
+}
+
+export type PublicRetainedEquipmentFactCategory = typeof PublicRetainedEquipmentFactCategory[keyof typeof PublicRetainedEquipmentFactCategory];
+
+
+export const PublicRetainedEquipmentFactCategory = {
+  apparatus: 'apparatus',
+  defibrillator: 'defibrillator',
+  AED: 'AED',
+  mechanical_CPR: 'mechanical CPR',
+  transport_ventilator: 'transport ventilator',
+  clinical_software: 'clinical software',
+} as const;
+
+export interface PublicRetainedEquipmentFact {
+  category: PublicRetainedEquipmentFactCategory;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  item: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  count: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  ageYears: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  replacementCycleYears: number | null;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  reportingPeriod: string | null;
+}
+
+export type PublicRetainedGrantFactProgram = typeof PublicRetainedGrantFactProgram[keyof typeof PublicRetainedGrantFactProgram];
+
+
+export const PublicRetainedGrantFactProgram = {
+  AFG: 'AFG',
+  SAFER: 'SAFER',
+} as const;
+
+export type PublicRetainedGrantFactStatus = typeof PublicRetainedGrantFactStatus[keyof typeof PublicRetainedGrantFactStatus];
+
+
+export const PublicRetainedGrantFactStatus = {
+  awarded: 'awarded',
+  active_spending: 'active_spending',
+  application_pending: 'application_pending',
+  eligible: 'eligible',
+  award_recorded: 'award_recorded',
+  not_reported: 'not_reported',
+} as const;
+
+export interface PublicRetainedGrantFact {
+  program: PublicRetainedGrantFactProgram;
+  /**
+     * @minimum 1990
+     * @maximum 2100
+     */
+  fiscalYear: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  amount: number | null;
+  status: PublicRetainedGrantFactStatus;
+}
+
+export type PublicRetainedProviderLocationKind = typeof PublicRetainedProviderLocationKind[keyof typeof PublicRetainedProviderLocationKind];
+
+
+export const PublicRetainedProviderLocationKind = {
+  provider: 'provider',
+} as const;
+
+export interface PublicRetainedProviderLocation {
+  kind: PublicRetainedProviderLocationKind;
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  city: string | null;
+  /**
+     * @maxLength 8
+     * @nullable
+     */
+  state: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  county: string | null;
+}
+
+export type PublicRetainedProviderFactsStatus = typeof PublicRetainedProviderFactsStatus[keyof typeof PublicRetainedProviderFactsStatus];
+
+
+export const PublicRetainedProviderFactsStatus = {
+  available: 'available',
+  not_found: 'not_found',
+  ambiguous: 'ambiguous',
+} as const;
+
+export interface PublicRetainedProviderFacts {
+  status: PublicRetainedProviderFactsStatus;
+  provider: PublicSavedAgencyDirectoryRow | null;
+  operations: PublicRetainedMetric[];
+  clinical: PublicRetainedMetric[];
+  billing: PublicRetainedMetric[];
+  grants: PublicRetainedGrantFact[];
+  equipment: PublicRetainedEquipmentFact[];
+  location: PublicRetainedProviderLocation | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  openFollowUpCount: number | null;
+}
+
+/**
+ * Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.
+ */
 export type AgencyRecordUpdateAgency = { [key: string]: unknown };
 
 export interface AgencyRecordUpdate {
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation. */
   agency: AgencyRecordUpdateAgency;
 }
 
+/**
+ * Open agency payload; workspaceProfile and review history are server-managed.
+ */
 export type AgencyMutationInputAgency = { [key: string]: unknown };
 
 export interface AgencyMutationInput {
@@ -50,10 +591,60 @@ export interface AgencyMutationInput {
   mutationId: string;
   /** @minimum 0 */
   expectedRevision: number;
+  /** Open agency payload; workspaceProfile and review history are server-managed. */
   agency: AgencyMutationInputAgency;
 }
 
-export type AgencyMutationResponseAgency = { [key: string]: unknown };
+export type TmProfileEventInputField = typeof TmProfileEventInputField[keyof typeof TmProfileEventInputField];
+
+
+export const TmProfileEventInputField = {
+  operator: 'operator',
+  agreements: 'agreements',
+  staffing: 'staffing',
+  leaders: 'leaders',
+  grantRecipients: 'grantRecipients',
+  equipment: 'equipment',
+  outcomes: 'outcomes',
+} as const;
+
+export type TmProfileEventInputAction = typeof TmProfileEventInputAction[keyof typeof TmProfileEventInputAction];
+
+
+export const TmProfileEventInputAction = {
+  confirm: 'confirm',
+  correct: 'correct',
+  flag: 'flag',
+} as const;
+
+export interface TmProfileEventInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  field: TmProfileEventInputField;
+  action: TmProfileEventInputAction;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  note: string;
+}
+
+export interface TmProfileUpdate {
+  /** @minimum 1 */
+  expectedRevision: number;
+  profile: TmProfileData;
+  /** @maxItems 7 */
+  actions: TmProfileEventInput[];
+}
+
+export type AgencyMutationResponseAgency = {
+  workspaceProfile?: TmProfileData;
+  _tmProfileEvents?: TmProfileEvent[];
+  [key: string]: unknown;
+ };
 
 export interface AgencyMutationResponse {
   id: string;
@@ -524,6 +1115,51 @@ export interface PlacesResearchResponse {
   mapsLinks: PlacesResearchResponseMapsLinksItem[];
 }
 
+export type ListPublicSavedAgencyIdentitiesParams = {
+/**
+ * @minLength 2
+ * @maxLength 120
+ */
+q?: string;
+/**
+ * @pattern ^[A-Za-z]{2}$
+ */
+stateCode?: string;
+/**
+ * @minimum 0
+ * @maximum 100000
+ */
+offset?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type GetPublicRetainedProviderFactsParams = {
+/**
+ * @pattern ^[A-Za-z]{2}$
+ */
+stateCode: string;
+sourceName: GetPublicRetainedProviderFactsSourceName;
+/**
+ * @maxLength 120
+ * @pattern ^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$
+ */
+identifier: string;
+};
+
+export type GetPublicRetainedProviderFactsSourceName = typeof GetPublicRetainedProviderFactsSourceName[keyof typeof GetPublicRetainedProviderFactsSourceName];
+
+
+export const GetPublicRetainedProviderFactsSourceName = {
+  USFA_NFDR: 'USFA NFDR',
+  NPPES: 'NPPES',
+  NERIS: 'NERIS',
+  State_EMS: 'State EMS',
+} as const;
+
 export type ListAgencyRecordsParams = {
 /**
  * @pattern ^[A-Za-z]{2}$
@@ -596,4 +1232,401 @@ export type GetNriCountyContextParams = {
  */
 stateCode?: string;
 };
+
+export type ReadAgencyAccess200 = {
+  role: string;
+  userId: string;
+};
+
+export type ReadCoordinateMapParams = {
+open?: string;
+decisionId?: string;
+sourceKey?: string;
+};
+
+export type ReadCoordinateMap200 = {
+  agencyId: string;
+  /** @minimum 0 */
+  revision: number;
+  latitude: number;
+  longitude: number;
+  decisionId: string;
+  sourceKey: string;
+};
+
+export type SaveCoordinateDecisionBody = {
+  /** @minimum 0 */
+  expectedRevision: number;
+  id: string;
+  action: 'accept';
+  reason: string;
+  sourceKey: string;
+  reviewId: string;
+  supportingUrl: string;
+  placementAttestation: 'independently-checked-address-point';
+} | {
+  /** @minimum 0 */
+  expectedRevision: number;
+  id: string;
+  action: 'rollback';
+  reason: string;
+  targetDecisionId: string;
+};
+
+export type SaveCoordinateDecision200Entry = { [key: string]: unknown };
+
+export type SaveCoordinateDecision200 = {
+  /** @minimum 0 */
+  revision: number;
+  entry: SaveCoordinateDecision200Entry;
+};
+
+export type ReadAgencyAuthorityParams = {
+identity?: string;
+};
+
+export type ReadAgencyAuthority200RowsItem = { [key: string]: unknown };
+
+export type ReadAgencyAuthority200 = {
+  identity: string;
+  rows: ReadAgencyAuthority200RowsItem[];
+};
+
+export type SubmitAuthorityBodyObservation = { [key: string]: unknown };
+
+export type SubmitAuthorityBody = {
+  identity: string;
+  submissionId: string;
+  observation: SubmitAuthorityBodyObservation;
+};
+
+export type SubmitAuthority200 = {
+  submissionId: string;
+};
+
+export type ReadAuthorityCoverageParams = {
+identity?: string;
+};
+
+export type ReadAuthorityCoverage200 = {
+  agencyId: string;
+  identity: string;
+  checkedAt: string;
+};
+
+export type ReviewAuthorityBodyDecision = typeof ReviewAuthorityBodyDecision[keyof typeof ReviewAuthorityBodyDecision];
+
+
+export const ReviewAuthorityBodyDecision = {
+  accepted: 'accepted',
+  rejected: 'rejected',
+} as const;
+
+export type ReviewAuthorityBody = {
+  identity: string;
+  decision: ReviewAuthorityBodyDecision;
+  note: string;
+  attested: true;
+};
+
+export type ReviewAuthority200 = {
+  submissionId: string;
+};
+
+export type SubmitStationEquipmentBodyObservation = { [key: string]: unknown };
+
+export type SubmitStationEquipmentBody = {
+  submissionId: string;
+  observation: SubmitStationEquipmentBodyObservation;
+};
+
+export type SubmitStationEquipment200 = {
+  submissionId: string;
+};
+
+export type ReadStationEquipment200RowsItem = { [key: string]: unknown };
+
+export type ReadStationEquipment200 = {
+  rows: ReadStationEquipment200RowsItem[];
+  more: boolean;
+  canWrite: boolean;
+};
+
+export type ReviewStationEquipmentBodyDecision = typeof ReviewStationEquipmentBodyDecision[keyof typeof ReviewStationEquipmentBodyDecision];
+
+
+export const ReviewStationEquipmentBodyDecision = {
+  accepted: 'accepted',
+  rejected: 'rejected',
+} as const;
+
+export type ReviewStationEquipmentBody = {
+  decision: ReviewStationEquipmentBodyDecision;
+  note: string;
+  attested: true;
+};
+
+export type ReviewStationEquipment200 = {
+  submissionId: string;
+};
+
+export type ReadFacilityEquipmentMap200ObservationsItem = { [key: string]: unknown };
+
+export type ReadFacilityEquipmentMap200 = {
+  agencyId: string;
+  parentId: string;
+  observations: ReadFacilityEquipmentMap200ObservationsItem[];
+  checkedAt: string;
+};
+
+export type ReadFacilityEquipmentLifecycle200ObservationsItem = { [key: string]: unknown };
+
+export type ReadFacilityEquipmentLifecycle200 = {
+  agencyId: string;
+  parentId: string;
+  observations: ReadFacilityEquipmentLifecycle200ObservationsItem[];
+  checkedAt: string;
+};
+
+export type ReadFacilityEquipmentConversion200ObservationsItem = { [key: string]: unknown };
+
+export type ReadFacilityEquipmentConversion200 = {
+  agencyId: string;
+  parentId: string;
+  observations: ReadFacilityEquipmentConversion200ObservationsItem[];
+  checkedAt: string;
+};
+
+export type ReadStationNotes200NotesItem = { [key: string]: unknown };
+
+export type ReadStationNotes200 = {
+  notes: ReadStationNotes200NotesItem[];
+  more: boolean;
+  canWrite: boolean;
+};
+
+export type SaveStationNoteBody = {
+  submissionId: string;
+  note: string;
+};
+
+export type SaveStationNote200 = {
+  submissionId: string;
+  note: string;
+};
+
+export type ReadSourceSnapshotParams = {
+registryKey?: string;
+/**
+ * @minimum 0
+ */
+revision?: number;
+};
+
+/**
+ * @nullable
+ */
+export type ReadSourceSnapshot200Snapshot = { [key: string]: unknown } | null;
+
+export type ReadSourceSnapshot200 = {
+  registryKey: string;
+  binding: string;
+  /** @nullable */
+  snapshot: ReadSourceSnapshot200Snapshot;
+  canWrite: boolean;
+};
+
+export type SaveSourceSnapshotBody = {
+  binding: string;
+  /** @minimum 0 */
+  expectedRevision: number;
+  source: string;
+  csv: string;
+  attested: true;
+  sourceUrl?: string;
+  cohort?: string;
+  denialDefinition?: string;
+};
+
+/**
+ * @nullable
+ */
+export type SaveSourceSnapshot200Snapshot = { [key: string]: unknown } | null;
+
+export type SaveSourceSnapshot200 = {
+  /** @nullable */
+  snapshot: SaveSourceSnapshot200Snapshot;
+};
+
+/**
+ * @nullable
+ */
+export type SaveSourceSnapshot201Snapshot = { [key: string]: unknown } | null;
+
+export type SaveSourceSnapshot201 = {
+  /** @nullable */
+  snapshot: SaveSourceSnapshot201Snapshot;
+};
+
+export type ReadWorkingPipelineParams = {
+identityKey?: string;
+};
+
+/**
+ * @nullable
+ */
+export type ReadWorkingPipeline200Record = { [key: string]: unknown } | null;
+
+export type ReadWorkingPipeline200 = {
+  identityKey: string;
+  binding: string;
+  /** @nullable */
+  record: ReadWorkingPipeline200Record;
+  canWrite: boolean;
+};
+
+export type SaveWorkingPipelineBodyInput = { [key: string]: unknown };
+
+export type SaveWorkingPipelineBody = {
+  identityKey: string;
+  binding: string;
+  /** @minimum 0 */
+  expectedRevision: number;
+  input: SaveWorkingPipelineBodyInput;
+  confirmed: true;
+};
+
+/**
+ * @nullable
+ */
+export type SaveWorkingPipeline200Record = { [key: string]: unknown } | null;
+
+export type SaveWorkingPipeline200 = {
+  identityKey: string;
+  binding: string;
+  /** @nullable */
+  record: SaveWorkingPipeline200Record;
+  canWrite: boolean;
+};
+
+export type ReadRetainedStateMap200 = { [key: string]: unknown };
+
+export type ReadRetainedProfile200 = { [key: string]: unknown };
+
+export type ReadReviewDirectoryParams = {
+/**
+ * @minimum 0
+ */
+page: number;
+topic?: string;
+q?: string;
+from?: string;
+to?: string;
+county?: string;
+scope?: string;
+attribute?: string;
+identity?: string;
+family?: string;
+};
+
+export type ReadReviewDirectory200ItemsItem = { [key: string]: unknown };
+
+export type ReadReviewDirectory200 = {
+  /** @minimum 0 */
+  total: number;
+  items: ReadReviewDirectory200ItemsItem[];
+};
+
+export type ReadReviewQueueParams = {
+topic: string;
+/**
+ * @minimum 0
+ */
+page: number;
+};
+
+export type ReadReviewQueue200ItemsItem = { [key: string]: unknown };
+
+export type ReadReviewQueue200 = {
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 0 */
+  done: number;
+  items: ReadReviewQueue200ItemsItem[];
+};
+
+export type ReadFieldHistory200ItemsItem = { [key: string]: unknown };
+
+export type ReadFieldHistory200ReviewsItem = { [key: string]: unknown };
+
+export type ReadFieldHistory200 = {
+  items: ReadFieldHistory200ItemsItem[];
+  reviews: ReadFieldHistory200ReviewsItem[];
+};
+
+export type SaveFieldEntryBodyEntry = { [key: string]: unknown };
+
+export type SaveFieldEntryBody = {
+  task: string;
+  /** @minimum 0 */
+  revision: number;
+  entry: SaveFieldEntryBodyEntry;
+};
+
+export type SaveFieldEntry201 = {
+  /** @minimum 0 */
+  revision: number;
+};
+
+export type ReadIdentityStatus200Decision = typeof ReadIdentityStatus200Decision[keyof typeof ReadIdentityStatus200Decision];
+
+
+export const ReadIdentityStatus200Decision = {
+  accepted: 'accepted',
+  rejected: 'rejected',
+} as const;
+
+export type ReadIdentityStatus200SourcesItem = { [key: string]: unknown };
+
+export type ReadIdentityStatus200Action = typeof ReadIdentityStatus200Action[keyof typeof ReadIdentityStatus200Action];
+
+
+export const ReadIdentityStatus200Action = {
+  linked: 'linked',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type ReadIdentityStatus200 = {
+  status: string;
+  decision: ReadIdentityStatus200Decision;
+  /** @minimum 0 */
+  revision: number;
+  sources: ReadIdentityStatus200SourcesItem[];
+  action: ReadIdentityStatus200Action;
+  token?: string;
+};
+
+export type SaveIdentityDecisionBodyAction = typeof SaveIdentityDecisionBodyAction[keyof typeof SaveIdentityDecisionBodyAction];
+
+
+export const SaveIdentityDecisionBodyAction = {
+  linked: 'linked',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type SaveIdentityDecisionBody = {
+  action: SaveIdentityDecisionBodyAction;
+  token: string;
+};
+
+export type SaveIdentityDecision201 = {
+  /** @minimum 0 */
+  revision: number;
+};
+
+export type CheckCoreReadiness200 = { [key: string]: unknown };
+
+export type CheckWorkspaceReadiness200 = { [key: string]: unknown };
+
+export type CheckRetainedReadiness200 = { [key: string]: unknown };
 

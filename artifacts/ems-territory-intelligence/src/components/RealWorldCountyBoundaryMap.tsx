@@ -253,12 +253,12 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
   }, [stateNode, selectedCountyName, boundaryVersion]);
 
   const inspectedCounty: SvgProjectedCounty | null = useMemo(() => {
-    if (previewCountyFips) {
-      const found = projectedState.projectedCounties.find((c) => c.countyFips === previewCountyFips);
-      if (found) return found;
-    }
     if (activeCountyNode) {
       const found = projectedState.projectedCounties.find((c) => c.countyFips === activeCountyNode.countyFips);
+      if (found) return found;
+    }
+    if (previewCountyFips) {
+      const found = projectedState.projectedCounties.find((c) => c.countyFips === previewCountyFips);
       if (found) return found;
     }
     return projectedState.projectedCounties[0] || null;
@@ -553,7 +553,7 @@ export const RealWorldCountyBoundaryMap: React.FC<RealWorldCountyBoundaryMapProp
               {inspectedCounty ? (
                 <>
                   <header className="ci-head">
-                    <p className="ci-kicker">{hoveredCountyFips ? 'Map preview' : 'County preview'}</p>
+                    <p className="ci-kicker">{activeCountyNode ? 'Selected county' : hoveredCountyFips ? 'Map preview' : 'County preview'}</p>
                     <h4 className="ci-name">{inspectedCounty.countyName}</h4>
                     <dl className="ci-ident">
                       <div><dt>Seat</dt><dd>{inspectedCounty.countySeat}</dd></div>

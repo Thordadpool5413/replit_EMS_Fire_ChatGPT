@@ -1,3 +1,4 @@
+import {memberPreview} from './isolated-member-preview.mjs';
 /** Read-only source-to-render checks. All non-loopback traffic and all writes are blocked. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -804,8 +805,7 @@ try {
       await verifyDiscovery({profile},width,'public-discovery-geography');
     }
   }
-  await send('Page.addScriptToEvaluateOnNewDocument', { source:
-    `if(location.origin===${JSON.stringify(new URL(base).origin)})localStorage.setItem("zoll_pulseiq_custom_agencies_v8",${JSON.stringify(JSON.stringify(entries))});` });
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:memberPreview(base,entries)});
   for (const width of [390, 1440]) for (const item of [...cases,geography]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 700 });
     await send('Page.navigate', { url: base });
@@ -903,6 +903,7 @@ try {
     await ev(`([...document.querySelectorAll('.acp-nav button')].find(e=>e.innerText.includes('Discovery'))).click()`);
     await verifyDiscovery(item,width,'saved-discovery-source-context');
   }
+  assert.equal(await ev('Boolean(window.__atlasAttemptedWrite || sessionStorage.getItem("atlas-preview-write"))'),false,'No saved-account writes');
   assert.equal(blockedWrites, 0, 'UI must not attempt background writes');
   const report = { results, blockedExternal, blockedWrites, screenshots: output };
   await writeFile(path.join(output, 'render-checks.json'), JSON.stringify(report, null, 2) + '\n');

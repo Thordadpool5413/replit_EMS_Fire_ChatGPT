@@ -721,3 +721,23 @@ Run node --test scripts/test-field-review.mjs for four local groups covering aut
 Local node --test scripts/test-field-review.mjs passed eight groups. The SQL fixture generator ran locally. PostgreSQL execution, typecheck, browser rendering, build and coverage replay require CI or the full development workspace. No private release, production writes or live validation in this checkout.
 
 Four additional local identity tests passed, covering conflicts, reference projection, stale decisions and role boundaries with test doubles. Test state snapshot and decision history in the disposable database. Private national counts require a retained restore.
+
+## Private checklist regression
+Focused Node tests exercised partial inventory, expired leadership, negative outcomes, stale snapshots, disputes, scope, role denial and validation. The private checklist has a fixed denominator and must not be extrapolated to nationwide completeness. No live write, restore or production certification.
+
+## Private registration regression
+Local Node checks cover identity classification, pagination, source scope, conflict handling, withdrawal, role checks and independent registry and address reporting. The database test emits two isolated migration rehearsals and a transaction-bound review fixture. Production restoration, deployment and live member verification are separate.
+
+## Phase 14 · Private registry review
+
+Synthetic checks cover registry ordering, unsupported keys, mixed identifiers in billing text, map scope, and invalid family filters. A read-only archive replay checked route classification without saved accounts. Live signed-in viewer and editor validation remains pending.
+
+## Phase 14 · Signed-in source history
+
+Node tests cover duplicate and cross-state routes, credential scope, site references and independent payer failure. A separate retained archive replay checks native billing scope against payer overlaps. Neither replay performs production edits or validates live member sessions.
+
+## Phase 14 · Provider delivery and review · 2026-12-29
+
+The delivery check over the retained build found 45,581 unique canonical routes, 44,567 state-scoped native keys and 1,014 unsupported keys. The 51 state files contain 99,919 pending dispositions. The national file contains 100,771. The eligibility files contain structured clinical measures on 15 routes and a sourced current device on one route. These counts measure source presence only.
+
+Local checks passed for pnpm run typecheck, the API build, the 21 targeted navigation and presentation tests and 67 checks in node --test scripts/test-field-review.mjs scripts/test-retained-identity.mjs. Repeating the installer on an isolated PGlite instance preserved two review revisions and returned revision two in the view. Run scripts/verify-provider-delivery.mts after building. GitHub checks, rendered previews, production storage and publication require separate results.

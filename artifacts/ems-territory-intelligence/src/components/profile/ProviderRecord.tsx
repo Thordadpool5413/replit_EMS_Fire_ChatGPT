@@ -38,7 +38,7 @@ import { addressText } from '../../services/providerLocationContract';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
-import { workspaceId } from '../../services/privateSession';
+import { workspaceRole } from '../../services/privateSession';
 import { usePublicFieldwork } from '../../hooks/usePublicFieldwork';
 import { providerContactCorroboration } from '../../services/professionalContacts';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
@@ -51,6 +51,7 @@ import {ProviderCapitalPlanning} from './ProviderCapitalPlanning';
 import {equipmentQuantityLabel} from '../../services/equipmentAssetLifecycle';
 import { ProviderEquipmentFunding, ProviderSourceLink } from './ProviderEquipmentFunding';
 import { ProviderFootprint } from './ProviderFootprint';
+import { PublicRetainedProviderFactsPanel } from '../PublicRetainedProviderFactsPanel';
 import { ProviderCallBrief } from './ProviderCallBrief';
 import { ProviderOverviewPreparation } from './ProviderOverviewPreparation';
 import { ProviderPurchasing } from './ProviderPurchasing';
@@ -269,7 +270,7 @@ function Claims({ brief, evidence, loading, unavailable }: {
 export default function ProviderRecord({ reference, isGuest }: { reference: string; isGuest?: boolean }) {
   const ref = parseProviderProfileRef(reference);
   const [section, setSection] = useState(selectedSection);
-  const guest = isGuest ?? !workspaceId();
+  const guest = isGuest ?? !workspaceRole();
   const deviceFieldwork = usePublicFieldwork(guest);
   useEffect(() => {
     const change = () => {
@@ -413,6 +414,7 @@ export default function ProviderRecord({ reference, isGuest }: { reference: stri
           {sections.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
       </div>
+      {section === 'overview' && ref && <PublicRetainedProviderFactsPanel ref={ref} />}
       {ref && <RetainedProfile record={ref} />}
       {section === 'overview' && profile.registryKey && <FloridaRelatedRecords state={profile.stateCode} keys={[profile.registryKey]} />}
       {section === 'overview' && row?.countyConflict && <section className="pr-panel" aria-label="County records disagree">
@@ -491,6 +493,7 @@ export default function ProviderRecord({ reference, isGuest }: { reference: stri
         <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
         {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
       </header>
+      {section === 'overview' && <PublicRetainedProviderFactsPanel ref={ref} />}
       <RetainedProfile record={ref} />
       {section === 'overview' && <ProviderPerformance evidence={timelineEvidence} brief={brief.data} loading={brief.isPending} failed={brief.isError}/>}
       {section === 'quality' && <>

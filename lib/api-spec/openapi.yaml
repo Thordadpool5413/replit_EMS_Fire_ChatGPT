@@ -105,6 +105,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /public-agencies:
+    get:
+      operationId: listPublicSavedAgencyIdentities
+      tags: [workspace-records]
+      summary: Search the allowlisted public identity fields of saved agencies
+      description: Anonymous read-only directory. Returns only registry identifier, organization name, discipline, service classification, business website, address, city, state, county, and ZIP. It never returns profile notes, source text, reviews, contacts, or internal identifiers. This endpoint has no write operations.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 120
+        - in: query
+          name: stateCode
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{2}$"
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100000
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: One page of allowlisted saved-provider identity fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSavedAgencyDirectoryPage"
+        "400":
+          description: Invalid public directory query
+        "503":
+          description: Saved-provider directory is temporarily unavailable
+  /public-agencies/profile:
+    get:
+      operationId: getPublicRetainedProviderFacts
+      tags: [workspace-records]
+      summary: Read the safe retained facts for one exact public provider identity
+      description: Anonymous read-only projection from the development agency-record source. It matches exact source family, native identifier, and state; duplicate matches are held. Only allowlisted business identity, reviewed aggregate metrics, categorized grant/equipment facts, a reviewed provider map point, and an open-follow-up count are returned. Private schemas, source narratives, notes, contacts, staff identities, and review history are never read by this route.
+      parameters:
+        - in: query
+          name: stateCode
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z]{2}$"
+        - in: query
+          name: sourceName
+          required: true
+          schema:
+            type: string
+            enum: [USFA NFDR, NPPES, NERIS, State EMS]
+        - in: query
+          name: identifier
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$"
+            maxLength: 120
+      responses:
+        "200":
+          description: Exact-match status and allowlisted provider facts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicRetainedProviderFacts"
+        "400":
+          description: Invalid exact provider identity query
+        "503":
+          description: Retained development facts are temporarily unavailable
   /agencies:
     get:
       operationId: listAgencyRecords
@@ -222,6 +300,40 @@ paths:
           description: Replit sign-in is required
         "403":
           description: Agency-workspace editor access is required
+  /agencies/{agencyId}/workspace-profile:
+    put:
+      operationId: updateAgencyWorkspaceProfile
+      tags: [workspace-records]
+      summary: Save private territory-management profile data and review actions
+      description: Requires an authenticated agency-workspace editor. Revision conflicts never overwrite newer profile edits; review history is append-only and stamped by the server.
+      parameters:
+        - in: path
+          name: agencyId
+          required: true
+          schema:
+            type: string
+            maxLength: 300
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TmProfileUpdate"
+      responses:
+        "200":
+          description: Updated private agency record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgencyRecord"
+        "409":
+          description: The record changed since the supplied revision
+        "401":
+          description: Replit sign-in is required
+        "403":
+          description: Agency-workspace editor access is required
+        "422":
+          description: Profile values, source evidence, or review action failed validation
   /agencies/batch-create:
     post:
       operationId: createAgencyRecords
@@ -615,7 +727,275 @@ paths:
                 $ref: "#/components/schemas/PlacesResearchResponse"
         "503":
           description: Maps-grounded research is unavailable
+  /agencies/access:
+    get:
+      operationId: "readAgencyAccess"
+      tags: ["workspace-records"]
+      summary: "Read workspace role and owner ID"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      responses: {"200": {"description": "Read workspace role and owner ID", "content": {"application/json": {"schema": {"type": "object", "properties": {"role": {"type": "string"}, "userId": {"type": "string"}}, "required": ["role", "userId"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/coordinate-map:
+    get:
+      operationId: "readCoordinateMap"
+      tags: ["workspace-records"]
+      summary: "Read current placement or follow a verified map link"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "open", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "decisionId", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "sourceKey", "in": "query", "required": false, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read current placement or follow a verified map link", "content": {"application/json": {"schema": {"type": "object", "properties": {"agencyId": {"type": "string"}, "revision": {"type": "integer", "minimum": 0}, "latitude": {"type": "number"}, "longitude": {"type": "number"}, "decisionId": {"type": "string"}, "sourceKey": {"type": "string"}}, "required": ["agencyId", "revision", "latitude", "longitude", "decisionId", "sourceKey"]}}}}, "302": {"description": "Redirect for an unchanged accepted decision when open=1", "headers": {"Location": {"schema": {"type": "string", "format": "uri"}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "422": {"description": "Coordinate cannot be accepted or displayed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/coordinate-decisions:
+    post:
+      operationId: "saveCoordinateDecision"
+      tags: ["workspace-records"]
+      summary: "Accept a checked address point or roll back a decision"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"oneOf": [{"type": "object", "properties": {"expectedRevision": {"type": "integer", "minimum": 0}, "id": {"type": "string"}, "action": {"type": "string", "enum": ["accept"]}, "reason": {"type": "string"}, "sourceKey": {"type": "string"}, "reviewId": {"type": "string"}, "supportingUrl": {"type": "string"}, "placementAttestation": {"type": "string", "enum": ["independently-checked-address-point"]}}, "required": ["expectedRevision", "id", "action", "reason", "sourceKey", "reviewId", "supportingUrl", "placementAttestation"]}, {"type": "object", "properties": {"expectedRevision": {"type": "integer", "minimum": 0}, "id": {"type": "string"}, "action": {"type": "string", "enum": ["rollback"]}, "reason": {"type": "string"}, "targetDecisionId": {"type": "string"}}, "required": ["expectedRevision", "id", "action", "reason", "targetDecisionId"]}]}}}}
+      responses: {"200": {"description": "Accept a checked address point or roll back a decision", "content": {"application/json": {"schema": {"type": "object", "properties": {"revision": {"type": "integer", "minimum": 0}, "entry": {"type": "object", "additionalProperties": true}}, "required": ["revision", "entry"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "422": {"description": "Coordinate cannot be accepted or displayed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/authority:
+    get:
+      operationId: "readAgencyAuthority"
+      tags: ["workspace-records"]
+      summary: "List authority observations"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "identity", "in": "query", "required": false, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "List authority observations", "content": {"application/json": {"schema": {"type": "object", "properties": {"identity": {"type": "string"}, "rows": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}, "required": ["identity", "rows"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    post:
+      operationId: "submitAuthority"
+      tags: ["workspace-records"]
+      summary: "Submit a dated observation for independent review"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"identity": {"type": "string"}, "submissionId": {"type": "string"}, "observation": {"type": "object", "additionalProperties": true}}, "required": ["identity", "submissionId", "observation"]}}}}
+      responses: {"200": {"description": "Submit a dated observation for independent review", "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}}, "required": ["submissionId"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/authority-coverage:
+    get:
+      operationId: "readAuthorityCoverage"
+      tags: ["workspace-records"]
+      summary: "Summarize reviewed authority coverage"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "identity", "in": "query", "required": false, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Summarize reviewed authority coverage", "content": {"application/json": {"schema": {"type": "object", "properties": {"agencyId": {"type": "string"}, "identity": {"type": "string"}, "checkedAt": {"type": "string"}}, "required": ["agencyId", "identity", "checkedAt"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/authority/{submissionId}/review:
+    post:
+      operationId: "reviewAuthority"
+      tags: ["workspace-records"]
+      summary: "Accept or reject an independent observation"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "submissionId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"identity": {"type": "string"}, "decision": {"type": "string", "enum": ["accepted", "rejected"]}, "note": {"type": "string"}, "attested": {"type": "boolean", "enum": [true]}}, "required": ["identity", "decision", "note", "attested"]}}}}
+      responses: {"200": {"description": "Accept or reject an independent observation", "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}}, "required": ["submissionId"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/{stationId}/equipment:
+    post:
+      operationId: "submitStationEquipment"
+      tags: ["workspace-records"]
+      summary: "Submit a dated observation for independent review"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "stationId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}, "observation": {"type": "object", "additionalProperties": true}}, "required": ["submissionId", "observation"]}}}}
+      responses: {"200": {"description": "Submit a dated observation for independent review", "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}}, "required": ["submissionId"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    get:
+      operationId: "readStationEquipment"
+      tags: ["workspace-records"]
+      summary: "List station equipment submissions"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "stationId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "List station equipment submissions", "content": {"application/json": {"schema": {"type": "object", "properties": {"rows": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "more": {"type": "boolean"}, "canWrite": {"type": "boolean"}}, "required": ["rows", "more", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/{stationId}/equipment/{submissionId}/review:
+    post:
+      operationId: "reviewStationEquipment"
+      tags: ["workspace-records"]
+      summary: "Accept or reject an independent observation"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "stationId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "submissionId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"decision": {"type": "string", "enum": ["accepted", "rejected"]}, "note": {"type": "string"}, "attested": {"type": "boolean", "enum": [true]}}, "required": ["decision", "note", "attested"]}}}}
+      responses: {"200": {"description": "Accept or reject an independent observation", "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}}, "required": ["submissionId"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/equipment-map:
+    get:
+      operationId: "readFacilityEquipmentMap"
+      tags: ["workspace-records"]
+      summary: "Read facility equipment map evidence"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read facility equipment map evidence", "content": {"application/json": {"schema": {"type": "object", "properties": {"agencyId": {"type": "string"}, "parentId": {"type": "string"}, "observations": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "checkedAt": {"type": "string"}}, "required": ["agencyId", "parentId", "observations", "checkedAt"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/equipment-lifecycle:
+    get:
+      operationId: "readFacilityEquipmentLifecycle"
+      tags: ["workspace-records"]
+      summary: "Read facility equipment lifecycle evidence"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read facility equipment lifecycle evidence", "content": {"application/json": {"schema": {"type": "object", "properties": {"agencyId": {"type": "string"}, "parentId": {"type": "string"}, "observations": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "checkedAt": {"type": "string"}}, "required": ["agencyId", "parentId", "observations", "checkedAt"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/equipment-conversion:
+    get:
+      operationId: "readFacilityEquipmentConversion"
+      tags: ["workspace-records"]
+      summary: "Read facility equipment conversion evidence"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read facility equipment conversion evidence", "content": {"application/json": {"schema": {"type": "object", "properties": {"agencyId": {"type": "string"}, "parentId": {"type": "string"}, "observations": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "checkedAt": {"type": "string"}}, "required": ["agencyId", "parentId", "observations", "checkedAt"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/facilities/{parentId}/{stationId}/notes:
+    get:
+      operationId: "readStationNotes"
+      tags: ["workspace-records"]
+      summary: "List station notes"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "stationId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "List station notes", "content": {"application/json": {"schema": {"type": "object", "properties": {"notes": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "more": {"type": "boolean"}, "canWrite": {"type": "boolean"}}, "required": ["notes", "more", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    post:
+      operationId: "saveStationNote"
+      tags: ["workspace-records"]
+      summary: "Save one station note by submission ID"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "parentId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "stationId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}, "note": {"type": "string"}}, "required": ["submissionId", "note"]}}}}
+      responses: {"200": {"description": "Save one station note by submission ID", "content": {"application/json": {"schema": {"type": "object", "properties": {"submissionId": {"type": "string"}, "note": {"type": "string"}}, "required": ["submissionId", "note"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/source-snapshots/{kind}:
+    get:
+      operationId: "readSourceSnapshot"
+      tags: ["workspace-records"]
+      summary: "Read a source revision on the current identity"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "kind", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "registryKey", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "revision", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 0}}]
+      responses: {"200": {"description": "Read a source revision on the current identity", "content": {"application/json": {"schema": {"type": "object", "properties": {"registryKey": {"type": "string"}, "binding": {"type": "string"}, "snapshot": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["registryKey", "binding", "snapshot", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    post:
+      operationId: "saveSourceSnapshot"
+      tags: ["workspace-records"]
+      summary: "Store an attested CSV. Billing requires cohort and denialDefinition"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "kind", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"binding": {"type": "string"}, "expectedRevision": {"type": "integer", "minimum": 0}, "source": {"type": "string"}, "csv": {"type": "string"}, "attested": {"type": "boolean", "enum": [true]}, "sourceUrl": {"type": "string"}, "cohort": {"type": "string"}, "denialDefinition": {"type": "string"}}, "required": ["binding", "expectedRevision", "source", "csv", "attested"]}}}}
+      responses: {"200": {"description": "Store an attested CSV. Billing requires cohort and denialDefinition", "content": {"application/json": {"schema": {"type": "object", "properties": {"snapshot": {"type": ["object", "null"], "additionalProperties": true}}, "required": ["snapshot"]}}}}, "201": {"description": "New source revision", "content": {"application/json": {"schema": {"type": "object", "properties": {"snapshot": {"type": ["object", "null"], "additionalProperties": true}}, "required": ["snapshot"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/{agencyId}/working-pipeline:
+    get:
+      operationId: "readWorkingPipeline"
+      tags: ["workspace-records"]
+      summary: "Read the current account pipeline"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "identityKey", "in": "query", "required": false, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read the current account pipeline", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    put:
+      operationId: "saveWorkingPipeline"
+      tags: ["workspace-records"]
+      summary: "Save a confirmed pipeline revision"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict."
+      parameters: [{"name": "agencyId", "in": "path", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "expectedRevision": {"type": "integer", "minimum": 0}, "input": {"type": "object", "additionalProperties": true}, "confirmed": {"type": "boolean", "enum": [true]}}, "required": ["identityKey", "binding", "expectedRevision", "input", "confirmed"]}}}}
+      responses: {"200": {"description": "Save a confirmed pipeline revision", "content": {"application/json": {"schema": {"type": "object", "properties": {"identityKey": {"type": "string"}, "binding": {"type": "string"}, "record": {"type": ["object", "null"], "additionalProperties": true}, "canWrite": {"type": "boolean"}}, "required": ["identityKey", "binding", "record", "canWrite"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/{state}:
+    get:
+      operationId: "readRetainedStateMap"
+      tags: ["workspace-records"]
+      summary: "Read a retained state map"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read a retained state map", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/{state}/{slug}:
+    get:
+      operationId: "readRetainedProfile"
+      tags: ["workspace-records"]
+      summary: "Read a retained profile"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read a retained profile", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/field/directory/{state}:
+    get:
+      operationId: "readReviewDirectory"
+      tags: ["workspace-records"]
+      summary: "Supply topic, q, from and to including empty strings or use identity and optional family"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "page", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 0}}, {"name": "topic", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "q", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "from", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "to", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "county", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "scope", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "attribute", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "identity", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "family", "in": "query", "required": false, "schema": {"type": "string"}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Supply topic, q, from and to including empty strings or use identity and optional family", "content": {"application/json": {"schema": {"type": "object", "properties": {"total": {"type": "integer", "minimum": 0}, "items": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}, "required": ["total", "items"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/field/queue/{state}:
+    get:
+      operationId: "readReviewQueue"
+      tags: ["workspace-records"]
+      summary: "Page through outstanding and completed tasks"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "topic", "in": "query", "required": true, "schema": {"type": "string"}}, {"name": "page", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 0}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Page through outstanding and completed tasks", "content": {"application/json": {"schema": {"type": "object", "properties": {"total": {"type": "integer", "minimum": 0}, "done": {"type": "integer", "minimum": 0}, "items": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}, "required": ["total", "done", "items"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/field/profile/{state}/{slug}:
+    get:
+      operationId: "readFieldHistory"
+      tags: ["workspace-records"]
+      summary: "Read review tasks and revision history"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read review tasks and revision history", "content": {"application/json": {"schema": {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "reviews": {"type": "array", "items": {"type": "object", "additionalProperties": true}}}, "required": ["items", "reviews"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    post:
+      operationId: "saveFieldEntry"
+      tags: ["workspace-records"]
+      summary: "Append a validated field review"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"task": {"type": "string"}, "revision": {"type": "integer", "minimum": 0}, "entry": {"type": "object", "additionalProperties": true}}, "required": ["task", "revision", "entry"]}}}}
+      responses: {"201": {"description": "Append a validated field review", "content": {"application/json": {"schema": {"type": "object", "properties": {"revision": {"type": "integer", "minimum": 0}}, "required": ["revision"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /agencies/retained/identity/{state}/{slug}:
+    get:
+      operationId: "readIdentityStatus"
+      tags: ["workspace-records"]
+      summary: "Read current identity decision and action token"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Viewer or editor. Encode the full source/id slug as one URL segment."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      responses: {"200": {"description": "Read current identity decision and action token", "content": {"application/json": {"schema": {"type": "object", "properties": {"status": {"type": "string"}, "decision": {"type": "string", "enum": ["accepted", "rejected"]}, "revision": {"type": "integer", "minimum": 0}, "sources": {"type": "array", "items": {"type": "object", "additionalProperties": true}}, "action": {"type": "string", "enum": ["linked", "withdrawn"]}, "token": {"type": "string"}}, "required": ["status", "decision", "revision", "sources", "action"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+    post:
+      operationId: "saveIdentityDecision"
+      tags: ["workspace-records"]
+      summary: "Link an exact identity or withdraw the active link"
+      security: [{"atlasSession": []}]
+      description: "Same-origin workspace session. Editor only. Re-read the record after a revision conflict. Encode the full source/id slug as one URL segment."
+      parameters: [{"name": "state", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "slug", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "x-atlas-workspace", "in": "header", "required": true, "schema": {"type": "string"}}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["linked", "withdrawn"]}, "token": {"type": "string"}}, "required": ["action", "token"]}}}}
+      responses: {"201": {"description": "Link an exact identity or withdraw the active link", "content": {"application/json": {"schema": {"type": "object", "properties": {"revision": {"type": "integer", "minimum": 0}}, "required": ["revision"]}}}}, "400": {"description": "Invalid scope or input"}, "401": {"description": "Missing session"}, "403": {"description": "Origin, workspace or role denied"}, "404": {"description": "Record unavailable"}, "409": {"description": "Account, identity or revision changed"}, "503": {"description": "Storage unavailable"}}
+  /readyz:
+    get:
+      operationId: "checkCoreReadiness"
+      tags: ["health"]
+      summary: "Probe core storage without reading provider values"
+      responses: {"200": {"description": "Probe core storage without reading provider values", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "503": {"description": "Storage unavailable"}}
+  /readyz/workspace:
+    get:
+      operationId: "checkWorkspaceReadiness"
+      tags: ["health"]
+      summary: "Probe workspace storage without reading provider values"
+      responses: {"200": {"description": "Probe workspace storage without reading provider values", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "503": {"description": "Storage unavailable"}}
+  /readyz/retained:
+    get:
+      operationId: "checkRetainedReadiness"
+      tags: ["health"]
+      summary: "Probe retained storage without reading provider values"
+      responses: {"200": {"description": "Probe retained storage without reading provider values", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": true}}}}, "503": {"description": "Storage unavailable"}}
 components:
+  securitySchemes:
+    atlasSession:
+      type: apiKey
+      in: cookie
+      name: sid
   schemas:
     AuthUser:
       type: object
@@ -650,6 +1030,13 @@ components:
         agency:
           type: object
           additionalProperties: true
+          properties:
+            workspaceProfile:
+              $ref: "#/components/schemas/TmProfileData"
+            _tmProfileEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/TmProfileEvent"
       required: [id, revision, agency]
     AgencyRecordPage:
       type: object
@@ -661,6 +1048,178 @@ components:
         nextCursor:
           type: [string, "null"]
       required: [records, nextCursor]
+    PublicSavedAgencyDirectoryRow:
+      type: object
+      additionalProperties: false
+      properties:
+        registryIdentifier:
+          type: ["string", "null"]
+          maxLength: 180
+        name:
+          type: string
+          maxLength: 300
+        discipline:
+          type: ["string", "null"]
+          maxLength: 100
+        serviceClassification:
+          type: ["string", "null"]
+          maxLength: 160
+        website:
+          type: ["string", "null"]
+          format: uri
+          maxLength: 500
+        address:
+          type: ["string", "null"]
+          maxLength: 300
+        city:
+          type: ["string", "null"]
+          maxLength: 160
+        state:
+          type: ["string", "null"]
+          maxLength: 8
+        county:
+          type: ["string", "null"]
+          maxLength: 160
+        zip:
+          type: ["string", "null"]
+          maxLength: 16
+      required: [registryIdentifier, name, discipline, serviceClassification, website, address, city, state, county, zip]
+    PublicSavedAgencyDirectoryPage:
+      type: object
+      additionalProperties: false
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicSavedAgencyDirectoryRow"
+        nextOffset:
+          type: ["integer", "null"]
+      required: [records, nextOffset]
+    PublicRetainedMetric:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          maxLength: 100
+        value:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+          enum: [count, claims, percent, minutes, USD, years, units]
+        reportingPeriod:
+          type: ["string", "null"]
+          maxLength: 20
+        geographicLevel:
+          type: string
+          enum: [agency]
+      required: [label, value, unit, reportingPeriod, geographicLevel]
+    PublicRetainedEquipmentFact:
+      type: object
+      additionalProperties: false
+      properties:
+        category:
+          type: string
+          enum: [apparatus, defibrillator, AED, mechanical CPR, transport ventilator, clinical software]
+        item:
+          type: ["string", "null"]
+          maxLength: 80
+        count:
+          type: ["number", "null"]
+          minimum: 0
+        ageYears:
+          type: ["number", "null"]
+          minimum: 0
+        replacementCycleYears:
+          type: ["number", "null"]
+          minimum: 0
+        reportingPeriod:
+          type: ["string", "null"]
+          maxLength: 20
+      required: [category, item, count, ageYears, replacementCycleYears, reportingPeriod]
+    PublicRetainedGrantFact:
+      type: object
+      additionalProperties: false
+      properties:
+        program:
+          type: string
+          enum: [AFG, SAFER]
+        fiscalYear:
+          type: integer
+          minimum: 1990
+          maximum: 2100
+        amount:
+          type: ["number", "null"]
+          minimum: 0
+        status:
+          type: string
+          enum: [awarded, active_spending, application_pending, eligible, award_recorded, not_reported]
+      required: [program, fiscalYear, amount, status]
+    PublicRetainedProviderLocation:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [provider]
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        city:
+          type: ["string", "null"]
+          maxLength: 160
+        state:
+          type: ["string", "null"]
+          maxLength: 8
+        county:
+          type: ["string", "null"]
+          maxLength: 160
+      required: [kind, latitude, longitude, city, state, county]
+    PublicRetainedProviderFacts:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [available, not_found, ambiguous]
+        provider:
+          anyOf:
+            - $ref: "#/components/schemas/PublicSavedAgencyDirectoryRow"
+            - type: "null"
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        clinical:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        billing:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedMetric"
+        grants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedGrantFact"
+        equipment:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicRetainedEquipmentFact"
+        location:
+          anyOf:
+            - $ref: "#/components/schemas/PublicRetainedProviderLocation"
+            - type: "null"
+        openFollowUpCount:
+          type: ["integer", "null"]
+          minimum: 0
+      required: [status, provider, operations, clinical, billing, grants, equipment, location, openFollowUpCount]
     AgencyRecordUpdate:
       type: object
       properties:
@@ -670,6 +1229,7 @@ components:
         agency:
           type: object
           additionalProperties: true
+          description: Open agency payload; workspaceProfile updates use the dedicated workspace-profile operation.
       required: [expectedRevision, agency]
     AgencyMutationInput:
       type: object
@@ -683,7 +1243,23 @@ components:
         agency:
           type: object
           additionalProperties: true
+          description: Open agency payload; workspaceProfile and review history are server-managed.
       required: [mutationId, expectedRevision, agency]
+    TmProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        expectedRevision:
+          type: integer
+          minimum: 1
+        profile:
+          $ref: "#/components/schemas/TmProfileData"
+        actions:
+          type: array
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/TmProfileEventInput"
+      required: [expectedRevision, profile, actions]
     AgencyMutationResponse:
       type: object
       properties:
@@ -694,7 +1270,318 @@ components:
         agency:
           type: object
           additionalProperties: true
+          properties:
+            workspaceProfile:
+              $ref: "#/components/schemas/TmProfileData"
+            _tmProfileEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/TmProfileEvent"
       required: [id, revision, agency]
+    TmSourceRef:
+      type: object
+      additionalProperties: false
+      properties:
+        sourceName:
+          type: string
+          minLength: 1
+          maxLength: 240
+        sourceDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        sourcePeriod:
+          type: string
+          maxLength: 120
+        sourceRecordId:
+          type: string
+          maxLength: 300
+        sourceUrl:
+          type: string
+          format: uri
+          maxLength: 2000
+      required: [sourceName, sourceDate]
+    TmOperatorRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        status:
+          type: string
+          enum: [active, inactive, unknown]
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [name, status, source]
+    TmAgreementRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        status:
+          type: string
+          enum: [active, expired, pending, unknown]
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, name, status, source]
+    TmStaffingRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum: ["EMS personnel", "fire personnel", other]
+        count:
+          type: integer
+          minimum: 0
+        periodStart:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        periodEnd:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, category, count, periodStart, periodEnd, source]
+    TmLeaderRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        role:
+          type: string
+          enum: [medical-director, operational-leader, other]
+        name:
+          type: string
+          minLength: 1
+          maxLength: 240
+        businessEmail:
+          type: string
+          format: email
+          maxLength: 254
+        businessPhone:
+          type: string
+          maxLength: 80
+        appointmentDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveFrom:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        effectiveTo:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, role, name, source]
+    TmGrantRecipientReview:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sourceRecordId:
+          type: string
+          minLength: 1
+          maxLength: 300
+        recipientName:
+          type: string
+          minLength: 1
+          maxLength: 240
+        disposition:
+          type: string
+          enum: [confirmed-recipient, conflict, not-provider, pending]
+        note:
+          type: string
+          maxLength: 1200
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, sourceRecordId, recipientName, disposition, note, source]
+    TmEquipmentRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        manufacturer:
+          type: string
+          maxLength: 160
+        model:
+          type: string
+          minLength: 1
+          maxLength: 200
+        quantity:
+          type: [integer, "null"]
+          minimum: 0
+        ownership:
+          type: string
+          enum: [owned, leased, shared, unknown]
+        deployment:
+          type: string
+          enum: [in-service, reserve, planned, retired, unknown]
+        replacementDateStatus:
+          type: string
+          enum: [confirmed, unknown]
+        replacementDate:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, model, quantity, ownership, deployment, replacementDateStatus, source]
+    TmOutcomeRecord:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        measure:
+          type: string
+          minLength: 1
+          maxLength: 160
+        cohort:
+          type: string
+          minLength: 1
+          maxLength: 500
+        periodStart:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        periodEnd:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        numerator:
+          type: integer
+          minimum: 0
+        denominator:
+          type: integer
+          minimum: 1
+        source:
+          $ref: "#/components/schemas/TmSourceRef"
+      required: [id, measure, cohort, periodStart, periodEnd, numerator, denominator, source]
+    TmProfileData:
+      type: object
+      additionalProperties: false
+      properties:
+        operator:
+          oneOf:
+            - $ref: "#/components/schemas/TmOperatorRecord"
+            - type: "null"
+        agreements:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmAgreementRecord"
+        staffing:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmStaffingRecord"
+        leaders:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmLeaderRecord"
+        grantRecipients:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmGrantRecipientReview"
+        equipment:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmEquipmentRecord"
+        outcomes:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/TmOutcomeRecord"
+      required: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+    TmProfileEventInput:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        field:
+          type: string
+          enum: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+        action:
+          type: string
+          enum: [confirm, correct, flag]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1200
+      required: [id, field, action, note]
+    TmProfileEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        field:
+          type: string
+          enum: [operator, agreements, staffing, leaders, grantRecipients, equipment, outcomes]
+        action:
+          type: string
+          enum: [confirm, correct, flag]
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        sourceSnapshot:
+          type: string
+          maxLength: 200000
+        valueSnapshot:
+          type: string
+          maxLength: 200000
+        verifierId:
+          type: string
+          maxLength: 200
+        verifiedAt:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+      required: [id, field, action, note, sourceSnapshot, valueSnapshot, verifierId, verifiedAt, revision]
     AgencyBatchCreateInput:
       type: object
       properties:

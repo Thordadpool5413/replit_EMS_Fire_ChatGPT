@@ -209,6 +209,18 @@ export function createPublicFieldworkRepository(
 
   return {
     read,
+    backup(){
+      const saved=read();
+      return saved.ok&&saved.items.length?JSON.stringify({schemaVersion:SNAPSHOT_VERSION,items:saved.items}):undefined;
+    },
+    restore(text:string):PublicFieldworkMutation{
+      const incoming=parseSnapshot(text);
+      if(!incoming.ok||!incoming.items.length)return {ok:false,items:read().items,error:'Choose a valid ATLAS device fieldwork backup with saved providers.'};
+      return mutate(items=>{
+        const ids=new Set(items.map(i=>i.provider.id));
+        return [...items,...incoming.items.filter(i=>!ids.has(i.provider.id))];
+      });
+    },
     addProvider(provider: PublicDirectoryProvider): PublicFieldworkMutation {
       if (!isProvider(provider)) {
         const current = read();

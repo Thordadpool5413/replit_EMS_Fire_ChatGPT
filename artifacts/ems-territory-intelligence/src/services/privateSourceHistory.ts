@@ -1,3 +1,5 @@
+import {loadTexasReviewRoster} from './texasEmsReviewRoster';
+import {loadWestchesterCatalog} from './westchesterEmsReview';
 import {loadProviderBillingSourceRecords,type ProviderBillingSourceRecord} from './retainedOrganizationBilling';
 import {loadMedicareSnapshot} from './cmsAmbulanceEvidence';
 import {loadRetainedMedicaidYears,retainedMedicaidRows} from './retainedOrganizationBilling';
@@ -46,13 +48,35 @@ export async function readSourceHistory(ref:ProviderProfileRef,signal:AbortSigna
  if(npi!==undefined&&!validateNpiCheckDigit(npi).isValid)throw Error('Invalid NPI');
  const key=profileSourceKey(ref);
  // Read only local retained editions. No lookup against live payer services.
- const [registry,scope,medicare,medicaid,operations,department]=await Promise.allSettled([
+ const [registry,scope,medicare,medicaid,operations,department,candidates]=await Promise.allSettled([
    loadPublicProviderProfile(ref).then(p=>p&&({source:p.source,fields:registryRows(p,ref)})),
    npi?loadProviderBillingSourceRecords(state,slug,signal).then(rows=>payerScope(rows,state,slug,npi)):undefined,
    npi?loadMedicareSnapshot(npi):undefined,
    npi?loadRetainedMedicaidYears(npi).then(retainedMedicaidRows):undefined,
    key.startsWith('FDID:')&&!id.startsWith('usfa:'+state+':location-')?loadUsfaProfileOperations(state,key):undefined,
-   source==='neris'?loadNerisDepartmentFacts(state,[key]):undefined
+   source==='neris'?loadNerisDepartmentFacts(state,[key]):undefined,regionalRows(ref)
  ] as const);
- return {npi,registry,scope,medicare,medicaid,operations,department};
+ return {npi,registry,scope,medicare,medicaid,operations,department,candidates};
+}
+
+type Candidate={sourceKey:string;source:string;name:string;city:string;postalCode:string;basis?:string[]};
+export function crosswalkRows(ref:ProviderProfileRef,recordKey:string,candidates:Candidate[]){
+ if(ref.source!=='regional-ems'||recordKey!==ref.id||!['TX','NY'].includes(ref.state))throw Error('Regional listing mismatch');
+ return candidates.map(c=>{
+   const npi=c.source==='NPPES'&&/^NPI:\d{10}$/.test(c.sourceKey)&&validateNpiCheckDigit(c.sourceKey.slice(4)).isValid;
+   const fdid=c.source==='USFA'&&c.sourceKey.startsWith('FDID:'+ref.state+':')&&!c.sourceKey.includes(':location-');
+   if(!npi&&!fdid)throw Error('Review candidate mismatch');
+   return {label:'Unconfirmed '+c.source+' candidate',value:[c.sourceKey,c.name,c.city,c.postalCode,...(c.basis??[])].filter(Boolean).join(' · ')};
+ });
+}
+async function regionalRows(ref:ProviderProfileRef){
+ if(ref.source!=='regional-ems')return [];
+ if(ref.state==='TX'){
+   const row=(await loadTexasReviewRoster()).records.find(r=>r.sourceKey===ref.id);
+   if(row)return crosswalkRows(ref,row.sourceKey,row.nationalReviewCandidates);
+ }else if(ref.state==='NY'){
+   const row=(await loadWestchesterCatalog()).records.find(r=>r.reviewKey===ref.id);
+   if(row)return crosswalkRows(ref,row.reviewKey,row.nationalReviewCandidates);
+ }
+ throw Error('Missing regional listing');
 }

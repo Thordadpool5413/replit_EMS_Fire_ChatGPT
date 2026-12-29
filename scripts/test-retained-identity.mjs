@@ -128,7 +128,7 @@ test('registry priority, family totals and page evidence stay separate from save
 });
 
 const historyCode=readFileSync(new URL('../artifacts/ems-territory-intelligence/src/services/privateSourceHistory.ts',import.meta.url),'utf8');
-const historyFactory=(deps={})=>Function(...Object.keys(deps),stripTypeScriptTypes(historyCode.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {payerScope,registryRows,readSourceHistory}')(...Object.values(deps));
+const historyFactory=(deps={})=>Function(...Object.keys(deps),stripTypeScriptTypes(historyCode.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {payerScope,registryRows,readSourceHistory,crosswalkRows}')(...Object.values(deps));
 test('billing overlap counts distinct original routes and never promotes a source address',()=>{
  const {payerScope}=historyFactory();
  const id='1234567893',slug='registry/nppes:'+id;
@@ -165,4 +165,14 @@ test('one unavailable payer cannot erase another or become a numeric zero',async
  assert.deepEqual(result.medicaid.value,[['2023',[10,0]]]);
  assert.equal(result.scope.value,undefined);
  await assert.rejects(readSourceHistory({...ref,id:'nppes:invalid'}));
+});
+test('regional crosswalks retain competing possibilities and reject wrong jurisdictions',()=>{
+ const {crosswalkRows}=historyFactory();
+ const listing={source:'regional-ems',state:'TX',id:'TX-DSHS:license:123456'};
+ const candidate={sourceKey:'FDID:TX:123',source:'USFA',name:'Fixture'};
+ const rows=crosswalkRows(listing,listing.id,[candidate,{...candidate,sourceKey:'FDID:TX:124'}]);
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(row=>row.label.startsWith('Unconfirmed')));
+ assert.throws(()=>crosswalkRows(listing,'another',[candidate]));
+ assert.throws(()=>crosswalkRows({...listing,state:'NY'},listing.id,[candidate]));
 });

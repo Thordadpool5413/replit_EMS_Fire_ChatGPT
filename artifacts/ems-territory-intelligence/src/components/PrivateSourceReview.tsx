@@ -36,6 +36,11 @@ function HistoryView({history:h}:{history:History}){
    <h4 className="font-bold">{registry.value.source.name} · {registry.value.source.date||'Date unavailable'}</h4>
    <dl>{registry.value.fields.map((f,i)=><div key={i} className="border-b py-1"><dt className="text-sm">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl>
   </section>:<p>Exact registry record unavailable. Check the original profile evidence.</p>}
+  {h.candidates.status==="rejected"?<p>Regional crosswalk unavailable.</p>:h.candidates.value.length>0&&<section>
+   <h4 className="font-bold">Possible registry matches · {h.candidates.value.length}</h4>
+   {h.candidates.value.map((candidate,i)=><p key={i}>{candidate.label} · {candidate.value}</p>)}
+   <p>Compare the original identifiers with the roster issuer before linking. Do not transfer facts from these candidates.</p>
+  </section>}
   {usfa&&<section><h4 className="font-bold">USFA staffing · retrieved {usfa.retrievedAt.slice(0,10)}</h4>
    <p>{usfa.departmentType}</p>{usfa.metrics.map(m=><p key={m.label}>{m.label} · {m.value}</p>)}</section>}
   {neris&&<section><h4 className="font-bold">NERIS department reporting</h4>

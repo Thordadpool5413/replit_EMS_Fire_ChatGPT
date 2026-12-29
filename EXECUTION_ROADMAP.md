@@ -430,3 +430,7 @@ Use the authenticated profile checklist to review dated leads and use saved ques
 
 ## Retained registration and address review
 Run scripts/atlas-private-rehearsal.sql only in an authorized isolated restore and validate actual role permissions separately. Compare unmatched state routes through the signed-in field queue. Require native identifiers before association. Confirm the saved source revision before using address evidence.
+
+## Phase 14 · Private registry review
+
+Start with NPPES, then State EMS, USFA and NERIS. Use state-level filters to open retained profile evidence independently of the review writer.

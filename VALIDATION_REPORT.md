@@ -727,3 +727,7 @@ Focused Node tests exercised partial inventory, expired leadership, negative out
 
 ## Private registration regression
 Local Node checks cover identity classification, pagination, source scope, conflict handling, withdrawal, role checks and independent registry and address reporting. The database test emits two isolated migration rehearsals and a transaction-bound review fixture. Production restoration, deployment and live member verification are separate.
+
+## Phase 14 · Private registry review
+
+Synthetic checks cover registry ordering, unsupported keys, mixed identifiers in billing text, map scope, and invalid family filters. A read-only archive replay checked route classification without saved accounts. Live signed-in viewer and editor validation remains pending.

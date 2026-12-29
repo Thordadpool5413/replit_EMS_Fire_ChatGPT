@@ -376,3 +376,7 @@ Recovery archive and production role checks remain outstanding. Keep unsupported
 
 ## Unlinked directory entries
 Review billing-only routes separately from service providers. Require a documented crosswalk for regional and location-only records. The original evidence release and an isolated authorized database restore remain unavailable. Confirm both before persistent backfill. No names or address-only matching.
+
+## Phase 14 · Private registry review
+
+Check private queue summaries against retained profiles after runtime reconciliation. Distinguish payer periods from coincidental year mentions and obtain explicit agency crosswalks before linking.

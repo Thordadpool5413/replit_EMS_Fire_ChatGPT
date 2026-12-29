@@ -394,3 +394,7 @@ Saved coverage measures explicit questions per distinct saved ID. Historical, di
 
 ## Private registry scope
 State identity review uses the same native comparison as the profile. The saved registry key and reported address have separate support and confirmation indicators. Missing review infrastructure produces unknown confirmation coverage. Missing identity, disagreement and source-only evidence cannot establish confirmed operational facts.
+
+## Phase 14 · Private registry review
+
+The private directory compares identifiers before filtering or paging. A heading, map point, year mention or candidate must never establish an operating relationship. Preserve unsupported routes separately.

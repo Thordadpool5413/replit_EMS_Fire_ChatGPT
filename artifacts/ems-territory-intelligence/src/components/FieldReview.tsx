@@ -272,23 +272,55 @@ function Directory({state,principal,onMap}:{state:string;principal:string;onMap:
  </>}
  </details>;
 }
-type IdentityList={state:string;counts:Record<string,number>;total:number;profiles:number;saved:number;unmatched:number;items:{slug:string;name:string;status:string}[]};
+const registryGuide:Record<string,{label:string;role:string;question:string;terms:RegExp}>={
+ NPI:{label:'NPPES',role:'Billing lead',question:'Which service and sites billed under this NPI in each reporting year? Who operates them today?',terms:/payer|billing|medicare|medicaid|claim|taxonomy|npi/i},
+ 'STATE-EMS':{label:'State EMS',role:'Licensing coordinator',question:'Which bases and dates does the credential cover? Confirm the current care level and transport authority separately.',terms:/licen|credential|service level|transport|base|designation/i},
+ FDID:{label:'USFA',role:'Fire chief',question:'Which stations report under this FDID? Who staffs medical responses and who transports patients?',terms:/station|staff|rescue|apparatus|operat|fdid/i},
+ NERIS:{label:'NERIS',role:'Operations chief',question:'Which reporting units are active? Confirm station assignments and fleet ownership separately from response history.',terms:/unit|station|apparatus|incident|response|neris/i},
+ other:{label:'Other routes',role:'Records coordinator',question:'Which original registry and jurisdiction identify this organization?',terms:/registry|identity/i}
+};
+function RegistryBrief({identifier,sections}:{identifier:string;sections:Sections}){
+ const guide=registryGuide[identifier.split(':')[0]]||registryGuide.other;
+ const npi=identifier.startsWith('NPI:')?identifier.slice(4):undefined;
+ const leads=sections.flatMap(section=>section.items.filter(item=>guide.terms.test(section.title+' '+item))
+   .map(item=>({title:section.title,item})));
+ if(npi){
+   const direct=(item:string)=>Number(!!item.match(/\d+/g)?.includes(npi)&&/\b(?:19|20)\d{2}\b/.test(item));
+   leads.sort((a,b)=>direct(b.item)-direct(a.item));
+ }
+ return <div className="my-2 rounded-lg bg-white p-3 break-words">
+   <strong>{guide.label} · {identifier}</strong>
+   <p>Start with the {guide.role.toLowerCase()}. {guide.question}</p>
+   {leads.length?<details className="mt-2"><summary className="cursor-pointer">Related evidence by keyword ({leads.length})</summary>
+    <p>Check dates and scope. A mention alone does not confirm the relationship.</p>
+    {leads.slice(0,5).map((lead,i)=><p className="mt-2" key={i}><strong>{lead.title}</strong> · {lead.item}</p>)}
+    {leads.length>5&&<p>Showing the first five. Search the full evidence below for more.</p>}
+   </details>:<p>No matching keywords. Review the full evidence below.</p>}
+ </div>;
+}
+type IdentityList={state:string;counts:Record<string,number>;unresolved:Record<string,number>;total:number;profiles:number;saved:number;unmatched:number;
+ items:{slug:string;name:string;status:string;family:string;key?:string;summary:{yearMentions:string[]|null;sites:number|null;sections:{title:string;count:number}[]|null}|null}[]};
 function IdentityQueue({state,principal}:{state:string;principal:string}){
+ const [family,selectFamily]=useState('all');
  const [filter,choose]=useState('exceptions'),[page,move]=useState(0);
  const [open,toggle]=useState(false),[data,set]=useState<IdentityList>(),[error,warn]=useState(false);
  useEffect(()=>{
    if(!open)return;
    const ctrl=new AbortController();
-   request('/api/agencies/retained/field/directory/'+state+'?identity='+filter+'&page='+page,principal,undefined,ctrl.signal)
+   request('/api/agencies/retained/field/directory/'+state+'?identity='+filter+'&family='+family+'&page='+page,principal,undefined,ctrl.signal)
     .then(r=>{
-      if(r?.state!==state||!Array.isArray(r.items)||!r.counts)throw Error();
+      if(r?.state!==state||!Array.isArray(r.items)||!r.counts||!r.unresolved)throw Error();
       if(!ctrl.signal.aborted)set(r);
     }).catch(()=>{if(!ctrl.signal.aborted)warn(true)});
    return ()=>ctrl.abort();
- },[state,principal,filter,page,open]);
+ },[state,principal,filter,family,page,open]);
  return <div className="rounded-lg bg-white p-3">
   <button type="button" className="font-semibold underline" aria-expanded={open} onClick={()=>{set(undefined);warn(false);toggle(!open)}}>Compare {state} directory and saved identifiers</button>
   {open&&<>
+    <label className="block py-2">Registry<select className={control} value={family} onChange={e=>{selectFamily(e.target.value);move(0);set(undefined);warn(false)}}>
+      <option value="all">All registries</option><option value="priority">Structured identifiers only</option>
+      {Object.entries(registryGuide).map(([value,g])=><option key={value} value={value}>{g.label}</option>)}
+    </select></label>
     <label className="block py-2">Match review<select className={control} value={filter} onChange={e=>{choose(e.target.value);move(0);set(undefined);warn(false)}}>
       <option value="exceptions">All unresolved</option>
       <option value="unlinked">No saved claim</option><option value="unsupported">Needs a crosswalk</option>
@@ -297,10 +329,20 @@ function IdentityQueue({state,principal}:{state:string;principal:string}){
     </select></label>
     {error?<p role="alert">Identity comparison unavailable. Close and retry.</p>:!data?<p role="status">Comparing identifiers…</p>:<>
      <p>{data.counts.exact||0} unique candidates among {data.profiles} routes. {data.unmatched} of {data.saved} saved accounts have no unique match. A candidate still needs review.</p>
+     <p className="mt-2">Unresolved across {state} · {Object.entries(registryGuide).map(([k,g])=>g.label+' '+data.unresolved[k]).join(' · ')}</p>
      <p className="my-2 font-semibold">{data.total} results · Verify the original registry identifier and jurisdiction.</p>
      {data.items.map(row=>{
        const ref=parseProviderProfileRef(state+'/'+row.slug);
-       return <div key={row.slug} className="border-t py-2">{ref?<a className="underline" href={providerProfileHref(ref)+'&compare=1#overview'}>{row.name}</a>:row.name} · {row.status}</div>;
+       const guide=registryGuide[row.family]||registryGuide.other;
+       const sections=row.summary?.sections;
+       return <div key={row.slug} className="border-t py-2 break-words">{ref?<a className="underline" href={providerProfileHref(ref)+'&compare=1#overview'}>{row.name}</a>:row.name} · {row.status}
+         <p>{row.key||guide.label} · {row.summary?.sites==null?'Map unavailable':row.summary.sites+' linked map points'}</p>
+         {row.family==='NPI'&&row.summary?.yearMentions&&<p>{row.summary.yearMentions.length?
+           'Years mentioned alongside this NPI in billing text · '+row.summary.yearMentions.join(', '):'No year found alongside this NPI in billing text.'}</p>}
+         <p>{guide.role} · {guide.question}</p>
+         {sections?.length?<details><summary className="cursor-pointer">Evidence sections ({sections.length})</summary>
+          {sections.map((s,i)=><p key={i}>{s.title} · {s.count} entries</p>)}</details>:<p>{sections?'No populated sections':'Evidence summary unavailable'}</p>}
+       </div>;
      })}
      <div className="flex gap-2"><button type="button" className={action} disabled={!page} onClick={()=>{set(undefined);move(page-1)}}>Previous</button>
      <button type="button" className={action} disabled={(page+1)*20>=data.total} onClick={()=>{set(undefined);move(page+1)}}>Next 20</button></div>
@@ -324,7 +366,7 @@ export function FieldQueue({principal,states,initial,onMap}:{onMap:ShowMap;princ
 type SourceRow={domain:string;field:string;source:string;reference:string;period:string;scope:string;date:string;reviewed:boolean};
 type CoreRow={field:string;candidate?:string;reported?:string;source?:string;observed?:string;conflict:boolean;confirmed:boolean};
 type Identity={coverage?:{rows:CoreRow[];denominator:number;supported:number;confirmed:number|null};reason?:string;token?:string;action:string;decision:string;revision:number;summary:{state:string;routes:number;saved:number;unmatched:number;counts:Record<string,number>};status:string;key?:string;sources:SourceRow[]};
-function AccountEvidence({principal,state,slug}:{principal:string;state:string;slug:string}){
+function AccountEvidence({principal,state,slug,sections}:{sections:Sections;principal:string;state:string;slug:string}){
  const [busy,lock]=useState(false),[version,refresh]=useState(0);
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).get('compare')==='1'),[data,set]=useState<Identity>(),[failed,fail]=useState(false);
  useEffect(()=>{
@@ -354,6 +396,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
  {open&&(failed?<p role="alert">Comparison unavailable. Close and retry.</p>:!data?<p role="status">Checking identifiers…</p>:
  <section className={box}>
  <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
+ {data.key&&<RegistryBrief identifier={data.key} sections={sections}/>}
  {data.coverage&&<section className="rounded-lg border bg-white p-3">
    <h4 className="font-semibold">Registry and address</h4>
    <p>{data.coverage.supported} of {data.coverage.denominator} supported · {data.coverage.confirmed===null?'TM review unavailable':data.coverage.confirmed+' of '+data.coverage.denominator+' TM confirmed'}</p>
@@ -381,7 +424,7 @@ function AccountEvidence({principal,state,slug}:{principal:string;state:string;s
 }
 export function ProfileChecks({principal,state,slug,sections=[]}:{sections?:Sections;principal:string;state:string;slug:string}){
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).has('check'));
- return <div><AccountEvidence principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
+ return <div><AccountEvidence sections={sections} principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
  {open&&<section className={box} aria-label="Provider field checks"><Load profile sections={sections} path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
 }
 function Profile({result,path,principal,reload,active,sections}:{sections:Sections;active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){

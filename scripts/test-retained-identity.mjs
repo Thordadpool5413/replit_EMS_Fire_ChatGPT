@@ -103,3 +103,26 @@ test('two source fields preserve unknown, disagreement and withdrawal independen
  assert.equal(conflict.confirmed,0);
  assert.equal(coreCoverage(key,record,[{...decision,status:'withdrawn'}]).confirmed,0);
 });
+
+test('registry priority, family totals and page evidence stay separate from saved relationships',async()=>{
+ const npi={slug:'registry/nppes:1234567893'};
+ const routes=[{slug:'location-1'},{slug:'neris/A'},route,{slug:'state-ems/456'},npi,{slug:'registry/nppes:1234567890'}];
+ const point={slug:npi.slug,lat:0,lon:0,key:'one'};
+ const {identityQueue}=moduleFactory(reconcile,createHash,{query:async(sql,[state,slugs])=>{
+   assert.equal(state,'OH');
+   if(!slugs)return {rows:[{routes,saved:[]}]};
+   assert.ok(slugs.length<=20);
+   return {rows:[{slug:npi.slug,sections:[null,{title:'Payer',items:['private detail 1234567893 2024','12345678930 2023','2025 different NPI',' ',null]}],
+     points:[point,point,{...point,slug:route.slug,key:'wrong'},{...point,lat:91,key:'bad'}]}]};
+ }});
+ const first=await identityQueue('OH','exceptions',0,'priority');
+ assert.deepEqual(first.items.map(x=>x.family),['NPI','STATE-EMS','FDID','NERIS']);
+ assert.deepEqual(first.unresolved,{NPI:1,'STATE-EMS':1,FDID:1,NERIS:1,other:2});
+ assert.equal(first.total,4);
+ assert.deepEqual(first.items[0].summary,{sites:1,sections:[{title:'Payer',count:3}],yearMentions:['2024']});
+ assert.equal(first.items[1].summary,null);
+ assert.ok(!JSON.stringify(first).includes('private detail'));
+ for(const row of first.items)assert.deepEqual((await identityQueue('OH','unlinked',0,row.family)).items,[row]);
+ assert.equal((await identityQueue('OH','unsupported',0,'other')).total,2);
+ assert.equal((await identityQueue('OH','exact',0,'priority')).total,0);
+});

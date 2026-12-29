@@ -112,3 +112,19 @@ test('browser storage failures are surfaced without creating a fallback store', 
   assert.equal(repository.read().ok, false);
   assert.equal(repository.addProvider(provider).ok, false);
 });
+
+test('device backup restores missing providers and cannot replace new work or import another schema',()=>{
+ const first=createPublicFieldworkRepository(new MemoryStorage());
+ first.addProvider(provider);
+ const text=first.backup()!;
+ const next=createPublicFieldworkRepository(new MemoryStorage());
+ assert.equal(next.restore(text).ok,true);
+ next.addProvider({...provider,id:'other'});
+ const before=next.backup();
+ assert.equal(next.restore(text).items.length,2);
+ assert.equal(next.backup(),before);
+ for(const invalid of ['{}','null','',text.replace('"schemaVersion":1','"schemaVersion":2')]){
+   assert.equal(next.restore(invalid).ok,false);
+   assert.equal(next.backup(),before);
+ }
+});

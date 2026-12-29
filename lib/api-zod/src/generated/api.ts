@@ -3020,3 +3020,33 @@ export const CheckWorkspaceReadinessResponse = zod.record(zod.string(), zod.unkn
 export const CheckRetainedReadinessResponse = zod.record(zod.string(), zod.unknown())
 
 
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+export const GetGuestStateLocationsParams = zod.object({
+  "state": zod.coerce.string()
+})
+
+export const GetGuestStateLocationsResponse = zod.object({
+  "state": zod.string(),
+  "points": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+export const GetGuestProviderEditionParams = zod.object({
+  "state": zod.coerce.string(),
+  "slug": zod.coerce.string()
+})
+
+export const GetGuestProviderEditionResponse = zod.object({
+  "state": zod.string(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "sections": zod.array(zod.record(zod.string(), zod.unknown())),
+  "points": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+

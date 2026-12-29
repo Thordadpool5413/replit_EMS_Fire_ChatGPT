@@ -1,3 +1,4 @@
+import {PublicWorkspaceTools} from './components/PublicWorkspaceTools';
 import { RetainedMap } from './components/RetainedWorkspace';
 import { savedDepartmentKey, savedDirectoryLabel } from './utils/providerRecordTrust';
 import {WorkspaceIcon} from './components/design/WorkspaceIcon';
@@ -132,14 +133,6 @@ const GoogleMapsTerritoryExplorer = React.lazy(() => import('./components/Google
 const DataHealthDashboard = React.lazy(() => import('./components/DataHealthDashboard').then((module) => ({ default: module.DataHealthDashboard })));
 const MobileProviderSelectorDrawer = React.lazy(() => import('./components/MobileProviderSelectorDrawer').then((module) => ({ default: module.MobileProviderSelectorDrawer })));
 const AgencyComparisonPanel = React.lazy(() => import('./components/AgencyComparisonPanel').then((module) => ({ default: module.AgencyComparisonPanel })));
-
-const PublicSettingsToolNotice: React.FC<{ onOpenDirectory: () => void }> = ({ onOpenDirectory }) => (
-  <section className="pi-surface mx-auto max-w-2xl p-5" data-testid="public-settings-tool-fallback">
-    <h1 className="text-lg font-semibold">Public browsing tools</h1>
-    <p className="mt-2 text-sm">This destination is not part of public browsing. Public provider profiles, maps, reports, sources, and device-only fieldwork remain available.</p>
-    <button type="button" className="workspace-button mt-4 min-h-11" onClick={onOpenDirectory} data-testid="button-public-tool-open-directory">Open provider directory</button>
-  </section>
-);
 
 function loadInitialThemeMode(): ThemeMode {
   // Every fresh app session starts in Daylight, regardless of saved or OS preferences.
@@ -1872,7 +1865,7 @@ export default function App() {
                 onSelectAgency={handleOpenAgencyProfile}
               />
             ) : (
-              <PublicSettingsToolNotice onOpenDirectory={() => handleNavigateTab('states_directory')} />
+              <PublicWorkspaceTools backup={false} onDirectory={() => handleNavigateTab('states_directory')} />
             )}
           </div>
         )}
@@ -1888,7 +1881,7 @@ export default function App() {
                 showToast={showToast}
               />
             ) : (
-              <PublicSettingsToolNotice onOpenDirectory={() => handleNavigateTab('states_directory')} />
+              <PublicWorkspaceTools backup onDirectory={() => handleNavigateTab('states_directory')} />
             )}
           </div>
         )}

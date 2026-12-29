@@ -1,3 +1,4 @@
+import { guestRetained } from "../lib/guestRetained";
 import { mountIdentity } from "./retainedIdentity";
 import { mountFieldReview } from "./fieldReview";
 import { Router, type ErrorRequestHandler, type IRouter, type RequestHandler } from "express";
@@ -18,7 +19,9 @@ retained.use(requireAgencyWorkspace);
 mountFieldReview(retained,states,slugPattern);
 mountIdentity(retained,states,slugPattern);
 
-const read: RequestHandler = async (req, res) => {
+function edition(guest:boolean):RequestHandler {
+ return async (req, res) => {
+  if(guest)res.set('Cache-Control','no-store');
   const { state, slug } = req.params;
   if (typeof state !== "string" || !states.has(state) ||
       (slug !== undefined && (typeof slug !== "string" || !slugPattern.test(slug) ||
@@ -38,11 +41,19 @@ const read: RequestHandler = async (req, res) => {
       res.status(503).json(unavailable);
       return;
     }
+    if(guest){
+      const result=guestRetained(data,state,slug);
+      if(!result){res.status(503).json(unavailable);return}
+      res.json(result);return;
+    }
     res.json(data);
   } catch {
     res.status(503).json(unavailable);
   }
 };
+}
+const read=edition(false);
+export const readGuestEdition=edition(true);
 
 retained.get("/:state", read);
 retained.get("/:state/:slug", read);

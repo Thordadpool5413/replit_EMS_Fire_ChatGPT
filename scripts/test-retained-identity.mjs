@@ -212,7 +212,7 @@ test('field register deduplicates current reports, preserves zero, removes withd
  assert.equal(run([first,report('unit',2,'disputed'),report('unit',3,'confirmed')]).confirmed,2);
 });
 test('claims and proposals cannot establish an operational designation, award or installed fleet',()=>{
- const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'fulfilled',value:{rows:[{}]}},medicaid:{status:'rejected'}};
+ const h={scope:{status:'fulfilled',value:{shared:false}},registry:{status:'rejected'},npi:'1234567893',medicare:{status:'fulfilled',value:{rows:[{}]}},medicaid:{status:'rejected'}};
  const p={detail:{evidence:{medicalOversight:[{role:'Medical Director',person:{name:'Fixture'}}],equipment:[{status:'Proposed purchase',model:'M'}],funding:[{status:'Requested',amount:5},{status:'Awarded',amount:0}]}}};
  const {source}=sourceFields(p,h,[]);
  assert.deepEqual([...source].sort(),['finance.billingId','finance.payer','grant.amount','grant.currency','medical.director']);
@@ -233,12 +233,43 @@ test('asset disputes leave a separate current observation searchable and countab
 test('keep cohorts, reporting dates and account payer observations separate',()=>{
  const o={measureId:'a',scope:'provider',kind:'outcome',cohort:'Pediatric cases',numerator:0,denominator:8};
  const p={detail:{evidence:{quality:[{clinicalObservation:o,format:'percent',reportingPeriod:'CY2025',label:'ROSC'}]}}};
- const h={registry:{status:'rejected'},npi:'1234567893',medicare:{status:'rejected'},medicaid:{status:'fulfilled',value:[{year:'2024',paidCents:125}]}};
+ const h={scope:{status:'fulfilled',value:{shared:false}},registry:{status:'rejected'},npi:'1234567893',medicare:{status:'rejected'},medicaid:{status:'fulfilled',value:[{year:'2024',paidCents:125}]}};
  const r=sourceFields(p,h,[]);
  assert.deepEqual([...r.values.get('finance.amount')],['1.25']);
+ assert.ok(!sourceFields(p,{...h,scope:{status:'fulfilled',value:{shared:true}}},[]).source.has('finance.amount'));
+ assert.ok(!sourceFields(p,{...h,scope:{status:'rejected'}},[]).source.has('finance.billingId'));
  assert.deepEqual([...r.values.get('outcome.numerator')],['0']);
  assert.ok(r.source.has('outcome.population'));
  assert.deepEqual([...r.values.get('outcome.start')],['2025-01-01']);
  o.denominator=null;
  assert.ok(!sourceFields(p,h,[]).source.has('outcome.numerator'));
+});
+
+test('department sites, active units and assigned reserves stay separate from capital requests',()=>{
+ const history={registry:{status:'rejected'}};
+ const evidence={
+   stationDirectory:{stations:[{name:'First',address:'1 Main',category:'Department'},{address:'Shared',category:'Shared'}]},
+   operations:[{label:'Units in service',value:4},{label:'Reserve units',value:2},{label:'Units in production',value:9}],
+   equipment:[{status:'Proposed purchase',quantity:15,assetContext:{capitalProject:{
+    relationship:'exact-project',sourceRecordId:'R5',eventOn:'2025-05-03',incumbentManufacturer:'Stryker',stage:'proposal',authority:'Council'
+   }}}]
+ };
+ const get=()=>sourceFields({detail:{evidence}},history,[]);
+ const {source,values}=get();
+ assert.deepEqual([...values.get('organization.site')],['First · 1 Main']);
+ assert.deepEqual([...values.get('vehicles.units')],['4']);
+ assert.deepEqual([...values.get('vehicles.reserve')],['2']);
+ assert.ok(source.has('vehicles.assignment')&&!source.has('vehicles.frontline'));
+ assert.match([...values.get('fleet.competitor')][0],/Stryker.*R5.*2025-05-03/);
+ for(const key of ['purchasing.scope','fleet.units','fleet.owner','fleet.price','fleet.equipment'])assert.ok(!source.has(key));
+ const asset=evidence.equipment[0],project=asset.assetContext.capitalProject;
+ project.incumbentManufacturer='ZOLL';project.stage='authorization';asset.status='Purchase approved';
+ assert.ok(get().source.has('purchasing.scope')&&!get().source.has('fleet.competitor'));
+ project.relationship='program-context';assert.ok(!get().source.has('purchasing.scope'));
+});
+test('calendar years resolve to dates while invalid ranges stay unscored',()=>{
+ const q={clinicalObservation:{kind:'outcome',scope:'provider'},reportingPeriod:'Calendar 2025'};
+ const get=()=>sourceFields({detail:{evidence:{quality:[q]}}},{registry:{status:'rejected'}},[]);
+ assert.deepEqual([...get().values.get('outcome.end')],['2025-12-31']);
+ q.reportingPeriod='2025-02-30 to 2025-03-31';assert.ok(!get().source.has('outcome.start'));
 });

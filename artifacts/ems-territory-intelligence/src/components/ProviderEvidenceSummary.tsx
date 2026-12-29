@@ -40,6 +40,16 @@ export function ProviderEvidenceSummary({record}:{record:ProviderProfileRef}){
     return <p key={i}><strong>{q.label}</strong> · {q.reportingPeriod??'Period unavailable'} · {o.cohort} · {o.numerator??'Count unavailable'} / {o.denominator??'Denominator unavailable'} · {q.source.label}</p>;
   })}
   {e?.equipment?.map((a,i)=><p key={i}>{[a.category,a.manufacturer||a.brand,a.model,a.status,a.quantity!=null?'Quantity '+a.quantity:'',a.owner&&'Owner '+a.owner,a.lastPurchasedOn&&'Purchased '+a.lastPurchasedOn,a.warrantyEnds&&'Warranty ends '+a.warrantyEnds,a.serviceEnds&&'Service ends '+a.serviceEnds,a.source.label,a.source.date].filter(Boolean).join(' · ')}</p>)}
+  {e?.equipment?.map((a,i)=>{
+    const project=a.assetContext?.capitalProject;
+    if(project?.relationship!=='exact-project'||!project.sourceRecordId||!project.eventOn)return null;
+    return <p key={'project-'+i}><strong>{project.sourceRecordId} · {project.eventOn} · {project.stage}</strong>
+      {project.incumbentManufacturer&&<> · Reported incumbent {project.incumbentManufacturer} {project.incumbentModel}</>}
+      {project.authority&&<> · Listed authority {project.authority}</>}
+      {project.projectContact&&<> · Project contact {project.projectContact}</>}
+      {project.limitation&&<small className="block">{project.limitation}</small>}
+    </p>;
+  })}
   {e?.procurement?.map(a=><p key={a.evidenceId}>{a.title} · {a.status} · {a.eventDate} · {a.amountBasis} {a.amount.toLocaleString('en-US',{style:'currency',currency:'USD'})} · {a.supplier||'Supplier unreported'}</p>)}
   {history.npi&&<p>Billing NPI {history.npi} · {history.scope.status!=='fulfilled'||!history.scope.value?'Attribution unresolved':history.scope.value.shared?'Shared billing identity':'One retained profile'}</p>}
   <details className="mt-2">

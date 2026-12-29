@@ -446,3 +446,7 @@ Compare regional identifiers to exact directory targets, then inspect funding, l
 ## Phase 14 · Provider delivery and review · 2026-12-29
 
 The December 29 request opens visitor access to provider intelligence and fieldwork. Integrate the preserved Replit preview on current main. Rehearse the review schema, verify the restored counts and compare the deployed source before closing release. Complete the open source and provider work in RESEARCH_BACKLOG.md.
+
+The production shape check supports a guest edition of retained state maps and profile sections. Reuse the map and provider components, keep raw records off the guest routes, and recheck production after deployment.
+
+The restored development archive is populated. Compare the current checked revision with the live release, preserve the three development-only accounts and verify browser entry without a member session. New visitor storage must not signal a failed directory request. Keep genuine request failures retriable.

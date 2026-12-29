@@ -51,7 +51,8 @@ export const WorkspaceHub: React.FC<{kind:'reports'|'settings';workspaceRole?:'v
     ? reports
     : workspaceRole
       ? settings
-      : settings.filter(([id]) => id === 'gateway' || id === 'claims');
+      : settings.map(([id,title,description])=>id==='data_health'?[id,'Data health & sync','Check provider numbers and device storage.'] as const:
+        id==='resilience'?[id,'Device fieldwork backup','Download local fieldwork or restore missing providers.'] as const:[id,title,description] as const);
   return <section className="workspace-hub" aria-labelledby="workspace-hub-title">
     <WorkspaceHeading name={kind} title={kind==='reports'?'Reports & intelligence':'Your workspace'} description={kind==='reports'?'Turn account research into a clear view of your territory.':workspaceRole?'Manage sources, protect your work, and make this workspace yours.':'Browse public sources and manage fieldwork saved only on this device.'}/>
 

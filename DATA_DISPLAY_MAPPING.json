@@ -5415,6 +5415,9 @@
     ]
   },
   "publicProviderDelivery": {
+    "projectScope": "ProviderEvidenceSummary displays dated project contacts and named incumbents. Source checks credit reported competitors and approved project scope only at that project. Directory sites, active counts and reserve assignments preserve distinct evidence. Calendar periods and valid ISO ranges retain their source precision.",
+    "visitorHealth": "Data health checks the original CMS enrollment example identifiers without exposing example records as provider matches. A new browser has no private directory to retry.",
+    "retainedEdition": "GET /api/public-agencies/retained/{state} and /{encodedSlug} supply projected map points and imported provider sections. RetainedWorkspace displays guest editions in the map, registry and saved-account views. Review history, workspace credentials and staff edits use separate authenticated routes.",
     "accounts": "GET /api/public-agencies supplies a paginated directory. GET /api/public-agencies/profile requires an exact state, registry family and identifier.",
     "profile": "ProviderEvidenceSummary reads the same published files for saved-account cards and registry pages. PrivateProviderPanel lists source values separately from TM checks. Registry and payer history stay scoped to the source.",
     "activity": "PublicFieldworkDashboard holds visitor tasks, notes and planning in local browser storage.",

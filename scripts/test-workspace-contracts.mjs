@@ -51,5 +51,24 @@ for(const file of ['agency-records','agency-authority','facility-equipment','fac
 test('Workspace route inventory matches OpenAPI in both directions',()=>{
  const documented=[...paths.keys()].filter(k=>/ \/((public-)?agencies|readyz)(\/|$)/.test(k));
  assert.deepEqual([...actual].sort(),documented.sort());
- assert.equal(actual.size,38);
+ assert.equal(actual.size,40);
+});
+
+test('guest maps and profile editions cannot replay private fields, mismatched sites or an active session',async()=>{
+ const {stripTypeScriptTypes}=await import('node:module');
+ const code=read('artifacts/api-server/src/lib/guestRetained.ts').replace('export function guestRetained','function guestRetained');
+ const project=Function(stripTypeScriptTypes(code)+';return guestRetained')();
+ const point={slug:'registry/usfa:OH:123',lat:39,lon:-84,key:'FDID:OH:123',name:'Fire',address:'',directions:true,authorUid:'blocked'};
+ const p={state:'OH',slug:point.slug,name:'Fire',editor:'blocked',points:[point,{...point,slug:'registry/usfa:FL:123'},{...point,lat:92}],
+  sections:[{title:'Discovery questions',items:['Confirm service',42],editor:'blocked'},{title:'Staff notes',items:['blocked']},{title:'Other',items:['password=blocked']}]};
+ assert.equal(project(p,'FL',point.slug),undefined);
+ assert.equal(project(p,'OH','registry/usfa:OH:456'),undefined);
+ const out=project(p,'OH',point.slug);
+ assert.equal(out.points.length,1);
+ assert.equal(out.points[0].directions,false);
+ assert.deepEqual(out.sections,[{title:'Discovery questions',items:['Confirm service']}]);
+ assert.ok(!JSON.stringify(out).includes('blocked'));
+ const map=project({state:'OH',points:p.points,sourceSecret:'blocked'},'OH');
+ assert.equal(map.points.length,1);
+ assert.deepEqual(Object.keys(map).sort(),['points','state']);
 });

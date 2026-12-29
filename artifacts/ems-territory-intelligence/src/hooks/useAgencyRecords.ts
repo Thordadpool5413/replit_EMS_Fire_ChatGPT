@@ -175,11 +175,10 @@ export function useAgencyRecords({
 
   useEffect(() => {
     if (!workspaceId()) {
-      const loaded = allSanitizedAgencies.length;
-      setNationalDirectoryStatus({
-        status: loaded > 0 ? "ready" : "unavailable",
-        loaded,
-      });
+      // No shared-directory request runs for visitors. A fresh device can browse
+      // the public catalog immediately, even with zero records in local storage.
+      // The public saved-account list reports its own HTTP errors and retries.
+      setNationalDirectoryStatus({ status: "ready", loaded: allSanitizedAgencies.length });
       return;
     }
     const unsubscribe = nationalDirectory.subscribe((page, progress) => {
@@ -204,7 +203,7 @@ export function useAgencyRecords({
   const directoryStatus = globalState.toLowerCase() === "all"
     ? { stateCode: "all", status: nationalDirectoryStatus.status }
     : stateDirectoryStatus;
-  const savedDirectoryIdentityClaimsComplete = nationalDirectoryStatus.status === "ready" &&
+  const savedDirectoryIdentityClaimsComplete = !!workspaceId() && nationalDirectoryStatus.status === "ready" &&
     savedDirectoryIdentityClaims.length === nationalDirectoryStatus.loaded;
 
   useEffect(() => {

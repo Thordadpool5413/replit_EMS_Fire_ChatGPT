@@ -39,6 +39,8 @@ import type {
   GetAfgGrantsParams,
   GetEmsRegistryMatchesParams,
   GetFireRegistryMatchesParams,
+  GetGuestProviderEdition200,
+  GetGuestStateLocations200,
   GetNriCountyContextParams,
   GetPublicRetainedProviderFactsParams,
   HealthStatus,
@@ -5085,6 +5087,165 @@ export function useCheckRetainedReadiness<TData = Awaited<ReturnType<typeof chec
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getCheckRetainedReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGuestStateLocationsUrl = (state: string,) => {
+
+
+
+
+  return `/api/public-agencies/retained/${state}`
+}
+
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+export const getGuestStateLocations = async (state: string, options?: Parameters<typeof customFetch>[1]): Promise<GetGuestStateLocations200> => {
+
+  return customFetch<GetGuestStateLocations200>(getGetGuestStateLocationsUrl(state),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuestStateLocationsQueryKey = (state: string,) => {
+    return [
+    `/api/public-agencies/retained/${state}`
+    ] as const;
+    }
+
+
+export const getGetGuestStateLocationsQueryOptions = <TData = Awaited<ReturnType<typeof getGuestStateLocations>>, TError = ErrorType<void>>(state: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestStateLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestStateLocationsQueryKey(state);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestStateLocations>>> = ({ signal }) => getGuestStateLocations(state, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestStateLocations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuestStateLocationsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestStateLocations>>>
+export type GetGuestStateLocationsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+
+export function useGetGuestStateLocations<TData = Awaited<ReturnType<typeof getGuestStateLocations>>, TError = ErrorType<void>>(
+ state: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestStateLocations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuestStateLocationsQueryOptions(state,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGuestProviderEditionUrl = (state: string,
+    slug: string,) => {
+
+
+
+
+  return `/api/public-agencies/retained/${state}/${slug}`
+}
+
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+export const getGuestProviderEdition = async (state: string,
+    slug: string, options?: Parameters<typeof customFetch>[1]): Promise<GetGuestProviderEdition200> => {
+
+  return customFetch<GetGuestProviderEdition200>(getGetGuestProviderEditionUrl(state,slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuestProviderEditionQueryKey = (state: string,
+    slug: string,) => {
+    return [
+    `/api/public-agencies/retained/${state}/${slug}`
+    ] as const;
+    }
+
+
+export const getGetGuestProviderEditionQueryOptions = <TData = Awaited<ReturnType<typeof getGuestProviderEdition>>, TError = ErrorType<void>>(state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestProviderEdition>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestProviderEditionQueryKey(state,slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestProviderEdition>>> = ({ signal }) => getGuestProviderEdition(state,slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: state !== null && state !== undefined && slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestProviderEdition>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuestProviderEditionQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestProviderEdition>>>
+export type GetGuestProviderEditionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read published source data with the full provider slug encoded as one path segment when applicable
+ */
+
+export function useGetGuestProviderEdition<TData = Awaited<ReturnType<typeof getGuestProviderEdition>>, TError = ErrorType<void>>(
+ state: string,
+    slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestProviderEdition>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuestProviderEditionQueryOptions(state,slug,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

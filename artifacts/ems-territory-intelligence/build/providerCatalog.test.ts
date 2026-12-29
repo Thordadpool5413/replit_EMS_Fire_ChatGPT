@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requiredProviderCatalogAssets,providerCatalogRevisionMatches } from './providerCatalog';
+import { requiredProviderCatalogAssets,providerCatalogRevisionMatches,summarizeCatalogWorkerError } from './providerCatalog';
 test('prebuilt catalogs require the same source commit and every state/DC provider shard',()=>{
   const sha='a'.repeat(40);
   assert.equal(providerCatalogRevisionMatches({schemaVersion:1,sourceCommitSha:sha},sha),true);
@@ -34,4 +34,16 @@ test('prebuilt catalogs require the same source commit and every state/DC provid
   assert.equal(scoped.length,51*23);
   assert.ok(scoped.includes('data/providers/reconciliation-scope-FL-funding-other.json.gz'));
   assert.ok(scoped.includes('data/providers/reconciliation-scope-DC-provider-facts.json.gz'));
+});
+
+test('catalog worker errors expose a safe first-error summary without row values or paths',()=>{
+  assert.equal(
+    summarizeCatalogWorkerError('Error: ENOSPC: no space left on device, write /tmp/private-row.json\n    at writeFile'),
+    'Error [ENOSPC] during write',
+  );
+  assert.equal(
+    summarizeCatalogWorkerError('TypeError: bad provider named private department at /private/path\n    at main'),
+    'TypeError',
+  );
+  assert.equal(summarizeCatalogWorkerError(''),undefined);
 });

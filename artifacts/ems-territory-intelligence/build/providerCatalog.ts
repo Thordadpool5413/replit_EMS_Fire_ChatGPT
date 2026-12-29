@@ -13,6 +13,15 @@ export function providerCatalog(root: string): Plugin {
   const temporaryDirectories = new Set<string>();
   let catalogCommit: string | undefined;
   let prebuiltCheck: Promise<string | undefined> | undefined;
+  let generationInProgress = false;
+  let invalidationAfterGeneration = false;
+  let revisionMonitor: ReturnType<typeof setInterval> | undefined;
+  let restartPending = false;
+  let stopping = false;
+  let activeWorker: ReturnType<typeof spawn> | undefined;
+  let activeOutputReads = 0;
+  const directoryIndexTasks = new Set<Promise<void>>();
+  const outputReadWaiters: Array<() => void> = [];
   const newestMtime = async (target: string): Promise<number> => {
     let entries;
     try {
@@ -31,7 +40,24 @@ export function providerCatalog(root: string): Plugin {
   };
   const currentCommit = () => execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
   let developmentIndex: ReturnType<typeof prepareDevelopmentDirectory> | undefined;
-  const invalidate = () => { directory=undefined; prebuiltCheck=undefined; developmentIndex=undefined; };
+  const invalidate = () => {
+    prebuiltCheck = undefined;
+    developmentIndex = undefined;
+    if (generationInProgress) {
+      invalidationAfterGeneration = true;
+      return;
+    }
+    directory = undefined;
+  };
+  const restartForRevisionChange = (server: Parameters<NonNullable<Plugin["configureServer"]>>[0]) => {
+    if (restartPending || stopping) return;
+    restartPending = true;
+    console.warn("ATLAS source revision changed; restarting the development server to keep app and provider catalog on one revision.");
+    void server.restart(true).catch((error: unknown) => {
+      restartPending = false;
+      console.error("ATLAS development revision restart failed.", error instanceof Error ? error.name : "Unknown error");
+    });
+  };
   const currentPrebuilt = () => (prebuiltCheck ??= (async () => {
     const publicDir = path.join(root, 'dist/public');
     const providersDir = path.join(publicDir, 'data/providers');
@@ -67,8 +93,9 @@ export function providerCatalog(root: string): Plugin {
     if ((await stat(path.join(publicDir, 'index.html'))).mtimeMs < latestSource) return undefined;
     return providersDir;
   })());
-  const generate = () =>
-    (directory ??= (async () => {
+  const generate = () => {
+    if (directory) return directory;
+    const pending = (async () => {
       if (dev) {
         const prebuilt = await currentPrebuilt();
         if (prebuilt) return prebuilt;
@@ -97,9 +124,26 @@ export function providerCatalog(root: string): Plugin {
         directory = undefined;
         throw error;
       }
-    })());
+    })();
+    generationInProgress = true;
+    directory = pending;
+    const finishGeneration = () => {
+      generationInProgress = false;
+      if (!invalidationAfterGeneration) return;
+      invalidationAfterGeneration = false;
+      if (directory === pending) directory = undefined;
+      prebuiltCheck = undefined;
+      developmentIndex = undefined;
+    };
+    void pending.then(finishGeneration, finishGeneration);
+    return pending;
+  };
   const cleanup = async () => {
     if (directory) await directory.catch(()=>undefined);
+    await Promise.all([...directoryIndexTasks]);
+    if (activeOutputReads > 0) {
+      await new Promise<void>((resolve) => outputReadWaiters.push(resolve));
+    }
     await Promise.all([...temporaryDirectories].map(dir=>rm(dir,{recursive:true,force:true})));
     temporaryDirectories.clear();
   };
@@ -108,6 +152,16 @@ export function providerCatalog(root: string): Plugin {
     configureServer(server) {
       dev = true;
       catalogCommit=currentCommit();
+      stopping = false;
+      restartPending = false;
+      revisionMonitor = setInterval(() => {
+        try {
+          if (currentCommit() !== catalogCommit) restartForRevisionChange(server);
+        } catch {
+          // A transient Git read failure does not change the app/catalog revision.
+        }
+      }, 2_000);
+      revisionMonitor.unref();
       // Replit may pull source changes while the Vite process remains alive. A generated
       // provider shard must never be served from a different repository revision.
       const dependencies=['src/data','src/services','build','public/registry','public/data',
@@ -126,6 +180,9 @@ export function providerCatalog(root: string): Plugin {
         if(dependencies.some(dep=>absolute===dep||absolute.startsWith(dep+path.sep)))invalidate();
       });
       server.httpServer?.once('close', () => {
+        stopping = true;
+        if (revisionMonitor) clearInterval(revisionMonitor);
+        activeWorker?.kill('SIGTERM');
         void cleanup();
       });
       server.middlewares.use(async (req, res, next) => {
@@ -135,9 +192,22 @@ export function providerCatalog(root: string): Plugin {
         if (!match) return next();
         try {
           const revision=currentCommit();
-          if(revision!==catalogCommit){catalogCommit=revision;invalidate();}
+          if(revision!==catalogCommit){
+            restartForRevisionChange(server);
+            res.statusCode = 503;
+            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('Retry-After', '2');
+            res.setHeader('X-Provider-Catalog-Commit', revision);
+            res.end(JSON.stringify({ error: "app_revision_changed" }));
+            return;
+          }
           if (match[1] === 'directory-organization.json') {
-            developmentIndex ??= prepareDevelopmentDirectory(async () => buildSavedDirectoryIndex(await generate()));
+            if (!developmentIndex) {
+              developmentIndex = prepareDevelopmentDirectory(async () => buildSavedDirectoryIndex(await generate()));
+              const task = developmentIndex.done;
+              directoryIndexTasks.add(task);
+              void task.then(() => directoryIndexTasks.delete(task));
+            }
             const { status, body } = developmentIndex();
             if (status === 503) developmentIndex = undefined;
             res.statusCode = status;
@@ -147,11 +217,17 @@ export function providerCatalog(root: string): Plugin {
             res.end(body);
             return;
           }
-          const bytes = await readFile(path.join(await generate(), match[1]));
-          res.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/gzip' : 'application/json');
-          res.setHeader('Cache-Control','no-store');
-          res.setHeader('X-Provider-Catalog-Commit',revision);
-          res.end(bytes);
+          activeOutputReads += 1;
+          try {
+            const bytes = await readFile(path.join(await generate(), match[1]));
+            res.setHeader('Content-Type', match[1].endsWith('.gz') ? 'application/gzip' : 'application/json');
+            res.setHeader('Cache-Control','no-store');
+            res.setHeader('X-Provider-Catalog-Commit',revision);
+            res.end(bytes);
+          } finally {
+            activeOutputReads -= 1;
+            if (activeOutputReads === 0) outputReadWaiters.splice(0).forEach((resolve) => resolve());
+          }
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code === 'ENOENT') return next();
           next(error);
@@ -179,6 +255,17 @@ export function providerCatalog(root: string): Plugin {
       if (!dev) await cleanup();
     },
   };
+}
+
+export function summarizeCatalogWorkerError(stderr: string): string | undefined {
+  const firstErrorLine = stderr.split(/\r?\n/).find((line) =>
+    /\b(?:AssertionError|TypeError|RangeError|SyntaxError|Error|ENOSPC|ENOMEM|EMFILE|EACCES|EIO|ERR_[A-Z0-9_]+)\b/.test(line),
+  );
+  if (!firstErrorLine) return undefined;
+  const errorClass = firstErrorLine.match(/\b(AssertionError|TypeError|RangeError|SyntaxError|Error)\b/)?.[1] ?? "WorkerError";
+  const code = firstErrorLine.match(/\b(ENOSPC|ENOMEM|EMFILE|EACCES|EIO|ERR_[A-Z0-9_]+)\b/)?.[1];
+  const operation = firstErrorLine.match(/\b(write|open|read|rename|mkdir|stat|unlink|spawn|parse|assert)\b/i)?.[1]?.toLowerCase();
+  return [errorClass, code ? `[${code}]` : "", operation ? `during ${operation}` : ""].filter(Boolean).join(" ");
 }
 
 

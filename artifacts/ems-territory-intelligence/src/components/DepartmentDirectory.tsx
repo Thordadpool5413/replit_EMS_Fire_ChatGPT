@@ -24,6 +24,7 @@ import { loadPublicProviderProfile } from '../services/publicProviderProfile';
 import { withholdReviewedRegistryCounty } from '../services/registryAccountLink';
 import type { PublicSearchScope } from '../services/publicProviderSearch';
 import type { Agency, AgencySourceRecordAssociation } from '../types';
+import type { PublicDirectoryProvider } from '../services/publicFieldwork';
 import {DirectoryDesignation} from './ProviderServiceGeography';
 import { ServiceBrief } from './profile/ServiceBrief';
 import { RegistryAccountReview } from './RegistryAccountReview';
@@ -34,6 +35,8 @@ type Actions = {
   onOpen?: (a: Agency) => void;
   onCreate?: (a: Agency) => void | Promise<void>;
   onDecide?: (id: string, association: AgencySourceRecordAssociation) => void;
+  onAddToDevice?: (provider: PublicDirectoryProvider) => void;
+  deviceProviderIds?: ReadonlySet<string>;
 };
 
 function RecordDetails({ row, ...actions }: { row: DirectoryProvider } & Actions) {
@@ -157,6 +160,15 @@ export function DepartmentResults({
       <ul className={compact?'space-y-2':('dd-cards' + (scope.countyFips ? ' county-provider-cards' : ''))}>
         {matches.slice(page * 8, page * 8 + 8).map((row) => {
           const key = [row.ref.state, row.ref.source, row.ref.id].join('/');
+          const deviceProvider: PublicDirectoryProvider = {
+            id: key,
+            name: row.name,
+            stateCode: row.ref.state,
+            city: row.city ?? '',
+            county: row.county ?? '',
+            kind: row.kind,
+          };
+          const onDevice = actions.deviceProviderIds?.has(key) ?? false;
           const reason=directoryMatch(row,scope.query).label;
           const matchLabel=reason&&<p className="text-xs font-medium break-words">{reason}</p>;
           if(compact)return <li key={key} className="pr-source-tile" data-testid="public-provider-result">
@@ -199,6 +211,19 @@ export function DepartmentResults({
                 directoryRow={row}
                 sourceControl={scope.countyFips ? sourceControl : undefined}
               />
+              {actions.onAddToDevice && <div className="mt-2 flex flex-wrap items-center gap-2">
+                <a className="pr-source-link" href={providerProfileHref(row.ref)}>Open public provider profile</a>
+                <button
+                  type="button"
+                  className="workspace-button"
+                  disabled={onDevice}
+                  onClick={() => actions.onAddToDevice?.(deviceProvider)}
+                  aria-label={onDevice ? 'Provider is already on this device' : 'Add provider to this device worklist'}
+                  data-testid="button-add-directory-provider-to-device"
+                >
+                  {onDevice ? 'On this device' : 'Add to device worklist'}
+                </button>
+              </div>}
               {evidenceCategory&&<a className="pr-source-link" href={providerProfileHref(row.ref)+'#'+evidenceCategorySections[evidenceCategory]}>Open matched evidence</a>}
               {!scope.countyFips && sourceControl}
               {detail === key && <RecordDetails row={row} {...actions} />}

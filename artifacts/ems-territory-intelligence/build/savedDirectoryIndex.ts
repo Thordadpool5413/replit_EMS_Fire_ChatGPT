@@ -6,6 +6,10 @@ import type { SavedDirectoryIndex } from '../src/services/directoryOrganization'
 
 export const STATE_CODES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 
+export type DevelopmentDirectoryPoll = (() => { status: number; body: string }) & {
+  done: Promise<void>;
+};
+
 /** Read the exact same shards and apply the same edition checks and scope rules
  * as the public directory. Only identifiers and category memberships reach JS. */
 export async function buildSavedDirectoryIndex(directory: string, states: readonly string[] = STATE_CODES): Promise<SavedDirectoryIndex> {
@@ -33,13 +37,15 @@ export async function buildSavedDirectoryIndex(directory: string, states: readon
 
 /** Dev catalog assembly can exceed a proxy request timeout. Poll one
  * in-flight job per edition instead of blocking the initial module graph. */
-export function prepareDevelopmentDirectory(load: () => Promise<SavedDirectoryIndex>) {
+export function prepareDevelopmentDirectory(load: () => Promise<SavedDirectoryIndex>): DevelopmentDirectoryPoll {
   let response = { status: 202, body: '' };
-  void load().then(index => {
+  const done = load().then(index => {
     response = { status: 200, body: JSON.stringify(index) };
   }).catch(error => {
     console.error('Could not prepare development provider categories', error);
     response = { status: 503, body: '' };
   });
-  return () => response;
+  const poll = (() => response) as DevelopmentDirectoryPoll;
+  poll.done = done;
+  return poll;
 }

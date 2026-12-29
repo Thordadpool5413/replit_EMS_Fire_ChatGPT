@@ -27,7 +27,7 @@ import { InlineAgencyRecords } from './InlineAgencyRecords';
 import { KingCountyOutcome } from '../PublicProviderEvidenceCoverage';
 import { ProviderEvidenceStatus } from '../PublicProviderEvidenceCoverage';
 import { RegionalAedSources } from '../RegionalAedSources';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowLeft, ArrowUpRight, Building2, CalendarDays, ClipboardList, FileText, HeartPulse, MapPin, Shield, Truck, Landmark, Users, Receipt } from 'lucide-react';
 import { findProviderEvidenceByConfirmedKeys, findProviderEvidence, providerEvidenceFloridaLicense, providerEvidenceNerisId, type ProviderEvidence, type ProviderEvidenceSource } from '../../data/providerProfileEvidence';
@@ -38,6 +38,8 @@ import { addressText } from '../../services/providerLocationContract';
 import { loadPublicProviderProfile, type PublicProviderProfile } from '../../services/publicProviderProfile';
 import { loadUsfaProfileOperations } from '../../services/usfaProfileOperations';
 import { safeSourceUrl } from '../../services/factReviewStore';
+import { workspaceRole } from '../../services/privateSession';
+import { usePublicFieldwork } from '../../hooks/usePublicFieldwork';
 import { providerContactCorroboration } from '../../services/professionalContacts';
 import brandLogo from '../../assets/images/nicks_ems_logo_1792367124466.jpg';
 import combinedArt from '../../assets/provider-station-art.webp';
@@ -264,9 +266,11 @@ function Claims({ brief, evidence, loading, unavailable }: {
   </section>;
 }
 
-export default function ProviderRecord({ reference }: { reference: string }) {
+export default function ProviderRecord({ reference, isGuest }: { reference: string; isGuest?: boolean }) {
   const ref = parseProviderProfileRef(reference);
   const [section, setSection] = useState(selectedSection);
+  const guest = isGuest ?? !workspaceRole();
+  const deviceFieldwork = usePublicFieldwork(guest);
   useEffect(() => {
     const change = () => {
       setSection(selectedSection());
@@ -318,6 +322,39 @@ export default function ProviderRecord({ reference }: { reference: string }) {
   const agencyLabel = identityCandidate ? 'NPPES organization listing'
     : combined ? 'Fire & EMS department' : membership === 'fireWithEmsEvidence' ? 'Fire · EMS reported'
     : artKind === 'fire' ? 'Fire department' : profile?.kind;
+  const deviceProviderId = ref ? [ref.state, ref.source, ref.id].join('/') : '';
+  const addProfileToDeviceWorklist = useCallback(() => {
+    if (!guest || !profile || !ref) return;
+    if (!deviceFieldwork.providerIds.has(deviceProviderId)) {
+      deviceFieldwork.addProvider({
+        id: deviceProviderId,
+        name: profile.name,
+        stateCode: profile.stateCode || ref.state,
+        city: profile.city || '',
+        county: profile.county || '',
+        kind: artKind,
+      });
+    }
+    const dashboard = new URL(import.meta.env.BASE_URL, window.location.origin);
+    dashboard.searchParams.set('tab', 'tm_dashboard');
+    window.location.assign(dashboard.toString());
+  }, [artKind, deviceFieldwork.addProvider, deviceFieldwork.providerIds, deviceProviderId, guest, profile, ref]);
+  const addDirectoryRecordToDeviceWorklist = useCallback(() => {
+    if (!guest || !row || !ref) return;
+    if (!deviceFieldwork.providerIds.has(deviceProviderId)) {
+      deviceFieldwork.addProvider({
+        id: deviceProviderId,
+        name: row.name,
+        stateCode: ref.state,
+        city: row.city || '',
+        county: row.county || '',
+        kind: row.kind,
+      });
+    }
+    const dashboard = new URL(import.meta.env.BASE_URL, window.location.origin);
+    dashboard.searchParams.set('tab', 'tm_dashboard');
+    window.location.assign(dashboard.toString());
+  }, [deviceFieldwork.addProvider, deviceFieldwork.providerIds, deviceProviderId, guest, ref, row]);
 
   useEffect(() => {
     if (profile && ref) {
@@ -346,6 +383,19 @@ export default function ProviderRecord({ reference }: { reference: string }) {
           </nav>
           <h1>{profile.name}</h1>
           <p className="pr-profile-label">{agencyLabel} <span aria-hidden="true">·</span> {profile.identifier}</p>
+          {guest && <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="public-profile-device-worklist">
+            <button
+              type="button"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              onClick={addProfileToDeviceWorklist}
+              data-testid="button-add-profile-to-device-worklist"
+            >
+              <ClipboardList size={16} aria-hidden="true" />
+              {deviceFieldwork.providerIds.has(deviceProviderId) ? 'Open my fieldwork' : 'Add to device worklist'}
+            </button>
+            <span className="text-xs text-slate-600">Saved only on this device.</span>
+            {deviceFieldwork.error && <span className="text-xs text-amber-800" role="status">{deviceFieldwork.error}</span>}
+          </div>}
         </div>
         <figure className="pr-art">
           <img src={art} alt="" width={760} height={440} />
@@ -425,6 +475,19 @@ export default function ProviderRecord({ reference }: { reference: string }) {
       <header className="pr-panel">
         <h1>{row.name}</h1>
         <p>Canonical directory record · {ref.state} · {ref.id}</p>
+        {guest && <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="public-profile-device-worklist">
+          <button
+            type="button"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={addDirectoryRecordToDeviceWorklist}
+            data-testid="button-add-profile-to-device-worklist"
+          >
+            <ClipboardList size={16} aria-hidden="true" />
+            {deviceFieldwork.providerIds.has(deviceProviderId) ? 'Open my fieldwork' : 'Add to device worklist'}
+          </button>
+          <span className="text-xs text-slate-600">Saved only on this device.</span>
+          {deviceFieldwork.error && <span className="text-xs text-amber-800" role="status">{deviceFieldwork.error}</span>}
+        </div>}
         <p role="status">{query.isPending?'Loading the full registry record.':'The full registry record is unavailable.'} Independently available evidence remains accessible. No missing geographic or identity information is inferred.</p>
         {query.isError && <button type="button" onClick={()=>void query.refetch()}>Retry registry record</button>}
       </header>

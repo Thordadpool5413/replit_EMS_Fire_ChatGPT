@@ -3208,7 +3208,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 </tbody>
               </table>
             </div>
-            {isFire && (
+            {hasWorkspaceAccess && isFire && (
               <FireRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}
@@ -3221,7 +3221,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 }
               />
             )}
-            {matchesAgencyScope(agency, 'ems') && (
+            {hasWorkspaceAccess && matchesAgencyScope(agency, 'ems') && (
               <EmsRegistryLookup
                 agencyName={agency.name}
                 city={agency.city}
@@ -3233,10 +3233,10 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
                 }
               />
             )}
-            <AgencySourceRecordWorkspace
+            {hasWorkspaceAccess && <AgencySourceRecordWorkspace
               agency={agency}
               onSave={(data) => onSaveAgencySourceData(agency.id, data)}
-            />
+            />}
           </section>
         )}
 
@@ -3400,7 +3400,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
 
             <button
               type="button"
-              onClick={() => setIsSourceDrawerOpen(true)}
+              onClick={hasWorkspaceAccess ? () => setIsSourceDrawerOpen(true) : openProfileSources}
               aria-label="Inspect agency sources"
               className="inline-flex h-10 w-full items-center justify-center gap-1 rounded-lg border border-[#DFE6EF] bg-white px-1.5 text-[10px] font-semibold text-[#14283F] transition-colors hover:bg-[#F5F7FA] dark:border-[#1E2D42] dark:bg-[#16243A] dark:text-slate-200 sm:w-auto sm:gap-1.5 sm:px-3 sm:text-xs"
             >
@@ -3420,7 +3420,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
       </aside>
 
       {/* Contextual Source-Inspection Drawer (Section 9) */}
-      {isSourceDrawerOpen && (
+      {hasWorkspaceAccess && isSourceDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
             className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"

@@ -237,6 +237,15 @@ export function createPublicFieldworkRepository(
         const current = read();
         return { ok: false, items: current.items, error: 'Enter a note within the supported length.' };
       }
+      const current = read();
+      if (!current.ok) return current;
+      const target = current.items.find((item) => item.provider.id === providerId);
+      if (!target) {
+        return { ok: false, items: current.items, error: 'Add this provider to device fieldwork before saving a note.' };
+      }
+      if (target.notes.length >= MAX_NOTES_PER_PROVIDER) {
+        return { ok: false, items: current.items, error: 'This provider reached the device note limit.' };
+      }
       return mutate((items) => items.map((item) => item.provider.id !== providerId ||
         item.notes.length >= MAX_NOTES_PER_PROVIDER
         ? item
@@ -256,6 +265,15 @@ export function createPublicFieldworkRepository(
         const current = read();
         return { ok: false, items: current.items, error: 'Enter a valid follow-up title and due date.' };
       }
+      const current = read();
+      if (!current.ok) return current;
+      const target = current.items.find((item) => item.provider.id === providerId);
+      if (!target) {
+        return { ok: false, items: current.items, error: 'Add this provider to device fieldwork before scheduling a follow-up.' };
+      }
+      if (target.followUps.length >= MAX_FOLLOW_UPS_PER_PROVIDER) {
+        return { ok: false, items: current.items, error: 'This provider reached the device follow-up limit.' };
+      }
       return mutate((items) => items.map((item) => item.provider.id !== providerId ||
         item.followUps.length >= MAX_FOLLOW_UPS_PER_PROVIDER
         ? item
@@ -270,6 +288,12 @@ export function createPublicFieldworkRepository(
           }));
     },
     toggleFollowUp(providerId: string, followUpId: string): PublicFieldworkMutation {
+      const current = read();
+      if (!current.ok) return current;
+      const target = current.items.find((item) => item.provider.id === providerId);
+      if (!target || !target.followUps.some((followUp) => followUp.id === followUpId)) {
+        return { ok: false, items: current.items, error: 'This follow-up is not in device fieldwork.' };
+      }
       return mutate((items) => items.map((item) => item.provider.id !== providerId
         ? item
         : {
@@ -280,6 +304,11 @@ export function createPublicFieldworkRepository(
           }));
     },
     removeProvider(providerId: string): PublicFieldworkMutation {
+      const current = read();
+      if (!current.ok) return current;
+      if (!current.items.some((item) => item.provider.id === providerId)) {
+        return { ok: false, items: current.items, error: 'This provider is not in device fieldwork.' };
+      }
       return mutate((items) => items.filter((item) => item.provider.id !== providerId));
     },
   };

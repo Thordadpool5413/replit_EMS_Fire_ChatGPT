@@ -1,19 +1,37 @@
+import { registryIdentityKey } from "../../../../shared/registryIdentity.mjs";
 import type { IRouter, RequestHandler } from "express";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { agencyWorkspaceRole } from "../middlewares/agencyWorkspaceAccess";
 import { reconcile } from "../../../../shared/retainedReconciliation.mjs";
 
-// One statement takes a consistent snapshot. Only read identifiers for the state.
+// One statement takes a consistent snapshot. Read names for navigation and identifiers for comparison.
 // Project evidence metadata for a unique match at that same saved revision.
 const snapshot = `SELECT
- (SELECT coalesce(json_agg(json_build_object('slug',slug) ORDER BY slug),'[]')
+ (SELECT coalesce(json_agg(json_build_object('slug',slug,'name',payload->>'name') ORDER BY slug),'[]')
   FROM atlas_private.profiles WHERE state=$1) AS routes,
  (SELECT coalesce(json_agg(json_build_object('id',id,'revision',revision,'payload',
    jsonb_build_object('stateCode',payload->'stateCode','id',payload->'id','fdid',payload->'fdid',
    'npiNumber',payload->'npiNumber','registryIdentity',payload->'registryIdentity',
    'sourceRecordAssociations',payload->'sourceRecordAssociations'))),'[]')
   FROM agency_records WHERE state_code=$1) AS saved`;
+
+// State-scoped queue, independent of the availability of the review writer.
+// Only projected identifiers are compared. No saved account ID leaves this function.
+export async function identityQueue(state:string,filter:string,page:number) {
+  const result=await pool.query(snapshot,[state]);
+  const {routes,saved}:{routes:{slug:string;name?:string}[];saved:Saved[]}=result.rows[0];
+  const {entries,unmatched}=reconcile(state,routes,saved);
+  const counts:Record<string,number>={};
+  const selected:{slug:string;name:string;status:string}[]=[];
+  for(const [index,row] of entries.entries()){
+    counts[row.status]=(counts[row.status]||0)+1;
+    if(filter==='exceptions'?row.status==='exact':row.status!==filter)continue;
+    selected.push({slug:row.slug,name:routes[index].name||row.slug,status:row.status});
+  }
+  return {state,counts,total:selected.length,profiles:routes.length,saved:saved.length,
+    unmatched:unmatched.length,items:selected.slice(page*20,page*20+20)};
+}
 
 type Saved={id:string;revision:number;payload:Record<string,unknown>};
 const groups:Record<string,string>={
@@ -37,6 +55,43 @@ export function sources(value:unknown){
      reviewed:Boolean(mapped&&row?.reviewed===true&&source&&reference)};
  });
 }
+
+
+type CoreField='departmentRegistry'|'providerAddress';
+type Decision={topic:string;status:string;value?:string;source?:string;observed?:string};
+const core:CoreField[]=['departmentRegistry','providerAddress'];
+function usable(v:unknown):v is string{
+ return typeof v==='string' && v.trim().length>0 && v.length<=200 &&
+   !/[\u0000-\u001f]/.test(v) && !/^(unknown|n\/?a|none|unreported|not reported|tbd|-)$/i.test(v.trim());
+}
+
+// Only a primary key on the same revision can supply facts. Registry and address
+// never establish an operator, a service location, clinical level or ownership.
+export function coreCoverage(key:string|undefined,record:{facts?:unknown;address?:unknown;primary?:string},
+ decisions:Decision[]|null) {
+ const refs=sources(record.facts);
+ const rows=core.map(field=>{
+   const ref=refs.find(r=>r.field===field);
+   const raw=field==='departmentRegistry'?key:record.address;
+   const candidate=key && record.primary===key && ref?.scope==='agency' &&
+     usable(ref.source) && usable(ref.reference) && usable(raw)?raw.trim():undefined;
+   const report=decisions?.find(r=>r.topic===field);
+   const confirmed=report?.status==='confirmed'&&usable(report.value)&&usable(report.source)&&
+     usable(report.observed)?report.value.trim():undefined;
+   const conflict=report?.status==='disputed'||!!(confirmed&&candidate&&confirmed!==candidate);
+   const supported=!conflict&&!!(candidate||confirmed);
+   return {field,candidate,reported:confirmed,observed:report?.observed,source:report?.source,
+      conflict,supported,confirmed:!!confirmed&&!conflict};
+ });
+ return {rows,denominator:rows.length,supported:rows.filter(r=>r.supported).length,
+    confirmed:decisions===null?null:rows.filter(r=>r.confirmed).length};
+}
+
+const coreReports=`SELECT CASE entry->>'topic' WHEN 'departmentregistry' THEN 'departmentRegistry' WHEN 'provideraddress' THEN 'providerAddress' END AS topic,entry->>'status' AS status,
+ entry->>'value' AS value,entry->>'source' AS source,entry->>'observed' AS observed
+ FROM atlas_field.current_reviews WHERE state=$1 AND slug=$2
+ AND task IN ('extra-departmentregistry','extra-provideraddress')
+ AND task='extra-'||(entry->>'topic')`;
 
 const latest = `SELECT revision,agency_id,registry_key,decision,recorded,saved_revision
  FROM atlas_field.identity_events WHERE state=$1 AND slug=$2 ORDER BY revision DESC LIMIT 1`;
@@ -72,11 +127,12 @@ export function mountIdentity(router:IRouter,states:Set<string>,slugPattern:RegE
      const summary={state,routes:entries.length,saved:saved.length,unmatched:unmatched.length,counts};
      const owner=saved.find(r=>r.id===match.agencyId);
      const exact=owner&&match.status==="exact"?owner:undefined;
-     const enabled=(await client.query("SELECT to_regclass('atlas_field.identity_events') IS NOT NULL AS ready")).rows[0].ready;
+     const capabilities=(await client.query("SELECT to_regclass('atlas_field.identity_events') IS NOT NULL AS ready, to_regclass('atlas_field.current_reviews') IS NOT NULL AS reports")).rows[0];
+     const enabled=capabilities.ready;
      const last=enabled?(await client.query(latest,[state,slug])).rows[0]:undefined;
      const revision=last?.revision??0;
      const active=last?.decision==="linked";
-     const stale=active&&(last.agency_id!==exact?.id||last.registry_key!==match.key);
+     const stale=active&&(last.agency_id!==exact?.id||last.registry_key!==match.key||last.saved_revision!==exact?.revision);
      const action=active?"withdrawn":"linked";
      const token=createHash("sha256").update(JSON.stringify([state,slug,revision,exact?.id,exact?.revision,match.key,action])).digest("hex");
      if(write){
@@ -96,11 +152,14 @@ export function mountIdentity(router:IRouter,states:Set<string>,slugPattern:RegE
        "This identifier is outside the supported formats.";
      const meta={summary,reason,status:match.status,key:match.key,decision,revision,
        token:enabled&&(active||exact)?token:undefined,action};
-     if(!exact||stale||decision==="withdrawn")return {code:200,data:{...meta,sources:[]}};
-     const record=await client.query("SELECT payload->'factEvidence' AS facts FROM agency_records WHERE id=$1 AND revision=$2 AND state_code=$3",
+     const decisions=capabilities.reports?(await client.query(coreReports,[state,slug])).rows:null;
+     if(!exact||stale||decision==="withdrawn")return {code:200,data:{...meta,sources:[],coverage:coreCoverage(undefined,{},decisions)}};
+     const record=await client.query("SELECT payload->'factEvidence' AS facts, payload->>'address' AS address FROM agency_records WHERE id=$1 AND revision=$2 AND state_code=$3",
        [exact.id,exact.revision,state]);
      if(record.rows.length!==1)return {code:409};
-     return {code:200,data:{...meta,sources:sources(record.rows[0].facts)}};
+     const primary=registryIdentityKey(exact.payload.registryIdentity);
+     const coverage=coreCoverage(match.key,{...record.rows[0],primary},decisions);
+     return {code:200,data:{...meta,sources:sources(record.rows[0].facts),coverage}};
     }finally{
       try{if(!committed)await client.query("ROLLBACK");client.release()}catch{client.release(true)}
     }

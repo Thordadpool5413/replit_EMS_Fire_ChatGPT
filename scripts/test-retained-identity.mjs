@@ -1,3 +1,4 @@
+import {registryIdentityKey} from '../shared/registryIdentity.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {routeIdentity,reconcile} from '../shared/retainedReconciliation.mjs';
@@ -26,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { createHash } from 'node:crypto';
 const code=readFileSync(new URL('../artifacts/api-server/src/routes/retainedIdentity.ts',import.meta.url),'utf8');
-const moduleFactory=Function('reconcile','createHash','pool','agencyWorkspaceRole',stripTypeScriptTypes(code.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {sources,mountIdentity}');
+const moduleFactory=Function('registryIdentityKey','reconcile','createHash','pool','agencyWorkspaceRole',stripTypeScriptTypes(code.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {sources,mountIdentity,identityQueue,coreCoverage}').bind(null,registryIdentityKey);
 test('Do not disclose notes or certify unknown fields',()=>{
  const {sources}=moduleFactory();
  const entry={sourceName:'Fixture',sourceRecordId:'Source',reviewed:true,note:'private text'};
@@ -67,4 +68,38 @@ test('Server checks owner, role, token, and withdrawal history',async()=>{
  assert.equal(active.sources.length,1);
  assert.equal((await run(active)).code,201);
  assert.equal((await run()).data.sources.length,0);
+});
+
+test('identity worklist partitions all routes, keeps collisions separate and never returns account payloads',async()=>{
+ const routes=[route,{slug:'regional-ems/123'},...Array.from({length:23},(_,i)=>({slug:'neris/A'+i}))];
+ const {identityQueue}=moduleFactory(reconcile,createHash,{query:async()=>({rows:[{routes,saved:[{...saved,id:'private-id'}]}]})});
+ const first=await identityQueue('OH','exceptions',0);
+ const next=await identityQueue('OH','exceptions',1);
+ assert.equal(first.profiles,25);
+ assert.equal(first.counts.exact,1);
+ assert.equal(first.total,24);
+ assert.equal(first.items.length,20);
+ assert.equal(next.items.length,4);
+ assert.equal(new Set([...first.items,...next.items].map(x=>x.slug)).size,24);
+ assert.equal((await identityQueue('OH','unsupported',0)).total,1);
+ assert.ok(!JSON.stringify(await identityQueue('OH','exact',0)).includes('private-id'));
+});
+
+test('two source fields preserve unknown, disagreement and withdrawal independently',()=>{
+ const {coreCoverage}=moduleFactory();
+ const key='FDID:OH:123';
+ const evidence={sourceName:'Fixture',sourceRecordId:'fixture-1',geographicLevel:'agency'};
+ const record={primary:key,address:'Original',facts:{departmentRegistry:evidence,providerAddress:evidence}};
+ const before=coreCoverage(key,record,null);
+ assert.equal(before.confirmed,null);
+ assert.equal(before.supported,2);
+ assert.equal(coreCoverage(key,{...record,address:''},[]).supported,1);
+ assert.equal(coreCoverage(key,{...record,primary:'FDID:OH:99'},[]).supported,0);
+ const decision={topic:'providerAddress',status:'confirmed',source:'Sample',observed:'2026-01-02',value:'Original'};
+ assert.equal(coreCoverage(key,record,[decision]).confirmed,1);
+ const conflict=coreCoverage(key,record,[{...decision,value:'Alternative'}]);
+ assert.equal(conflict.rows[1].conflict,true);
+ assert.equal(conflict.supported,1);
+ assert.equal(conflict.confirmed,0);
+ assert.equal(coreCoverage(key,record,[{...decision,status:'withdrawn'}]).confirmed,0);
 });

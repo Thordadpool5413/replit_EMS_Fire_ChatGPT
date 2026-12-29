@@ -5415,6 +5415,7 @@
     ]
   },
   "protectedWorkspace": {
+    "registrationReview": "State-scoped identifier comparison and exact primary saved registry identity and address. Signed-in source and field-report values remain separate from operational designations. Missing or disputed fields stay open.",
     "reviewChecklist": "Role-gated retained review entries and saved account questions use distinct provider keys. Five exact topic headings guide review only. Saved checks measure supported values and snapshot-bound confirmations across twenty questions. No directory-wide private coverage inferred.",
     "scope": "Role-gated profile evidence and state maps. Excluded from public coverage and static catalogs.",
     "access": "A current same-origin workspace viewer or editor may read. Saved record list and detail reads also require a matching session owner header. Only editors may write saved records.",

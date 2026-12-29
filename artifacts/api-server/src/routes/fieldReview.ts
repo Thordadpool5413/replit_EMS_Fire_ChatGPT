@@ -1,8 +1,10 @@
+import { identityQueue } from "./retainedIdentity";
 import type { IRouter, RequestHandler } from "express";
 import { pool } from "@workspace/db";
 import { agencyWorkspaceRole } from "../middlewares/agencyWorkspaceAccess";
 
 const fields = {
+ departmentregistry:["value"],provideraddress:["value"],
  organization:["parent","relationship","site","effective"],
  operations:["service","level","transport","staffing","area"],
  vehicles:["apparatus","units","assignment"], finance:["entity","category","amount","currency","start","end"],
@@ -97,6 +99,7 @@ export function validEntry(e:Record<string,string>, today:string){
    e[k].length>=1 && e[k].length<=200 && !/[\u0000-\u001f]/.test(e[k])))return false;
  if(!date(e.observed)||e.observed>today || e.source.length<3 || e.note.length<3)return false;
  if(e.status!=="confirmed")return !e.due||(date(e.due)&&e.due>=e.observed);
+ if(["departmentregistry","provideraddress"].includes(e.topic))return !/^(unknown|n\/?a|none|unreported|not reported|tbd|-)$/i.test(e.value);
  if(e.effective&&(!date(e.effective)||e.effective>e.observed))return false;
  for(const k of ["serviceEnd","through","awarded"])if(e[k]&&!date(e[k]))return false;
  if(e.through && (!e.effective||e.through<e.effective))return false;
@@ -216,7 +219,12 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
    if(typeof state!=="string"||!(states.has(state)||(!slug&&state==="ALL"))){res.sendStatus(404);return;}
    try{
      if(!slug){
-       const {topic,page}=req.query;
+       const {topic,page,identity}=req.query;
+       if(directoryView && identity!==undefined){
+         if(state==='ALL'||typeof identity!=='string'||!['exceptions','unlinked','held','ambiguous','duplicate','exact','unsupported'].includes(identity)||
+            typeof page!=='string'||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}
+         res.json(await identityQueue(state,identity,Number(page)));return;
+       }
        if(typeof topic!=="string"||!(topic==="all"||Object.hasOwn(fields,topic))||
           typeof page!=="string"||!/^\d{1,5}$/.test(page)){res.sendStatus(400);return;}
        if(directoryView){
@@ -245,6 +253,9 @@ export function mountFieldReview(router:IRouter,states:Set<string>,slugPattern:R
      if(!req.is("application/json")||typeof task!=="string"||!/^[a-z0-9-]{1,50}$/.test(task)||
        !Number.isSafeInteger(revision)||revision<0||revision>1000000||
        !validEntry(entry,new Date().toISOString().slice(0,10))){res.sendStatus(400);return;}
+     if(['departmentregistry','provideraddress'].includes(entry.topic)&&task!=='extra-'+entry.topic){
+       res.sendStatus(400);return;
+     }
      const result=await pool.query(insert,[state,slug,task,revision,req.user.id,JSON.stringify(entry)]);
      if(result.rowCount!==1){res.sendStatus(409);return;}
      res.status(201).json(result.rows[0]);

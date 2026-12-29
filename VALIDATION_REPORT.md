@@ -724,3 +724,6 @@ Four additional local identity tests passed, covering conflicts, reference proje
 
 ## Private checklist regression
 Focused Node tests exercised partial inventory, expired leadership, negative outcomes, stale snapshots, disputes, scope, role denial and validation. The private checklist has a fixed denominator and must not be extrapolated to nationwide completeness. No live write, restore or production certification.
+
+## Private registration regression
+Local Node checks cover identity classification, pagination, source scope, conflict handling, withdrawal, role checks and independent registry and address reporting. The database test emits two isolated migration rehearsals and a transaction-bound review fixture. Production restoration, deployment and live member verification are separate.

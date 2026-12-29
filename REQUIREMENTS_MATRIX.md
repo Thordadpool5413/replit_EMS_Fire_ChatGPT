@@ -391,3 +391,6 @@ Identity decisions use current exact keys, separate event history and role check
 
 ## Private field checklist
 Saved coverage measures explicit questions per distinct saved ID. Historical, disputed and partial reports retain their own scope. Private directory checks support dated evidence, role-scoped decisions and field-specific search. Cross-store equivalence and live role testing remain pending.
+
+## Private registry scope
+State identity review uses the same native comparison as the profile. The saved registry key and reported address have separate support and confirmation indicators. Missing review infrastructure produces unknown confirmation coverage. Missing identity, disagreement and source-only evidence cannot establish confirmed operational facts.

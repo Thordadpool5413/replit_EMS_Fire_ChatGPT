@@ -373,3 +373,6 @@ Hold conflicting identities, regional references without a trusted crosswalk and
 
 ## Private reconciliation
 Recovery archive and production role checks remain outstanding. Keep unsupported identifiers separate. Validate agency and provider keys before copying any report. Review additional cohort definitions, applicability exclusions and source dates with retained evidence only.
+
+## Unlinked directory entries
+Review billing-only routes separately from service providers. Require a documented crosswalk for regional and location-only records. The original evidence release and an isolated authorized database restore remain unavailable. Confirm both before persistent backfill. No names or address-only matching.

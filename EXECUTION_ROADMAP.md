@@ -427,3 +427,6 @@ Use Compare saved account and sources on a private profile. Install scripts/atla
 
 ## Private provider checks
 Use the authenticated profile checklist to review dated leads and use saved questions for verified account follow-up. Run scripts/atlas-private-preflight.sql with the application role on an isolated restored database. Reconcile identity revisions and authorization before combining review histories. No production migration included.
+
+## Retained registration and address review
+Run scripts/atlas-private-rehearsal.sql only in an authorized isolated restore and validate actual role permissions separately. Compare unmatched state routes through the signed-in field queue. Require native identifiers before association. Confirm the saved source revision before using address evidence.

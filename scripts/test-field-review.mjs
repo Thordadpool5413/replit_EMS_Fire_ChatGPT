@@ -82,3 +82,12 @@ test('optional retained fields preserve topic and currency boundaries',()=>{
  for(const data of [{currency:''},{price:'-1'},{serviceEnd:'2025-02-29'},{crew:'1'}])assert.ok(!valid({...fleet,...data}));
  assert.ok(valid({...sample,population:'Pediatric',definition:'Aggregate only'}));
 });
+test('single source-backed registry and address checks validate separately',()=>{
+ for(const topic of ['departmentregistry','provideraddress']){
+  const entry={topic,value:'Sample',source:'Roster',status:'confirmed',note:'Checked',observed:'2025-01-01'};
+  assert.ok(valid(entry));
+  assert.ok(!valid({...entry,value:'unknown'}));
+  assert.ok(!valid({...entry,topic:'outcome'}));
+  assert.ok(!valid({...entry,status:'withdrawn'}));
+ }
+});

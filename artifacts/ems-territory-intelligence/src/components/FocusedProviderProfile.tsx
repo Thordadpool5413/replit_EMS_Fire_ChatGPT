@@ -22,6 +22,7 @@ import { ProviderEvidenceStatus } from './PublicProviderEvidenceCoverage';
 import { ProviderSourceWorkspace, SavedSourceReview } from './profile/ProviderSourceWorkspace';
 import { RegionalAedSources } from './RegionalAedSources';
 import { useAuth } from '@workspace/replit-auth-web';
+import { workspaceId } from '../services/privateSession';
 import { agencyIdentifierLabel, matchesAgencyScope, savedDirectoryLabel, withoutGeneratedFdid, withoutUnsubstantiatedProspectContract } from '../utils/providerRecordTrust';
 import { hasAgencyContractEvidence, hasMappedAfgAward } from '../data/agencyFactEvidence';
 import { ProfileContactDisclosure } from './profile/ProfileContactDisclosure';
@@ -440,6 +441,7 @@ export const FocusedProviderProfile: React.FC<FocusedProviderProfileProps> = ({
   onSaveAgencySourceData,
   onDecideAgencySourceRecord
 }) => {
+  const hasWorkspaceAccess = Boolean(workspaceId());
   const verifyProviderMutation = useVerifyProviderLive();
   const [isVerifyingLive, setIsVerifyingLive] = useState(false);
   const [liveNppesResult, setLiveNppesResult] = useState<NppesLookupResult | null>(null);

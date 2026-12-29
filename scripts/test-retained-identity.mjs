@@ -126,3 +126,62 @@ test('registry priority, family totals and page evidence stay separate from save
  assert.equal((await identityQueue('OH','unsupported',0,'other')).total,2);
  assert.equal((await identityQueue('OH','exact',0,'priority')).total,0);
 });
+
+const historyCode=readFileSync(new URL('../artifacts/ems-territory-intelligence/src/services/privateSourceHistory.ts',import.meta.url),'utf8');
+const historyFactory=(deps={})=>Function(...Object.keys(deps),stripTypeScriptTypes(historyCode.replace(/^import .*;$/gm,'').replace(/^export /gm,''))+';return {payerScope,registryRows,readSourceHistory,crosswalkRows}')(...Object.values(deps));
+test('billing overlap counts distinct original routes and never promotes a source address',()=>{
+ const {payerScope}=historyFactory();
+ const id='1234567893',slug='registry/nppes:'+id;
+ const original={state:'OH',route:slug};
+ const row={id,status:'linked',billingReference:{npi:id},routes:[original,original]};
+ const audit=rows=>payerScope(rows,'OH',slug,id);
+ assert.deepEqual(audit([row]),{count:1,shared:false});
+ assert.deepEqual(audit([{...row,routes:[original,{state:'FL',route:'neris/A'}]}]),{count:2,shared:true});
+ assert.equal(audit([row,row]),undefined);
+ assert.equal(audit([{...row,status:'held'}]),undefined);
+ assert.equal(audit([{...row,routes:[{...original,state:'FL'}]}]),undefined);
+ assert.equal(audit([{...row,billingReference:{npi:'other'}}]),undefined);
+});
+test('retain source credentials, zero counts and location-only references without inventing an FDID',()=>{
+ const {registryRows}=historyFactory({profileSourceKey:ref=>ref.id});
+ const ref={id:'code',state:'OH'};
+ const profile={stateCode:'OH',registryKey:'code',identity:{serviceLevel:'EMT',licenseExpiresAt:'2027-01-01'},reportedStationCount:0};
+ const fields=registryRows(profile,ref);
+ assert.deepEqual(fields.slice(2).map(f=>f.value),['EMT','2027-01-01','0']);
+ assert.throws(()=>registryRows(profile,{...ref,state:'FL'}));
+ assert.throws(()=>registryRows(profile,{...ref,id:'other'}));
+ const site={...ref,id:'usfa:OH:location-1'};
+ assert.throws(()=>registryRows(profile,site));
+ assert.equal(registryRows({...profile,registryKey:undefined},site)[1].value,site.id);
+});
+test('one unavailable payer cannot erase another or become a numeric zero',async()=>{
+ const {readSourceHistory}=historyFactory({profileSourceKey:()=> 'NPI:1234567893',
+   validateNpiCheckDigit:npi=>({isValid:npi==='1234567893'}),loadPublicProviderProfile:async()=>undefined,
+   loadProviderBillingSourceRecords:async()=>[],loadMedicareSnapshot:async()=>{throw Error('unavailable')},
+   loadRetainedMedicaidYears:async()=>({'2023':[10,0]}),retainedMedicaidRows:Object.entries});
+ const ref={state:'OH',source:'registry',id:'nppes:1234567893'};
+ const result=await readSourceHistory(ref,new AbortController().signal);
+ assert.equal(result.medicare.status,'rejected');
+ assert.deepEqual(result.medicaid.value,[['2023',[10,0]]]);
+ assert.equal(result.scope.value,undefined);
+ await assert.rejects(readSourceHistory({...ref,id:'nppes:invalid'}));
+});
+test('regional crosswalks retain competing possibilities and reject wrong jurisdictions',()=>{
+ const {crosswalkRows}=historyFactory();
+ const listing={source:'regional-ems',state:'TX',id:'TX-DSHS:license:123456'};
+ const candidate={sourceKey:'FDID:TX:123',source:'USFA',name:'Fixture'};
+ const rows=crosswalkRows(listing,listing.id,[candidate,{...candidate,sourceKey:'FDID:TX:124'}]);
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(row=>row.label.startsWith('Unconfirmed')));
+ assert.throws(()=>crosswalkRows(listing,'another',[candidate]));
+ assert.throws(()=>crosswalkRows({...listing,state:'NY'},listing.id,[candidate]));
+});
+test('compare normalized FDIDs but retain original spelling for USFA staffing',async()=>{
+ const ref={state:'WA',source:'registry',id:'usfa:WA:ab123'};
+ const {readSourceHistory}=historyFactory({profileSourceKey:()=> 'FDID:WA:ab123',
+  loadPublicProviderProfile:async()=>({registryKey:'FDID:WA:AB123',stateCode:'WA'}),
+  loadUsfaProfileOperations:async(state,key)=>({state,key})});
+ const result=await readSourceHistory(ref,new AbortController().signal);
+ assert.equal(result.registry.status,'fulfilled');
+ assert.deepEqual(result.operations.value,{state:'WA',key:'FDID:WA:ab123'});
+});

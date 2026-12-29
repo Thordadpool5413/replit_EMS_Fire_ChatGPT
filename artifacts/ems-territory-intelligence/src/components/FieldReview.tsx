@@ -1,3 +1,4 @@
+import {PrivateSourceReview} from "./PrivateSourceReview";
 import { useEffect, useState, type FormEvent } from 'react';
 import { workspaceHeaders, workspaceId, authorizedMember } from '../services/privateSession';
 import { parseProviderProfileRef, providerProfileHref } from '../navigation/providerProfileUrl';
@@ -397,6 +398,7 @@ function AccountEvidence({principal,state,slug,sections}:{sections:Sections;prin
  <section className={box}>
  <h3 className="font-bold">{data.status==='exact'?'One exact identifier match · '+data.key:'Review needed · '+data.status}</h3>
  {data.key&&<RegistryBrief identifier={data.key} sections={sections}/>}
+ <PrivateSourceReview key={JSON.stringify([principal,state,slug])} state={state} slug={slug} principal={principal}/>
  {data.coverage&&<section className="rounded-lg border bg-white p-3">
    <h4 className="font-semibold">Registry and address</h4>
    <p>{data.coverage.supported} of {data.coverage.denominator} supported · {data.coverage.confirmed===null?'TM review unavailable':data.coverage.confirmed+' of '+data.coverage.denominator+' TM confirmed'}</p>
@@ -424,7 +426,7 @@ function AccountEvidence({principal,state,slug,sections}:{sections:Sections;prin
 }
 export function ProfileChecks({principal,state,slug,sections=[]}:{sections?:Sections;principal:string;state:string;slug:string}){
  const [open,toggle]=useState(()=>new URLSearchParams(location.search).has('check'));
- return <div><AccountEvidence sections={sections} principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
+ return <div><AccountEvidence key={JSON.stringify([principal,state,slug])} sections={sections} principal={principal} state={state} slug={slug}/><button type="button" className={action} aria-expanded={open} onClick={()=>toggle(!open)}>{open?'Close field checks':'Verify this provider'}</button>
  {open&&<section className={box} aria-label="Provider field checks"><Load profile sections={sections} path={'/api/agencies/retained/field/profile/'+state+'/'+encodeURIComponent(slug)} principal={principal}/></section>}</div>;
 }
 function Profile({result,path,principal,reload,active,sections}:{sections:Sections;active?:string;result:Results;path:string;principal:string;reload:(message:string,task?:string)=>void}){

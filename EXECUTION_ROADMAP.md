@@ -434,3 +434,7 @@ Run scripts/atlas-private-rehearsal.sql only in an authorized isolated restore a
 ## Phase 14 · Private registry review
 
 Start with NPPES, then State EMS, USFA and NERIS. Use state-level filters to open retained profile evidence independently of the review writer.
+
+## Phase 14 · Signed-in source history
+
+Compare original payer periods and registry fields inside the authenticated profile comparison. Reconcile private release parity and test both member roles before certifying delivery.

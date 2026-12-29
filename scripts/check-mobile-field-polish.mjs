@@ -38,6 +38,8 @@ try {
     await waitFor(cdp,'Boolean(document.querySelector(".home-map-phone-actions"))','home map',60000);
     await ev('document.fonts.ready.then(()=>true)');
     await waitFor(cdp, 'document.querySelectorAll(".atlas-phone-key").length === '+(phone ? 1 : 0), 'responsive map mode');
+    await waitFor(cdp, 'Boolean(document.querySelector(\'[data-testid="home-directory-status-empty"]\'))', 'public directory on a new device');
+    assert.equal(await ev('Boolean(document.querySelector(\'[data-testid="home-directory-status-unavailable"]\'))'), false, 'a new visitor must not see a failed private directory request');
     const before=await ev('JSON.stringify({...localStorage})');
     const measure=()=>ev(`(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};return {viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth,map:r(".home-map-viewport"),nav:r(".pi-mobile-nav"),actions:r(".home-map-phone-actions"),padding:parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom)}})()`);
     const initial=await measure();
@@ -108,6 +110,12 @@ try {
       await waitFor(cdp,'[...document.querySelectorAll("select")].some(s=>s.options[0]?.text==="All Cities" && s.options.length>1)','populated city filter',30000);
       await reads.collect();
       await ev('(()=>{const s='+stateMenu+';s.value="all";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+    }
+    if (destination==='Data health & sync') {
+      await waitFor(cdp,'Boolean(document.querySelector("[data-testid=reference-npi-check]"))','reference enrollment audit');
+      const summary=await ev('document.querySelector("[data-testid=reference-npi-check]").innerText');
+      const counts=summary.match(/(\d+) of (\d+) pass the identifier and check digit tests\. (\d+) require correction/);
+      assert.ok(counts && Number(counts[2])>0 && Number(counts[1])+Number(counts[3])===Number(counts[2]),summary);
     }
     if (required.has(destination)) await waitFor(cdp,'document.body.textContent.includes('+JSON.stringify(required.get(destination))+')',destination,30000);
     await reads.collect(); await coverage?.collect();

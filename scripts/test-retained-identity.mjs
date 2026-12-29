@@ -244,3 +244,32 @@ test('keep cohorts, reporting dates and account payer observations separate',()=
  o.denominator=null;
  assert.ok(!sourceFields(p,h,[]).source.has('outcome.numerator'));
 });
+
+test('department sites, active units and assigned reserves stay separate from capital requests',()=>{
+ const history={registry:{status:'rejected'}};
+ const evidence={
+   stationDirectory:{stations:[{name:'First',address:'1 Main',category:'Department'},{address:'Shared',category:'Shared'}]},
+   operations:[{label:'Units in service',value:4},{label:'Reserve units',value:2},{label:'Units in production',value:9}],
+   equipment:[{status:'Proposed purchase',quantity:15,assetContext:{capitalProject:{
+    relationship:'exact-project',sourceRecordId:'R5',eventOn:'2025-05-03',incumbentManufacturer:'Stryker',stage:'proposal',authority:'Council'
+   }}}]
+ };
+ const get=()=>sourceFields({detail:{evidence}},history,[]);
+ const {source,values}=get();
+ assert.deepEqual([...values.get('organization.site')],['First · 1 Main']);
+ assert.deepEqual([...values.get('vehicles.units')],['4']);
+ assert.deepEqual([...values.get('vehicles.reserve')],['2']);
+ assert.ok(source.has('vehicles.assignment')&&!source.has('vehicles.frontline'));
+ assert.match([...values.get('fleet.competitor')][0],/Stryker.*R5.*2025-05-03/);
+ for(const key of ['purchasing.scope','fleet.units','fleet.owner','fleet.price','fleet.equipment'])assert.ok(!source.has(key));
+ const asset=evidence.equipment[0],project=asset.assetContext.capitalProject;
+ project.incumbentManufacturer='ZOLL';project.stage='authorization';asset.status='Purchase approved';
+ assert.ok(get().source.has('purchasing.scope')&&!get().source.has('fleet.competitor'));
+ project.relationship='program-context';assert.ok(!get().source.has('purchasing.scope'));
+});
+test('calendar years resolve to dates while invalid ranges stay unscored',()=>{
+ const q={clinicalObservation:{kind:'outcome',scope:'provider'},reportingPeriod:'Calendar 2025'};
+ const get=()=>sourceFields({detail:{evidence:{quality:[q]}}},{registry:{status:'rejected'}},[]);
+ assert.deepEqual([...get().values.get('outcome.end')],['2025-12-31']);
+ q.reportingPeriod='2025-02-30 to 2025-03-31';assert.ok(!get().source.has('outcome.start'));
+});

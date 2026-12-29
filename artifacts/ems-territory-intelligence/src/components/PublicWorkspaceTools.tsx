@@ -1,10 +1,18 @@
-import {useState} from 'react';
+import {useMemo,useState} from 'react';
+import {CMS_ENROLLMENT_DATABASE} from '../data/cmsEnrollmentData';
 import {validateNpiCheckDigit} from '../services/npiVerificationService';
 import {usePublicFieldwork} from '../hooks/usePublicFieldwork';
 import {createPublicFieldworkRepository,getBrowserFieldworkStorage} from '../services/publicFieldwork';
 
 export function PublicWorkspaceTools({backup,onDirectory}:{backup:boolean;onDirectory:()=>void}){
  const work=usePublicFieldwork(true);
+ // Keep legacy examples separate from the provider directory and patient data.
+ const reference=useMemo(()=>{
+   if(backup)return;
+   const entries=Object.entries(CMS_ENROLLMENT_DATABASE);
+   const passed=entries.filter(([key,row])=>key===row.npi&&validateNpiCheckDigit(row.npi).isValid).length;
+   return {total:entries.length,passed,failed:entries.length-passed};
+ },[backup]);
  const [npi,change]=useState('');
  const result=npi?validateNpiCheckDigit(npi):undefined;
  const [message,show]=useState('');
@@ -40,6 +48,11 @@ export function PublicWorkspaceTools({backup,onDirectory}:{backup:boolean;onDire
    <p role="status">{message}</p>
   </div>:<div className="space-y-2">
    <h2 className="font-semibold">NPI Check Digit</h2>
+   {reference&&<div data-testid="reference-npi-check" className="rounded-lg border p-3 text-sm">
+    <h3 className="font-semibold">Legacy enrollment examples</h3>
+    <p>{reference.passed} of {reference.total} pass the identifier and check digit tests. {reference.failed} require correction.</p>
+    <p>These examples are separate from saved providers. A valid number alone cannot confirm which agency operates a service.</p>
+   </div>}
    <label className="block">10-digit provider number
     <input inputMode="numeric" autoComplete="off" className="block min-h-11 w-full rounded border bg-transparent px-3" value={npi} onChange={e=>change(e.target.value)} />
    </label>

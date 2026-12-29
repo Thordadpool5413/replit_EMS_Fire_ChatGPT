@@ -124,6 +124,9 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
  for(const loc of e?.serviceAreas??[])add('operations.area',[loc.city,loc.countyFips].filter(Boolean).join(' · '));
  for(const st of e?.stationDirectory?.stations??[]){
    add('operations.station',st.name||st.number);
+   if(st.category==='Department'&&present(st.address)){
+     add('organization.site',[st.name||st.number,st.address].filter(Boolean).join(' · '));
+   }
    if(st.apparatus){add('vehicles.apparatus',st.apparatus);add('vehicles.station',st.name||st.number)}
  }
  for(const c of e?.contacts??[]){
@@ -136,9 +139,10 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    add('outcome.registry',o.reporter);add('outcome.measure',q.label);add('outcome.cohort',o.cohort);
    add('outcome.definition',q.context);add('outcome.unit',q.format==='percent'?'Percent':undefined);
    if(/\b(?:pediatric|paediatric|children|adult|infant)\b/i.test(o.cohort))add('outcome.population',o.cohort);
-   const year=/^(?:CY\s*)?((?:19|20)\d{2})$/.exec(q.reportingPeriod.trim())?.[1];
+   const year=/^(?:(?:CY|Calendar)\s*)?((?:19|20)\d{2})$/i.exec(q.reportingPeriod.trim())?.[1];
    const range=/^(\d{4}-\d{2}-\d{2})\s*(?:to|–|\/)\s*(\d{4}-\d{2}-\d{2})$/.exec(q.reportingPeriod);
-   if(year||range&&range[1]<=range[2]){
+   const exactDate=(v:string)=>Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+   if(year||range&&exactDate(range[1])&&exactDate(range[2])&&range[1]<=range[2]){
      add('outcome.start',year?year+'-01-01':range?.[1]);add('outcome.end',year?year+'-12-31':range?.[2]);
    }
    if(o.numerator!=null&&o.denominator!=null&&Number.isInteger(o.numerator)&&Number.isInteger(o.denominator)&&
@@ -147,8 +151,16 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    }
  }
  for(const m of e?.operations??[]){
-   if(!m.reportingPeriod||m.reportedComparison)continue;
-   const year=/^(?:CY\s*)?((?:19|20)\d{2})$/.exec(m.reportingPeriod)?.[1];
+   if(m.reportedComparison)continue;
+   if(Number.isSafeInteger(m.value)&&m.value>=0){
+     if(/^units in service$/i.test(m.label))add('vehicles.units',m.value);
+     if(/^reserve units$/i.test(m.label)){
+       add('vehicles.reserve',m.value);
+       if(m.value>0)add('vehicles.assignment','Reserve · '+m.value);
+     }
+   }
+   if(!m.reportingPeriod)continue;
+   const year=/^(?:(?:CY|Calendar)\s*)?((?:19|20)\d{2})$/i.exec(m.reportingPeriod)?.[1];
    if(!year)continue;
    if(/^(?:annual )?ems calls$/i.test(m.label)){add('operations.calls',m.value);add('operations.year',year)}
    if(/^(?:annual )?(?:ems |ambulance )?transports$/i.test(m.label)){add('operations.transports',m.value);add('operations.year',year)}
@@ -165,6 +177,18 @@ export function sourceFields(p:Panel,h:History,core:Core[]){
    if(present(a.amount))add('grant.currency','USD');
  }
  for(const a of e?.equipment??[]){
+   // Scope historical incumbents and authorizations to the documented project.
+   // They must never populate an installed model, owner, price or quantity.
+   const project=a.assetContext?.capitalProject;
+   if(project?.relationship==='exact-project'&&present(project.sourceRecordId)&&present(project.eventOn)){
+     const context=project.sourceRecordId+' · '+project.eventOn;
+     if(project.incumbentManufacturer&&present(project.incumbentManufacturer)&&!/^ZOLL\b/i.test(project.incumbentManufacturer.trim())){
+       add('fleet.competitor',[project.incumbentManufacturer,project.incumbentModel,'Reported incumbent',context].filter(Boolean).join(' · '));
+     }
+     if(project.stage==='authorization'&&a.status==='Purchase approved'&&present(project.authority)){
+       add('purchasing.scope',project.authority+' · Project authorization · '+context);
+     }
+   }
    if(a.status!=='In service reported')continue;
    add('fleet.deployment',a.deployment??a.status);
    for(const allocation of a.assetContext?.allocations??[]){
